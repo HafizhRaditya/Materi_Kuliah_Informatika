@@ -77,6 +77,7 @@ Aprak Alpro/
 ├─ index.html              <- buka berkas ini
 ├─ css/
 │  └─ style.css            <- semua tampilan
+├─ font/                   <- Plus Jakarta Sans, lisensi OFL
 ├─ js/
 │  ├─ store.js             <- wadah data kosong (dimuat paling awal)
 │  ├─ highlight.js         <- pewarna syntax + pemformat teks
