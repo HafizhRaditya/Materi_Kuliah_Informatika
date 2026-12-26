@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catatan Kuliah Informatika</title>
+  <meta name="description" content="Catatan kuliah Informatika semester 1 sampai 6 dan mata kuliah pilihan: konsep, bahasa mudah, contoh kode, dan latihan.">
+  <link rel="stylesheet" href="css/style.css?v=cc2e941a">
+</head>
+<body>
+  <a class="skip-link" href="#main">Lompat ke konten</a>
+
+  <header class="topbar">
+    <button class="icon-btn menu-btn" id="btnMenu" aria-label="Buka daftar materi" aria-expanded="false">
+      <span class="burger"></span>
+    </button>
+
+    <a class="brand" href="#/">
+      <span class="brand-mark">&lt;/&gt;</span>
+      <span class="brand-text">
+        <strong>Catatan Kuliah</strong>
+        <small>Informatika</small>
+      </span>
+    </a>
+
+    <div class="search-wrap">
+      <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+      </svg>
+      <input id="search" type="search" placeholder="Cari materi…" autocomplete="off" spellcheck="false" aria-label="Cari materi">
+      <kbd class="search-kbd">/</kbd>
+      <div class="hasil" id="hasil" hidden></div>
+    </div>
+
+    <button class="icon-btn" id="btnTheme" aria-label="Ganti mode terang/gelap" title="Ganti tema">
+      <svg class="ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"></circle><path d="M12 2v2.6M12 19.4V22M4.2 4.2l1.9 1.9M17.9 17.9l1.9 1.9M2 12h2.6M19.4 12H22M4.2 19.8l1.9-1.9M17.9 6.1l1.9-1.9"></path></svg>
+      <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg>
+    </button>
+  </header>
+  <nav class="strip" id="strip" aria-label="Semester dan kelompok materi"></nav>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <nav id="nav" aria-label="Daftar materi"></nav>
+    </aside>
+    <div class="overlay" id="overlay" hidden></div>
+    <main id="main" tabindex="-1"></main>
+  </div>
+  <footer class="kaki" id="kaki"></footer>
+
+  <!-- 1. Wadah data (harus paling atas) -->
+  <script src="js/store.js?v=f3bc5516"></script>
+
+  <!-- 2. Daftar mata kuliah dan judul topik. Isi materinya dimuat saat dibuka (lihat js/muat.js).
+       Setelah mengubah folder /data, jalankan: node tools/buat-daftar.js -->
+  <script src="data/kategori.js?v=eb157159"></script>
+  <script src="data/daftar.js?v=eda689ab"></script>
+
+  <!-- 3. Mesin aplikasi -->
+  <script src="js/highlight.js?v=f7703800"></script>
+  <script src="js/cari.js?v=d1fe3991"></script>
+  <script src="js/muat.js?v=388c1d4e"></script>
+  <script src="js/app.js?v=758cadfb"></script>
+</body>
+</html>

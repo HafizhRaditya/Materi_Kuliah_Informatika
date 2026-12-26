@@ -1,0 +1,2367 @@
+/* ============================================================
+   citra-digital.js — materi Pengolahan Citra Digital
+   (IF21A03, mata kuliah pilihan)
+
+   ============================================================
+   CATATAN KEJUJURAN — HARAP DIBACA
+   ============================================================
+   Mata kuliah ini (3 SKS) BELUM diambil, jadi belum ada slide
+   atau RPS dosen. Kerangkanya disusun dari pokok bahasan yang
+   lazim dan dari rujukan:
+
+     - Gonzalez & Woods, Digital Image Processing
+     - Szeliski, Computer Vision: Algorithms and Applications
+     - Otsu (1979), "A Threshold Selection Method from
+       Gray-Level Histograms"
+     - Canny (1986), "A Computational Approach to Edge
+       Detection"
+
+   Ruang warna, format berkas, dan kompresi (DCT, PSNR) sudah
+   dibahas di Teknologi Multimedia; CNN di Kecerdasan Buatan.
+
+   Semua contoh ditulis dengan Python murni pada gambar kecil
+   buatan, supaya bisa dijalankan tanpa memasang pustaka. Isi
+   `output` disalin dari hasil eksekusinya. Percobaan di "Dari
+   Proyekku" dijalankan untuk catatan ini memakai dataset
+   batu-gunting-kertas dari praktikum Kecerdasan Buatan yang
+   diperkecil dan dijadikan abu-abu; percobaan itu bukan bagian
+   dari tugas aslinya.
+   ============================================================ */
+
+TOPICS.push({
+  id: 'citra-histogram',
+  judul: 'Operasi Titik & Histogram',
+  kategori: 'citra',
+  tag: ['histogram', 'kontras', 'ekualisasi', 'gamma', 'abu-abu', 'persentil', 'operasi titik'],
+  ringkas: 'Histogram menghitung berapa banyak piksel di setiap tingkat terang; dari situ kontras bisa diperbaiki dengan peregangan, ekualisasi, atau gamma, masing-masing dengan akibatnya sendiri.',
+
+  fungsi: `**Memperbaiki terang dan kontras gambar dengan mengubah setiap piksel menurut satu tabel.**
+
+Terpakai di:
+
+- **Foto berkabut atau gelap** — memperjelas sebelum dibaca manusia
+- **Rontgen dan citra satelit** — detail yang tersembunyi di rentang sempit
+- **Praproses** — menyamakan pencahayaan sebelum dikenali mesin
+- **Kamera** — histogram di layar untuk memeriksa pencahayaan`,
+
+  feynman: {
+    inti: `Bayangkan sebuah gedung bertingkat 256 lantai. Lantai 0 gelap total, lantai 255 terang benderang. Setiap piksel menghuni satu lantai.
+
+Pada foto berkabut, semua penghuni **berdesakan di lantai 90 sampai 150**, dan sisanya kosong. Mereka sulit dibedakan karena terlalu dekat.
+
+**Peregangan** menyebarkan mereka: penghuni terendah turun ke lantai 0, tertinggi naik ke 255, sisanya mengikuti dengan jarak yang sama. **Ekualisasi** lebih adil terhadap keramaian: lantai yang penuh diberi ruang lebih luas. Tidak ada penghuni baru yang datang, jadi keterangannya tidak bertambah; hanya lebih mudah dilihat.`,
+    istilah: [
+      { awam: 'jumlah penghuni tiap lantai', teknis: 'histogram' },
+      { awam: 'menyebarkan dengan jarak yang sama', teknis: 'peregangan kontras' },
+      { awam: 'memberi ruang lebih untuk lantai yang ramai', teknis: 'ekualisasi histogram' },
+      { awam: 'menerangkan bagian gelap tanpa menggeser hitam dan putih', teknis: 'koreksi gamma' },
+      { awam: 'satu tabel untuk semua piksel', teknis: 'operasi titik (lookup table)' }
+    ],
+    uji: [
+      'Kenapa ekualisasi tidak menambah keterangan pada gambar?',
+      'Kenapa satu piksel hitam bisa menggagalkan peregangan?',
+      'Kenapa hijau terlihat lebih terang daripada biru?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membaca histogram dan memilih perbaikan kontras yang sesuai.',
+    alat: ['Python', 'OpenCV atau Pillow untuk pekerjaan nyata', 'Beberapa foto gelap dan berkabut'],
+    langkah: [
+      { judul: 'Ubah ke abu-abu',
+        isi: `Pakai bobot 0,299 merah, 0,587 hijau, dan 0,114 biru, tidak dirata-ratakan biasa.` },
+      { judul: 'Gambar histogramnya',
+        isi: `Menumpuk di kiri berarti gelap, di kanan berarti terang, dan sempit berarti kontrasnya rendah.` },
+      { judul: 'Regangkan dengan persentil',
+        isi: `Pakai persentil 1 dan 99 sebagai batas, supaya beberapa piksel rusak tidak menentukan hasilnya.` },
+      { judul: 'Coba ekualisasi lokal',
+        isi: `Untuk foto dengan bagian gelap dan terang sekaligus, CLAHE bekerja per petak dan membatasi penguatannya.` },
+      { judul: 'Bandingkan berdampingan',
+        isi: `Periksa derau dan pita-pita warna yang muncul. Kontras yang tinggi belum tentu gambar yang baik.` }
+    ],
+    cek: [
+      'Histogram sebelum dan sesudah dibandingkan',
+      'Nilai di luar 0–255 dipotong, tidak berputar',
+      'Batas peregangan memakai persentil',
+      'Tabel yang sama dipakai untuk semua gambar yang akan dibandingkan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — satu tabel untuk semua piksel',
+
+  konsep: `
+**Citra digital**
+
+Kisi angka hasil dua pembulatan: **pencuplikan** (berapa banyak piksel) dan **kuantisasi** (berapa banyak tingkat terang). Citra abu-abu 8 bit punya 256 tingkat.
+
+**Operasi titik**
+
+Nilai baru hanya bergantung pada nilai lama piksel itu sendiri, tidak pada tetangganya. Karena cuma ada 256 masukan yang mungkin, hasilnya cukup dihitung sekali dalam **tabel** berisi 256 angka.
+
+- **Negatif** — 255 − v
+- **Peregangan** — (v − min) · 255 / (maks − min)
+- **Gamma** — 255 · (v / 255)^γ; γ kurang dari 1 menerangkan bagian gelap
+- **Ambang** — 0 atau 255
+
+**Ekualisasi histogram**
+
+Nilai baru = 255 × bagian piksel yang nilainya **sama atau lebih gelap**. Tabelnya adalah histogram kumulatif. Hasilnya mendekati rata, tetapi tidak persis, karena satu tingkat tidak bisa dipecah menjadi dua.
+
+**Kapan ekualisasi merugikan**
+
+Kalau sebagian besar gambar adalah latar polos, latar itu menguasai histogram. Ruang yang tersisa untuk objeknya menjadi sempit. Derau di daerah polos juga ikut diperkuat.
+
+**Terang menurut mata**
+
+Mata paling peka terhadap hijau dan paling kurang peka terhadap biru. Itulah sebabnya bobot abu-abunya tidak sama.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`h, kum, tabel = histogram(citra), 0, []
+for v in range(256):
+    kum += h[v]                          # piksel <= v
+    tabel.append(round(255 * kum / (T * L)))
+hasil = [[tabel[v] for v in baris] for baris in citra]`,
+      penjelasan: `
+**Bagian 1**: kontras (simpangan baku) naik dari 10,9 menjadi 46,4 dengan peregangan dan 73,6 dengan ekualisasi. Tetapi **entropinya tidak naik**: 5,47 tetap 5,47, dan ekualisasi malah turun ke 5,44 karena 60 tingkat bergabung menjadi 52. Keterangannya tidak bertambah.
+
+**Bagian 2**: dengan dua piksel rusak bernilai 0 dan 255, peregangan min–maks tidak melakukan apa-apa; kontrasnya tetap 11,3. Dengan persentil, hasilnya 57,7.
+
+**Bagian 3**: gamma 0,5 menaikkan nilai gelap 64 menjadi 128, sedangkan nilai terang 192 hanya naik ke 221.
+
+**Bagian 4**: dengan rata-rata biasa, hijau dan biru murni sama-sama menjadi 85. Dengan bobot, hijau 150 dan biru 29, sesuai dengan yang dilihat mata.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Operasi titik: histogram, peregangan kontras,
+# ekualisasi histogram, dan gamma.
+# ============================================
+import math
+import random
+
+acak = random.Random(2)
+T, L = 64, 64
+# foto berkabut: semua nilai berdesakan di 90..150
+citra = [[min(255, max(0, round(120 + 22 * math.sin(x / 9)
+          * math.cos(y / 11) + acak.gauss(0, 4))))
+          for x in range(L)] for y in range(T)]
+
+
+def histogram(c):
+    h = [0] * 256
+    for baris in c:
+        for v in baris:
+            h[v] += 1
+    return h
+
+
+def ringkas(nama, c):
+    p = sorted(v for b in c for v in b)
+    n = len(p)
+    r = sum(p) / n
+    s = math.sqrt(sum((v - r) ** 2 for v in p) / n)
+    h = histogram(c)
+    e = -sum(k / n * math.log2(k / n) for k in h if k)
+    print(f"  {nama:<18}: {p[0]:3}..{p[-1]:3}  rata {r:5.1f}"
+          f"  kontras {s:4.1f}  tingkat {sum(k > 0 for k in h):3}"
+          f"  entropi {e:.2f}")
+
+
+def terapkan(c, tabel):
+    return [[tabel[v] for v in b] for b in c]
+
+
+print("1) Sebelum dan sesudah")
+ringkas("asli", citra)
+semua = [v for b in citra for v in b]
+lo, hi = min(semua), max(semua)
+regang = [min(255, max(0, round((v - lo) * 255 / (hi - lo))))
+          for v in range(256)]
+ringkas("peregangan", terapkan(citra, regang))
+h, kum, tabel = histogram(citra), 0, []
+for v in range(256):
+    kum += h[v]
+    tabel.append(round(255 * kum / (T * L)))
+ringkas("ekualisasi", terapkan(citra, tabel))
+
+print("\n2) Satu piksel rusak menggagalkan peregangan")
+rusak = [b[:] for b in citra]
+rusak[0][0], rusak[0][1] = 0, 255
+p = sorted(v for b in rusak for v in b)
+for nama, a, b in (("min..maks", p[0], p[-1]),
+                   ("persentil 1..99", p[len(p) // 100],
+                    p[-len(p) // 100])):
+    t = [min(255, max(0, round((v - a) * 255 / (b - a))))
+         for v in range(256)]
+    ringkas(nama, terapkan(rusak, t))
+
+print("\n3) Gamma: nilai 64 (gelap) dan 192 (terang) menjadi")
+for g in (0.5, 1.0, 2.2):
+    f = lambda v: round(255 * (v / 255) ** g)
+    print(f"  gamma {g}: {f(64):3} dan {f(192):3}")
+
+print("\n4) Abu-abu dari warna: rata-rata atau berbobot?")
+for nama, (r, g, b) in (("hijau", (0, 255, 0)), ("biru", (0, 0, 255)),
+                        ("kuning", (255, 255, 0))):
+    print(f"  {nama:<6}: rata-rata {round((r + g + b) / 3):3},"
+          f" berbobot {round(0.299 * r + 0.587 * g + 0.114 * b):3}")`
+  },
+
+  output: `1) Sebelum dan sesudah
+  asli              :  91..151  rata 119.9  kontras 10.9  tingkat  60  entropi 5.47
+  peregangan        :   0..255  rata 122.8  kontras 46.4  tingkat  60  entropi 5.47
+  ekualisasi        :   1..255  rata 130.7  kontras 73.6  tingkat  52  entropi 5.44
+
+2) Satu piksel rusak menggagalkan peregangan
+  min..maks         :   0..255  rata 119.9  kontras 11.3  tingkat  62  entropi 5.47
+  persentil 1..99   :   0..255  rata 126.9  kontras 57.7  tingkat  49  entropi 5.42
+
+3) Gamma: nilai 64 (gelap) dan 192 (terang) menjadi
+  gamma 0.5: 128 dan 221
+  gamma 1.0:  64 dan 192
+  gamma 2.2:  12 dan 137
+
+4) Abu-abu dari warna: rata-rata atau berbobot?
+  hijau : rata-rata  85, berbobot 150
+  biru  : rata-rata  85, berbobot  29
+  kuning: rata-rata 170, berbobot 226`,
+
+  proyek: [
+    {
+      nama: 'Gambar tangan: ekualisasi yang justru merusak (dataset praktikum Kecerdasan Buatan)',
+      isi: `Gambar di dataset praktikumku punya latar hampir putih: rata-rata 48–60% pikselnya bernilai 250 ke atas. Untuk catatan ini kucoba ekualisasi pada satu gambar gunting:
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| kontras seluruh gambar | 26,6 | 80,6 |
+| rentang tangan (persentil 5–95) | 149–213 | 3–49 |
+| lebar rentang tangan | 64 tingkat | 46 tingkat |
+
+Kontras keseluruhan naik tiga kali lipat, tetapi tangannya menjadi **hampir hitam**, dan detail di dalamnya malah menyempit. Latar yang luas memakan sebagian besar ruang.
+
+Satu angka "kontras" untuk seluruh gambar bisa menipu. Untuk gambar seperti ini, lebih baik memisahkan tangannya dulu (topik Segmentasi), lalu memperbaiki kontras di dalamnya saja.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap ekualisasi selalu memperbaiki gambar.',
+      kenapa: 'Latar yang luas menguasai histogram, dan derau ikut diperkuat.',
+      benar: 'Coba peregangan persentil atau CLAHE, lalu bandingkan.'
+    },
+    {
+      salah: 'Menambah kecerahan tanpa memotong nilainya.',
+      kenapa: 'Pada tipe 8 bit, 250 + 10 bisa berputar menjadi 4 sehingga putih menjadi hitam.',
+      benar: 'Hitung di tipe yang lebih lebar, lalu batasi ke 0–255.'
+    },
+    {
+      salah: 'Mengekualisasi kanal merah, hijau, dan biru sendiri-sendiri.',
+      kenapa: 'Perbandingan warnanya berubah, sehingga kulit bisa menjadi kehijauan.',
+      benar: 'Ubah ke YCbCr atau HSV, lalu ekualisasi kanal terangnya saja.'
+    },
+    {
+      salah: 'Menilai gambar dari simpangan bakunya saja.',
+      kenapa: 'Angka itu mencakup latar yang tidak penting.',
+      benar: 'Ukur di daerah objeknya.'
+    }
+  ],
+
+  analogi: `Bayangkan **menyetel volume rekaman** yang suaranya terlalu pelan.
+
+Memutar volume sama dengan peregangan: semuanya membesar dengan perbandingan yang sama, termasuk desis. Kalau di rekaman itu ada satu ketukan meja yang keras, volumenya tidak bisa dinaikkan jauh karena ketukan itu sudah mentok. Itulah "piksel rusak".
+
+Menyetel ulang supaya bagian pelan dan keras sama-sama terdengar jelas mirip dengan ekualisasi: enak untuk mendengar kata-kata, tetapi rasa aslinya berubah.`,
+
+  latihan: [
+    'Citra bernilai 50–100 diregangkan ke 0–255. Menjadi berapa nilai 75?',
+    'Citra 8 piksel bernilai 1, 1, 1, 1, 2, 2, 3, 7 dengan 8 tingkat (0–7). Hitung hasil ekualisasinya.',
+    'Buat tabel gamma 0,4 dan 2,5. Mana yang cocok untuk foto yang terlalu terang?',
+    'Ubah program menjadi ekualisasi per petak 16 × 16. Masalah apa yang terlihat di batas petaknya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-filter',
+  judul: 'Penapisan Spasial & Derau',
+  kategori: 'citra',
+  tag: ['konvolusi', 'filter', 'median', 'gaussian blur', 'derau', 'penajaman', 'PSNR'],
+  ringkas: 'Tapis spasial menghitung piksel baru dari tetangganya; rata-rata menghaluskan tetapi mengaburkan tepi, sedangkan median membuang bintik tanpa merusaknya.',
+
+  fungsi: `**Membersihkan derau dan mengatur ketajaman gambar.**
+
+Terpakai di:
+
+- **Foto malam** — meredam bintik sensor
+- **Pindaian dokumen** — membuang titik hitam dan putih
+- **Praproses** — penghalusan sebelum mencari tepi
+- **Efek foto** — latar kabur, penajaman`,
+
+  feynman: {
+    inti: `Kamu bertanya kepada sembilan orang, "Berapa harga bakso di sini?" Delapan orang menjawab sekitar 15 ribu. Satu orang bercanda, "Satu juta."
+
+Kalau kamu **merata-ratakan**, hasilnya lebih dari seratus ribu. Satu jawaban ngawur merusak semuanya. Kalau kamu mengurutkan jawabannya dan mengambil yang **di tengah**, hasilnya tetap 15 ribu.
+
+Tapis gambar melakukan hal yang sama untuk setiap piksel: bertanya kepada sembilan piksel di sekitarnya. Rata-rata cocok kalau semua jawaban meleset sedikit. Nilai tengah, atau **median**, cocok kalau ada yang ngawur sekali.`,
+    istilah: [
+      { awam: 'bertanya ke piksel sekitar', teknis: 'operasi ketetanggaan' },
+      { awam: 'daftar bobot untuk tiap tetangga', teknis: 'kernel (inti konvolusi)' },
+      { awam: 'ambil nilai tengahnya', teknis: 'tapis median' },
+      { awam: 'bintik hitam dan putih acak', teknis: 'derau garam-lada' },
+      { awam: 'asli ditambah selisihnya dengan versi kabur', teknis: 'unsharp masking' }
+    ],
+    uji: [
+      'Kenapa median menjaga tepi, sedangkan rata-rata tidak?',
+      'Kenapa jendela yang lebih besar tidak selalu lebih baik?',
+      'Kenapa penajaman ikut memperkuat derau?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa memilih tapis yang sesuai dengan jenis deraunya.',
+    alat: ['Python', 'OpenCV untuk pekerjaan nyata', 'Gambar bersih sebagai pembanding'],
+    langkah: [
+      { judul: 'Kenali deraunya',
+        isi: `Perbesar daerah yang seharusnya polos. Bintik ekstrem berarti garam-lada; butiran halus berarti derau Gauss.` },
+      { judul: 'Pilih tapisnya',
+        isi: `Median untuk bintik ekstrem, Gauss untuk butiran halus, bilateral kalau tepinya harus terjaga.` },
+      { judul: 'Mulai dari jendela terkecil',
+        isi: `Coba 3 × 3 dulu. Perbesar hanya kalau deraunya masih terlihat.` },
+      { judul: 'Tentukan perlakuan di pinggir',
+        isi: `Ulangi piksel terdekat atau cerminkan. Mengisi dengan nol membuat bingkai gelap.` },
+      { judul: 'Ukur hasilnya',
+        isi: `Kalau ada gambar bersihnya, hitung PSNR atau SSIM. Kalau tidak, periksa tepi dan tulisan kecil.` }
+    ],
+    cek: [
+      'Jenis derau diketahui sebelum memilih tapis',
+      'Ukuran jendela ganjil',
+      'Pinggir gambar tidak menjadi gelap',
+      'Tepi dan tulisan kecil masih terbaca'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — bertanya kepada tetangga',
+
+  konsep: `
+**Konvolusi**
+
+Geser sebuah kernel ke seluruh gambar. Di setiap posisi, kalikan bobot dengan piksel di bawahnya, lalu jumlahkan. Cara menghitungnya dengan tangan ada di topik CNN. Bedanya: di sini bobotnya **kita tentukan**, di CNN bobotnya **dipelajari**.
+
+Pustaka sering menghitung **korelasi**, yaitu tanpa membalik kernelnya. Untuk kernel simetris hasilnya sama.
+
+**Tapis penghalus**
+
+- **Rata-rata** — semua bobot sama; murah, tetapi meninggalkan pola kotak
+- **Gauss** — bobot mengecil menurut jarak; hasilnya lebih alami
+- **Median** — tidak linear, jadi **bukan** konvolusi
+- **Bilateral** — seperti Gauss, tetapi tetangga yang warnanya jauh berbeda diabaikan
+
+Jumlah bobot tapis penghalus harus 1. Kalau tidak, gambarnya menjadi lebih terang atau lebih gelap.
+
+**Kenapa rata-rata mengurangi derau**
+
+Merata-ratakan n nilai dengan derau bebas mengecilkan simpangan bakunya sebesar akar n. Jendela 3 × 3 mengecilkannya tiga kali. Harganya: tepi yang semula satu langkah menjadi landai.
+
+**Penajaman**
+
+**tajam = asli + k × (asli − kabur)**
+
+Selisihnya berisi tepi dan detail. Kalau k terlalu besar, muncul lingkaran terang dan gelap (halo) di sekitar tepi.
+
+**Tapis terpisah**
+
+Kernel Gauss k × k bisa dipecah menjadi satu lintasan mendatar dan satu tegak. Perkaliannya turun dari k² menjadi 2k per piksel.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`def median(c, r=1):
+    return [[sorted(tetangga(c, y, x, r))[(2 * r + 1) ** 2 // 2]
+             for x in range(N)] for y in range(N)]
+
+def inti_gauss(s, r):
+    k = [math.exp(-(a * a + b * b) / (2 * s * s))
+         for a in range(-r, r + 1) for b in range(-r, r + 1)]
+    return [v / sum(k) for v in k]      # jumlahnya harus 1`,
+      penjelasan: `
+**Garam-lada**: median menaikkan PSNR dari 14,7 ke 28,1 dB. Rata-rata 3 × 3 hanya sampai 21,1, karena bintiknya disebarkan, tidak dibuang.
+
+**Derau Gauss**: median juga menang di sini (27,7 dibandingkan 25,4), karena gambarnya cuma kotak polos bertepi tajam, dan menjaga tepi memberi keuntungan besar. Pada foto yang penuh tekstur, Gauss sering lebih baik.
+
+**Rata-rata 7 × 7** (21,4) malah lebih buruk daripada **tidak ditapis** (22,3). Baris potongannya memperlihatkan sebabnya: tepi 60 → 200 berubah menjadi tangga 80, 100, 120, 140, 160, 180.
+
+**Penajaman** membuat sisi gelap turun ke 18 dan sisi terang naik ke 242. Mata melihatnya sebagai tepi yang lebih tajam, padahal nilai itu tidak ada di gambar aslinya.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Penapisan spasial: rata-rata, Gaussian, dan
+# median melawan dua jenis derau.
+# ============================================
+import math
+import random
+
+N = 48
+bersih = [[200 if 12 <= x < 36 and 12 <= y < 36 else 60
+           for x in range(N)] for y in range(N)]
+acak = random.Random(8)
+batas = lambda v: min(255, max(0, round(v)))
+gauss = [[batas(v + acak.gauss(0, 20)) for v in b] for b in bersih]
+garam = [[(0 if r < 0.05 else 255 if r > 0.95 else v)
+          for v in b for r in [acak.random()]] for b in bersih]
+
+
+def tetangga(c, y, x, r):
+    return [c[min(N - 1, max(0, y + a))][min(N - 1, max(0, x + b))]
+            for a in range(-r, r + 1) for b in range(-r, r + 1)]
+
+
+def konvolusi(c, inti):
+    r = int(math.sqrt(len(inti))) // 2
+    return [[batas(sum(p * q for p, q in
+             zip(tetangga(c, y, x, r), inti)))
+             for x in range(N)] for y in range(N)]
+
+
+def median(c, r=1):
+    return [[sorted(tetangga(c, y, x, r))[(2 * r + 1) ** 2 // 2]
+             for x in range(N)] for y in range(N)]
+
+
+def inti_gauss(s, r):
+    k = [math.exp(-(a * a + b * b) / (2 * s * s))
+         for a in range(-r, r + 1) for b in range(-r, r + 1)]
+    return [v / sum(k) for v in k]
+
+
+def psnr(c):
+    m = sum((p - q) ** 2 for a, b in zip(c, bersih)
+            for p, q in zip(a, b)) / N / N
+    return 10 * math.log10(255 ** 2 / m) if m else float("inf")
+
+
+tapis = (("tanpa tapis", lambda c: c),
+         ("rata-rata 3x3", lambda c: konvolusi(c, [1 / 9] * 9)),
+         ("rata-rata 7x7", lambda c: konvolusi(c, [1 / 49] * 49)),
+         ("Gauss s=1, 5x5", lambda c: konvolusi(c, inti_gauss(1, 2))),
+         ("median 3x3", median))
+print("PSNR (dB), makin tinggi makin mirip aslinya")
+print(f"  {'tapis':<16}{'derau Gauss':>12}{'garam-lada':>12}")
+for nama, f in tapis:
+    print(f"  {nama:<16}{psnr(f(gauss)):12.1f}{psnr(f(garam)):12.1f}")
+
+print("\nPotongan baris 24 di tepi kiri kotak (x = 9..14)")
+for nama, f in tapis:
+    print(f"  {nama:<16}", f(bersih)[24][9:15])
+
+print("\nPenajaman: asli + 1,0 x (asli - kabur)")
+kabur = konvolusi(bersih, inti_gauss(1, 2))
+tajam = [[batas(2 * p - q) for p, q in zip(a, b)]
+         for a, b in zip(bersih, kabur)]
+print(f"  {'hasil':<16}", tajam[24][9:15])
+
+print("\nTapis Gauss terpisah: 2D k x k menjadi 2 kali 1D")
+for k in (3, 7, 15, 31):
+    print(f"  {k:2} x {k:<2}: {k * k:3} perkalian -> {2 * k:2}")`
+  },
+
+  output: `PSNR (dB), makin tinggi makin mirip aslinya
+  tapis            derau Gauss  garam-lada
+  tanpa tapis             22.3        14.7
+  rata-rata 3x3           24.5        21.1
+  rata-rata 7x7           21.4        20.3
+  Gauss s=1, 5x5          25.4        21.8
+  median 3x3              27.7        28.1
+
+Potongan baris 24 di tepi kiri kotak (x = 9..14)
+  tanpa tapis      [60, 60, 60, 200, 200, 200]
+  rata-rata 3x3    [60, 60, 107, 153, 200, 200]
+  rata-rata 7x7    [80, 100, 120, 140, 160, 180]
+  Gauss s=1, 5x5   [60, 68, 102, 158, 192, 200]
+  median 3x3       [60, 60, 60, 200, 200, 200]
+
+Penajaman: asli + 1,0 x (asli - kabur)
+  hasil            [60, 52, 18, 242, 208, 200]
+
+Tapis Gauss terpisah: 2D k x k menjadi 2 kali 1D
+   3 x 3 :   9 perkalian ->  6
+   7 x 7 :  49 perkalian -> 14
+  15 x 15: 225 perkalian -> 30
+  31 x 31: 961 perkalian -> 62`,
+
+  proyek: [
+    {
+      nama: 'Gambar gunting berbintik: 13 menjadi 40 dB (dataset praktikum Kecerdasan Buatan)',
+      isi: `Untuk catatan ini kuambil satu gambar gunting dari dataset praktikum (150 × 150, abu-abu), lalu 10% pikselnya kurusak menjadi hitam atau putih:
+
+| Perlakuan | PSNR | Tangan yang terpisah (IoU) |
+|---|---|---|
+| dibiarkan berbintik | 13,4 dB | 0,04 |
+| rata-rata 3 × 3 | 21,4 dB | 0,65 |
+| median 3 × 3 | 40,5 dB | 0,99 |
+
+Kolom terakhir mengukur seberapa tepat tangan bisa dipisahkan dari latar dengan ambang Otsu, dibandingkan dengan hasil pada gambar bersih. Tanpa penapisan, ambangnya terkecoh oleh bintik hitam dan tangannya **hampir seluruhnya hilang**. Dengan median, hasilnya nyaris sama seperti tidak pernah rusak.
+
+Satu tapis kecil di awal menentukan apakah semua tahap sesudahnya berhasil.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memakai rata-rata untuk bintik hitam-putih.',
+      kenapa: 'Nilai ekstrem ikut dihitung dan menyebar ke tetangganya.',
+      benar: 'Pakai median.'
+    },
+    {
+      salah: 'Memperbesar jendela sampai deraunya hilang total.',
+      kenapa: 'Tepi dan tulisan ikut hilang sebelum itu.',
+      benar: 'Berhenti di ukuran terkecil yang cukup.'
+    },
+    {
+      salah: 'Kernel penghalus yang jumlah bobotnya tidak 1.',
+      kenapa: 'Terang gambar berubah.',
+      benar: 'Bagi setiap bobot dengan jumlahnya.'
+    },
+    {
+      salah: 'Menajamkan sebelum membersihkan derau.',
+      kenapa: 'Derau juga perubahan tajam, sehingga ikut diperkuat.',
+      benar: 'Bersihkan dulu, baru tajamkan.'
+    }
+  ],
+
+  analogi: `Bayangkan **juri lomba** yang memberi nilai, dan salah satunya memihak temannya.
+
+Kalau nilainya dirata-ratakan, juri curang itu menggeser hasilnya. Karena itu di banyak lomba nilai tertinggi dan terendah dibuang dulu. Median adalah bentuk paling tegas dari aturan itu: semua dibuang kecuali yang di tengah.
+
+Penajaman lain lagi. Itu seperti **karikatur**: ciri yang berbeda dari wajah rata-rata sengaja dilebih-lebihkan supaya mudah dikenali.`,
+
+  latihan: [
+    'Jendela berisi 10, 12, 11, 255, 13, 12, 10, 0, 11. Hitung rata-rata dan mediannya.',
+    'Tunjukkan bahwa kernel [1, 2, 1] tegak dikalikan [1, 2, 1] mendatar menghasilkan kernel 3 × 3. Berapa pembaginya?',
+    'Naikkan garam-lada menjadi 40%. Apakah median 3 × 3 masih cukup? Coba dijalankan dua kali.',
+    'Buat tapis bilateral sederhana, lalu bandingkan PSNR-nya pada derau Gauss.'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-tepi',
+  judul: 'Deteksi Tepi: Sobel & Canny',
+  kategori: 'citra',
+  tag: ['deteksi tepi', 'sobel', 'canny', 'gradien', 'histeresis', 'non-maximum suppression', 'arah gradien'],
+  ringkas: 'Tepi adalah tempat terang berubah mendadak; Sobel mengukur perubahan itu, lalu gagasan Canny menipiskannya menjadi garis dan memakai dua ambang supaya garis lemah yang tersambung tidak hilang.',
+
+  fungsi: `**Menemukan garis batas benda dari perubahan terang.**
+
+Terpakai di:
+
+- **Pemindai dokumen** — mencari pinggir kertas
+- **Jalur kendaraan** — garis marka
+- **Pemeriksaan pabrik** — retak dan ukuran benda
+- **Ciri bentuk** — masukan untuk pengenalan objek`,
+
+  feynman: {
+    inti: `Kamu berjalan di atas gambar dengan mata tertutup. Terang adalah ketinggian. Di daerah polos, jalannya datar. Di batas benda, tiba-tiba ada **tanjakan curam**.
+
+Sobel adalah alat pengukur kemiringan: ia bertanya, "seberapa curam di sini, dan menghadap ke mana?" Masalahnya, tanjakan punya lebar, jadi garisnya tebal.
+
+Canny merapikannya. Pertama, simpan **puncak kecuramannya saja**. Kedua, pakai dua batas: yang sangat curam pasti tepi, yang agak curam hanya diterima kalau **tersambung** ke yang pasti. Persis seperti menelusuri jalan setapak: bagian yang samar tetap kamu percayai kalau menyambung ke jalan yang jelas.`,
+    istilah: [
+      { awam: 'seberapa curam', teknis: 'besar gradien' },
+      { awam: 'menghadap ke mana', teknis: 'arah gradien' },
+      { awam: 'simpan puncaknya saja', teknis: 'non-maximum suppression' },
+      { awam: 'dua batas, lalu ikuti sambungannya', teknis: 'histeresis' },
+      { awam: 'menghaluskan dulu supaya bintik tidak dianggap tepi', teknis: 'penghalusan Gauss' }
+    ],
+    uji: [
+      'Kenapa hasil Sobel tebal, dan bagaimana ditipiskan?',
+      'Kenapa dua ambang lebih baik daripada satu?',
+      'Kenapa arah gradien tegak lurus terhadap garis tepinya?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa mencari tepi, memahami setiap tahap Canny, dan mengatur ambangnya.',
+    alat: ['Python', 'cv2.Canny untuk pekerjaan nyata', 'Gambar dengan benda terang dan redup'],
+    langkah: [
+      { judul: 'Haluskan dulu',
+        isi: `Tapis Gauss kecil, misalnya sigma 1. Tanpanya, derau menjadi tepi palsu.` },
+      { judul: 'Hitung gradien',
+        isi: `Sobel arah mendatar dan tegak, lalu besar dan arahnya.` },
+      { judul: 'Tipiskan',
+        isi: `Bandingkan setiap piksel dengan dua tetangga **di sepanjang arah gradien**. Buang kalau bukan yang terbesar.` },
+      { judul: 'Pasang ambang tinggi dan rendah',
+        isi: `Mulai dengan perbandingan 2 : 1 atau 3 : 1. Naikkan ambang tinggi kalau tepi palsunya banyak.` },
+      { judul: 'Periksa sambungannya',
+        isi: `Garis yang terputus berarti ambang rendahnya terlalu tinggi.` }
+    ],
+    cek: [
+      'Gambar dihaluskan sebelum gradien dihitung',
+      'Garis tepinya setebal satu piksel',
+      'Benda yang redup tidak hilang',
+      'Ambang diuji pada beberapa gambar, tidak hanya satu'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — dari tanjakan menjadi garis',
+
+  konsep: `
+**Gradien**
+
+Turunan mendatar gx dan tegak gy menyusun satu anak panah:
+
+- **besar** = √(gx² + gy²)
+- **arah** = atan2(gy, gx)
+
+Anak panahnya menunjuk ke arah terang naik paling cepat, jadi selalu **tegak lurus** terhadap garis tepi.
+
+**Kernel Sobel**
+
+Untuk gx: [−1 0 1], [−2 0 2], [−1 0 1]. Kolom kiri dan kanan mengukur perubahan, sedangkan bobot 1-2-1 menghaluskan sedikit di arah lain. Prewitt memakai 1-1-1. Untuk tepi tegak setinggi d, hasilnya 4d.
+
+**Laplacian**
+
+Turunan kedua. Tepi berada di tempat nilainya melintasi nol. Ia tidak memberi arah dan sangat peka terhadap derau, sehingga biasanya dipakai setelah penghalusan Gauss (LoG).
+
+**Empat tahap Canny**
+
+1. Haluskan dengan Gauss
+2. Hitung besar dan arah gradien
+3. Tipiskan dengan non-maximum suppression
+4. Ambang ganda dan penelusuran sambungan (histeresis)
+
+**Yang tidak bisa dilakukan**
+
+Tepi menandai **perubahan terang**, tidak selalu batas benda. Bayangan, tulisan di baju, dan pantulan juga menghasilkan tepi. Sebaliknya, benda yang seterang latarnya tidak punya tepi sama sekali.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`def tipiskan(m, a):
+    """Pertahankan hanya puncak di sepanjang arah gradien."""
+    ...
+    dy, dx = ((0, 1), (1, 1), (1, 0), (1, -1))[
+        round(a[y][x] / 45) % 4]
+    if (m[y][x] >= at(m, y + dy, x + dx)
+            and m[y][x] > at(m, y - dy, x - dx)):
+        h[y][x] = m[y][x]`,
+      penjelasan: `
+Gambarnya berisi cakram terang (170) dan kotak redup (95) di latar 60. Demi ringkasnya, tahap penghalusan dilewati karena deraunya kecil.
+
+**Bagian 1 dan 2**: Sobel menandai 146 piksel dengan garis setebal dua piksel. Setelah ditipiskan tersisa 64, dan bentuk keduanya tetap terbaca.
+
+**Bagian 3**: ambang tunggal 300 hanya menyisakan cakram. Kotak redup beda terangnya 35, jadi gradiennya sekitar 4 × 35 = 140, jauh di bawah 300.
+
+**Bagian 4**: menurunkan ambang rendah ke 90 dengan ambang tinggi 300 **tidak** mengembalikan kotak itu, karena tidak ada satu pun bagiannya yang "pasti". Ambang tinggi 120 baru menangkapnya. Ambang rendah 20 menambah 5 piksel yang tersambung.
+
+**Bagian 5**: sisi tegak kotak punya arah gradien 176°, yaitu mendatar, dan sisi mendatarnya 86°, yaitu tegak.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Deteksi tepi: Sobel, penipisan, dan ambang
+# ganda (gagasan utama Canny).
+# ============================================
+import math
+import random
+
+T, L = 14, 30
+acak = random.Random(6)
+citra = [[(170 if (x - 9) ** 2 + ((y - 7) * 1.6) ** 2 < 60 else
+           95 if x >= 21 and 3 <= y <= 10 else 60)
+          + acak.gauss(0, 4) for x in range(L)] for y in range(T)]
+at = lambda c, y, x: c[min(T - 1, max(0, y))][min(L - 1, max(0, x))]
+SX = ((-1, 0, 1), (-2, 0, 2), (-1, 0, 1))
+
+
+def sobel(c):
+    besar = [[0.0] * L for _ in range(T)]
+    arah = [[0.0] * L for _ in range(T)]
+    for y in range(T):
+        for x in range(L):
+            gx = sum(SX[a][b] * at(c, y + a - 1, x + b - 1)
+                     for a in range(3) for b in range(3))
+            gy = sum(SX[b][a] * at(c, y + a - 1, x + b - 1)
+                     for a in range(3) for b in range(3))
+            besar[y][x] = math.hypot(gx, gy)
+            arah[y][x] = math.degrees(math.atan2(gy, gx)) % 180
+    return besar, arah
+
+
+def tipiskan(m, a):
+    """Pertahankan hanya puncak di sepanjang arah gradien."""
+    h = [[0.0] * L for _ in range(T)]
+    for y in range(T):
+        for x in range(L):
+            dy, dx = ((0, 1), (1, 1), (1, 0), (1, -1))[
+                round(a[y][x] / 45) % 4]
+            if (m[y][x] >= at(m, y + dy, x + dx)
+                    and m[y][x] > at(m, y - dy, x - dx)):
+                h[y][x] = m[y][x]
+    return h
+
+
+def ambang_ganda(m, rendah, tinggi):
+    ya = {(y, x) for y in range(T) for x in range(L)
+          if m[y][x] >= tinggi}
+    antre = list(ya)
+    while antre:
+        y, x = antre.pop()
+        for a in (-1, 0, 1):
+            for b in (-1, 0, 1):
+                q = (y + a, x + b)
+                if (q not in ya and 0 <= q[0] < T and 0 <= q[1] < L
+                        and m[q[0]][q[1]] >= rendah):
+                    ya.add(q)
+                    antre.append(q)
+    return ya
+
+
+def gambar(judul, ya):
+    print(f"{judul} ({len(ya)} piksel)")
+    for y in range(T):
+        print("  " + "".join("#" if (y, x) in ya else "."
+                             for x in range(L)))
+
+
+m, a = sobel(citra)
+pilih = lambda c, t: {(y, x) for y in range(T) for x in range(L)
+                      if c[y][x] >= t}
+gambar("1) Sobel, ambang 90", pilih(m, 90))
+tipis = tipiskan(m, a)
+gambar("\n2) Setelah ditipiskan, ambang 90", pilih(tipis, 90))
+gambar("\n3) Ambang tunggal 300 kehilangan kotak redup",
+       pilih(tipis, 300))
+print("\n4) Banyak piksel tepi menurut ambang ganda")
+for r, t in ((300, 300), (90, 300), (90, 120), (20, 120)):
+    print(f"  rendah {r:3}, tinggi {t}: {len(ambang_ganda(tipis, r, t))}")
+print("\n5) Arah gradien: tepi tegak dan mendatar pada kotak redup")
+print(f"  sisi kiri kotak (6,21): {a[6][21]:5.1f} derajat")
+print(f"  sisi atas kotak (3,25): {a[3][25]:5.1f} derajat")`
+  },
+
+  output: `1) Sobel, ambang 90 (146 piksel)
+  ..............................
+  ..............................
+  ....###########......#########
+  ..###############...##########
+  .#####.......#####..##........
+  .###...........###..##........
+  .##.............##..##........
+  .##.............##..##........
+  .##.............##..##........
+  .###...........###..##........
+  .#####.......#####..##########
+  ..###############....#########
+  ....###########...............
+  ..............................
+
+2) Setelah ditipiskan, ambang 90 (64 piksel)
+  ..............................
+  ..............................
+  ......#...###.................
+  ....##.###...##......#########
+  ..##...........##....#........
+  ..#.............#....#........
+  .#..............#...#.........
+  ..#.............#...#.........
+  ..#.............#....#........
+  ..#.............#....#........
+  ..##...........##....#####.###
+  ....##.#####.##...........#...
+  ......#.....#.................
+  ..............................
+
+3) Ambang tunggal 300 kehilangan kotak redup (40 piksel)
+  ..............................
+  ..............................
+  ......#...###.................
+  ....##.###...##...............
+  ..##...........##.............
+  ..#.............#.............
+  .#..............#.............
+  ..#.............#.............
+  ..#.............#.............
+  ..#.............#.............
+  ..##...........##.............
+  ....##.#####.##...............
+  ......#.....#.................
+  ..............................
+
+4) Banyak piksel tepi menurut ambang ganda
+  rendah 300, tinggi 300: 40
+  rendah  90, tinggi 300: 40
+  rendah  90, tinggi 120: 64
+  rendah  20, tinggi 120: 69
+
+5) Arah gradien: tepi tegak dan mendatar pada kotak redup
+  sisi kiri kotak (6,21): 176.4 derajat
+  sisi atas kotak (3,25):  86.1 derajat`,
+
+  proyek: [
+    {
+      nama: 'Garis luar tangan dengan empat ambang (dataset praktikum Kecerdasan Buatan)',
+      isi: `Pada satu gambar gunting berukuran 150 × 150, hasil Sobel kubandingkan dengan garis luar tangan yang didapat dari segmentasi:
+
+| Ambang | Ditandai tepi | Berada di dekat garis luar | Garis luar tertangkap |
+|---|---|---|---|
+| 50 | 8,0% | 75% | 85% |
+| 100 | 4,6% | 94% | 83% |
+| 200 | 2,6% | 100% | 71% |
+| 300 | 1,2% | 100% | 43% |
+
+Ambang rendah menangkap lebih banyak garis luar, tetapi seperempat tandanya berada di **tempat lain**. Ambang tinggi bersih, tetapi separuh lebih garisnya hilang. Ini tawar-menawar presisi dan recall yang sama dengan topik Regresi Logistik di Machine Learning.
+
+Ambang 100 paling seimbang di gambar ini. Bahkan ambang terendah pun tidak menangkap semuanya: kemungkinan karena bagian tangan yang terang hampir menyatu dengan latar putih.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Mencari tepi pada gambar berderau tanpa menghaluskan.',
+      kenapa: 'Setiap bintik adalah perubahan terang yang tajam.',
+      benar: 'Haluskan dengan Gauss dulu.'
+    },
+    {
+      salah: 'Memakai satu ambang untuk semua gambar.',
+      kenapa: 'Gambar yang lebih gelap punya gradien lebih kecil.',
+      benar: 'Sesuaikan dengan persentil gradien, atau pakai ambang ganda.'
+    },
+    {
+      salah: 'Menganggap tepi sama dengan batas benda.',
+      kenapa: 'Bayangan dan tekstur juga menghasilkan tepi.',
+      benar: 'Gabungkan dengan segmentasi atau pengetahuan tentang bentuknya.'
+    },
+    {
+      salah: 'Menghitung gradien dalam tipe 8 bit tanpa tanda.',
+      kenapa: 'Tepi dari terang ke gelap bernilai negatif dan terpotong menjadi nol.',
+      benar: 'Pakai tipe bertanda atau pecahan, baru ambil besarnya.'
+    }
+  ],
+
+  analogi: `Bayangkan **menelusuri sungai di peta kabur**.
+
+Beberapa ruas tergambar biru tua: itu pasti sungai. Ruas lain biru muda, bisa sungai, bisa noda kopi. Kamu tidak menerima semua biru muda, dan juga tidak membuang semuanya. Kamu menerima yang **menyambung** ke biru tua.
+
+Noda kopi di tengah sawah tidak menyambung ke mana-mana, jadi kamu abaikan. Itulah histeresis.`,
+
+  latihan: [
+    'Hitung gx dan gy Sobel untuk jendela [10 10 80], [10 10 80], [10 10 80]. Berapa besar dan arahnya?',
+    'Hapus penipisan dari program. Apa yang terjadi pada hasil ambang ganda?',
+    'Tambahkan derau bersimpangan baku 20, lalu bandingkan hasil dengan dan tanpa penghalusan.',
+    'Bagaimana cara memilih ambang tinggi secara otomatis dari sebaran gradien?'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-segmentasi',
+  judul: 'Segmentasi: Otsu & Komponen Terhubung',
+  kategori: 'citra',
+  tag: ['segmentasi', 'otsu', 'ambang adaptif', 'komponen terhubung', 'IoU', 'latar', 'pelabelan'],
+  ringkas: 'Segmentasi memisahkan benda dari latar; Otsu mencari ambangnya sendiri dari histogram, ambang lokal mengatasi bayangan, dan pelabelan komponen menghitung bendanya.',
+
+  fungsi: `**Memisahkan "benda" dari "latar", lalu menghitung dan mengukurnya.**
+
+Terpakai di:
+
+- **Menghitung sel, butir beras, atau pil**
+- **OCR** — memisahkan huruf dari kertas
+- **Pemeriksaan pabrik** — ada bagian yang hilang atau tidak
+- **Potong latar** — sebelum gambar dikenali mesin`,
+
+  feynman: {
+    inti: `Kamu menaburkan kancing hitam di kertas putih dan ingin menghitungnya. Langkah pertama: tentukan **seberapa gelap** sesuatu harus dianggap kancing. Langkah kedua: hitung **gumpalan** gelapnya.
+
+Otsu menentukan batas gelap itu sendiri. Ia mencoba semua batas yang mungkin dan memilih yang membuat kedua kelompok, gelap dan terang, paling berjauhan.
+
+Lalu ada yang berdiri menghalangi lampu, dan separuh kertas tertutup bayangan. Kertas di dalam bayangan sekarang segelap kancing. Satu batas untuk semua tidak lagi bekerja. Solusinya: jangan tanya "apakah ini gelap?", tanyakan "apakah ini **lebih gelap daripada sekitarnya**?"`,
+    istilah: [
+      { awam: 'batas gelap yang dicari otomatis', teknis: 'ambang Otsu' },
+      { awam: 'lebih gelap daripada sekitarnya', teknis: 'ambang lokal (adaptif)' },
+      { awam: 'satu gumpalan piksel yang bersentuhan', teknis: 'komponen terhubung' },
+      { awam: 'irisan dibagi gabungan dengan jawaban benar', teknis: 'IoU' },
+      { awam: 'bersentuhan lewat sisi, atau juga lewat sudut', teknis: 'ketetanggaan-4 dan ketetanggaan-8' }
+    ],
+    uji: [
+      'Kapan Otsu gagal, walaupun bendanya jelas terlihat?',
+      'Kenapa dua kancing yang menempel terhitung satu?',
+      'Apa beda ketetanggaan-4 dan ketetanggaan-8?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa memisahkan benda dari latar, menghitungnya, dan mengukur ketepatannya.',
+    alat: ['Python', 'OpenCV untuk pekerjaan nyata', 'Foto benda dengan jawaban yang ditandai manual'],
+    langkah: [
+      { judul: 'Lihat histogramnya',
+        isi: `Dua gundukan yang terpisah berarti Otsu cocok. Satu gundukan lebar berarti ada bayangan atau beda terangnya terlalu kecil.` },
+      { judul: 'Bersihkan derau',
+        isi: `Median 3 × 3 sebelum mencari ambang.` },
+      { judul: 'Pilih ambang',
+        isi: `Cahaya rata: Otsu. Ada bayangan: ambang lokal dengan jendela **lebih besar daripada bendanya**.` },
+      { judul: 'Labeli dan saring',
+        isi: `Beri nomor tiap komponen, lalu buang yang terlalu kecil.` },
+      { judul: 'Ukur dengan IoU',
+        isi: `Bandingkan dengan beberapa gambar yang kamu tandai sendiri. Jangan hanya mengandalkan mata.` }
+    ],
+    cek: [
+      'Pencahayaan diperiksa sebelum memilih metode',
+      'Jendela ambang lokal lebih besar daripada benda',
+      'Komponen kecil disaring dengan batas yang jelas alasannya',
+      'Hasil dibandingkan dengan jawaban manual'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — satu batas atau batas yang ikut menyesuaikan',
+
+  konsep: `
+**Ambang global**
+
+Piksel dengan nilai di bawah t adalah benda, sisanya latar. Seluruh masalahnya adalah memilih t.
+
+**Metode Otsu**
+
+Untuk setiap t, bagi piksel menjadi dua kelompok dan hitung **ragam antarkelompok**:
+
+**w₀ · w₁ · (μ₀ − μ₁)²**
+
+w adalah banyak piksel tiap kelompok dan μ rata-ratanya. Pilih t yang terbesar. Ini sama dengan mencari pembagian yang membuat isi setiap kelompok paling seragam. Cukup satu lintasan pada 256 tingkat.
+
+Otsu bekerja baik kalau histogramnya bergunduk dua dan ukurannya tidak terlalu timpang.
+
+**Ambang lokal**
+
+Bandingkan setiap piksel dengan **rata-rata di jendelanya**, dikurangi sedikit selisih. Selisih itu mencegah derau di daerah polos ditandai sebagai benda. Dengan tabel jumlah kumulatif (integral image), biayanya tetap berapa pun besar jendelanya.
+
+**Pelabelan komponen terhubung**
+
+Telusuri gambar. Setiap menemukan piksel benda yang belum bernomor, beri nomor baru dan sebarkan ke semua yang tersambung. Itu **BFS atau DFS** pada kisi, seperti di Struktur Data.
+
+**Benda yang menempel**
+
+Komponennya menjadi satu. Cara memisahkannya: erosi (topik berikutnya) atau **watershed**.
+
+**Segmentasi masa kini**
+
+U-Net dan model sejenis memberi label untuk setiap piksel dan bisa membedakan jenis benda. Untuk kertas putih dengan benda gelap, Otsu masih cukup, jauh lebih cepat, dan tidak memerlukan data latih.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`for t in range(256):
+    w += h[t]                  # piksel sampai tingkat t
+    s += t * h[t]
+    if 0 < w < n:
+        selisih = s / w - (total - s) / (n - w)
+        terbaik = max(terbaik, (w * (n - w) * selisih ** 2, t))`,
+      penjelasan: `
+**Bagian 1**: dengan cahaya rata, Otsu memilih 176 dan hasilnya sempurna (IoU 1,00): empat benda dengan luas 69, 24, 72, dan 15 piksel. Penomorannya mengikuti urutan ditemukan dari atas.
+
+**Bagian 2**: pada bayangan 60, Otsu masih benar. Pada 120, IoU-nya turun ke 0,60, dan pada 160 ke 0,45, karena kertas di kanan sudah segelap benda di kiri. Ambang lokal bertahan di 0,97.
+
+**Bagian 3**: selisih yang terlalu kecil (4) membuat derau ikut ditandai: 9 komponen. Menyaring komponen di bawah 8 piksel mengembalikannya menjadi 4.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Segmentasi: ambang Otsu, ambang lokal, dan
+# pelabelan komponen terhubung.
+# ============================================
+import random
+
+T, L = 16, 44
+acak = random.Random(12)
+benda = [[(x - 7) ** 2 + (y - 7) ** 2 <= 20
+          or (17 <= x <= 25 and 4 <= y <= 11)
+          or (33 <= x <= 40 and 3 <= y <= 5)
+          or (35 <= x <= 37 and 9 <= y <= 13)
+          for x in range(L)] for y in range(T)]
+
+
+def foto(bayangan):
+    """Benda gelap di kertas terang; kanan makin gelap."""
+    return [[max(0, min(255, round((90 if benda[y][x] else 200)
+             - bayangan * x / L + acak.gauss(0, 8))))
+             for x in range(L)] for y in range(T)]
+
+
+def otsu(c):
+    h = [0] * 256
+    for b in c:
+        for v in b:
+            h[v] += 1
+    n, total = T * L, sum(i * k for i, k in enumerate(h))
+    w = s = 0
+    terbaik = (-1, 0)
+    for t in range(256):
+        w += h[t]
+        s += t * h[t]
+        if 0 < w < n:
+            selisih = s / w - (total - s) / (n - w)
+            terbaik = max(terbaik, (w * (n - w) * selisih ** 2, t))
+    return terbaik[1]
+
+
+def lokal(c, r, c0):
+    h = []
+    for y in range(T):
+        b = []
+        for x in range(L):
+            j = [c[p][q] for p in range(max(0, y - r), min(T, y + r + 1))
+                 for q in range(max(0, x - r), min(L, x + r + 1))]
+            b.append(c[y][x] < sum(j) / len(j) - c0)
+        h.append(b)
+    return h
+
+
+def label(b):
+    lab, ukuran = {}, []
+    for y in range(T):
+        for x in range(L):
+            if b[y][x] and (y, x) not in lab:
+                ukuran.append(0)
+                antre = [(y, x)]
+                lab[y, x] = len(ukuran)
+                while antre:
+                    p, q = antre.pop()
+                    ukuran[-1] += 1
+                    for r, s in ((p+1, q), (p-1, q), (p, q+1), (p, q-1)):
+                        if (0 <= r < T and 0 <= s < L and b[r][s]
+                                and (r, s) not in lab):
+                            lab[r, s] = len(ukuran)
+                            antre.append((r, s))
+    return lab, ukuran
+
+
+def iou(b):
+    i = sum(p and q for a, d in zip(b, benda) for p, q in zip(a, d))
+    g = sum(p or q for a, d in zip(b, benda) for p, q in zip(a, d))
+    return i / g
+
+
+rata = foto(0)
+t = otsu(rata)
+b = [[v <= t for v in r] for r in rata]
+lab, uk = label(b)
+print(f"1) Cahaya rata: ambang Otsu {t}, IoU {iou(b):.2f},"
+      f" {len(uk)} benda, luas {uk}")
+for y in range(T):
+    print("  " + "".join(str(lab.get((y, x), ".")) for x in range(L)))
+
+print("\n2) Sisi kanan tertutup bayangan")
+for g in (60, 120, 160):
+    c = foto(g)
+    t = otsu(c)
+    o = [[v <= t for v in r] for r in c]
+    k = lokal(c, 7, 12)
+    print(f"  bayangan {g:3}: Otsu {t:3} IoU {iou(o):.2f}"
+          f"   ambang lokal IoU {iou(k):.2f}")
+
+print("\n3) Menghitung benda setelah membuang komponen < 8 piksel")
+for c0 in (12, 4):
+    _, uk = label(lokal(foto(120), 7, c0))
+    print(f"  selisih {c0:2}: mentah {len(uk):2} komponen, disaring"
+          f" {sum(u >= 8 for u in uk)}")`
+  },
+
+  output: `1) Cahaya rata: ambang Otsu 176, IoU 1.00, 4 benda, luas [69, 24, 72, 15]
+  ............................................
+  ............................................
+  ............................................
+  .....11111.......................22222222...
+  ....1111111......333333333.......22222222...
+  ...111111111.....333333333.......22222222...
+  ...111111111.....333333333..................
+  ...111111111.....333333333..................
+  ...111111111.....333333333..................
+  ...111111111.....333333333.........444......
+  ....1111111......333333333.........444......
+  .....11111.......333333333.........444......
+  ...................................444......
+  ...................................444......
+  ............................................
+  ............................................
+
+2) Sisi kanan tertutup bayangan
+  bayangan  60: Otsu 126 IoU 1.00   ambang lokal IoU 1.00
+  bayangan 120: Otsu 107 IoU 0.60   ambang lokal IoU 0.99
+  bayangan 160: Otsu 103 IoU 0.45   ambang lokal IoU 0.97
+
+3) Menghitung benda setelah membuang komponen < 8 piksel
+  selisih 12: mentah  4 komponen, disaring 4
+  selisih  4: mentah  9 komponen, disaring 4`,
+
+  proyek: [
+    {
+      nama: 'Tangan di bawah bayangan buatan (dataset praktikum Kecerdasan Buatan)',
+      isi: `Gambar di dataset praktikumku punya latar putih yang rata, sehingga Otsu bekerja baik. Pada satu gambar gunting, ambangnya 218 dan hasilnya **satu** komponen utuh seluas 4.534 piksel.
+
+Lalu kutambahkan bayangan buatan yang makin gelap ke arah kanan:
+
+| Bayangan di tepi kanan | IoU Otsu | IoU ambang lokal |
+|---|---|---|
+| 60 tingkat | 0,42 | 0,82 |
+| 120 tingkat | 0,38 | 0,77 |
+| 160 tingkat | 0,38 | 0,75 |
+
+Bayangan ringan saja sudah merusak Otsu, karena beda antara tangan (median 192) dan latar (254) cuma sekitar 60 tingkat. Itu persis sebesar bayangannya.
+
+Ambang lokal jauh lebih tahan, tetapi tidak sempurna. Ini juga peringatan untuk model yang dilatih pada gambar berlatar putih bersih: foto kamar sungguhan hampir selalu berbayangan.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memakai Otsu pada foto dengan bayangan.',
+      kenapa: 'Satu ambang tidak bisa membedakan latar gelap dari benda.',
+      benar: 'Pakai ambang lokal, atau ratakan pencahayaannya dulu.'
+    },
+    {
+      salah: 'Jendela ambang lokal lebih kecil daripada bendanya.',
+      kenapa: 'Di tengah benda, sekitarnya juga benda, sehingga bagian tengahnya berlubang.',
+      benar: 'Pilih jendela yang lebih besar daripada benda terbesar.'
+    },
+    {
+      salah: 'Menghitung komponen tanpa menyaring.',
+      kenapa: 'Setiap bintik dihitung sebagai benda.',
+      benar: 'Buang komponen yang terlalu kecil.'
+    },
+    {
+      salah: 'Menilai segmentasi dengan akurasi piksel.',
+      kenapa: 'Kalau bendanya hanya 5% dari gambar, "semua latar" sudah benar 95%.',
+      benar: 'Pakai IoU.'
+    }
+  ],
+
+  analogi: `Bayangkan **menyortir murid menurut tinggi** menjadi "tinggi" dan "pendek", tanpa penggaris.
+
+Otsu menjajarkan semuanya, lalu mencari celah yang membuat kedua kelompok paling berbeda. Cara itu berhasil kalau mereka memang terdiri dari dua kelompok, misalnya kelas 1 dan kelas 6.
+
+Sekarang sebagian murid berdiri di tanah yang miring. Yang di atas tampak tinggi semua. Lebih adil membandingkan setiap murid dengan **teman di sebelahnya**.`,
+
+  latihan: [
+    'Piksel: 10, 12, 11, 200, 210, 205. Hitung ragam antarkelompok untuk t = 12 dan t = 200.',
+    'Ganti ketetanggaan-4 dengan ketetanggaan-8. Gambar seperti apa yang hasilnya berbeda?',
+    'Pada bagian 2, kecilkan jendela lokal menjadi r = 2. Apa yang terjadi pada kotak besarnya?',
+    'Rancang cara menghitung koin yang saling menempel di sebuah foto.'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-morfologi',
+  judul: 'Morfologi & Ciri Bentuk',
+  kategori: 'citra',
+  tag: ['morfologi', 'erosi', 'dilasi', 'opening', 'closing', 'kebulatan', 'ciri bentuk'],
+  ringkas: 'Erosi mengikis dan dilasi menebalkan; gabungannya membersihkan hasil segmentasi, lalu ciri seperti luas dan kebulatan merangkum bentuk benda menjadi beberapa angka.',
+
+  fungsi: `**Merapikan gambar hitam-putih hasil segmentasi, lalu mengukur bentuknya.**
+
+Terpakai di:
+
+- **Membersihkan bintik dan lubang** setelah ambang
+- **Memisahkan benda yang menempel tipis**
+- **OCR** — menyambung huruf yang putus
+- **Mengenali bentuk** — bundar, memanjang, atau berlekuk`,
+
+  feynman: {
+    inti: `Bayangkan sebuah pulau di peta. **Erosi** adalah air laut yang naik: pantainya mundur, tanjung tipis hilang, dan pulau-pulau kecil tenggelam. **Dilasi** adalah air yang surut: pantainya melebar, danau kecil mengering, dan pulau yang berdekatan menyatu.
+
+Kalau air naik lalu surut lagi, pulau besar kembali ke ukuran semula, tetapi pulau kecil yang sudah tenggelam **tidak muncul lagi**. Itu cara membuang bintik.
+
+Kalau dibalik, surut dulu baru naik, danau kecil tertutup dan pulau besarnya tetap. Itu cara menambal lubang. Urutannya menentukan apa yang hilang.`,
+    istilah: [
+      { awam: 'air naik, pantai mundur', teknis: 'erosi' },
+      { awam: 'air surut, pantai melebar', teknis: 'dilasi' },
+      { awam: 'naik lalu surut: bintik hilang', teknis: 'pembukaan (opening)' },
+      { awam: 'surut lalu naik: lubang tertutup', teknis: 'penutupan (closing)' },
+      { awam: 'bentuk alat pengikisnya', teknis: 'elemen penstruktur' }
+    ],
+    uji: [
+      'Kenapa pembukaan membuang bintik tetapi tidak mengecilkan benda besar?',
+      'Kapan penutupan justru merugikan?',
+      'Kenapa kebulatan bisa membedakan kepalan dari telapak yang terbuka?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membersihkan hasil segmentasi dan menghitung ciri bentuk yang tidak bergantung pada ukuran.',
+    alat: ['Python', 'OpenCV untuk pekerjaan nyata', 'Citra hitam-putih hasil segmentasi'],
+    langkah: [
+      { judul: 'Tentukan mana benda',
+        isi: `Pastikan benda bernilai 1 dan latar 0. Kalau terbalik, erosi menjadi dilasi.` },
+      { judul: 'Ukur gangguannya',
+        isi: `Lihat ukuran bintik dan lubang yang terbesar. Elemen penstruktur harus **sedikit lebih besar** daripada itu dan lebih kecil daripada bagian benda yang penting.` },
+      { judul: 'Buka, lalu tutup',
+        isi: `Bintik dibuang dulu. Kalau ditutup dulu, bintik bisa menempel ke benda.` },
+      { judul: 'Hitung cirinya',
+        isi: `Luas, keliling, kebulatan, kepadatan, dan perbandingan sisi untuk setiap komponen.` },
+      { judul: 'Uji ketahanannya',
+        isi: `Putar dan perbesar gambarnya. Ciri yang baik hampir tidak berubah.` }
+    ],
+    cek: [
+      'Nilai 1 memang mewakili benda',
+      'Bagian tipis yang penting tidak ikut terkikis',
+      'Ciri yang dipakai tidak bergantung pada ukuran',
+      'Benda yang menyentuh pinggir gambar ditangani terpisah'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — air naik, air surut',
+
+  konsep: `
+**Dua operasi dasar**
+
+Pasang elemen penstruktur E di setiap piksel:
+
+- **Erosi** — piksel bertahan kalau **seluruh** E berada di dalam benda
+- **Dilasi** — piksel menyala kalau E menyentuh **sedikitnya satu** piksel benda
+
+Keduanya berpasangan: mengikis benda sama dengan menebalkan latar.
+
+**Gabungannya**
+
+- **Pembukaan** = erosi lalu dilasi. Membuang bintik dan jembatan tipis.
+- **Penutupan** = dilasi lalu erosi. Menutup lubang dan celah sempit.
+- **Gradien morfologi** = dilasi − erosi, atau asli − erosi. Memberi garis tepi.
+
+Pembukaan dan penutupan bersifat **idempoten**: dilakukan dua kali hasilnya sama dengan sekali.
+
+**Ciri bentuk**
+
+- **Luas** — banyak piksel
+- **Kebulatan** — 4π · luas / keliling²; lingkaran sempurna bernilai 1
+- **Kepadatan** — luas dibagi luas selubung cembungnya; jari yang terbuka membuatnya turun
+- **Isi kotak** — luas dibagi kotak pembatasnya
+- **Perbandingan sisi** — tinggi dibagi lebar
+
+Kecuali luas, semuanya tidak berubah kalau bendanya diperbesar. Momen Hu juga tahan terhadap putaran.
+
+**Hati-hati dengan keliling**
+
+Menghitung sisi piksel membuat garis miring menjadi tangga yang lebih panjang daripada sebenarnya. Kebulatan dari cara ini tidak bisa dibandingkan dengan angka dari buku, tetapi masih bisa dipakai untuk **membandingkan antarbenda**.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`erosi = lambda s, e: {(y, x) for y, x in s
+                      if all((y + a, x + b) in s for a, b in e)}
+dilasi = lambda s, e: {(y + a, x + b) for y, x in s for a, b in e}
+buka = lambda s, e: dilasi(erosi(s, e), e)
+tutup = lambda s, e: erosi(dilasi(s, e), e)`,
+      penjelasan: `
+**Bagian 1**: ada dua benda, tetapi terhitung 5 komponen karena ada bintik. Kedua bendanya juga tersambung oleh jembatan setebal satu piksel.
+
+**Bagian 2**: pembukaan membuang semua bintik **dan** memutus jembatannya: tepat 2 komponen. Harganya, lubang di benda kiri melebar dan benda kanan kehilangan sebagian sisinya.
+
+**Bagian 3**: penutupan menambal lubang, tetapi jembatannya dipertahankan, dan satu bintik di kanan malah menempel. Dua komponennya bukan dua benda: yang satu gabungan keduanya, yang lain bintik di kiri. **Hitungan yang benar bisa muncul dari hasil yang salah.**
+
+**Bagian 5**: cakram berisi 1.257 piksel hanya mendapat kebulatan 0,59, kalah dari persegi (0,79), akibat keliling bertangga tadi. Batang tetap jelas berbeda: 0,17.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Morfologi: erosi, dilasi, buka, tutup, lalu
+# mengukur bentuk.
+# ============================================
+import math
+
+teks = """
+..............................
+..#....######.......####......
+......########.....######..#..
+......###..###.....######.....
+......########.....######.....
+...#..##############.####.....
+......########.....######.....
+......########.....######.....
+.......######.......####......
+.............#................
+..............................""".strip().split("\n")
+A = {(y, x) for y, b in enumerate(teks) for x, c in enumerate(b)
+     if c == "#"}
+T, L = len(teks), len(teks[0])
+SILANG = [(0, 0), (0, 1), (0, -1), (1, 0), (-1, 0)]
+KOTAK = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+
+erosi = lambda s, e: {(y, x) for y, x in s
+                      if all((y + a, x + b) in s for a, b in e)}
+dilasi = lambda s, e: {(y + a, x + b) for y, x in s for a, b in e}
+buka = lambda s, e: dilasi(erosi(s, e), e)
+tutup = lambda s, e: erosi(dilasi(s, e), e)
+
+
+def komponen(s):
+    s, k = set(s), []
+    while s:
+        antre, g = [s.pop()], set()
+        while antre:
+            y, x = antre.pop()
+            g.add((y, x))
+            for a, b in SILANG[1:]:
+                if (y + a, x + b) in s:
+                    s.remove((y + a, x + b))
+                    antre.append((y + a, x + b))
+        k.append(g)
+    return sorted(k, key=len, reverse=True)
+
+
+def gambar(judul, s):
+    print(f"{judul}: {len(s)} piksel, {len(komponen(s))} komponen")
+    for y in range(T):
+        print("  " + "".join("#" if (y, x) in s else "."
+                             for x in range(L)))
+
+
+gambar("1) Asli", A)
+B = buka(A, KOTAK)
+gambar("\n2) Dibuka (erosi lalu dilasi)", B)
+C = tutup(A, KOTAK)
+gambar("\n3) Ditutup (dilasi lalu erosi)", C)
+D = tutup(B, KOTAK)
+print(f"\n4) Buka lalu tutup: {len(D)} piksel,"
+      f" {len(komponen(D))} komponen")
+print("   dibuka dua kali sama dengan sekali:",
+      buka(B, KOTAK) == B)
+print("   garis tepi (asli - erosi):",
+      len(D - erosi(D, SILANG)), "piksel")
+
+
+def ukur(s):
+    luas = len(s)
+    keliling = sum((y + a, x + b) not in s
+                   for y, x in s for a, b in SILANG[1:])
+    ys, xs = [p[0] for p in s], [p[1] for p in s]
+    kotak = (max(ys) - min(ys) + 1) * (max(xs) - min(xs) + 1)
+    return luas, keliling, 4 * math.pi * luas / keliling ** 2,\
+        luas / kotak
+
+
+print("\n5) Ciri bentuk")
+batang = {(0, x) for x in range(16)}
+persegi = {(y, x) for y in range(20) for x in range(20)}
+cakram = {(y, x) for y in range(-20, 21) for x in range(-20, 21)
+          if y * y + x * x <= 400}
+print("  bentuk    luas keliling kebulatan isi kotak")
+for n, s in (("batang", batang), ("persegi", persegi),
+             ("cakram", cakram), ("benda 1", komponen(D)[0]),
+             ("benda 2", komponen(D)[1])):
+    print("  {:<8}{:6}{:9}{:10.2f}{:10.2f}".format(n, *ukur(s)))`
+  },
+
+  output: `1) Asli: 110 piksel, 5 komponen
+  ..............................
+  ..#....######.......####......
+  ......########.....######..#..
+  ......###..###.....######.....
+  ......########.....######.....
+  ...#..##############.####.....
+  ......########.....######.....
+  ......########.....######.....
+  .......######.......####......
+  .............#................
+  ..............................
+
+2) Dibuka (erosi lalu dilasi): 90 piksel, 2 komponen
+  ..............................
+  ....................####......
+  ......###..###.....######.....
+  ......###..###.....######.....
+  ......########.....######.....
+  ......########.......####.....
+  ......########......#####.....
+  ......########......#####.....
+  .......######.......####......
+  ..............................
+  ..............................
+
+3) Ditutup (dilasi lalu erosi): 118 piksel, 2 komponen
+  ..............................
+  ..#....######.......####......
+  ......########.....#########..
+  ......########.....######.....
+  ......########.....######.....
+  ...######################.....
+  ......########.....######.....
+  ......########.....######.....
+  .......#######......####......
+  .............#................
+  ..............................
+
+4) Buka lalu tutup: 95 piksel, 2 komponen
+   dibuka dua kali sama dengan sekali: True
+   garis tepi (asli - erosi): 44 piksel
+
+5) Ciri bentuk
+  bentuk    luas keliling kebulatan isi kotak
+  batang      16       34      0.17      1.00
+  persegi    400       80      0.79      1.00
+  cakram    1257      164      0.59      0.75
+  benda 1     54       30      0.75      0.96
+  benda 2     41       28      0.66      0.85`,
+
+  proyek: [
+    {
+      nama: 'Satu angka bentuk melawan 3.600 piksel (dataset praktikum Kecerdasan Buatan)',
+      isi: `Di topik Overfitting (Machine Learning), tetangga terdekat yang membandingkan piksel hanya benar 44,6% pada seri tangan yang belum pernah dilihat. Untuk catatan ini kupisahkan tangannya dengan Otsu, lalu kuhitung ciri bentuknya. Setiap gambar digolongkan ke kelas yang rata-rata cirinya paling dekat.
+
+| Ciri | Seri tangan disisihkan | Folder uji resmi |
+|---|---|---|
+| luas | 34,8% | 26,3% |
+| kepadatan | 57,4% | 40,3% |
+| **kebulatan** | **77,6%** | **70,4%** |
+| empat ciri sekaligus | 72,1% | 64,0% |
+
+Rata-rata kebulatan batu 0,32, gunting 0,18, dan kertas 0,13. Kepalan memang bundar, sedangkan jari yang terbuka memperpanjang keliling.
+
+Satu angka yang dipilih dengan **memahami masalahnya** mengalahkan 3.600 piksel, dan menambah ciri lain malah menurunkan hasil. Catatan: aku mencoba beberapa ciri lalu melaporkan semuanya, dan percobaannya memakai seperenam gambar latih serta separuh gambar uji.`
+    },
+    {
+      nama: 'Bintik 10%: morfologi saja tidak cukup (dataset praktikum Kecerdasan Buatan)',
+      isi: `Pada gambar gunting yang 10% pikselnya dirusak, pembukaan justru **menghapus seluruh tangan** (IoU 0,00). Ambang Otsu sudah lebih dulu terkecoh, sehingga yang tersisa hanyalah bintik-bintik yang memang akan dibuang.
+
+Setelah diberi median 3 × 3 sebelum ambang, IoU-nya 0,99, dan pembukaan maupun penutupan tidak memperbaiki apa pun lagi. Morfologi merapikan hasil yang **sudah hampir benar**; ia tidak bisa menyelamatkan segmentasi yang gagal.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menutup dulu, baru membuka.',
+      kenapa: 'Bintik yang dekat dengan benda menempel dan tidak bisa dibuang lagi.',
+      benar: 'Umumnya buka dulu. Uji keduanya kalau lubangnya lebih besar daripada bintiknya.'
+    },
+    {
+      salah: 'Elemen penstruktur terlalu besar.',
+      kenapa: 'Jari atau kaki huruf ikut hilang.',
+      benar: 'Ukur bagian terpenting yang paling tipis, lalu pilih yang lebih kecil.'
+    },
+    {
+      salah: 'Memakai luas sebagai ciri pengenal.',
+      kenapa: 'Benda yang sama terlihat lebih besar kalau kameranya mendekat.',
+      benar: 'Pakai ciri tanpa satuan seperti kebulatan.'
+    },
+    {
+      salah: 'Percaya pada jumlah komponen tanpa melihat gambarnya.',
+      kenapa: 'Dua benda bisa menyatu sementara satu bintik tersisa, dan jumlahnya tetap dua.',
+      benar: 'Periksa luas setiap komponen.'
+    }
+  ],
+
+  analogi: `Bayangkan **merapikan rumput** di sekitar batu besar.
+
+Memangkas sampai pendek lalu membiarkannya tumbuh setinggi semula: petak rumput besar pulih, tetapi rumput liar yang cuma sehelai sudah mati. Itu pembukaan.
+
+Membiarkannya tumbuh lebat lalu memangkas ke tinggi semula: celah kecil di tengah petak sudah tertutup dan tidak terbuka lagi. Itu penutupan.`,
+
+  latihan: [
+    'Kerjakan erosi dan dilasi dengan tangan pada persegi 4 × 4, memakai elemen 3 × 3.',
+    'Buktikan dengan contoh bahwa erosi lalu dilasi tidak selalu mengembalikan bentuk semula.',
+    'Hitung kebulatan persegi panjang 1 × 16 dan 4 × 4. Kenapa berbeda padahal luasnya sama?',
+    'Ciri apa yang bisa membedakan huruf O dari huruf C, dan dari angka 8?'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-frekuensi',
+  judul: 'Ranah Frekuensi & Transformasi Fourier',
+  kategori: 'citra',
+  tag: ['fourier', 'frekuensi', 'DFT', 'low-pass', 'aliasing', 'teorema konvolusi', 'ringing'],
+  ringkas: 'Transformasi Fourier menguraikan gambar menjadi jumlahan gelombang; di ranah itu, gangguan berpola menjadi beberapa titik yang mudah dihapus, dan sebab aliasing menjadi terlihat.',
+
+  fungsi: `**Melihat gambar sebagai campuran pola halus dan kasar, lalu mengatur masing-masing.**
+
+Terpakai di:
+
+- **Membuang garis gangguan** — pemindaian, layar, listrik
+- **Memperkecil gambar dengan benar** — mencegah moiré
+- **Kompresi** — JPEG memakai kerabatnya, DCT
+- **Konvolusi besar** — lebih cepat lewat FFT`,
+
+  feynman: {
+    inti: `Kamu mendengar sebuah akor piano. Telingamu mendengar satu bunyi, tetapi pemusik bisa berkata, "Itu do, mi, dan sol." Bunyi yang rumit ternyata **jumlahan nada-nada sederhana**.
+
+Gambar juga bisa diuraikan. "Nada rendah"-nya adalah perubahan terang yang pelan, seperti langit. "Nada tinggi"-nya adalah detail dan tepi yang tajam. Transformasi Fourier menuliskan seberapa keras setiap nada dimainkan.
+
+Gunanya terasa saat ada **dengung**. Garis-garis gangguan yang menutupi seluruh gambar ternyata hanya satu nada. Di daftar nada, kamu cukup mencoret satu baris, lalu menyusun kembali gambarnya. Di gambar aslinya, kamu harus memperbaiki ribuan piksel.`,
+    istilah: [
+      { awam: 'perubahan terang yang pelan', teknis: 'frekuensi rendah' },
+      { awam: 'tepi dan detail halus', teknis: 'frekuensi tinggi' },
+      { awam: 'daftar kekuatan setiap nada', teknis: 'spektrum' },
+      { awam: 'membuang nada tinggi', teknis: 'tapis lolos rendah' },
+      { awam: 'pola palsu karena mengambil contoh terlalu jarang', teknis: 'aliasing' }
+    ],
+    uji: [
+      'Kenapa garis gangguan lebih mudah dihapus di ranah frekuensi?',
+      'Kenapa roda di film kadang terlihat berputar mundur?',
+      'Kenapa memotong frekuensi secara tajam menimbulkan riak?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membaca spektrum, menghapus gangguan berpola, dan memperkecil gambar tanpa aliasing.',
+    alat: ['Python', 'numpy.fft untuk pekerjaan nyata', 'Gambar dengan garis-garis gangguan'],
+    langkah: [
+      { judul: 'Hitung spektrumnya',
+        isi: `Transformasikan gambar, lalu tampilkan **logaritma** besarnya. Tanpa logaritma, hanya titik tengahnya yang terlihat.` },
+      { judul: 'Cari puncak yang janggal',
+        isi: `Gangguan berpola muncul sebagai pasangan titik terang yang simetris terhadap pusat.` },
+      { judul: 'Hapus pasangannya',
+        isi: `Nolkan titik itu **dan** pasangannya. Kalau hanya satu, hasilnya menjadi bilangan kompleks.` },
+      { judul: 'Kembalikan',
+        isi: `Transformasi balik, lalu ambil bagian realnya.` },
+      { judul: 'Haluskan sebelum memperkecil',
+        isi: `Tapis lolos rendah dulu, baru buang pikselnya.` }
+    ],
+    cek: [
+      'Spektrum ditampilkan dalam skala logaritma',
+      'Titik dihapus berpasangan',
+      'Tidak ada riak baru di sekitar tepi',
+      'Gambar dihaluskan sebelum diperkecil'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — gambar sebagai jumlahan gelombang',
+
+  konsep: `
+**DFT**
+
+Untuk N contoh, setiap koefisien F[k] mengukur seberapa cocok datanya dengan gelombang yang berulang k kali:
+
+**F[k] = Σ x[t] · e^(−2πi·k·t / N)**
+
+F[0] adalah jumlah semua nilai, yang sebanding dengan rata-rata terangnya. Besarnya menunjukkan kekuatan, sudutnya menunjukkan **letak** gelombangnya. Untuk masukan real, F[k] dan F[N − k] selalu berpasangan.
+
+**Dua dimensi**
+
+Transformasikan setiap baris, lalu setiap kolom. Titik (u, v) mewakili garis-garis dengan arah dan kerapatan tertentu.
+
+**FFT**
+
+Menghitung DFT langsung memerlukan N² langkah; FFT memerlukan N log N dengan cara membagi dua (lihat Notasi Big-O). Untuk sejuta contoh, itu satu triliun dibandingkan sekitar 20 juta.
+
+**Teorema konvolusi**
+
+Konvolusi di ranah ruang sama dengan **perkalian** di ranah frekuensi. Untuk kernel yang besar, cara memutar ini jauh lebih cepat. Pinggir gambarnya dianggap menyambung ke sisi seberang.
+
+**Tapis**
+
+- **Lolos rendah** — menghaluskan
+- **Lolos tinggi** — menonjolkan tepi
+- **Takik (notch)** — membuang satu frekuensi
+
+Potongan yang tajam menimbulkan **riak** (ringing) di sekitar tepi. Tapis Gauss turun perlahan, sehingga tidak beriak.
+
+**Aliasing**
+
+Pola yang berulang lebih dari setengah laju pencuplikan (batas Nyquist) tidak hilang. Ia **menyamar** menjadi pola yang lebih jarang.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`G = dft2(ganggu)
+# gangguan 8 gelombang mendatar: satu pasang titik saja
+G[0][8] = G[0][N - 8] = 0
+pulih = [[v.real for v in b] for b in dft2(G, True)]`,
+      penjelasan: `
+**Bagian 1**: dari 32 nilai piksel, spektrumnya hanya berisi tiga angka: rata-rata 100, pola 3 gelombang berkekuatan 40, dan pola 10 gelombang berkekuatan 15. Persis seperti saat dibuat.
+
+**Bagian 2**: gangguannya muncul di (0, 8) dan (0, 24), sebuah pasangan. Setelah dinolkan, PSNR melonjak ke 295,6 dB, yang berarti sama persis kecuali sisa pembulatan. Sesempurna itu karena kotak selebar 16 kebetulan tidak punya isi sama sekali di frekuensi 8. Pada foto nyata, sedikit isi asli ikut terbuang.
+
+**Bagian 3**: dengan frekuensi berjari-jari 2, nilainya merentang dari 53 sampai 212, melewati nilai asli 70–180. Itulah **riak**.
+
+**Bagian 5**: pola 13 gelombang diambil tiap piksel ke-4, sehingga tersisa 16 contoh. Hasilnya tampak sebagai pola **3 gelombang** yang sama kuatnya, padahal pola itu tidak pernah ada. Merata-ratakan dulu melemahkannya dari 100 ke 23.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Ranah frekuensi: DFT, tapis lolos rendah,
+# teorema konvolusi, dan aliasing.
+# ============================================
+import cmath
+import math
+import random
+
+
+def dft(x, balik=False):
+    n, s = len(x), 1 if balik else -1
+    h = [sum(v * cmath.exp(s * 2j * math.pi * k * t / n)
+             for t, v in enumerate(x)) for k in range(n)]
+    return [v / n for v in h] if balik else h
+
+
+def dft2(c, balik=False):
+    a = [dft(b, balik) for b in c]
+    return [list(b) for b in zip(*[dft(k, balik) for k in zip(*a)])]
+
+
+N = 32
+print("1) Satu baris piksel: pola 3 dan 10 gelombang")
+baris = [100 + 40 * math.cos(2 * math.pi * 3 * t / N)
+         + 15 * math.cos(2 * math.pi * 10 * t / N) for t in range(N)]
+F = dft(baris)
+print("  frekuensi kuat:", {k: round(abs(F[k]) * (1 if k == 0 else 2)
+      / N, 1) for k in range(N // 2 + 1) if abs(F[k]) > 1e-6})
+
+print("\n2) Garis-garis gangguan dibuang di ranah frekuensi")
+acak = random.Random(1)
+asli = [[180 if 8 <= x < 24 and 8 <= y < 24 else 70
+         for x in range(N)] for y in range(N)]
+ganggu = [[v + 30 * math.sin(2 * math.pi * 8 * x / N)
+           for x, v in enumerate(b)] for b in asli]
+psnr = lambda a: 10 * math.log10(255 ** 2 / (sum((p - q) ** 2
+       for r, s in zip(a, asli) for p, q in zip(r, s)) / N / N))
+G = dft2(ganggu)
+puncak = sorted(((abs(G[v][u]), v, u) for v in range(N)
+                 for u in range(N) if (v, u) != (0, 0)),
+                reverse=True)[:6]
+print("  puncak (v, u):", [(v, u) for _, v, u in puncak])
+G[0][8] = G[0][N - 8] = 0
+pulih = [[v.real for v in b] for b in dft2(G, True)]
+print(f"  PSNR sebelum {psnr(ganggu):.1f} dB, sesudah"
+      f" {psnr(pulih):.1f} dB")
+
+print("\n3) Menyimpan frekuensi rendah saja")
+A = dft2(asli)
+f = lambda k: min(k, N - k)
+for r in (2, 4, 8, 16):
+    K = [[A[v][u] if math.hypot(f(u), f(v)) <= r else 0
+          for u in range(N)] for v in range(N)]
+    n = sum(v != 0 for b in K for v in b)
+    p = [[v.real for v in b] for b in dft2(K, True)]
+    print(f"  jari-jari {r:2}: PSNR {psnr(p):4.1f} dB, nilai"
+          f" {min(map(min, p)):4.0f}..{max(map(max, p)):4.0f}")
+
+print("\n4) Teorema konvolusi")
+g = [1, 4, 6, 4, 1] + [0] * (N - 5)
+langsung = [sum(baris[(t - k) % N] * g[k] for k in range(N))
+            for t in range(N)]
+lewat = dft([a * b for a, b in zip(dft(baris), dft(g))], True)
+print("  selisih terbesar:", f"{max(abs(a - b.real) for a, b in zip(langsung, lewat)):.0e}")
+
+print("\n5) Aliasing: 64 piksel diperkecil menjadi 16")
+halus = [128 + 100 * math.cos(2 * math.pi * 13 * t / 64)
+         for t in range(64)]
+buang = halus[::4]
+rata = [sum(halus[i:i + 4]) / 4 for i in range(0, 64, 4)]
+for nama, x in (("ambil tiap piksel ke-4", buang),
+                ("rata-ratakan dulu", rata)):
+    X = dft(x)
+    k = max(range(1, 9), key=lambda i: abs(X[i]))
+    print(f"  {nama:<23}: muncul pola {k} gelombang,"
+          f" kuatnya {abs(X[k]) * 2 / 16:.0f}")`
+  },
+
+  output: `1) Satu baris piksel: pola 3 dan 10 gelombang
+  frekuensi kuat: {0: 100.0, 3: 40.0, 10: 15.0}
+
+2) Garis-garis gangguan dibuang di ranah frekuensi
+  puncak (v, u): [(0, 1), (1, 0), (31, 0), (0, 31), (0, 8), (0, 24)]
+  PSNR sebelum 21.6 dB, sesudah 295.6 dB
+
+3) Menyimpan frekuensi rendah saja
+  jari-jari  2: PSNR 20.8 dB, nilai   53.. 212
+  jari-jari  4: PSNR 23.6 dB, nilai   56.. 201
+  jari-jari  8: PSNR 27.3 dB, nilai   60.. 196
+  jari-jari 16: PSNR 48.9 dB, nilai   65.. 182
+
+4) Teorema konvolusi
+  selisih terbesar: 1e-11
+
+5) Aliasing: 64 piksel diperkecil menjadi 16
+  ambil tiap piksel ke-4 : muncul pola 3 gelombang, kuatnya 100
+  rata-ratakan dulu      : muncul pola 3 gelombang, kuatnya 23`,
+
+  proyek: [
+    {
+      nama: 'Gambar gunting: 1,4% koefisien menyimpan 88% energi (dataset praktikum Kecerdasan Buatan)',
+      isi: `Satu gambar gunting 150 × 150 kutransformasikan, lalu kusimpan frekuensi rendahnya saja:
+
+| Jari-jari | Koefisien disimpan | Energi (tanpa rata-rata) | PSNR |
+|---|---|---|---|
+| 3 | 0,1% | 58,1% | 23,4 dB |
+| 5 | 0,4% | 69,2% | 24,8 dB |
+| 10 | 1,4% | 87,7% | 28,7 dB |
+| 20 | 5,6% | 94,8% | 32,5 dB |
+| 40 | 22,3% | 98,7% | 38,4 dB |
+
+Energinya menumpuk di frekuensi rendah. Itulah alasan JPEG bisa membuang banyak hal tanpa terlihat, seperti yang dibahas di Teknologi Multimedia.
+
+Tetapi 88% energi belum tentu berarti 88% **kegunaan**. Yang terbuang adalah tepi, padahal garis luar jari itulah yang membedakan gunting dari kertas.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memperkecil gambar dengan membuang piksel saja.',
+      kenapa: 'Pola halus menyamar menjadi pola kasar yang palsu.',
+      benar: 'Haluskan dulu, atau pakai mode area saat mengubah ukuran.'
+    },
+    {
+      salah: 'Menghapus satu titik spektrum tanpa pasangannya.',
+      kenapa: 'Hasil baliknya tidak lagi real dan gangguannya hanya hilang separuh.',
+      benar: 'Hapus titik (u, v) beserta (−u, −v).'
+    },
+    {
+      salah: 'Memotong frekuensi dengan lingkaran tajam.',
+      kenapa: 'Muncul riak di sekitar tepi.',
+      benar: 'Pakai tapis Gauss atau Butterworth.'
+    },
+    {
+      salah: 'Hanya melihat besar spektrum dan mengabaikan sudutnya.',
+      kenapa: 'Letak benda tersimpan di sudut fase, bukan di besarnya.',
+      benar: 'Pertahankan nilai kompleks lengkapnya saat mengolah.'
+    }
+  ],
+
+  analogi: `Bayangkan **resep** dan **kue yang sudah jadi**.
+
+Kue adalah gambar: semuanya tercampur. Transformasi Fourier mengembalikan daftar bahannya: sekian gram gula, sekian gram garam. Kalau kuenya terlalu asin, sulit memungut garam dari kuenya, tetapi mudah mengubah angka di resep, lalu memanggang ulang.
+
+Transformasinya bisa dibalik tanpa kehilangan apa pun, jadi "memanggang ulang" selalu menghasilkan kue yang sama kalau resepnya tidak diubah.`,
+
+  latihan: [
+    'Hitung DFT dari [1, 0, −1, 0] dengan tangan. Frekuensi mana yang kuat?',
+    'Pola 20 gelombang dicuplik 32 kali. Pola berapa yang terlihat?',
+    'Ganti potongan tajam di bagian 3 dengan bobot Gauss. Apakah nilainya masih melewati 70–180?',
+    'Tambahkan dua gangguan dengan arah berbeda, lalu temukan dan hapus keduanya secara otomatis.'
+  ]
+});
+
+/* ============================================================
+   TAMBAHAN 26 Desember 2026 — menutup celah terhadap deskripsi
+   resmi Kurikulum 2021: restorasi, rekonstruksi, dan klasifikasi
+   citra tersupervisi. Rujukan: Gonzalez & Woods, Digital Image
+   Processing; Kak & Slaney, Principles of Computerized
+   Tomographic Imaging; Richards, Remote Sensing Digital Image
+   Analysis. Semua citra di contoh dibuat oleh programnya.
+   ============================================================ */
+
+TOPICS.push({
+  id: 'citra-restorasi',
+  judul: 'Restorasi & Rekonstruksi Citra',
+  kategori: 'citra',
+  tag: ['restorasi citra', 'dekonvolusi', 'filter wiener', 'filter invers', 'rekonstruksi', 'proyeksi balik', 'CT scan'],
+  ringkas: 'Restorasi membalik kerusakan yang diketahui bentuknya. Rekonstruksi membangun gambar yang tidak pernah difoto, dari bayangan-bayangannya.',
+
+  fungsi: `**Memperoleh gambar yang lebih mendekati kenyataan, dengan memakai pengetahuan tentang cara gambarnya rusak.**
+
+Terpakai di:
+
+- **Foto kabur** — kamera goyang atau tidak fokus
+- **Teleskop dan mikroskop** — kaburnya lensa diketahui dengan tepat
+- **CT scan** — irisan tubuh dari ratusan sinar-X
+- **Foto lama** — goresan dan derau`,
+
+  feynman: {
+    inti: `Kamu menumpahkan kopi di atas surat. Kalau kamu tahu **persis** bagaimana kopi menyebar di kertas, kamu bisa menghitung mundur di mana tinta aslinya.
+
+Tetapi ada huruf yang sudah pudar sampai hampir tidak terlihat. Kalau kamu bersikeras menguatkannya, yang ikut menguat adalah **bintik-bintik kertasnya**, dan surat itu makin tidak terbaca.
+
+Restorasi yang baik tahu kapan harus berhenti. Bagian yang masih jelas dikembalikan; bagian yang sudah kalah oleh bintik dibiarkan.`,
+    istilah: [
+      { awam: 'bentuk sebaran satu titik karena kabur', teknis: 'PSF (point spread function)' },
+      { awam: 'membagi dengan penyebab kaburnya', teknis: 'filter invers' },
+      { awam: 'membagi, tetapi hati-hati pada yang lemah', teknis: 'filter Wiener' },
+      { awam: 'bayangan benda dari satu sudut', teknis: 'proyeksi' },
+      { awam: 'menyebarkan bayangan kembali ke gambar', teknis: 'proyeksi balik (backprojection)' }
+    ],
+    uji: [
+      'Kenapa membalik kabur sempurna tanpa derau, tetapi hancur dengan sedikit derau?',
+      'Apa yang diatur oleh K pada filter Wiener?',
+      'Kenapa proyeksi balik perlu disaring dulu?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membalik kabur dengan filter Wiener, memilih K, dan menjelaskan cara kerja CT scan.',
+    alat: ['`skimage.restoration`', 'OpenCV', 'Python'],
+    langkah: [
+      { judul: 'Kenali kerusakannya',
+        isi: `Kabur gerak, tidak fokus, atau derau?` },
+      { judul: 'Perkirakan PSF-nya',
+        isi: `Dari titik terang atau tepi tajam di foto.` },
+      { judul: 'Coba Wiener',
+        isi: `Mulai dari K besar, turunkan pelan-pelan.` },
+      { judul: 'Berhenti saat bintik muncul',
+        isi: `Itu tanda derau mulai menang.` },
+      { judul: 'Bandingkan dengan yang asli',
+        isi: `Atau dengan foto lain dari benda yang sama.` }
+    ],
+    cek: [
+      'PSF-nya punya alasan, bukan tebakan',
+      'K dipilih dengan mencoba beberapa nilai',
+      'Tidak ada pinggiran bergelombang yang mencurigakan',
+      'Hasilnya tidak dipakai sebagai bukti tanpa keterangan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — derau 0,001 yang menjadi 24',
+
+  konsep: `
+**Bedanya dengan perbaikan citra**
+
+Perbaikan (histogram, penajaman) membuat gambar **enak dilihat**. Restorasi berusaha membuatnya **benar**, dan karena itu butuh model kerusakannya.
+
+**Kabur di ranah frekuensi**
+
+Mengaburkan sama dengan mengalikan setiap frekuensi dengan H. Membaliknya tinggal membagi dengan H. Masalahnya, untuk detail halus nilai H hampir nol, dan membagi dengan hampir nol membesarkan derau di sana ratusan ribu kali.
+
+**Filter Wiener**
+
+Gantilah 1/H dengan H* / (|H|² + K). Kalau |H| besar, hasilnya hampir 1/H. Kalau |H| kecil, hasilnya mendekati nol: frekuensi itu **dilepaskan**. K mewakili perbandingan derau terhadap isi gambarnya.
+
+**Rekonstruksi**
+
+| Langkah | Yang terjadi |
+|---|---|
+| tembak dari satu sudut | dapat jumlah sepanjang setiap garis |
+| ulangi dari banyak sudut | dapat sinogram |
+| saring setiap bayangan | detail halus dikuatkan |
+| sebarkan kembali dan jumlahkan | bendanya muncul di perpotongannya |
+
+Tanpa penyaringan, setiap titik dikelilingi kabut, karena bagian tengah menerima bayangan dari semua sudut.
+
+**Restorasi bukan sulap**
+
+Informasi yang hilang tidak bisa dihitung kembali. Alat berbasis AI yang "menajamkan" wajah buram sebenarnya **mengarang** wajah yang masuk akal. Untuk hiburan tidak masalah. Untuk bukti atau diagnosis, itu berbahaya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`balik = G / H                          # invers
+wiener = G * conj(H) / (abs(H) ** 2 + K)`,
+      penjelasan: `
+**Bagian 1**: tanpa derau, gambar kembali sempurna. Dengan derau 0,001, yang tidak terlihat oleh mata, galatnya **24**, jauh lebih buruk daripada gambar kaburnya, 0,186.
+
+**Bagian 2**: K terlalu kecil sama dengan invers. K terlalu besar menghapus semuanya. Yang terbaik di sini 0,01, dengan galat 0,131, dibanding 0,185 sebelum diperbaiki.
+
+**Bagian 3**: mengira kaburnya 2,0 padahal 1,6 masih menolong. Mengiranya 2,6 membuat hasilnya **lebih buruk** daripada tidak melakukan apa-apa.
+
+**Bagian 4**: tanpa saringan, menambah sudut berhenti menolong di sekitar 0,82. Dengan saringan, naik ke 0,97, dan bulatan serta kotaknya terlihat. Dengan dua sudut saja, tidak ada saringan yang bisa menolong.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Restorasi (membalik kabur) dan rekonstruksi
+# (gambar dari bayangannya, seperti CT scan).
+# ============================================
+import cmath
+import math
+import random
+
+r = random.Random(2)
+N = 64
+asli = [1.0 if 10 <= i < 22 or 30 <= i < 33 or 44 <= i < 58 else 0.0
+        for i in range(N)]            # satu baris gambar
+
+
+def dft(x, tanda=-1):
+    n = len(x)
+    w = [cmath.exp(tanda * 2j * math.pi * k / n) for k in range(n)]
+    h = [sum(x[t] * w[k * t % n] for t in range(n)) for k in range(n)]
+    return h if tanda < 0 else [v / n for v in h]
+
+
+inti = [math.exp(-min(i, N - i) ** 2 / (2 * 1.6 ** 2)) for i in range(N)]
+j = sum(inti)
+H = dft([v / j for v in inti])        # cara lensa mengaburkan
+F = dft(asli)
+
+
+def galat(x):
+    return math.sqrt(sum((a - b) ** 2 for a, b in zip(asli, x)) / N)
+
+
+print("1) Membalik kabur")
+for derau in (0, .001, .02):
+    g = [v.real + r.gauss(0, derau) for v in
+         dft([a * b for a, b in zip(F, H)], 1)]
+    G = dft(g)
+    balik = [v.real for v in dft([a / b for a, b in zip(G, H)], 1)]
+    print(f"   derau {derau:<5}: kabur {galat(g):.3f},"
+          f" dibagi H {galat(balik):.3g}")
+print(f"   sebabnya: |H| terkecil {min(map(abs, H)):.1e},"
+      f" derau di situ dikali {1 / min(map(abs, H)):.0e}")
+
+print("\n2) Wiener: jangan percaya frekuensi yang lemah")
+for K in (1e-9, 1e-4, 1e-3, 1e-2, 1):
+    x = [v.real for v in dft(
+        [a * b.conjugate() / (abs(b) ** 2 + K) for a, b in zip(G, H)], 1)]
+    print(f"   K = {K:<6g}: galat {galat(x):.3f}")
+
+print("\n3) Salah menebak bentuk kaburnya")
+for s in (1.2, 1.6, 2.0, 2.6):
+    k = [math.exp(-min(i, N - i) ** 2 / (2 * s ** 2)) for i in range(N)]
+    Q = dft([v / sum(k) for v in k])
+    x = [v.real for v in dft(
+        [a * b.conjugate() / (abs(b) ** 2 + 1e-2) for a, b in zip(G, Q)], 1)]
+    print(f"   dikira {s}, sebenarnya 1.6: galat {galat(x):.3f}")
+
+M = 25                                # gambar M x M berisi dua benda
+c = M // 2
+gbr = [[1.0 if math.hypot(x - 8, y - 9) < 4 or
+        (15 <= x < 20 and 13 <= y < 19) else 0.0 for x in range(M)]
+       for y in range(M)]
+
+
+def tembak(sudut):
+    """Jumlahkan gambar sepanjang garis, seperti sinar-X."""
+    co, si, b = math.cos(sudut), math.sin(sudut), [0.0] * (2 * M)
+    for y in range(M):
+        for x in range(M):
+            p = (x - c) * co + (y - c) * si + M
+            i = int(p)
+            b[i] += gbr[y][x] * (1 - p + i)
+            b[i + 1] += gbr[y][x] * (p - i)
+    return b
+
+
+def saring(b):                        # penapis Ram-Lak
+    def h(n):
+        return .25 if n == 0 else 0 if n % 2 == 0 else -1 / (math.pi * n) ** 2
+    return [sum(b[k] * h(i - k) for k in range(len(b)))
+            for i in range(len(b))]
+
+
+def bangun(n, pakai_saring):
+    h = [[0.0] * M for _ in range(M)]
+    for a in range(n):
+        s = math.pi * a / n
+        b = tembak(s)
+        b = saring(b) if pakai_saring else b
+        co, si = math.cos(s), math.sin(s)
+        for y in range(M):
+            for x in range(M):
+                p = (x - c) * co + (y - c) * si + M
+                i = int(p)
+                h[y][x] += (b[i] * (1 - p + i) + b[i + 1] * (p - i)) \
+                    * math.pi / n
+    return h
+
+
+def mirip(h):
+    a = [v for q in gbr for v in q]
+    b = [v for q in h for v in q]
+    ma, mb = sum(a) / len(a), sum(b) / len(b)
+    return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / math.sqrt(
+        sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b))
+
+
+print("\n4) Gambar dari bayangannya (1 = sempurna)")
+for n in (2, 6, 18, 60):
+    print(f"   {n:2} sudut: tanpa saringan {mirip(bangun(n, False)):.2f},"
+          f" disaring {mirip(bangun(n, True)):.2f}")
+h = bangun(60, True)
+print("   irisan hasil 60 sudut:")
+for y in range(4, 21, 3):
+    print("   ", "".join("#" if v > .5 else "." for v in h[y]))`
+  },
+
+  output: `1) Membalik kabur
+   derau 0    : kabur 0.185, dibagi H 7.31e-12
+   derau 0.001: kabur 0.186, dibagi H 24.3
+   derau 0.02 : kabur 0.185, dibagi H 395
+   sebabnya: |H| terkecil 6.5e-06, derau di situ dikali 2e+05
+
+2) Wiener: jangan percaya frekuensi yang lemah
+   K = 1e-09 : galat 71.704
+   K = 0.0001: galat 0.415
+   K = 0.001 : galat 0.174
+   K = 0.01  : galat 0.131
+   K = 1     : galat 0.393
+
+3) Salah menebak bentuk kaburnya
+   dikira 1.2, sebenarnya 1.6: galat 0.156
+   dikira 1.6, sebenarnya 1.6: galat 0.131
+   dikira 2.0, sebenarnya 1.6: galat 0.148
+   dikira 2.6, sebenarnya 1.6: galat 0.239
+
+4) Gambar dari bayangannya (1 = sempurna)
+    2 sudut: tanpa saringan 0.53, disaring 0.39
+    6 sudut: tanpa saringan 0.81, disaring 0.79
+   18 sudut: tanpa saringan 0.83, disaring 0.97
+   60 sudut: tanpa saringan 0.82, disaring 0.97
+   irisan hasil 60 sudut:
+    .........................
+    .....#######.............
+    .....#######.............
+    ...............#####.....
+    ...............#####.....
+    .........................`,
+
+  proyek: [
+    {
+      nama: 'Mengaburkan foto tangan, lalu mencoba menyelamatkannya (dataset gambar tangan, praktikum Kecerdasan Buatan)',
+      isi: `Untuk catatan ini, satu gambar gunting berukuran 150 × 150 kukaburkan dengan PSF yang kuketahui, kutambah derau 0,02, lalu kucoba kembalikan. Mutunya dalam desibel, makin tinggi makin baik:
+
+| Cara | Mutu |
+|---|---|
+| dibiarkan kabur | 26,6 dB |
+| filter invers | **3,8 dB** |
+| Wiener, K = 0,001 | 22,3 dB |
+| Wiener, K = 0,01 | 28,2 dB |
+| Wiener, K = 0,1 | 21,0 dB |
+
+Dari lima baris itu, **hanya satu** yang mengalahkan "dibiarkan saja", dan selisihnya hanya 1,6 dB. Itu pun aku curang: PSF-nya kuketahui persis, dan nilai K-nya kupilih dengan melihat gambar aslinya. Pada foto sungguhan, keduanya tidak ada.
+
+Sebelum mencoba, kukira restorasi adalah tombol "perbaiki". Sekarang aku melihatnya sebagai tawar-menawar, dan pertanyaan pertamanya adalah apakah foto itu bisa **diambil ulang**.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membagi langsung dengan H',
+      kenapa: 'Derau di frekuensi lemah meledak.',
+      benar: 'Pakai Wiener atau cara lain yang membatasinya.'
+    },
+    {
+      salah: 'Menebak PSF asal-asalan',
+      kenapa: 'Hasilnya bisa lebih buruk dari foto kaburnya.',
+      benar: 'Ukur dari titik terang atau tepi di foto itu.'
+    },
+    {
+      salah: 'Menganggap hasil AI sebagai restorasi',
+      kenapa: 'Detailnya dikarang supaya masuk akal.',
+      benar: 'Beri keterangan, dan jangan jadikan bukti.'
+    },
+    {
+      salah: 'Menilai rekonstruksi dari jumlah sudut saja',
+      kenapa: 'Tanpa saringan, menambah sudut tidak menolong.',
+      benar: 'Saring setiap proyeksinya.'
+    }
+  ],
+
+  analogi: `Menebak isi kado tanpa membukanya. Kamu menyorotnya dengan senter dari kiri, melihat bayangannya di dinding, lalu dari kanan, lalu dari atas. Setiap bayangan sendirian menyesatkan. Digabung dari cukup banyak sudut, bentuk isinya terlihat.`,
+
+  latihan: [
+    'Ubah bentuk kabur menjadi kotak selebar 7. Di frekuensi mana H bernilai nol?',
+    'Cari K terbaik saat deraunya 0,05.',
+    'Hapus sudut antara 60° dan 120° pada Bagian 4. Bagian benda mana yang rusak?',
+    'Jelaskan kenapa CT scan lebih banyak radiasinya daripada satu foto sinar-X.'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-klasifikasi',
+  judul: 'Klasifikasi Citra Tersupervisi',
+  kategori: 'citra',
+  tag: ['klasifikasi citra', 'supervised classification', 'tutupan lahan', 'ekstraksi ciri', 'matriks kebingungan', 'jalan pintas', 'penginderaan jauh'],
+  ringkas: 'Beri contoh yang sudah dilabeli, dan biarkan program mencari batasnya. Ciri yang tepat sering lebih berharga daripada contoh yang banyak.',
+
+  fungsi: `**Memberi nama pada gambar, atau pada setiap pikselnya, berdasarkan contoh yang sudah dilabeli.**
+
+Terpakai di:
+
+- **Citra satelit** — sawah, air, atau bangunan?
+- **Pabrik** — barang baik atau cacat
+- **Medis** — jaringan sehat atau tidak
+- **Ponsel** — mengelompokkan foto menurut isinya`,
+
+  feynman: {
+    inti: `Kamu mengajari adikmu membedakan apel dan jeruk dengan lima foto. Ia langsung bisa, karena kamu berkata: "lihat **kulitnya**."
+
+Sekarang bayangkan kamu tidak bilang apa-apa dan hanya menunjukkan foto. Kebetulan semua foto apelmu diambil di dapur. Adikmu menyimpulkan: apel adalah yang **berlatar keramik**. Pada foto berikutnya, jeruk di dapur ia sebut apel.
+
+Program belajar seperti adik yang kedua. Ia memakai petunjuk apa pun yang membedakan contohnya, dan tidak akan memberitahumu petunjuk apa itu.`,
+    istilah: [
+      { awam: 'contoh yang sudah diberi nama', teknis: 'data latih berlabel' },
+      { awam: 'angka ringkas yang menggambarkan bentuk', teknis: 'ciri (feature)' },
+      { awam: 'tabel siapa dikira siapa', teknis: 'matriks kebingungan' },
+      { awam: 'kelas permukaan bumi', teknis: 'tutupan lahan (land cover)' },
+      { awam: 'petunjuk yang benar hanya di data latih', teknis: 'jalan pintas (shortcut)' }
+    ],
+    uji: [
+      'Kenapa tiga angka bisa mengalahkan 400 piksel?',
+      'Kenapa ketepatan 82% bisa tidak berarti apa-apa?',
+      'Kenapa bertanya kepada piksel tetangga memperbaiki peta?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa memilih ciri yang tahan pergeseran, membaca matriks kebingungan, dan membuat peta tutupan lahan sederhana.',
+    alat: ['scikit-learn', 'QGIS untuk citra satelit', 'Python'],
+    langkah: [
+      { judul: 'Tentukan kelasnya',
+        isi: `Dan apa yang dilakukan kalau tidak masuk ke mana pun.` },
+      { judul: 'Kumpulkan contoh yang beragam',
+        isi: `Tempat, cahaya, dan kamera yang berbeda.` },
+      { judul: 'Pilih ciri',
+        isi: `Yang tidak berubah saat benda bergeser atau lebih gelap.` },
+      { judul: 'Latih yang sederhana dulu',
+        isi: `Sebagai pembanding.` },
+      { judul: 'Uji di keadaan baru',
+        isi: `Bukan foto dari hari dan tempat yang sama.` }
+    ],
+    cek: [
+      'Data uji berasal dari tempat atau waktu lain',
+      'Matriks kebingungan dilihat, bukan hanya persennya',
+      'Label diperiksa oleh lebih dari satu orang',
+      'Ada pembanding yang sederhana'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — kotak yang dikenali dari terangnya, bukan sudutnya',
+
+  konsep: `
+**Piksel dan ciri**
+
+Kalau lingkaran bergeser tiga piksel, hampir semua dari 400 angkanya berubah, padahal bendanya sama. Ciri seperti "luas dibagi kotak pembungkus" tidak peduli letak. Pengetahuan itu dimasukkan **manusia**, sehingga contohnya tidak perlu banyak.
+
+Jaringan konvolusi mempelajari cirinya sendiri, dengan bayaran data yang jauh lebih banyak.
+
+**Dua macam keluaran**
+
+| | Satu label per gambar | Satu label per piksel |
+|---|---|---|
+| contoh | ini kucing | peta sawah dan bangunan |
+| contoh latih | gambar berlabel | piksel atau daerah berlabel |
+| kesalahan khas | jalan pintas dari latar | bintik-bintik salah |
+
+**Tutupan lahan**
+
+Satelit merekam lebih dari merah, hijau, dan biru. Tumbuhan memantulkan **inframerah dekat** dengan kuat, sedangkan air menyerapnya, sehingga keduanya mudah dipisahkan. Klasifikasi peluang terbesar memakai rata-rata dan sebaran tiap kelas; dasarnya ada di Pengklasifikasi Gauss di Pengenalan Pola.
+
+**Tetangga**
+
+Sawah tidak berukuran satu piksel. Suara terbanyak dari sekitarnya membuang bintik, dengan bayaran jalan sempit dan parit ikut hilang.
+
+**Menilai**
+
+Persentase total bisa menutupi satu kelas yang selalu salah. Kalau 90% wilayahnya sawah, peta yang seluruhnya "sawah" sudah benar 90%.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`ciri = [luas / kotak_pembungkus,
+        keliling ** 2 / luas / 20,
+        letak_titik_berat]`,
+      penjelasan: `
+**Bagian 1**: dengan 40 contoh, 400 piksel mencapai 63% dan tiga ciri **98%**. Dengan 5 contoh, keduanya masih lemah, karena pencariannya memakai lima tetangga dan contohnya hanya lima per bentuk.
+
+**Bagian 2**: hanya dua dari 120 yang keliru: satu lingkaran dan satu segitiga, keduanya dikira kotak.
+
+**Bagian 3**: semua kotak latihannya kebetulan difoto lebih terang. Diuji dengan cahaya yang sama, 82%. Setelah cahayanya diacak, **44%**, mendekati menebak di antara tiga. Angka 82% tadi mengukur lampunya.
+
+**Bagian 4**: dari sedikitnya 15 piksel contoh per kelas, peta sudah benar 92,6%. Setelah bertanya kepada tetangga, 98,8%.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Klasifikasi citra tersupervisi: per gambar
+# (dari ciri) dan per piksel (tutupan lahan).
+# ============================================
+import math
+import random
+from collections import Counter
+
+r = random.Random(5)
+S = 20
+
+
+def gambar(jenis, terang=None):
+    a = r.uniform(4, 6.5)             # ukuran, letak, dan terang acak
+    cx, cy = (r.uniform(a + 1, S - a - 1) for _ in range(2))
+    t = terang or r.uniform(.4, 1)
+    G = []
+    for y in range(S):
+        for x in range(S):
+            dx, dy = x - cx, y - cy
+            isi = (math.hypot(dx, dy) < a if jenis == 0 else
+                   max(abs(dx), abs(dy)) < a * .9 if jenis == 1 else
+                   abs(dy) < a and abs(dx) < (dy + a) / 2)
+            G.append((t if isi else 0) + r.gauss(0, .08))
+    return G
+
+
+def piksel(G):
+    return G
+
+
+def ciri(G):
+    m = max(G)
+    B = [v > m / 2 for v in G]
+    P = [(i % S, i // S) for i, v in enumerate(B) if v]
+    luas = len(P)
+    X, Y = [p[0] for p in P], [p[1] for p in P]
+    kotak = (max(X) - min(X) + 1) * (max(Y) - min(Y) + 1)
+    tepi = sum(1 for x, y in P for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1))
+               if not (0 <= x + a < S and 0 <= y + b < S
+                       and B[(y + b) * S + x + a]))
+    tengah = (sum(Y) / luas - min(Y)) / (max(Y) - min(Y) + 1)
+    return [luas / kotak, tepi ** 2 / luas / 20, tengah]
+
+
+def tetangga(D, x, k=5):
+    d = sorted((sum((a - b) ** 2 for a, b in zip(x, y)), c) for y, c in D)
+    return Counter(c for _, c in d[:k]).most_common(1)[0][0]
+
+
+NAMA = ("lingkaran", "kotak", "segitiga")
+latih = [(gambar(k), k) for k in range(3) for _ in range(40)]
+uji = [(gambar(k), k) for k in range(3) for _ in range(40)]
+print("1) Tiga bentuk, letak dan terang berubah-ubah")
+for nama, f in (("400 piksel", piksel), ("3 ciri", ciri)):
+    for n in (5, 40):
+        D = [(f(G), k) for k in range(3) for G, c in latih if c == k]
+        D = [d for k in range(3) for d in [q for q in D if q[1] == k][:n]]
+        b = sum(tetangga(D, f(G)) == k for G, k in uji) / len(uji)
+        print(f"   {nama:<11} {n:2} contoh per bentuk: {b:.0%}")
+
+print("\n2) Matriks kebingungan (3 ciri)")
+D = [(ciri(G), k) for G, k in latih]
+C = Counter((k, tetangga(D, ciri(G))) for G, k in uji)
+for k in range(3):
+    print(f"   {NAMA[k]:<10}", [C[k, j] for j in range(3)])
+
+print("\n3) Jalan pintas: semua kotak difoto lebih terang")
+
+
+def rata(G):
+    return [sum(G) / len(G), max(G)]
+
+
+T = (.5, .95, .5)
+D = [(rata(gambar(k, T[k])), k) for k in range(3) for _ in range(40)]
+for nama, tt in (("cahaya sama seperti latihan", T),
+                 ("cahaya diacak", (None,) * 3)):
+    b = sum(tetangga(D, rata(gambar(k, tt[k]))) == k
+            for k in range(3) for _ in range(40)) / 120
+    print(f"   {nama:<28}: {b:.0%}")
+
+print("\n4) Tutupan lahan dari dua warna satelit")
+LAHAN = {"air": (.08, .04, .02), "sawah": (.10, .45, .10),
+         "kota": (.30, .28, .10)}     # merah, inframerah, sebaran
+n = 40
+peta = [["air" if x < 8 + 3 * math.sin(y / 5) else
+         "kota" if (x - 28) ** 2 + (y - 14) ** 2 < 90 else "sawah"
+         for x in range(n)] for y in range(n)]
+citra = [[tuple(r.gauss(LAHAN[p][i], LAHAN[p][2]) for i in (0, 1))
+          for p in b] for b in peta]
+contoh = {k: [] for k in LAHAN}       # 15 piksel yang diberi label
+while min(map(len, contoh.values())) < 15:
+    y, x = r.randrange(n), r.randrange(n)
+    contoh[peta[y][x]].append(citra[y][x])
+G = {}
+for k, P in contoh.items():
+    m = [sum(p[i] for p in P) / len(P) for i in (0, 1)]
+    G[k] = m, [sum((p[i] - m[i]) ** 2 for p in P) / len(P) for i in (0, 1)]
+
+
+def jarak(p):
+    return min(G, key=lambda k: sum((a - b) ** 2
+                                    for a, b in zip(p, G[k][0])))
+
+
+def peluang(p):
+    return max(G, key=lambda k: sum(-(a - m) ** 2 / (2 * v)
+               - math.log(v) / 2 for a, m, v in zip(p, *G[k])))
+
+
+def nilai(H):
+    return sum(H[y][x] == peta[y][x] for y in range(n) for x in range(n)) \
+        / n ** 2
+
+
+for nama, f in (("rata-rata terdekat", jarak), ("peluang terbesar", peluang)):
+    H = [[f(p) for p in b] for b in citra]
+    print(f"   {nama:<20}: {nilai(H):.1%}")
+halus = [[Counter(H[b][a] for b in range(max(0, y - 1), min(n, y + 2))
+                  for a in range(max(0, x - 1), min(n, x + 2)))
+          .most_common(1)[0][0] for x in range(n)] for y in range(n)]
+print(f"   {'+ suara tetangga':<20}: {nilai(halus):.1%}")`
+  },
+
+  output: `1) Tiga bentuk, letak dan terang berubah-ubah
+   400 piksel   5 contoh per bentuk: 45%
+   400 piksel  40 contoh per bentuk: 63%
+   3 ciri       5 contoh per bentuk: 59%
+   3 ciri      40 contoh per bentuk: 98%
+
+2) Matriks kebingungan (3 ciri)
+   lingkaran  [39, 1, 0]
+   kotak      [0, 40, 0]
+   segitiga   [0, 1, 39]
+
+3) Jalan pintas: semua kotak difoto lebih terang
+   cahaya sama seperti latihan : 82%
+   cahaya diacak               : 44%
+
+4) Tutupan lahan dari dua warna satelit
+   rata-rata terdekat  : 91.2%
+   peluang terbesar    : 92.6%
+   + suara tetangga    : 98.8%`,
+
+  proyek: [
+    {
+      nama: 'Kertas yang dikira batu (dataset gambar tangan, praktikum Kecerdasan Buatan)',
+      isi: `Di topik MLOps aku melaporkan model gambar tangan satu lapis dengan ketepatan 64,8%. Satu angka itu tidak memberitahuku apa yang harus diperbaiki. Matriks kebingungannya memberitahu:
+
+| Sebenarnya | dikira kertas | dikira batu | dikira gunting |
+|---|---|---|---|
+| kertas | 76 | **48** | 0 |
+| batu | 26 | 81 | 17 |
+| gunting | 2 | 38 | 84 |
+
+Kertas dan gunting hampir tidak pernah tertukar. Semua kekacauannya lewat **batu**. Masuk akal: pada gambar 24 × 24, batu adalah gumpalan di tengah, dan telapak yang terbuka pun punya gumpalan di tengah.
+
+Jadi menambah contoh gunting tidak akan banyak menolong. Yang kurang adalah ciri yang menggambarkan **jari**: keliling dibanding luas, misalnya, seperti ciri kedua di contoh kode. Kepalan punya keliling pendek, telapak terbuka punya keliling panjang.
+
+Aku belum mencobanya. Tetapi sekarang aku tahu apa yang mau dicoba, dan itu yang tidak pernah diberikan oleh angka 64,8%.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membagi data uji secara acak dari sesi foto yang sama',
+      kenapa: 'Latar dan cahayanya bocor.',
+      benar: 'Pisahkan menurut tempat, orang, atau hari.'
+    },
+    {
+      salah: 'Hanya melaporkan ketepatan total',
+      kenapa: 'Kelas yang selalu salah tidak terlihat.',
+      benar: 'Tampilkan matriks kebingungannya.'
+    },
+    {
+      salah: 'Menambah data sebelum melihat kesalahannya',
+      kenapa: 'Bisa jadi yang kurang adalah cirinya.',
+      benar: 'Lihat dua puluh gambar yang salah lebih dulu.'
+    },
+    {
+      salah: 'Memaksa setiap gambar masuk ke satu kelas',
+      kenapa: 'Foto kucing pun akan diberi label batu.',
+      benar: 'Sediakan jawaban "tidak yakin".'
+    }
+  ],
+
+  analogi: `Mengenali teman dari jauh. Kamu tidak menghafal letak setiap helai rambutnya. Kamu memakai sedikit ciri: cara berjalan, tinggi, dan tasnya. Kalau ia berganti tas dan kamu tidak mengenalinya, berarti selama ini yang kamu kenali tasnya.`,
+
+  latihan: [
+    'Tambahkan bentuk keempat, bintang. Ciri mana yang membedakannya?',
+    'Buat latar bergradasi. Berapa ketepatan tiga ciri sekarang?',
+    'Hitung ketepatan per kelas dari matriks di "Dari Proyekku".',
+    'Ubah jendela tetangga menjadi 7 × 7. Apa yang hilang dari peta?'
+  ]
+});

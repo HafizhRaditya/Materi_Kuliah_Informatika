@@ -1,0 +1,1577 @@
+/* ============================================================
+   komputer-masyarakat.js — materi Komputer dan Masyarakat
+   (IF21B02, mata kuliah pilihan)
+
+   ============================================================
+   CATATAN KEJUJURAN — HARAP DIBACA
+   ============================================================
+   Mata kuliah ini (2 SKS) BELUM diambil, jadi belum ada slide
+   atau RPS dosen. Kerangkanya disusun dari deskripsi resmi di
+   dokumen Kurikulum 2021 (demografi internet, pekerjaan,
+   pemerintahan, masyarakat informasi, kritik), silabus sejenis
+   dari kampus lain, dan rujukan:
+
+     - van Dijk, The Digital Divide
+     - Salganik, Dodds & Watts (2006), percobaan pasar musik
+     - Vosoughi, Roy & Aral (2018), penyebaran kabar keliru
+     - Sweeney (2000), keunikan orang dari data demografi
+     - Leveson & Turner (1993), penyelidikan Therac-25
+     - Reason, Human Error (model keju Swiss)
+
+   Kode etik, UU ITE, UU PDP, hak cipta, dan bias AI ada di
+   Hukum dan Etika; aksesibilitas ada di Interaksi Manusia dan
+   Komputer; di sini tidak diulang.
+
+   Banyak hal di mata kuliah ini diperdebatkan orang. Catatan
+   ini berusaha menunjukkan MEKANISMENYA dengan simulasi, bukan
+   menentukan siapa yang benar. Simulasi dengan angka andaian
+   menunjukkan apa yang BISA terjadi, bukan apa yang sedang
+   terjadi di masyarakat.
+
+   Semua contoh ditulis dengan Python murni tanpa pustaka
+   tambahan, dan isi `output` disalin dari hasil eksekusinya.
+   Percobaan di "Dari Proyekku" dijalankan ulang untuk catatan
+   ini memakai data atau aturan dari tugas kuliah; percobaan
+   itu bukan bagian dari tugas aslinya.
+   ============================================================ */
+
+TOPICS.push({
+  id: 'kommas-kesenjangan',
+  judul: 'Kesenjangan Digital & Layanan Publik',
+  kategori: 'kommas',
+  tag: ['kesenjangan digital', 'digital divide', 'akses internet', 'gini', 'e-government', 'inklusi digital', 'berat halaman'],
+  ringkas: 'Punya internet, bisa memakainya, dan mendapat manfaat darinya adalah tiga hal berbeda. Sebagian jaraknya ditentukan oleh programmer.',
+
+  fungsi: `**Mengenali siapa yang tertinggal oleh sebuah layanan digital, dan bagian mana yang bisa kita perbaiki.**
+
+Terpakai di:
+
+- **Layanan pemerintah** — pajak, bantuan, dan antrean pindah ke aplikasi
+- **Sekolah** — tugas daring menganggap semua punya laptop
+- **Produk apa pun** — berapa calon pengguna yang gagal di langkah pertama?
+- **Membaca statistik** — "70% sudah terhubung" berarti apa?`,
+
+  feynman: {
+    inti: `Kota membangun kolam renang gratis. Ada orang yang rumahnya terlalu jauh. Ada yang tinggal di sebelahnya tetapi **tidak bisa berenang**. Ada yang bisa berenang tetapi bekerja sampai malam.
+
+Kalau yang dihitung hanya "berapa orang tinggal dekat kolam", semuanya tampak beres.
+
+Internet sama. Tingkat pertama adalah punya sambungan. Tingkat kedua adalah bisa memakainya. Tingkat ketiga adalah hidupnya menjadi lebih baik karenanya. Jarak antarorang biasanya **melebar** di setiap tingkat.`,
+    istilah: [
+      { awam: 'jarak antara yang terhubung dan tidak', teknis: 'kesenjangan digital tingkat pertama' },
+      { awam: 'jarak kemampuan memakai', teknis: 'tingkat kedua' },
+      { awam: 'jarak manfaat yang didapat', teknis: 'tingkat ketiga' },
+      { awam: 'angka ketimpangan dari 0 sampai 1', teknis: 'koefisien Gini' },
+      { awam: 'layanan publik lewat jaringan', teknis: 'e-government' }
+    ],
+    uji: [
+      'Kenapa menghitung sambungan saja menutupi ketimpangan?',
+      'Kenapa survei daring tentang internet selalu tampak menggembirakan?',
+      'Bagian mana dari kesenjangan yang bisa diubah programmer?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menghitung ketimpangan, memperkirakan siapa yang gagal memakai layananmu, dan mengurangi beban halamannya.',
+    alat: ['Pembatas jaringan di DevTools', 'Lighthouse', 'Python'],
+    langkah: [
+      { judul: 'Tanya siapa yang harus bisa',
+        isi: `Untuk layanan publik jawabannya semua orang.` },
+      { judul: 'Telusuri langkahnya',
+        isi: `Punya ponsel, punya sinyal, paham, punya dokumen.` },
+      { judul: 'Uji di keadaan buruk',
+        isi: `Ponsel murah, 3G, layar retak, cahaya terik.` },
+      { judul: 'Sediakan jalan lain',
+        isi: `Loket, telepon, atau orang yang membantu.` },
+      { judul: 'Laporkan per kelompok',
+        isi: `Rata-rata menutupi yang tertinggal.` }
+    ],
+    cek: [
+      'Hasil dilaporkan per kelompok',
+      'Ada jalan tanpa aplikasi',
+      'Halaman dicoba di jaringan lambat',
+      'Bahasanya dimengerti orang yang baru pertama kali'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — rata-rata 61% yang menyembunyikan angka 15%',
+
+  konsep: `
+**Mengukur ketimpangan**
+
+Gini 0 berarti semua orang sama; mendekati 1 berarti satu orang memegang semuanya. Rata-rata tidak bisa menunjukkan ini. Dua desa bisa punya rata-rata jam internet yang sama dengan keadaan yang jauh berbeda.
+
+**Yang bisa diatur programmer**
+
+| Keputusan | Akibat |
+|---|---|
+| berat halaman | waktu dan kuota orang |
+| jumlah permintaan | berlipat di jaringan jauh |
+| versi sistem operasi minimum | ponsel lama tersingkir |
+| wajib surel | orang tanpa surel berhenti di sini |
+
+**Layanan publik berbeda dari produk**
+
+Toko boleh memilih pelanggannya. Kantor pajak tidak. Karena itu "sebagian besar bisa" bukan ukuran yang cukup untuk layanan pemerintah, dan loket tetap diperlukan walaupun jarang dipakai.
+
+Sisi baiknya juga nyata: layanan daring yang dirancang baik menghemat perjalanan setengah hari bagi orang yang rumahnya jauh. Yang menentukan adalah apakah jalan lamanya ditutup.
+
+**Dua pandangan**
+
+Sebagian orang berpendapat kesenjangan akan tertutup sendiri seiring harga turun. Sebagian lain menunjukkan bahwa setelah aksesnya merata, jarak kemampuan dan manfaat tetap tinggal. Keduanya punya data; bedanya ada pada **tingkat** yang diukur.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`s = sorted(X)
+gini = sum((2 * i - n + 1) * x for i, x in enumerate(s))
+gini = gini / (n * sum(s))`,
+      penjelasan: `
+**Bagian 1**: aplikasi 8 MB muncul dalam 1,5 detik di serat optik dan **432 detik** di sinyal tepi. Halaman teks 60 KB: 5,3 detik.
+
+**Bagian 3**: pada desa buatan ini, Gini naik dari 0,40 (punya internet), ke 0,69 (jam memakai), ke **0,86** (jam untuk belajar atau bekerja). Datanya karangan, tetapi mekanismenya umum: setiap syarat tambahan menyaring lagi.
+
+**Bagian 4**: kalau hanya lewat aplikasi, 72% orang di bawah 60 tahun berhasil dan **15%** orang di atasnya. Rata-ratanya 61%, dan laporan yang hanya menyebut angka itu tidak akan menimbulkan pertanyaan. Dengan loket, 15% menjadi 88%.
+
+**Bagian 5**: survei daring melaporkan 79% puas, sebenarnya 65%. Yang tidak puas tidak bisa mengisi surveinya.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Kesenjangan digital: akses, kemampuan, dan
+# manfaat. Lalu apa yang bisa diatur programmer?
+# ============================================
+import random
+
+r = random.Random(2)
+print("1) Halaman yang sama di jaringan berbeda (detik)")
+JARINGAN = {"serat optik": (50, 20), "4G ramai": (6, 80),
+            "3G": (1, 200), "sinyal tepi": (.15, 600)}  # Mbit/dtk, ms
+HAL = {"teks 60 KB": (60, 3), "situs berita 3 MB": (3000, 60),
+       "aplikasi 8 MB": (8000, 40)}
+print(f"   {'':<18}" + "".join(f"{n:>13}" for n in JARINGAN))
+for n, (kb, minta) in HAL.items():
+    t = [kb * 8 / 1000 / m + (3 + minta / 6) * rtt / 1000
+         for m, rtt in JARINGAN.values()]
+    print(f"   {n:<18}" + "".join(f"{x:13.1f}" for x in t))
+
+print("\n2) Berapa bagian dari penghasilan?")
+for n, gaji in (("Rp1,5 juta", 1.5e6), ("Rp5 juta", 5e6),
+                ("Rp20 juta", 20e6)):
+    print(f"   penghasilan {n:<10}: paket Rp100.000 ="
+          f" {1e5 / gaji:.1%}")
+
+print("\n3) Mengukur ketimpangan")
+
+
+def gini(X):
+    X = sorted(X)
+    n = len(X)
+    return sum((2 * i - n + 1) * x for i, x in enumerate(X)) / (n * sum(X))
+
+
+desa = {"punya internet": [1] * 60 + [0] * 40,
+        "jam memakai": [0] * 40 + [r.expovariate(1 / 2) for _ in range(60)],
+        "jam untuk belajar atau kerja": [0] * 40 + [
+            r.expovariate(1 / 2) * (r.random() < .35) for _ in range(60)]}
+for n, X in desa.items():
+    X = sorted(X, reverse=True)
+    print(f"   {n:<29}: Gini {gini(X):.2f}, seperlima teratas memegang"
+          f" {sum(X[:20]) / sum(X):.0%}")
+
+print("\n4) Layanan pindah ke aplikasi: siapa yang tertinggal?")
+N = 100000
+selesai = {"hanya aplikasi": [0, 0], "aplikasi + loket": [0, 0]}
+for _ in range(N):
+    tua = r.random() < .2
+    p = (.55, .45, .6) if tua else (.95, .9, .85)
+    bisa = all(r.random() < x for x in p)   # ponsel, sinyal, paham
+    for c in selesai:
+        if bisa or (c != "hanya aplikasi" and r.random() < .85):
+            selesai[c][tua] += 1
+for c, (m, t) in selesai.items():
+    print(f"   {c:<17}: di bawah 60 th {m / (.8 * N):.0%},"
+          f" di atas 60 th {t / (.2 * N):.0%}")
+print("   rata-rata 'hanya aplikasi':"
+      f" {sum(selesai['hanya aplikasi']) / N:.0%}, menutupi yang tertinggal")
+
+print("\n5) Siapa yang ikut survei daring?")
+A = [(r.random() < .7) for _ in range(50000)]
+jawab = [d for d in A if d or r.random() < .05]
+puas = lambda d: r.random() < (.8 if d else .3)
+print(f"   puas menurut survei daring {sum(map(puas, jawab)) / len(jawab):.0%}"
+      f", sebenarnya {sum(map(puas, A)) / len(A):.0%}")`
+  },
+
+  output: `1) Halaman yang sama di jaringan berbeda (detik)
+                       serat optik     4G ramai           3G  sinyal tepi
+   teks 60 KB                  0.1          0.4          1.2          5.3
+   situs berita 3 MB           0.7          5.0         26.6        167.8
+   aplikasi 8 MB               1.5         11.4         65.9        432.5
+
+2) Berapa bagian dari penghasilan?
+   penghasilan Rp1,5 juta: paket Rp100.000 = 6.7%
+   penghasilan Rp5 juta  : paket Rp100.000 = 2.0%
+   penghasilan Rp20 juta : paket Rp100.000 = 0.5%
+
+3) Mengukur ketimpangan
+   punya internet               : Gini 0.40, seperlima teratas memegang 33%
+   jam memakai                  : Gini 0.69, seperlima teratas memegang 70%
+   jam untuk belajar atau kerja : Gini 0.86, seperlima teratas memegang 97%
+
+4) Layanan pindah ke aplikasi: siapa yang tertinggal?
+   hanya aplikasi   : di bawah 60 th 72%, di atas 60 th 15%
+   aplikasi + loket : di bawah 60 th 96%, di atas 60 th 88%
+   rata-rata 'hanya aplikasi': 61%, menutupi yang tertinggal
+
+5) Siapa yang ikut survei daring?
+   puas menurut survei daring 79%, sebenarnya 65%`,
+
+  proyek: [
+    {
+      nama: 'Seberapa berat situs catatan ini?',
+      isi: `Aku menulis tentang kesenjangan digital di situs yang belum pernah kutimbang. Untuk catatan ini kutimbang, sebelum mata kuliah ini ditambahkan. Semua materi diunduh **sekaligus** saat halaman pertama dibuka: 65 berkas, 9,4 MB, atau **2,83 MB** setelah dimampatkan.
+
+| Jaringan | Waktu unduh saja |
+|---|---|
+| 4G ramai, 6 Mbit/detik | 3,8 detik |
+| 3G, 1 Mbit/detik | 23 detik |
+| sinyal tepi, 0,15 Mbit/detik | **151 detik** |
+
+Dua setengah menit menatap layar, untuk membaca satu topik yang rata-rata hanya **8 KB**. Aku tidak pernah merasakannya karena selalu membukanya di laptop dengan Wi-Fi.
+
+Setelah angka itu tertulis, aku tidak bisa lagi pura-pura tidak tahu, jadi situsnya diperbaiki. Sekarang yang diunduh di awal hanya kerangka dan daftar judul, sekitar **42 KB** setelah dimampatkan. Isi satu mata kuliah diambil saat topiknya dibuka.
+
+Yang sempat menahannya adalah pencarian, karena ia membutuhkan seluruh isi. Jalan keluarnya: judul bisa dicari langsung, dan sisanya baru diunduh saat kotak pencarian disentuh. Jadi yang memakai pencarian tetap membayar penuh, tetapi yang hanya membaca tidak ikut membayar.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Mengukur keberhasilan dari rata-rata',
+      kenapa: 'Kelompok yang tertinggal tidak terlihat.',
+      benar: 'Pecah menurut umur, daerah, dan perangkat.'
+    },
+    {
+      salah: 'Menutup loket setelah aplikasi jadi',
+      kenapa: 'Yang paling butuh justru tersingkir.',
+      benar: 'Kurangi loketnya pelan-pelan, sambil mengukur.'
+    },
+    {
+      salah: 'Menguji hanya di ponsel sendiri',
+      kenapa: 'Ponselmu lebih baru dan jaringanmu lebih cepat.',
+      benar: 'Coba ponsel murah dan jaringan dibatasi.'
+    },
+    {
+      salah: 'Menyimpulkan dari survei daring',
+      kenapa: 'Orang yang tidak daring tidak ikut menjawab.',
+      benar: 'Tambahkan wawancara langsung.'
+    }
+  ],
+
+  analogi: `Tangga di pintu masuk gedung. Bagi kebanyakan orang ia tidak terlihat. Bagi orang berkursi roda, ia adalah dinding. Pembangunnya tidak bermaksud melarang siapa pun; ia hanya tidak pernah memakai kursi roda.`,
+
+  latihan: [
+    'Timbang satu situs yang sering kamu buka dan hitung waktunya di 3G.',
+    'Hitung Gini untuk 1, 1, 2, 6 dengan tangan.',
+    'Telusuri satu layanan publik daring dan catat setiap syarat tersembunyinya.',
+    'Rancang versi 100 KB dari halaman utama proyekmu.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-misinformasi',
+  judul: 'Penyebaran Kabar Keliru',
+  kategori: 'kommas',
+  tag: ['misinformasi', 'hoaks', 'jejaring sosial', 'penyebaran informasi', 'cek fakta', 'ambang penularan', 'moderasi konten'],
+  ringkas: 'Kabar menyebar seperti penyakit: sedikit lebih menarik membuatnya jauh lebih luas. Karena itu waktu dan sambungan lebih menentukan daripada kebenarannya.',
+
+  fungsi: `**Memahami kenapa kabar tertentu meluas, dan langkah apa yang masuk akal untuk menahannya.**
+
+Terpakai di:
+
+- **Grup keluarga** — kapan pembetulan masih berguna?
+- **Aplikasi pesan** — batas jumlah terusan
+- **Moderasi platform** — biaya dari salah menghapus
+- **Kesehatan masyarakat** — model yang sama untuk wabah`,
+
+  feynman: {
+    inti: `Satu orang berbisik kepada sepuluh temannya, dan **satu** dari mereka meneruskan. Kabarnya berjalan pelan lalu mati. Sekarang dua yang meneruskan. Dua menjadi empat, delapan, enam belas.
+
+Beda ceritanya hanya "sedikit lebih menarik untuk diteruskan". Beda hasilnya antara lima orang dan lima ribu.
+
+Tidak ada yang berniat jahat di sepanjang rantai itu. Setiap orang hanya meneruskan sesuatu yang menurutnya penting. Karena itu pertanyaan yang berguna bukan "siapa yang salah?", melainkan "di mana rantainya bisa dilambatkan?"`,
+    istilah: [
+      { awam: 'keliru, tanpa niat menipu', teknis: 'misinformasi' },
+      { awam: 'keliru dan sengaja dibuat', teknis: 'disinformasi' },
+      { awam: 'rata-rata penerus baru dari satu penerus', teknis: 'angka reproduksi' },
+      { awam: 'sedikit orang dengan sambungan sangat banyak', teknis: 'hub' },
+      { awam: 'memberi bekal sebelum kabarnya datang', teknis: 'prebunking' }
+    ],
+    uji: [
+      'Kenapa menaikkan peluang terusan sedikit berakibat besar?',
+      'Kenapa pembetulan yang datang belakangan sulit mengejar?',
+      'Kenapa penyaring otomatis yang 95% tepat tetap bermasalah?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menyimulasikan penyebaran di jejaring dan membandingkan beberapa cara menahannya beserta biayanya.',
+    alat: ['NetworkX', 'Situs pemeriksa fakta', 'Python'],
+    langkah: [
+      { judul: 'Gambarkan jejaringnya',
+        isi: `Siapa tersambung ke siapa.` },
+      { judul: 'Tentukan aturan meneruskan',
+        isi: `Peluang, batas, dan jeda.` },
+      { judul: 'Jalankan berkali-kali',
+        isi: `Satu kali jalan bisa sangat menyesatkan.` },
+      { judul: 'Bandingkan langkahnya',
+        isi: `Termasuk akibat sampingannya.` },
+      { judul: 'Tulis batasnya',
+        isi: `Orang bukan titik yang melempar koin.` }
+    ],
+    cek: [
+      'Dijalankan berulang dengan rata-rata',
+      'Biaya bagi kabar yang benar ikut dihitung',
+      'Anggapan modelnya ditulis',
+      'Kesimpulan tidak melebihi modelnya'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — dari 0,4% menjadi 43% dengan menaikkan satu angka',
+
+  konsep: `
+**Ambang**
+
+Kalau setiap penerus rata-rata menghasilkan kurang dari satu penerus baru, kabarnya mati. Lebih dari satu, meledak. Di sekitar ambang itu, perubahan kecil berakibat besar.
+
+**Hub**
+
+Jejaring sosial tidak merata. Sebagian kecil orang memegang sangat banyak sambungan. Kabar yang sampai ke mereka meluas, sedangkan yang berputar di antara orang biasa sering padam.
+
+**Pilihan menahan**
+
+| Cara | Kekuatan | Biaya |
+|---|---|---|
+| membekali orang lebih dulu | tidak menghapus apa pun | harus menjangkau orang yang tepat |
+| membatasi terusan | sederhana, tanpa menilai isi | kabar penting ikut melambat |
+| membetulkan | menghormati pembaca | sering terlambat |
+| menghapus otomatis | cepat | yang benar ikut terhapus |
+
+Memilih di antaranya adalah soal nilai, bukan hanya teknik. Orang yang mengutamakan kebebasan berbicara dan yang mengutamakan pencegahan kerugian bisa membaca tabel yang sama dan memilih berbeda.
+
+**Apa kata penelitian**
+
+Vosoughi dkk. (2018) memeriksa sekitar 126.000 rangkaian kabar di Twitter dan menemukan kabar keliru menyebar lebih jauh dan lebih cepat daripada yang benar, terutama karena **manusia**, bukan bot. Dugaan mereka: kabar keliru lebih baru dan mengejutkan. Datanya dari satu platform dan dari kabar yang pernah diperiksa, jadi jangan diperluas begitu saja.
+
+**Untuk diri sendiri**
+
+Kabar yang membuatmu ingin segera meneruskan adalah kabar yang paling perlu ditunda lima menit. Cari sumber pertamanya, tanggalnya, dan apakah pihak lain memberitakannya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`for t in T[a]:
+    if t not in percaya and t not in tahu and r.random() < p:
+        percaya.add(t)
+        n.append(t)`,
+      penjelasan: `
+**Bagian 2**: dimulai dari akun terkenal, kabar yang sama mencapai 3,6% orang; dari orang biasa, 0,7%.
+
+**Bagian 3**: peluang meneruskan 5% mencapai 0,4% orang. Dua puluh persen mencapai **43,2%**. Empat kali lebih menarik, seratus kali lebih luas.
+
+**Bagian 4**: membekali 5% orang acak hampir tidak berpengaruh (23,9% ke 20,3%). Membekali 5% yang paling terhubung menurunkannya ke 3,5%. Batas lima terusan hampir menghentikannya. Pembetulan di jam kedua hanya mengurangi sedikit, karena dalam model ini ia menyebar dari lima orang acak, bukan dari hub.
+
+**Bagian 5**: kalau 1% kabar keliru, dari 100 yang ditandai penyaring hanya 16 yang memang keliru, dan 5% kabar benar ikut terhapus.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Kabar keliru: bagaimana menyebar, dan kapan
+# pembetulan masih bisa mengejarnya.
+# ============================================
+import random
+
+r = random.Random(10)
+N = 3000
+
+
+def jejaring():
+    """Orang baru cenderung mengikuti yang sudah terkenal."""
+    T = [set() for _ in range(N)]
+    kolam = [0, 1, 2]
+    for a in range(3, N):
+        for b in {r.choice(kolam) for _ in range(3)}:
+            T[a].add(b)
+            T[b].add(a)
+            kolam += [a, b]
+    return T
+
+
+T = jejaring()
+G = sorted(range(N), key=lambda i: -len(T[i]))
+print("1) Jejaring: sedikit orang memegang banyak sambungan")
+s = sum(map(len, T))
+print(f"   1% teratas memegang {sum(len(T[i]) for i in G[:N // 100]) / s:.0%}"
+      f" sambungan; orang biasa {len(T[G[N // 2]])}")
+
+
+def sebar(awal, p=.10, kebal=(), betul=None, batas=None, pb=.10):
+    """p: peluang meneruskan. betul: jam pembetulan mulai beredar."""
+    percaya, tahu = {awal}, set(kebal)
+    baru, baru_b = [awal], []
+    for jam in range(1, 60):
+        if betul == jam:
+            b = [r.randrange(N) for _ in range(5)]
+            tahu |= set(b)
+            baru_b = b
+        nb = []
+        for a in baru_b:
+            for t in T[a]:
+                if t not in tahu and r.random() < pb:
+                    tahu.add(t)
+                    nb.append(t)
+        baru_b = nb
+        n = []
+        for a in baru:
+            if a in tahu:
+                continue
+            kirim = list(T[a])
+            if batas:
+                kirim = r.sample(kirim, min(batas, len(kirim)))
+            for t in kirim:
+                if t not in percaya and t not in tahu and r.random() < p:
+                    percaya.add(t)
+                    n.append(t)
+        baru = n
+        if not baru:
+            break
+    return len(percaya)
+
+
+def rata(f, k=150):
+    return sum(f() for _ in range(k)) / k / N
+
+
+print("\n2) Dimulai dari siapa?")
+print(f"   orang biasa   : {rata(lambda: sebar(r.randrange(N))):.1%}"
+      " terpapar")
+print(f"   akun terkenal : {rata(lambda: sebar(G[r.randrange(10)])):.1%}")
+
+awal = lambda: G[r.randrange(10)]
+print("\n3) Sedikit lebih menarik, jauh lebih luas")
+for p in (.05, .10, .15, .20):
+    print(f"   diteruskan {p:.0%}: {rata(lambda: sebar(awal(), p)):.1%}")
+
+print("\n4) Mencegah, membatasi, atau membetulkan?")
+acak = r.sample(range(N), N // 20)
+for n, k in (("dibiarkan", {}), ("5% orang acak dibekali", dict(kebal=acak)),
+             ("5% paling terhubung dibekali", dict(kebal=G[10:10 + N // 20])),
+             ("paling banyak 5 terusan", dict(batas=5)),
+             ("dibetulkan mulai jam ke-2", dict(betul=2)),
+             ("dibetulkan mulai jam ke-5", dict(betul=5))):
+    print(f"   {n:<30}: {rata(lambda: sebar(awal(), .15, **k)):.1%}")
+
+print("\n5) Pendeteksi otomatis 95% tepat")
+for salah in (.01, .10):
+    b, k = salah * .95, (1 - salah) * .05
+    print(f"   {salah:.0%} kabar keliru: dari 100 yang ditandai,"
+          f" {100 * b / (b + k):.0f} memang keliru;"
+          f" {k:.1%} kabar benar ikut dihapus")`
+  },
+
+  output: `1) Jejaring: sedikit orang memegang banyak sambungan
+   1% teratas memegang 10% sambungan; orang biasa 4
+
+2) Dimulai dari siapa?
+   orang biasa   : 0.7% terpapar
+   akun terkenal : 3.6%
+
+3) Sedikit lebih menarik, jauh lebih luas
+   diteruskan 5%: 0.4%
+   diteruskan 10%: 4.5%
+   diteruskan 15%: 23.8%
+   diteruskan 20%: 43.2%
+
+4) Mencegah, membatasi, atau membetulkan?
+   dibiarkan                     : 23.9%
+   5% orang acak dibekali        : 20.3%
+   5% paling terhubung dibekali  : 3.5%
+   paling banyak 5 terusan       : 0.1%
+   dibetulkan mulai jam ke-2     : 21.9%
+   dibetulkan mulai jam ke-5     : 23.6%
+
+5) Pendeteksi otomatis 95% tepat
+   1% kabar keliru: dari 100 yang ditandai, 16 memang keliru; 5.0% kabar benar ikut dihapus
+   10% kabar keliru: dari 100 yang ditandai, 68 memang keliru; 4.5% kabar benar ikut dihapus`,
+
+  proyek: [
+    {
+      nama: 'Memeriksa sumber di catatanku sendiri',
+      isi: `Menulis topik ini membuatku melihat ke belakang: berapa banyak kalimat di situs ini yang kutulis karena **terasa benar**?
+
+Untuk mata kuliah pilihan yang terakhir ini, pernyataan tentang proyekku dicocokkan dengan kode sumbernya, dan angka dengan keluaran programnya. Beberapa yang tertangkap sebelum tayang:
+
+- Draf tentang aplikasi stok obat menyebut tahun salah ketik seperti 2062 akan diterima. Kodenya **membatasi** pilihan sampai dua puluh tahun ke depan
+- Draf topik mesin keadaan menyebut tombol "mulai" mengulang sesi dari awal. Kodenya **mengabaikannya**
+- Sebuah angka di topik MLOps sempat kuganti karena berbeda dari yang tercetak. Setelah kubaca kodenya, hitungannya dimulai dari tiga, jadi angka semula yang benar. **Pembetulan pun perlu diperiksa**
+
+Tidak satu pun dibuat dengan niat menipu. Semuanya terdengar wajar, dan justru karena itu tidak ada pembaca yang akan mempertanyakannya.
+
+Pola yang sama ada di kabar yang beredar. Kabar yang aneh mengundang curiga; kabar yang **masuk akal** lewat begitu saja. Jadi pertanyaan yang kupakai sekarang bukan "apakah ini masuk akal?", melainkan "di mana aku melihatnya?"
+
+Yang tersisa pasti masih ada. Kalau kamu menemukannya, itu bukan serangan; itu pembetulan yang datang sebelum terlambat.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Mengira orang yang meneruskan pasti bodoh atau jahat',
+      kenapa: 'Kebanyakan sedang ingin menolong.',
+      benar: 'Bicarakan kabarnya, bukan orangnya.'
+    },
+    {
+      salah: 'Membetulkan dengan mengulang kabar kelirunya',
+      kenapa: 'Yang diingat justru kelirunya.',
+      benar: 'Mulai dan akhiri dengan yang benar.'
+    },
+    {
+      salah: 'Mengandalkan penyaring otomatis saja',
+      kenapa: 'Kabar benar ikut terhapus.',
+      benar: 'Pakai sebagai penanda, manusia yang memutuskan.'
+    },
+    {
+      salah: 'Menyimpulkan masyarakat dari simulasi',
+      kenapa: 'Orang tidak melempar koin.',
+      benar: 'Sebut sebagai kemungkinan, bukan bukti.'
+    }
+  ],
+
+  analogi: `Kebakaran rumput. Satu puntung di padang basah padam sendiri. Puntung yang sama di musim kering menghabiskan bukit. Memadamkan setiap puntung mustahil; membuat sekat bakar di tempat yang tepat bisa.`,
+
+  latihan: [
+    'Ubah batas terusan menjadi 10. Masih efektif?',
+    'Mulai pembetulan dari hub. Seberapa besar bedanya?',
+    'Hitung PPV penyaring kalau 30% kabar keliru.',
+    'Lacak satu kabar yang kamu terima minggu ini sampai sumber pertamanya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-rekomendasi',
+  judul: 'Algoritma Linimasa & Ruang Gema',
+  kategori: 'kommas',
+  tag: ['algoritma rekomendasi', 'filter bubble', 'echo chamber', 'popularitas', 'metrik keterlibatan', 'paradoks pertemanan', 'linimasa'],
+  ringkas: 'Linimasa menampilkan apa yang diukur sebagai "berhasil". Kalau yang diukur hanya klik, yang terkumpul adalah hal yang mudah diklik.',
+
+  fungsi: `**Memahami bagaimana satu angka tujuan membentuk apa yang dilihat jutaan orang.**
+
+Terpakai di:
+
+- **Media sosial dan video** — urutan yang tidak pernah kebetulan
+- **Toko daring** — yang laris makin laris
+- **Berita** — judul menyesuaikan diri dengan ukuran
+- **Merancang produk** — memilih apa yang dihitung`,
+
+  feynman: {
+    inti: `Pelayan warung diberi upah menurut jumlah piring yang **disentuh** pelanggan, bukan yang dihabiskan. Seminggu kemudian meja penuh kerupuk, dan sup buatan ibu di dapur tidak pernah keluar.
+
+Pelayannya tidak jahat. Ia mengikuti ukurannya.
+
+Linimasa bekerja sama. Program mengurutkan jutaan kiriman menurut satu angka. Kalau angkanya "berapa lama orang tertahan", ia akan menjadi sangat pandai menahan orang. Itu belum tentu sama dengan membuat mereka senang pernah datang.`,
+    istilah: [
+      { awam: 'lingkungan yang makin sempit karena disaring', teknis: 'filter bubble' },
+      { awam: 'hanya mendengar yang sependapat', teknis: 'echo chamber (ruang gema)' },
+      { awam: 'yang populer ditampilkan sehingga makin populer', teknis: 'rich-get-richer' },
+      { awam: 'teman kita rata-rata lebih banyak temannya', teknis: 'paradoks pertemanan' },
+      { awam: 'ukuran klik, suka, dan lama menonton', teknis: 'metrik keterlibatan' }
+    ],
+    uji: [
+      'Kenapa menampilkan jumlah unduhan mengubah siapa yang menang?',
+      'Kenapa hampir semua orang merasa temannya lebih populer?',
+      'Kenapa pendapat di linimasa bukan pendapat masyarakat?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menunjukkan akibat sebuah ukuran dengan simulasi dan mengusulkan ukuran yang lebih baik.',
+    alat: ['Data riwayat pemakaian yang bisa kamu unduh sendiri', 'Python'],
+    langkah: [
+      { judul: 'Tanya apa yang diukur',
+        isi: `Klik, waktu, atau penilaian sesudahnya?` },
+      { judul: 'Cari pembandingnya',
+        isi: `Urutan waktu atau urutan acak.` },
+      { judul: 'Simulasikan umpan baliknya',
+        isi: `Yang ditampilkan mengubah selera, lalu mengubah yang ditampilkan.` },
+      { judul: 'Ukur ragamnya',
+        isi: `Berapa topik yang benar-benar muncul?` },
+      { judul: 'Beri kendali',
+        isi: `Pengguna bisa mematikan atau mengatur ulang.` }
+    ],
+    cek: [
+      'Ada ukuran selain klik',
+      'Sebagian isi sengaja di luar kebiasaan',
+      'Pengguna tahu kenapa sesuatu muncul',
+      'Selalu ada pembanding tanpa algoritma'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — lagu yang mutunya sama dan juara yang berganti-ganti',
+
+  konsep: `
+**Ukuran menjadi tujuan**
+
+Kalau sebuah ukuran dijadikan sasaran, orang dan program akan mencari jalan pintasnya. Klik mudah diukur, kepuasan sulit. Karena itu klik yang menang, kecuali ada yang sengaja menimbangnya.
+
+**Pasar musik**
+
+Salganik, Dodds, dan Watts (2006) membuat pasar musik dengan ribuan pendengar yang dibagi ke beberapa "dunia". Di dunia yang memperlihatkan jumlah unduhan, ketimpangannya lebih besar dan juaranya berbeda-beda. Lagu terbaik jarang berakhir di bawah, lagu terburuk jarang di atas, dan **sisanya bisa menjadi apa saja**.
+
+**Seberapa nyata ruang gema?**
+
+Ini masih diperdebatkan. Ada penelitian yang menemukan sumber berita orang di internet justru lebih beragam daripada di luar internet. Ada pula yang menemukan kelompok kecil dengan lingkungan sangat tertutup. Simulasi di bawah menunjukkan bahwa penyempitan **bisa** terjadi dari umpan balik saja, bukan bahwa itu selalu terjadi.
+
+**Pandangan yang menyesatkan**
+
+| Yang tampak | Sebabnya |
+|---|---|
+| semua orang lebih populer dariku | orang populer muncul di banyak daftar teman |
+| semua orang berpendapat sama | segelintir orang menulis paling banyak |
+| semua orang bahagia | yang diunggah sudah dipilih |
+
+Ketiganya bukan kesalahan perasaan. Itu akibat cara mengambil contohnya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`w = [m * (u if pamer else 1) for m, u in zip(M, U)]
+U[r.choices(range(20), w)[0]] += 1`,
+      penjelasan: `
+**Bagian 1**: mengejar klik mengisi seluruh linimasa dengan umpan klik: klik tertinggi, 6,0, dan nilai menurut pembacanya **−1,2**. Urutan waktu biasa saja sudah bernilai +1,2.
+
+**Bagian 2**: tanpa angka unduhan, juaranya selalu lagu 17 atau 18 dengan bagian 6%. Dengan angka terlihat, juaranya berganti (13, 14, 17, 18, 19) dan memegang **24%**.
+
+**Bagian 3**: tanpa pengacakan, ragam yang dirasakan turun dari 6 topik menjadi 1,9. Dengan 20% acak, 2,7.
+
+**Bagian 4**: teman rata-rata 6,0, tetapi teman dari teman rata-rata 17,8. **Sembilan puluh persen** orang punya teman yang rata-rata lebih populer.
+
+**Bagian 5**: 10% orang teraktif menulis 80% kiriman, dan rata-rata pendapat kiriman menjadi 0,78, padahal rata-rata orangnya 0,55.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Linimasa yang memilihkan: apa yang terjadi
+# kalau yang dikejar hanya klik?
+# ============================================
+import math
+import random
+
+r = random.Random(12)
+print("1) Mengejar klik atau kepuasan?")
+# (jenis, peluang diklik, nilai menurut orangnya setelah membaca)
+KONTEN = ([("umpan klik", .30, -.2)] * 20 + [("menghibur", .20, .4)] * 40
+          + [("mendalam", .08, 1.0)] * 40)
+for n, f in (("klik", lambda k: k[1]), ("klik x nilai", lambda k: k[1] * k[2]),
+             ("urutan waktu", lambda k: r.random())):
+    L = sorted(KONTEN, key=f, reverse=True)[:20]
+    print(f"   {n:<13}: klik {sum(k[1] for k in L):.1f},"
+          f" nilai {sum(k[1] * k[2] for k in L):+.1f}",
+          {j: sum(k[0] == j for k in L) for j in dict.fromkeys(
+              k[0] for k in KONTEN)})
+
+print("\n2) Menjadi terkenal karena sudah terkenal")
+
+
+def pasar(pamer):
+    """20 lagu bermutu mirip; pendengar melihat jumlah unduhan."""
+    M = [.5 + i * .01 for i in range(20)]
+    U = [1] * 20
+    for _ in range(5000):
+        w = [m * (u if pamer else 1) for m, u in zip(M, U)]
+        U[r.choices(range(20), w)[0]] += 1
+    return U
+
+
+for p in (False, True):
+    H = [pasar(p) for _ in range(5)]
+    print(f"   unduhan {'terlihat  ' if p else 'disembunyikan'}: juara"
+          f" {[max(range(20), key=u.__getitem__) for u in H]}, bagian juara"
+          f" {sum(max(u) for u in H) / 5 / 5020:.0%}")
+
+print("\n3) Menyempit pelan-pelan")
+
+
+def linimasa(jelajah, langkah=2000):
+    """Selera bergeser sedikit ke arah yang ditampilkan."""
+    s, taks = [1.0] * 6, [1.0] * 6
+    for _ in range(langkah):
+        if r.random() < jelajah:
+            i = r.randrange(6)
+        else:
+            i = r.choices(range(6), [t ** 3 for t in taks])[0]
+        if r.random() < s[i] / (sum(s) / 6) * .3:
+            taks[i] += .05
+            s[i] += .01
+    t = sum(taks)
+    H = -sum(v / t * math.log2(v / t) for v in taks)
+    return max(s) / sum(s), 2 ** H
+
+
+for j in (0, .2, 1):
+    L = [linimasa(j) for _ in range(20)]
+    print(f"   {j:4.0%} acak: topik terbesar {sum(a for a, _ in L) / 20:.0%}"
+          f" dari selera, ragam {sum(b for _, b in L) / 20:.1f} dari 6 topik")
+
+print("\n4) 'Teman-temanku lebih populer dariku'")
+N = 2000
+T = [set() for _ in range(N)]
+kolam = [0, 1]
+for a in range(2, N):
+    for b in {r.choice(kolam) for _ in range(3)}:
+        T[a].add(b)
+        T[b].add(a)
+        kolam += [a, b]
+T[0].add(1)
+T[1].add(0)
+aku = [len(t) for t in T]
+teman = [sum(len(T[b]) for b in t) / len(t) for t in T]
+print(f"   temanku rata-rata {sum(aku) / N:.1f},"
+      f" teman dari temanku {sum(teman) / N:.1f}")
+print(f"   yang temannya lebih populer: "
+      f"{sum(a < b for a, b in zip(aku, teman)) / N:.0%}")
+
+print("\n5) Yang paling aktif mewakili siapa?")
+P = [(r.expovariate(1) ** 3, r.random()) for _ in range(10000)]
+P = [(a, .5 + (a > 5) * .3 + r.gauss(0, .1)) for a, _ in P]
+tot = sum(a for a, _ in P)
+print(f"   rata-rata pendapat orang   : {sum(b for _, b in P) / 10000:.2f}")
+print(f"   rata-rata pendapat kiriman : {sum(a * b for a, b in P) / tot:.2f}")
+A = sorted((a for a, _ in P), reverse=True)
+print(f"   10% teraktif menulis {sum(A[:1000]) / tot:.0%} kiriman")`
+  },
+
+  output: `1) Mengejar klik atau kepuasan?
+   klik         : klik 6.0, nilai -1.2 {'umpan klik': 20, 'menghibur': 0, 'mendalam': 0}
+   klik x nilai : klik 4.0, nilai +1.6 {'umpan klik': 0, 'menghibur': 20, 'mendalam': 0}
+   urutan waktu : klik 3.2, nilai +1.2 {'umpan klik': 3, 'menghibur': 8, 'mendalam': 9}
+
+2) Menjadi terkenal karena sudah terkenal
+   unduhan disembunyikan: juara [18, 18, 18, 17, 17], bagian juara 6%
+   unduhan terlihat  : juara [18, 17, 19, 14, 13], bagian juara 24%
+
+3) Menyempit pelan-pelan
+     0% acak: topik terbesar 69% dari selera, ragam 1.9 dari 6 topik
+    20% acak: topik terbesar 57% dari selera, ragam 2.7 dari 6 topik
+   100% acak: topik terbesar 18% dari selera, ragam 6.0 dari 6 topik
+
+4) 'Teman-temanku lebih populer dariku'
+   temanku rata-rata 6.0, teman dari temanku 17.8
+   yang temannya lebih populer: 90%
+
+5) Yang paling aktif mewakili siapa?
+   rata-rata pendapat orang   : 0.55
+   rata-rata pendapat kiriman : 0.78
+   10% teraktif menulis 80% kiriman`,
+
+  proyek: [
+    {
+      nama: 'Rekomendasi yang hanya mengenal 25 game (data Steam, proyek Data Mining)',
+      isi: `Di proyek Data Mining aku memakai data pembelian Steam: 12.393 pengguna dan 5.155 game. Ketimpangannya sudah besar: 1% game teratas memegang 27% dari semua pembelian, dengan Gini 0,78.
+
+Untuk catatan ini kutambahkan 20.000 pembelian tiruan dari dua cara merekomendasikan:
+
+| Rekomendasi | Game yang mendapat pembeli baru | Gini |
+|---|---|---|
+| game terpopuler yang belum dimiliki | **25** | 0,81 |
+| sama, tetapi 20% dipilih acak | 2.754 | 0,79 |
+
+Rekomendasi pertama adalah yang paling mudah ditulis: urutkan, ambil yang teratas. Dan hasilnya, dari lima ribu game, hanya 25 yang pernah disodorkan. Lebih dari lima ribu lainnya tidak buruk; mereka hanya tidak pernah ditanya.
+
+Pada percobaan ini semua orang menerima rekomendasinya, dan itu tidak nyata. Orang sungguhan akan menolak sebagian game acak. Jadi 20% acak punya biaya. Yang tidak kusangka adalah besarnya selisih: dari 25 menjadi 2.754.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menyalahkan "algoritma" sebagai satu makhluk',
+      kenapa: 'Ia mengikuti ukuran yang dipilih orang.',
+      benar: 'Tanya ukurannya dan siapa yang memilihnya.'
+    },
+    {
+      salah: 'Menyimpulkan pendapat umum dari linimasa',
+      kenapa: 'Yang paling aktif bukan contoh yang mewakili.',
+      benar: 'Cari survei dengan contoh acak.'
+    },
+    {
+      salah: 'Menganggap ruang gema sudah pasti',
+      kenapa: 'Buktinya beragam.',
+      benar: 'Sebutkan penelitian dan platformnya.'
+    },
+    {
+      salah: 'Mengukur keberhasilan dari waktu tertahan',
+      kenapa: 'Tertahan tidak sama dengan terbantu.',
+      benar: 'Tanyakan juga, "senang pernah membukanya?"'
+    }
+  ],
+
+  analogi: `Cermin di toko baju yang membuat semua orang tampak ramping. Tidak ada yang berbohong dan bajunya memang ada. Tetapi kalau kamu menilai tubuhmu hanya dari cermin itu, kesimpulanmu tentang dunia akan keliru.`,
+
+  latihan: [
+    'Tambahkan bobot kepuasan pada Bagian 1. Berapa yang cukup?',
+    'Jalankan pasar lagu 20 kali. Seberapa sering lagu terbaik menang?',
+    'Hitung paradoks pertemanan pada lima orang yang kamu gambar sendiri.',
+    'Rancang tombol "atur ulang rekomendasiku": apa saja yang harus dihapus?'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-otomasi',
+  judul: 'Otomasi & Perubahan Pekerjaan',
+  kategori: 'kommas',
+  tag: ['otomasi', 'masa depan kerja', 'produktivitas', 'pengawasan manusia', 'automation complacency', 'ekonomi platform', 'ai dan pekerjaan'],
+  ringkas: 'Mesin mengambil tugas, bukan langsung pekerjaan. Akibat akhirnya bergantung pada permintaan, pada siapa yang memakai alatnya, dan pada sisa tugas manusianya.',
+
+  fungsi: `**Memperkirakan apa yang berubah ketika sebagian tugas dikerjakan mesin, tanpa ramalan yang terlalu berani.**
+
+Terpakai di:
+
+- **Merancang sistem** — bagian mana yang tetap di tangan manusia?
+- **Merencanakan karier** — tugas apa yang tersisa di bidangmu?
+- **Kebijakan perusahaan** — menghemat orang atau menaikkan hasil?
+- **Membaca berita** — "AI menggantikan sekian persen pekerjaan"`,
+
+  feynman: {
+    inti: `Ketika mesin cuci datang, orang yang mencuci baju tidak mendapat hari kosong. Pakaian menjadi **lebih sering dicuci**, dan waktunya berpindah ke melipat dan menyetrika.
+
+Mesin itu mengambil satu tugas. Yang lain tetap ada, dan sebagian malah bertambah.
+
+Apakah jumlah pekerjaannya berkurang? Tergantung satu pertanyaan: kalau hasilnya menjadi murah, apakah orang meminta **jauh lebih banyak**, sedikit lebih banyak, atau sama saja?`,
+    istilah: [
+      { awam: 'pekerjaan dilihat sebagai kumpulan tugas', teknis: 'task-based view' },
+      { awam: 'hasil per jam kerja', teknis: 'produktivitas' },
+      { awam: 'permintaan naik seberapa saat harga turun', teknis: 'elastisitas permintaan' },
+      { awam: 'waspada menurun karena mesin jarang salah', teknis: 'automation complacency' },
+      { awam: 'kerja per pesanan lewat aplikasi', teknis: 'ekonomi platform' }
+    ],
+    uji: [
+      'Kenapa "70% tugasnya bisa diotomasi" tidak berarti 70% orangnya hilang?',
+      'Kenapa mesin yang makin baik bisa makin sulit diawasi?',
+      'Kenapa upah per jam mengantar menyesatkan?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa memecah pekerjaan menjadi tugas, menghitung beberapa kemungkinan akibatnya, dan merancang pengawasan yang masuk akal.',
+    alat: ['Catatan waktu kerja', 'Lembar kerja', 'Python'],
+    langkah: [
+      { judul: 'Pecah menjadi tugas',
+        isi: `Beserta porsi waktunya.` },
+      { judul: 'Tandai yang bisa diambil mesin',
+        isi: `Dan seberapa penuh.` },
+      { judul: 'Hitung beberapa kemungkinan',
+        isi: `Permintaan tetap, naik sedikit, naik banyak.` },
+      { judul: 'Rancang sisa untuk manusia',
+        isi: `Jangan hanya sisa yang membosankan.` },
+      { judul: 'Uji pengawasnya',
+        isi: `Selipkan kesalahan dan lihat apakah tertangkap.` }
+    ],
+    cek: [
+      'Perkiraan berupa rentang, bukan satu angka',
+      'Orang yang terdampak ikut ditanya',
+      'Pengawasan manusia diuji sungguhan',
+      'Ada jalan kembali ke cara manual'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — mesin yang 99% benar dan pengawas yang tertidur',
+
+  konsep: `
+**Dari tugas ke jumlah pekerja**
+
+Kalau setiap orang menghasilkan k kali lebih banyak, dan permintaan naik sebesar k pangkat e, jumlah pekerja menjadi k pangkat (e − 1). Angka e, elastisitasnya, yang menentukan. Lebih dari 1, pekerjanya bertambah. Kurang dari 1, berkurang.
+
+Rumus ini menganggap harga turun sebanding dengan produktivitas, dan itu tidak selalu terjadi. Ia juga tidak berkata apa-apa tentang **orang yang sama**: pekerjaan baru bisa muncul di kota lain dan meminta keahlian lain.
+
+**Siapa yang terbantu**
+
+Beberapa percobaan dengan asisten AI menemukan pemula paling banyak terbantu, terutama untuk tulisan dan layanan pelanggan. Pada tugas lain hasilnya berbeda. Dan ada pertanyaan yang belum terjawab: kalau pemula selalu dibantu, dari mana ahli berikutnya datang?
+
+**Ironi otomasi**
+
+Bainbridge menulisnya pada 1983: makin andal otomasinya, makin jarang manusia berlatih, dan ia dipanggil justru di **saat tersulit**. Menaruh "manusia di dalam lingkaran" tidak cukup kalau orangnya hanya menekan setuju.
+
+**Kerja platform**
+
+| Angka | Yang tidak disebut |
+|---|---|
+| per jam mengantar | waktu menunggu |
+| kotor | bensin dan aus kendaraan |
+| rata-rata | orang yang berhenti karena rugi |
+
+Orang yang setuju dan tidak setuju dengan sistem ini sering berbeda hanya karena memakai baris yang berbeda dari tabel itu.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`sisa = sum(v * (1 - OTOMATIS.get(t, 0)) for t, v in T.items())
+pekerja = k ** (e - 1)`,
+      penjelasan: `
+**Bagian 1**: petugas entri data tersisa 29% waktunya, perawat 78%. Alat yang sama, akibat yang jauh berbeda.
+
+**Bagian 2**: tiga kali lebih cepat bisa berarti pekerja tinggal **33%** atau menjadi **193%**. Teknologinya sama; yang berbeda permintaannya.
+
+**Bagian 4**: mesin yang benar 95% meloloskan 138 kesalahan. Mesin yang benar 99% meloloskan **155**, padahal kesalahannya jauh lebih sedikit, karena pengawasnya terlanjur percaya. Baru pada 99,9% totalnya turun. Rumus kewaspadaannya anggapanku, tetapi gejalanya nyata di kokpit dan pabrik.
+
+**Bagian 5**: Rp30.000 per jam mengantar menjadi Rp16.624 setelah menunggu ikut dihitung, dan Rp11.854 setelah biaya. Semua angkanya andaian.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Otomasi mengubah tugas, bukan langsung
+# pekerjaan. Apa yang tersisa untuk manusia?
+# ============================================
+import random
+
+r = random.Random(5)
+print("1) Satu pekerjaan adalah kumpulan tugas")
+KERJA = {"petugas entri data": {"mengetik": .7, "memeriksa": .2, "lain": .1},
+         "kasir": {"mengetik": .3, "melayani": .4, "memeriksa": .2,
+                   "lain": .1},
+         "perawat": {"mengetik": .2, "merawat": .6, "memeriksa": .1,
+                     "lain": .1}}
+OTOMATIS = {"mengetik": .9, "memeriksa": .4}   # porsi yang hilang
+for n, T in KERJA.items():
+    sisa = sum(v * (1 - OTOMATIS.get(t, 0)) for t, v in T.items())
+    print(f"   {n:<19}: waktu tersisa {sisa:.0%},"
+          f" hasil per orang naik {1 / sisa:.1f} kali")
+
+print("\n2) Jumlah pekerja tergantung permintaannya")
+for n, e in (("permintaan tetap", 0), ("naik sedikit saat murah", .5),
+             ("naik banyak saat murah", 1.6)):
+    print(f"   {n:<24}:", {f"{k}x lebih cepat": f"{k ** (e - 1):.0%}"
+                           for k in (1.5, 3)}, "pekerja")
+
+print("\n3) Alat bantu: siapa yang terbantu?")
+P = [r.uniform(20, 100) for _ in range(2000)]
+B = [p + .5 * max(0, 75 - p) + r.gauss(0, 3) for p in P]
+for n, a, b in (("pemula (< 40)", 20, 40), ("menengah", 40, 75),
+                ("ahli (> 75)", 75, 100)):
+    I = [i for i, p in enumerate(P) if a <= p < b]
+    x, y = (sum(L[i] for i in I) / len(I) for L in (P, B))
+    print(f"   {n:<14}: {x:.0f} -> {y:.0f} ({y / x - 1:+.0%})")
+
+print("\n4) Manusia mengawasi mesin yang hampir selalu benar")
+
+
+def mengawasi(tepat, n=20000):
+    """Kewaspadaan turun kalau lama tidak menemukan kesalahan."""
+    waspada, lolos, salah = .95, 0, 0
+    for _ in range(n):
+        if r.random() > tepat:
+            salah += 1
+            if r.random() < waspada:
+                waspada = min(.95, waspada + .3)
+            else:
+                lolos += 1
+        else:
+            waspada = max(.15, waspada * .995)
+    return salah, lolos
+
+
+for t in (.80, .95, .99, .999):
+    s, l = mengawasi(t)
+    print(f"   mesin benar {t:.1%}: {s:4} salah, {l / max(1, s):.0%} lolos"
+          f" dari pengawas ({l} kesalahan sampai ke pelanggan)")
+
+print("\n5) Upah per pesanan: angka yang diiklankan")
+JAM = [(r.random() < .55) for _ in range(20000)]    # ada pesanan?
+kotor = sum(JAM) * 30000
+biaya = sum(JAM) * 7000 + (len(JAM) - sum(JAM)) * 2000
+print(f"   per jam mengantar      : Rp{kotor / sum(JAM):,.0f}")
+print(f"   per jam termasuk menunggu: Rp{kotor / len(JAM):,.0f}")
+print(f"   setelah bensin dan aus : Rp{(kotor - biaya) / len(JAM):,.0f}")`
+  },
+
+  output: `1) Satu pekerjaan adalah kumpulan tugas
+   petugas entri data : waktu tersisa 29%, hasil per orang naik 3.4 kali
+   kasir              : waktu tersisa 65%, hasil per orang naik 1.5 kali
+   perawat            : waktu tersisa 78%, hasil per orang naik 1.3 kali
+
+2) Jumlah pekerja tergantung permintaannya
+   permintaan tetap        : {'1.5x lebih cepat': '67%', '3x lebih cepat': '33%'} pekerja
+   naik sedikit saat murah : {'1.5x lebih cepat': '82%', '3x lebih cepat': '58%'} pekerja
+   naik banyak saat murah  : {'1.5x lebih cepat': '128%', '3x lebih cepat': '193%'} pekerja
+
+3) Alat bantu: siapa yang terbantu?
+   pemula (< 40) : 30 -> 52 (+78%)
+   menengah      : 57 -> 66 (+15%)
+   ahli (> 75)   : 87 -> 87 (+0%)
+
+4) Manusia mengawasi mesin yang hampir selalu benar
+   mesin benar 80.0%: 4038 salah, 7% lolos dari pengawas (280 kesalahan sampai ke pelanggan)
+   mesin benar 95.0%: 1049 salah, 13% lolos dari pengawas (138 kesalahan sampai ke pelanggan)
+   mesin benar 99.0%:  189 salah, 82% lolos dari pengawas (155 kesalahan sampai ke pelanggan)
+   mesin benar 99.9%:   21 salah, 81% lolos dari pengawas (17 kesalahan sampai ke pelanggan)
+
+5) Upah per pesanan: angka yang diiklankan
+   per jam mengantar      : Rp30,000
+   per jam termasuk menunggu: Rp16,624
+   setelah bensin dan aus : Rp11,854`,
+
+  proyek: [
+    {
+      nama: 'Otomasi yang mengaku kalau gagal (proyek Manajemen Proyek Informatika)',
+      isi: `Sebelum ada aplikasi, kasir laundry mengabari pelanggan satu per satu. Aplikasi kelompokku mengambil tugas itu: begitu cucian ditandai siap, pesan WhatsApp terkirim sendiri.
+
+Kubaca lagi kodenya dengan pertanyaan Bagian 4: kalau otomasinya gagal, **apakah ada yang tahu?**
+
+Ternyata cukup baik:
+
+- Setiap percobaan dicatat, berhasil atau gagal, beserta alasannya
+- Kalau gagal, kasir langsung melihat tulisan bahwa status berubah **tetapi notifikasinya gagal**
+- Pesan yang sudah terkirim tidak dikirim dua kali
+
+Yang belum ada adalah langkah sesudahnya. Kasir diberi tahu sekali, saat itu juga. Kalau ia sedang melayani orang lain, tidak ada daftar "pelanggan yang belum dikabari" yang menunggunya besok pagi. Kegagalannya tercatat, tetapi harus dicari.
+
+Jadi tugasnya tidak hilang. Ia berubah dari "mengabari semua orang" menjadi "memperhatikan yang gagal", dan tugas baru itu belum punya tempat di layar. Kurasa itu pola umum: setiap otomasi menciptakan satu tugas pengawasan, dan perancangnya sering lupa menuliskannya.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menyamakan tugas dengan pekerjaan',
+      kenapa: 'Hampir semua pekerjaan punya sisa yang tidak bisa diambil.',
+      benar: 'Pecah dulu menjadi tugas.'
+    },
+    {
+      salah: 'Percaya satu angka ramalan',
+      kenapa: 'Tergantung anggapan permintaannya.',
+      benar: 'Minta rentang dan anggapannya.'
+    },
+    {
+      salah: 'Menaruh manusia sebagai pengawas tanpa mengujinya',
+      kenapa: 'Ia akan menekan setuju.',
+      benar: 'Selipkan kesalahan uji dan ukur.'
+    },
+    {
+      salah: 'Menghapus cara manual',
+      kenapa: 'Saat mesin gagal, tidak ada yang ingat caranya.',
+      benar: 'Latih secara berkala.'
+    }
+  ],
+
+  analogi: `Kalkulator tidak menghapus guru matematika, tetapi mengubah soal ujiannya. Yang berubah lebih dulu bukan siapa yang bekerja, melainkan apa yang dianggap layak dikerjakan manusia.`,
+
+  latihan: [
+    'Pecah satu pekerjaan yang kamu kenal menjadi lima tugas dengan porsi waktunya.',
+    'Hitung jumlah pekerja kalau dua kali lebih cepat dengan elastisitas 0,8.',
+    'Rancang uji kewaspadaan untuk satu persetujuan di aplikasimu.',
+    'Wawancarai seseorang yang pekerjaannya berubah karena aplikasi. Tugas apa yang bertambah?'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-pengawasan',
+  judul: 'Pengawasan, Anonimitas & Pengenalan Kembali',
+  kategori: 'kommas',
+  tag: ['pengawasan', 'surveillance', 'k-anonimitas', 'reidentifikasi', 'pengenalan wajah', 'data lokasi', 'anonimisasi'],
+  ringkas: 'Tanggal lahir, jenis kelamin, dan kecamatan sering sudah cukup untuk menunjuk satu orang. Data tanpa nama belum tentu anonim.',
+
+  fungsi: `**Menghitung seberapa mudah seseorang dikenali dari data, sebelum datanya dibagikan atau dikumpulkan.**
+
+Terpakai di:
+
+- **Membagikan data penelitian** — aman atau belum?
+- **Kamera dan pengenalan wajah** — berapa orang salah dihentikan?
+- **Aplikasi yang meminta lokasi** — apa yang terbaca dari sana?
+- **Merancang sistem** — data apa yang sebaiknya tidak pernah disimpan?`,
+
+  feynman: {
+    inti: `"Aku punya teman yang tingginya 190, main biola, dan memelihara iguana." Aku tidak menyebut namanya. Tetapi kalau kamu satu sekolah dengannya, kamu sudah tahu siapa.
+
+Satu keterangan tidak menunjuk siapa pun. **Gabungannya** yang menunjuk.
+
+Data punya sifat yang sama. Setiap kolom tampak tidak berbahaya. Yang perlu dihitung adalah: berapa orang yang punya gabungan persis seperti ini? Kalau jawabannya satu, datanya bernama, walaupun kolom namanya kosong.`,
+    istilah: [
+      { awam: 'kolom yang gabungannya menunjuk orang', teknis: 'kuasi-identitas' },
+      { awam: 'setiap gabungan dimiliki paling sedikit k orang', teknis: 'k-anonimitas' },
+      { awam: 'menghubungkan data anonim ke orangnya', teknis: 'reidentifikasi' },
+      { awam: 'peluang dua wajah berbeda dianggap sama', teknis: 'false match rate' },
+      { awam: 'data dipakai untuk tujuan lain dari semula', teknis: 'function creep' }
+    ],
+    uji: [
+      'Kenapa membuang kolom nama tidak cukup?',
+      'Kenapa kelompok yang besar pun bisa membocorkan rahasia?',
+      'Kenapa memperpanjang daftar pencarian memperbanyak salah tangkap?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menghitung k-anonimitas sebuah tabel, mengaburkannya, dan memperkirakan salah cocok pada pengenalan wajah.',
+    alat: ['ARX untuk anonimisasi', 'SQL `GROUP BY`', 'Python'],
+    langkah: [
+      { judul: 'Daftar kuasi-identitasnya',
+        isi: `Kolom apa yang bisa diketahui tetangganya?` },
+      { judul: 'Hitung kelompok terkecil',
+        isi: `\`GROUP BY\` semuanya, cari yang satu.` },
+      { judul: 'Kaburkan',
+        isi: `Umur menjadi rentang, kecamatan menjadi wilayah.` },
+      { judul: 'Periksa isi kelompoknya',
+        isi: `Kalau semuanya sama, rahasianya tetap terbuka.` },
+      { judul: 'Tanya apakah perlu disimpan',
+        isi: `Data yang tidak ada tidak bisa bocor.` }
+    ],
+    cek: [
+      'Kelompok terkecil dihitung, bukan ditebak',
+      'Isi setiap kelompok beragam',
+      'Data punya tanggal hapus',
+      'Tujuan pengumpulannya tertulis'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — 20.000 orang tanpa nama yang 98% di antaranya bisa ditunjuk',
+
+  konsep: `
+**k-anonimitas dan batasnya**
+
+Kalau setiap gabungan dimiliki paling sedikit k orang, seseorang hanya bisa dipersempit menjadi k. Tetapi kalau k orang itu **semuanya sehat** atau semuanya sakit, rahasianya terbuka tanpa perlu tahu yang mana. Karena itu ada syarat tambahan bahwa isi kelompoknya harus beragam (l-diversity). Jaminan yang lebih kuat ada di Privasi Diferensial.
+
+**Jejak kebiasaan**
+
+Tempat yang kamu datangi dan benda yang kamu beli adalah kuasi-identitas juga. Tidak bisa diaburkan dengan mudah, karena justru urutannya yang unik. Penelitian de Montjoye dkk. (2013) pada data lokasi ponsel 1,5 juta orang menemukan empat titik tempat dan waktu cukup untuk mengenali 95% orang.
+
+**Pengenalan wajah di keramaian**
+
+Setiap orang yang lewat dibandingkan dengan **seluruh** daftar. Peluang salah yang sangat kecil dikalikan jumlah orang dan panjang daftarnya. Bentuk masalahnya sama dengan tes skrining di Informatika Medik: yang dicari sangat jarang.
+
+**Dua sisi**
+
+| Yang mendukung | Yang mempersoalkan |
+|---|---|
+| kejahatan lebih cepat terungkap | semua orang diperlakukan sebagai tersangka |
+| orang hilang bisa ditemukan | orang berhati-hati bicara dan berkumpul |
+| data memperbaiki layanan | data dipakai untuk tujuan lain nanti |
+
+Perdebatannya biasanya bukan "ya atau tidak", melainkan: tujuan apa, berapa lama, siapa yang mengawasi pengawasnya, dan bagaimana orang yang salah ditandai membela diri. Aturan hukumnya ada di Hukum dan Etika.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`c = Counter(map(kuasi_identitas, D))
+unik = sum(v == 1 for v in c.values()) / N
+alarm = lewat * (1 - (1 - fmr) ** dicari)`,
+      penjelasan: `
+**Bagian 1**: jenis kelamin dan tahun lahir saja tidak menunjuk siapa pun. Ditambah kecamatan, 2,8% orang unik. Ditambah tanggal lahir lengkap, **98,4%**.
+
+**Bagian 2**: setelah dikaburkan, kelompok terkecil 80 orang. Kalau dirinci per kecamatan, ada 175 kelompok yang tidak punya satu pun orang sakit. Siapa pun di dalamnya ketahuan sehat. Untuk penyakit yang memalukan, "ketahuan" bisa berjalan ke dua arah.
+
+**Bagian 3**: mengetahui empat kunjungan ke toko cukup untuk mengenali 97% orang.
+
+**Bagian 4**: dengan salah cocok 0,1% dan daftar 10 orang, dari 50.000 orang yang lewat ada **498** yang salah dihentikan demi 3 yang benar. Alat yang seratus kali lebih teliti menurunkannya ke 5. Lalu daftarnya diperpanjang menjadi 5.000 orang, dan salah tangkapnya kembali ke 2.439.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# "Datanya sudah anonim": menghitung siapa yang
+# masih bisa dikenali, dan harga pengawasan.
+# ============================================
+import random
+from collections import Counter
+
+r = random.Random(11)
+N = 20000
+D = [(r.randrange(40), r.choice("LP"), 1950 + int(r.triangular(0, 60, 45)),
+      r.randrange(365), r.random() < .03) for _ in range(N)]
+# (kecamatan, kelamin, tahun lahir, hari lahir, sakit)
+print("1) Tanpa nama, tetapi satu-satunya")
+for n, f in (("kelamin + tahun lahir", lambda d: d[1:3]),
+             ("+ kecamatan", lambda d: d[:3]),
+             ("+ tanggal lahir lengkap", lambda d: d[:4])):
+    c = Counter(map(f, D))
+    print(f"   {n:<24}: {sum(v == 1 for v in c.values()) / N:6.1%} orang"
+          f" unik, kelompok terkecil {min(c.values())}")
+
+print("\n2) Dikaburkan: umur per 10 tahun, 4 wilayah")
+kabur = lambda d: (d[0] // 10, d[1], d[2] // 10)
+c = Counter(map(kabur, D))
+print(f"   kelompok terkecil {min(c.values())} orang")
+G = {}
+for d in D:
+    G.setdefault(kabur(d) + (d[0] % 10,), []).append(d[4])
+print(f"   per kecamatan: {sum(len(v) > 4 and not any(v) for v in G.values())}"
+      f" dari {len(G)} kelompok tanpa satu pun yang sakit;"
+      " anggotanya pasti sehat")
+
+print("\n3) Kebiasaan juga sidik jari")
+TOKO = [[r.choices(range(200), [1 / (k + 1) for k in range(200)])[0] * 1000
+         + r.randrange(30) for _ in range(40)] for _ in range(5000)]
+indeks = {}
+for i, B in enumerate(TOKO):
+    for b in set(B):
+        indeks.setdefault(b, set()).add(i)
+for k in (1, 2, 3, 4):
+    unik = 0
+    for _ in range(400):
+        i = r.randrange(5000)
+        t = r.sample(TOKO[i], k)           # tahu k kunjungan (toko, hari)
+        unik += len(set.intersection(*(indeks[b] for b in t))) == 1
+    print(f"   tahu {k} kunjungan: {unik / 400:.0%} orang langsung ketahuan")
+
+print("\n4) Mengenali wajah di keramaian")
+for dicari, lewat, fmr in ((10, 50000, .001), (10, 50000, .00001),
+                           (5000, 50000, .00001)):
+    alarm = lewat * (1 - (1 - fmr) ** dicari)
+    hadir = min(3, dicari) * .9
+    print(f"   daftar {dicari:4}, salah cocok {fmr:.3%}: {alarm:6.0f}"
+          f" orang salah dihentikan untuk {hadir:.0f} yang benar")
+
+print("\n5) Data yang disimpan akan dipakai lagi")
+p_bocor, p_alih = .03, .08                 # per tahun, andaian
+for th in (1, 5, 10):
+    a = 1 - ((1 - p_bocor) * (1 - p_alih)) ** th
+    print(f"   disimpan {th:2} tahun: {a:.0%} kemungkinan bocor atau"
+          " dipakai untuk tujuan lain")`
+  },
+
+  output: `1) Tanpa nama, tetapi satu-satunya
+   kelamin + tahun lahir   :   0.0% orang unik, kelompok terkecil 3
+   + kecamatan             :   2.8% orang unik, kelompok terkecil 1
+   + tanggal lahir lengkap :  98.4% orang unik, kelompok terkecil 1
+
+2) Dikaburkan: umur per 10 tahun, 4 wilayah
+   kelompok terkecil 80 orang
+   per kecamatan: 175 dari 480 kelompok tanpa satu pun yang sakit; anggotanya pasti sehat
+
+3) Kebiasaan juga sidik jari
+   tahu 1 kunjungan: 0% orang langsung ketahuan
+   tahu 2 kunjungan: 30% orang langsung ketahuan
+   tahu 3 kunjungan: 76% orang langsung ketahuan
+   tahu 4 kunjungan: 97% orang langsung ketahuan
+
+4) Mengenali wajah di keramaian
+   daftar   10, salah cocok 0.100%:    498 orang salah dihentikan untuk 3 yang benar
+   daftar   10, salah cocok 0.001%:      5 orang salah dihentikan untuk 3 yang benar
+   daftar 5000, salah cocok 0.001%:   2439 orang salah dihentikan untuk 3 yang benar
+
+5) Data yang disimpan akan dipakai lagi
+   disimpan  1 tahun: 11% kemungkinan bocor atau dipakai untuk tujuan lain
+   disimpan  5 tahun: 43% kemungkinan bocor atau dipakai untuk tujuan lain
+   disimpan 10 tahun: 68% kemungkinan bocor atau dipakai untuk tujuan lain`,
+
+  proyek: [
+    {
+      nama: 'Lima game yang menunjuk satu orang (data Steam, proyek Data Mining)',
+      isi: `Data Steam yang kupakai di proyek Data Mining tidak berisi nama. Hanya nomor pengguna, judul game, dan jam bermain. Dulu kukira itu sudah anonim.
+
+Untuk catatan ini kuhitung: kalau aku tahu beberapa game yang dimiliki seseorang, misalnya dari obrolan, seberapa sering hanya ada **satu** pengguna yang memiliki semuanya? Yang kuuji 3.757 pengguna dengan paling sedikit lima game.
+
+| Game yang diketahui | Langsung menunjuk satu orang |
+|---|---|
+| 1 | 0,6% |
+| 2 | 6% |
+| 3 | 16% |
+| 5 | **37%** |
+
+Setelah ketemu, seluruh daftar game dan jam bermainnya terbuka. Mungkin tidak terasa berbahaya. Tetapi jam bermain juga menunjukkan kebiasaan seseorang, dan pemiliknya tidak pernah diberi tahu.
+
+Yang menyelamatkan sebagian besar orang adalah game populer: memiliki Dota 2 tidak menunjuk siapa pun. Yang menunjuk adalah selera yang **jarang**. Jadi semakin unik seseorang, semakin tipis perlindungannya. Aku memakai data ini tanpa memikirkannya sekali pun, dan itu sebabnya kutulis di sini.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menyebut data anonim karena namanya dibuang',
+      kenapa: 'Gabungan kolomnya tetap menunjuk.',
+      benar: 'Hitung kelompok terkecilnya.'
+    },
+    {
+      salah: 'Menyimpan "siapa tahu berguna"',
+      kenapa: 'Setiap tahun menambah peluang bocor.',
+      benar: 'Hapus kalau tujuannya selesai.'
+    },
+    {
+      salah: 'Menilai pengenalan wajah dari akurasinya',
+      kenapa: 'Yang lewat jauh lebih banyak dari yang dicari.',
+      benar: 'Hitung jumlah orang yang salah dihentikan.'
+    },
+    {
+      salah: '"Aku tidak menyembunyikan apa-apa"',
+      kenapa: 'Yang menilai dan tujuannya bisa berganti.',
+      benar: 'Tanya siapa yang akan memegangnya sepuluh tahun lagi.'
+    }
+  ],
+
+  analogi: `Jejak kaki di pasir. Satu jejak hanya jejak. Tetapi rangkaiannya menunjukkan dari rumah mana, singgah di mana, dan jam berapa. Tidak ada satu jejak pun yang bertuliskan nama.`,
+
+  latihan: [
+    'Hitung kelompok terkecil untuk tabel di proyekmu dengan `GROUP BY`.',
+    'Ubah rentang umur menjadi 20 tahun. Berapa kelompok terkecilnya sekarang?',
+    'Berapa salah cocok yang bisa diterima kalau 200.000 orang lewat per hari?',
+    'Periksa izin lokasi di ponselmu. Mana yang tidak punya alasan?'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-kegagalan',
+  judul: 'Belajar dari Kegagalan Sistem',
+  kategori: 'kommas',
+  tag: ['therac-25', 'post office horizon', 'kegagalan sistem', 'keselamatan', 'model keju swiss', 'normalisasi penyimpangan', 'tanggung jawab'],
+  ringkas: 'Bencana perangkat lunak jarang datang dari satu bug. Ia datang dari beberapa celah kecil yang sejajar, dan peringatan yang tidak didengar.',
+
+  fungsi: `**Mengenali pola yang berulang di balik kegagalan besar supaya tidak mengulanginya dalam ukuran kecil.**
+
+Terpakai di:
+
+- **Alat medis, kendaraan, pabrik** — kesalahan melukai orang
+- **Sistem keuangan dan pemerintahan** — kesalahan menuduh orang
+- **Tinjauan setelah insiden** — mencari sebab, bukan kambing hitam
+- **Pekerjaan sehari-hari** — mendengarkan keluhan yang aneh`,
+
+  feynman: {
+    inti: `Ambil beberapa lembar keju Swiss dan tumpuk. Setiap lembar punya lubang, tetapi lubangnya di tempat berbeda, jadi cahaya tidak tembus. Sesekali lubang-lubangnya **kebetulan sejajar**, dan cahaya lewat.
+
+Setiap lembar adalah satu pengaman: kode yang benar, pengujian, sakelar fisik, petugas yang waspada. Setelah kecelakaan, orang menunjuk lembar terakhir: "petugasnya lalai."
+
+Pertanyaan yang lebih berguna: kenapa lubang di empat lembar lainnya sudah lama ada, dan **siapa yang pernah melihatnya?**`,
+    istilah: [
+      { awam: 'beberapa pengaman dengan lubang masing-masing', teknis: 'model keju Swiss' },
+      { awam: 'menganggap wajar karena belum pernah celaka', teknis: 'normalisasi penyimpangan' },
+      { awam: 'hampir celaka tetapi selamat', teknis: 'near miss (nyaris celaka)' },
+      { awam: 'hasil hitungan melewati batas penampungnya', teknis: 'overflow' },
+      { awam: 'tinjauan yang mencari sebab, bukan orang', teknis: 'blameless postmortem' }
+    ],
+    uji: [
+      'Kenapa empat pengaman 95% bisa jauh lebih lemah dari hitungannya?',
+      'Kenapa keluhan "aneh, tapi hilang sendiri" sangat berharga?',
+      'Kenapa "komputernya bilang begitu" bukan bukti?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa mengurai kegagalan menjadi beberapa lapis, mencari sebab bersama, dan merancang jalan pelaporan.',
+    alat: ['Laporan penyelidikan asli', 'Format postmortem', 'Python'],
+    langkah: [
+      { judul: 'Susun garis waktunya',
+        isi: `Termasuk keluhan sebelum kejadian.` },
+      { judul: 'Cari semua lapisnya',
+        isi: `Teknik, pengujian, prosedur, dan organisasi.` },
+      { judul: 'Cari sebab bersama',
+        isi: `Apa yang melemahkan beberapa lapis sekaligus?` },
+      { judul: 'Tanya kenapa itu masuk akal saat itu',
+        isi: `Orang jarang memilih kecelakaan.` },
+      { judul: 'Ubah sistemnya',
+        isi: `Pelatihan ulang saja jarang cukup.` }
+    ],
+    cek: [
+      'Ada jalan melapor tanpa dihukum',
+      'Pengaman tidak semuanya berupa perangkat lunak',
+      'Hasil komputer bisa dibantah',
+      'Tinjauan menghasilkan perubahan, bukan hanya nama'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — pengaman yang lupa bekerja setiap 256 kali',
+
+  konsep: `
+**Therac-25 (1985–1987)**
+
+Mesin radioterapi ini memberi dosis berlipat-lipat kepada enam pasien, dan beberapa meninggal. Model sebelumnya punya pengaman mekanis; di model ini, pengamannya **digantikan perangkat lunak**. Leveson dan Turner mencatat beberapa sebab: kondisi balapan saat operator mengetik cepat, sebuah penghitung satu byte yang kembali ke nol setiap 256 kali sehingga pemeriksaan terlewat, pesan galat yang tidak menjelaskan apa-apa, dan laporan awal yang dibantah karena dianggap mustahil.
+
+Mesin lamanya ternyata punya bug yang sama. Pengaman mekanisnya diam-diam menutupi selama bertahun-tahun.
+
+**Horizon, Kantor Pos Inggris (1999–2015)**
+
+Sistem akuntansi baru menunjukkan kekurangan uang di banyak cabang. Pengelolanya dituntut; lebih dari 900 orang dihukum dalam perkara yang terkait. Mereka yang mengeluh sering diberi tahu bahwa **hanya mereka** yang mengalaminya. Pada 2019 pengadilan menyatakan sistemnya memang mengandung bug yang bisa menimbulkan selisih, dan pada 2024 parlemen membatalkan hukuman secara massal.
+
+**Pola yang sama**
+
+| Pola | Therac-25 | Horizon |
+|---|---|---|
+| terlalu percaya pada perangkat lunak | pengaman fisik dibuang | catatan komputer dianggap pasti benar |
+| laporan awal ditolak | "tidak mungkin" | "hanya kamu" |
+| tidak ada jalan membantah | pesan galat tidak jelas | data tidak dibuka |
+
+**Tanggung jawab**
+
+Mencari sebab sistemik tidak berarti tidak ada yang bertanggung jawab. Artinya pertanyaannya diperluas: bukan hanya siapa yang menekan tombol, tetapi juga siapa yang tahu dan memilih diam. Kewajiban profesi tentang ini ada di Etika Profesi.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`b = (b + 1) % 256                     # satu byte
+if b == 0:
+    lewat.append(k)                   # nol dibaca sebagai aman`,
+      penjelasan: `
+**Bagian 1**: menambah satu pada penghitung satu byte membuat pemeriksaan terlewat di putaran 256, 512, dan 768. Mengisinya dengan angka 1 menghapus masalahnya. Pengujian 200 kali tidak akan pernah menemukannya.
+
+**Bagian 2**: empat pengaman yang tidak berkaitan meloloskan sekitar 5 dari sejuta. Kalau ada satu sebab yang melemahkan semuanya sekaligus, misalnya hari yang sangat sibuk, menjadi **3.052**. Setiap pengaman tetap 95% kalau dinilai sendiri-sendiri.
+
+**Bagian 3**: dengan 40 alarm palsu per alarm asli, hanya 12% alarm asli yang ditanggapi.
+
+**Bagian 4**: galat 2% per bulan membuat 71% cabang pernah punya selisih dalam lima tahun, dan 34 cabang mengalaminya **empat kali atau lebih**. Mereka tampak seperti pencuri berulang, padahal hanya kebetulan.
+
+**Bagian 5**: kalau 30% kejadian nyaris dilaporkan, masalahnya diperbaiki setelah rata-rata 0,3 celaka. Kalau tidak pernah, 5, yaitu batas yang kutetapkan di program.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Kegagalan sistem jarang punya satu sebab:
+# penghitung kecil, lapisan bolong, dan alarm.
+# ============================================
+import random
+
+r = random.Random(14)
+print("1) Pemeriksaan yang terlewat setiap 256 kali")
+
+
+def periksa(kali, cara):
+    """Bendera 'perlu diperiksa' dinaikkan, bukan diisi 1."""
+    b, lewat = 0, []
+    for k in range(1, kali + 1):
+        b = (b + 1) % 256 if cara == "ditambah" else 1    # satu byte
+        if b == 0:                         # nol berarti 'sudah aman'
+            lewat.append(k)
+    return lewat
+
+
+for c in ("ditambah", "diisi 1"):
+    print(f"   {c:<9}: pemeriksaan terlewat di putaran {periksa(1000, c)}")
+
+print("\n2) Empat lapis pengaman, masing-masing 95%")
+n = 400000
+bebas = sum(all(r.random() < .05 for _ in range(4)) for _ in range(n))
+sama = 0
+for _ in range(n):
+    sibuk = r.random() < .05               # satu sebab melemahkan semua
+    p = .5 if sibuk else .0263
+    sama += all(r.random() < p for _ in range(4))
+print(f"   tidak berkaitan  : {bebas / n * 1e6:7.0f} lolos per juta"
+      f" (teori {.05 ** 4 * 1e6:.0f})")
+print(f"   punya sebab sama : {sama / n * 1e6:7.0f} lolos per juta")
+
+print("\n3) Alarm yang selalu berbunyi")
+for palsu in (0, 5, 40):
+    percaya, kena = 1.0, 0
+    for _ in range(300):
+        for _ in range(palsu):
+            percaya = max(.05, percaya * .97)
+        if r.random() < percaya:
+            kena += 1
+        percaya = min(1, percaya + .25)
+    print(f"   {palsu:2} alarm palsu per alarm asli:"
+          f" {kena / 300:.0%} alarm asli ditanggapi")
+
+print("\n4) 'Pasti salah petugasnya'")
+CABANG, GALAT = 1000, .02                  # sistem salah hitung 2% bulan
+kasus = [sum(r.random() < GALAT for _ in range(60)) for _ in range(CABANG)]
+print(f"   dalam 5 tahun, {sum(k >= 1 for k in kasus) / CABANG:.0%} cabang"
+      " punya selisih yang dibuat oleh sistem")
+print(f"   cabang dengan 4 selisih atau lebih:"
+      f" {sum(k >= 4 for k in kasus)}, tampak seperti pencuri berulang")
+
+print("\n5) Menunda laporan kecil")
+print("   (andaian: 1 dari 30 kejadian nyaris menjadi celaka)")
+for lapor in (0, .3, .9):
+    H = []
+    for _ in range(2000):
+        nyaris = celaka = 0
+        while True:
+            if r.random() < 1 / 30:
+                celaka += 1
+            elif r.random() < lapor:
+                nyaris += 1
+            if nyaris >= 3 or celaka >= 5:
+                break
+        H.append(celaka)
+    print(f"   {lapor:.0%} kejadian nyaris dilaporkan:"
+          f" {sum(H) / 2000:.1f} celaka sebelum diperbaiki")`
+  },
+
+  output: `1) Pemeriksaan yang terlewat setiap 256 kali
+   ditambah : pemeriksaan terlewat di putaran [256, 512, 768]
+   diisi 1  : pemeriksaan terlewat di putaran []
+
+2) Empat lapis pengaman, masing-masing 95%
+   tidak berkaitan  :       5 lolos per juta (teori 6)
+   punya sebab sama :    3052 lolos per juta
+
+3) Alarm yang selalu berbunyi
+    0 alarm palsu per alarm asli: 100% alarm asli ditanggapi
+    5 alarm palsu per alarm asli: 86% alarm asli ditanggapi
+   40 alarm palsu per alarm asli: 12% alarm asli ditanggapi
+
+4) 'Pasti salah petugasnya'
+   dalam 5 tahun, 71% cabang punya selisih yang dibuat oleh sistem
+   cabang dengan 4 selisih atau lebih: 34, tampak seperti pencuri berulang
+
+5) Menunda laporan kecil
+   (andaian: 1 dari 30 kejadian nyaris menjadi celaka)
+   0% kejadian nyaris dilaporkan: 5.0 celaka sebelum diperbaiki
+   30% kejadian nyaris dilaporkan: 0.3 celaka sebelum diperbaiki
+   90% kejadian nyaris dilaporkan: 0.1 celaka sebelum diperbaiki`,
+
+  proyek: [
+    {
+      nama: 'Nol yang tidak mengaku sebagai kesalahan (kalkulator BMI, proyek Probabilitas dan Statistika)',
+      isi: `Situs kalkulator BMI kelompokku menerima berat dan tinggi. Kalau isiannya tidak bisa dibaca sebagai angka, kodenya mengganti nilainya dengan **0**, lalu melanjutkan. Tidak ada pesan galat.
+
+Akibatnya kecil, dan tidak ada yang terluka karena kalkulator kuliah. Tetapi kalau kubandingkan dengan pola di atas:
+
+- **Kesalahan diubah menjadi angka yang sah.** Program berikutnya tidak bisa membedakan "beratnya nol" dari "tidak tahu". Therac-25 juga memakai nol dengan dua arti
+- **Pengguna tidak diberi tahu.** Ia melihat hasil aneh dan menyalahkan dirinya sendiri, seperti pengelola cabang yang diberi tahu hanya ia yang mengalaminya
+- **Tidak ada jejak.** Kalau ada yang mengeluh, kami tidak punya catatan apa pun untuk memeriksanya
+
+Perbaikannya tiga baris: tolak isiannya, katakan kenapa, dan catat. Yang membuatnya penting bukan kalkulatornya, melainkan **kebiasaannya**. Orang yang menulis sistem besar pernah menulis tugas kecil, dan kebiasaan "ganti saja dengan nol supaya tidak galat" terbawa ke sana.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Berhenti di "kesalahan manusia"',
+      kenapa: 'Orang berikutnya akan jatuh di lubang yang sama.',
+      benar: 'Tanya apa yang membuat kesalahan itu mudah terjadi.'
+    },
+    {
+      salah: 'Mengalikan peluang seolah pengamannya bebas',
+      kenapa: 'Satu sebab bisa melemahkan semuanya.',
+      benar: 'Cari sebab bersamanya.'
+    },
+    {
+      salah: 'Menolak laporan karena tidak bisa diulang',
+      kenapa: 'Balapan dan overflow memang jarang muncul.',
+      benar: 'Catat, kumpulkan, cari polanya.'
+    },
+    {
+      salah: 'Menganggap catatan komputer sebagai bukti mutlak',
+      kenapa: 'Program pun bisa salah.',
+      benar: 'Sediakan cara membantah dan memeriksa.'
+    }
+  ],
+
+  analogi: `Bunyi kecil di mobil. Hari pertama kamu waspada. Hari kesepuluh kamu mengeraskan radio. Mobilnya tidak membaik; telingamu yang menyesuaikan diri. Normalisasi penyimpangan adalah radio yang dikeraskan bersama-sama.`,
+
+  latihan: [
+    'Baca satu laporan penyelidikan dan gambar lapisan kejunya.',
+    'Ubah penghitung menjadi dua byte. Kapan pemeriksaannya terlewat?',
+    'Cari di kodemu nilai pengganti (0, "", -1) yang menyembunyikan kesalahan.',
+    'Tulis satu postmortem untuk bug yang pernah membuatmu begadang, tanpa menyebut nama siapa pun.'
+  ]
+});

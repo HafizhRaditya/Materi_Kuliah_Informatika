@@ -1,0 +1,1687 @@
+/* ============================================================
+   erp.js — materi Enterprise Resource Planning
+   (IF21A12, mata kuliah pilihan)
+
+   ============================================================
+   CATATAN KEJUJURAN — HARAP DIBACA
+   ============================================================
+   Mata kuliah ini (3 SKS) BELUM diambil, jadi belum ada slide
+   atau RPS dosen. Kerangkanya disusun dari pokok bahasan yang
+   lazim dan dari rujukan:
+
+     - Monk & Wagner, Concepts in Enterprise Resource Planning
+     - Magal & Word, Integrated Business Processes with ERP
+     - Orlicky, Material Requirements Planning
+     - Johnson (1954), penjadwalan dua mesin
+     - Goldratt, The Goal (teori kendala)
+     - Dokumentasi terbuka Odoo dan ERPNext
+
+   Pengertian ERP dan kenapa sulit dipasang disinggung di
+   Sistem Informasi (Klasifikasi Sistem Informasi), EOQ dan stok
+   pengaman ada di E-Commerce, pengendalian internal ada di
+   Audit SI; di sini tidak diulang.
+
+   Semua contoh ditulis dengan Python dan sqlite3 bawaannya,
+   memakai data BUATAN, dan isi `output` disalin dari hasil
+   eksekusinya. Percobaan di "Dari Proyekku" dijalankan ulang
+   untuk catatan ini memakai kode dan data tugas kuliah;
+   percobaan itu bukan bagian dari tugas aslinya.
+   ============================================================ */
+
+TOPICS.push({
+  id: 'erp-integrasi',
+  judul: 'Integrasi: Dari Pesanan sampai Uang Masuk',
+  kategori: 'erp',
+  tag: ['ERP', 'order to cash', 'integrasi', 'alur dokumen', 'modul ERP', 'buku besar', 'satu basis data'],
+  ringkas: 'Satu pesanan menyentuh penjualan, gudang, dan keuangan; topik ini membangun versi mini yang membuat ketiganya selalu bercerita sama.',
+
+  fungsi: `**Mencatat setiap kejadian sekali saja, lalu membiarkan semua bagian memakai catatan yang sama.**
+
+Terpakai di:
+
+- **SAP, Oracle, Odoo, ERPNext** — semuanya dibangun di atas gagasan ini
+- **Toko dengan gudang** — stok berkurang begitu barang dikirim
+- **Menelusuri angka** — dari laporan kembali ke nota aslinya
+- **Aplikasi buatan sendiri** — pelajaran merancang dokumen dan statusnya`,
+
+  feynman: {
+    inti: `Bayangkan tiga orang serumah yang masing-masing punya buku belanja. Kakak membeli beras dan mencatatnya. Adik tidak tahu, lalu membeli beras lagi. Ibu yang memegang uang bingung kenapa uangnya kurang.
+
+Sekarang ganti dengan **satu papan tulis di dapur**. Siapa pun yang membeli menulis di sana, sekali. Yang lain cukup melihat.
+
+ERP adalah papan tulis itu untuk satu perusahaan. Kesulitannya bukan membuat papannya. Kesulitannya, semua orang harus setuju menulis dengan cara yang sama.`,
+    istilah: [
+      { awam: 'dari pesanan sampai uang masuk', teknis: 'order-to-cash' },
+      { awam: 'dokumen yang lahir dari dokumen sebelumnya', teknis: 'alur dokumen (document flow)' },
+      { awam: 'bagian ERP untuk satu fungsi', teknis: 'modul' },
+      { awam: 'data yang dipakai bersama, jarang berubah', teknis: 'data induk (master data)' },
+      { awam: 'jumlah stok yang sudah dijanjikan', teknis: 'stok dipesan (reserved)' }
+    ],
+    uji: [
+      'Kenapa stok yang ada tidak sama dengan stok yang boleh dijual?',
+      'Kenapa faktur sebaiknya dibuat dari kiriman, bukan diketik ulang?',
+      'Kenapa angka di laporan harus bisa ditelusuri ke dokumennya?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa merancang alur dokumen, mencegah langkah yang terlewat atau terulang, dan membuat jurnal otomatis.',
+    alat: ['SQL dan transaksi basis data', 'Diagram proses', 'ERPNext atau Odoo versi komunitas untuk mencoba'],
+    langkah: [
+      { judul: 'Gambar dokumennya',
+        isi: `Pesanan, kiriman, faktur, pembayaran, beserta siapa yang membuatnya.` },
+      { judul: 'Hubungkan dengan id asal',
+        isi: `Setiap dokumen tahu dari mana ia berasal.` },
+      { judul: 'Hitung sisanya',
+        isi: `Yang boleh dikirim adalah pesanan dikurangi yang sudah dikirim.` },
+      { judul: 'Tempelkan jurnalnya',
+        isi: `Setiap kiriman, faktur, dan pembayaran punya jurnal tetap.` },
+      { judul: 'Bungkus dalam satu transaksi',
+        isi: `Stok, dokumen, dan jurnal berubah bersama atau tidak sama sekali.` }
+    ],
+    cek: [
+      'Tidak ada angka yang diketik dua kali',
+      'Kiriman tidak bisa melebihi pesanan',
+      'Faktur yang sama tidak bisa dibuat dua kali',
+      'Pembatalan mengembalikan semua akibatnya'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — satu pesanan 80, empat dokumen, buku besar terisi sendiri',
+
+  konsep: `
+**Tiga jenis data**
+
+| Jenis | Contoh | Berubah |
+|---|---|---|
+| organisasi | perusahaan, gudang, kas | hampir tidak pernah |
+| induk | pelanggan, barang, akun | jarang |
+| transaksi | pesanan, faktur | setiap menit |
+
+Kesalahan di data induk menular ke semua transaksi sesudahnya, jadi pengubahnya perlu dibatasi.
+
+**Alur dari pesanan ke uang**
+
+| Langkah | Stok | Jurnal |
+|---|---|---|
+| pesanan | dipesan bertambah | tidak ada |
+| kiriman | stok berkurang | beban pokok lawan persediaan |
+| faktur | tetap | piutang lawan penjualan |
+| pembayaran | tetap | kas lawan piutang |
+
+Pesanan **belum** masuk pembukuan, karena belum ada yang berpindah.
+
+**Membatalkan**
+
+Dokumen yang sudah dibukukan tidak dihapus. Buat dokumen pembalik: retur untuk kiriman, nota kredit untuk faktur. Setiap jalan menuju pembatalan harus menghasilkan akibat yang sama.
+
+**Harga dari integrasi**
+
+Kesalahan ketik di gudang langsung sampai di laporan keuangan. Dulu ada orang di antaranya yang mungkin menyadarinya. Karena itu pemeriksaan di pintu masuk menjadi lebih penting, bukan kurang.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`def sisa(asal, jenis):
+    """Berapa dari dokumen asal yang belum dilanjutkan."""
+    n = q("SELECT jumlah FROM dokumen WHERE id=?", asal)[0][0]
+    return n - q("SELECT COALESCE(SUM(jumlah),0) FROM dokumen WHERE"
+                 " asal=? AND jenis=?", asal, jenis)[0][0]`,
+      penjelasan: `
+**Bagian 1**: stok 100, sudah dipesan 80, jadi pesanan 30 ditolak walaupun barangnya masih ada di rak. Setelah 50 dikirim, permintaan kirim 40 ditolak karena sisanya 30. Kiriman yang sama tidak bisa ditagih dua kali.
+
+**Bagian 2**: buku besarnya terisi tanpa ada yang mengetik jurnal. Penjualan 2.500, beban pokok 1.500, dan piutangnya sudah nol karena dibayar.
+
+**Bagian 3**: dari angka kas, dokumennya bisa ditelusuri mundur sampai pesanannya.
+
+**Bagian 4**: kalau setiap bagian mengetik ulang dengan salah 1 dari 100, transaksi yang tidak cocok menjadi 5,8% setelah enam kali ketik. Itu yang dihilangkan integrasi.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Satu transaksi, banyak bagian: dari pesanan
+# sampai uang masuk dalam satu sistem.
+# ============================================
+import random
+import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE barang(kode PRIMARY KEY, stok, dipesan, harga, pokok);
+CREATE TABLE dokumen(id INTEGER PRIMARY KEY, jenis, asal, kode, jumlah);
+CREATE TABLE jurnal(dok, akun, debit, kredit);
+INSERT INTO barang VALUES('KOPI', 100, 0, 50, 30);
+""")
+q = lambda s, *a: db.execute(s, a).fetchall()
+
+
+def dokumen(jenis, asal, kode, n):
+    return db.execute("INSERT INTO dokumen(jenis,asal,kode,jumlah)"
+                      " VALUES(?,?,?,?)", (jenis, asal, kode, n)).lastrowid
+
+
+def jurnal(dok, *baris):
+    assert sum(d - k for _, d, k in baris) == 0
+    db.executemany("INSERT INTO jurnal VALUES(?,?,?,?)",
+                   [(dok, *b) for b in baris])
+
+
+def sisa(asal, jenis):
+    """Berapa dari dokumen asal yang belum dilanjutkan."""
+    n = q("SELECT jumlah FROM dokumen WHERE id=?", asal)[0][0]
+    return n - q("SELECT COALESCE(SUM(jumlah),0) FROM dokumen WHERE"
+                 " asal=? AND jenis=?", asal, jenis)[0][0]
+
+
+def pesan(kode, n):
+    stok, dip = q("SELECT stok, dipesan FROM barang WHERE kode=?", kode)[0]
+    if stok - dip < n:
+        return None
+    db.execute("UPDATE barang SET dipesan=dipesan+? WHERE kode=?", (n, kode))
+    return dokumen("pesanan", None, kode, n)
+
+
+def kirim(p, n):
+    if n > sisa(p, "kiriman"):
+        return None
+    k = q("SELECT kode FROM dokumen WHERE id=?", p)[0][0]
+    db.execute("UPDATE barang SET stok=stok-?, dipesan=dipesan-? WHERE"
+               " kode=?", (n, n, k))
+    d = dokumen("kiriman", p, k, n)
+    c = n * q("SELECT pokok FROM barang WHERE kode=?", k)[0][0]
+    jurnal(d, ("beban pokok", c, 0), ("persediaan", 0, c))
+    return d
+
+
+def tagih(d):
+    k, n = q("SELECT kode, jumlah FROM dokumen WHERE id=?", d)[0]
+    if sisa(d, "faktur") <= 0:
+        return None
+    f = dokumen("faktur", d, k, n)
+    v = n * q("SELECT harga FROM barang WHERE kode=?", k)[0][0]
+    jurnal(f, ("piutang", v, 0), ("penjualan", 0, v))
+    return f
+
+
+print("1) Pesanan ke uang")
+p = pesan("KOPI", 80)
+print("   pesan 80:", p, "| pesan 30 lagi:", pesan("KOPI", 30))
+k = kirim(p, 50)
+print("   kirim 50:", k, "| kirim 40 lagi:", kirim(p, 40))
+f = tagih(k)
+print("   tagih:", f, "| tagih kiriman yang sama:", tagih(k))
+db.execute("INSERT INTO dokumen VALUES(NULL,'bayar',?,'KOPI',50)", (f,))
+jurnal(f + 1, ("kas", 2500, 0), ("piutang", 0, 2500))
+print("   stok, dipesan:", q("SELECT stok, dipesan FROM barang")[0])
+
+print("\n2) Buku besar terisi sendiri")
+for a, s in q("SELECT akun, SUM(debit)-SUM(kredit) FROM jurnal GROUP BY 1"):
+    print(f"   {a:<12} {s:6}")
+
+print("\n3) Menelusuri angka sampai ke asalnya")
+d = q("SELECT dok FROM jurnal WHERE akun='kas'")[0][0]
+jejak = []
+while d:
+    j, d2 = q("SELECT jenis, asal FROM dokumen WHERE id=?", d)[0]
+    jejak.append(f"{j} {d}")
+    d = d2
+print("  ", " <- ".join(jejak))
+
+print("\n4) Kalau setiap bagian mengetik ulang (salah 1 dari 100)")
+r = random.Random(1)
+n = 10000
+for bagian in (1, 2, 4, 6):
+    s = sum(any(r.random() < .01 for _ in range(bagian)) for _ in range(n))
+    print(f"   {bagian} kali ketik: {s / n:.1%} transaksi tidak cocok")`
+  },
+
+  output: `1) Pesanan ke uang
+   pesan 80: 1 | pesan 30 lagi: None
+   kirim 50: 2 | kirim 40 lagi: None
+   tagih: 3 | tagih kiriman yang sama: None
+   stok, dipesan: (50, 30)
+
+2) Buku besar terisi sendiri
+   beban pokok    1500
+   kas            2500
+   penjualan     -2500
+   persediaan    -1500
+   piutang           0
+
+3) Menelusuri angka sampai ke asalnya
+   bayar 4 <- faktur 3 <- kiriman 2 <- pesanan 1
+
+4) Kalau setiap bagian mengetik ulang (salah 1 dari 100)
+   1 kali ketik: 1.1% transaksi tidak cocok
+   2 kali ketik: 2.2% transaksi tidak cocok
+   4 kali ketik: 3.9% transaksi tidak cocok
+   6 kali ketik: 5.8% transaksi tidak cocok`,
+
+  proyek: [
+    {
+      nama: 'Dua jalan pembatalan, dua hasil berbeda (proyek Manajemen Proyek Informatika)',
+      isi: `Aplikasi laundry kelompokku sebenarnya ERP kecil: permintaan jemput menjadi transaksi, transaksi menjadi tagihan, tagihan menjadi pembayaran dan poin. Semuanya dibuat dalam satu transaksi basis data. Itu bagian yang sudah benar.
+
+Untuk catatan ini kutelusuri satu alur: pelanggan meminta cuciannya **diantar**, lalu dibatalkan. Ternyata ada dua jalan.
+
+| Yang membatalkan | Permintaan antar | Ongkir di tagihan |
+|---|---|---|
+| pelanggan, dari portal | dibatalkan | dikembalikan ke nol |
+| kasir, dari halaman antar-jemput | dibatalkan | **tetap ditagih** |
+
+Kode untuk pelanggan ditulis dengan hati-hati: total dihitung ulang dari rumus aslinya, bukan dikurangi, supaya aman kalau ditekan dua kali. Kode untuk kasir memakai fungsi umum "ubah status", yang hanya mengganti statusnya. Kalau kasir tidak sadar, pelanggan membayar ongkos untuk pengantaran yang tidak terjadi. Ini hasil membaca kode, belum kujalankan.
+
+Perbaikannya bukan menyalin kode itu ke tempat kedua. Buat **satu** fungsi "batalkan pengantaran", lalu panggil dari kedua jalan. Di ERP, akibat sebuah kejadian harus melekat pada kejadiannya, bukan pada tombol yang memicunya.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Mengetik ulang data dari bagian lain.',
+      kenapa: 'Setiap ketikan menambah peluang tidak cocok.',
+      benar: 'Buat dokumen dari dokumen sebelumnya.'
+    },
+    {
+      salah: 'Menjual berdasarkan stok di rak.',
+      kenapa: 'Barang yang sudah dijanjikan terjual dua kali.',
+      benar: 'Kurangi dulu dengan yang dipesan.'
+    },
+    {
+      salah: 'Menghapus faktur yang salah.',
+      kenapa: 'Jejaknya hilang dan nomornya bolong.',
+      benar: 'Buat nota kredit.'
+    },
+    {
+      salah: 'Menulis akibat pembatalan di setiap tombol.',
+      kenapa: 'Satu jalan pasti terlupa.',
+      benar: 'Satu fungsi untuk satu kejadian.'
+    }
+  ],
+
+  analogi: `Bayangkan **estafet dengan satu tongkat**.
+
+Setiap pelari menerima tongkat dari pelari sebelumnya; tidak ada yang mulai dengan tongkat baru. Kalau ada yang berlari tanpa tongkat, semua orang langsung tahu ada langkah yang terlewat. Dan kalau lombanya dihentikan, tongkatnya **dikembalikan melalui jalur yang sama**, bukan ditinggalkan di tengah lapangan.`,
+
+  latihan: [
+    'Tambahkan retur: stok kembali, piutang berkurang. Jurnal apa yang dibuat?',
+    'Tambahkan pembayaran sebagian. Bagaimana status fakturnya?',
+    'Gambarkan alur dokumen untuk peminjaman buku di perpustakaan.',
+    'Cari satu proses di aplikasimu yang bisa dipicu dari dua tempat. Apakah akibatnya sama?'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-pengadaan',
+  judul: 'Pengadaan & Pencocokan Tiga Dokumen',
+  kategori: 'erp',
+  tag: ['procure to pay', 'three-way match', 'pengadaan', 'faktur ganda', 'toleransi', 'purchase order', 'kendali internal'],
+  ringkas: 'Sebelum membayar pemasok, pesanan, barang yang datang, dan fakturnya harus cocok; topik ini juga menentukan seberapa longgar kecocokannya.',
+
+  fungsi: `**Membayar hanya untuk barang yang memang dipesan, memang datang, dan dengan harga yang disepakati.**
+
+Terpakai di:
+
+- **Bagian keuangan** — ratusan faktur per hari tanpa memeriksa satu per satu
+- **Kepanitiaan** — nota pembelian lawan barang yang diterima
+- **Audit** — mencari faktur ganda dan pesanan yang dipecah
+- **Sistem pemerintahan** — pemesan, penerima, dan pembayar dipisahkan`,
+
+  feynman: {
+    inti: `Kamu titip teman membelikan 10 bungkus nasi. Ia pulang membawa 9 bungkus dan nota untuk 10. Kamu bayar berapa?
+
+Kamu melakukan tiga hal tanpa sadar. Mengingat **berapa yang kamu pesan**, menghitung **berapa yang datang**, dan membaca **berapa yang ditagih**. Kalau ketiganya sama, bayar tanpa berpikir. Kalau berbeda, tanya dulu.
+
+Perusahaan melakukan hal yang sama, hanya orangnya berbeda. Yang memesan bukan yang menerima, dan yang menerima bukan yang membayar. Jadi untuk berbuat curang, harus ada dua orang yang bersepakat.`,
+    istilah: [
+      { awam: 'dari permintaan sampai pembayaran', teknis: 'procure-to-pay' },
+      { awam: 'pesanan resmi ke pemasok', teknis: 'purchase order (PO)' },
+      { awam: 'catatan barang yang datang', teknis: 'goods receipt (penerimaan)' },
+      { awam: 'pesanan, penerimaan, dan faktur dicocokkan', teknis: 'three-way match' },
+      { awam: 'selisih yang masih boleh lewat', teknis: 'toleransi' }
+    ],
+    uji: [
+      'Kenapa faktur yang benar jumlahnya bisa tetap ditahan?',
+      'Kenapa toleransi nol persen justru melemahkan pengawasan?',
+      'Kenapa batas persetujuan perlu dijumlahkan per pemasok?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menulis aturan pencocokan, memilih toleransi, dan menemukan faktur ganda serta pesanan yang dipecah.',
+    alat: ['Daftar pesanan, penerimaan, dan faktur', 'Python atau SQL'],
+    langkah: [
+      { judul: 'Buat pesanan sebelum membeli',
+        isi: `Faktur tanpa pesanan selalu ditahan.` },
+      { judul: 'Hitung saat barang datang',
+        isi: `Penerima tidak diberi tahu jumlah yang dipesan, supaya benar-benar menghitung.` },
+      { judul: 'Cocokkan otomatis',
+        isi: `Jumlah dengan penerimaan, harga dengan pesanan.` },
+      { judul: 'Pilih toleransi dari data',
+        isi: `Lihat sebaran selisih yang wajar, lalu tetapkan sedikit di atasnya.` },
+      { judul: 'Periksa ganda dan pecahan',
+        isi: `Sebelum dana keluar, bukan setelahnya.` }
+    ],
+    cek: [
+      'Pemesan, penerima, dan pembayar orang berbeda',
+      'Nomor faktur dibakukan sebelum dibandingkan',
+      'Faktur yang ditahan punya pemilik dan batas waktu',
+      'Toleransi ditinjau dari data'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — toleransi 2% menangkap hampir semuanya',
+
+  konsep: `
+**Alur pengadaan**
+
+Permintaan, persetujuan, pesanan, penerimaan, faktur, pencocokan, pembayaran. Jurnalnya muncul di dua tempat: saat barang diterima (persediaan lawan utang yang belum difakturkan) dan saat faktur cocok (utang itu dipindahkan ke pemasoknya).
+
+**Dua, tiga, atau empat dokumen**
+
+- **Dua** — pesanan dan faktur; untuk jasa yang tidak bisa dihitung
+- **Tiga** — ditambah penerimaan; lazim untuk barang
+- **Empat** — ditambah hasil pemeriksaan mutu
+
+**Memilih toleransi**
+
+| Terlalu ketat | Terlalu longgar |
+|---|---|
+| selisih pembulatan ikut tertahan | kenaikan kecil lolos terus |
+| petugas terbiasa menekan "setuju" | pemasok belajar batasnya |
+| pemasok terlambat dibayar | kebocoran tidak terlihat |
+
+Petugas yang setiap hari melihat ratusan peringatan palsu akan berhenti membacanya. Sering kali batas **rupiah** dan batas persen dipakai bersama.
+
+**Pola yang perlu dicari**
+
+- **Faktur ganda** — nomor sama dengan tulisan berbeda, atau jumlah dan tanggal yang sama
+- **Pesanan dipecah** — beberapa pesanan tepat di bawah batas persetujuan
+- **Pemasok yang mirip karyawan** — alamat atau rekening yang sama
+- **Penerimaan serba cocok** — tanda tidak ada yang benar-benar menghitung
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`if jumlah > TERIMA.get(po, 0):
+    return f"TAHAN: ditagih {jumlah}, diterima {TERIMA.get(po, 0)}"
+if harga > h * (1 + tol):
+    return f"TAHAN: harga {harga}, disepakati {h}"
+return "bayar"`,
+      penjelasan: `
+**Bagian 1**: dari lima faktur, dua dibayar. Yang harganya naik 1% lolos karena di dalam toleransi. Tiga lainnya ditahan dengan alasan yang jelas.
+
+**Bagian 2**: "INV-0071" dan "INV 71" adalah faktur yang sama. Dibandingkan apa adanya, tidak ada yang ganda. Setelah nomornya dibakukan, ketahuan. Faktur dengan nomor sama dari pemasok **lain** tidak ikut tertangkap.
+
+**Bagian 3**: toleransi 0% menahan 51,8% faktur, dan hanya 6% di antaranya yang memang salah. Dengan 2%, yang ditahan 2,7% dan hampir semuanya memang salah, dengan kebocoran Rp0,5 juta. Dengan 10%, kebocorannya Rp26,5 juta.
+
+**Bagian 4**: pemasok A menerima tiga pesanan 4,9; 4,8; dan 4,7 dalam satu minggu. Masing-masing di bawah batas 5, jumlahnya 14,4.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Membeli dan membayar: pesanan, barang datang,
+# dan faktur harus menceritakan hal yang sama.
+# ============================================
+import random
+
+print("1) Pencocokan tiga dokumen")
+PESAN = {"PO1": (100, 5000), "PO2": (40, 12000), "PO3": (10, 90000)}
+TERIMA = {"PO1": 100, "PO2": 35, "PO3": 10}
+
+
+def cocok(po, jumlah, harga, tol=.02):
+    if po not in PESAN:
+        return "TAHAN: tidak ada pesanan"
+    n, h = PESAN[po]
+    if jumlah > TERIMA.get(po, 0):
+        return f"TAHAN: ditagih {jumlah}, diterima {TERIMA.get(po, 0)}"
+    if harga > h * (1 + tol):
+        return f"TAHAN: harga {harga}, disepakati {h}"
+    return "bayar"
+
+
+for f in (("PO1", 100, 5000), ("PO1", 100, 5050), ("PO2", 40, 12000),
+          ("PO3", 10, 99000), ("PO9", 1, 750000)):
+    print("  ", f, "->", cocok(*f))
+
+print("\n2) Faktur yang sama, dikirim dua kali")
+F = [("CV Maju", "INV-0071", 500000, "03-02"),
+     ("CV Maju", "INV 71", 500000, "03-02"),
+     ("CV Maju", "INV-0072", 500000, "03-09"),
+     ("CV Jaya", "INV-0071", 500000, "03-02")]
+
+
+def baku(n):
+    return "".join(c for c in n if c.isdigit()).lstrip("0")
+
+
+for kunci, g in (("nomor apa adanya", lambda f: (f[0], f[1])),
+                 ("nomor dibakukan", lambda f: (f[0], baku(f[1]), f[2]))):
+    lihat, ganda = set(), []
+    for f in F:
+        if g(f) in lihat:
+            ganda.append(f[1])
+        lihat.add(g(f))
+    print(f"   {kunci:<17}: ganda {ganda}")
+
+print("\n3) Toleransi: longgar bocor, ketat macet")
+r = random.Random(4)
+L = []
+for _ in range(20000):
+    n = r.lognormvariate(13.5, 1)          # nilai faktur
+    s = r.gauss(0, .006)                   # pembulatan, kurs
+    curang = r.random() < .03
+    if curang:
+        s += r.uniform(.01, .15)
+    L.append((n, s, curang))
+for tol in (0, .01, .02, .05, .10):
+    tahan = [x for x in L if x[1] > tol]
+    bocor = sum(n * s for n, s, c in L if c and s <= tol)
+    print(f"   {tol:4.0%}: ditahan {len(tahan) / len(L):5.1%}"
+          f" (yang memang salah {sum(c for *_, c in tahan) / len(tahan):4.0%}"
+          f"), lolos Rp{abs(bocor) / 1e6:.1f} juta")
+
+print("\n4) Batas persetujuan yang diakali")
+B = [("A", "03-01", 4.9), ("A", "03-01", 4.8), ("A", "03-02", 4.7),
+     ("B", "03-01", 3.0), ("C", "03-05", 7.5), ("A", "03-20", 2.0)]
+BATAS = 5
+print("   satu per satu di atas batas:",
+      [b for b in B if b[2] > BATAS])
+G = {}
+for v, t, n in B:
+    w = int(t[3:]) // 7                    # minggu
+    G.setdefault((v, w), []).append(n)
+print("   dijumlah per pemasok per minggu:",
+      {k: round(sum(v), 1) for k, v in G.items()
+       if sum(v) > BATAS and max(v) <= BATAS})`
+  },
+
+  output: `1) Pencocokan tiga dokumen
+   ('PO1', 100, 5000) -> bayar
+   ('PO1', 100, 5050) -> bayar
+   ('PO2', 40, 12000) -> TAHAN: ditagih 40, diterima 35
+   ('PO3', 10, 99000) -> TAHAN: harga 99000, disepakati 90000
+   ('PO9', 1, 750000) -> TAHAN: tidak ada pesanan
+
+2) Faktur yang sama, dikirim dua kali
+   nomor apa adanya : ganda []
+   nomor dibakukan  : ganda ['INV 71']
+
+3) Toleransi: longgar bocor, ketat macet
+     0%: ditahan 51.8% (yang memang salah   6%), lolos Rp0.0 juta
+     1%: ditahan  7.4% (yang memang salah  37%), lolos Rp0.1 juta
+     2%: ditahan  2.7% (yang memang salah  99%), lolos Rp0.5 juta
+     5%: ditahan  2.0% (yang memang salah 100%), lolos Rp5.6 juta
+    10%: ditahan  0.9% (yang memang salah 100%), lolos Rp26.5 juta
+
+4) Batas persetujuan yang diakali
+   satu per satu di atas batas: [('C', '03-05', 7.5)]
+   dijumlah per pemasok per minggu: {('A', 0): 14.4}`,
+
+  proyek: [
+    {
+      nama: 'Tiga dokumen untuk satu cucian (proyek Manajemen Proyek Informatika)',
+      isi: `Aplikasi laundry kelompokku tidak mengurus pembelian sama sekali: sabun, plastik, dan gas tidak tercatat. Tetapi pencocokan tiga dokumen ternyata ada di sisi lain, yaitu saat cucian **dijemput**.
+
+| Dokumen | Di laundry | Dibuat oleh |
+|---|---|---|
+| yang diminta | permintaan jemput | pelanggan |
+| yang diterima | berat saat ditimbang | kasir |
+| yang ditagih | tagihan | sistem, dari berat itu |
+
+Dua di antaranya bagus: tagihan dihitung sistem dari berat, bukan diketik. Dan permintaan jemput yang sudah menjadi transaksi tidak bisa dibuatkan transaksi lagi.
+
+Celahnya ada di kolom kedua dan ketiga. Berat hanya diketik kasir, dan pelanggan baru melihatnya di tagihan. Kalau pelanggan yakin cuciannya 3 kg tetapi tertulis 5 kg, tidak ada dokumen kedua untuk membandingkan. Kasir yang menimbang juga orang yang menerima uangnya.
+
+Perbaikan murah: kirim berat dan totalnya ke pelanggan **saat ditimbang**, bukan saat cucian selesai. Pelanggan menjadi pemeriksa kedua, tanpa menambah pegawai. Aplikasinya sudah punya pengiriman WhatsApp; yang berubah hanya kapan pesannya dikirim.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membayar faktur karena jumlahnya kecil.',
+      kenapa: 'Faktur palsu sengaja dibuat kecil.',
+      benar: 'Tahan semua yang tidak punya pesanan.'
+    },
+    {
+      salah: 'Memberi tahu penerima berapa yang dipesan.',
+      kenapa: 'Ia menulis angka itu tanpa menghitung.',
+      benar: 'Biarkan ia mengisi hasil hitungannya sendiri.'
+    },
+    {
+      salah: 'Memakai toleransi nol.',
+      kenapa: 'Peringatan palsu membuat yang asli terlewat.',
+      benar: 'Tetapkan dari sebaran selisih yang wajar.'
+    },
+    {
+      salah: 'Memeriksa batas persetujuan per pesanan saja.',
+      kenapa: 'Pesanan besar cukup dipecah.',
+      benar: 'Jumlahkan per pemasok dan per waktu.'
+    }
+  ],
+
+  analogi: `Bayangkan **penitipan barang di stasiun**.
+
+Kamu punya potongan karcis, petugas punya potongan satunya, dan di tasnya tertempel nomor yang sama. Ketiganya harus cocok sebelum tas berpindah tangan. Karcis saja tidak cukup, karena bisa jatuh dan dipungut orang. Petugas yang mengenalmu pun **tetap meminta karcis**, bukan karena curiga, melainkan supaya besok ia juga memintanya kepada orang yang tidak ia kenal.`,
+
+  latihan: [
+    'Tambahkan batas rupiah: selisih di bawah Rp10.000 selalu lolos. Berapa yang tertahan sekarang?',
+    'Tulis aturan untuk kiriman yang datang dua kali, 60 dan 40, dengan satu faktur 100.',
+    'Cari pola pesanan yang dipecah dalam jendela tujuh hari berjalan, bukan minggu kalender.',
+    'Untuk kepanitiaanmu, siapa yang memesan, menerima, dan membayar? Apakah orangnya berbeda?'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-mrp',
+  judul: 'Perencanaan Kebutuhan Bahan (MRP)',
+  kategori: 'erp',
+  tag: ['MRP', 'bill of materials', 'waktu tunggu', 'lot sizing', 'kebutuhan bersih', 'perencanaan produksi', 'BOM'],
+  ringkas: 'Dari jadwal produk jadi, menghitung mundur bahan apa yang harus dipesan, berapa banyak, dan minggu ke berapa.',
+
+  fungsi: `**Memesan setiap bahan tepat waktu: tidak terlambat, dan tidak menumpuk berbulan-bulan sebelumnya.**
+
+Terpakai di:
+
+- **Pabrik perakitan** — mebel, elektronik, kendaraan
+- **Katering** — dari jumlah porsi ke kilogram bawang
+- **Acara kampus** — kapan spanduk dipesan supaya jadi sebelum hari H?
+- **Modul produksi di semua ERP** — inti asal mula ERP`,
+
+  feynman: {
+    inti: `Kamu mau membuat kue ulang tahun untuk hari Sabtu. Kamu tidak mulai dengan "beli telur". Kamu mulai dari **Sabtu**, lalu mundur.
+
+Sabtu kuenya jadi. Berarti Jumat dipanggang. Berarti Kamis semua bahan sudah ada. Cetakan harus dipesan daring dan butuh tiga hari, jadi dipesan Senin. Telur masih ada empat di kulkas, butuh enam, jadi beli dua.
+
+Itulah MRP: **mundur dari tanggalnya, kurangi yang sudah ada, lalu ulangi untuk setiap bahan di dalam bahan**.`,
+    istilah: [
+      { awam: 'daftar isi sebuah produk, bertingkat', teknis: 'bill of materials (BOM)' },
+      { awam: 'kebutuhan sebelum dikurangi stok', teknis: 'kebutuhan kotor' },
+      { awam: 'kebutuhan setelah dikurangi stok', teknis: 'kebutuhan bersih' },
+      { awam: 'waktu dari pesan sampai datang', teknis: 'waktu tunggu (lead time)' },
+      { awam: 'kapan pesanan harus dikeluarkan', teknis: 'planned order release' }
+    ],
+    uji: [
+      'Kenapa baut dihitung paling akhir walaupun dipakai langsung di meja?',
+      'Kenapa titik pesan ulang tidak cocok untuk bahan rakitan?',
+      'Kenapa perubahan kecil di jadwal bisa mengguncang pesanan ke pemasok?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa meledakkan BOM, menghitung kebutuhan bersih, dan menggeser pesanan menurut waktu tunggunya.',
+    alat: ['Python atau lembar kerja', 'BOM dan waktu tunggu', 'Data stok yang bisa dipercaya'],
+    langkah: [
+      { judul: 'Tetapkan jadwal produk jadi',
+        isi: `Per minggu, beberapa minggu ke depan.` },
+      { judul: 'Urutkan menurut tingkat terdalam',
+        isi: `Bahan yang dipakai di beberapa tingkat dihitung setelah semua pemakainya.` },
+      { judul: 'Kurangi dengan stok',
+        isi: `Dan dengan pesanan yang sedang di jalan.` },
+      { judul: 'Bulatkan ke ukuran pesan',
+        isi: `Dus, lusin, atau jumlah minimum pemasok.` },
+      { judul: 'Mundurkan sesuai waktu tunggu',
+        isi: `Kalau jatuh di masa lalu, itu peringatan: jadwalnya tidak mungkin.` }
+    ],
+    cek: [
+      'BOM sesuai dengan yang benar-benar dirakit',
+      'Stok di sistem sama dengan di rak',
+      'Pesanan yang terlambat ditandai',
+      'Jadwal terdekat dibekukan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — 140 meja, 100 kursi, dan seribu baut',
+
+  konsep: `
+**Tiga masukan**
+
+Jadwal induk (apa dan kapan), BOM (terbuat dari apa), dan catatan persediaan (sudah punya berapa). Kalau salah satunya keliru, hasilnya keliru dengan rapi.
+
+**Permintaan bebas dan terikat**
+
+Permintaan meja harus **diramalkan**. Permintaan kaki meja tidak perlu; ia **dihitung** dari jumlah meja. Memakai titik pesan ulang untuk kaki meja berarti meramalkan sesuatu yang sudah diketahui.
+
+**Tingkat terdalam**
+
+Baut dipakai di meja dan di rangka. Kalau dihitung saat memproses meja, kebutuhan dari rangka belum masuk. Karena itu setiap barang dihitung sekali saja, di tingkat terdalam tempat ia muncul.
+
+**Ukuran pesan**
+
+| Cara | Stok sisa | Banyak pesanan |
+|---|---|---|
+| pas kebutuhan (lot-for-lot) | hampir nol | banyak |
+| kelipatan tetap | sedang | sedang |
+| gabung beberapa minggu | besar | sedikit |
+
+**Keterbatasan**
+
+MRP menganggap kapasitas tidak terbatas; ia bisa meminta 500 meja minggu depan tanpa bertanya apakah tukangnya cukup. Karena itu MRP II menambahkan kapasitas dan keuangan, dan dari sanalah ERP lahir.
+
+**Kegugupan sistem**
+
+Karena ada pembulatan, perubahan kecil di atas bisa memindahkan pesanan besar di bawah. Obatnya: jadwal beberapa minggu terdekat dibekukan.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`def tingkat(b):
+    """Tingkat terdalam tempat barang ini dipakai."""
+    P = [a for a, K in BOM.items() if b in [k for k, _ in K]]
+    return 1 + max(map(tingkat, P)) if P else 0`,
+      penjelasan: `
+**Bagian 1**: satu meja butuh 12 baut: 8 langsung dan 4 di dalam rangkanya.
+
+**Bagian 2**: meja diminta di minggu 6 dan 8, tetapi pesanan besi pertama sudah harus keluar di minggu **2**. Dibaca dari bawah ke atas, tabelnya adalah jadwal kerja.
+
+**Bagian 3**: kalau pesanan 60 meja dimajukan ke minggu 3, papan dan besi sudah terlambat. MRP tidak bisa memperbaikinya, tetapi memberi tahu **sekarang**, bukan di minggu ketiga.
+
+**Bagian 4**: menambah dua meja memindahkan 25 rangka lebih awal seminggu, dan 50 besi ikut maju. Pemasok besi menerima perubahan yang jauh lebih besar daripada dua meja.
+
+**Bagian 5**: stok di sistem kelebihan 10%. Yang dipesan kurang 25 rangka dan 100 besi, dan kekurangannya baru terasa di lantai produksi.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# MRP: dari "100 meja bulan depan" menjadi "beli
+# 300 papan minggu ini".
+# ============================================
+from math import ceil
+
+# barang: [(komponen, jumlah per unit)]
+BOM = {"meja": [("rangka", 1), ("papan", 2), ("baut", 8)],
+       "kursi": [("rangka", 1), ("papan", 1), ("baut", 6)],
+       "rangka": [("besi", 3), ("baut", 4)]}
+# stok awal, waktu tunggu (minggu), kelipatan pesan
+INFO = {"meja": (20, 1, 1), "kursi": (10, 1, 1), "rangka": (30, 1, 25),
+        "papan": (50, 2, 100), "baut": (500, 1, 1000), "besi": (40, 2, 50)}
+JADWAL = {"meja": {6: 60, 8: 80}, "kursi": {7: 100}}
+T = 9
+
+
+def meledak(b, n):
+    """Kebutuhan kotor semua tingkat, tanpa melihat stok."""
+    H = {b: n}
+    for k, j in BOM.get(b, ()):
+        for x, y in meledak(k, n * j).items():
+            H[x] = H.get(x, 0) + y
+    return H
+
+
+print("1) Satu meja butuh apa saja?")
+print("  ", meledak("meja", 1))
+
+
+def tingkat(b):
+    """Tingkat terdalam tempat barang ini dipakai."""
+    P = [a for a, K in BOM.items() if b in [k for k, _ in K]]
+    return 1 + max(map(tingkat, P)) if P else 0
+
+
+URUT = sorted(INFO, key=tingkat)
+print("   urutan hitung:", [(b, tingkat(b)) for b in URUT])
+
+
+def mrp(jadwal, info):
+    kotor = {b: [0] * (T + 1) for b in info}
+    for b, J in jadwal.items():
+        for t, n in J.items():
+            kotor[b][t] += n
+    rencana, telat, stok_akhir = {}, [], {}
+    for b in URUT:
+        stok, tunggu, lot = info[b]
+        R = [0] * (T + 1)
+        for t in range(1, T + 1):
+            stok -= kotor[b][t]
+            if stok < 0:
+                n = ceil(-stok / lot) * lot
+                stok += n
+                if t - tunggu < 1:
+                    telat.append((b, t, n))
+                m = max(1, t - tunggu)
+                R[m] += n
+                for k, j in BOM.get(b, ()):
+                    kotor[k][m] += n * j
+        rencana[b], stok_akhir[b] = R, stok
+    return rencana, telat, stok_akhir
+
+
+print("\n2) Kapan memesan, berapa banyak")
+R, telat, S = mrp(JADWAL, INFO)
+print("   minggu  " + "".join(f"{t:6}" for t in range(1, T + 1)))
+for b in URUT:
+    print(f"   {b:<8}" + "".join(f"{v or '.':>6}" for v in R[b][1:]))
+print("   terlambat:", telat or "tidak ada")
+
+print("\n3) Pesanan 60 meja dimajukan dari minggu 6 ke 3")
+_, telat, _ = mrp({**JADWAL, "meja": {3: 60, 8: 80}}, INFO)
+print("   terlambat:", telat)
+
+print("\n4) Jadwal digeser sedikit, pemasok bergoyang")
+R2, _, _ = mrp({**JADWAL, "meja": {6: 62, 8: 80}}, INFO)
+for b in ("rangka", "besi", "papan"):
+    print(f"   {b:<7}: {R[b][1:]} -> {R2[b][1:]}")
+
+print("\n5) Stok di sistem salah 10%")
+salah = {b: (round(s * 1.1), t, l) for b, (s, t, l) in INFO.items()}
+R3, _, _ = mrp(JADWAL, salah)
+for b in URUT:
+    a, c = sum(R[b]), sum(R3[b])
+    if a != c:
+        print(f"   {b}: seharusnya {a}, dipesan {c}")`
+  },
+
+  output: `1) Satu meja butuh apa saja?
+   {'meja': 1, 'rangka': 1, 'besi': 3, 'baut': 12, 'papan': 2}
+   urutan hitung: [('meja', 0), ('kursi', 0), ('rangka', 1), ('papan', 1), ('baut', 2), ('besi', 2)]
+
+2) Kapan memesan, berapa banyak
+   minggu       1     2     3     4     5     6     7     8     9
+   meja         .     .     .     .    40     .    80     .     .
+   kursi        .     .     .     .     .    90     .     .     .
+   rangka       .     .     .    25    75   100     .     .     .
+   papan        .     .   100   100   100     .     .     .     .
+   baut         .     .     .  1000  1000     .     .     .     .
+   besi         .    50   250   300     .     .     .     .     .
+   terlambat: tidak ada
+
+3) Pesanan 60 meja dimajukan dari minggu 6 ke 3
+   terlambat: [('papan', 2, 100), ('besi', 1, 50)]
+
+4) Jadwal digeser sedikit, pemasok bergoyang
+   rangka : [0, 0, 0, 25, 75, 100, 0, 0, 0] -> [0, 0, 0, 25, 100, 75, 0, 0, 0]
+   besi   : [0, 50, 250, 300, 0, 0, 0, 0, 0] -> [0, 50, 300, 250, 0, 0, 0, 0, 0]
+   papan  : [0, 0, 100, 100, 100, 0, 0, 0, 0] -> [0, 0, 100, 100, 100, 0, 0, 0, 0]
+
+5) Stok di sistem salah 10%
+   meja: seharusnya 120, dipesan 118
+   kursi: seharusnya 90, dipesan 89
+   rangka: seharusnya 200, dipesan 175
+   besi: seharusnya 600, dipesan 500`,
+
+  proyek: [
+    {
+      nama: 'Daging yang seharusnya dipesan kemarin (Responsi 2 Basis Data)',
+      isi: `Responsi semester satuku memuat menu restoran, stok, dan transaksi. Di topik persediaan E-Commerce sudah kuhitung berapa hari stoknya cukup. Sekarang kulanjutkan ke MRP: rencana tujuh hari, dengan andaian penjualan setiap hari sama seperti yang tercatat dan pemasok butuh tiga hari.
+
+| Bahan | Butuh 7 hari | Stok | Harus dibeli | Pesan paling lambat |
+|---|---|---|---|---|
+| beras | 1.400 g | 1.000 g | 400 g | hari ke-2 |
+| tepung | 1.050 g | 1.200 g | tidak perlu | — |
+| daging | 4.200 g | 1.500 g | **2.700 g** | **kemarin** |
+
+Daging habis di pertengahan hari ketiga, padahal kiriman baru datang tiga hari setelah dipesan. Tanggal pesannya jatuh sebelum hari ini. Itu persis tanda "terlambat" yang dicetak program di atas.
+
+Yang kusadari: tabel responsiku sebenarnya sudah memuat **BOM** sederhana, yaitu gram bahan per menu. Yang tidak ada adalah waktu tunggu pemasok. Satu kolom itu yang mengubah daftar stok menjadi rencana.
+
+Andaian satu bahan per menu tentu terlalu sederhana. Menu sungguhan punya bumbu dan minyak, dan tukang masak membuang sebagian.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memakai titik pesan ulang untuk bahan rakitan.',
+      kenapa: 'Permintaannya datang bergerombol, bukan merata.',
+      benar: 'Hitung dari jadwal produknya.'
+    },
+    {
+      salah: 'Menghitung bahan begitu pertama ditemukan.',
+      kenapa: 'Kebutuhan dari tingkat lain belum masuk.',
+      benar: 'Urutkan menurut tingkat terdalam.'
+    },
+    {
+      salah: 'Mengubah jadwal minggu ini setiap hari.',
+      kenapa: 'Pesanan ke pemasok terus berayun.',
+      benar: 'Bekukan jadwal terdekat.'
+    },
+    {
+      salah: 'Mempercayai stok di sistem tanpa menghitung.',
+      kenapa: 'Selisih kecil menjadi kekurangan bahan.',
+      benar: 'Hitung sebagian kecil setiap hari (cycle count).'
+    }
+  ],
+
+  analogi: `Bayangkan **membaca resep dari belakang**.
+
+Resep ditulis dari awal ke akhir, tetapi rencana belanja dibaca dari akhir ke awal. "Sajikan hangat pukul tujuh" adalah barisnya yang pertama. Dari situ kamu tahu kapan oven dinyalakan, kapan adonan didiamkan, dan kapan harus ke pasar. Orang yang membaca dari depan akan sampai di kalimat "**diamkan semalam**" pada pukul enam sore.`,
+
+  latihan: [
+    'Hitung dengan tangan kebutuhan kotor besi dan baut untuk 10 kursi.',
+    'Ubah ukuran pesan rangka menjadi 1. Berapa stok sisanya, dan berapa kali memesan?',
+    'Tambahkan pesanan 100 papan yang sudah di jalan dan tiba di minggu 4.',
+    'Susun BOM dan waktu tunggu untuk satu acara kampus. Apa yang harus dipesan paling dulu?'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-kapasitas',
+  judul: 'Kapasitas, Leher Botol & Penjadwalan',
+  kategori: 'erp',
+  tag: ['penjadwalan produksi', 'kapasitas', 'leher botol', 'aturan johnson', 'teori kendala', 'utilisasi', 'manufaktur'],
+  ringkas: 'Mesin yang paling penuh menentukan hasil seluruh pabrik; topik ini menemukannya, memilih produk yang dibuat, dan mengurutkan pekerjaannya.',
+
+  fungsi: `**Mendapat hasil sebanyak mungkin dari mesin dan orang yang ada, dengan memperhatikan tempat yang benar-benar membatasi.**
+
+Terpakai di:
+
+- **Lantai produksi** — urutan pekerjaan di mesin
+- **Percetakan dan laundry** — cuci, kering, setrika
+- **Tim perangkat lunak** — satu-satunya peninjau kode
+- **Rumah sakit** — ruang operasi, bukan jumlah dokter`,
+
+  feynman: {
+    inti: `Satu rumah, satu kamar mandi, lima orang yang harus berangkat pukul tujuh. Membeli kompor kedua tidak membuat siapa pun berangkat lebih cepat. Yang membatasi adalah **kamar mandinya**.
+
+Jadi semua keputusan pagi itu berputar di sana. Siapa mandi duluan? Yang bajunya masih harus disetrika lama, supaya setrikanya jalan sementara yang lain mandi. Dan jangan biarkan kamar mandi kosong satu menit pun.
+
+Pabrik juga begitu. Ada satu mesin yang paling penuh. Satu jam yang hilang di sana hilang untuk seluruh pabrik. Satu jam yang dihemat di tempat lain tidak menghasilkan apa-apa.`,
+    istilah: [
+      { awam: 'tempat yang paling membatasi', teknis: 'leher botol (bottleneck)' },
+      { awam: 'waktu dari pekerjaan pertama sampai terakhir', teknis: 'makespan' },
+      { awam: 'porsi waktu mesin terpakai', teknis: 'utilisasi' },
+      { awam: 'urutan terbaik untuk dua mesin berurutan', teknis: 'aturan Johnson' },
+      { awam: 'perbaiki yang paling membatasi, lalu ulangi', teknis: 'teori kendala' }
+    ],
+    uji: [
+      'Kenapa mempercepat mesin yang bukan leher botol tidak menambah hasil?',
+      'Kenapa produk dengan laba terbesar per buah belum tentu diutamakan?',
+      'Kenapa mesin yang dipakai 99% justru membuat semua terlambat?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menghitung beban, menemukan leher botol, memilih campuran produk, dan mengurutkan pekerjaan.',
+    alat: ['Waktu proses per produk dan mesin', 'Python'],
+    langkah: [
+      { judul: 'Hitung beban setiap mesin',
+        isi: `Jumlah pesanan × waktu, dibandingkan dengan jam tersedia.` },
+      { judul: 'Tandai yang di atas 100%',
+        isi: `Di sanalah keputusannya.` },
+      { judul: 'Pilih produk menurut laba per jam di sana',
+        isi: `Bukan per buah.` },
+      { judul: 'Urutkan pekerjaannya',
+        isi: `Tentukan dulu mau mengejar apa: cepat habis, cepat rata-rata, atau tepat janji.` },
+      { judul: 'Sisakan kelonggaran',
+        isi: `Beban 100% di atas kertas berarti antrean tanpa ujung.` }
+    ],
+    cek: [
+      'Leher botol diketahui dan disebut namanya',
+      'Leher botol tidak pernah menunggu bahan',
+      'Aturan urutan sesuai tujuannya',
+      'Beban yang direncanakan di bawah 100%'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — potong 118%, jahit 108%, setrika 48%',
+
+  konsep: `
+**Lima langkah teori kendala**
+
+Temukan pembatasnya. Manfaatkan sepenuhnya. Sesuaikan yang lain dengannya. Kalau masih kurang, tambah kapasitasnya. Lalu ulangi, karena pembatasnya sekarang mungkin pindah.
+
+**Aturan urutan**
+
+| Aturan | Mengejar |
+|---|---|
+| datang duluan | rasa adil |
+| tersingkat dulu | rata-rata selesai paling cepat |
+| batas waktu terdekat | keterlambatan terbesar sekecil mungkin |
+| Johnson | selesai semua paling cepat, dua mesin |
+
+Tidak ada yang terbaik untuk semua tujuan. Untuk satu mesin, "tersingkat dulu" terbukti memberi rata-rata terkecil.
+
+**Aturan Johnson**
+
+Pekerjaan yang lebih singkat di mesin pertama ditaruh di depan, mulai dari yang tersingkat. Sisanya di belakang, dimulai dari yang terlama di mesin kedua. Gagasannya: isi mesin kedua secepat mungkin, dan jangan biarkan ia menunggu di akhir. Untuk tiga mesin atau lebih, umumnya tidak ada cara cepat yang pasti terbaik; lihat topik NP-lengkap di Analisis Algoritma.
+
+**Beban dan antrean**
+
+Kalau kedatangan dan pengerjaan tidak teratur, lamanya menunggu naik seperti 1 / (1 − utilisasi). Dari 85% ke 95% bukan tambahan kecil. Karena itu mengejar "semua mesin selalu sibuk" menghasilkan tumpukan barang setengah jadi.
+
+**Waktu ganti pekerjaan**
+
+Kalau mengganti warna benang butuh 30 menit, kelompokkan pekerjaan sewarna. Tetapi lot besar membuat yang lain menunggu, jadi mempersingkat waktu ganti sering lebih berharga daripada mempercepat mesinnya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`depan = sorted((k for k, (x, y) in KERJA.items() if x <= y),
+               key=lambda k: KERJA[k][0])
+blkg = sorted((k for k, (x, y) in KERJA.items() if x > y),
+              key=lambda k: -KERJA[k][1])
+return depan + blkg`,
+      penjelasan: `
+**Bagian 1**: aturan Johnson selesai di jam 29, sama dengan yang terbaik dari 720 urutan. "Tersingkat dulu" baru selesai di jam 35, tetapi rata-rata pekerjaannya selesai paling awal (18,2). Keduanya benar untuk tujuan berbeda.
+
+**Bagian 2**: mesin potong terbebani 118% dan jahit 108%. Mesin setrika hanya 48%; menambahnya tidak ada gunanya.
+
+**Bagian 3**: celana labanya 70 per buah, kemeja 60. Tetapi di mesin potong, kemeja menghasilkan 300 per jam dan celana 233. Mendahulukan kemeja memberi 10.700, mendahulukan celana 9.600. Yang terbaik 10.840, sedikit lebih tinggi, karena mesin jahit ikut membatasi. Untuk dua pembatas, dibutuhkan pemrograman linear.
+
+**Bagian 4**: pada 70% pekerjaan selesai rata-rata 3,3 kali lama pengerjaannya. Pada 95%, **22 kali**.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Kapasitas dan urutan kerja: mesin mana yang
+# menentukan, dan siapa yang dikerjakan dulu?
+# ============================================
+import random
+from itertools import permutations
+
+KERJA = {"A": (4, 5), "B": (1, 6), "C": (9, 3), "D": (6, 7), "E": (3, 2),
+         "F": (5, 1)}                      # jam di potong, jam di jahit
+
+
+def jalan(urut):
+    """Dua mesin berurutan; kembalikan waktu selesai tiap pekerjaan."""
+    a = b = 0
+    S = {}
+    for k in urut:
+        a += KERJA[k][0]
+        b = max(a, b) + KERJA[k][1]
+        S[k] = b
+    return S
+
+
+def johnson():
+    depan = sorted((k for k, (x, y) in KERJA.items() if x <= y),
+                   key=lambda k: KERJA[k][0])
+    blkg = sorted((k for k, (x, y) in KERJA.items() if x > y),
+                  key=lambda k: -KERJA[k][1])
+    return depan + blkg
+
+
+print("1) Dua mesin, enam pekerjaan")
+ATUR = [("datang duluan", list(KERJA)),
+        ("tersingkat dulu", sorted(KERJA, key=lambda k: sum(KERJA[k]))),
+        ("aturan Johnson", johnson())]
+for n, u in ATUR:
+    S = jalan(u)
+    print(f"   {n:<16} {''.join(u)}: semua selesai jam"
+          f" {max(S.values())}, rata-rata selesai {sum(S.values()) / 6:.1f}")
+best = min(max(jalan(p).values()) for p in permutations(KERJA))
+print("   terbaik dari 720 urutan:", best)
+
+print("\n2) Beban lawan kapasitas (jam per minggu)")
+RUTE = {"kemeja": {"potong": .2, "jahit": .5, "setrika": .1},
+        "celana": {"potong": .3, "jahit": .4, "setrika": .1}}
+KAP = {"potong": 40, "jahit": 80, "setrika": 40}
+PESAN = {"kemeja": 100, "celana": 90}
+beban = {m: sum(PESAN[p] * RUTE[p][m] for p in PESAN) for m in KAP}
+for m, b in beban.items():
+    print(f"   {m:<8} {b:5.0f} / {KAP[m]} = {b / KAP[m]:.0%}")
+print("   menambah mesin setrika tidak menambah keluaran;"
+      f" batasnya {max(beban, key=lambda m: beban[m] / KAP[m])}")
+
+print("\n3) Laba per produk atau laba per jam di mesin yang sempit?")
+LABA = {"kemeja": 60, "celana": 70}
+MAKS = {"kemeja": 120, "celana": 120}
+
+
+def isi(urut):
+    sisa, L, n = dict(KAP), 0, {}
+    for p in urut:
+        n[p] = min(MAKS[p], int(min(sisa[m] / RUTE[p][m] + 1e-9
+                                    for m in KAP)))
+        for m in KAP:
+            sisa[m] -= n[p] * RUTE[p][m]
+        L += n[p] * LABA[p]
+    return n, L
+
+
+print("   laba per buah      :", LABA)
+print("   laba per jam potong:",
+      {p: round(LABA[p] / RUTE[p]["potong"]) for p in LABA})
+print("   celana dulu        :", isi(["celana", "kemeja"]))
+print("   kemeja dulu        :", isi(["kemeja", "celana"]))
+print("   terbaik dari semua kombinasi:", max(
+    60 * k + 70 * c for k in range(121) for c in range(121)
+    if all(k * RUTE["kemeja"][m] + c * RUTE["celana"][m] <= KAP[m] + 1e-9
+           for m in KAP)))
+
+print("\n4) Terlalu penuh berarti menunggu")
+r = random.Random(1)
+for u in (.7, .85, .95, .99):
+    t = bebas = tunggu = 0
+    n = 100000
+    for _ in range(n):
+        t += r.expovariate(u)
+        bebas = max(t, bebas) + r.expovariate(1)
+        tunggu += bebas - t
+    print(f"   terpakai {u:.0%}: rata-rata selesai {tunggu / n:5.1f} kali"
+          " lama pengerjaannya")`
+  },
+
+  output: `1) Dua mesin, enam pekerjaan
+   datang duluan    ABCDEF: semua selesai jam 30, rata-rata selesai 21.3
+   tersingkat dulu  EFBACD: semua selesai jam 35, rata-rata selesai 18.2
+   aturan Johnson   BADCEF: semua selesai jam 29, rata-rata selesai 19.2
+   terbaik dari 720 urutan: 29
+
+2) Beban lawan kapasitas (jam per minggu)
+   potong      47 / 40 = 118%
+   jahit       86 / 80 = 108%
+   setrika     19 / 40 = 48%
+   menambah mesin setrika tidak menambah keluaran; batasnya potong
+
+3) Laba per produk atau laba per jam di mesin yang sempit?
+   laba per buah      : {'kemeja': 60, 'celana': 70}
+   laba per jam potong: {'kemeja': 300, 'celana': 233}
+   celana dulu        : ({'celana': 120, 'kemeja': 20}, 9600)
+   kemeja dulu        : ({'kemeja': 120, 'celana': 50}, 10700)
+   terbaik dari semua kombinasi: 10840
+
+4) Terlalu penuh berarti menunggu
+   terpakai 70%: rata-rata selesai   3.3 kali lama pengerjaannya
+   terpakai 85%: rata-rata selesai   6.7 kali lama pengerjaannya
+   terpakai 95%: rata-rata selesai  22.1 kali lama pengerjaannya
+   terpakai 99%: rata-rata selesai  89.2 kali lama pengerjaannya`,
+
+  proyek: [
+    {
+      nama: 'Status cucian menunjukkan di mana ia menumpuk (proyek Manajemen Proyek Informatika)',
+      isi: `Setiap pesanan di aplikasi laundry kelompokku melewati urutan tetap: diterima, dicuci, dijemur, disetrika, siap diambil, selesai. Status hanya boleh maju, dan setiap perubahan dicatat dengan waktunya.
+
+Itu berarti aplikasinya sudah mengumpulkan data untuk menemukan leher botol, walaupun kami tidak merancangnya untuk itu. Yang dibutuhkan hanya selisih waktu antara dua status:
+
+| Dari | Ke | Yang diukur |
+|---|---|---|
+| diterima | dicuci | antre mesin cuci |
+| dicuci | dijemur | mencuci |
+| dijemur | disetrika | mengering, ditambah antre setrika |
+| disetrika | siap diambil | menyetrika |
+
+Tahap dengan waktu terpanjang dan paling berubah-ubah adalah calon leher botolnya. Tebakanku jemuran di musim hujan, tetapi itu **tebakan**; aku tidak punya data usahanya.
+
+Ada satu catatan. Kasir boleh melompati status, misalnya dari diterima langsung ke disetrika, dan kasir yang sibuk mungkin memperbarui semuanya sekaligus di sore hari. Kalau begitu, waktunya mencerminkan kebiasaan mengetik, bukan proses mencuci. Sebelum menyimpulkan apa pun, periksa dulu berapa banyak perubahan status yang terjadi dalam menit yang sama.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membuat semua mesin selalu sibuk.',
+      kenapa: 'Barang setengah jadi menumpuk di depan leher botol.',
+      benar: 'Atur laju menurut leher botolnya.'
+    },
+    {
+      salah: 'Memilih produk menurut laba per buah.',
+      kenapa: 'Produk itu mungkin memakan waktu langka.',
+      benar: 'Hitung laba per jam di leher botol.'
+    },
+    {
+      salah: 'Memakai satu aturan urutan untuk semua.',
+      kenapa: 'Setiap aturan mengejar hal berbeda.',
+      benar: 'Tentukan tujuannya dulu.'
+    },
+    {
+      salah: 'Merencanakan beban 100%.',
+      kenapa: 'Gangguan kecil membuat antrean tidak pernah habis.',
+      benar: 'Sisakan kelonggaran.'
+    }
+  ],
+
+  analogi: `Bayangkan **rombongan pendaki di jalan setapak**.
+
+Rombongan tiba secepat orang paling lambat, tidak lebih. Pemimpin yang menyuruh pelari di depan berlari hanya memperpanjang barisan. Pemimpin yang baik menaruh orang paling lambat **di depan**, lalu memindahkan isi ranselnya ke orang lain. Kecepatan seluruh rombongan naik, dan tidak ada yang tertinggal di belakang.`,
+
+  latihan: [
+    'Terapkan aturan Johnson dengan tangan untuk tiga pekerjaan: (3, 6), (5, 2), (1, 2).',
+    'Tambahkan 10 jam lembur di mesin potong. Mesin mana yang sekarang membatasi?',
+    'Tambahkan waktu ganti 1 jam setiap kali jenis pekerjaan berubah. Apakah urutan terbaiknya sama?',
+    'Siapa atau apa leher botol di kelompok tugasmu semester ini?'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-hak-akses',
+  judul: 'Peran, Pemisahan Tugas & Jejak Perubahan',
+  kategori: 'erp',
+  tag: ['hak akses', 'segregation of duties', 'RBAC', 'otorisasi', 'audit trail', 'peran ERP', 'kendali internal'],
+  ringkas: 'Dua hak yang masing-masing wajar bisa berbahaya kalau dipegang satu orang; topik ini mencari kombinasinya sebelum diberikan.',
+
+  fungsi: `**Memberi orang akses secukupnya untuk bekerja, tanpa memberi satu orang kunci untuk seluruh urusan uang.**
+
+Terpakai di:
+
+- **Pengaturan peran di ERP** — ratusan hak, puluhan peran
+- **Aplikasi kasir** — siapa boleh menghapus transaksi?
+- **Organisasi mahasiswa** — ketua, bendahara, dan yang menandatangani
+- **Audit tahunan** — bukti bahwa kendalinya ada dan jalan`,
+
+  feynman: {
+    inti: `Di kotak amal masjid sering ada dua gembok dengan dua kunci yang dipegang dua orang. Bukan karena salah satunya dicurigai. Justru supaya **tidak ada yang perlu dicurigai**.
+
+Di komputer, gemboknya tidak kelihatan. Seseorang diberi hak membuat pemasok baru. Wajar. Setahun kemudian ia pindah ke keuangan dan diberi hak membayar. Wajar juga. Tetapi sekarang ia bisa membuat pemasok palsu dan membayarnya sendiri, dan tidak ada yang sadar.
+
+Setiap hak itu masuk akal. **Pasangannya** yang tidak.`,
+    istilah: [
+      { awam: 'hak diberikan lewat jabatan, bukan per orang', teknis: 'role-based access control (RBAC)' },
+      { awam: 'tugas yang tidak boleh dipegang satu orang', teknis: 'segregation of duties (SoD)' },
+      { awam: 'hak secukupnya untuk bekerja', teknis: 'least privilege' },
+      { awam: 'hak menumpuk karena pindah bagian', teknis: 'privilege creep' },
+      { awam: 'catatan siapa mengubah apa dan kapan', teknis: 'audit trail' }
+    ],
+    uji: [
+      'Kenapa memeriksa setiap hak satu per satu tidak menemukan masalahnya?',
+      'Apa yang dilakukan usaha kecil yang orangnya hanya dua?',
+      'Kenapa jejak perubahan tidak boleh bisa diubah oleh administrator?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menyusun matriks bentrok, memeriksa permintaan peran, dan membaca jejak untuk pelanggaran.',
+    alat: ['Daftar hak per peran', 'Python atau SQL', 'Catatan perubahan'],
+    langkah: [
+      { judul: 'Daftar tindakan yang menyentuh uang atau barang',
+        isi: `Biasanya belasan, bukan ratusan.` },
+      { judul: 'Tentukan pasangan yang berbahaya',
+        isi: `Tulis akibatnya: "bisa membayar pemasok fiktif".` },
+      { judul: 'Periksa peran, lalu orangnya',
+        isi: `Peran bisa sudah bermasalah sendirian.` },
+      { judul: 'Periksa saat peran diminta',
+        isi: `Lebih mudah menolak daripada mencabut.` },
+      { judul: 'Kalau terpaksa, tambahkan pengawasan',
+        isi: `Orang ketiga meninjau catatannya setiap minggu.` }
+    ],
+    cek: [
+      'Pasangan yang bentrok tertulis dengan alasannya',
+      'Hak lama dicabut saat orang pindah',
+      'Tidak ada akun bersama',
+      'Jejaknya tidak bisa dihapus pengguna biasa'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — enam orang, empat di antaranya memegang dua kunci',
+
+  konsep: `
+**Empat tugas yang dipisahkan**
+
+Untuk setiap urusan berharga: yang **menyetujui**, yang **memegang** barang atau uangnya, yang **mencatat**, dan yang **mencocokkan**. Idealnya empat orang; paling sedikit, yang memegang bukan yang mencatat.
+
+**Peran**
+
+Hak diberikan ke peran, dan peran ke orang. Jebakannya, peran bertambah terus: "kasir", "kasir sore", "kasir boleh diskon". Kalau jumlah peran mendekati jumlah orang, manfaatnya hilang.
+
+**Bentuk pembatasan yang lebih halus**
+
+- **Menurut data** — hanya cabang sendiri
+- **Menurut jumlah** — setuju sampai Rp5 juta, di atasnya atasan
+- **Menurut dokumen** — boleh menyetujui, kecuali buatan sendiri
+
+Yang terakhir sering lebih praktis daripada memisahkan peran sepenuhnya.
+
+**Usaha kecil**
+
+| Tidak bisa | Penggantinya |
+|---|---|
+| memisahkan kasir dan pencatat | pemilik mencocokkan kas setiap malam |
+| dua orang menyetujui | pemberitahuan otomatis ke pemilik |
+| auditor internal | laporan pembatalan dan diskon mingguan |
+
+**Jejak perubahan**
+
+Siapa, kapan, apa, nilai lama, nilai baru. Disimpan di tempat yang tidak bisa diubah pelakunya. Contoh di bawah menunjukkan gunanya: rekening pemasok diubah, dibayar, lalu dikembalikan. Kalau hanya melihat keadaan akhirnya, tidak ada yang aneh.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`for b, bahaya in BENTROK.items():
+    if b <= h:                       # kedua hak ada pada satu orang
+        H.setdefault(o, []).append(bahaya)`,
+      penjelasan: `
+**Bagian 1**: empat dari enam orang bermasalah. Dua di antaranya karena perannya sendiri: "gudang" bisa menerima barang **dan** mengubah stok, dan "admin" bisa hampir semuanya.
+
+**Bagian 2**: dari sepuluh kombinasi dua peran, hanya satu yang aman. Itu tanda perannya perlu dirancang ulang, bukan orangnya yang salah.
+
+**Bagian 3**: permintaan ani ditolak sebelum menimbulkan masalah.
+
+**Bagian 4**: orang yang pindah bagian dua kali tanpa haknya dicabut memegang enam hak dan tiga bentrokan.
+
+**Bagian 5**: eka mengubah rekening pemasok pukul 09:01, membayar 09:04, dan mengubahnya lagi 09:06. Bima memesan dan menyetujui dalam satu menit. Haknya memungkinkan, dan jejaknya menunjukkan bahwa itu **terjadi**.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Hak akses di ERP: peran, tugas yang tidak
+# boleh digabung, dan jejak perubahan.
+# ============================================
+from itertools import combinations
+
+PERAN = {
+    "pembelian": {"buat pemasok", "buat pesanan"},
+    "gudang": {"terima barang", "ubah stok"},
+    "keuangan": {"catat faktur", "bayar"},
+    "penyelia": {"setujui pesanan"},
+    "admin": {"buat pemasok", "ubah rekening", "bayar", "atur pengguna"}}
+BENTROK = {
+    frozenset({"buat pemasok", "bayar"}): "membayar pemasok fiktif",
+    frozenset({"buat pesanan", "setujui pesanan"}): "menyetujui diri sendiri",
+    frozenset({"terima barang", "bayar"}): "membayar barang yang tak datang",
+    frozenset({"terima barang", "ubah stok"}): "menutupi barang hilang",
+    frozenset({"ubah rekening", "bayar"}): "membelokkan pembayaran"}
+ORANG = {"ani": ["pembelian"], "bima": ["pembelian", "penyelia"],
+         "cici": ["gudang"], "dodi": ["keuangan"], "eka": ["admin"],
+         "fani": ["keuangan", "gudang"]}
+
+
+def hak(o, orang=ORANG):
+    return set().union(*(PERAN[p] for p in orang[o]))
+
+
+def periksa(orang=ORANG):
+    H = {}
+    for o in orang:
+        h = hak(o, orang)
+        for b, bahaya in BENTROK.items():
+            if b <= h:
+                H.setdefault(o, []).append(bahaya)
+    return H
+
+
+print("1) Siapa memegang dua kunci sekaligus?")
+for o, b in periksa().items():
+    print(f"   {o:<5} {'+'.join(ORANG[o]):<20} {'; '.join(b)}")
+print("   peran yang sudah bermasalah sendirian:",
+      [p for p, h in PERAN.items() if any(b <= h for b in BENTROK)])
+
+print("\n2) Kombinasi peran yang aman")
+aman = [(a, b) for a, b in combinations(PERAN, 2)
+        if not any(x <= PERAN[a] | PERAN[b] for x in BENTROK)]
+print("  ", aman or "tidak ada")
+
+print("\n3) Meminta peran baru: diperiksa sebelum diberi")
+
+
+def minta(o, p):
+    baru = {**ORANG, o: ORANG[o] + [p]}
+    t = [b for b in periksa(baru).get(o, []) if b not in
+         periksa().get(o, [])]
+    return "diberikan" if not t else f"ditolak ({'; '.join(t)})"
+
+
+print("   ani minta penyelia :", minta("ani", "penyelia"))
+print("   cici minta penyelia:", minta("cici", "penyelia"))
+
+print("\n4) Hak yang menumpuk saat pindah bagian")
+riwayat = ["gudang", "pembelian", "keuangan"]
+punya = []
+for p in riwayat:
+    punya.append(p)
+    n = periksa({"gani": punya}).get("gani", [])
+    print(f"   {p:<10} hak {len(hak('gani', {'gani': punya}))},"
+          f" bentrok {len(n)}")
+
+print("\n5) Yang boleh dan yang benar-benar terjadi")
+LOG = [("eka", "ubah rekening", "V7", "09:01"),
+       ("eka", "bayar", "V7", "09:04"), ("dodi", "bayar", "V2", "10:00"),
+       ("eka", "ubah rekening", "V7", "09:06"),
+       ("ani", "buat pesanan", "P1", "11:00"),
+       ("bima", "setujui pesanan", "P1", "11:20"),
+       ("bima", "buat pesanan", "P2", "13:00"),
+       ("bima", "setujui pesanan", "P2", "13:01")]
+for (o, a, x, t), (o2, b, y, t2) in combinations(LOG, 2):
+    if o == o2 and x == y and frozenset({a, b}) in BENTROK:
+        print(f"   {o} pada {x}: {a} ({t}) dan {b} ({t2})")`
+  },
+
+  output: `1) Siapa memegang dua kunci sekaligus?
+   bima  pembelian+penyelia   menyetujui diri sendiri
+   cici  gudang               menutupi barang hilang
+   eka   admin                membayar pemasok fiktif; membelokkan pembayaran
+   fani  keuangan+gudang      membayar barang yang tak datang; menutupi barang hilang
+   peran yang sudah bermasalah sendirian: ['gudang', 'admin']
+
+2) Kombinasi peran yang aman
+   [('keuangan', 'penyelia')]
+
+3) Meminta peran baru: diperiksa sebelum diberi
+   ani minta penyelia : ditolak (menyetujui diri sendiri)
+   cici minta penyelia: diberikan
+
+4) Hak yang menumpuk saat pindah bagian
+   gudang     hak 2, bentrok 1
+   pembelian  hak 4, bentrok 1
+   keuangan   hak 6, bentrok 3
+
+5) Yang boleh dan yang benar-benar terjadi
+   eka pada V7: ubah rekening (09:01) dan bayar (09:04)
+   eka pada V7: bayar (09:04) dan ubah rekening (09:06)
+   bima pada P2: buat pesanan (13:00) dan setujui pesanan (13:01)`,
+
+  proyek: [
+    {
+      nama: 'Apa saja yang bisa dilakukan kasir? (proyek Manajemen Proyek Informatika)',
+      isi: `Aplikasi laundry kelompokku punya tiga peran: admin, kasir, dan pelanggan. Pembatasannya dipasang di rute, dan itu cara yang benar. Untuk catatan ini kudaftar apa saja yang boleh dilakukan kasir:
+
+| Tindakan | Kasir | Bahaya kalau digabung |
+|---|---|---|
+| membuat transaksi | ya | — |
+| menerima pembayaran | ya | uang diterima, berat ditulis lebih kecil |
+| mengubah harga layanan | **ya** | turunkan sebentar, lalu kembalikan |
+| menghapus pelanggan | **ya** | transaksinya ikut terhapus |
+| melihat laporan pendapatan | tidak | — |
+
+Dua baris pertama wajar untuk outlet kecil. Baris keempat yang mengejutkanku. Basis datanya diatur supaya pesanan ikut terhapus kalau pelanggannya dihapus, lalu tagihan dan pembayarannya juga. Artinya kasir bisa menerima uang, lalu menghapus pelanggannya, dan **catatan uangnya hilang** dari laporan. Laporannya sendiri tidak bisa ia lihat, jadi pemilik hanya melihat angka yang lebih kecil tanpa sebab. Ini hasil membaca kode; akibat penghapusannya kuuji di topik Jurnal & Buku Besar pada Pengantar Akuntansi.
+
+Perbaikan yang kusarankan, dari yang paling penting: larang penghapusan pelanggan yang punya transaksi (layanan sudah dilindungi dengan cara itu), pindahkan perubahan harga ke admin, dan catat siapa yang mengubah harga beserta nilai lamanya.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memberi hak admin supaya cepat.',
+      kenapa: 'Semua pemisahan tugas langsung batal.',
+      benar: 'Beri peran sementara yang berakhir sendiri.'
+    },
+    {
+      salah: 'Memakai satu akun kasir untuk semua giliran.',
+      kenapa: 'Jejaknya tidak menunjuk siapa pun.',
+      benar: 'Satu orang, satu akun.'
+    },
+    {
+      salah: 'Menambah hak saat orang pindah tanpa mencabut yang lama.',
+      kenapa: 'Haknya menumpuk menjadi berbahaya.',
+      benar: 'Ganti perannya, jangan ditambah.'
+    },
+    {
+      salah: 'Menyembunyikan tombol tanpa memeriksa di server.',
+      kenapa: 'Permintaannya tetap bisa dikirim.',
+      benar: 'Periksa hak di setiap permintaan.'
+    }
+  ],
+
+  analogi: `Bayangkan **brankas yang butuh dua orang**.
+
+Satu memegang kunci, satu menghafal kombinasinya. Masing-masing bebas datang kapan saja, dan masing-masing tidak bisa apa-apa sendirian. Kalau suatu hari pemegang kunci "sementara" diberi kombinasinya karena temannya cuti, brankasnya masih tampak sama dari luar. Yang berubah hanya **satu kalimat yang diucapkan**, dan biasanya tidak ada yang mencatatnya.`,
+
+  latihan: [
+    'Pecah peran "gudang" supaya tidak bermasalah. Siapa yang mengubah stok?',
+    'Tambahkan aturan "tidak boleh menyetujui buatan sendiri". Apakah bima masih melanggar?',
+    'Buat matriks bentrok untuk bendahara dan panitia acara.',
+    'Periksa aplikasimu: tindakan apa yang bisa menghapus jejak uang?'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-implementasi',
+  judul: 'Memasang ERP: Data, Penyesuaian & Peralihan',
+  kategori: 'erp',
+  tag: ['implementasi ERP', 'migrasi data', 'fit-gap', 'kustomisasi', 'cutover', 'biaya kepemilikan', 'go-live'],
+  ringkas: 'Memindahkan data dengan bukti, memutuskan mana yang disesuaikan, dan memilih antara beralih serentak, bertahap, atau berdampingan.',
+
+  fungsi: `**Mengganti sistem yang menjalankan seluruh usaha tanpa menghentikan usahanya.**
+
+Terpakai di:
+
+- **Pergantian sistem apa pun** — kasir baru, sistem akademik, rekam medis
+- **Memilih beli atau buat** — berapa biaya sebenarnya selama delapan tahun?
+- **Pemindahan basis data** — bukti bahwa tidak ada yang hilang
+- **Proyek akhir** — rencana peralihan sering lupa ditulis`,
+
+  feynman: {
+    inti: `Pindah rumah punya tiga pekerjaan yang sering diremehkan. **Memindahkan barang**: jumlah kardusnya sama, tetapi apakah isinya sama? **Menyesuaikan**: rak lama tidak muat; potong raknya, atau ubah kebiasaanmu? Dan **menentukan hari pindah**: semua sekaligus, satu kamar per minggu, atau menyewa dua rumah selama sebulan?
+
+Setiap pilihan punya harga. Yang sekaligus paling murah kalau lancar. Yang menyewa dua rumah paling aman, tetapi kamu membayar dua kali dan mudah lupa barangmu di rumah yang mana.`,
+    istilah: [
+      { awam: 'mencocokkan kebutuhan dengan kemampuan sistem', teknis: 'analisis fit-gap' },
+      { awam: 'mengatur lewat pilihan yang tersedia', teknis: 'konfigurasi' },
+      { awam: 'menulis program tambahan', teknis: 'kustomisasi' },
+      { awam: 'hari sistem baru mulai dipakai', teknis: 'go-live (cutover)' },
+      { awam: 'jumlah atau hasil kali untuk memeriksa pemindahan', teknis: 'control total dan hash total' }
+    ],
+    uji: [
+      'Kenapa jumlah baris dan jumlah uang yang sama belum membuktikan datanya benar?',
+      'Kenapa program tambahan dibayar berkali-kali?',
+      'Kenapa penurunan kerja di bulan pertama bukan tanda kegagalan?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa memeriksa hasil pemindahan data, menaksir biaya penyesuaian, dan membandingkan cara beralih.',
+    alat: ['Data lama dan baru', 'Daftar kebutuhan', 'Lembar kerja atau Python'],
+    langkah: [
+      { judul: 'Bersihkan sebelum memindahkan',
+        isi: `Data kembar yang dipindah menjadi data kembar yang resmi.` },
+      { judul: 'Pisahkan setiap kebutuhan',
+        isi: `Cocok, disetel, ubah cara kerja, atau program tambahan.` },
+      { judul: 'Latihan pindah beberapa kali',
+        isi: `Catat lamanya, dan perbaiki sampai membosankan.` },
+      { judul: 'Tentukan cara mundur',
+        isi: `Sampai jam berapa keputusan kembali masih mungkin?` },
+      { judul: 'Dampingi setelah hari pertama',
+        isi: `Sediakan orang yang bisa ditanya, setidaknya sebulan.` }
+    ],
+    cek: [
+      'Pemeriksaan pemindahan menangkap nilai yang tertukar',
+      'Setiap program tambahan punya alasan dan pemilik',
+      'Ada titik keputusan untuk mundur',
+      'Pelatihan selesai sebelum hari pertama'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — jumlahnya cocok, isinya tertukar',
+
+  konsep: `
+**Memeriksa pemindahan data**
+
+| Pemeriksaan | Menangkap |
+|---|---|
+| banyak baris | baris hilang atau berlebih |
+| jumlah nilai | nilai berubah |
+| nomor × nilai | nilai tertukar antarbaris |
+| banding satu per satu | semuanya, kalau datanya muat |
+
+Pindahkan juga yang masih terbuka: faktur belum lunas, pesanan setengah jalan. Riwayat lama cukup sebagai saldo awal, dengan sistem lama tetap bisa dibaca.
+
+**Setel atau ubah program**
+
+Konfigurasi ikut terbawa saat versinya naik. Program tambahan harus diperiksa, sering kali diperbaiki, **setiap** kali. Pertanyaan yang berguna: apakah cara kerja ini membuat kita lebih baik dari pesaing? Kalau tidak, ikuti cara bawaan sistemnya.
+
+**Cara beralih**
+
+- **Serentak** — murah dan cepat, risikonya besar
+- **Bertahap** — per modul atau per cabang; butuh jembatan antara lama dan baru
+- **Paralel** — dua sistem bersama; orang mengerjakan semuanya dua kali
+
+**Kenapa proyeknya gagal**
+
+Penyebab yang paling sering disebut jarang teknis: tujuan yang tidak jelas, pimpinan yang tidak ikut, pelatihan yang dipotong karena jadwal mundur, dan data lama yang ternyata berantakan.
+
+**Biaya sebenarnya**
+
+Lisensi biasanya bagian kecil. Hitung juga pelatihan, pemindahan data, penyesuaian, jam kerja yang hilang, dan pemeliharaan bertahun-tahun.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`PERIKSA = [("banyak baris", len),
+           ("jumlah nilai", lambda D: sum(v for _, v in D)),
+           ("jumlah nomor akun", lambda D: sum(k for k, _ in D)),
+           ("nomor x nilai", lambda D: sum(k * v for k, v in D))]`,
+      penjelasan: `
+**Bagian 1**: dua saldo yang tertukar lolos dari tiga pemeriksaan pertama. Hanya "nomor × nilai" yang menemukannya, karena ia mengikat nilai dengan pemiliknya.
+
+**Bagian 2**: dari tujuh kebutuhan, lima selesai tanpa menulis program.
+
+**Bagian 3**: dengan 20 program tambahan, biaya delapan tahun hampir dua kali lipat (1.980 dibanding 1.000 juta). Biaya awalnya hanya sepertiga dari seluruh biaya tambahannya. Angka satuannya andaian.
+
+**Bagian 4**: serentak paling murah rata-rata (76), tetapi 5% terburuknya mencapai 200 juta. Paralel paling mahal dan paling bisa diduga. Bertahap di tengah, asalkan tim benar-benar **belajar** dari modul sebelumnya.
+
+**Bagian 5**: bulan pertama hanya 70% dari biasa. Di bulan ke-6 kerjanya sudah di atas biasa, tetapi kerugian awalnya belum tertutup; itu baru terjadi sebelum bulan ke-12. Orang yang menilai di bulan kedua akan menyimpulkan proyeknya gagal.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Memasang ERP: memindahkan data, menyesuaikan
+# program, dan memilih cara beralih.
+# ============================================
+import random
+
+r = random.Random(8)
+print("1) Data pindah: jumlah baris sama belum cukup")
+lama = [(1000 + i, r.randrange(1, 900) * 1000) for i in range(500)]
+baru = lama[:]
+i, j = 40, 41
+baru[i], baru[j] = (lama[i][0], lama[j][1]), (lama[j][0], lama[i][1])
+baru[200] = (lama[200][0], lama[200][1] // 10)
+baru[300] = baru[299]
+PERIKSA = [("banyak baris", len), ("jumlah nilai",
+                                   lambda D: sum(v for _, v in D)),
+           ("jumlah nomor akun", lambda D: sum(k for k, _ in D)),
+           ("nomor x nilai", lambda D: sum(k * v for k, v in D))]
+tahap = [("tertukar saja", [baru[x] if x in (i, j) else lama[x]
+                            for x in range(500)]), ("semua cacat", baru)]
+for nama, D in tahap:
+    print(f"   {nama:<14}", {n: "cocok" if f(D) == f(lama) else "BEDA"
+                             for n, f in PERIKSA})
+a, b = dict(lama), dict(baru)
+print("   baris bermasalah:", sorted(k for k in a if a[k] != b.get(k)))
+
+print("\n2) Cocok, disetel, atau diprogram ulang?")
+BUTUH = [("faktur penjualan", "cocok"), ("poin pelanggan", "tambah"),
+         ("persetujuan dua tingkat", "setel"), ("laporan pajak", "setel"),
+         ("tarif menurut jarak", "tambah"), ("retur", "cocok"),
+         ("kode barang lama", "ubah cara kerja")]
+for c in ("cocok", "setel", "ubah cara kerja", "tambah"):
+    print(f"   {c:<16}", [n for n, k in BUTUH if k == c])
+
+print("\n3) Biaya 8 tahun: program tambahan dibayar berkali-kali")
+for n in (0, 5, 20, 60):
+    awal = 400 + n * 15
+    tahunan = 60 + n * 2
+    naik = 40 + n * 6                      # setiap ganti versi, 2 tahunan
+    t = awal + 8 * tahunan + 3 * naik
+    print(f"   {n:2} tambahan: awal {awal:4}, 8 tahun {t:4} juta"
+          f" (tambahannya {n * (15 + 16 + 18):4})")
+
+print("\n4) Cara beralih, 20.000 simulasi")
+
+
+def beralih(cara):
+    """Biaya (juta): kerja ganda + gangguan kalau gagal."""
+    p = .15                                # peluang satu modul bermasalah
+    modul = 5
+    if cara == "serentak":
+        n = sum(r.random() < p for _ in range(modul))
+        return 20 + 60 * n * (1 + .5 * (n > 1))
+    if cara == "bertahap":
+        t = 20 + 12 * modul                # jembatan antarsistem
+        for _ in range(modul):
+            if r.random() < p:
+                t += 40
+            p *= .7                        # belajar dari modul sebelumnya
+        return t
+    n = sum(r.random() < p for _ in range(modul))
+    return 20 + 110 + 10 * n               # dua sistem dikerjakan bersama
+
+
+for c in ("serentak", "bertahap", "paralel"):
+    h = sorted(beralih(c) for _ in range(20000))
+    print(f"   {c:<9}: rata-rata {sum(h) / len(h):4.0f}, median"
+          f" {h[10000]:4.0f}, 5% terburuk >= {h[19000]:.0f} juta")
+
+print("\n5) Produktivitas turun dulu setelah hari pertama")
+kum = 0
+for m in range(1, 13):
+    p = 100 - 30 * .6 ** (m - 1) + 12 * (1 - .75 ** (m - 1))
+    kum += p - 100
+    if m in (1, 2, 3, 6, 12):
+        print(f"   bulan {m:2}: {p:5.0f}% dari biasa, kumulatif {kum:+.0f}")`
+  },
+
+  output: `1) Data pindah: jumlah baris sama belum cukup
+   tertukar saja  {'banyak baris': 'cocok', 'jumlah nilai': 'cocok', 'jumlah nomor akun': 'cocok', 'nomor x nilai': 'BEDA'}
+   semua cacat    {'banyak baris': 'cocok', 'jumlah nilai': 'BEDA', 'jumlah nomor akun': 'BEDA', 'nomor x nilai': 'BEDA'}
+   baris bermasalah: [1040, 1041, 1200, 1300]
+
+2) Cocok, disetel, atau diprogram ulang?
+   cocok            ['faktur penjualan', 'retur']
+   setel            ['persetujuan dua tingkat', 'laporan pajak']
+   ubah cara kerja  ['kode barang lama']
+   tambah           ['poin pelanggan', 'tarif menurut jarak']
+
+3) Biaya 8 tahun: program tambahan dibayar berkali-kali
+    0 tambahan: awal  400, 8 tahun 1000 juta (tambahannya    0)
+    5 tambahan: awal  475, 8 tahun 1245 juta (tambahannya  245)
+   20 tambahan: awal  700, 8 tahun 1980 juta (tambahannya  980)
+   60 tambahan: awal 1300, 8 tahun 3940 juta (tambahannya 2940)
+
+4) Cara beralih, 20.000 simulasi
+   serentak : rata-rata   76, median   80, 5% terburuk >= 200 juta
+   bertahap : rata-rata   97, median   80, 5% terburuk >= 160 juta
+   paralel  : rata-rata  138, median  140, 5% terburuk >= 150 juta
+
+5) Produktivitas turun dulu setelah hari pertama
+   bulan  1:    70% dari biasa, kumulatif -30
+   bulan  2:    85% dari biasa, kumulatif -45
+   bulan  3:    94% dari biasa, kumulatif -51
+   bulan  6:   107% dari biasa, kumulatif -39
+   bulan 12:   111% dari biasa, kumulatif +23`,
+
+  proyek: [
+    {
+      nama: 'Migrasi kecil yang punya masalah besar (proyek Manajemen Proyek Informatika)',
+      isi: `Di aplikasi laundry kelompokku ada satu pemindahan data sungguhan. Kode pesanan lama memakai tanggal dan jam, lalu diseragamkan menjadi nomor urut seperti ORD-012. Skripnya pendek, dan ada tiga hal di dalamnya yang ternyata berlaku juga untuk ERP besar.
+
+**Dikerjakan dua tahap.** Semua kode diubah dulu menjadi kode sementara, baru ke kode akhir. Tanpa itu, kode baru bisa bertabrakan dengan kode lama yang belum diubah, dan batasan UNIQUE menghentikan prosesnya di tengah.
+
+**Semua atau tidak sama sekali.** Kedua tahap dibungkus satu transaksi. Kalau gagal di baris ke-50, tidak ada pesanan yang tertinggal dengan kode sementara.
+
+**Tidak bisa kembali.** Fungsi untuk membatalkannya sengaja kosong, dengan catatan bahwa kode lama tidak bisa disusun ulang. Kejujuran itu bagus. Yang akan kutambahkan sekarang: simpan kode lama di satu kolom **sebelum** diganti. Pelanggan yang memegang nota lama akan menyebut kode lamanya, dan kasir tidak bisa menemukannya lagi.
+
+Pelajarannya: pertanyaan "bagaimana kalau harus mundur?" perlu dijawab sebelum skripnya jalan. Menambah satu kolom di awal murah. Setelah kodenya tertimpa, tidak ada harga yang bisa membelinya kembali.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memindahkan data lalu mencocokkan jumlahnya saja.',
+      kenapa: 'Nilai yang tertukar tidak terlihat.',
+      benar: 'Pakai hash total atau banding per baris.'
+    },
+    {
+      salah: 'Meminta sistem baru meniru yang lama persis.',
+      kenapa: 'Dibayar mahal untuk mempertahankan kebiasaan.',
+      benar: 'Tanyakan dulu kenapa cara lamanya begitu.'
+    },
+    {
+      salah: 'Memotong pelatihan karena waktunya habis.',
+      kenapa: 'Orang kembali ke lembar kerja sendiri.',
+      benar: 'Undur hari pertamanya, bukan pelatihannya.'
+    },
+    {
+      salah: 'Menilai hasilnya di bulan pertama.',
+      kenapa: 'Semua orang sedang belajar.',
+      benar: 'Tetapkan ukuran dan waktunya sebelum mulai.'
+    }
+  ],
+
+  analogi: `Bayangkan **mengganti mesin pesawat yang sedang terbang**.
+
+Tidak ada yang mau mendarat dulu, jadi setiap langkah harus punya jalan kembali. Mekanik yang baik menguji mesin baru di darat berkali-kali, menukar satu mesin lebih dulu kalau pesawatnya punya empat, dan tahu persis sampai titik mana mesin lama masih bisa **dinyalakan lagi**. Yang nekat mengganti keempatnya sekaligus mungkin mendarat lebih cepat. Mungkin.`,
+
+  latihan: [
+    'Cari dua kesalahan pemindahan yang lolos dari keempat pemeriksaan sekaligus.',
+    'Ubah peluang modul bermasalah menjadi 5% dan 30%. Cara mana yang terbaik di setiap keadaan?',
+    'Golongkan lima kebutuhan aplikasimu: cocok, setel, ubah cara kerja, atau tambah.',
+    'Tulis rencana mundur satu halaman untuk mengganti sistem absensi organisasimu.'
+  ]
+});

@@ -1,0 +1,1768 @@
+/* ============================================================
+   text-mining.js — materi Text Mining
+   (IF21A11, mata kuliah pilihan)
+
+   ============================================================
+   CATATAN KEJUJURAN — HARAP DIBACA
+   ============================================================
+   Mata kuliah ini (3 SKS) BELUM diambil, jadi belum ada slide
+   atau RPS dosen. Kerangkanya disusun dari pokok bahasan yang
+   lazim dan dari rujukan:
+
+     - Manning, Raghavan & Schütze, Introduction to Information
+       Retrieval
+     - Jurafsky & Martin, Speech and Language Processing
+     - Blei, Ng & Jordan (2003), Latent Dirichlet Allocation
+     - Griffiths & Steyvers (2004), Gibbs sampling untuk LDA
+     - Mihalcea & Tarau (2004), TextRank
+     - Adriani dkk. (2007), stemming bahasa Indonesia
+
+   Gambaran umum NLP, transformer, dan LLM sudah dibahas di
+   Kecerdasan Buatan; Naive Bayes dasar di Data Mining.
+
+   Semua contoh ditulis dengan Python murni, dan isi `output`
+   disalin dari hasil eksekusinya. Sebagian besar "Dari
+   Proyekku" mengukur teks situs catatan ini sendiri: judul,
+   ringkasan, fungsi, konsep, dan analogi dari 299 topik yang
+   ada sebelum tiga mata kuliah pilihan terbaru ditambahkan.
+   ============================================================ */
+
+TOPICS.push({
+  id: 'teks-praproses',
+  judul: 'Praproses Teks Bahasa Indonesia',
+  kategori: 'teks',
+  tag: ['tokenisasi', 'stopword', 'stemming', 'praproses', 'imbuhan', 'kosakata', 'normalisasi'],
+  ringkas: 'Praproses mengubah tulisan bebas menjadi daftar kata yang seragam; setiap tahapnya membuang sesuatu, jadi harus dipilih menurut tujuannya.',
+
+  fungsi: `**Menyeragamkan teks supaya kata yang sama dihitung sebagai kata yang sama.**
+
+Terpakai di:
+
+- **Mesin pencari** — "mengirim" menemukan "pengiriman"
+- **Analisis ulasan** — menghitung kata yang paling sering dikeluhkan
+- **Klasifikasi dokumen** — mengurangi banyaknya fitur
+- **Pembersihan data** — teks dari chat, formulir, dan media sosial`,
+
+  feynman: {
+    inti: `Kamu menghitung isi keranjang cucian. Ada "kaus kaki biru", "Kaus Kaki Biru!", dan "kaus-kaki biru". Buatmu itu tiga kaus kaki yang sama. Buat komputer, itu **tiga benda berbeda**, karena hurufnya tidak persis sama.
+
+Praproses adalah merapikan sebelum menghitung: kecilkan semua huruf, buang tanda baca, buang kata yang ada di mana-mana seperti "yang" dan "di", lalu kembalikan kata berimbuhan ke bentuk dasarnya.
+
+Tetapi merapikan juga bisa **merusak**. Kalau "tidak" ikut dibuang, "tidak sesuai" menjadi "sesuai". Kalau awalan dipotong tanpa kamus, "beruang" si binatang menjadi "uang".`,
+    istilah: [
+      { awam: 'memotong kalimat menjadi kata', teknis: 'tokenisasi' },
+      { awam: 'mengecilkan semua huruf', teknis: 'case folding' },
+      { awam: 'kata yang ada di mana-mana', teknis: 'stopword' },
+      { awam: 'mengembalikan ke kata dasar', teknis: 'stemming' },
+      { awam: 'semua jenis kata yang dikenal', teknis: 'kosakata (vocabulary)' }
+    ],
+    uji: [
+      'Kenapa "tidak" berbahaya kalau dibuang?',
+      'Kenapa stemming bahasa Indonesia memerlukan kamus?',
+      'Kapan praproses sebaiknya dilewati?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menyusun praproses yang cocok untuk tugasnya dan memeriksa apa yang dibuangnya.',
+    alat: ['Python dengan modul re', 'Sastrawi untuk stemming bahasa Indonesia', 'Contoh teks sebenarnya'],
+    langkah: [
+      { judul: 'Baca 50 contoh dengan mata',
+        isi: `Catat singkatan, emoji, angka, dan campuran bahasa. Aturan yang baik lahir dari contoh nyata.` },
+      { judul: 'Tentukan apa itu satu kata',
+        isi: `Putuskan perlakuan untuk angka, harga, "kupu-kupu", dan tagar. Tulis keputusannya.` },
+      { judul: 'Buat daftar kata umum sendiri',
+        isi: `Mulai dari kata yang paling sering, lalu **sisakan** kata ingkar seperti tidak, bukan, dan belum.` },
+      { judul: 'Coba stemming, lalu periksa',
+        isi: `Cetak kelompok kata yang bergabung. Kalau ada yang aneh, tambahkan ke kamus.` },
+      { judul: 'Ukur pengaruhnya',
+        isi: `Bandingkan hasil akhir dengan dan tanpa setiap tahap. Tahap yang tidak membantu dibuang.` }
+    ],
+    cek: [
+      'Kata ingkar tidak ikut dibuang',
+      'Urutan tahapnya sama untuk data latih dan data baru',
+      'Kelompok hasil stemming sudah diperiksa mata',
+      'Teks aslinya tetap disimpan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — apa yang dibuang di setiap tahap',
+
+  konsep: `
+**Tahap yang lazim**
+
+1. **Case folding** — "Barang" dan "barang" menjadi sama
+2. **Tokenisasi** — memotong menjadi satuan
+3. **Normalisasi** — "bgt" menjadi "banget", "gk" menjadi "tidak"
+4. **Penyaringan kata umum**
+5. **Stemming**
+
+**Imbuhan bahasa Indonesia**
+
+Satu kata dasar bisa menerima awalan, sisipan, akhiran, dan gabungannya. Yang menyulitkan adalah **peluluhan**: huruf pertama kata dasar hilang.
+
+- me + tulis → me**n**ulis (t luluh)
+- me + kirim → me**ng**irim (k luluh)
+- me + pesan → me**m**esan (p luluh)
+- me + sapu → me**ny**apu (s luluh)
+
+Jadi dari "mengirim", pemotong harus mencoba "irim" **dan** "kirim", lalu memeriksa kamus mana yang ada. Algoritma Nazief-Adriani, yang dipakai pustaka Sastrawi, bekerja dengan gagasan ini.
+
+**Dua jenis kesalahan**
+
+- **Terlalu banyak memotong** — "beruang" menjadi "uang"
+- **Terlalu sedikit memotong** — "pengiriman" dan "kirim" tetap terpisah
+
+**Kapan tidak dipakai**
+
+Model bahasa modern memakai tokenisasi **subkata** dan belajar dari teks aslinya. Membuang kata umum atau imbuhan sebelum masuk ke sana biasanya merugikan. Praproses klasik cocok untuk metode yang **menghitung kata**, seperti TF-IDF dan Naive Bayes.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`for c in calon:                      # kata tanpa akhiran
+    if c in KAMUS:
+        return c
+    for a, luluh in AWALAN:          # ("meng", "k"), ("men", "t")
+        if c.startswith(a):
+            sisa = c[len(a):]
+            for h in (sisa, luluh + sisa):   # "irim", lalu "kirim"
+                if h in KAMUS:
+                    return h`,
+      penjelasan: `
+**Bagian 2**: jenis katanya turun dari 25 menjadi 19 setelah kata umum dibuang, lalu 14 setelah stemming. Sekarang "kirim" terhitung 4 kali, padahal semula terpecah menjadi "pengirimannya", "pengiriman", "kirimnya", dan "dikirim".
+
+**Bagian 3**: "berlari" tetap "berlari" karena "lari" tidak ada di kamus kecil ini. Kamus yang kurang lengkap membuat stemmer **diam**, dan itu lebih aman daripada salah potong.
+
+**Bagian 4**: tanpa kamus, "sekolah" menjadi "kolah" dan "kecewa" menjadi "cewa".
+
+**Bagian 5**: "barang tidak sesuai pesanan" berubah menjadi "barang sesuai pesanan". Keluhan berubah menjadi pujian.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Praproses teks Indonesia: tokenisasi, kata
+# umum, dan stemming dengan kamus.
+# ============================================
+import re
+from collections import Counter
+
+ulasan = [
+    "Pengirimannya CEPAT banget!! barangnya sesuai, makasih kak :)",
+    "Barang tidak sesuai pesanan. Pengiriman lambat, kecewa...",
+    "Kirimnya cepat, tapi barang yang dikirim rusak",
+    "Harga Rp25.000 & kualitas oke, akan memesan lagi",
+]
+UMUM = set("yang dan di ke dari ini itu akan tapi lagi kak"
+           " banget nya".split())
+KAMUS = set("kirim cepat barang sesuai pesan lambat kecewa rusak harga"
+            " kualitas oke tidak makasih makan ajar tulis baca urut"
+            " sekolah beruang ruang uang jual beli main tari".split())
+
+# awalan -> huruf yang mungkin luluh
+AWALAN = [("meng", "k"), ("meny", "s"), ("mem", "p"), ("men", "t"),
+          ("me", ""), ("peng", "k"), ("peny", "s"), ("pem", "p"),
+          ("pen", "t"), ("pe", ""), ("ber", ""), ("ter", ""),
+          ("di", ""), ("ke", ""), ("se", "")]
+
+
+def token(s):
+    return re.findall(r"rp[\d.]+|[a-z]+", s.lower())
+
+
+def dasar(k):
+    """Cari kata dasar; tiap calon harus ada di kamus."""
+    if k in KAMUS:
+        return k
+    calon = [k]
+    for a in ("lah", "kah", "nya", "ku", "mu"):
+        if k.endswith(a):
+            calon.append(k[:-len(a)])
+    for c in calon[:]:
+        for a in ("kan", "an", "i"):
+            if c.endswith(a):
+                calon.append(c[:-len(a)])
+    for c in calon:
+        if c in KAMUS:
+            return c
+        for a, luluh in AWALAN:
+            if c.startswith(a):
+                sisa = c[len(a):]
+                for h in (sisa, luluh + sisa):
+                    if h in KAMUS:
+                        return h
+    return k
+
+
+print("1) Satu ulasan, tahap demi tahap")
+t = token(ulasan[0])
+print("  token   :", t)
+t = [k for k in t if k not in UMUM]
+print("  disaring:", t)
+print("  dasar   :", [dasar(k) for k in t])
+
+print("\n2) Ukuran kosakata dari 4 ulasan")
+semua = [k for u in ulasan for k in token(u)]
+saring = [k for k in semua if k not in UMUM]
+akar = [dasar(k) for k in saring]
+for n, d in (("token mentah", semua), ("tanpa kata umum", saring),
+             ("kata dasar", akar)):
+    print(f"  {n:<16}: {len(d):2} token, {len(set(d)):2} jenis")
+print("  terbanyak:", Counter(akar).most_common(3))
+
+print("\n3) Kata yang menguji aturannya")
+for k in ("menulis", "mengirimkan", "penyesuaian", "beruang",
+          "terurut", "sekolah", "makanan", "berlari"):
+    print(f"  {k:<12} -> {dasar(k)}")
+
+
+def kasar(k):
+    for a, _ in AWALAN:
+        if k.startswith(a) and len(k) - len(a) >= 3:
+            return k[len(a):]
+    return k
+
+
+print("\n4) Memotong awalan tanpa kamus")
+print("  ", {k: kasar(k) for k in ("sekolah", "beruang", "menulis",
+                                   "kecewa")})
+print("\n5) Membuang 'tidak' membalik makna")
+print("  ", [k for k in token(ulasan[1])
+             if k not in UMUM | {"tidak"}][:3])`
+  },
+
+  output: `1) Satu ulasan, tahap demi tahap
+  token   : ['pengirimannya', 'cepat', 'banget', 'barangnya', 'sesuai', 'makasih', 'kak']
+  disaring: ['pengirimannya', 'cepat', 'barangnya', 'sesuai', 'makasih']
+  dasar   : ['kirim', 'cepat', 'barang', 'sesuai', 'makasih']
+
+2) Ukuran kosakata dari 4 ulasan
+  token mentah    : 28 token, 25 jenis
+  tanpa kata umum : 22 token, 19 jenis
+  kata dasar      : 22 token, 14 jenis
+  terbanyak: [('kirim', 4), ('barang', 3), ('cepat', 2)]
+
+3) Kata yang menguji aturannya
+  menulis      -> tulis
+  mengirimkan  -> kirim
+  penyesuaian  -> sesuai
+  beruang      -> beruang
+  terurut      -> urut
+  sekolah      -> sekolah
+  makanan      -> makan
+  berlari      -> berlari
+
+4) Memotong awalan tanpa kamus
+   {'sekolah': 'kolah', 'beruang': 'uang', 'menulis': 'ulis', 'kecewa': 'cewa'}
+
+5) Membuang 'tidak' membalik makna
+   ['barang', 'sesuai', 'pesanan']`,
+
+  proyek: [
+    {
+      nama: 'Isi situs ini: 213.922 kata, dan stemming yang tidak menolong',
+      isi: `Teks dari 299 topik di situs ini kuhitung sendiri:
+
+| Ukuran | Nilai |
+|---|---|
+| seluruh kata | 213.922 |
+| jenis kata | 11.393 |
+| jenis yang muncul sekali saja | 3.741 (33%) |
+| bagian 10 kata tersering | 15,3% |
+| bagian 100 kata tersering | 38,7% |
+
+Kata tersering adalah "yang" (8.748 kali), disusul "dan", "di", "tidak", dan "satu". Polanya dikenal sebagai **hukum Zipf**: sedikit kata sangat sering, dan sangat banyak kata hampir tidak pernah.
+
+Lalu kucoba pemotong imbuhan sederhana **tanpa kamus**. Jenis katanya turun ke 7.207, dan "mengurutkan", "pengurutan", serta "terurut" bersatu menjadi "urut". Tetapi "sekolah" menjadi "seko", "mengirim" menjadi "irim", dan "menurut" ikut masuk ke kelompok "urut".
+
+Saat dipakai untuk menebak mata kuliah sebuah topik, ketepatannya malah turun dari 75,9% ke 73,2%. Kosakata yang lebih kecil tidak otomatis lebih baik.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membuang kata "tidak" bersama kata umum lainnya.',
+      kenapa: 'Maknanya terbalik.',
+      benar: 'Sisakan kata ingkar, atau gabungkan dengan kata sesudahnya.'
+    },
+    {
+      salah: 'Memotong imbuhan tanpa kamus.',
+      kenapa: '"Beruang" menjadi "uang" dan "sekolah" menjadi "kolah".',
+      benar: 'Pakai stemmer berkamus seperti Sastrawi.'
+    },
+    {
+      salah: 'Praproses data baru berbeda dari data latih.',
+      kenapa: 'Kata yang sama menjadi token yang berbeda, sehingga model tidak mengenalinya.',
+      benar: 'Bungkus semua tahap dalam satu fungsi, lalu pakai di kedua tempat.'
+    },
+    {
+      salah: 'Menjalankan semua tahap karena ada di buku.',
+      kenapa: 'Sebagian tahap merugikan tugas tertentu.',
+      benar: 'Ukur hasil akhirnya dengan dan tanpa tiap tahap.'
+    }
+  ],
+
+  analogi: `Bayangkan **menyiapkan sayur** sebelum memasak.
+
+Kamu mencuci, membuang bagian yang keras, lalu memotong seukuran. Untuk sup, batang yang keras dibuang. Untuk kaldu, batang itu justru yang memberi rasa.
+
+Tidak ada cara menyiapkan yang benar untuk semua masakan. Yang keliru adalah memotong dengan cara yang sama tanpa tahu mau dimasak apa.`,
+
+  latihan: [
+    'Tokenisasi "Harga Rp1.500.000,- (nego) utk 2 kursi & meja-meja". Tentukan aturanmu dan jelaskan alasannya.',
+    'Tambahkan aturan supaya "memperbaiki" menjadi "baik". Kata lain apa yang ikut berubah?',
+    'Buat daftar 10 singkatan chat beserta bentuk bakunya, lalu pasang sebelum tahap tokenisasi.',
+    'Kata umum apa yang justru penting untuk membedakan gaya tulisan dua orang?'
+  ]
+});
+
+TOPICS.push({
+  id: 'teks-pencarian',
+  judul: 'Temu Balik Informasi: TF-IDF & BM25',
+  kategori: 'teks',
+  tag: ['TF-IDF', 'BM25', 'indeks terbalik', 'kosinus', 'pencarian', 'presisi', 'relevansi'],
+  ringkas: 'Mesin pencari memberi bobot besar pada kata yang jarang, mencari lewat indeks terbalik, dan mengurutkan dokumen menurut kecocokannya; mutunya diukur dari letak hasil yang relevan.',
+
+  fungsi: `**Menemukan dokumen yang paling cocok dengan sebuah pertanyaan, dan mengurutkannya.**
+
+Terpakai di:
+
+- **Kotak pencarian** — situs, toko, dan arsip
+- **Dokumen serupa** — "artikel terkait"
+- **Bahan untuk LLM** — mengambil potongan yang relevan sebelum menjawab (RAG)
+- **Deteksi kemiripan** — tugas atau judul yang mirip`,
+
+  feynman: {
+    inti: `Kamu bertanya kepada penjaga perpustakaan, "Ada buku tentang **cara merawat kaktus**?"
+
+Kata "tentang" ada di hampir semua buku, jadi tidak menolong. Kata "cara" juga. Tetapi "kaktus" hanya ada di tiga buku, dan **satu kata itu** hampir langsung menentukan jawabannya. Makin jarang sebuah kata, makin besar bobotnya. Itulah inti TF-IDF.
+
+Penjaganya juga tidak membaca semua buku setiap kali ditanya. Ia punya **daftar di halaman belakang**: "kaktus → buku 12, 48, 301". Daftar itu disusun sekali, lalu dipakai ribuan kali.`,
+    istilah: [
+      { awam: 'seberapa sering kata muncul di dokumen', teknis: 'TF (term frequency)' },
+      { awam: 'makin jarang di koleksi, makin berbobot', teknis: 'IDF (inverse document frequency)' },
+      { awam: 'daftar kata menuju dokumennya', teknis: 'indeks terbalik' },
+      { awam: 'sudut antara dua daftar bobot', teknis: 'kemiripan kosinus' },
+      { awam: 'tambahan kata yang sama makin kecil pengaruhnya', teknis: 'kejenuhan pada BM25' }
+    ],
+    uji: [
+      'Kenapa kata yang ada di semua dokumen berbobot nol?',
+      'Kenapa kosinus dipakai, dan bukan selisih jarak biasa?',
+      'Apa yang tidak bisa dipahami oleh TF-IDF?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membuat pencarian berperingkat dan mengukur mutunya.',
+    alat: ['Python', 'SQLite FTS5 atau Elasticsearch untuk pekerjaan nyata', 'Daftar pertanyaan dengan jawaban yang benar'],
+    langkah: [
+      { judul: 'Bangun indeksnya',
+        isi: `Untuk setiap kata, simpan dokumen dan jumlah kemunculannya. Lakukan sekali saat dokumen disimpan.` },
+      { judul: 'Hitung IDF',
+        isi: `log(N / banyak dokumen yang memuat kata). Hitung ulang secara berkala kalau koleksinya bertambah.` },
+      { judul: 'Beri skor hanya pada kandidat',
+        isi: `Lewat indeks, cukup dokumen yang memuat kata kueri yang dihitung.` },
+      { judul: 'Pakai BM25 sebagai awal',
+        isi: `Dengan k₁ sekitar 1,2–2 dan b sekitar 0,75. Setelan ini jarang perlu diubah.` },
+      { judul: 'Kumpulkan pertanyaan uji',
+        isi: `Sedikitnya 20 pertanyaan nyata dan dokumen yang seharusnya muncul. Tanpa itu, perbaikan hanyalah perasaan.` }
+    ],
+    cek: [
+      'Kueri melewati praproses yang sama dengan dokumen',
+      'Ada penanganan kalau tidak ada hasil',
+      'Mutu diukur dengan pertanyaan uji',
+      'Dokumen panjang tidak selalu menang'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — kenapa kata yang jarang lebih berharga',
+
+  konsep: `
+**Indeks terbalik**
+
+Dokumen biasa memetakan dokumen ke kata. Indeks ini membaliknya: kata ke daftar dokumen. Pencarian tidak perlu menyentuh dokumen yang tidak memuat satu pun kata kueri.
+
+**TF-IDF**
+
+**bobot = tf × log(N / df)**
+
+- tf besar: kata itu penting di dokumen ini
+- df kecil: kata itu membedakan dokumen ini dari yang lain
+
+Ada beberapa ragam rumusnya, misalnya memakai 1 + log(tf). Karena itu skor dari dua pustaka jarang sama.
+
+**Kemiripan kosinus**
+
+Setiap dokumen menjadi vektor. Yang dibandingkan adalah **arahnya**, sehingga dokumen panjang dan pendek dengan isi serupa tetap dianggap mirip.
+
+**BM25**
+
+Perbaikan yang menjadi standar:
+
+- **Jenuh** — kemunculan ke-20 hampir tidak menambah skor
+- **Panjang dokumen** — dokumen panjang diberi potongan, diatur oleh b
+
+**Mengukur mutu**
+
+- **P@k** — bagian yang relevan di k hasil teratas
+- **Recall@k** — bagian dari semua yang relevan yang sudah muncul
+- **AP / MAP** — memberi nilai lebih kalau yang relevan berada di atas
+- **nDCG** — kalau relevansinya bertingkat
+
+**Batasnya**
+
+Semua ini mencocokkan **kata**, tidak maknanya. "Notebook" tidak menemukan "laptop". Penyelesaiannya: daftar sinonim, atau pencarian vektor (lihat Vektor Kata). Banyak sistem menggabungkan keduanya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`idf = {k: math.log(N / len(p)) for k, p in indeks.items()}
+
+# BM25 untuk satu kata k di dokumen d
+w = math.log((N - n + 0.5) / (n + 0.5) + 1)
+skor[d] += w * f * (k1 + 1) / (
+    f + k1 * (1 - b + b * len(tok[d]) / rata))`,
+      penjelasan: `
+**Bagian 2**: "laptop" ada di 4 dari 6 dokumen, jadi bobotnya 0,41. "Kipas" hanya ada di satu dokumen, bobotnya 1,79.
+
+**Bagian 3**: kalau hanya menghitung kata yang cocok, D3 (resep ayam panas) dan D5 (laptop murah) seri. TF-IDF menempatkan D3 di atas D5 karena "panas" lebih jarang daripada "laptop". Keduanya tidak relevan, jadi urutannya memang tidak penting di sini.
+
+**Bagian 4**: "notebook overheat" tidak menemukan apa pun, padahal D1 dan D4 persis membahasnya.
+
+**Bagian 5**: kedua metode menaruh D4 dan D1 di dua tempat teratas, sehingga P@2 dan AP-nya 1,00. Enam dokumen terlalu sedikit untuk membedakan keduanya.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Mesin pencari kecil: indeks terbalik, TF-IDF,
+# kemiripan kosinus, dan BM25.
+# ============================================
+import math
+import re
+from collections import Counter, defaultdict
+
+dok = {
+    "D1": "cara mengatasi laptop panas saat main game",
+    "D2": "laptop murah untuk mahasiswa informatika",
+    "D3": "resep ayam panas pedas untuk makan malam",
+    "D4": "membersihkan kipas laptop supaya laptop tidak panas",
+    "D5": "game ringan untuk laptop murah",
+    "D6": "cara memasak ayam goreng",
+}
+tok = {d: re.findall(r"[a-z]+", t) for d, t in dok.items()}
+N = len(dok)
+
+indeks = defaultdict(dict)
+for d, t in tok.items():
+    for k, f in Counter(t).items():
+        indeks[k][d] = f
+print("1) Indeks terbalik")
+for k in ("laptop", "panas", "kipas"):
+    print(f"  {k:<7}-> {indeks[k]}")
+
+idf = {k: math.log(N / len(p)) for k, p in indeks.items()}
+print("\n2) IDF: makin jarang, makin berbobot")
+print("  ", {k: round(idf[k], 2) for k in
+             ("laptop", "untuk", "panas", "kipas")})
+
+
+def vektor(t):
+    v = {k: f * idf[k] for k, f in Counter(t).items() if k in idf}
+    z = math.sqrt(sum(x * x for x in v.values())) or 1
+    return {k: x / z for k, x in v.items()}
+
+
+V = {d: vektor(t) for d, t in tok.items()}
+
+
+def kosinus(q):
+    skor, a = defaultdict(float), vektor(q)
+    for k, x in a.items():
+        for d in indeks[k]:
+            skor[d] += x * V[d][k]
+    return sorted(skor.items(), key=lambda s: -s[1])
+
+
+rata = sum(map(len, tok.values())) / N
+
+
+def bm25(q, k1=1.5, b=0.75):
+    skor = defaultdict(float)
+    for k in q:
+        n = len(indeks.get(k, {}))
+        w = math.log((N - n + 0.5) / (n + 0.5) + 1)
+        for d, f in indeks.get(k, {}).items():
+            skor[d] += w * f * (k1 + 1) / (
+                f + k1 * (1 - b + b * len(tok[d]) / rata))
+    return sorted(skor.items(), key=lambda s: -s[1])
+
+
+print("\n3) Kueri: 'laptop panas'")
+q = ["laptop", "panas"]
+print("  hitung kata cocok:", sorted(((sum(k in tok[d] for k in q), d)
+      for d in dok), reverse=True)[:4])
+print("  kosinus TF-IDF   :", [(d, round(s, 2)) for d, s in
+                               kosinus(q)[:4]])
+print("  BM25             :", [(d, round(s, 2)) for d, s in
+                               bm25(q)[:4]])
+
+print("\n4) Yang tidak bisa dilakukan TF-IDF")
+print("  kueri 'notebook overheat':", kosinus(["notebook", "overheat"]))
+
+print("\n5) Menilai hasil: relevan = D1 dan D4")
+relevan = {"D1", "D4"}
+for nama, f in (("kosinus", kosinus), ("BM25", bm25)):
+    h = [d for d, _ in f(q)]
+    p2 = len(relevan & set(h[:2])) / 2
+    ap = sum(len(relevan & set(h[:i + 1])) / (i + 1)
+             for i, d in enumerate(h) if d in relevan) / 2
+    print(f"  {nama:<8}: urutan {h}, P@2 = {p2:.2f}, AP = {ap:.2f}")`
+  },
+
+  output: `1) Indeks terbalik
+  laptop -> {'D1': 1, 'D2': 1, 'D4': 2, 'D5': 1}
+  panas  -> {'D1': 1, 'D3': 1, 'D4': 1}
+  kipas  -> {'D4': 1}
+
+2) IDF: makin jarang, makin berbobot
+   {'laptop': 0.41, 'untuk': 0.69, 'panas': 0.69, 'kipas': 1.79}
+
+3) Kueri: 'laptop panas'
+  hitung kata cocok: [(2, 'D4'), (2, 'D1'), (1, 'D5'), (1, 'D3')]
+  kosinus TF-IDF   : [('D4', 0.27), ('D1', 0.23), ('D3', 0.15), ('D5', 0.08)]
+  BM25             : [('D4', 1.23), ('D1', 1.04), ('D3', 0.64), ('D2', 0.47)]
+
+4) Yang tidak bisa dilakukan TF-IDF
+  kueri 'notebook overheat': []
+
+5) Menilai hasil: relevan = D1 dan D4
+  kosinus : urutan ['D4', 'D1', 'D3', 'D5', 'D2'], P@2 = 1.00, AP = 1.00
+  BM25    : urutan ['D4', 'D1', 'D3', 'D2', 'D5'], P@2 = 1.00, AP = 1.00`,
+
+  proyek: [
+    {
+      nama: 'Kotak pencarian situs ini: dari 5 menjadi 63 jawaban tepat',
+      isi: `Semula, pencarian di situs ini hanya memeriksa apakah **seluruh** ketikanmu muncul persis di teks topik. Untuk satu istilah itu cukup, tetapi untuk pertanyaan tidak. Kubandingkan dengan TF-IDF pada teks yang sama (judul, ringkasan, fungsi, konsep, dan analogi):
+
+| Pertanyaan | Cocok persis | Teratas menurut TF-IDF |
+|---|---|---|
+| kenapa program macet saling menunggu kunci | 0 topik | Deadlock |
+| cara menyimpan kata sandi dengan aman | 0 topik | Keamanan (PTI), lalu Fungsi Hash |
+| menghitung peluang spam | 0 topik | Peluang, lalu Klasifikasi |
+| jaringan lambat di jam sibuk | 0 topik | Diagnosis Kinerja |
+
+Karena itu pencariannya diperbaiki. Pencocokan persis tetap dipakai, tetapi kalau hasilnya kurang dari tiga, topik lain diurutkan dengan **BM25**. Kata di judul diberi bobot lebih besar, imbuhan dipotong dengan kosakata situs sebagai kamusnya, dan salah ketik dicarikan kata terdekat. Semuanya berjalan di peramban, tanpa server.
+
+Hasilnya diukur dengan 70 pertanyaan yang jawabannya ditentukan lebih dulu:
+
+| Cara | Topik yang tepat ditemukan |
+|---|---|
+| cocok persis | 5 dari 70 |
+| BM25, urutan pertama | 49 dari 70 |
+| BM25, tiga teratas | 63 dari 70 |
+
+Dari 70 itu, 25 pertanyaan baru ditulis **setelah** bobotnya disetel, dan 21 di antaranya tepat. Yang masih meleset memperlihatkan batas metode ini: "persamaan dengan tiga variabel" mengarah ke topik Variabel di Algoritma, padahal yang dimaksud sistem persamaan linear. Katanya cocok, maknanya tidak.`
+    },
+    {
+      nama: 'Menemukan topik kembar di situs ini',
+      isi: `Dengan kemiripan kosinus, kucari pasangan topik yang paling mirip tetapi berada di mata kuliah berbeda:
+
+- **0,40** — Klasifikasi Sistem Informasi (SI) dan Jenis Sistem Informasi (PTI)
+- **0,38** — Sorting lanjutan dan Sorting
+- **0,34** — Teori Bilangan (Matematika Diskrit) dan Kunci Publik (Kriptografi)
+- **0,34** — Black-box (UKPL) dan Pengujian (RPL)
+
+Pasangan ketiga paling menarik: dua mata kuliah yang tampak jauh ternyata membahas **aritmetika modular** yang sama. Untuk 65,9% topik, tetangga terdekatnya berada di mata kuliah yang sama. Sisanya menunjukkan jembatan antarmata kuliah.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Mencari dengan mencocokkan seluruh kalimat.',
+      kenapa: 'Pengguna jarang mengetik persis seperti di dokumen.',
+      benar: 'Pecah menjadi kata, beri bobot, lalu urutkan.'
+    },
+    {
+      salah: 'Menghitung skor semua dokumen untuk setiap kueri.',
+      kenapa: 'Waktunya tumbuh dengan ukuran koleksi.',
+      benar: 'Pakai indeks terbalik, dan nilai kandidatnya saja.'
+    },
+    {
+      salah: 'Menilai mutu pencarian dengan mencoba dua kueri.',
+      kenapa: 'Kamu cenderung mencoba yang sudah kamu tahu berhasil.',
+      benar: 'Kumpulkan pertanyaan nyata beserta jawabannya, lalu hitung P@k.'
+    },
+    {
+      salah: 'Menganggap skor kosinus 0,3 sebagai "30% mirip".',
+      kenapa: 'Nilainya bergantung pada rumus dan koleksinya.',
+      benar: 'Pakai untuk mengurutkan. Tentukan ambang dari contoh yang sudah diperiksa.'
+    }
+  ],
+
+  analogi: `Bayangkan **mencari orang di stasiun** dari ciri-cirinya.
+
+"Dia memakai sepatu" tidak menolong, semua orang memakai sepatu. "Dia membawa kandang burung" langsung mempersempit ke satu orang. IDF adalah ukuran seberapa besar sebuah ciri mempersempit pencarian.
+
+Dan menyebut "kandang burung" dua puluh kali tidak membuatnya dua puluh kali lebih yakin. Itulah kejenuhan pada BM25.`,
+
+  latihan: [
+    'Koleksi berisi 1.000 dokumen. Hitung IDF (logaritma natural) untuk kata yang ada di 1, 10, 500, dan 1.000 dokumen.',
+    'Hasil pencarian: relevan, tidak, relevan, tidak, tidak, dengan total 3 dokumen relevan. Hitung P@5, Recall@5, dan AP.',
+    'Tambahkan kamus sinonim ke program supaya "notebook" menemukan "laptop".',
+    'Rancang pencarian yang tahan salah ketik, misalnya "lapotp".'
+  ]
+});
+
+TOPICS.push({
+  id: 'teks-sentimen',
+  judul: 'Klasifikasi Teks & Analisis Sentimen',
+  kategori: 'teks',
+  tag: ['sentimen', 'naive bayes', 'multinomial', 'laplace', 'bigram', 'negasi', 'klasifikasi teks'],
+  ringkas: 'Naive Bayes multinomial mengklasifikasikan teks dari hitungan kata per kelas; penghalusan mencegah peluang nol, dan penanganan negasi menentukan apakah "tidak bagus" dibaca sebagai keluhan.',
+
+  fungsi: `**Menggolongkan tulisan ke dalam kelas: positif atau negatif, spam atau bukan, topik apa.**
+
+Terpakai di:
+
+- **Ulasan produk** — memisahkan keluhan dari pujian
+- **Tiket bantuan** — meneruskan ke bagian yang tepat
+- **Penyaring spam**
+- **Pengelompokan berita atau dokumen**`,
+
+  feynman: {
+    inti: `Kamu menemukan secarik surat tanpa nama. Isinya banyak menyebut "Bu Guru", "PR", dan "istirahat". Kamu menebak penulisnya anak sekolah. Tidak ada satu kata pun yang membuktikan, tetapi **setiap kata menambah sedikit petunjuk**.
+
+Naive Bayes bekerja seperti itu. Dari contoh yang sudah diberi label, ia menghitung kata mana yang lebih sering di ulasan baik dan mana di ulasan buruk. Untuk ulasan baru, semua petunjuk dijumlahkan.
+
+Kelemahannya, ia membaca seperti melihat **isi kantong kata**, tanpa urutan. "Tidak bagus" terlihat sebagai "tidak" dan "bagus", dua petunjuk yang terpisah. Karena itu keduanya perlu diikat menjadi satu kata: "tidak_bagus".`,
+    istilah: [
+      { awam: 'kata tanpa urutan', teknis: 'bag of words' },
+      { awam: 'hitungan kata per kelas', teknis: 'Naive Bayes multinomial' },
+      { awam: 'menambah satu ke setiap hitungan', teknis: 'penghalusan Laplace' },
+      { awam: 'dua kata yang diikat menjadi satu', teknis: 'bigram' },
+      { awam: 'mengatakan kebalikan dari maksudnya', teknis: 'sarkasme' }
+    ],
+    uji: [
+      'Kenapa kata yang belum pernah muncul bisa merusak seluruh hitungan?',
+      'Kenapa yang dijumlahkan logaritmanya, dan bukan mengalikan peluangnya?',
+      'Kenapa akurasi pada data latih menyesatkan?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membuat pengklasifikasi teks dasar dan menilai kesalahannya dengan jujur.',
+    alat: ['Python', 'scikit-learn untuk pekerjaan nyata', 'Ratusan contoh berlabel'],
+    langkah: [
+      { judul: 'Tulis pedoman label',
+        isi: `Tentukan perlakuan untuk ulasan campuran. Minta dua orang melabeli 50 contoh yang sama, lalu bandingkan.` },
+      { judul: 'Buat patokan',
+        isi: `TF-IDF atau hitungan kata dengan Naive Bayes atau regresi logistik. Ini cepat dan sering sudah cukup baik.` },
+      { judul: 'Tangani negasi',
+        isi: `Ikat "tidak", "bukan", dan "belum" dengan kata sesudahnya, atau pakai bigram.` },
+      { judul: 'Baca kesalahannya',
+        isi: `Ambil 30 tebakan yang salah, lalu kelompokkan sebabnya: sarkasme, salah ketik, atau labelnya sendiri keliru.` },
+      { judul: 'Baru coba model besar',
+        isi: `Bandingkan dengan patokan pada data uji yang sama. Hitung juga biayanya.` }
+    ],
+    cek: [
+      'Pedoman label tertulis',
+      'Penghalusan dipakai',
+      'Ada patokan kelas terbanyak',
+      'Contoh yang salah tebak sudah dibaca'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — menjumlahkan petunjuk dari setiap kata',
+
+  konsep: `
+**Naive Bayes multinomial**
+
+Untuk setiap kelas c:
+
+**skor(c) = log P(c) + Σ log P(kata | c)**
+
+Kelas dengan skor tertinggi menang. Memakai logaritma mencegah hasil perkalian ratusan peluang kecil dibulatkan komputer menjadi nol (**underflow**).
+
+**Penghalusan**
+
+**P(kata | c) = (hitungan + α) / (total kata di c + α × ukuran kosakata)**
+
+Dengan α = 0, satu kata yang belum pernah muncul di sebuah kelas membuat skornya minus tak hingga, apa pun bukti lainnya.
+
+**Kenapa tetap berguna walau "naif"**
+
+Kata-kata jelas tidak saling bebas. Akibatnya **peluangnya** terlalu yakin, tetapi **urutan** kelasnya sering tetap benar.
+
+**Negasi**
+
+Cara sederhana: gabungkan kata ingkar dengan kata sesudahnya. Bigram menangkap lebih banyak, tetapi kosakatanya meledak dan datanya menjadi jarang.
+
+**Pendekatan lain**
+
+- **Kamus sentimen** — jumlahkan nilai kata; tidak perlu data latih, tetapi kaku
+- **Regresi logistik atau SVM linear** dengan TF-IDF — patokan yang kuat
+- **Model bahasa terlatih** seperti IndoBERT — memahami konteks, lebih mahal
+
+**Menilai**
+
+Pakai presisi, recall, dan F1 per kelas, lalu bandingkan dengan patokan. Penjelasannya ada di Regresi Logistik (Machine Learning).
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`h[y] = math.log(n[y] / sum(n.values()))          # P(kelas)
+for k in f(s):
+    if k in V:                                   # abaikan kata asing
+        h[y] += math.log((c[y][k] + alfa) / total)
+
+# negasi: 'tidak bagus' -> 'tidak_bagus'
+h.append("tidak_" + t[i + 1])`,
+      penjelasan: `
+**Bagian 2**: tanpa penghalusan, kata "murah" dan "ramah", yang belum pernah muncul di ulasan negatif, membuat skor negatifnya minus tak hingga. Penghalusan mengembalikan perbandingan yang wajar: −20,64 dan −18,89.
+
+**Bagian 3**: per kata, ketiga contoh ditebak **terbalik**. Dengan negasi diikat, ketiganya benar. Ketiganya memang ada di data latih, jadi ini memperlihatkan caranya, bukan kemampuannya pada kalimat baru.
+
+**Bagian 4** adalah ujian yang jujur, dan hasilnya buruk: 3 dari 14, lalu 7 dari 14. Melempar koin juga memberi sekitar 7. Hasil di bawah koin itu ada sebabnya: menyisihkan satu ulasan membuat kelasnya kurang satu, sehingga peluang awal selalu condong ke kelas lawannya. **Empat belas contoh memang tidak cukup** untuk belajar sentimen.
+
+**Bagian 5**: sarkasme tidak punya kata yang bisa dihitung.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Analisis sentimen dengan Naive Bayes
+# multinomial, penghalusan, dan bigram negasi.
+# ============================================
+import math
+import re
+from collections import Counter
+
+DATA = [
+    ("barang bagus pengiriman cepat", 1),
+    ("kualitas bagus harga murah", 1),
+    ("cepat sampai dan rapi", 1),
+    ("puas dengan kualitas barang", 1),
+    ("penjual ramah barang bagus", 1),
+    ("tidak kecewa beli di sini", 1),
+    ("tidak rusak dan tidak lambat", 1),
+    ("barang rusak saya kecewa", 0),
+    ("pengiriman lambat sekali", 0),
+    ("kualitas jelek tidak puas", 0),
+    ("tidak bagus dan mahal", 0),
+    ("penjual lambat barang jelek", 0),
+    ("tidak cepat tidak rapi", 0),
+    ("kecewa barang tidak sesuai", 0),
+]
+
+
+def kata(s):
+    return re.findall(r"[a-z]+", s)
+
+
+def negasi(s):
+    """'tidak bagus' menjadi satu token 'tidak_bagus'."""
+    t, h, i = kata(s), [], 0
+    while i < len(t):
+        if t[i] == "tidak" and i + 1 < len(t):
+            h.append("tidak_" + t[i + 1])
+            i += 2
+        else:
+            h.append(t[i])
+            i += 1
+    return h
+
+
+def latih(data, f):
+    c = {0: Counter(), 1: Counter()}
+    n = Counter(y for _, y in data)
+    for s, y in data:
+        c[y].update(f(s))
+    return c, n, set(c[0]) | set(c[1])
+
+
+def skor(m, s, f, alfa=1.0):
+    c, n, V = m
+    h = {}
+    for y in (0, 1):
+        total = sum(c[y].values()) + alfa * len(V)
+        h[y] = math.log(n[y] / sum(n.values()))
+        for k in f(s):
+            if k in V:
+                if c[y][k] + alfa == 0:
+                    h[y] = -math.inf
+                    break
+                h[y] += math.log((c[y][k] + alfa) / total)
+    return h
+
+
+m = latih(DATA, kata)
+print("1) Kata yang paling condong (log rasio)")
+c, _, V = m
+r = {k: math.log((c[1][k] + 1) / (sum(c[1].values()) + len(V)))
+     - math.log((c[0][k] + 1) / (sum(c[0].values()) + len(V)))
+     for k in V}
+u = sorted(r, key=lambda k: (r[k], k))
+print("  negatif:", [(k, round(r[k], 2)) for k in u[:3]])
+print("  positif:", [(k, round(r[k], 2)) for k in u[-3:]])
+
+print("\n2) Tanpa penghalusan, satu kata mematikan segalanya")
+s = "barang bagus cepat murah ramah lambat"
+for a in (0, 1):
+    h = skor(m, s, kata, a)
+    print(f"  alfa {a}: negatif {h[0]:7.2f}  positif {h[1]:7.2f}")
+
+print("\n3) Kalimat dengan kata 'tidak'")
+mn = latih(DATA, negasi)
+for s in ("tidak bagus", "tidak kecewa", "tidak rusak"):
+    h = []
+    for model, f in ((m, kata), (mn, negasi)):
+        z = skor(model, s, f)
+        h.append("positif" if z[1] > z[0] else "negatif")
+    print(f"  {s:<13}: per kata {h[0]}, dengan negasi {h[1]}")
+
+print("\n4) Uji tinggalkan-satu pada 14 ulasan")
+for nama, f in (("per kata", kata), ("dengan negasi", negasi)):
+    b = 0
+    for i, (s, y) in enumerate(DATA):
+        z = skor(latih(DATA[:i] + DATA[i + 1:], f), s, f)
+        b += (z[1] > z[0]) == y
+    print(f"  {nama:<14}: {b} dari {len(DATA)} benar")
+print("\n5) Sarkasme tetap lolos:")
+z = skor(mn, "bagus sekali barang sampai setelah sebulan", negasi)
+print("  'bagus sekali, barang sampai setelah sebulan' ->",
+      "positif" if z[1] > z[0] else "negatif")`
+  },
+
+  output: `1) Kata yang paling condong (log rasio)
+  negatif: [('jelek', -1.15), ('mahal', -0.75), ('saya', -0.75)]
+  positif: [('ramah', 0.64), ('sampai', 0.64), ('sini', 0.64)]
+
+2) Tanpa penghalusan, satu kata mematikan segalanya
+  alfa 0: negatif    -inf  positif  -18.21
+  alfa 1: negatif  -20.64  positif  -18.89
+
+3) Kalimat dengan kata 'tidak'
+  tidak bagus  : per kata positif, dengan negasi negatif
+  tidak kecewa : per kata negatif, dengan negasi positif
+  tidak rusak  : per kata negatif, dengan negasi positif
+
+4) Uji tinggalkan-satu pada 14 ulasan
+  per kata      : 3 dari 14 benar
+  dengan negasi : 7 dari 14 benar
+
+5) Sarkasme tetap lolos:
+  'bagus sekali, barang sampai setelah sebulan' -> positif`,
+
+  proyek: [
+    {
+      nama: 'Menebak mata kuliah dari isi topik situs ini',
+      isi: `Data berlabelku yang paling rapi ternyata situs ini sendiri: 299 topik dengan 43 mata kuliah sebagai kelasnya. Kuuji dengan tinggalkan-satu: setiap topik ditebak dari 298 topik lainnya.
+
+| Cara | Benar |
+|---|---|
+| selalu menebak kelas terbanyak | 4,7% |
+| Naive Bayes dari judul saja | 16,7% |
+| Naive Bayes dari isi teks | 75,9% |
+| isi teks, tanpa kata yang ada di lebih dari separuh topik | 76,3% |
+
+Menebak 1 dari 43 dengan benar tiga dari empat kali cukup mengejutkan untuk metode sesederhana ini. Judul saja terlalu pendek: kebanyakan katanya tidak muncul di judul lain.
+
+Kesalahannya masuk akal. Yang paling sering: Pemrograman Web ditebak sebagai Pemrograman Web II (4 kali), PTI sebagai Sistem Informasi (3 kali), dan Struktur Data sebagai Algoritma (3 kali). Mata kuliah itu memang bertumpang tindih, jadi sebagian "kesalahan" sebenarnya menunjukkan **labelnya yang tidak tegas**.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Memakai Naive Bayes tanpa penghalusan.',
+      kenapa: 'Satu kata baru membuat peluangnya nol.',
+      benar: 'Pakai α antara 0,1 dan 1.'
+    },
+    {
+      salah: 'Menguji dengan kalimat yang ada di data latih.',
+      kenapa: 'Model hanya mengulang yang sudah dihafal.',
+      benar: 'Sisihkan data uji, atau pakai validasi silang.'
+    },
+    {
+      salah: 'Menghitung sentimen per kata dan mengabaikan "tidak".',
+      kenapa: '"Tidak bagus" terbaca positif karena ada kata "bagus".',
+      benar: 'Ikat negasi, pakai bigram, atau model yang membaca urutan.'
+    },
+    {
+      salah: 'Menyimpulkan perasaan pelanggan dari ulasan saja.',
+      kenapa: 'Yang menulis ulasan biasanya yang sangat puas atau sangat kecewa.',
+      benar: 'Sebutkan bahwa hasilnya mewakili penulis ulasan.'
+    }
+  ],
+
+  analogi: `Bayangkan **menebak isi kado** dengan mengguncangnya.
+
+Bunyi gemerincing menambah dugaan mainan. Terasa ringan menambah dugaan baju. Tidak satu pun pasti, tetapi gabungannya mengarahkan tebakanmu.
+
+Kalau suatu bunyi belum pernah kamu dengar, orang yang wajar berkata, "Hmm, aneh, tapi petunjuk lainnya tetap berlaku." Tanpa penghalusan, Naive Bayes malah berkata, "Mustahil!" dan membuang semua petunjuk lain.`,
+
+  latihan: [
+    'Kelas A berisi 10 kata, "murah" muncul 2 kali. Kosakatanya 20. Hitung P(murah | A) dengan α = 1.',
+    'Kenapa "tidak terlalu mahal" tetap gagal dengan pengikatan satu kata? Usulkan perbaikannya.',
+    'Tambahkan kelas ketiga, "netral". Bagian mana dari program yang perlu diubah?',
+    'Dua pelabel sepakat pada 80 dari 100 ulasan. Apa artinya bagi akurasi tertinggi yang wajar?'
+  ]
+});
+
+TOPICS.push({
+  id: 'teks-topik',
+  judul: 'Pemodelan Topik (LDA)',
+  kategori: 'teks',
+  tag: ['LDA', 'pemodelan topik', 'gibbs sampling', 'koherensi', 'dirichlet', 'unsupervised', 'klaster dokumen'],
+  ringkas: 'LDA menganggap setiap dokumen campuran beberapa topik dan setiap topik sebaran kata, lalu menemukan keduanya tanpa label; manusialah yang memberi nama topiknya.',
+
+  fungsi: `**Mengetahui tema apa saja yang ada di ribuan dokumen tanpa membaca semuanya.**
+
+Terpakai di:
+
+- **Ulasan dan survei terbuka** — keluhan apa yang berulang
+- **Arsip berita atau jurnal** — tema dari tahun ke tahun
+- **Penjelajahan awal** — sebelum menentukan label
+- **Rekomendasi** — artikel dengan campuran tema serupa`,
+
+  feynman: {
+    inti: `Di sebuah pesta, tamu berkumpul dalam beberapa lingkaran obrolan. Kamu datang terlambat dan tidak tahu temanya, tetapi kamu mendengar potongan kata: "gol", "wasit", "liga" dari satu sudut, dan "oven", "tepung" dari sudut lain. Kamu langsung bisa menebak temanya.
+
+LDA melakukan itu untuk tulisan. Mula-mula ia membagikan kata ke topik **secara acak**. Lalu, satu per satu, setiap kata ditanya ulang: "Topik mana yang sering muncul di dokumenmu, **dan** topik mana yang biasa memakai kata ini?" Setelah ditanya berkali-kali, kata-kata yang sering bersama berkumpul sendiri.
+
+Yang ia berikan hanyalah kumpulan kata. Nama "olahraga" atau "memasak" datang darimu.`,
+    istilah: [
+      { awam: 'kumpulan kata yang sering bersama', teknis: 'topik (sebaran atas kata)' },
+      { awam: 'satu tulisan berisi beberapa tema', teknis: 'campuran topik per dokumen' },
+      { awam: 'menanyai ulang setiap kata berkali-kali', teknis: 'Gibbs sampling' },
+      { awam: 'kata teratasnya memang sering muncul bersama', teknis: 'koherensi' },
+      { awam: 'kecenderungan memilih sedikit topik', teknis: 'parameter alfa' }
+    ],
+    uji: [
+      'Apa beda LDA dengan K-Means pada dokumen?',
+      'Kenapa "topik 0" di dua kali jalan bisa berbeda isinya?',
+      'Kenapa hasil LDA harus dibaca manusia?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menjalankan LDA, memilih banyaknya topik, dan memeriksa apakah topiknya masuk akal.',
+    alat: ['Python', 'gensim atau scikit-learn untuk pekerjaan nyata', 'Ratusan dokumen atau lebih'],
+    langkah: [
+      { judul: 'Saring kosakatanya',
+        isi: `Buang kata yang ada di terlalu banyak dokumen dan yang hanya ada di beberapa. Tahap ini paling memengaruhi hasil.` },
+      { judul: 'Mulai dengan K kecil',
+        isi: `Coba 5, 10, dan 20 topik. Bandingkan koherensinya.` },
+      { judul: 'Baca 10 kata teratas',
+        isi: `Beri nama setiap topik. Kalau tidak bisa, topik itu campuran atau sampah.` },
+      { judul: 'Baca dokumennya',
+        isi: `Buka tiga dokumen dengan bagian terbesar untuk tiap topik. Nama yang kamu pilih harus cocok.` },
+      { judul: 'Ulangi dengan benih lain',
+        isi: `Topik yang muncul lagi bisa dipercaya. Yang hanya muncul sekali jangan dilaporkan sebagai temuan.` }
+    ],
+    cek: [
+      'Kata umum sudah disaring',
+      'Beberapa nilai K dibandingkan',
+      'Setiap nama topik didukung contoh dokumen',
+      'Hasil diulang dengan benih berbeda'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — menebak tema dari kata yang berkumpul',
+
+  konsep: `
+**Cerita di balik LDA**
+
+LDA membayangkan setiap dokumen ditulis begini:
+
+1. Pilih campuran topik untuk dokumen ini, misalnya 70% olahraga dan 30% bisnis.
+2. Untuk setiap kata: pilih satu topik dari campuran itu, lalu pilih satu kata dari topik tersebut.
+
+Tidak ada yang benar-benar menulis seperti itu. Tetapi dengan menganggapnya demikian, kita bisa **menghitung mundur**: dari kata yang terlihat, kira-kira topik apa yang menghasilkannya.
+
+**Gibbs sampling**
+
+Untuk satu kata, dengan semua kata lain dianggap tetap, peluang topik t sebanding dengan:
+
+**(hitungan t di dokumen ini + α) × (hitungan kata ini di t + β) / (total kata di t + βV)**
+
+Faktor pertama: dokumen cenderung konsisten. Faktor kedua: topik cenderung memakai kata yang sama.
+
+- **α kecil** — setiap dokumen berisi sedikit topik
+- **β kecil** — setiap topik memakai sedikit kata
+
+**Beda dengan klasterisasi**
+
+K-Means menaruh satu dokumen di **satu** kelompok. LDA memberi **campuran**. Untuk teks pendek seperti cuitan, LDA sering kesulitan karena terlalu sedikit kata per dokumen.
+
+**Memilih banyaknya topik**
+
+Koherensi mengukur apakah kata teratas sebuah topik memang sering muncul di dokumen yang sama. Ukuran ini membantu, tetapi keputusan akhirnya tetap pada kegunaannya.
+
+**Alternatif**
+
+NMF pada TF-IDF, atau mengelompokkan vektor kalimat lalu mencari kata khasnya (seperti BERTopic).
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`# lepaskan kata ini, lalu hitung peluang tiap topik
+p = [(nd[i][s] + alfa) * (nk[s][k] + beta)
+     / (tot[s] + beta * len(V)) for s in range(K)]
+t = r.choices(range(K), p)[0]        # undi, tidak ambil terbesar
+z[i][j] = t
+nd[i][t] += 1; nk[t][k] += 1; tot[t] += 1`,
+      penjelasan: `
+**Bagian 1**: sebelum belajar, setiap topik berisi campuran "resep", "tim", dan "program". Setelah 100 putaran, ketiganya terpisah sempurna menjadi komputer, olahraga, dan memasak, tanpa satu label pun. Data buatannya memang mudah: tidak ada kata yang dipakai dua tema.
+
+**Bagian 2**: dokumen campuran dikenali sebagai campuran. Dokumen 5 terbaca 30% komputer dan 70% olahraga.
+
+**Bagian 3**: koherensi terbaik di K = 3 (−0,08), sesuai dengan banyak tema sebenarnya. Pada K = 2, dua tema terpaksa bersatu dan nilainya jatuh ke −5,33.
+
+**Bagian 4**: isinya sama untuk ketiga benih, tetapi **nomornya** berpindah. Jangan pernah menulis kode yang bergantung pada "topik 0".
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Pemodelan topik: LDA dengan Gibbs sampling.
+# Dokumen dibuat dari 3 tema, sebagian campuran.
+# ============================================
+import math
+import random
+from collections import Counter
+
+TEMA = {
+    "olahraga": "gol tim pemain liga pelatih stadion".split(),
+    "masak": "resep bumbu goreng panci garam pedas".split(),
+    "komputer": "kode server data program memori jaringan".split(),
+}
+acak = random.Random(3)
+nama = list(TEMA)
+dok, asal = [], []
+for i in range(45):
+    a = nama[i % 3]
+    b = nama[(i + 1) % 3] if i % 5 == 0 else a       # campuran
+    dok.append([acak.choice(TEMA[acak.choice((a, b))])
+                for _ in range(20)])
+    asal.append({a, b})
+V = sorted({k for d in dok for k in d})
+
+
+def lda(dok, K, putaran, benih, alfa=0.1, beta=0.05):
+    r = random.Random(benih)
+    z = [[r.randrange(K) for _ in d] for d in dok]
+    nd = [Counter(a) for a in z]                  # dokumen-topik
+    nk = [Counter() for _ in range(K)]            # topik-kata
+    for d, a in zip(dok, z):
+        for k, t in zip(d, a):
+            nk[t][k] += 1
+    tot = [sum(c.values()) for c in nk]
+    for _ in range(putaran):
+        for i, d in enumerate(dok):
+            for j, k in enumerate(d):
+                t = z[i][j]
+                nd[i][t] -= 1
+                nk[t][k] -= 1
+                tot[t] -= 1
+                p = [(nd[i][s] + alfa) * (nk[s][k] + beta)
+                     / (tot[s] + beta * len(V)) for s in range(K)]
+                t = r.choices(range(K), p)[0]
+                z[i][j] = t
+                nd[i][t] += 1
+                nk[t][k] += 1
+                tot[t] += 1
+    return nd, nk
+
+
+def koheren(nk, atas=5):
+    """UMass: seberapa sering kata teratas muncul bersama."""
+    isi = [set(d) for d in dok]
+    h = []
+    for c in nk:
+        w = [k for k, _ in c.most_common(atas)]
+        h.append(sum(math.log((sum(a in s and b in s for s in isi) + 1)
+                 / sum(b in s for s in isi))
+                 for i, a in enumerate(w) for b in w[:i]))
+    return sum(h) / len(h)
+
+
+print("1) Sebelum dan sesudah belajar (K = 3)")
+for p in (0, 100):
+    nd, nk = lda(dok, 3, p, 1)
+    print(f"  setelah {p} putaran:")
+    for t in range(3):
+        print(f"    topik {t}:", " ".join(k for k, _ in
+                                        nk[t].most_common(6)))
+
+print("\n2) Isi tiga dokumen menurut model")
+for i in (0, 1, 5):
+    n = sum(nd[i].values())
+    print(f"  dok {i} (asal {'+'.join(sorted(asal[i]))}):",
+          {t: round(c / n, 2) for t, c in sorted(nd[i].items()) if c})
+
+print("\n3) Memilih banyak topik dengan koherensi (mendekati 0"
+      " lebih baik)")
+for K in (2, 3, 4, 6):
+    h = [koheren(lda(dok, K, 60, s)[1]) for s in range(3)]
+    print(f"  K = {K}: {sum(h) / 3:6.2f}")
+
+print("\n4) Nomor topik tidak punya arti: benih 1, 2, 3")
+for s in (1, 2, 3):
+    nk = lda(dok, 3, 60, s)[1]
+    print(f"  benih {s}:", [nk[t].most_common(1)[0][0]
+                           for t in range(3)])`
+  },
+
+  output: `1) Sebelum dan sesudah belajar (K = 3)
+  setelah 0 putaran:
+    topik 0: program pelatih tim jaringan pedas resep
+    topik 1: goreng memori pemain gol pedas tim
+    topik 2: resep pedas gol garam data tim
+  setelah 100 putaran:
+    topik 0: program jaringan memori data server kode
+    topik 1: tim pelatih gol pemain liga stadion
+    topik 2: pedas resep garam goreng panci bumbu
+
+2) Isi tiga dokumen menurut model
+  dok 0 (asal masak+olahraga): {1: 0.55, 2: 0.45}
+  dok 1 (asal masak): {2: 1.0}
+  dok 5 (asal komputer+olahraga): {0: 0.3, 1: 0.7}
+
+3) Memilih banyak topik dengan koherensi (mendekati 0 lebih baik)
+  K = 2:  -5.33
+  K = 3:  -0.08
+  K = 4:  -0.65
+  K = 6:  -1.81
+
+4) Nomor topik tidak punya arti: benih 1, 2, 3
+  benih 1: ['program', 'tim', 'pedas']
+  benih 2: ['tim', 'pedas', 'program']
+  benih 3: ['program', 'pedas', 'tim']`,
+
+  proyek: [
+    {
+      nama: 'Dua belas tema dari 299 topik situs ini',
+      isi: `LDA kujalankan pada isi situs ini, dengan kata yang muncul di 4–60 topik saja (3.385 jenis, 73.796 kata), 12 topik, dan 400 putaran. Beberapa hasilnya:
+
+| Kata teratas | Terutama berisi |
+|---|---|
+| hash, sandi, surat, token, alamat, tamu | Keamanan Informasi, Kriptografi, Forensik |
+| proses, server, daya, menit, antrean, layanan | Infrastruktur TI, Kinerja, Sistem Operasi |
+| bit, memori, gambar, cache, alamat, warna | Organisasi Komputer, Multimedia, Tertanam |
+| biaya, persen, pelanggan, uang, bulan, risiko | E-Commerce, MPI, Sistem Informasi |
+| manusia, mesin, gagasan, meski, ketiganya, menyusun | KB, IMK, Kewirausahaan |
+
+Empat yang pertama mudah diberi nama. Yang terakhir **tidak**: isinya kata penghubung gaya tulisanku, bukan tema. Topik "sampah" seperti itu wajar dan harus diakui.
+
+Dengan benih lain, tema keamanan muncul lagi dengan kata yang hampir sama, tetapi memori sekarang bergabung dengan server dan proses, terpisah dari gambar dan warna. Topik utama sebuah dokumen rata-rata hanya sekitar separuh isinya, jadi kebanyakan materi memang **campuran**.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap topik sebagai kebenaran yang ditemukan.',
+      kenapa: 'Hasilnya berubah dengan benih, K, dan penyaringan kata.',
+      benar: 'Sebut sebagai alat bantu membaca, dan laporkan setelannya.'
+    },
+    {
+      salah: 'Melewatkan penyaringan kata umum.',
+      kenapa: 'Semua topik berisi "yang", "dan", serta "di".',
+      benar: 'Buang kata yang ada di sebagian besar dokumen.'
+    },
+    {
+      salah: 'Memberi nama topik dari satu kata teratas.',
+      kenapa: 'Kata itu bisa menyesatkan.',
+      benar: 'Baca 10 kata teratas dan beberapa dokumennya.'
+    },
+    {
+      salah: 'Memakai LDA pada kalimat pendek.',
+      kenapa: 'Lima kata tidak cukup untuk menebak campuran topik.',
+      benar: 'Gabungkan teks per pengguna atau per hari, atau pakai vektor kalimat.'
+    }
+  ],
+
+  analogi: `Bayangkan **membereskan kotak Lego campuran** tanpa gambar petunjuk.
+
+Kamu tidak tahu ada set apa saja di dalamnya. Tetapi roda sering ditemukan bersama setir, dan pohon bersama pagar. Kamu memindahkan satu keping, melihat apakah tumpukannya makin masuk akal, lalu memindahkan yang lain.
+
+Lama-lama terlihat ada "set mobil" dan "set taman". Tidak ada yang memberitahumu namanya. Dan satu bangunan bisa saja memakai keping dari dua set.`,
+
+  latihan: [
+    'Sebuah kata muncul 8 kali di topik A (total 100 kata) dan 1 kali di topik B (total 50). Dokumennya berisi 2 kata A dan 6 kata B. Dengan α = 0,1, β = 0,05, dan V = 18, topik mana yang lebih mungkin?',
+    'Tambahkan kata "panas" ke tema masak dan komputer. Di topik mana kata itu berakhir?',
+    'Ubah alfa menjadi 5. Bagaimana campuran topik setiap dokumen berubah?',
+    'Rancang cara memeriksa apakah topik dari dua benih "sama", walau nomornya berbeda.'
+  ]
+});
+
+TOPICS.push({
+  id: 'teks-vektor-kata',
+  judul: 'Vektor Kata: PPMI & Embedding',
+  kategori: 'teks',
+  tag: ['embedding', 'PPMI', 'ko-okurensi', 'vektor kata', 'word2vec', 'kosinus', 'semantik'],
+  ringkas: 'Kata yang muncul di lingkungan serupa cenderung bermakna serupa; dengan menghitung tetangganya, setiap kata menjadi vektor yang bisa dibandingkan.',
+
+  fungsi: `**Memberi komputer gambaran bahwa "kopi" lebih dekat ke "teh" daripada ke "kucing".**
+
+Terpakai di:
+
+- **Pencarian makna** — "notebook" menemukan "laptop"
+- **Masukan model bahasa** — lapisan pertama setiap transformer
+- **Sinonim otomatis** — memperluas kueri
+- **Rekomendasi** — barang yang dibeli di "kalimat" yang sama`,
+
+  feynman: {
+    inti: `Kamu tidak tahu arti kata "**zibo**". Lalu kamu membaca: "Ia minum segelas zibo hangat", "Zibo ini terlalu manis", "Zibo tumpah di meja". Tanpa kamus, kamu tahu zibo adalah **minuman**.
+
+Kamu menebak dari teman-teman katanya. "Kopi" dan "teh" jarang muncul di kalimat yang sama, tetapi mereka **bergaul dengan kata yang sama**: segelas, minum, panas. Itu yang membuat mereka mirip.
+
+Komputer bisa melakukan hal yang sama: untuk setiap kata, catat siapa saja temannya. Catatan itu menjadi deretan angka, dan deretan angka bisa dibandingkan.`,
+    istilah: [
+      { awam: 'kata dikenal dari pergaulannya', teknis: 'hipotesis distribusional' },
+      { awam: 'hitungan muncul berdekatan', teknis: 'ko-okurensi' },
+      { awam: 'lebih sering bersama daripada kebetulan', teknis: 'PMI / PPMI' },
+      { awam: 'deretan angka padat untuk satu kata', teknis: 'embedding' },
+      { awam: 'satu bentuk, beberapa arti', teknis: 'polisemi' }
+    ],
+    uji: [
+      'Kenapa "kopi" dan "teh" mirip, padahal jarang muncul bersama?',
+      'Kenapa lawan kata sering terlihat mirip?',
+      'Kenapa satu vektor per kata bermasalah untuk kata "bisa"?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membuat vektor kata dari teks sendiri dan mengetahui kapan hasilnya tidak bisa dipercaya.',
+    alat: ['Python', 'gensim, fastText, atau sentence-transformers untuk pekerjaan nyata', 'Teks sebanyak mungkin'],
+    langkah: [
+      { judul: 'Tentukan jendelanya',
+        isi: `Jendela 2 menangkap kata sejenis; jendela 5–10 menangkap tema yang sama.` },
+      { judul: 'Hitung ko-okurensi',
+        isi: `Untuk setiap kata, hitung kata lain yang berada di dalam jendelanya.` },
+      { judul: 'Ubah menjadi PPMI',
+        isi: `Tanpa ini, "di" dan "yang" menguasai semua vektor.` },
+      { judul: 'Ringkas dimensinya',
+        isi: `SVD memadatkan puluhan ribu kolom menjadi 100–300. Prinsipnya sama dengan PCA.` },
+      { judul: 'Periksa tetangga beberapa kata',
+        isi: `Pilih 20 kata yang kamu pahami, lalu lihat lima terdekatnya. Kalau banyak yang aneh, datanya kurang.` }
+    ],
+    cek: [
+      'Kata yang sangat jarang dibuang',
+      'Tetangga terdekat diperiksa mata',
+      'Kata berarti ganda dicatat',
+      'Ukuran korpusnya disebutkan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — mengenal kata dari pergaulannya',
+
+  konsep: `
+**Dari hitungan ke PPMI**
+
+Hitungan mentah dikuasai kata umum. PMI bertanya: **seberapa lebih sering** dua kata muncul bersama dibandingkan kalau keduanya saling bebas?
+
+**PMI(a, b) = log₂( P(a, b) / (P(a) · P(b)) )**
+
+Nilai negatif biasanya tidak andal, jadi diganti nol. Itulah PPMI (positive PMI).
+
+**Dari jarang ke padat**
+
+Vektor PPMI sepanjang kosakata dan kebanyakan berisi nol. Dua cara memadatkannya:
+
+- **SVD** — meringkas matriksnya
+- **word2vec** — melatih model kecil yang menebak kata dari tetangganya
+
+Keduanya berkerabat: word2vec dengan sampel negatif pada dasarnya memfaktorkan matriks PMI yang digeser.
+
+**Batas vektor statis**
+
+- **Satu kata, satu vektor** — "bisa" ular dan "bisa" mampu bercampur
+- **Lawan kata mirip** — "panas" dan "dingin" punya teman yang sama
+- **Bias ikut terbawa** — kalau teks latihnya berprasangka, vektornya juga
+
+**Embedding kontekstual**
+
+Transformer memberi vektor berbeda untuk kata yang sama di kalimat berbeda. Untuk pencarian, yang dipakai biasanya **vektor kalimat**, disimpan di basis data vektor, lalu dicari tetangga terdekatnya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`def ppmi(korpus):
+    c, n = hitung(korpus)            # pasangan dan total tiap kata
+    t = sum(n.values())
+    v = {a: {} for a in n}
+    for (a, b), f in c.items():
+        p = math.log2(f * t / (n[a] * n[b]))
+        if p > 0:
+            v[a][b] = p
+    return v`,
+      penjelasan: `
+**Bagian 1**: dari 3.000 kalimat buatan, "kucing" dan "anjing" **tidak pernah** berada di kalimat yang sama.
+
+**Bagian 2**: menurut hitungan mentah, teman utama "kucing" adalah "di". PPMI menurunkannya dan menaikkan "memberi", "makan", serta "berlari".
+
+**Bagian 3**: kucing–anjing tetap mendapat 1,00, karena temannya sama. Kucing–budi 0,45 karena keduanya tidur dan muncul di kalimat memberi makan. Kucing–kopi 0,00.
+
+**Bagian 5**: "panas" dan "dingin" mendapat 0,70. Kemiripan di sini berarti **bisa saling menggantikan di kalimat**, bukan berarti sama artinya.
+
+**Bagian 6**: dengan 30 kalimat pun polanya masih terlihat, karena kalimatnya hanya dibuat dari tujuh pola. Teks nyata jauh lebih beragam dan memerlukan jauh lebih banyak data.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Vektor kata dari hitungan tetangga: PPMI dan
+# kemiripan kosinus.
+# ============================================
+import math
+import random
+from collections import Counter
+
+acak = random.Random(10)
+hewan = ["kucing", "anjing", "kelinci"]
+minum = ["kopi", "teh", "susu"]
+orang = ["budi", "sari", "andi"]
+pola = [
+    lambda: [acak.choice(orang), "memberi", "makan", acak.choice(hewan)],
+    lambda: [acak.choice(hewan), "tidur", "di", "sofa"],
+    lambda: [acak.choice(hewan), "berlari", "di", "taman"],
+    lambda: [acak.choice(orang), "minum", acak.choice(minum), "panas"],
+    lambda: ["segelas", acak.choice(minum), "di", "meja"],
+    lambda: [acak.choice(orang), "membeli", acak.choice(minum)],
+    lambda: [acak.choice(orang), "tidur", "di", "kamar"],
+]
+korpus = [acak.choice(pola)() for _ in range(3000)]
+bersama = sum("kucing" in k and "anjing" in k for k in korpus)
+print("1)", len(korpus), "kalimat; 'kucing' dan 'anjing' dalam satu"
+      " kalimat:", bersama)
+
+
+def hitung(korpus, jendela=2):
+    c, n = Counter(), Counter()
+    for k in korpus:
+        for i, a in enumerate(k):
+            for j in range(max(0, i - jendela),
+                           min(len(k), i + jendela + 1)):
+                if i != j:
+                    c[a, k[j]] += 1
+                    n[a] += 1
+    return c, n
+
+
+def ppmi(korpus):
+    c, n = hitung(korpus)
+    t = sum(n.values())
+    v = {a: {} for a in n}
+    for (a, b), f in c.items():
+        p = math.log2(f * t / (n[a] * n[b]))
+        if p > 0:
+            v[a][b] = p
+    return v
+
+
+def kosinus(a, b):
+    d = sum(x * b.get(k, 0) for k, x in a.items())
+    return d / math.sqrt(sum(x * x for x in a.values())
+                         * sum(x * x for x in b.values()))
+
+
+V = ppmi(korpus)
+print("\n2) Tetangga kata 'kucing' menurut hitungan dan PPMI")
+c, n = hitung(korpus)
+t = [(f, b) for (a, b), f in c.items() if a == "kucing"]
+print("  hitungan:", [(b, f) for f, b in sorted(t, reverse=True)[:4]])
+print("  PPMI    :", [(b, round(x, 2)) for b, x in
+                      sorted(V["kucing"].items(),
+                             key=lambda s: -s[1])[:4]])
+
+print("\n3) Kemiripan kosinus")
+for a, b in (("kucing", "anjing"), ("kopi", "teh"), ("budi", "sari"),
+             ("kucing", "budi"), ("kucing", "kopi")):
+    print(f"  {a:<7}- {b:<7}: {kosinus(V[a], V[b]):.2f}")
+
+print("\n4) Kata paling mirip")
+for a in ("susu", "andi", "sofa"):
+    s = sorted(((kosinus(V[a], V[b]), b) for b in V if b != a),
+               reverse=True)[:2]
+    print(f"  {a}:", [(b, round(x, 2)) for x, b in s])
+
+print("\n5) Lawan kata ikut terlihat mirip")
+k2 = korpus + [["kopi", "ini", acak.choice(["panas", "dingin"]),
+                "sekali"] for _ in range(300)]
+W = ppmi(k2)
+print(f"  panas - dingin: {kosinus(W['panas'], W['dingin']):.2f}")
+print("\n6) Data sedikit: 30 kalimat saja")
+W = ppmi(korpus[:30])
+print(f"  kucing - anjing: {kosinus(W['kucing'], W['anjing']):.2f}"
+      f"   kucing - budi: {kosinus(W['kucing'], W['budi']):.2f}")`
+  },
+
+  output: `1) 3000 kalimat; 'kucing' dan 'anjing' dalam satu kalimat: 0
+
+2) Tetangga kata 'kucing' menurut hitungan dan PPMI
+  hitungan: [('di', 282), ('tidur', 141), ('berlari', 141), ('memberi', 133)]
+  PPMI    : [('memberi', 1.88), ('makan', 1.88), ('berlari', 1.87), ('tidur', 0.96)]
+
+3) Kemiripan kosinus
+  kucing - anjing : 1.00
+  kopi   - teh    : 0.99
+  budi   - sari   : 0.99
+  kucing - budi   : 0.45
+  kucing - kopi   : 0.00
+
+4) Kata paling mirip
+  susu: [('kopi', 1.0), ('teh', 0.99)]
+  andi: [('budi', 1.0), ('sari', 0.98)]
+  sofa: [('kamar', 1.0), ('kucing', 0.37)]
+
+5) Lawan kata ikut terlihat mirip
+  panas - dingin: 0.70
+
+6) Data sedikit: 30 kalimat saja
+  kucing - anjing: 0.98   kucing - budi: 0.48`,
+
+  proyek: [
+    {
+      nama: 'Vektor dari situs ini: "akar" ternyata bukan milik pohon',
+      isi: `Kubuat vektor 100 dimensi dari 299 topik situs ini, untuk 1.892 kata yang muncul sedikitnya 15 kali, dengan jendela 5. Tetangga terdekatnya:
+
+| Kata | Tetangga terdekat |
+|---|---|
+| kunci | privat (0,77), publik (0,60) |
+| memori | cache (0,70), register, CPU |
+| pohon | tree (0,67), BST, simpul |
+| warna | terang (0,68), piksel, cahaya |
+| **akar** | **simpangan (0,67)**, bakunya, populasi |
+| **stok** | simpangan (0,46), pendaftaran, tunggu |
+
+Kebanyakan masuk akal, dan "pohon" bahkan menemukan padanan Inggrisnya. Tetapi "akar" mengarah ke statistika, dari "akar kuadrat" di rumus simpangan baku, dan bukan ke simpul akar pada pohon. Satu vektor harus memilih satu suasana, dan yang lebih sering menang.
+
+"Stok" menunjukkan masalah lain: tetangganya tidak jelas dan skornya rendah. Itu tanda **datanya kurang**. Dua ratus ribu kata terdengar banyak, padahal vektor kata yang umum dipakai dilatih dengan miliaran.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membaca kemiripan kosinus sebagai kesamaan arti.',
+      kenapa: 'Lawan kata punya lingkungan yang sama.',
+      benar: 'Sebut "dipakai di konteks yang serupa".'
+    },
+    {
+      salah: 'Melatih vektor dari ratusan kalimat nyata.',
+      kenapa: 'Kebanyakan kata terlalu jarang untuk punya teman yang stabil.',
+      benar: 'Pakai vektor yang sudah dilatih, lalu sesuaikan kalau perlu.'
+    },
+    {
+      salah: 'Memakai hitungan mentah sebagai vektor.',
+      kenapa: 'Kata umum menguasai semuanya.',
+      benar: 'Pakai PPMI atau bobot sejenis.'
+    },
+    {
+      salah: 'Mencampur vektor dari dua model.',
+      kenapa: 'Setiap model punya ruangnya sendiri, sehingga angkanya tidak sebanding.',
+      benar: 'Buat vektor dokumen dan kueri dengan model yang sama.'
+    }
+  ],
+
+  analogi: `Bayangkan **denah tempat duduk pesta pernikahan** selama bertahun-tahun.
+
+Kamu tidak kenal siapa pun, tetapi kamu mencatat siapa duduk dekat siapa. Dua orang yang tidak pernah duduk bersebelahan ternyata selalu dikelilingi orang yang sama. Kemungkinan mereka punya peran serupa: sama-sama penyanyi, sama-sama penghulu.
+
+Orang yang punya dua peran, misalnya penyanyi sekaligus sepupu mempelai, akan tampak membingungkan di catatanmu. Itulah kata berarti ganda.`,
+
+  latihan: [
+    'Kata A muncul 100 kali, B 50 kali, bersama 20 kali, dari 10.000 pasangan. Hitung PMI-nya.',
+    'Tambahkan kalimat tentang "bisa ular" dan "bisa berenang". Kata apa yang menjadi tetangga "bisa"?',
+    'Ubah jendela menjadi 1, lalu bandingkan kemiripan kucing–budi. Jelaskan perubahannya.',
+    'Bagaimana cara memakai gagasan ini untuk merekomendasikan barang dari riwayat belanja?'
+  ]
+});
+
+TOPICS.push({
+  id: 'teks-ekstraksi',
+  judul: 'Ekstraksi Informasi & Peringkasan',
+  kategori: 'teks',
+  tag: ['regex', 'ekstraksi informasi', 'NER', 'PMI', 'TextRank', 'ringkasan', 'presisi recall'],
+  ringkas: 'Ekstraksi mengubah teks bebas menjadi baris data dengan pola dan statistik, sedangkan peringkasan memilih kalimat yang paling terhubung dengan kalimat lainnya.',
+
+  fungsi: `**Mengambil data terstruktur dari tulisan, dan memadatkan tulisan panjang.**
+
+Terpakai di:
+
+- **Pesanan lewat chat** — barang, ukuran, harga, tanggal
+- **Struk dan faktur** — setelah OCR
+- **Daftar pustaka** — DOI, tahun, dan ISSN
+- **Ringkasan dokumen** — kalimat kunci dari laporan panjang`,
+
+  feynman: {
+    inti: `Kamu punya setumpuk surat dan sebuah **formulir kosong**: nama, tanggal, jumlah. Tugasmu membaca setiap surat dan mengisi formulirnya. Itulah ekstraksi informasi.
+
+Untuk tanggal dan harga, kamu tidak perlu memahami suratnya. Cukup cari **bentuknya**: angka, garis miring, angka. Pola bentuk seperti ini ditulis sebagai regex. Untuk nama orang atau tempat, bentuk saja tidak cukup; di situ diperlukan model yang belajar dari contoh.
+
+Meringkas lain lagi. Anggap setiap kalimat adalah warga desa, dan dua kalimat berteman kalau memakai kata yang sama. Kalimat yang **temannya paling banyak** biasanya mewakili isi seluruhnya.`,
+    istilah: [
+      { awam: 'mencari menurut bentuknya', teknis: 'regular expression (regex)' },
+      { awam: 'mengenali nama orang, tempat, lembaga', teknis: 'NER (named entity recognition)' },
+      { awam: 'dua kata yang terlalu sering bersama untuk kebetulan', teknis: 'kolokasi' },
+      { awam: 'kalimat yang paling banyak terhubung', teknis: 'TextRank' },
+      { awam: 'memilih kalimat asli, tidak menulis baru', teknis: 'ringkasan ekstraktif' }
+    ],
+    uji: [
+      'Kapan regex cukup, dan kapan diperlukan model?',
+      'Kenapa presisi dan recall harus dilaporkan keduanya?',
+      'Apa beda ringkasan ekstraktif dan abstraktif?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa mengambil data dari teks bebas dan mengukur ketepatannya.',
+    alat: ['Python dengan modul re', 'spaCy atau model NER untuk nama', '50 contoh yang sudah ditandai manual'],
+    langkah: [
+      { judul: 'Tentukan formulirnya',
+        isi: `Tulis kolom yang dicari, tipenya, dan apa yang dilakukan kalau tidak ada.` },
+      { judul: 'Kumpulkan ragam penulisannya',
+        isi: `Rp50.000, 50rb, 50 ribu, 50k, dan 1,5 juta. Kumpulkan dari data nyata.` },
+      { judul: 'Tulis pola dan ujinya sekaligus',
+        isi: `Setiap ragam menjadi satu kasus uji, termasuk contoh yang **tidak** boleh cocok.` },
+      { judul: 'Ubah ke bentuk baku',
+        isi: `Harga menjadi bilangan bulat dan tanggal menjadi YYYY-MM-DD. Tolak yang tidak masuk akal.` },
+      { judul: 'Ukur presisi dan recall',
+        isi: `Bandingkan dengan 50 contoh yang ditandai manual. Simpan teks aslinya untuk diperiksa ulang.` }
+    ],
+    cek: [
+      'Ada contoh negatif di kasus uji',
+      'Tanggal yang tidak mungkin ditolak',
+      'Nilai yang tidak ditemukan dibedakan dari nol',
+      'Hasil penting ditinjau manusia sebelum dipakai'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — dari tulisan bebas menjadi baris tabel',
+
+  konsep: `
+**Tiga tingkat ekstraksi**
+
+- **Pola** — regex; tepat, cepat, dan rapuh terhadap ragam baru
+- **Statistik** — mencari frasa yang berulang tidak wajar
+- **Model** — NER atau LLM; lentur, lebih mahal, dan bisa mengarang
+
+**Regex yang sering dipakai**
+
+- \`\\d{1,2}\` — satu atau dua angka
+- \`(?:rb|ribu)\` — salah satu, tanpa disimpan sebagai grup
+- \`\\b\` — batas kata, supaya "s" tidak cocok di tengah kata
+- \`\\s?\` — boleh ada satu spasi
+
+Hindari pengulangan bertumpuk seperti \`(a+)+\`. Pada masukan tertentu waktunya meledak, dan itu bisa dipakai untuk melumpuhkan server (ReDoS).
+
+**Frasa khas dengan PMI**
+
+Sama seperti di Vektor Kata, tetapi untuk pasangan yang **bersebelahan**. PMI melebih-lebihkan pasangan langka, jadi beri syarat minimal kemunculan.
+
+**TextRank**
+
+1. Setiap kalimat menjadi simpul.
+2. Bobot sisi = banyak kata yang sama, dibagi panjang kalimatnya.
+3. Jalankan PageRank: kalimat penting kalau terhubung dengan kalimat penting.
+
+**Ekstraktif dan abstraktif**
+
+Ringkasan ekstraktif memilih kalimat asli, jadi kalimatnya tidak mungkin dikarang, tetapi sambungannya bisa janggal. Ringkasan abstraktif, seperti buatan LLM, menulis kalimat baru yang lebih enak dibaca, tetapi **bisa menambahkan hal yang tidak ada**. Periksa angka dan namanya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`UANG = r"rp\s?([\d.]+)|(\d+)\s?(?:rb|ribu)"
+m = re.search(UANG, s)
+uang = (int(m[1].replace(".", "")) if m[1] else int(m[2]) * 1000)
+
+# TextRank: 100 putaran PageRank antarkalimat
+r = [0.15 / n + 0.85 * sum(S[j][i] / sum(S[j]) * r[j]
+     for j in range(n) if sum(S[j])) for i in range(n)]`,
+      penjelasan: `
+**Bagian 1**: tiga pesan dengan gaya berbeda menjadi tiga baris seragam. Pesan ketiga dikenali sebagai pertanyaan, dan tanggalnya kosong.
+
+**Bagian 2**: "kunci tamu" dan "basis data" ditemukan sebagai frasa. "Data menyimpan" ikut muncul dan itu **salah**: hanya potongan kalimat yang kebetulan berulang. Teks sependek ini terlalu sedikit untuk PMI.
+
+**Bagian 3**: kalimat tentang diskon kopi berada di urutan terakhir (0,025), karena tidak berbagi kata dengan yang lain. Kalimat teratasnya menyebut kunci, basis data, dan baris sekaligus.
+
+**Bagian 4**: "3 ribu lembar" dibaca sebagai uang (presisi 2/3), sedangkan "1,5 juta" dan "100k" terlewat (recall 2/4). Pola yang tampak sempurna di tiga contoh ternyata bocor di contoh keempat.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Dari teks bebas menjadi data: regex, frasa
+# khas (PMI), dan ringkasan TextRank.
+# ============================================
+import math
+import re
+from collections import Counter
+
+chat = """Kak pesan 2 kaos hitam ukuran L, transfer Rp150.000 tgl 3/12/2026
+order 1 hoodie abu ukuran XL ya, sudah bayar 275rb tanggal 04-12-2026
+mau tanya, kaos putih ukuran M masih ada? harganya 75 ribu kan"""
+
+print("1) Mengambil data dari pesan")
+UANG = r"rp\s?([\d.]+)|(\d+)\s?(?:rb|ribu)"
+for b in chat.split("\n"):
+    s = b.lower()
+    m = re.search(UANG, s)
+    uang = (int(m[1].replace(".", "")) if m[1] else int(m[2]) * 1000)
+    uk = re.search(r"ukuran (xl|l|m|s)\b", s)
+    tg = re.search(r"(\d{1,2})[/-](\d{1,2})[/-](\d{4})", s)
+    jenis = "pesan" if re.search(r"\b(pesan|order)\b", s) else "tanya"
+    print(f"  {jenis:<5} | {uk[1].upper():<2} | {uang:7} |",
+          f"{tg[3]}-{int(tg[2]):02}-{int(tg[1]):02}" if tg else "-")
+
+artikel = """Basis data menyimpan data dalam tabel yang saling terhubung.
+Kunci utama membedakan setiap baris di dalam tabel.
+Kunci tamu menghubungkan satu tabel dengan tabel lain.
+Tanpa kunci tamu, basis data bisa menyimpan baris yang kehilangan induknya.
+Kopi di kantin sedang diskon hari ini.
+Indeks membuat pencarian baris di tabel basis data menjadi cepat."""
+kalimat = artikel.split("\n")
+UMUM = set("yang di dan dalam dengan satu bisa ini setiap menjadi"
+           " tanpa lain saling".split())
+tok = [[k for k in re.findall(r"[a-z]+", s.lower())
+        if k not in UMUM] for s in kalimat]
+
+print("\n2) Frasa khas dengan PMI (muncul minimal 2 kali)")
+satu = Counter(k for t in tok for k in t)
+dua = Counter(p for t in tok for p in zip(t, t[1:]))
+n1, n2 = sum(satu.values()), sum(dua.values())
+for (a, b), f in dua.items():
+    if f >= 2:
+        print(f"  {a} {b}: {f} kali, PMI"
+              f" {math.log2(f / n2 / (satu[a] / n1 * satu[b] / n1)):.2f}")
+
+print("\n3) Ringkasan: TextRank antarkalimat")
+
+
+def mirip(a, b):
+    a, b = set(a), set(b)
+    return len(a & b) / (math.log(len(a)) + math.log(len(b)))
+
+
+n = len(tok)
+S = [[mirip(tok[i], tok[j]) if i != j else 0 for j in range(n)]
+     for i in range(n)]
+r = [1 / n] * n
+for _ in range(100):
+    r = [0.15 / n + 0.85 * sum(S[j][i] / sum(S[j]) * r[j]
+         for j in range(n) if sum(S[j])) for i in range(n)]
+for i in sorted(range(n), key=lambda i: -r[i]):
+    print(f"  {r[i]:.3f}  {kalimat[i]}")
+
+print("\n4) Menilai ekstraksi harga pada 5 pesan baru")
+uji = [("total 50rb", 50000), ("Rp 1.250.000 lunas", 1250000),
+       ("harganya 1,5 juta", 1500000), ("kirim 3 ribu lembar", None),
+       ("dp 100k dulu ya", 100000)]
+benar = dapat = 0
+for s, y in uji:
+    m = re.search(UANG, s.lower())
+    h = (int(m[1].replace(".", "")) if m[1] else int(m[2]) * 1000)\
+        if m else None
+    dapat += h is not None
+    benar += h is not None and h == y
+    print(f"  {s:<22} -> {h}")
+print(f"  presisi {benar}/{dapat}, recall"
+      f" {benar}/{sum(y is not None for _, y in uji)}")`
+  },
+
+  output: `1) Mengambil data dari pesan
+  pesan | L  |  150000 | 2026-12-03
+  pesan | XL |  275000 | 2026-12-04
+  tanya | M  |   75000 | -
+
+2) Frasa khas dengan PMI (muncul minimal 2 kali)
+  basis data: 3 kali, PMI 3.46
+  data menyimpan: 2 kali, PMI 3.46
+  baris tabel: 2 kali, PMI 2.56
+  kunci tamu: 2 kali, PMI 3.88
+
+3) Ringkasan: TextRank antarkalimat
+  0.193  Tanpa kunci tamu, basis data bisa menyimpan baris yang kehilangan induknya.
+  0.174  Indeks membuat pencarian baris di tabel basis data menjadi cepat.
+  0.168  Basis data menyimpan data dalam tabel yang saling terhubung.
+  0.155  Kunci utama membedakan setiap baris di dalam tabel.
+  0.143  Kunci tamu menghubungkan satu tabel dengan tabel lain.
+  0.025  Kopi di kantin sedang diskon hari ini.
+
+4) Menilai ekstraksi harga pada 5 pesan baru
+  total 50rb             -> 50000
+  Rp 1.250.000 lunas     -> 1250000
+  harganya 1,5 juta      -> None
+  kirim 3 ribu lembar    -> 3000
+  dp 100k dulu ya        -> None
+  presisi 2/3, recall 2/4`,
+
+  proyek: [
+    {
+      nama: 'Membaca identitas 26 jurnal secara otomatis (proyek Fuzzy kelompok)',
+      isi: `Untuk artikel Fuzzy, kelompokku mengumpulkan 26 berkas PDF jurnal. Untuk catatan ini kuambil teks dua halaman pertamanya, lalu kucari identitasnya dengan regex:
+
+| Yang dicari | Ditemukan di |
+|---|---|
+| tahun 20xx | 25 berkas |
+| kata "abstrak" atau "abstract" | 22 berkas |
+| DOI | 19 berkas |
+| kata kunci | 19 berkas |
+| ISSN | 12 berkas |
+
+DOI-nya rapi: setiap berkas yang punya hanya memuat **satu** DOI yang berbeda, jadi bisa langsung dipakai untuk mencari data pustakanya. Tahun kebalikannya. Hampir semua berkas cocok, tetapi totalnya 160 kecocokan, karena tahun kutipan ikut terambil. **Mudah ditemukan tidak sama dengan mudah ditafsirkan.**
+
+Dengan membandingkan potongan lima kata berurutan, ketahuan juga bahwa dua berkas berisi teks yang sama persis di halaman-halaman itu, walau namanya berbeda. Jadi jurnal uniknya 25. Tujuh berkas tanpa DOI tetap harus diperiksa manual.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menguji regex hanya dengan contoh yang cocok.',
+      kenapa: 'Kecocokan palsu tidak akan pernah terlihat.',
+      benar: 'Sertakan contoh yang harus ditolak.'
+    },
+    {
+      salah: 'Mengisi nol kalau data tidak ditemukan.',
+      kenapa: 'Harga nol dan harga tidak diketahui menjadi sama.',
+      benar: 'Simpan sebagai kosong (NULL), lalu tandai untuk diperiksa.'
+    },
+    {
+      salah: 'Memakai regex untuk mengurai HTML atau nama orang.',
+      kenapa: 'Bentuknya terlalu beragam dan bersarang.',
+      benar: 'Pakai pengurai HTML, atau model NER untuk nama.'
+    },
+    {
+      salah: 'Memercayai ringkasan LLM tanpa memeriksa.',
+      kenapa: 'Angka atau nama bisa berubah atau dikarang.',
+      benar: 'Cocokkan setiap angka dengan teks aslinya.'
+    }
+  ],
+
+  analogi: `Bayangkan **petugas pos** yang menyortir surat.
+
+Untuk kode pos, ia tidak membaca suratnya. Ia mencari lima angka berurutan di pojok amplop. Cepat dan hampir selalu benar, sampai ada orang yang menulis nomor telepon di tempat itu.
+
+Untuk surat tanpa kode pos, ia harus **membaca** alamatnya dan memakai pengetahuannya tentang kota. Lebih lambat, dan kadang salah tebak. Sistem yang baik memakai cara pertama kalau bisa, dan cara kedua kalau terpaksa.`,
+
+  latihan: [
+    'Perbaiki pola UANG supaya mengenali "1,5 juta" dan "100k", tetapi menolak "3 ribu lembar".',
+    'Tulis regex untuk plat nomor kendaraan Indonesia, beserta tiga contoh yang harus ditolak.',
+    'Tambahkan pemeriksaan supaya tanggal 31/02/2026 ditolak.',
+    'Bandingkan ringkasan TextRank dua kalimat dengan ringkasan buatanmu sendiri. Apa yang hilang?'
+  ]
+});

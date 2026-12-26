@@ -1,0 +1,1601 @@
+/* ============================================================
+   akuntansi.js — materi Pengantar Akuntansi
+   (IF21A09, mata kuliah pilihan)
+
+   ============================================================
+   CATATAN KEJUJURAN — HARAP DIBACA
+   ============================================================
+   Mata kuliah ini (2 SKS) BELUM diambil, jadi belum ada slide
+   atau RPS dosen. Kerangkanya disusun dari pokok bahasan yang
+   lazim dan dari rujukan:
+
+     - Weygandt, Kimmel & Kieso, Accounting Principles
+     - Horngren, Datar & Rajan, Cost Accounting
+     - Standar Akuntansi Keuangan (PSAK), dengan penomoran baru
+       yang berlaku sejak 2024: PSAK 201 (dulu 1), 202 (dulu 14),
+       207 (dulu 2), dan 216 (dulu 16)
+     - SAK EMKM, standar untuk usaha mikro, kecil, dan menengah
+
+   Titik impas, margin, dan arus kas dasar ada di Kewirausahaan,
+   NPV dan payback ada di Analisis & Perancangan Sistem; di sini
+   tidak diulang. Perpajakan sengaja tidak dibahas karena
+   aturannya sering berubah. Catatan ini bahan belajar, bukan
+   nasihat keuangan.
+
+   Semua contoh ditulis dengan Python murni tanpa pustaka
+   tambahan, memakai angka BUATAN, dan isi `output` disalin dari
+   hasil eksekusinya. Percobaan di "Dari Proyekku" dijalankan
+   ulang untuk catatan ini memakai angka atau aturan dari tugas
+   kuliah; percobaan itu bukan bagian dari tugas aslinya.
+   ============================================================ */
+
+TOPICS.push({
+  id: 'akun-persamaan',
+  judul: 'Persamaan Akuntansi, Debit & Kredit',
+  kategori: 'akun',
+  tag: ['akuntansi', 'debit', 'kredit', 'persamaan akuntansi', 'aset', 'ekuitas', 'pembukuan berpasangan'],
+  ringkas: 'Setiap kejadian keuangan dicatat di dua sisi yang selalu sama besar; dari situ lahir debit, kredit, dan seluruh laporan keuangan.',
+
+  fungsi: `**Mencatat keuangan sedemikian rupa sehingga kesalahan mudah ketahuan dan asal setiap rupiah bisa dijelaskan.**
+
+Terpakai di:
+
+- **Usaha apa pun** — dari warung sampai bank
+- **Program kasir dan ERP** — setiap transaksi menghasilkan jurnal
+- **Bendahara organisasi** — uang ada berapa, dan dari mana
+- **Merancang basis data keuangan** — tabel jurnal yang benar bentuknya`,
+
+  feynman: {
+    inti: `Kamu membuka warung dengan tabungan Rp5 juta dan pinjaman dari kakak Rp3 juta. Di laci ada Rp8 juta. Ada dua cara menceritakan uang yang sama: **wujudnya** (Rp8 juta tunai) dan **asalnya** (Rp5 juta milikmu, Rp3 juta milik kakak).
+
+Sekarang kamu membeli kulkas Rp2 juta. Wujudnya berubah: tunai Rp6 juta, kulkas Rp2 juta. Jumlahnya tetap 8, dan asalnya tidak berubah.
+
+Itu saja rahasianya. Apa pun yang terjadi, kedua cerita harus selalu berjumlah sama. Kalau tidak sama, ada yang salah tulis.`,
+    istilah: [
+      { awam: 'yang dimiliki dan berguna nanti', teknis: 'aset' },
+      { awam: 'yang harus dibayar kepada orang lain', teknis: 'liabilitas (utang)' },
+      { awam: 'bagian pemilik', teknis: 'ekuitas (modal)' },
+      { awam: 'sisi kiri dan sisi kanan catatan', teknis: 'debit dan kredit' },
+      { awam: 'pemilik mengambil uang untuk dirinya', teknis: 'prive' }
+    ],
+    uji: [
+      'Kenapa membeli kulkas tunai tidak mengurangi kekayaan?',
+      'Kenapa meminjam uang bukan pendapatan?',
+      'Kenapa "debit" tidak berarti "bertambah"?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menganalisis satu kejadian, menentukan akun yang berubah, dan menulis jurnalnya dengan seimbang.',
+    alat: ['Kertas dan pensil', 'Lembar kerja', 'Python untuk memeriksa'],
+    langkah: [
+      { judul: 'Tanya apa yang berubah',
+        isi: `Paling sedikit dua hal. Kalau baru ketemu satu, cari lagi.` },
+      { judul: 'Tentukan jenisnya',
+        isi: `Aset, utang, ekuitas, pendapatan, atau beban.` },
+      { judul: 'Tentukan arahnya',
+        isi: `Bertambah atau berkurang.` },
+      { judul: 'Pilih sisinya',
+        isi: `Aset dan beban bertambah di debit; utang, ekuitas, dan pendapatan di kredit.` },
+      { judul: 'Periksa jumlahnya',
+        isi: `Debit sama dengan kredit, tanpa kecuali.` }
+    ],
+    cek: [
+      'Setiap jurnal seimbang',
+      'Uang pemilik terpisah dari uang usaha',
+      'Pinjaman tidak dicatat sebagai pendapatan',
+      'Setiap jurnal punya bukti'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — sepuluh kejadian, persamaannya tidak pernah goyah',
+
+  konsep: `
+**Persamaannya**
+
+Aset = Utang + Ekuitas. Ekuitas bertambah oleh setoran pemilik dan pendapatan, berkurang oleh beban dan prive. Jadi bentuk lengkapnya: Aset + Beban + Prive = Utang + Modal + Pendapatan.
+
+Semua yang ada di sisi **kiri** bertambah di debit. Semua yang di sisi **kanan** bertambah di kredit. Tidak ada aturan lain yang perlu dihafal.
+
+**Kenapa terasa terbalik dengan bank**
+
+Saat menabung, bank menulis "kredit" di rekeningmu. Itu karena bank menulis dari **sudut pandangnya**: tabunganmu adalah utang bank kepadamu, dan utang bertambah di kredit. Di pembukuanmu sendiri, kejadian yang sama adalah debit kas.
+
+**Tiga anggapan dasar**
+
+- **Kesatuan usaha** — dompet pemilik bukan kas usaha
+- **Kelangsungan usaha** — dianggap terus berjalan, jadi mesin tidak dinilai harga loak
+- **Periode** — hidup usaha dipotong per bulan atau tahun supaya bisa dinilai
+
+**Untuk programmer**
+
+| Kolom | Catatan |
+|---|---|
+| nomor jurnal | satu nomor, beberapa baris |
+| akun | menunjuk ke daftar akun |
+| debit, kredit | bilangan bulat rupiah, bukan pecahan |
+
+Pastikan jumlah debit sama dengan kredit **sebelum** disimpan, dalam satu transaksi basis data. Bilangan pecahan biner tidak bisa menyimpan 0,1 dengan tepat, jadi jangan dipakai untuk uang.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`for a, v in debit:
+    saldo[a] += v
+for a, v in kredit:
+    saldo[a] -= v
+assert A == U + E`,
+      penjelasan: `
+**Bagian 1**: membeli mesin seharga 6.000 dengan separuh utang membuat aset naik 3.000, bukan 6.000, karena kasnya berkurang 3.000. Saat pelanggan melunasi, **tidak ada angka yang berubah**: piutang menjadi kas. Yang jurnalnya tidak seimbang ditolak.
+
+**Bagian 2**: tiga jenis bertambah di debit, tiga di kredit.
+
+**Bagian 3**: laba bulan itu 2.000, tetapi kasnya 6.300. Selisihnya bukan kesalahan. Setoran pemilik bukan pendapatan, membeli mesin bukan beban, dan jasa yang belum dibayar sudah menjadi pendapatan.
+
+**Bagian 4**: dari pasangan akunnya saja, kejadiannya bisa ditebak. Jurnal adalah bahasa.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Persamaan akuntansi: setiap kejadian dicatat
+# di dua sisi, dan keduanya selalu sama.
+# ============================================
+SIFAT = {"kas": "aset", "piutang": "aset", "perlengkapan": "aset",
+         "peralatan": "aset", "utang": "utang", "modal": "ekuitas",
+         "prive": "prive", "pendapatan": "pendapatan",
+         "beban gaji": "beban", "beban sewa": "beban"}
+NORMAL = {"aset": "debit", "beban": "debit", "prive": "debit",
+          "utang": "kredit", "ekuitas": "kredit", "pendapatan": "kredit"}
+saldo = dict.fromkeys(SIFAT, 0)            # debit positif
+
+
+def catat(ket, debit, kredit):
+    """debit/kredit: [(akun, rupiah), ...]"""
+    if sum(v for _, v in debit) != sum(v for _, v in kredit):
+        return f"DITOLAK, tidak seimbang: {ket}"
+    for a, v in debit:
+        saldo[a] += v
+    for a, v in kredit:
+        saldo[a] -= v
+    j = lambda *s: sum(x if NORMAL[SIFAT[a]] == "debit" else -x
+                       for a, x in saldo.items() if SIFAT[a] in s)
+    A, U = j("aset"), j("utang")
+    E = j("ekuitas") + j("pendapatan") - j("beban") - j("prive")
+    assert A == U + E
+    return f"{ket:<34} {A:6} = {U:5} + {E:6}"
+
+
+print("1) Warung cuci sepatu, bulan pertama (ribu rupiah)")
+print(f"   {'':<34} {'aset':>6} = utang + ekuitas")
+for t in [("pemilik menyetor modal", [("kas", 10000)], [("modal", 10000)]),
+          ("beli mesin, separuh utang", [("peralatan", 6000)],
+           [("kas", 3000), ("utang", 3000)]),
+          ("beli sabun tunai", [("perlengkapan", 500)], [("kas", 500)]),
+          ("jasa selesai, dibayar tunai", [("kas", 2500)],
+           [("pendapatan", 2500)]),
+          ("jasa selesai, belum dibayar", [("piutang", 1500)],
+           [("pendapatan", 1500)]),
+          ("pelanggan melunasi", [("kas", 1000)], [("piutang", 1000)]),
+          ("bayar gaji", [("beban gaji", 1200)], [("kas", 1200)]),
+          ("bayar sewa", [("beban sewa", 800)], [("kas", 800)]),
+          ("cicil utang mesin", [("utang", 1000)], [("kas", 1000)]),
+          ("pemilik mengambil uang", [("prive", 700)], [("kas", 700)])]:
+    print("  ", catat(*t))
+print("  ", catat("salah ketik", [("kas", 500)], [("pendapatan", 50)]))
+
+print("\n2) Sisi mana yang menambah?")
+for s in NORMAL:
+    print(f"   {s:<11} bertambah di {NORMAL[s]}")
+
+print("\n3) Untung dan uang di tangan bukan hal yang sama")
+laba = -saldo["pendapatan"] - saldo["beban gaji"] - saldo["beban sewa"]
+print(f"   laba bulan ini      : {laba}")
+print(f"   perubahan kas       : {saldo['kas']}")
+print(f"   yang bukan laba     : setoran +10000, mesin -4000, sabun -500,"
+      f" prive -700, belum ditagih -500")
+print("   dijumlah            :", laba + 10000 - 4000 - 500 - 700 - 500)
+
+print("\n4) Menebak kejadian dari jurnalnya")
+for d, k, arti in (("kas", "piutang", "pelanggan melunasi"),
+                   ("beban gaji", "utang", "gaji belum dibayar"),
+                   ("perlengkapan", "utang", "beli sabun, bayar nanti"),
+                   ("utang", "kas", "melunasi utang")):
+    print(f"   {d} (D) / {k} (K): {arti}")`
+  },
+
+  output: `1) Warung cuci sepatu, bulan pertama (ribu rupiah)
+                                        aset = utang + ekuitas
+   pemilik menyetor modal              10000 =     0 +  10000
+   beli mesin, separuh utang           13000 =  3000 +  10000
+   beli sabun tunai                    13000 =  3000 +  10000
+   jasa selesai, dibayar tunai         15500 =  3000 +  12500
+   jasa selesai, belum dibayar         17000 =  3000 +  14000
+   pelanggan melunasi                  17000 =  3000 +  14000
+   bayar gaji                          15800 =  3000 +  12800
+   bayar sewa                          15000 =  3000 +  12000
+   cicil utang mesin                   14000 =  2000 +  12000
+   pemilik mengambil uang              13300 =  2000 +  11300
+   DITOLAK, tidak seimbang: salah ketik
+
+2) Sisi mana yang menambah?
+   aset        bertambah di debit
+   beban       bertambah di debit
+   prive       bertambah di debit
+   utang       bertambah di kredit
+   ekuitas     bertambah di kredit
+   pendapatan  bertambah di kredit
+
+3) Untung dan uang di tangan bukan hal yang sama
+   laba bulan ini      : 2000
+   perubahan kas       : 6300
+   yang bukan laba     : setoran +10000, mesin -4000, sabun -500, prive -700, belum ditagih -500
+   dijumlah            : 6300
+
+4) Menebak kejadian dari jurnalnya
+   kas (D) / piutang (K): pelanggan melunasi
+   beban gaji (D) / utang (K): gaji belum dibayar
+   perlengkapan (D) / utang (K): beli sabun, bayar nanti
+   utang (D) / kas (K): melunasi utang`,
+
+  proyek: [
+    {
+      nama: 'Kalau laundry-ku punya jurnal (proyek Manajemen Proyek Informatika)',
+      isi: `Aplikasi laundry kelompokku punya halaman berjudul "Laporan Keuangan". Isinya jumlah semua pembayaran, jadi sebenarnya itu laporan **uang masuk**, bukan laporan laba. Untuk catatan ini kucoba menulis jurnal untuk setiap kejadian di aplikasi:
+
+| Kejadian | Debit | Kredit | Tercatat? |
+|---|---|---|---|
+| pembayaran tunai | kas | pendapatan | ya |
+| cucian selesai, belum dibayar | piutang | pendapatan | tagihannya saja |
+| poin dipakai | (potongan) | — | ya, sebagai diskon |
+| membeli sabun | perlengkapan | kas | **tidak** |
+| membayar gaji | beban gaji | kas | **tidak** |
+
+Dari lima kejadian, dua tidak ada di aplikasi. Akibatnya jelas: aplikasi bisa menjawab "berapa uang yang masuk?", tetapi tidak bisa menjawab "berapa yang seharusnya ada di laci?" atau "apakah usahanya untung?".
+
+Itu bukan cacat, karena lingkupnya memang pelayanan. Tetapi pemilik mudah mengira angka besar di layar adalah keuntungannya. Judul yang lebih jujur sudah membantu: "Laporan Pendapatan (belum dikurangi biaya)".`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap debit berarti bertambah.',
+      kenapa: 'Untuk utang dan pendapatan, debit justru mengurangi.',
+      benar: 'Lihat jenis akunnya dulu.'
+    },
+    {
+      salah: 'Mencatat pinjaman sebagai pendapatan.',
+      kenapa: 'Uangnya harus dikembalikan.',
+      benar: 'Debit kas, kredit utang.'
+    },
+    {
+      salah: 'Mencampur uang pribadi dan usaha.',
+      kenapa: 'Laba usahanya tidak bisa diketahui.',
+      benar: 'Pisahkan rekening, catat pengambilan sebagai prive.'
+    },
+    {
+      salah: 'Menyimpan uang sebagai bilangan pecahan.',
+      kenapa: 'Selisih satu rupiah muncul entah dari mana.',
+      benar: 'Simpan sebagai bilangan bulat rupiah.'
+    }
+  ],
+
+  analogi: `Bayangkan **air di bak dengan dua meteran**.
+
+Satu meteran di pipa masuk dan keluar, satu lagi mengukur tinggi air. Keduanya mengukur hal berbeda, tetapi harus selalu cocok. Kalau tinggi air turun padahal meteran pipa diam, ada **kebocoran**. Dengan satu meteran saja, kamu tidak akan pernah tahu.`,
+
+  latihan: [
+    'Tulis jurnal untuk: membeli sabun Rp300 ribu secara utang, lalu melunasi separuhnya.',
+    'Pemilik membayar listrik usaha dengan uang pribadinya. Akun apa yang berubah?',
+    'Tambahkan akun "perlengkapan terpakai" ke program. Jenisnya apa?',
+    'Catat pengeluaranmu seminggu dengan dua sisi. Akun apa saja yang kamu butuhkan?'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-siklus',
+  judul: 'Jurnal, Buku Besar & Neraca Saldo',
+  kategori: 'akun',
+  tag: ['siklus akuntansi', 'jurnal umum', 'buku besar', 'neraca saldo', 'kesalahan pencatatan', 'jurnal koreksi', 'transposisi'],
+  ringkas: 'Dari jurnal ke buku besar ke neraca saldo, lengkap dengan kesalahan mana yang akan ketahuan sendiri dan mana yang lolos diam-diam.',
+
+  fungsi: `**Menyusun ribuan kejadian menjadi saldo setiap akun, dan memeriksa bahwa tidak ada yang tercatat timpang.**
+
+Terpakai di:
+
+- **Tutup buku bulanan** — langkah pertama sebelum menyusun laporan
+- **Mencari selisih** — petunjuk dari angka selisihnya sendiri
+- **Rancangan basis data** — jurnal hanya ditambah, tidak diubah
+- **Audit** — menelusuri dari laporan ke bukti`,
+
+  feynman: {
+    inti: `Buku harian menulis kejadian **menurut waktu**: hari ini beli buku, bayar kos, terima kiriman. Enak ditulis, sulit dijawab: "bulan ini jajan berapa?"
+
+Untuk menjawabnya, kamu menyalin setiap baris ke amplop: amplop jajan, amplop kos, amplop kas. Itulah **buku besar**. Isinya sama, susunannya menurut jenis.
+
+Lalu kamu menjumlah semua amplop. Kalau sisi kiri dan kanan tidak sama, ada salah salin. Tetapi hati-hati: kalau keduanya **sama**, belum tentu semuanya benar. Bon yang tidak pernah kamu tulis tidak akan membuat apa pun timpang.`,
+    istilah: [
+      { awam: 'catatan menurut tanggal', teknis: 'jurnal' },
+      { awam: 'catatan menurut akun', teknis: 'buku besar' },
+      { awam: 'memindahkan dari jurnal ke buku besar', teknis: 'posting' },
+      { awam: 'daftar saldo semua akun', teknis: 'neraca saldo (trial balance)' },
+      { awam: 'dua angka yang tertukar tempat', teknis: 'kesalahan transposisi' }
+    ],
+    uji: [
+      'Kesalahan apa yang tidak mengubah keseimbangan neraca saldo?',
+      'Kenapa selisih yang habis dibagi 9 memberi petunjuk?',
+      'Kenapa jurnal yang salah tidak dihapus saja?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membuat buku besar dan neraca saldo, mencari selisih, dan membetulkan kesalahan tanpa menghilangkan jejak.',
+    alat: ['Lembar kerja atau Python', 'Bukti transaksi'],
+    langkah: [
+      { judul: 'Catat di jurnal',
+        isi: `Tanggal, akun, jumlah, dan nomor buktinya.` },
+      { judul: 'Pindahkan ke buku besar',
+        isi: `Setiap baris jurnal menjadi dua baris buku besar.` },
+      { judul: 'Hitung saldonya',
+        isi: `Satu angka per akun.` },
+      { judul: 'Susun neraca saldo',
+        isi: `Debit di kiri, kredit di kanan, lalu bandingkan.` },
+      { judul: 'Cocokkan dengan dunia luar',
+        isi: `Hitung uang di laci, baca rekening koran.` }
+    ],
+    cek: [
+      'Setiap jurnal menyebut buktinya',
+      'Neraca saldo seimbang',
+      'Saldo kas dicocokkan dengan uang sungguhan',
+      'Koreksi berupa jurnal baru'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — enam kesalahan, hanya dua yang ketahuan',
+
+  konsep: `
+**Siklus satu periode**
+
+Bukti, jurnal, buku besar, neraca saldo, penyesuaian, laporan, lalu **penutupan**: pendapatan dan beban dikembalikan ke nol dan selisihnya masuk ke ekuitas. Aset, utang, dan modal tidak ditutup; saldonya berlanjut.
+
+**Yang ketahuan dan yang tidak**
+
+| Kesalahan | Neraca saldo |
+|---|---|
+| satu sisi salah angka | timpang |
+| hanya satu sisi yang dipindahkan | timpang |
+| transaksi tidak dicatat | seimbang |
+| dicatat dua kali | seimbang |
+| akunnya keliru | seimbang |
+| debit dan kredit terbalik | seimbang |
+
+**Membaca selisih**
+
+- **Habis dibagi 9** — mungkin dua angka tertukar, atau salah geser nol
+- **Sama dengan satu transaksi** — satu sisi belum dipindahkan
+- **Dua kali satu transaksi** — dimasukkan ke sisi yang salah
+
+**Kenapa 9?** Menukar puluhan dan satuan mengubah 10a + b menjadi 10b + a. Selisihnya 9(a − b).
+
+**Koreksi**
+
+Dua cara yang sah: jurnal pembalik lalu jurnal yang benar, atau satu jurnal yang memindahkan selisihnya. Keduanya meninggalkan jejak. Sama seperti riwayat di git, kesalahannya boleh terlihat.
+
+**Rekonsiliasi bank**
+
+Saldo menurut buku dan menurut bank jarang sama persis: cek belum dicairkan, biaya administrasi, transfer yang belum dicatat. Menjelaskan **setiap** selisihnya adalah pemeriksaan yang paling ampuh untuk usaha kecil.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`S = {a: sum(v for _, v in L) for a, L in buku(J).items()}
+debit = sum(v for v in S.values() if v > 0)
+kredit = -sum(v for v in S.values() if v < 0)`,
+      penjelasan: `
+**Bagian 1**: akun kas mengumpulkan lima kejadian dari tanggal yang berbeda, dengan saldo berjalan 11.400.
+
+**Bagian 2**: neraca saldo seimbang di 20.040.
+
+**Bagian 3**: hanya dua dari enam kesalahan yang ketahuan. Yang pertama (1.540 ditulis 1.450) berselisih 90, yang kedua (1.200 menjadi 120) berselisih 1.080. Keduanya habis dibagi 9. Empat kesalahan lain **lolos sama sekali**, termasuk transaksi yang tidak pernah dicatat.
+
+**Bagian 4**: semua pertukaran dua angka bertetangga pada bilangan 1.000 sampai 9.999 dicoba, dan selisihnya selalu habis dibagi 9. Kebalikannya tidak berlaku: selisih yang habis dibagi 9 bisa saja karena sebab lain.
+
+**Bagian 5**: dua jurnal tambahan membuat saldonya benar, dan kesalahan lamanya tetap terbaca.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Jurnal, buku besar, neraca saldo: kesalahan
+# mana yang ketahuan dan mana yang lolos?
+# ============================================
+J = [("01", "kas", "modal", 10000), ("02", "peralatan", "utang", 6000),
+     ("05", "kas", "pendapatan", 2500), ("09", "piutang", "pendapatan", 1540),
+     ("12", "beban gaji", "kas", 1200), ("20", "kas", "piutang", 900),
+     ("28", "beban sewa", "kas", 800)]
+
+
+def buku(J):
+    """J: (tanggal, debit, kredit, rupiah debit[, rupiah kredit])"""
+    B = {}
+    for t, d, k, v, *w in J:
+        B.setdefault(d, []).append((t, v))
+        B.setdefault(k, []).append((t, -(w[0] if w else v)))
+    return B
+
+
+def neraca(J):
+    S = {a: sum(v for _, v in L) for a, L in buku(J).items()}
+    return S, sum(v for v in S.values() if v > 0), \
+        -sum(v for v in S.values() if v < 0)
+
+
+print("1) Buku besar akun kas")
+s = 0
+for t, v in buku(J)["kas"]:
+    s += v
+    print(f"   tgl {t}  {'debit ' if v > 0 else 'kredit'} {abs(v):6}"
+          f"   saldo {s:6}")
+
+print("\n2) Neraca saldo")
+S, D, K = neraca(J)
+for a, v in S.items():
+    print(f"   {a:<11}{v if v > 0 else '':>8}{-v if v < 0 else '':>8}")
+print(f"   {'jumlah':<11}{D:>8}{K:>8}")
+
+print("\n3) Enam kesalahan")
+salah = {
+    "satu sisi salah angka": J[:3] + [("09", "piutang", "pendapatan",
+                                       1450, 1540)] + J[4:],
+    "satu sisi salah geser": J[:4] + [("12", "beban gaji", "kas",
+                                       120, 1200)] + J[5:],
+    "transaksi terlewat": J[:3] + J[4:],
+    "dicatat dua kali": J + [J[2]],
+    "akun keliru": J[:4] + [("12", "peralatan", "kas", 1200)] + J[5:],
+    "debit-kredit terbalik": J[:5] + [("20", "piutang", "kas", 900)] + J[6:]}
+for n, X in salah.items():
+    _, d, k = neraca(X)
+    b = abs(d - k)
+    print(f"   {n:<22}: {'KETAHUAN, beda ' + str(b) if b else 'lolos'}"
+          + (f" (habis dibagi 9: {b % 9 == 0})" if b else ""))
+
+print("\n4) Kenapa habis dibagi 9?")
+beda = {abs(n - int(str(n)[:i] + str(n)[i + 1] + str(n)[i] + str(n)[i + 2:]))
+        % 9 for n in range(1000, 10000) for i in range(3)}
+print("   semua pertukaran dua angka bertetangga, sisa bagi 9:", beda)
+
+print("\n5) Membetulkan tanpa menghapus")
+X = salah["akun keliru"]
+X = X + [("30", "kas", "peralatan", 1200), ("30", "beban gaji", "kas", 1200)]
+S2 = neraca(X)[0]
+print("   saldo akhir sama dengan yang benar:", S2 == S)
+print("   catatan yang tersimpan:", len(X), "baris, kesalahannya terlihat")`
+  },
+
+  output: `1) Buku besar akun kas
+   tgl 01  debit   10000   saldo  10000
+   tgl 05  debit    2500   saldo  12500
+   tgl 12  kredit   1200   saldo  11300
+   tgl 20  debit     900   saldo  12200
+   tgl 28  kredit    800   saldo  11400
+
+2) Neraca saldo
+   kas           11400        
+   modal                 10000
+   peralatan      6000        
+   utang                  6000
+   pendapatan             4040
+   piutang         640        
+   beban gaji     1200        
+   beban sewa      800        
+   jumlah        20040   20040
+
+3) Enam kesalahan
+   satu sisi salah angka : KETAHUAN, beda 90 (habis dibagi 9: True)
+   satu sisi salah geser : KETAHUAN, beda 1080 (habis dibagi 9: True)
+   transaksi terlewat    : lolos
+   dicatat dua kali      : lolos
+   akun keliru           : lolos
+   debit-kredit terbalik : lolos
+
+4) Kenapa habis dibagi 9?
+   semua pertukaran dua angka bertetangga, sisa bagi 9: {0}
+
+5) Membetulkan tanpa menghapus
+   saldo akhir sama dengan yang benar: True
+   catatan yang tersimpan: 9 baris, kesalahannya terlihat`,
+
+  proyek: [
+    {
+      nama: 'Menghapus pelanggan, menghapus pendapatan (proyek Manajemen Proyek Informatika)',
+      isi: `Aturan "jurnal tidak dihapus" terdengar kuno sampai kutemukan akibatnya di aplikasi laundry kelompokku. Tabelnya dirantai supaya rapi: kalau pelanggan dihapus, pesanannya ikut terhapus, lalu tagihannya, lalu **pembayarannya**. Laporan pendapatan menjumlahkan tabel pembayaran itu.
+
+Untuk catatan ini kubuat tiruannya dengan rantai yang sama, lima pembayaran dari tiga pelanggan:
+
+| | Pembayaran | Pendapatan |
+|---|---|---|
+| sebelum | 5 | Rp190.000 |
+| satu pelanggan dihapus | 2 | **Rp85.000** |
+
+Pendapatan bulan lalu berubah **hari ini**, dan tidak ada pesan apa pun. Kalau laporannya sudah dicetak, cetakannya dan layarnya tidak lagi sama, dan keduanya tampak meyakinkan.
+
+Menariknya, kelompok kami sudah menulis perlindungan yang benar di tempat lain. Layanan yang pernah dipakai tidak bisa dihapus; aplikasinya menyarankan supaya dinonaktifkan saja. Pelanggan butuh aturan yang sama.
+
+Kebiasaan yang kubawa dari sini: sebelum memasang "hapus berantai", telusuri rantainya sampai ujung. Kalau ujungnya **uang**, jangan dirantai.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap neraca saldo seimbang berarti benar.',
+      kenapa: 'Transaksi yang terlupa tidak membuatnya timpang.',
+      benar: 'Cocokkan juga dengan uang dan bukti.'
+    },
+    {
+      salah: 'Menghapus atau menimpa jurnal yang salah.',
+      kenapa: 'Laporan lama tidak bisa dijelaskan lagi.',
+      benar: 'Buat jurnal koreksi.'
+    },
+    {
+      salah: 'Mencari selisih dengan memeriksa semuanya dari awal.',
+      kenapa: 'Memakan waktu berjam-jam.',
+      benar: 'Baca dulu petunjuk dari selisihnya.'
+    },
+    {
+      salah: 'Menunda pencatatan sampai akhir bulan.',
+      kenapa: 'Bukti hilang dan ingatan kabur.',
+      benar: 'Catat di hari yang sama.'
+    }
+  ],
+
+  analogi: `Bayangkan **jahitan dengan benang ganda**.
+
+Setiap tusukan melewati kedua sisi kain. Kalau satu benang putus, kainnya mengerut dan langsung kelihatan. Itulah pencatatan berpasangan. Tetapi kalau penjahit **lupa menjahit satu saku**, tidak ada yang mengerut sama sekali. Untuk menemukan yang itu, kamu harus memegang bajunya dan mencocokkannya dengan pesanan.`,
+
+  latihan: [
+    'Neraca saldo berselisih 270. Kesalahan apa saja yang mungkin?',
+    'Tulis jurnal koreksi untuk pembelian peralatan yang keliru dicatat sebagai beban.',
+    'Tambahkan pemeriksa transaksi ganda: akun, jumlah, dan tanggal yang sama.',
+    'Cocokkan catatan pengeluaranmu dengan mutasi rekening sebulan. Selisihnya karena apa?'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-penyesuaian',
+  judul: 'Akrual, Penyusutan & Jurnal Penyesuaian',
+  kategori: 'akun',
+  tag: ['akrual', 'penyusutan', 'jurnal penyesuaian', 'beban dibayar di muka', 'cadangan piutang', 'PSAK 216', 'basis kas'],
+  ringkas: 'Menaruh pendapatan dan beban di periode yang benar, meskipun uangnya datang lebih awal, lebih lambat, atau sekaligus untuk lima tahun.',
+
+  fungsi: `**Membuat laba setiap bulan mencerminkan pekerjaan bulan itu, bukan kebetulan kapan uangnya berpindah.**
+
+Terpakai di:
+
+- **Langganan tahunan** — uang masuk Januari, jasanya dua belas bulan
+- **Mesin dan komputer** — dibeli sekali, dipakai bertahun-tahun
+- **Gaji akhir bulan** — bekerja Januari, dibayar Februari
+- **Piutang** — tidak semuanya akan tertagih`,
+
+  feynman: {
+    inti: `Kamu membayar kos setahun sekaligus di bulan Januari, Rp6 juta. Apakah pengeluaranmu Januari Rp6 juta dan bulan lainnya nol?
+
+Dari sisi dompet, iya. Dari sisi hidup, tidak. Setiap bulan kamu **memakai** kos senilai Rp500 ribu.
+
+Dua-duanya benar dan menjawab pertanyaan berbeda. "Apakah uangku cukup?" dijawab oleh dompet. "Sebenarnya berapa biaya hidupku sebulan?" dijawab oleh pemakaian. Akuntansi memakai yang kedua untuk laba, dan membuat laporan terpisah untuk yang pertama.`,
+    istilah: [
+      { awam: 'dicatat saat uang berpindah', teknis: 'basis kas' },
+      { awam: 'dicatat saat terjadi atau dipakai', teknis: 'basis akrual' },
+      { awam: 'harga mesin dibagi ke tahun-tahun pemakaiannya', teknis: 'penyusutan (depresiasi)' },
+      { awam: 'harga beli dikurangi penyusutan sejauh ini', teknis: 'nilai buku' },
+      { awam: 'perkiraan piutang yang tidak akan dibayar', teknis: 'cadangan kerugian piutang' }
+    ],
+    uji: [
+      'Kenapa uang muka dari pelanggan adalah utang?',
+      'Kenapa penyusutan tidak menyimpan uang untuk membeli mesin baru?',
+      'Kenapa cara penyusutan yang berbeda berakhir di jumlah yang sama?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membuat empat jenis penyesuaian, menghitung penyusutan, dan menaksir piutang tak tertagih.',
+    alat: ['Lembar kerja', 'Daftar aset dengan tanggal beli', 'Daftar umur piutang'],
+    langkah: [
+      { judul: 'Cari yang dibayar di muka',
+        isi: `Sewa, asuransi, langganan. Berapa yang sudah terpakai?` },
+      { judul: 'Cari yang belum dibayar',
+        isi: `Gaji, listrik, bunga yang sudah berjalan.` },
+      { judul: 'Cari uang muka yang diterima',
+        isi: `Berapa jasanya yang sudah selesai?` },
+      { judul: 'Susutkan aset',
+        isi: `Harga, nilai sisa, umur, dan cara yang sesuai pola pakainya.` },
+      { judul: 'Taksir piutang',
+        isi: `Kelompokkan menurut umur; makin tua, makin kecil harapannya.` }
+    ],
+    cek: [
+      'Pendapatan dicatat saat jasanya selesai',
+      'Beban berada di periode yang sama dengan hasilnya',
+      'Umur dan nilai sisa ditinjau setiap tahun',
+      'Tidak ada jurnal penyesuaian yang menyentuh kas'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — kas 5.400 lalu minus 1.000, padahal labanya sama setiap bulan',
+
+  konsep: `
+**Empat jenis penyesuaian**
+
+| | Uang lebih dulu | Uang belakangan |
+|---|---|---|
+| **pendapatan** | diterima di muka (utang) | belum ditagih (piutang) |
+| **beban** | dibayar di muka (aset) | belum dibayar (utang) |
+
+Setiap jurnal penyesuaian menyentuh satu akun neraca dan satu akun laba rugi. **Kas tidak pernah ikut**, karena uangnya sudah atau belum berpindah.
+
+**Penyusutan**
+
+- **Garis lurus** — sama rata setiap tahun; gedung, mebel
+- **Saldo menurun** — besar di awal; komputer, kendaraan
+- **Menurut pemakaian** — per jam mesin atau per kilometer
+
+Penyusutan adalah **pembagian biaya**, bukan penurunan harga pasar dan bukan tabungan. Tanah tidak disusutkan karena umurnya tidak habis. Aturannya di PSAK 216 (dulu PSAK 16).
+
+**Perubahan taksiran**
+
+Kalau setelah tiga tahun mesin ternyata tahan lebih lama, sisa nilainya dibagi ke umur baru, **ke depan saja**. Tahun-tahun yang lalu tidak dihitung ulang.
+
+**Piutang**
+
+Menunggu sampai orang benar-benar tidak membayar berarti kerugiannya muncul di tahun yang salah. Karena itu ditaksir lebih awal, dengan pengalaman masa lalu dan perkiraan keadaan ke depan.
+
+**Kapan basis kas cukup?** Usaha yang sangat kecil dan serba tunai bisa memakainya untuk sehari-hari. Standar untuk UMKM di Indonesia (SAK EMKM) tetap memakai akrual, hanya jauh lebih sederhana.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`lurus = [(C - R) / N] * N
+for t in range(N):
+    d = min(nilai * 2 / N, nilai - R)    # jangan lewati nilai sisa
+    turun.append(d)
+    nilai -= d`,
+      penjelasan: `
+**Bagian 1**: menurut kas, usahanya untung 5.400 di Januari lalu rugi tiga bulan berturut-turut. Menurut akrual, labanya 800 setiap bulan selama kursus berjalan. Jumlahnya sama-sama 2.400.
+
+**Bagian 2**: keempat penyesuaian tidak satu pun menyentuh kas.
+
+**Bagian 3**: tiga cara penyusutan membagi 10.000 yang sama dengan pola berbeda. Pada saldo menurun ganda, tahun keempat hanya 592 karena nilai bukunya tidak boleh turun di bawah nilai sisa.
+
+**Bagian 4**: mesin dijual seharga 6.000 setelah tiga tahun. Menurut garis lurus tidak ada laba; menurut saldo menurun ada laba 3.408. Tetapi beban bersihnya selama tiga tahun sama-sama **6.000**. Laba penjualan aset sering hanya berarti penyusutannya dulu terlalu cepat.
+
+**Bagian 5**: dari piutang 60.000, yang diperkirakan tidak tertagih 2.780. Karena cadangan lama sudah 1.500, beban tahun ini hanya 1.280.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Jurnal penyesuaian: menaruh pendapatan dan
+# beban di bulan yang benar.
+# ============================================
+print("1) Kas atau akrual? Kursus tiga bulan dibayar di muka (ribu)")
+MASUK = {1: 9000}                          # dibayar Januari, Jan-Maret
+SEWA = {1: 3600}                           # sewa 3 bulan dibayar Januari
+GAJI = {2: 1000, 3: 1000, 4: 1000}         # gaji dibayar bulan berikutnya
+print("   bulan   kas   akrual")
+for m in (1, 2, 3, 4):
+    kas = MASUK.get(m, 0) - SEWA.get(m, 0) - GAJI.get(m, 0)
+    akr = (9000 / 3 - 3600 / 3 - 1000) if m <= 3 else 0
+    print(f"   {m:5} {kas:6} {akr:7.0f}")
+
+print("\n2) Empat jenis penyesuaian")
+for a in (("uang diterima, jasa belum selesai", "pendapatan diterima di muka",
+           "pendapatan", 3000), ("jasa selesai, belum ditagih", "piutang",
+                                 "pendapatan", 800),
+          ("dibayar di muka, sudah terpakai", "beban sewa",
+           "sewa dibayar di muka", 1200),
+          ("sudah terpakai, belum dibayar", "beban gaji", "utang gaji",
+           1000)):
+    print(f"   {a[0]:<34} D {a[1]} / K {a[2]} {a[3]}")
+
+print("\n3) Penyusutan mesin 12.000, sisa 2.000, umur 5 tahun")
+C, R, N = 12000, 2000, 5
+lurus = [(C - R) / N] * N
+nilai, turun = C, []
+for t in range(N):
+    d = min(nilai * 2 / N, nilai - R)
+    turun.append(d)
+    nilai -= d
+angka = [(C - R) * (N - t) / (N * (N + 1) / 2) for t in range(N)]
+for n, L in (("garis lurus", lurus), ("saldo menurun ganda", turun),
+             ("jumlah angka tahun", angka)):
+    print(f"   {n:<20}", *(f"{v:6.0f}" for v in L), f" total {sum(L):.0f}")
+
+print("\n4) Dijual setelah 3 tahun seharga 6.000")
+for n, L in (("garis lurus", lurus), ("saldo menurun ganda", turun)):
+    b = C - sum(L[:3])
+    print(f"   {n:<20}: nilai buku {b:5.0f}, laba jual {6000 - b:+5.0f},"
+          f" beban bersih 3 tahun {sum(L[:3]) - (6000 - b):.0f}")
+
+print("\n5) Piutang yang mungkin tidak tertagih")
+UMUR = [("belum jatuh tempo", 40000, .01), ("1-30 hari", 12000, .04),
+        ("31-90 hari", 6000, .15), ("> 90 hari", 2000, .50)]
+c = 0
+for n, v, p in UMUR:
+    c += v * p
+    print(f"   {n:<18} {v:6} x {p:3.0%} = {v * p:5.0f}")
+print(f"   piutang 60000, cadangan {c:.0f}, disajikan {60000 - c:.0f}")
+print(f"   cadangan lama 1.500 -> beban tahun ini {c - 1500:.0f}")`
+  },
+
+  output: `1) Kas atau akrual? Kursus tiga bulan dibayar di muka (ribu)
+   bulan   kas   akrual
+       1   5400     800
+       2  -1000     800
+       3  -1000     800
+       4  -1000       0
+
+2) Empat jenis penyesuaian
+   uang diterima, jasa belum selesai  D pendapatan diterima di muka / K pendapatan 3000
+   jasa selesai, belum ditagih        D piutang / K pendapatan 800
+   dibayar di muka, sudah terpakai    D beban sewa / K sewa dibayar di muka 1200
+   sudah terpakai, belum dibayar      D beban gaji / K utang gaji 1000
+
+3) Penyusutan mesin 12.000, sisa 2.000, umur 5 tahun
+   garis lurus            2000   2000   2000   2000   2000  total 10000
+   saldo menurun ganda    4800   2880   1728    592      0  total 10000
+   jumlah angka tahun     3333   2667   2000   1333    667  total 10000
+
+4) Dijual setelah 3 tahun seharga 6.000
+   garis lurus         : nilai buku  6000, laba jual    +0, beban bersih 3 tahun 6000
+   saldo menurun ganda : nilai buku  2592, laba jual +3408, beban bersih 3 tahun 6000
+
+5) Piutang yang mungkin tidak tertagih
+   belum jatuh tempo   40000 x  1% =   400
+   1-30 hari           12000 x  4% =   480
+   31-90 hari           6000 x 15% =   900
+   > 90 hari            2000 x 50% =  1000
+   piutang 60000, cadangan 2780, disajikan 57220
+   cadangan lama 1.500 -> beban tahun ini 1280`,
+
+  proyek: [
+    {
+      nama: 'Laptop di proposal bisnis: beban sekarang atau empat tahun? (proposal bisnis E-Commerce)',
+      isi: `Proposal agensi pemasaran digital di mata kuliah E-Commerce punya modal awal Rp30 juta: peralatan 20, perangkat lunak dan situs 5, promosi 3, dan operasional bulan pertama 2. Di sana semuanya kami perlakukan sama, sebagai uang keluar. Untuk menghitung kapan modal kembali, itu benar.
+
+Untuk menghitung **laba** tahun pertama, perlakuannya berbeda. Laptop masih dipakai di tahun keempat. Untuk catatan ini kuhitung ulang dengan omzet yang sudah kukoreksi (sekitar Rp130 juta), biaya operasional Rp6 juta per bulan, dan peralatan yang disusutkan empat tahun tanpa nilai sisa:
+
+| | Dibebankan sekaligus | Disusutkan 4 tahun |
+|---|---|---|
+| omzet | 130 | 130 |
+| operasional setahun | 72 | 72 |
+| peralatan | 20 | **5** |
+| perangkat lunak dan promosi | 8 | 8 |
+| laba tahun pertama (juta) | **30** | **45** |
+
+Selisih 15 juta itu bukan uang tambahan. Tahun kedua sampai keempat masing-masing akan menanggung 5 juta.
+
+Yang lebih penting dari kedua angka itu: **gaji tim tidak ada** di proposalnya. Kalau empat orang dibayar Rp1 juta saja sebulan, laba tahun pertama berubah menjadi rugi 3 juta. Beban yang paling sering terlupa bukan penyusutan, melainkan tenaga sendiri.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Mencatat uang muka sebagai pendapatan.',
+      kenapa: 'Jasanya belum diberikan.',
+      benar: 'Catat sebagai utang, pindahkan saat selesai.'
+    },
+    {
+      salah: 'Menganggap penyusutan sebagai tabungan.',
+      kenapa: 'Tidak ada uang yang disisihkan.',
+      benar: 'Sisihkan uangnya sendiri kalau mau mengganti mesin.'
+    },
+    {
+      salah: 'Membebankan mesin mahal di bulan pembelian.',
+      kenapa: 'Bulan itu tampak rugi besar, sisanya tampak terlalu untung.',
+      benar: 'Susutkan selama umur pakainya.'
+    },
+    {
+      salah: 'Mengubah umur aset supaya labanya bagus.',
+      kenapa: 'Labanya dipinjam dari tahun depan.',
+      benar: 'Ubah hanya karena pola pakainya memang berubah.'
+    }
+  ],
+
+  analogi: `Bayangkan **tiket kereta langganan sebulan**.
+
+Kamu membayar di tanggal satu, tetapi perjalanannya terjadi setiap hari. Kalau kamu berhenti di tanggal lima belas, separuh uangmu belum menjadi perjalanan, dan perusahaan kereta masih **berutang perjalanan** kepadamu. Uang di tangannya, tetapi belum haknya. Akuntansi hanya menuliskan hal yang sebenarnya sudah kamu rasakan.`,
+
+  latihan: [
+    'Asuransi Rp2,4 juta dibayar 1 Oktober untuk setahun. Berapa bebannya sampai 31 Desember?',
+    'Hitung penyusutan mesin menurut jam pakai: harga 12.000, sisa 2.000, umur 20.000 jam, tahun ini 3.500 jam.',
+    'Setelah dua tahun garis lurus, umur mesin diperkirakan tinggal lima tahun lagi. Berapa penyusutan per tahunnya sekarang?',
+    'Hitung biaya laptopmu per bulan selama umur pakainya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-laporan',
+  judul: 'Laba Rugi, Neraca & Arus Kas',
+  kategori: 'akun',
+  tag: ['laporan keuangan', 'neraca', 'laba rugi', 'arus kas', 'rasio keuangan', 'ROE', 'PSAK 201'],
+  ringkas: 'Tiga laporan yang saling mengunci: laba masuk ke neraca, dan arus kas menjelaskan kenapa laba 12.500 berakhir dengan kas berkurang 4.000.',
+
+  fungsi: `**Menjawab tiga pertanyaan berbeda tentang satu usaha: untungkah, kaya apa, dan ke mana uangnya pergi.**
+
+Terpakai di:
+
+- **Pinjaman bank** — ketiganya biasanya diminta
+- **Menilai usaha** — sebelum bekerja di sana atau bermitra
+- **Mengelola usaha sendiri** — tahu kapan pertumbuhan menghabiskan kas
+- **Merancang dasbor** — angka yang saling cocok, bukan sekadar berwarna`,
+
+  feynman: {
+    inti: `Kamu ingin mengenal seorang teman lama. Kamu bisa melihat **fotonya hari ini**: rumahnya, utangnya. Itu neraca. Kamu bisa mendengar **ceritanya setahun ini**: bekerja apa, menghasilkan berapa, menghabiskan berapa. Itu laba rugi. Atau kamu bisa membaca **mutasi rekeningnya**. Itu arus kas.
+
+Tidak satu pun cukup sendirian. Orang bisa bergaji besar dan rekeningnya kosong karena baru membayar uang muka rumah.
+
+Yang menarik, ketiganya **harus cocok**. Kalau ceritanya "menabung banyak" tetapi fotonya lebih miskin dari tahun lalu, ada bagian yang belum diceritakan.`,
+    istilah: [
+      { awam: 'hasil selama satu periode', teknis: 'laporan laba rugi' },
+      { awam: 'keadaan pada satu tanggal', teknis: 'neraca (laporan posisi keuangan)' },
+      { awam: 'asal dan tujuan uang tunai', teknis: 'laporan arus kas' },
+      { awam: 'kemampuan membayar utang dekat', teknis: 'likuiditas' },
+      { awam: 'laba dibanding uang pemilik', teknis: 'ROE' }
+    ],
+    uji: [
+      'Kenapa usaha yang untung bisa kehabisan kas?',
+      'Kenapa penyusutan ditambahkan kembali di arus kas?',
+      'Kenapa satu rasio tanpa pembanding tidak berarti apa-apa?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menyusun ketiga laporan, memeriksa kecocokannya, dan membaca rasionya dengan hati-hati.',
+    alat: ['Neraca saldo setelah penyesuaian', 'Neraca tahun lalu', 'Lembar kerja'],
+    langkah: [
+      { judul: 'Susun laba rugi',
+        isi: `Penjualan sampai laba bersih.` },
+      { judul: 'Masukkan labanya ke ekuitas',
+        isi: `Dikurangi yang diambil pemilik.` },
+      { judul: 'Susun neraca',
+        isi: `Kedua sisinya harus sama.` },
+      { judul: 'Susun arus kas dari laba',
+        isi: `Tambah yang bukan kas, sesuaikan perubahan piutang, persediaan, dan utang.` },
+      { judul: 'Cocokkan',
+        isi: `Hasil arus kas harus sama dengan perubahan saldo kas.` }
+    ],
+    cek: [
+      'Neraca seimbang',
+      'Arus kas cocok dengan perubahan kas',
+      'Rasio dibandingkan dengan tahun lalu atau usaha serupa',
+      'Angka yang tidak biasa dijelaskan dengan catatan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — untung 12.500, kas malah turun 4.000',
+
+  konsep: `
+**Bagaimana ketiganya terkunci**
+
+- Laba bersih menambah **ekuitas** di neraca
+- Pengambilan pemilik menguranginya, tetapi **bukan** beban
+- Perubahan kas di arus kas = selisih kas di dua neraca
+
+**Tiga jenis arus kas**
+
+| Jenis | Isi | Yang sehat |
+|---|---|---|
+| operasi | jual, beli, gaji | positif |
+| investasi | mesin, kendaraan | sering negatif saat tumbuh |
+| pendanaan | pinjaman, modal | tergantung tahapnya |
+
+**Metode tidak langsung**
+
+Mulai dari laba, lalu bertanya: bagian mana yang tidak lewat kas? Penyusutan mengurangi laba tanpa mengeluarkan uang, jadi ditambahkan. Piutang yang **naik** berarti penjualan yang belum dibayar, jadi dikurangkan. Utang ke pemasok yang naik berarti barang yang belum kita bayar, jadi ditambahkan.
+
+**Rasio**
+
+- **Rasio lancar** — aset lancar dibagi utang jangka pendek
+- **Rasio cepat** — sama, tanpa persediaan
+- **Hari piutang** — rata-rata lama pelanggan membayar
+- **Marjin bersih** — laba dibagi penjualan
+
+ROE bisa dipecah menjadi marjin × perputaran aset × pengungkit. Dua usaha dengan ROE sama bisa sangat berbeda: yang satu karena untungnya besar, yang lain karena utangnya banyak.
+
+**Batasnya**
+
+Neraca tidak memuat pelanggan setia, tim yang hebat, atau perkara hukum yang mungkin datang. Angkanya juga penuh taksiran. Susunan laporan diatur PSAK 201, arus kas PSAK 207.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`OP = [("laba bersih", laba), ("tambah penyusutan", 4000),
+      ("piutang naik", -d["piutang"]),
+      ("persediaan naik", -d["persediaan"]),
+      ("utang usaha naik", -d["utang usaha"])]`,
+      penjelasan: `
+**Bagian 1**: laba kotor 42.000, laba usaha 14.000, laba bersih 12.500.
+
+**Bagian 2**: neraca akhirnya timpang 1.500. Penyebabnya bukan salah hitung: pemilik mengambil uang dan belum mencatatnya. Laporan yang harus cocok **menemukan** hal seperti itu.
+
+**Bagian 3**: dari laba 12.500, kas dari operasi hanya 7.500 karena piutang dan persediaan bertambah 11.000. Lalu 6.000 untuk peralatan, 4.000 untuk mencicil pinjaman, dan 1.500 untuk pemilik. Hasilnya −4.000, sama persis dengan perubahan kasnya.
+
+**Bagian 4**: rasio lancar 3,33 tampak sangat aman. Tetapi kasnya tinggal 1.000; sebagian besar aset lancarnya adalah piutang dan barang. Pelanggan rata-rata membayar setelah 46 hari.
+
+**Bagian 5**: ROE 32,1% berasal dari marjin 10,4%, perputaran 1,88, dan pengungkit 1,64.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Tiga laporan yang saling mengunci: laba rugi,
+# neraca, dan arus kas.
+# ============================================
+# saldo (ribu): awal dan akhir tahun
+AWAL = {"kas": 5000, "piutang": 8000, "persediaan": 10000,
+        "peralatan": 40000, "akumulasi": -8000, "utang usaha": -7000,
+        "pinjaman": -20000, "modal": -20000, "laba ditahan": -8000}
+AKHIR = {"kas": 1000, "piutang": 15000, "persediaan": 14000,
+         "peralatan": 46000, "akumulasi": -12000, "utang usaha": -9000,
+         "pinjaman": -16000, "modal": -20000}
+LR = {"penjualan": 120000, "beban pokok": -78000, "gaji": -18000,
+      "sewa": -6000, "penyusutan": -4000, "bunga": -1500}
+laba = sum(LR.values())
+print("1) Laba rugi")
+kotor = LR["penjualan"] + LR["beban pokok"]
+usaha = laba - LR["bunga"]
+print(f"   penjualan {LR['penjualan']}, laba kotor {kotor},"
+      f" laba usaha {usaha}, laba bersih {laba}")
+AKHIR["laba ditahan"] = AWAL["laba ditahan"] - laba
+
+print("\n2) Neraca")
+aset = lambda S: sum(v for a, v in S.items() if a in (
+    "kas", "piutang", "persediaan", "peralatan", "akumulasi"))
+for n, S in (("awal", AWAL), ("akhir", AKHIR)):
+    A = aset(S)
+    print(f"   {n:<6} aset {A} | utang + ekuitas {A - sum(S.values())}")
+bagi = -sum(AKHIR.values())
+AKHIR["laba ditahan"] += bagi
+print(f"   selisih {bagi}: diambil pemilik, belum dicatat")
+print("   setelah dicatat, jumlah semua saldo:", sum(AKHIR.values()))
+
+print("\n3) Arus kas: dari laba ke kas")
+d = {a: AKHIR[a] - AWAL[a] for a in AWAL}
+OP = [("laba bersih", laba), ("tambah penyusutan", 4000),
+      ("piutang naik", -d["piutang"]), ("persediaan naik", -d["persediaan"]),
+      ("utang usaha naik", -d["utang usaha"])]
+for n, v in OP:
+    print(f"   {n:<20} {v:+7}")
+op = sum(v for _, v in OP)
+inv, dana = -d["peralatan"], -d["pinjaman"] - bagi
+print(f"   operasi {op:+}, investasi {inv:+}, pendanaan {dana:+}"
+      f" = {op + inv + dana:+}")
+print("   sama dengan perubahan kas:", op + inv + dana == d["kas"])
+
+print("\n4) Rasio")
+A, lancar = aset(AKHIR), AKHIR["kas"] + AKHIR["piutang"] + AKHIR["persediaan"]
+E = -(AKHIR["modal"] + AKHIR["laba ditahan"])
+for n, v in (("rasio lancar", lancar / 9000),
+             ("rasio cepat", (lancar - AKHIR["persediaan"]) / 9000),
+             ("utang / ekuitas", 25000 / E),
+             ("hari piutang", AKHIR["piutang"] / 120000 * 365),
+             ("hari persediaan", AKHIR["persediaan"] / 78000 * 365)):
+    print(f"   {n:<16} {v:6.2f}")
+print("\n5) ROE dipecah tiga (DuPont)")
+m, p, u = laba / 120000, 120000 / A, A / E
+print(f"   marjin {m:.1%} x perputaran {p:.2f} x pengungkit {u:.2f}"
+      f" = {m * p * u:.1%} (langsung: {laba / E:.1%})")`
+  },
+
+  output: `1) Laba rugi
+   penjualan 120000, laba kotor 42000, laba usaha 14000, laba bersih 12500
+
+2) Neraca
+   awal   aset 55000 | utang + ekuitas 55000
+   akhir  aset 64000 | utang + ekuitas 65500
+   selisih 1500: diambil pemilik, belum dicatat
+   setelah dicatat, jumlah semua saldo: 0
+
+3) Arus kas: dari laba ke kas
+   laba bersih           +12500
+   tambah penyusutan      +4000
+   piutang naik           -7000
+   persediaan naik        -4000
+   utang usaha naik       +2000
+   operasi +7500, investasi -6000, pendanaan -5500 = -4000
+   sama dengan perubahan kas: True
+
+4) Rasio
+   rasio lancar       3.33
+   rasio cepat        1.78
+   utang / ekuitas    0.64
+   hari piutang      45.62
+   hari persediaan   65.51
+
+5) ROE dipecah tiga (DuPont)
+   marjin 10.4% x perputaran 1.88 x pengungkit 1.64 = 32.1% (langsung: 32.1%)`,
+
+  proyek: [
+    {
+      nama: 'Neraca yang tidak pernah disusun (rencana bisnis Kewirausahaan)',
+      isi: `Rencana bisnisku di Kewirausahaan memuat laba rugi simulasi untuk usaha susu sapi perah: penjualan Rp220,3 juta dan laba sebelum pajak Rp23,3 juta. Neracanya sengaja tidak kususun, karena nilai kandang, sapi, dan peralatannya belum pernah dihitung. Waktu itu kutulis sebagai kekurangan. Sekarang aku tahu persis apa yang hilang karenanya.
+
+**Yang bisa dihitung dari laba rugi saja:**
+
+- Marjin bersih: 23,3 / 220,3 = **10,6%**
+- Yang diterima keluarga pemilik: gaji 72 ditambah laba 23,3 = **Rp95,3 juta** setahun
+
+**Yang tidak bisa:**
+
+- Apakah laba itu besar atau kecil? Tergantung modalnya. Kalau aset usahanya Rp200 juta, hasilnya sekitar 12% setahun. Kalau Rp800 juta, tidak sampai 3%. Kedua angka modal itu **permisalan**.
+- Apakah labanya sudah benar? Kandang dan mesin perah menyusut. Karena nilainya tidak diketahui, penyusutannya juga tidak bisa dihitung dengan dasar yang jelas.
+
+Untuk memulai, tidak perlu juru taksir. Satu lembar berisi lima baris sudah cukup: kas, sapi, kandang, peralatan, dan utang, masing-masing dengan taksiran dan cara menaksirnya. Neraca yang kasar tetapi jujur jauh lebih berguna daripada tidak ada.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Menyamakan laba dengan uang di bank.',
+      kenapa: 'Piutang, persediaan, dan mesin menyerap kas.',
+      benar: 'Baca laporan arus kasnya juga.'
+    },
+    {
+      salah: 'Mencatat pengambilan pemilik sebagai beban.',
+      kenapa: 'Labanya tampak lebih kecil dari sebenarnya.',
+      benar: 'Kurangi dari ekuitas, kecuali memang gaji yang wajar.'
+    },
+    {
+      salah: 'Menilai rasio lancar tinggi sebagai aman.',
+      kenapa: 'Isinya mungkin barang yang tidak laku.',
+      benar: 'Lihat rasio cepat dan umur piutangnya.'
+    },
+    {
+      salah: 'Membandingkan rasio warung dengan pabrik.',
+      kenapa: 'Pola usahanya berbeda.',
+      benar: 'Bandingkan dengan usaha sejenis atau diri sendiri tahun lalu.'
+    }
+  ],
+
+  analogi: `Bayangkan **pemeriksaan kesehatan**.
+
+Berat dan tekanan darahmu hari ini adalah neraca. Catatan makan dan olahraga setahun adalah laba rugi. Aliran darahnya adalah arus kas. Orang yang tampak kuat bisa pingsan karena **alirannya** terhenti sebentar, dan dokter yang hanya melihat berat badan tidak akan tahu sebabnya. Ketiganya dibaca bersama, dan dibandingkan dengan tahun lalu.`,
+
+  latihan: [
+    'Kalau piutang tidak naik sama sekali, berapa perubahan kasnya?',
+    'Susun neraca pribadimu hari ini: aset, utang, dan ekuitas.',
+    'Naikkan pinjaman 10.000 dan belikan peralatan. Rasio mana yang berubah?',
+    'Cari laporan keuangan satu perusahaan terbuka. Apakah kas operasinya lebih besar dari labanya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-persediaan',
+  judul: 'Menilai Persediaan & Beban Pokok',
+  kategori: 'akun',
+  tag: ['persediaan', 'FIFO', 'rata-rata bergerak', 'beban pokok penjualan', 'HPP', 'PSAK 202', 'stok opname'],
+  ringkas: 'Barang yang sama dibeli dengan harga berbeda; mana yang dianggap terjual menentukan laba, dan salah hitung stok merusak dua tahun sekaligus.',
+
+  fungsi: `**Membagi uang yang sudah dibelanjakan untuk barang menjadi dua: yang sudah terjual dan yang masih di gudang.**
+
+Terpakai di:
+
+- **Toko dan grosir** — beban terbesarnya biasanya beban pokok
+- **Program kasir** — laba per barang bergantung pada cara ini
+- **Hitung stok akhir tahun** — dan menemukan barang yang hilang
+- **Menentukan harga jual** — harga beli yang mana yang dipakai?`,
+
+  feynman: {
+    inti: `Kamu punya tiga botol minyak goreng yang isinya sama persis. Dibeli Januari Rp10 ribu, Maret Rp12 ribu, Juni Rp15 ribu. Hari ini kamu menjual satu seharga Rp20 ribu. Untungnya berapa?
+
+Bisa 10, 8, atau 5. Botolnya sama, uang yang masuk sama, tetapi jawabannya berbeda karena bergantung pada **botol mana yang kamu anggap terjual**.
+
+Tidak ada jawaban yang "benar" secara alamiah. Karena itu akuntansi meminta dua hal: pilih satu cara yang wajar, lalu **jangan berganti-ganti** hanya supaya angkanya bagus.`,
+    istilah: [
+      { awam: 'biaya barang yang sudah terjual', teknis: 'beban pokok penjualan (HPP)' },
+      { awam: 'yang dibeli duluan dianggap keluar duluan', teknis: 'FIFO' },
+      { awam: 'harga rata-rata, dihitung ulang setiap membeli', teknis: 'rata-rata bergerak' },
+      { awam: 'harga jual dikurangi biaya untuk menjualnya', teknis: 'nilai realisasi neto' },
+      { awam: 'menghitung barang secara fisik', teknis: 'stok opname' }
+    ],
+    uji: [
+      'Kenapa FIFO memberi laba lebih besar saat harga naik?',
+      'Kenapa salah hitung stok tahun ini membuat laba tahun depan ikut salah?',
+      'Kenapa barang yang tidak laku harus diturunkan nilainya sebelum terjual?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menghitung beban pokok dengan FIFO dan rata-rata, menurunkan nilai barang usang, dan menaksir barang hilang.',
+    alat: ['Kartu stok', 'Python atau lembar kerja'],
+    langkah: [
+      { judul: 'Catat setiap pembelian dengan harganya',
+        isi: `Termasuk ongkos kirim sampai ke gudang.` },
+      { judul: 'Pilih caranya',
+        isi: `FIFO atau rata-rata; satu cara untuk barang sejenis.` },
+      { judul: 'Hitung setiap penjualan',
+        isi: `Ambil dari lapisan tertua, atau kalikan rata-ratanya.` },
+      { judul: 'Hitung fisiknya',
+        isi: `Bandingkan dengan catatan, catat selisihnya sebagai beban.` },
+      { judul: 'Bandingkan dengan harga jual',
+        isi: `Yang tidak bisa menutup biayanya diturunkan.` }
+    ],
+    cek: [
+      'Beban pokok ditambah sisa sama dengan semua pembelian',
+      'Caranya sama dengan tahun lalu',
+      'Stok dihitung fisik sedikitnya setahun sekali',
+      'Barang usang sudah diturunkan nilainya'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — barang sama, laba 1.950 atau 1.763',
+
+  konsep: `
+**Persamaan dasarnya**
+
+Stok awal + pembelian − stok akhir = beban pokok. Kalau stok akhir terlalu besar, beban pokok terlalu kecil, dan laba terlalu besar. Tahun depan kebalikannya, karena stok akhir itu menjadi stok awal.
+
+**Cara menilai**
+
+| Cara | Saat harga naik | Di Indonesia |
+|---|---|---|
+| FIFO | laba lebih besar, sisa mendekati harga kini | boleh |
+| rata-rata | di tengah | boleh |
+| LIFO | laba lebih kecil, sisa memakai harga lama | **tidak boleh** |
+| identifikasi khusus | sesuai barangnya | untuk barang unik |
+
+Aturannya di PSAK 202 (dulu PSAK 14). LIFO masih diperbolehkan di Amerika Serikat, jadi sering muncul di buku teks.
+
+**Terus-menerus atau berkala**
+
+Program kasir menghitung beban pokok setiap penjualan (perpetual). Toko tanpa program menghitungnya di akhir periode (periodik). Untuk FIFO hasilnya sama; untuk rata-rata berbeda, karena yang berkala memakai satu harga untuk semuanya.
+
+**Yang lebih rendah**
+
+Persediaan dicatat sebesar yang **lebih rendah** antara biaya dan nilai realisasi neto. Kerugian diakui begitu diketahui; keuntungan ditunggu sampai terjual.
+
+**Untuk programmer**
+
+FIFO adalah **antrean**, LIFO adalah **tumpukan**. Persis struktur data yang sama. Setiap pembelian menjadi satu lapisan berisi jumlah dan harga, dan satu penjualan bisa menghabiskan beberapa lapisan.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`b = L[-1 if akhir else 0]        # ujung antrean atau puncak tumpukan
+a = min(n, b[0])                 # satu penjualan bisa makan 2 lapisan
+hpp += a * b[1]
+b[0] -= a`,
+      penjelasan: `
+**Bagian 1**: empat cara membagi 3.700 yang sama. FIFO menganggap 2.650 sudah terjual, rata-rata bergerak 2.733. Laba kotornya berbeda 83, padahal barang dan uangnya persis sama.
+
+**Bagian 2**: saat harga turun, FIFO justru memberi laba lebih kecil (1.600 dibanding 1.667).
+
+**Bagian 3**: stok akhir tahun pertama kelebihan 300. Laba tahun itu 3.300, tahun berikutnya 2.700, dan jumlahnya tetap 6.000. Kesalahannya **menghapus dirinya sendiri** setelah dua tahun, tetapi keputusan yang diambil di tengahnya tidak.
+
+**Bagian 4**: jaket lama dibeli 90 dan hanya bisa menghasilkan 70, jadi dicatat 70. Kaos yang akan untung tetap dicatat sebesar biayanya.
+
+**Bagian 5**: dengan marjin biasanya 30%, seharusnya tersisa 12.000. Di gudang hanya ada 10.500. Selisihnya bisa rusak, salah catat, atau dicuri; angkanya tidak bilang yang mana.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Menilai persediaan: barang yang sama, dibeli
+# dengan harga berbeda. Yang terjual yang mana?
+# ============================================
+from collections import deque
+
+GERAK = [("beli", 100, 10), ("jual", 60, 0), ("beli", 100, 12),
+         ("jual", 90, 0), ("beli", 100, 15), ("jual", 80, 0)]
+HARGA = 20
+
+
+def fifo(G, akhir=False):
+    L, hpp = deque(), 0
+    for j, n, h in G:
+        if j == "beli":
+            L.append([n, h])
+            continue
+        while n:
+            b = L[-1 if akhir else 0]
+            a = min(n, b[0])
+            hpp += a * b[1]
+            b[0] -= a
+            n -= a
+            if not b[0]:
+                L.pop() if akhir else L.popleft()
+    return hpp, sum(n * h for n, h in L)
+
+
+def rata(G):
+    n = v = hpp = 0
+    for j, m, h in G:
+        if j == "beli":
+            n, v = n + m, v + m * h
+        else:
+            c = m * v / n
+            hpp += c
+            n, v = n - m, v - c
+    return hpp, v
+
+
+def periodik(G):
+    n = sum(m for j, m, _ in G if j == "beli")
+    v = sum(m * h for j, m, h in G if j == "beli")
+    s = sum(m for j, m, _ in G if j == "jual")
+    return s * v / n, (n - s) * v / n
+
+
+print("1) Harga beli naik: 10, 12, 15; terjual 230 @ 20")
+jual = sum(m for j, m, _ in GERAK if j == "jual") * HARGA
+print("   cara                 beban pokok   laba kotor   sisa barang")
+for n, (h, s) in (("masuk dulu, keluar dulu", fifo(GERAK)),
+                  ("rata-rata bergerak", rata(GERAK)),
+                  ("rata-rata setahun", periodik(GERAK)),
+                  ("masuk akhir, keluar dulu", fifo(GERAK, True))):
+    print(f"   {n:<25}{h:7.0f}{jual - h:13.0f}{s:13.0f}"
+          f"   (jumlah {h + s:.0f})")
+
+print("\n2) Kalau harganya turun: 15, 12, 10")
+T = [(j, n, {10: 15, 12: 12, 15: 10}.get(h, 0)) for j, n, h in GERAK]
+print(f"   FIFO laba {jual - fifo(T)[0]:.0f},"
+      f" rata-rata {jual - rata(T)[0]:.0f}")
+
+print("\n3) Salah hitung stok akhir tahun")
+beli = [5000, 5000]
+STOK = [1000, 1000, 1000]                  # awal, akhir th 1, akhir th 2
+for n, S in (("benar", STOK), ("stok th 1 kelebihan 300",
+                               [1000, 1300, 1000])):
+    L = [8000 - (S[t] + beli[t] - S[t + 1]) for t in (0, 1)]
+    print(f"   {n:<24}: laba {L[0]}, {L[1]}, dua tahun {sum(L)}")
+
+print("\n4) Nilai terendah antara biaya dan yang bisa didapat")
+t = 0
+for n, q, c, j, b in (("kaos", 50, 40, 70, 5), ("jaket lama", 20, 90, 80, 10),
+                      ("topi", 30, 15, 16, 3)):
+    v = min(c, j - b)
+    t += q * (c - v)
+    print(f"   {n:<11} biaya {c}, bisa didapat {j - b} -> dicatat {v}")
+print("   penurunan nilai yang menjadi beban:", t)
+
+print("\n5) Persediaan yang hilang")
+awal, masuk, penjualan, marjin = 20000, 90000, 140000, .30
+taksir = awal + masuk - penjualan * (1 - marjin)
+print(f"   seharusnya tersisa {taksir:.0f}, dihitung di gudang 10500,"
+      f" hilang {taksir - 10500:.0f}")`
+  },
+
+  output: `1) Harga beli naik: 10, 12, 15; terjual 230 @ 20
+   cara                 beban pokok   laba kotor   sisa barang
+   masuk dulu, keluar dulu     2650         1950         1050   (jumlah 3700)
+   rata-rata bergerak          2733         1867          967   (jumlah 3700)
+   rata-rata setahun           2837         1763          863   (jumlah 3700)
+   masuk akhir, keluar dulu    2880         1720          820   (jumlah 3700)
+
+2) Kalau harganya turun: 15, 12, 10
+   FIFO laba 1600, rata-rata 1667
+
+3) Salah hitung stok akhir tahun
+   benar                   : laba 3000, 3000, dua tahun 6000
+   stok th 1 kelebihan 300 : laba 3300, 2700, dua tahun 6000
+
+4) Nilai terendah antara biaya dan yang bisa didapat
+   kaos        biaya 40, bisa didapat 65 -> dicatat 40
+   jaket lama  biaya 90, bisa didapat 70 -> dicatat 70
+   topi        biaya 15, bisa didapat 13 -> dicatat 13
+   penurunan nilai yang menjadi beban: 460
+
+5) Persediaan yang hilang
+   seharusnya tersisa 12000, dihitung di gudang 10500, hilang 1500`,
+
+  proyek: [
+    {
+      nama: 'Dua struktur data, dua angka laba (Praktikum Struktur Data)',
+      isi: `Di Praktikum Struktur Data pertemuan 4 aku membuat stack, dan sebuah linked list yang ternyata bekerja sebagai antrean. Isinya hanya angka. Aku tidak menyangka keduanya punya arti dalam rupiah.
+
+Program di topik ini memakai **satu** fungsi untuk FIFO dan LIFO. Yang berbeda hanya dari ujung mana lapisan diambil:
+
+| | Ambil dari | Beban pokok | Laba kotor |
+|---|---|---|---|
+| antrean (FIFO) | depan | 2.650 | 1.950 |
+| tumpukan (LIFO) | belakang | 2.880 | 1.720 |
+
+Selisih labanya 230 dari penjualan yang sama, hanya karena mengganti ujungnya.
+
+Ada satu hal lagi yang baru kusadari. Tabel stok di Responsi 2 Basis Data hanya menyimpan **gram**, tanpa harga beli. Dengan tabel itu aku bisa menjawab "dagingnya cukup berapa hari?", tetapi tidak pernah bisa menjawab "menu ini untungnya berapa?". Yang kurang bukan satu kolom harga, karena harganya berubah setiap membeli. Yang kurang adalah satu **tabel pembelian**: tanggal, bahan, jumlah, harga.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Berganti cara penilaian supaya laba naik.',
+      kenapa: 'Laporan tahun-tahunnya tidak bisa dibandingkan.',
+      benar: 'Ganti hanya kalau lebih sesuai, dan jelaskan akibatnya.'
+    },
+    {
+      salah: 'Menyimpan hanya harga beli terakhir di tabel barang.',
+      kenapa: 'Laba barang lama ikut salah.',
+      benar: 'Simpan setiap pembelian sebagai lapisan.'
+    },
+    {
+      salah: 'Membiarkan barang usang bernilai penuh.',
+      kenapa: 'Kerugiannya disembunyikan ke tahun depan.',
+      benar: 'Turunkan ke nilai realisasi neto.'
+    },
+    {
+      salah: 'Mempercayai stok di komputer.',
+      kenapa: 'Barang rusak dan hilang tidak mencatat dirinya sendiri.',
+      benar: 'Hitung fisiknya secara berkala.'
+    }
+  ],
+
+  analogi: `Bayangkan **termos besar yang terus diisi ulang**.
+
+Kopi pagi, kopi siang, dan kopi sore dituang ke termos yang sama. Saat kamu minum secangkir, itu kopi yang mana? Kalau termosnya diaduk, setiap cangkir adalah **campurannya**: rata-rata bergerak. Kalau keran di bawah dan tidak pernah diaduk, yang keluar lebih dulu adalah yang masuk lebih dulu. Kopinya sama saja di lidah; yang berbeda hanya cara kamu menghitungnya.`,
+
+  latihan: [
+    'Hitung FIFO dengan tangan: beli 10 @ 5, beli 10 @ 7, jual 15. Berapa sisanya?',
+    'Tambahkan ongkos kirim 50 untuk pembelian kedua. Bagaimana harga per unitnya berubah?',
+    'Ubah program supaya menolak penjualan yang melebihi stok.',
+    'Rancang tabel pembelian dan penjualan yang bisa menghasilkan beban pokok FIFO.'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-biaya',
+  judul: 'Akuntansi Biaya untuk Keputusan',
+  kategori: 'akun',
+  tag: ['akuntansi biaya', 'activity based costing', 'biaya relevan', 'pengungkit operasi', 'overhead', 'biaya bersama', 'varians'],
+  ringkas: 'Biaya satu produk bergantung pada cara membagi biaya bersama, dan untuk mengambil keputusan hanya biaya yang berubah yang perlu dilihat.',
+
+  fungsi: `**Mengetahui produk mana yang benar-benar menghasilkan, dan menghindari keputusan yang tampak hemat tetapi merugikan.**
+
+Terpakai di:
+
+- **Menentukan harga** — terutama untuk pesanan khusus yang rumit
+- **Menutup produk atau cabang** — apakah biayanya ikut hilang?
+- **Anggaran dan evaluasi** — kenapa biayanya melebihi rencana?
+- **Biaya layanan awan** — membagi satu tagihan ke beberapa tim`,
+
+  feynman: {
+    inti: `Lima orang makan bersama dan tagihannya dibagi rata. Kamu hanya memesan teh. Temanmu memesan steak. "Bagi rata" itu mudah, dan **kamu yang membayari steaknya**.
+
+Di pabrik, listrik, gudang, dan bagian administrasi juga dibagi rata ke semua produk. Produk sederhana yang dibuat banyak-banyak membayari produk rumit yang dibuat sedikit. Di laporan, yang sederhana tampak kurang untung. Lalu seseorang memutuskan untuk menghentikannya.
+
+Kesalahan kedua lebih halus. Kamu sudah membayar tiket bioskop dan filmnya jelek. "Sayang kalau keluar." Padahal uangnya hilang juga kalau kamu bertahan. Yang tersisa untuk diputuskan hanya **dua jam ke depan**.`,
+    istilah: [
+      { awam: 'biaya yang dipakai bersama banyak produk', teknis: 'overhead (biaya tidak langsung)' },
+      { awam: 'membagi biaya menurut kegiatan yang memakainya', teknis: 'activity-based costing (ABC)' },
+      { awam: 'biaya yang berubah karena keputusan ini', teknis: 'biaya relevan' },
+      { awam: 'sudah keluar dan tidak bisa kembali', teknis: 'biaya hangus (sunk cost)' },
+      { awam: 'hasil yang dilepas karena memilih ini', teknis: 'biaya peluang' }
+    ],
+    uji: [
+      'Kenapa produk rumit sering tampak menguntungkan padahal tidak?',
+      'Kenapa pesanan di bawah biaya rata-rata kadang layak diterima?',
+      'Kenapa menutup bagian yang rugi bisa memperbesar kerugian?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa membagi overhead menurut kegiatan, memilih biaya yang relevan, dan membaca pengungkit operasi serta selisih anggaran.',
+    alat: ['Data biaya per kegiatan', 'Lembar kerja atau Python'],
+    langkah: [
+      { judul: 'Pisahkan biaya langsung',
+        isi: `Bahan dan tenaga yang jelas untuk produk itu.` },
+      { judul: 'Kelompokkan overhead per kegiatan',
+        isi: `Menyiapkan mesin, mengurus pesanan, merancang.` },
+      { judul: 'Cari pemicunya',
+        isi: `Banyak pesanan, jam mesin, jam desain.` },
+      { judul: 'Untuk keputusan, buang yang tidak berubah',
+        isi: `Sewa yang tetap dibayar tidak relevan.` },
+      { judul: 'Tambahkan yang dilepas',
+        isi: `Kalau kapasitasnya penuh, penjualan yang batal adalah biaya.` }
+    ],
+    cek: [
+      'Pemicu biaya masuk akal untuk kegiatannya',
+      'Biaya hangus tidak ikut dipertimbangkan',
+      'Kapasitas diperiksa sebelum menerima pesanan murah',
+      'Selisih anggaran dipecah sebelum menyalahkan orang'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Konsep — kaos khusus: biaya 54 atau 171?',
+
+  konsep: `
+**Menggolongkan biaya**
+
+| Menurut | Golongan |
+|---|---|
+| hubungan ke produk | langsung, tidak langsung |
+| perubahan volume | variabel, tetap, campuran |
+| keputusan | relevan, tidak relevan |
+
+Satu biaya bisa masuk beberapa golongan. Gaji penjaga malam: tidak langsung, tetap, dan tidak relevan untuk pesanan tambahan.
+
+**ABC**
+
+Biaya bersama dikumpulkan per kegiatan, lalu dibagikan menurut pemicunya. Lebih adil, tetapi mengumpulkan datanya butuh kerja. Layak kalau produknya beragam dan overhead-nya besar.
+
+**Keputusan yang sering muncul**
+
+- **Terima pesanan khusus** — harga dibanding biaya variabel, selama kapasitas ada
+- **Buat sendiri atau beli** — hanya biaya yang hilang kalau membeli
+- **Hentikan satu bagian** — bandingkan sumbangannya, bukan laba setelah dibagi rata
+
+Semua ini untuk **jangka pendek**. Usaha yang selalu menjual sedikit di atas biaya variabel tidak akan pernah menutup biaya tetapnya.
+
+**Pengungkit operasi**
+
+Pengungkit = sumbangan / laba. Nilai 4 berarti penjualan turun 10%, laba turun 40%. Usaha perangkat lunak biasanya tinggi: biaya tetap besar, biaya per pengguna kecil. Titik impas sudah dibahas di Kewirausahaan.
+
+**Selisih anggaran**
+
+Selisih harga = jumlah nyata × (harga nyata − harga rencana). Selisih pemakaian = (jumlah nyata − jumlah rencana) × harga rencana. Keduanya sering **berhubungan**: bahan murah yang jelek lebih banyak terbuang.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`abc = v["bahan"] + sum(b * pakai(p, k) / sum(pakai(q, k) for q in P)
+                       for b, k in KEG.values()) / v["n"]`,
+      penjelasan: `
+**Bagian 1**: menurut jam, kaos khusus berbiaya 54,3 dan dijual 80; tampak untung. Menurut kegiatan, biayanya **171**. Hampir semua desain dan pengurusan pesanan terjadi karena kaos khusus. Kaos polos yang tampak pas-pasan sebenarnya hanya berbiaya 36,3.
+
+**Bagian 2**: biaya rata-rata 50, tawarannya 40. Kalau mesinnya longgar, menerima menambah laba 2.000. Kalau kapasitasnya hanya 1.100, seratus penjualan biasa batal dan labanya **turun** 1.000.
+
+**Bagian 3**: bagian "antar" tampak rugi 700 setelah dibebani biaya bersama. Kalau ditutup, laba usaha justru turun dari 6.800 ke 6.000, karena biaya bersamanya tetap ada dan sumbangan 800-nya hilang.
+
+**Bagian 4**: dua usaha dengan laba 20.000 yang sama. Penjualan turun 10% membuat laba yang satu turun 35%, yang lain 15%.
+
+**Bagian 5**: biayanya melebihi anggaran 350. Pembelian menghemat 1.150, pemakaian boros 1.500. Memuji bagian pembelian dan menegur bagian produksi mungkin keliru: bahannya bisa jadi lebih jelek.
+`
+    }
+  ],
+
+  kode: {
+    python: String.raw`# ============================================
+# Akuntansi biaya: berapa biaya satu produk, dan
+# biaya mana yang relevan untuk keputusan?
+# ============================================
+print("1) Biaya bersama dibagi rata atau menurut kegiatan?")
+P = {"kaos polos": dict(n=900, bahan=30, jam=.5, pesanan=3, desain=0,
+                        harga=60),
+     "kaos khusus": dict(n=100, bahan=35, jam=.5, pesanan=50, desain=40,
+                         harga=80)}
+KEG = {"mesin": (6000, "jam"), "urus pesanan": (5300, "pesanan"),
+       "desain": (8000, "desain")}
+total = sum(b for b, _ in KEG.values())
+jam = {p: v["n"] * v["jam"] for p, v in P.items()}
+pakai = lambda p, k: jam[p] if k == "jam" else P[p][k]
+for p, v in P.items():
+    rata = v["bahan"] + total * jam[p] / sum(jam.values()) / v["n"]
+    abc = v["bahan"] + sum(b * pakai(p, k) / sum(pakai(q, k) for q in P)
+                           for b, k in KEG.values()) / v["n"]
+    print(f"   {p:<12} menurut jam {rata:6.1f} | menurut kegiatan"
+          f" {abc:6.1f} | harga jual {v['harga']}")
+
+print("\n2) Terima pesanan khusus di bawah biaya rata-rata?")
+tetap, var, n = 20000, 30, 1000
+print(f"   biaya rata-rata {var + tetap / n:.0f}, tawaran 40 untuk 200 buah")
+for kap in (1300, 1100):
+    batal = max(0, n + 200 - kap)
+    print(f"   kapasitas {kap}: laba bertambah"
+          f" {200 * (40 - var) - batal * (60 - var)}")
+
+print("\n3) Menutup bagian yang rugi")
+BAG = {"cuci": (50000, 30000, 6000), "setrika": (20000, 14000, 2000),
+       "antar": (10000, 7500, 1700)}      # jual, variabel, tetap sendiri
+bersama = 12000
+s = sum(v[0] for v in BAG.values())
+for b, (j, v, t) in BAG.items():
+    k = j - v - t
+    print(f"   {b:<8} sumbangan {k:6}, setelah beban bersama"
+          f" {k - bersama * j / s:6.0f}")
+semua = sum(j - v - t for j, v, t in BAG.values()) - bersama
+tanpa = semua - (10000 - 7500 - 1700)
+print(f"   laba semua {semua}, tanpa 'antar' {tanpa}")
+
+print("\n4) Pengungkit operasi: penjualan turun 10%")
+for n_, var_, fix in (("banyak biaya tetap", .30, 50000),
+                      ("banyak biaya variabel", .70, 10000)):
+    L = lambda s: s * (1 - var_) - fix
+    a, b = L(100000), L(90000)
+    print(f"   {n_:<22}: laba {a:.0f} -> {b:.0f} ({b / a - 1:+.0%}),"
+          f" impas {fix / (1 - var_):.0f}")
+
+print("\n5) Selisih anggaran: harga atau pemakaian?")
+std_q, std_p, act_q, act_p, unit = 2, 10, 2.3, 9, 500
+print(f"   anggaran {unit * std_q * std_p:.0f}, nyata"
+      f" {unit * act_q * act_p:.0f}")
+print(f"   selisih harga {unit * act_q * (act_p - std_p):+.0f},"
+      f" selisih pemakaian {unit * (act_q - std_q) * std_p:+.0f}")`
+  },
+
+  output: `1) Biaya bersama dibagi rata atau menurut kegiatan?
+   kaos polos   menurut jam   49.3 | menurut kegiatan   36.3 | harga jual 60
+   kaos khusus  menurut jam   54.3 | menurut kegiatan  171.0 | harga jual 80
+
+2) Terima pesanan khusus di bawah biaya rata-rata?
+   biaya rata-rata 50, tawaran 40 untuk 200 buah
+   kapasitas 1300: laba bertambah 2000
+   kapasitas 1100: laba bertambah -1000
+
+3) Menutup bagian yang rugi
+   cuci     sumbangan  14000, setelah beban bersama   6500
+   setrika  sumbangan   4000, setelah beban bersama   1000
+   antar    sumbangan    800, setelah beban bersama   -700
+   laba semua 6800, tanpa 'antar' 6000
+
+4) Pengungkit operasi: penjualan turun 10%
+   banyak biaya tetap    : laba 20000 -> 13000 (-35%), impas 71429
+   banyak biaya variabel : laba 20000 -> 17000 (-15%), impas 33333
+
+5) Selisih anggaran: harga atau pemakaian?
+   anggaran 10000, nyata 10350
+   selisih harga -1150, selisih pemakaian +1500`,
+
+  proyek: [
+    {
+      nama: 'Haruskah tahu susu dihentikan? (rencana bisnis Kewirausahaan)',
+      isi: `Rencana bisnisku untuk usaha susu sapi perah punya dua pertanyaan yang waktu itu kujawab dengan perasaan. Sekarang bisa kujawab dengan hitungan.
+
+**Pertama, tahu susu.** Setahun hanya menghasilkan Rp1.200.000, dikurangi bahan Rp240.000 dan iklan Rp900.000, sisa Rp60.000. Kecil sekali. Tetapi bahannya kolostrum yang memang tidak bisa dijual, jadi tidak ada penjualan lain yang dikorbankan. Kalau dihentikan, laba usaha **turun** Rp60.000, bukan naik. Mempertahankannya benar.
+
+Yang belum kuhitung: waktu membuatnya. Kalau butuh 30 jam setahun, hasilnya Rp2.000 per jam. Kalau waktu itu bisa dipakai untuk mencari pelanggan susu, jawabannya mungkin berbalik. Itulah biaya peluang, dan ia tidak pernah muncul di laporan.
+
+**Kedua, seberapa rapuh usahanya?**
+
+| Ukuran | Nilai |
+|---|---|
+| sumbangan (penjualan − biaya variabel) | Rp103,4 juta |
+| laba sebelum pajak | Rp23,3 juta |
+| pengungkit operasi | **4,4** |
+| penjualan boleh turun sampai impas | 22,5% |
+
+Kalau penjualan turun 10%, laba turun **44%**, menjadi sekitar Rp12,9 juta. Satu sapi yang berhenti berproduksi beberapa bulan bisa menyebabkan penurunan sebesar itu. Angkanya dari laba rugi simulasi, jadi kesimpulannya sekuat asumsinya.`
+    }
+  ],
+
+  kesalahanUmum: [
+    {
+      salah: 'Membagi overhead menurut satu ukuran untuk produk yang beragam.',
+      kenapa: 'Produk sederhana mensubsidi yang rumit.',
+      benar: 'Bagi menurut kegiatan yang memicunya.'
+    },
+    {
+      salah: 'Meneruskan proyek karena sudah telanjur mahal.',
+      kenapa: 'Uang yang lalu tidak kembali.',
+      benar: 'Bandingkan biaya dan hasil dari sekarang ke depan.'
+    },
+    {
+      salah: 'Menutup bagian yang rugi di laporan.',
+      kenapa: 'Biaya bersamanya pindah ke bagian lain.',
+      benar: 'Lihat sumbangannya dulu.'
+    },
+    {
+      salah: 'Menolak semua pesanan di bawah biaya rata-rata.',
+      kenapa: 'Kapasitas kosong tidak menghasilkan apa-apa.',
+      benar: 'Bandingkan dengan biaya variabelnya.'
+    }
+  ],
+
+  analogi: `Bayangkan **mobil yang ditumpangi bersama ke kampus**.
+
+Bensin dibagi rata berempat, padahal satu orang minta diantar memutar lima kilometer. Itu masalah pembagian biaya. Lalu ada orang kelima yang mau ikut dan membayar sedikit saja. Selama kursinya kosong, terima; mobilnya **tetap berangkat** juga. Tetapi kalau ia harus menggusur orang yang membayar penuh, ceritanya berbeda.`,
+
+  latihan: [
+    'Berapa harga kaos khusus supaya menutup biaya menurut kegiatan ditambah 20%?',
+    'Cari tawaran terendah yang masih layak saat kapasitasnya 1.100.',
+    'Buat contoh di mana menutup satu bagian memang benar.',
+    'Pilih satu keputusanmu yang bertahan karena "sayang sudah telanjur". Apa biaya relevannya?'
+  ]
+});
