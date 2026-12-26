@@ -82,7 +82,8 @@ Aprak Alpro/
 │  ├─ highlight.js         <- pewarna syntax + pemformat teks
 │  ├─ cari.js              <- pencarian berperingkat (BM25, tahan salah ketik)
 │  ├─ muat.js              <- mengambil isi materi seperlunya
-│  └─ app.js               <- navigasi, pencarian, render materi
+│  ├─ jalankan.js          <- menjalankan contoh kode di halaman
+│  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
 └─ data/                   <- SEMUA MATERI ADA DI SINI
    ├─ kategori.js          <- daftar & urutan mata kuliah
@@ -418,10 +419,18 @@ dengan klik dua kali. **Jangan mengubahnya menjadi JSON.**
 memenuhi WCAG 2.1 tingkat AA (minimal 4,5:1). Kalau mengubah warna di
 `css/style.css`, jalankan `node tools/uji-kontras.js`.
 
+**Tombol "Jalankan".** Contoh JavaScript dijalankan di Web Worker dan dihentikan
+setelah 3 detik; HTML dan CSS ditampilkan di `<iframe sandbox>`. Tombolnya muncul
+sendiri kalau kodenya bisa jalan di peramban. Setelah menambah contoh JavaScript
+atau mengubah `js/jalankan.js`, jalankan `node tools/uji-jalankan.js`: keluarannya
+dibandingkan dengan Node.js.
+
+**Animasi** otomatis dimatikan kalau perangkat pembaca meminta gerakan dikurangi.
+
 **Alamat halaman.** `#/s/semester-1` untuk satu semester, `#/m/basis-data` untuk
 satu mata kuliah, `#/t/queue` untuk satu topik, dan `#/glosarium`.
 
-**Progres "sudah dibaca"** disimpan di `localStorage` peramban. Artinya progres
+**Progres "sudah dibaca"**, simpanan, dan latihan yang selesai disimpan di `localStorage` peramban. Artinya progres
 itu menempel pada satu peramban di satu komputer, dan akan hilang bila riwayat
 penjelajahan dibersihkan. Materinya sendiri aman karena tersimpan sebagai
 berkas.

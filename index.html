@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catatan Kuliah Informatika</title>
   <meta name="description" content="Catatan kuliah Informatika semester 1 sampai 6 dan mata kuliah pilihan: konsep, bahasa mudah, contoh kode, dan latihan.">
-  <link rel="stylesheet" href="css/style.css?v=cc2e941a">
+  <link rel="stylesheet" href="css/style.css?v=ea00f38f">
 </head>
 <body>
   <a class="skip-link" href="#main">Lompat ke konten</a>
@@ -37,7 +37,8 @@
       <svg class="ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"></path></svg>
     </button>
   </header>
-  <nav class="strip" id="strip" aria-label="Semester dan kelompok materi"></nav>
+  <nav class="strip" id="strip" aria-label="Semester dan kelompok materi"><div class="strip-isi"></div><div class="menu-strip" id="menuStrip" hidden></div></nav>
+  <div class="garis" id="garis" aria-hidden="true"></div>
 
   <div class="layout">
     <aside class="sidebar" id="sidebar">
@@ -47,6 +48,10 @@
     <main id="main" tabindex="-1"></main>
   </div>
   <footer class="kaki" id="kaki"></footer>
+  <button class="ke-atas" id="keAtas" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+  </button>
+  <div class="pesan" id="pesan" role="status"></div>
 
   <!-- 1. Wadah data (harus paling atas) -->
   <script src="js/store.js?v=f3bc5516"></script>
@@ -60,6 +65,7 @@
   <script src="js/highlight.js?v=f7703800"></script>
   <script src="js/cari.js?v=d1fe3991"></script>
   <script src="js/muat.js?v=388c1d4e"></script>
-  <script src="js/app.js?v=758cadfb"></script>
+  <script src="js/jalankan.js?v=c30ba389"></script>
+  <script src="js/app.js?v=724b2988"></script>
 </body>
 </html>
