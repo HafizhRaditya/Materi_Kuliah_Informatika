@@ -30,6 +30,10 @@
    fungsi, sedangkan angka perangkat (16 MHz, ADC 10-bit,
    memori) mengikuti Arduino Uno. Isi `output` disalin dari
    hasil eksekusinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - UART, I2C, SPI & MQTT
    ============================================================ */
 
 TOPICS.push({
@@ -2013,5 +2017,266 @@ Fuzzy menangani data yang **samar** dengan baik. Data yang **bohong** harus dita
     'Tambahkan keadaan "baterai lemah" ke mesin keadaan alarm.',
     'Tidurkan mikrokontroler 80% waktu. Berapa jam baterainya sekarang?',
     'Tulis tabel kegagalan untuk pintu otomatis.'
+  ]
+});
+
+TOPICS.push({
+  id: 'tertanam-komunikasi',
+  judul: 'UART, I2C, SPI & MQTT',
+  kategori: 'tertanam',
+  tag: [
+    'UART',
+    'I2C',
+    'SPI',
+    'MQTT',
+    'DMA',
+    'CRC',
+    'bus',
+    'ESP32',
+    'sensor',
+    'komunikasi serial'
+  ],
+  ringkas: 'Bagaimana mikrokontroler berbicara dengan sensor di sebelahnya, dan dengan peladen di kota lain.',
+  fungsi: `**Hampir tidak ada proyek tertanam yang bekerja sendirian.**
+
+Sensor suhu memakai I2C, kartu SD memakai SPI, modul GPS memakai UART, dan datanya dikirim ke internet lewat MQTT.
+
+Terpakai di:
+
+- **Proyek IoT** — hampir semua modul memakai salah satu dari tiga bus ini
+- **Mencari kesalahan** — tahu kenapa sensor "tidak terdeteksi"
+- **Otomatisasi rumah dan pertanian** — MQTT menghubungkan puluhan alat`,
+  feynman: {
+    inti: `**UART**: dua orang bicara lewat dua kaleng dan tali. Tidak ada dirigen, jadi keduanya harus sepakat dulu secepat apa bicaranya.
+
+**I2C**: satu ruang kelas. Guru memanggil **nomor absen**, dan hanya murid itu yang menjawab. Cukup dua kabel untuk semua murid.
+
+**SPI**: guru menunjuk murid dengan **menyentuh pundaknya**. Setiap murid butuh satu kabel tambahan, tetapi bicaranya jauh lebih cepat dan bisa dua arah sekaligus.
+
+**MQTT**: papan pengumuman dengan banyak map. Sensor menempel kertas di map "rumah/dapur/suhu". Siapa pun yang berlangganan map itu langsung mendapat salinannya. Penempel dan pembaca tidak saling kenal.`,
+    istilah: [
+      {
+        awam: 'kecepatan bicara yang disepakati',
+        teknis: 'baud rate'
+      },
+      {
+        awam: 'nomor absen',
+        teknis: 'alamat I2C'
+      },
+      {
+        awam: 'menyentuh pundak',
+        teknis: 'chip select'
+      },
+      {
+        awam: 'papan pengumuman',
+        teknis: 'broker MQTT'
+      },
+      {
+        awam: 'nama map',
+        teknis: 'topik'
+      },
+      {
+        awam: 'angka pemeriksa di akhir pesan',
+        teknis: 'CRC'
+      }
+    ],
+    uji: [
+      'Kenapa salah baud rate menghasilkan huruf aneh, bukan pesan galat?',
+      'Bagaimana dua sensor dengan alamat I2C sama bisa dipasang bersamaan?',
+      'Kapan QoS 1 MQTT bisa mengirim pesan dua kali, dan apa akibatnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memilih bus untuk sebuah sensor, membaca isi satu pesan bit demi bit, dan merancang topik MQTT.',
+    alat: [
+      'Python 3',
+      'ESP32 atau Arduino, dan simulator Wokwi (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Baca lembar data satu sensor',
+        isi: 'Cari tiga hal: busnya, tegangannya (3,3 V atau 5 V), dan alamatnya.'
+      },
+      {
+        judul: 'Pindai alamat I2C',
+        isi: 'Kirim alamat 1 sampai 127, lalu catat siapa yang menjawab. Ini langkah pertama setiap kali sensor diam.'
+      },
+      {
+        judul: 'Bedah satu bita UART',
+        isi: 'Tulis bit mulai, delapan bit data dari yang paling kecil, dan bit berhenti.'
+      },
+      {
+        judul: 'Tambahkan CRC',
+        isi: 'Rusak satu bit dengan sengaja, dan pastikan penerima menolaknya.'
+      },
+      {
+        judul: 'Rancang topik',
+        isi: 'Dari umum ke khusus: lokasi, ruang, alat, besaran.'
+      },
+      {
+        judul: 'Tentukan QoS dan retained',
+        isi: 'Suhu tiap menit cukup QoS 0. Perintah buka pintu tidak.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan kabel mana untuk apa di ketiga bus',
+      'Pesan rusak ditolak oleh CRC',
+      'Topikmu bisa dilanggan per ruang maupun per besaran'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Tiga bus**
+
+| | UART | I2C | SPI |
+|---|---|---|---|
+| Kabel sinyal | 2 | 2 | 3 + 1 per alat |
+| Detak bersama | tidak | ya | ya |
+| Jumlah alat | 2 | banyak, lewat alamat | banyak, lewat pemilih |
+| Kecepatan umum | 9.600–115.200 bit/s | 100 atau 400 kbit/s | puluhan Mbit/s |
+| Contoh | GPS, konsol | sensor suhu, layar OLED | kartu SD, layar TFT |
+
+Yang sering terlupa: **GND kedua alat harus tersambung**. I2C butuh resistor *pull-up*. Alat 5 V bisa merusak pin 3,3 V.
+
+**DMA** memindahkan data dari bus ke memori tanpa CPU. CPU cukup diberi tahu saat selesai.
+
+**CAN** dipakai di kendaraan: dua kabel berlawanan, tahan gangguan, dan pesan terpenting menang otomatis.
+
+**MQTT**
+
+- *Publish* dan *subscribe* lewat **broker**
+- \`+\` mewakili satu tingkat, \`#\` mewakili semua sisanya
+- **QoS 0**: paling banyak sekali. **QoS 1**: minimal sekali, bisa kembar. **QoS 2**: tepat sekali, paling mahal.
+- **Retained**: pesan terakhir disimpan, sehingga pelanggan baru langsung tahu keadaannya
+- **Last will**: broker mengumumkan kalau sebuah alat tiba-tiba hilang
+
+Pakai TLS dan kata sandi. Broker terbuka di internet berarti siapa pun bisa membaca dan memerintah alatmu.`,
+  logicSyntax: [
+    {
+      bahasa: 'cpp',
+      kode: `Wire.begin();
+for (byte a = 1; a < 127; a++) {
+  Wire.beginTransmission(a);
+  if (Wire.endTransmission() == 0) {      // 0 = ada yang menjawab (ACK)
+    Serial.print("ditemukan: 0x");
+    Serial.println(a, HEX);
+  }
+}`,
+      penjelasan: `Pemindai ini menjawab pertanyaan terpenting: **kabelnya salah, atau kodenya?** Kalau alamatnya muncul, kabelnya benar.
+
+Tidak ada data yang dikirim. Cukup alamatnya, lalu melihat apakah ada yang menarik kabel ke bawah sebagai tanda "hadir".
+
+Kalau tidak ada yang ditemukan, periksa berurutan: GND, daya, SDA dan SCL tertukar, lalu *pull-up*. Potongan ini untuk Arduino dan tidak dijalankan di sini.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. UART: satu bita di atas kabel ----------
+def uart(bita):
+    return [0] + [(bita >> i) & 1 for i in range(8)] + [1]     # mulai, bit kecil dulu, berhenti
+def baca(kabel, pengirim, penerima):
+    """Contoh kabel di tengah tiap bit menurut jam PENERIMA."""
+    hasil = 0
+    for i in range(8):
+        posisi = int((i + 1.5) * pengirim / penerima)
+        hasil |= (kabel[posisi] if posisi < len(kabel) else 1) << i
+    return hasil
+print("== UART ==")
+k = uart(ord("A"))
+print("'A' =", k, "lama di 9600 baud: %.2f ms" % (len(k) / 9600 * 1000))
+for b in (9600, 9800, 19200):
+    x = baca(k, 9600, b)
+    print("dibaca di", b, "->", hex(x), repr(chr(x)))
+
+# ---------- 2. I2C: alamat dan jawaban ----------
+print("\n== I2C ==")
+alat = {0x76: "sensor suhu", 0x3C: "layar OLED"}
+print("pindai:", [hex(a) + " " + alat[a] for a in range(1, 127) if a in alat])
+print("bita pertama untuk membaca 0x76:", format(0x76 << 1 | 1, "08b"), "(7 bit alamat + 1 bit baca)")
+
+# ---------- 3. CRC-8 ----------
+def crc8(data):
+    c = 0
+    for b in data:
+        c ^= b
+        for _ in range(8):
+            c = (c << 1 ^ 0x07) & 0xFF if c & 0x80 else c << 1
+    return c
+print("\n== CRC-8 ==")
+pesan = bytes([0x01, 0x1A, 0x33])
+rusak = bytes([0x01, 0x1B, 0x33])
+print("crc", hex(crc8(pesan)), "| utuh:", crc8(pesan) == crc8(pesan), "| satu bit rusak:", crc8(rusak) == crc8(pesan))
+tertangkap = sum(crc8(bytes([1, 0x1A ^ (1 << b), 0x33])) != crc8(pesan) for b in range(8))
+print("8 kerusakan satu bit, tertangkap", tertangkap)
+
+# ---------- 4. MQTT: pencocokan topik ----------
+def cocok(pola, topik):
+    p, t = pola.split("/"), topik.split("/")
+    for i, x in enumerate(p):
+        if x == "#":
+            return True
+        if i >= len(t) or x not in ("+", t[i]):
+            return False
+    return len(p) == len(t)
+print("\n== MQTT ==")
+for pola in ("rumah/+/suhu", "rumah/dapur/#", "rumah/dapur"):
+    print(pola.ljust(14), [t for t in ("rumah/dapur/suhu", "rumah/kamar/suhu", "rumah/dapur/gas") if cocok(pola, t)])
+saklar = lampu = False
+for perintah in ("balik", "balik"):               # QoS 1 mengirim pesan yang sama dua kali
+    saklar = not saklar
+for perintah in ("nyala", "nyala"):
+    lampu = perintah == "nyala"
+print("pesan kembar 'balik' -> menyala?", saklar, "| pesan kembar 'nyala' -> menyala?", lampu)`
+  },
+  output: String.raw`== UART ==
+'A' = [0, 1, 0, 0, 0, 0, 0, 1, 0, 1] lama di 9600 baud: 1.04 ms
+dibaca di 9600 -> 0x41 'A'
+dibaca di 9800 -> 0x41 'A'
+dibaca di 19200 -> 0x6 '\x06'
+
+== I2C ==
+pindai: ['0x3c layar OLED', '0x76 sensor suhu']
+bita pertama untuk membaca 0x76: 11101101 (7 bit alamat + 1 bit baca)
+
+== CRC-8 ==
+crc 0x27 | utuh: True | satu bit rusak: False
+8 kerusakan satu bit, tertangkap 8
+
+== MQTT ==
+rumah/+/suhu   ['rumah/dapur/suhu', 'rumah/kamar/suhu']
+rumah/dapur/#  ['rumah/dapur/suhu', 'rumah/dapur/gas']
+rumah/dapur    []
+pesan kembar 'balik' -> menyala? False | pesan kembar 'nyala' -> menyala? True`,
+  proyek: [
+    {
+      nama: 'Bunyi peluit yang datang terlambat (percobaan untuk catatan ini)',
+      isi: `Aku mencoba membaca huruf A yang dikirim di 9600 baud dengan penerima yang jamnya sedikit meleset. Di 9800 baud, selisih sekitar 2%, hurufnya masih benar. Di 19200 baud, yang terbaca 0x06, karakter lain sama sekali, dan **tidak ada galat**.
+
+Itu menjelaskan pengalaman yang umum: layar serial penuh huruf aneh hampir selalu berarti baud rate-nya beda, bukan kodenya rusak.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Lupa menyambungkan GND kedua papan.',
+      kenapa: 'Tegangan hanya berarti kalau diukur terhadap titik nol yang sama.',
+      benar: 'Sambungkan GND lebih dulu, baru sinyalnya.'
+    },
+    {
+      salah: 'Mengirim perintah "balik keadaan" lewat MQTT QoS 1.',
+      kenapa: 'Pesan bisa tiba dua kali, sehingga lampunya menyala lalu mati lagi.',
+      benar: 'Kirim keadaan yang diinginkan: "nyala" atau "mati".'
+    },
+    {
+      salah: 'Memasang broker di internet tanpa kata sandi.',
+      kenapa: 'Siapa pun bisa berlangganan "#" dan membaca seluruh isi rumahmu.',
+      benar: 'Pakai TLS, akun per alat, dan batasi topik yang boleh dipakai tiap akun.'
+    }
+  ],
+  analogi: `**UART** adalah dua orang berpantun bergantian: temponya harus sama. **I2C** adalah absen kelas. **SPI** adalah kasir dengan beberapa bel meja, satu bel per dapur. **CRC** adalah angka terakhir di struk yang membuktikan jumlahnya tidak salah tulis.
+
+**MQTT** adalah grup pengumuman: pengirim tidak tahu siapa yang membaca, dan pesan yang disematkan (**retained**) selalu terlihat oleh anggota baru.`,
+  latihan: [
+    'Pilih bus untuk: layar warna besar, sensor kelembapan, dan penerima GPS. Beri alasannya.',
+    'Tulis bit yang lewat di kabel untuk huruf Z pada UART.',
+    'Rancang topik MQTT untuk kebun dengan 3 lahan, masing-masing punya sensor suhu, tanah, dan satu pompa.',
+    'Kenapa suhu cukup QoS 0, sedangkan alarm kebakaran tidak?'
   ]
 });

@@ -25,6 +25,10 @@
    "Dari Proyekku" dijalankan ulang untuk catatan ini memakai
    data praktikum; percobaan itu bukan bagian dari tugas
    aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Eigenface, Verifikasi & Menggabungkan Pengklasifikasi
    ============================================================ */
 
 TOPICS.push({
@@ -2062,5 +2066,269 @@ Karena itu ada program pemeriksa terpisah yang mencari sisa tanda di hasilnya. S
     'Tambahkan aturan yang menerima detak tanpa T, lalu uji akibatnya.',
     'Gambar huruf F dan P sebagai graf. Berapa bedanya?',
     'Hitung W untuk pasangan (1,1)→1 dan (1,−1)→−1, lalu coba ingat keduanya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'pola-eigenface',
+  judul: 'Eigenface, Verifikasi & Menggabungkan Pengklasifikasi',
+  kategori: 'pola',
+  tag: [
+    'eigenface',
+    'PCA',
+    'pengenalan wajah',
+    'biometrik',
+    'verifikasi',
+    'identifikasi',
+    'kurva DET',
+    'fusi',
+    'voting'
+  ],
+  ringkas: 'Mengenali pola berdimensi besar lewat beberapa angka saja, dan menggabungkan beberapa penilai yang lemah.',
+  fungsi: `**Merangkai semua bagian mata kuliah ini menjadi satu sistem utuh.**
+
+Terpakai di:
+
+- **Membuka ponsel dengan wajah atau jari**
+- **Presensi** — satu orang di antara ratusan
+- **Pemeriksaan mutu** — bandingkan dengan "bentuk normal"
+- **Skripsi** — PCA ditambah tetangga terdekat adalah pembanding klasik`,
+  feynman: {
+    inti: `Menggambarkan wajah teman tidak butuh sejuta titik. Cukup: "seperti **wajah rata-rata**, hanya hidungnya lebih mancung sedikit dan dahinya lebih lebar."
+
+**Eigenface** adalah daftar "perbedaan yang paling sering ada" itu. Setiap wajah menjadi beberapa angka: berapa banyak dari perbedaan pertama, kedua, dan seterusnya.
+
+**Verifikasi**: "Aku Budi." Benarkah? Bandingkan dengan satu orang. **Identifikasi**: "Siapa ini?" Bandingkan dengan **semua** orang, dan peluang salahnya ikut berlipat.`,
+    istilah: [
+      {
+        awam: 'wajah rata-rata',
+        teknis: 'mean face'
+      },
+      {
+        awam: 'perbedaan yang paling sering ada',
+        teknis: 'komponen utama (eigenface)'
+      },
+      {
+        awam: 'beberapa angka per wajah',
+        teknis: 'bobot proyeksi'
+      },
+      {
+        awam: '"benarkah kamu Budi?"',
+        teknis: 'verifikasi 1:1'
+      },
+      {
+        awam: '"siapa ini?"',
+        teknis: 'identifikasi 1:N'
+      },
+      {
+        awam: 'beberapa juri memilih',
+        teknis: 'fusi keputusan'
+      }
+    ],
+    uji: [
+      'Kenapa identifikasi jauh lebih sulit daripada verifikasi?',
+      'Kenapa tiga penilai yang selalu salah di tempat yang sama tidak menolong?',
+      'Apa yang dilakukan sistem kalau wajahnya tidak ada di daftar?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung komponen utama tanpa pustaka, dan menjelaskan kenapa peluang salah naik bersama jumlah orang.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Kumpulkan beberapa gambar per orang',
+        isi: 'Pencahayaan dan sudut berbeda. Pisahkan sebagian untuk uji.'
+      },
+      {
+        judul: 'Kurangi rata-ratanya',
+        isi: 'Semua perhitungan dilakukan pada selisihnya.'
+      },
+      {
+        judul: 'Cari komponen utamanya',
+        isi: 'Pakai iterasi pangkat: kalikan berulang dan normalkan.'
+      },
+      {
+        judul: 'Proyeksikan',
+        isi: 'Setiap gambar menjadi beberapa angka.'
+      },
+      {
+        judul: 'Cari tetangga terdekat',
+        isi: 'Beri ambang, supaya orang asing ditolak.'
+      },
+      {
+        judul: 'Hitung peluang salah untuk 1:N',
+        isi: '1 − (1 − FAR)ᴺ.'
+      },
+      {
+        judul: 'Gabungkan tiga penilai',
+        isi: 'Bandingkan yang saling bebas dan yang saling meniru.'
+      }
+    ],
+    cek: [
+      'Rekonstruksi dari beberapa komponen masih dikenali',
+      'Orang asing ditolak',
+      'Penilai gabungan lebih baik hanya kalau salahnya berbeda-beda'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Rangkaian sistem pengenalan pola**
+
+- Akuisisi → praproses → ekstraksi ciri → klasifikasi → keputusan (terima, tolak, atau tanya manusia)
+
+**Eigenface (Turk dan Pentland, 1991)**
+
+- Gambar 100 × 100 adalah titik di ruang berdimensi 10.000
+- Dengan 50 foto, hanya ada paling banyak 49 komponen yang berarti
+- **Triknya**: hitung matriks 50 × 50 (AAᵀ), bukan 10.000 × 10.000
+
+Kelemahannya: perbedaan terbesar sering berasal dari **cahaya**, bukan orangnya. **Fisherface** (LDA) mencari arah yang memisahkan orang. Sekarang dipakai jaringan saraf yang mengubah wajah menjadi vektor (*embedding*), tetapi langkah sesudahnya sama: bandingkan jarak.
+
+**Mengukur biometrik**
+
+| Ukuran | Arti |
+|---|---|
+| FAR | orang salah diterima |
+| FRR | orang benar ditolak |
+| EER | titik saat keduanya sama |
+| FTE | gagal didaftarkan, misalnya sidik jari aus |
+
+**Dari 1:1 ke 1:N**: dengan FAR 0,1% dan 1000 orang, peluang ada yang salah cocok sekitar 63%.
+
+**Menggabungkan**
+
+- Di tingkat **ciri**, **skor**, atau **keputusan**
+- Suara terbanyak menolong kalau setiap penilai lebih baik dari asal tebak **dan** kesalahannya berbeda
+
+**Etika**: data biometrik termasuk data pribadi **spesifik** di UU PDP (UU 27/2022). Wajah yang bocor tidak bisa diganti seperti kata sandi. Simpan templatnya, bukan fotonya, dan sediakan pilihan lain.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `far = 0.001
+for n in (1, 100, 1000, 10000):
+    print("%6d orang: peluang ada yang salah cocok %.1f%%" % (n, (1 - (1 - far) ** n) * 100))`,
+      penjelasan: `Sistem yang sama, dengan ketelitian yang sama. Sebagai kunci ponsel ia sangat baik, sebagai pencari orang di kota ia hampir selalu menemukan "seseorang".
+
+Rumusnya menganggap setiap perbandingan saling bebas. Kenyataannya tidak persis begitu, tetapi arahnya tetap benar.
+
+Karena itu hasil identifikasi harus diperlakukan sebagai **daftar kandidat** untuk diperiksa manusia, bukan bukti.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+random.seed(11)
+
+# ---------- "Wajah" 12 x 8 buatan ----------
+B, K = 8, 12
+def wajah(orang, derau=0.25):
+    lebar, mata, mulut, alis = orang
+    cahaya = random.uniform(-0.3, 0.3); g = []
+    for b in range(B):
+        for k in range(K):
+            v = 1.0 if ((k - 5.5) / lebar) ** 2 + ((b - 3.5) / 4) ** 2 <= 1 else 0.0
+            if b == 3 and abs(abs(k - 5.5) - mata) < 0.6: v = -1.0
+            if b == 6 and abs(k - 5.5) < mulut: v = -1.0
+            if b == 1 and abs(abs(k - 5.5) - mata) < alis: v = -0.6
+            g.append(v + cahaya + random.gauss(0, derau))
+    return g
+ORANG = {"P": (5.5, 2, 1, 1), "Q": (4.0, 2, 2, 0.6), "R": (5.5, 3, 2, 0.6), "S": (4.5, 1, 1, 1.2), "T": (6.0, 2, 3, 0.2)}
+latih = [(n, wajah(o)) for n, o in ORANG.items() for _ in range(5)]
+uji = [(n, wajah(o)) for n, o in ORANG.items() for _ in range(40)]
+D = B * K
+rata = [sum(g[i] for _, g in latih) / len(latih) for i in range(D)]
+A = [[v - m for v, m in zip(g, rata)] for _, g in latih]
+dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+
+# ---------- Komponen utama lewat matriks kecil 25 x 25 ----------
+S = [[dot(a, b) for b in A] for a in A]
+total, U, ragam = sum(S[i][i] for i in range(len(S))), [], []
+for _ in range(8):
+    v = [random.random() for _ in S]
+    for _ in range(300):
+        v = [dot(r, v) for r in S]; n = math.sqrt(dot(v, v)); v = [x / n for x in v]
+    l = dot(v, [dot(r, v) for r in S])
+    S = [[s - l * v[i] * v[j] for j, s in enumerate(r)] for i, r in enumerate(S)]
+    u = [sum(v[i] * A[i][d] for i in range(len(A))) for d in range(D)]
+    n = math.sqrt(dot(u, u)); U.append([x / n for x in u]); ragam.append(l / total)
+kode = lambda g, k: [dot([v - m for v, m in zip(g, rata)], u) for u in U[:k]]
+
+print("== Dari %d piksel menjadi beberapa angka ==" % D)
+print("komponen  ragam terkumpul  benar dikenali")
+for k in (1, 2, 4, 8):
+    DB = [(n, kode(g, k)) for n, g in latih]
+    benar = sum(min(DB, key=lambda t: math.dist(t[1], c))[0] == n for n, c in ((n, kode(g, k)) for n, g in uji))
+    print("%8d %15.0f%% %14.0f%%" % (k, sum(ragam[:k]) * 100, benar / len(uji) * 100))
+
+# ---------- Orang asing ----------
+def sisa(g):                                            # seberapa jauh dari "ruang wajah" yang dikenal
+    c = kode(g, 8); d = [v - m for v, m in zip(g, rata)]
+    return math.sqrt(max(0, dot(d, d) - dot(c, c)))
+def skor(g): return min(math.dist(kode(g, 8), t) for t in (kode(x, 8) for _, x in latih)) + sisa(g)
+asing = [wajah((3.0, 1, 3, 2.0)) for _ in range(40)]
+batas = sorted(skor(g) for _, g in uji[::2])[95]
+print("\nambang dari orang terdaftar: %.2f | orang asing ditolak: %d dari 40" % (batas, sum(skor(g) > batas for g in asing)))
+print("orang terdaftar yang ikut tertolak: %d dari 100" % sum(skor(g) > batas for _, g in uji[1::2]))
+
+# ---------- Tiga juri ----------
+def gabung(ikut, n=20000):
+    """Tiap juri benar 80%. 'ikut' = peluang juri 2 dan 3 sekadar meniru juri 1."""
+    b = 0
+    for _ in range(n):
+        j = [random.random() < 0.8]
+        j += [j[0] if random.random() < ikut else random.random() < 0.8 for _ in range(2)]
+        b += sum(j) >= 2
+    return b / n * 100
+print("\n== Suara terbanyak dari tiga juri yang masing-masing 80% benar ==")
+for i in (0, 0.5, 1): print("meniru %3d%%: %.1f%%" % (i * 100, gabung(i)))`
+  },
+  output: `== Dari 96 piksel menjadi beberapa angka ==
+komponen  ragam terkumpul  benar dikenali
+       1              34%             63%
+       2              57%             88%
+       4              78%            100%
+       8              89%            100%
+
+ambang dari orang terdaftar: 4.60 | orang asing ditolak: 40 dari 40
+orang terdaftar yang ikut tertolak: 12 dari 100
+
+== Suara terbanyak dari tiga juri yang masing-masing 80% benar ==
+meniru   0%: 89.3%
+meniru  50%: 82.5%
+meniru 100%: 80.2%`,
+  proyek: [
+    {
+      nama: 'Sembilan puluh enam menjadi delapan (percobaan untuk catatan ini)',
+      isi: `Aku membuat "wajah" 12 × 8 piksel buatan supaya tidak perlu memakai foto siapa pun. Itu keputusan sadar: foto teman untuk percobaan tetaplah data biometrik mereka.
+
+Bagian yang paling mengubah cara pikirku adalah juri. Tiga penilai yang bebas jelas lebih baik daripada satu. Tetapi kalau dua di antaranya hanya meniru, hasilnya kembali seperti satu orang. Itu juga berlaku untuk kelompok tugas.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Selalu mengembalikan nama terdekat.',
+      kenapa: 'Orang asing pun punya tetangga terdekat.',
+      benar: 'Beri ambang dan jawaban "tidak dikenal".'
+    },
+    {
+      salah: 'Menguji dengan foto dari sesi pemotretan yang sama.',
+      kenapa: 'Yang dikenali bisa jadi cahaya dan latarnya.',
+      benar: 'Uji dengan hari, tempat, dan kamera yang berbeda.'
+    },
+    {
+      salah: 'Menggabungkan tiga model yang dilatih dengan data dan ciri yang sama.',
+      kenapa: 'Mereka salah di tempat yang sama.',
+      benar: 'Bedakan cirinya, datanya, atau jenis modelnya.'
+    }
+  ],
+  analogi: `Tukang jahit yang berpengalaman tidak mencatat bentuk badanmu titik demi titik. Ia punya pola ukuran M di kepala, lalu mencatat "bahu tambah dua, lengan kurang satu". Itulah proyeksi ke eigenface.
+
+Kalau ia ditanya "apakah ini celana Pak Tono?", ia hampir pasti benar. Kalau ditanya "celana siapa ini, dari seluruh kota?", ia akan menemukan banyak yang cocok.`,
+  latihan: [
+    'Hitung FAR yang dibutuhkan supaya peluang salah cocok di antara 10.000 orang di bawah 1%.',
+    'Hitung peluang suara terbanyak benar untuk tiga juri 80% yang bebas, dengan tangan.',
+    'Buang komponen pertama lalu ukur lagi. Kapan itu justru menolong?',
+    'Rancang jalan keluar untuk orang yang sidik jarinya tidak terbaca.'
   ]
 });

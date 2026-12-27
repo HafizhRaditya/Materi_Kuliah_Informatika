@@ -27,6 +27,10 @@
    setiap topik ditulis dalam Python murni tanpa pustaka game,
    supaya logikanya bisa diikuti tanpa jendela grafis. Isi
    `output` disalin dari hasil eksekusinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Animasi Sprite, 3D, ECS & Multipemain
    ============================================================ */
 
 TOPICS.push({
@@ -1827,5 +1831,282 @@ Rencana ini belum kukerjakan. Tetapi seandainya mulai sekarang, langkah pertamak
     'Tambahkan versi 4 yang menyimpan nama pemain, dan migrasinya.',
     'Tambahkan aturan "apel tidak boleh di badan ular". Berapa rekaman yang berubah, dan apakah itu bug?',
     'Pasang Godot dan buat satu kotak yang bergerak dengan tombol panah.'
+  ]
+});
+
+TOPICS.push({
+  id: 'game-lanjut',
+  judul: 'Animasi Sprite, 3D, ECS & Multipemain',
+  kategori: 'game',
+  tag: [
+    'sprite',
+    'animasi',
+    '3D',
+    'proyeksi perspektif',
+    'ECS',
+    'multiplayer',
+    'netcode',
+    'GDD',
+    'prediksi klien'
+  ],
+  ringkas: 'Empat langkah setelah game pertamamu jadi: gambar bergerak, ruang tiga dimensi, kode yang tumbuh rapi, dan bermain bersama.',
+  fungsi: `**Menjembatani game latihan dan game yang sesungguhnya.**
+
+Terpakai di:
+
+- **Animasi sprite** — tokoh berjalan di hampir semua game 2D
+- **Proyeksi 3D** — inti dari Unity, Unreal, dan Three.js
+- **ECS** — game dengan ribuan musuh atau peluru
+- **Multipemain** — kenapa lawanmu kadang terlihat berpindah tiba-tiba
+- **GDD** — supaya tim membayangkan game yang sama`,
+  feynman: {
+    inti: `**Sprite**: buku gulir. Setiap 0,1 detik ganti halaman.
+
+**3D**: rel kereta terlihat menyempit di kejauhan. Rumusnya hanya **dibagi jarak**. Dua kali lebih jauh, setengah lebih kecil.
+
+**ECS**: jangan membuat silsilah keluarga "Musuh → MusuhTerbang → MusuhTerbangBerapi". Beri saja **stiker**: bisa terbang, terbakar, bernyawa. Satu benda boleh punya stiker apa pun.
+
+**Multipemain**: kamu dan temanmu menonton pertandingan yang sama lewat telepon yang terlambat setengah detik. Game yang baik **menebak** gerakan di sela-selanya, lalu membetulkan tebakannya pelan-pelan.`,
+    istilah: [
+      {
+        awam: 'halaman buku gulir',
+        teknis: 'frame animasi'
+      },
+      {
+        awam: 'dibagi jarak',
+        teknis: 'proyeksi perspektif'
+      },
+      {
+        awam: 'stiker di sebuah benda',
+        teknis: 'komponen'
+      },
+      {
+        awam: 'tukang yang mengurus satu jenis stiker',
+        teknis: 'sistem'
+      },
+      {
+        awam: 'menebak sebelum kabar datang',
+        teknis: 'prediksi klien'
+      },
+      {
+        awam: 'sumber kebenaran',
+        teknis: 'server otoritatif'
+      }
+    ],
+    uji: [
+      'Kenapa frame animasi dihitung dari waktu, bukan dari jumlah gambar yang sudah digambar?',
+      'Apa masalah pewarisan yang diselesaikan ECS?',
+      'Kenapa klien tidak boleh menentukan sendiri "tembakanku kena"?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung proyeksi satu titik 3D, memindahkan musuh ke bentuk ECS, dan menjelaskan kenapa lag terlihat seperti lompatan.',
+    alat: [
+      'Python 3',
+      'Godot atau Pygame untuk mencobanya (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis GDD satu halaman',
+        isi: 'Kalimat utama, apa yang dilakukan pemain tiap 30 detik, cara menang, cara kalah, dan daftar yang **tidak** dibuat.'
+      },
+      {
+        judul: 'Animasi dari waktu',
+        isi: 'Hitung `frame = int(waktu / 0,1) % jumlah`. Coba di 30 dan 144 fps.'
+      },
+      {
+        judul: 'Proyeksikan kubus',
+        isi: 'Ambil delapan titik, bagi x dan y dengan z. Gambar di kertas.'
+      },
+      {
+        judul: 'Pecah satu kelas musuh',
+        isi: 'Tulis semua datanya, lalu kelompokkan menjadi posisi, gerak, nyawa, dan gambar.'
+      },
+      {
+        judul: 'Tambahkan jenis baru',
+        isi: 'Buat benda yang bergerak tetapi tidak punya nyawa. Di ECS, ini tidak butuh kelas baru.'
+      },
+      {
+        judul: 'Tiru jaringan yang lambat',
+        isi: 'Jalankan contoh kode, dan bandingkan tanpa tebakan dan dengan tebakan.'
+      }
+    ],
+    cek: [
+      'Animasi berjalan sama cepat di semua fps',
+      'Menambah jenis musuh tidak mengubah kode lama',
+      'Kamu bisa menyebut siapa yang memutuskan hasil tembakan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Lembar sprite** menyimpan semua gambar dalam satu berkas. Kartu grafis cukup memuat satu tekstur, jadi lebih cepat.
+
+**Dari dunia 3D ke layar**
+
+- Pindahkan dan putar benda (matriks model)
+- Geser dunia supaya kamera di tengah (matriks pandang)
+- Bagi dengan kedalaman (proyeksi)
+- Sesuaikan ke piksel layar
+
+**Shader** adalah program kecil di kartu grafis. *Vertex shader* mengurus titik sudut, *fragment shader* mengurus warna tiap piksel.
+
+**ECS**
+
+| Bagian | Isi | Contoh |
+|---|---|---|
+| Entity | nomor saja | 17 |
+| Component | data tanpa fungsi | posisi, nyawa |
+| System | fungsi tanpa data | gerakkan semua yang punya posisi dan kecepatan |
+
+Data sejenis disimpan berdekatan, sehingga cache prosesor terpakai dengan baik.
+
+**Multipemain**
+
+| Teknik | Menyelesaikan |
+|---|---|
+| Server otoritatif | kecurangan: klien hanya mengirim niat |
+| Prediksi klien | tombolmu terasa langsung bereaksi |
+| Rekonsiliasi | tebakan yang salah dibetulkan |
+| Interpolasi | pemain lain bergerak halus |
+| Kompensasi lag | tembakan dinilai menurut yang kamu lihat |
+
+Game cepat biasanya memakai **UDP**: posisi lama tidak ada gunanya dikirim ulang.
+
+**GDD** (*Game Design Document*) bukan novel. Isinya: gagasan, *core loop*, aturan, kontrol, tampilan, suara, dan batas lingkup.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def ke_layar(x, y, z, fokus=300, lebar=640, tinggi=360):
+    return round(lebar / 2 + x * fokus / z), round(tinggi / 2 - y * fokus / z)
+
+for z in (2, 4, 8):
+    print("jarak", z, "->", ke_layar(1, 1, z))`,
+      penjelasan: `Setiap kali jaraknya dua kali lipat, titiknya mendekat ke tengah layar (320, 180) sebesar setengahnya. Itulah yang membuat rel terlihat bertemu.
+
+Tanda minus pada y ada karena di layar angka y bertambah **ke bawah**, sedangkan di matematika ke atas. Lupa tanda ini membuat dunia terbalik.
+
+Titik dengan z nol atau negatif ada di belakang kamera. Harus dibuang **sebelum** dibagi, kalau tidak hasilnya kacau atau galat.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+
+# ---------- 1. Animasi menurut waktu ----------
+JALAN = ["diam", "kiri", "diam", "kanan"]
+def frame(t, per=0.1):
+    return JALAN[int(t / per + 1e-9) % len(JALAN)]
+print("== Animasi setelah 0,75 detik ==")
+for fps in (30, 144):
+    print(fps, "fps ->", frame(round(0.75 * fps) / fps))
+
+# ---------- 2. Kubus berputar, diproyeksikan ke huruf ----------
+def gambar(sudut, L=46, T=15):
+    layar = [[" "] * L for _ in range(T)]
+    titik = []
+    for x in (-1, 1):
+        for y in (-1, 1):
+            for z in (-1, 1):
+                X = x * math.cos(sudut) + z * math.sin(sudut)
+                Z = -x * math.sin(sudut) + z * math.cos(sudut) + 3.4
+                titik.append((L / 2 + X * 36 / Z, T / 2 - y * 13 / Z))
+    for i in range(8):
+        for j in range(i):
+            if bin(i ^ j).count("1") == 1:                 # rusuk: beda tepat satu koordinat
+                for n in range(41):
+                    a = n / 40
+                    px = titik[i][0] * a + titik[j][0] * (1 - a)
+                    py = titik[i][1] * a + titik[j][1] * (1 - a)
+                    layar[int(py)][int(px)] = "#" if n in (0, 40) else "."
+    return "\n".join("".join(b).rstrip() for b in layar)
+print("\n== Kubus diputar 0,5 radian ==")
+print(gambar(0.5))
+
+# ---------- 3. ECS ----------
+posisi, gerak, nyawa = {}, {}, {}
+posisi[1], gerak[1], nyawa[1] = [0, 0], (2, 0), 3          # musuh
+posisi[2], gerak[2] = [9, 0], (-1, 0)                      # awan: bergerak, tanpa nyawa
+posisi[3], nyawa[3] = [6, 0], 5                            # tembok: bernyawa, diam
+for _ in range(3):
+    for e in posisi.keys() & gerak.keys():
+        posisi[e][0] += gerak[e][0]
+print("\n== ECS setelah 3 langkah ==")
+print("posisi", posisi, "| yang bisa diserang:", sorted(nyawa))
+
+# ---------- 4. Kabar posisi tiap 0,2 detik, terlambat 0,1 detik ----------
+def asli(t):
+    return 100 * t if t < 0.6 else 60 - 100 * (t - 0.6)    # lari, lalu berbalik di 0,6 detik
+def galat(tebak):
+    jumlah, terbesar, sebelum, lompat = 0, 0, None, 0
+    for i in range(12, 61):
+        t = i / 50
+        kabar = math.floor((t - 0.1) / 0.2 + 1e-9) * 0.2
+        x = asli(kabar)
+        if tebak and kabar >= 0.2:
+            x += (asli(kabar) - asli(kabar - 0.2)) / 0.2 * (t - kabar)
+        jumlah += abs(x - asli(t)); terbesar = max(terbesar, abs(x - asli(t)))
+    return jumlah / 49, terbesar
+print("\n== Lawan di layarmu, meleset berapa piksel? ==")
+for nama, m in (("posisi terakhir saja", False), ("ditebak dari kecepatan", True)):
+    print(nama.ljust(23), "rata-rata %4.1f, terburuk %4.1f" % galat(m))`
+  },
+  output: `== Animasi setelah 0,75 detik ==
+30 fps -> kanan
+144 fps -> kanan
+
+== Kubus diputar 0,5 radian ==
+
+                    ............
+         ............         ....
+      #.......                .  ...
+      .      ......#...............#
+      .            .          .    .
+      .            .          .    .
+      .            .          .    .
+      .            .          .    .
+      .            .          .    .
+      .      ......#................
+      #.......                .  ...
+         ............         ....
+                    ............
+
+
+== ECS setelah 3 langkah ==
+posisi {1: [6, 0], 2: [6, 0], 3: [6, 0]} | yang bisa diserang: [1, 3]
+
+== Lawan di layarmu, meleset berapa piksel? ==
+posisi terakhir saja    rata-rata 18.1, terburuk 28.0
+ditebak dari kecepatan  rata-rata 10.2, terburuk 56.0`,
+  proyek: [
+    {
+      nama: 'Ular berantai kelas (game ular, PBO)',
+      isi: `Game ular Java Swing-ku punya satu panel yang menyimpan semuanya: badan ular, apel, skor, arah, dan gambarnya. Untuk satu ular, itu wajar. Kalau ditambah ular lawan dan rintangan yang bergerak, semuanya harus digandakan.
+
+Dengan cara ECS, "badan" menjadi komponen. Ular pemain dan ular lawan sama-sama punya badan dan arah. Bedanya hanya satu komponen: yang satu punya "dikendalikan tombol", yang lain punya "dikendalikan mesin".`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengganti frame animasi setiap kali layar digambar.',
+      kenapa: 'Di layar 144 Hz, tokohnya berjalan hampir lima kali lebih cepat daripada di 30 fps.',
+      benar: 'Hitung frame dari waktu yang berlalu.'
+    },
+    {
+      salah: 'Memakai ECS untuk game sekecil Pong.',
+      kenapa: 'Tiga benda tidak butuh arsitektur. Kodenya malah lebih panjang.',
+      benar: 'Mulai sederhana. Pindah saat jenis benda dan gabungannya mulai banyak.'
+    },
+    {
+      salah: 'Percaya pada posisi dan skor yang dikirim klien.',
+      kenapa: 'Klien bisa diubah pemainnya, dan kecurangannya merusak permainan semua orang.',
+      benar: 'Klien mengirim tombol yang ditekan. Server menghitung hasilnya.'
+    }
+  ],
+  analogi: `Bayangkan pertunjukan teater boneka jarak jauh.
+
+**Sprite** adalah beberapa boneka dengan pose berbeda yang ditukar cepat. **3D** adalah menaruh boneka yang sama lebih jauh dari penonton. **ECS** adalah kotak perlengkapan: topi, sayap, pedang, tempelkan ke boneka mana pun. **Multipemain** adalah dua panggung yang disambung telepon: dalangnya menggerakkan boneka sesuai perkiraan, lalu menyesuaikan pelan-pelan saat kabarnya tiba, supaya penonton tidak melihat boneka melompat.`,
+  latihan: [
+    'Tulis GDD satu halaman untuk game yang selesai dalam sebulan. Sertakan lima hal yang tidak akan dibuat.',
+    'Tambahkan komponen racun yang mengurangi nyawa setiap langkah. Kode lama mana yang berubah?',
+    'Kenapa tebakan dari kecepatan paling salah tepat setelah lawan berbalik arah?',
+    'Hitung posisi layar titik (2, 1, 5) dengan fokus 300 di layar 800 × 600.'
   ]
 });

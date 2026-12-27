@@ -28,6 +28,10 @@
    Proyekku" dijalankan ulang untuk catatan ini memakai aturan
    dari tugas kuliah; percobaan itu bukan bagian dari tugas
    aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Jadwal Siklik, Banyak Inti & Redundansi
    ============================================================ */
 
 TOPICS.push({
@@ -1917,5 +1921,258 @@ Itu bukan kesalahan yang terlihat di layar, dan tidak ada pengujian yang gagal. 
     'Tambahkan pelepasan T1 saat nomor diputar, lalu jalankan ulang.',
     'Gambar MSC untuk panggilan yang dijawab dan ditutup lawan bicara.',
     'Buat tabel keadaan untuk satu layar di aplikasimu.'
+  ]
+});
+
+TOPICS.push({
+  id: 'rt-siklik-multiinti',
+  judul: 'Jadwal Siklik, Banyak Inti & Redundansi',
+  kategori: 'rt',
+  tag: [
+    'cyclic executive',
+    'jadwal siklik',
+    'multicore',
+    'penjadwalan partisi',
+    'efek Dhall',
+    'TMR',
+    'redundansi',
+    'Ada',
+    'Ravenscar',
+    'toleransi kesalahan'
+  ],
+  ringkas: 'Jadwal yang disusun di muka, kejutan saat memakai banyak inti, dan cara tetap benar walau satu komponen rusak.',
+  fungsi: `**Tiga hal yang muncul begitu sistem waktu nyata keluar dari laboratorium.**
+
+Terpakai di:
+
+- **Pesawat dan satelit** — jadwal siklik masih dipakai karena mudah dibuktikan
+- **Mobil** — satu prosesor banyak inti menggantikan puluhan pengendali kecil
+- **Sistem keselamatan** — tiga komputer yang saling memeriksa`,
+  feynman: {
+    inti: `**Jadwal siklik** seperti jadwal pelajaran di dinding. Tidak ada yang memutuskan saat itu juga, karena semuanya sudah ditulis. Membosankan, dan justru itu bagusnya. Kelemahannya: satu pelajaran baru berarti menyusun ulang semuanya.
+
+**Banyak inti**: menambah kasir tidak selalu mempercepat. Kalau semua pelanggan kecil diutamakan dan menempati semua kasir bersamaan, satu pelanggan besar datang terlambat walaupun kasirnya hampir menganggur sepanjang hari.
+
+**Redundansi**: bertanya jam ke satu orang, kamu percaya saja. Ke dua orang yang jawabannya beda, kamu bingung. Ke **tiga** orang, kamu ikut dua yang sama.`,
+    istilah: [
+      {
+        awam: 'jadwal pelajaran di dinding',
+        teknis: 'cyclic executive'
+      },
+      {
+        awam: 'satu jam pelajaran',
+        teknis: 'minor cycle (frame)'
+      },
+      {
+        awam: 'jadwal berulang setelah seminggu',
+        teknis: 'major cycle (hyperperiod)'
+      },
+      {
+        awam: 'setiap orang punya kasir tetap',
+        teknis: 'penjadwalan partisi'
+      },
+      {
+        awam: 'boleh pindah kasir',
+        teknis: 'penjadwalan global'
+      },
+      {
+        awam: 'tanya tiga orang',
+        teknis: 'triple modular redundancy (TMR)'
+      }
+    ],
+    uji: [
+      'Apa panjang major cycle untuk periode 20, 25, dan 50?',
+      'Kenapa sistem dengan utilisasi rendah bisa gagal di banyak inti?',
+      'Kesalahan apa yang tidak tertolong oleh tiga komputer identik?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun jadwal siklik, membagi tugas ke beberapa inti, dan menghitung untung redundansi.',
+    alat: [
+      'Python 3',
+      'Kertas'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung major cycle',
+        isi: 'Kelipatan persekutuan terkecil dari semua periode.'
+      },
+      {
+        judul: 'Pilih panjang frame',
+        isi: 'Cukup untuk tugas terpanjang, membagi habis major cycle, dan tiap tugas sempat selesai sebelum tenggat.'
+      },
+      {
+        judul: 'Isi framenya',
+        isi: 'Tugas dengan tenggat terdekat lebih dulu.'
+      },
+      {
+        judul: 'Bagi ke inti',
+        isi: 'Urutkan dari utilisasi terbesar, taruh di inti pertama yang muat.'
+      },
+      {
+        judul: 'Uji tiap inti sendiri',
+        isi: 'Pakai analisis waktu respons biasa.'
+      },
+      {
+        judul: 'Hitung TMR',
+        isi: 'Peluang paling sedikit dua dari tiga masih hidup.'
+      }
+    ],
+    cek: [
+      'Tidak ada frame yang melebihi panjangnya',
+      'Setiap inti lulus uji jadwalnya',
+      'Kamu bisa menyebut kapan TMR lebih buruk daripada satu komputer'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Syarat panjang frame f**
+
+- f ≥ waktu eksekusi terpanjang
+- f membagi habis major cycle H
+- 2f − gcd(f, T) ≤ D untuk setiap tugas
+
+| | Siklik | Berprioritas |
+|---|---|---|
+| Keputusan | saat merancang | saat berjalan |
+| Kunci dan semaphore | tidak perlu | perlu |
+| Menambah tugas | susun ulang | cukup uji lagi |
+| Tugas panjang | harus dipotong | didahului otomatis |
+
+**Banyak inti**
+
+- **Partisi**: tiap tugas punya inti tetap. Sederhana, tetapi membaginya adalah masalah *bin packing* yang NP-hard.
+- **Global**: satu antrean untuk semua inti. Merata, tetapi ada ongkos pindah dan **efek Dhall**.
+- **Kluster**: di antaranya.
+
+**Efek Dhall**: di penjadwalan global dengan prioritas menurut periode, satu tugas berat bisa gagal walaupun utilisasi per inti mendekati nol.
+
+Di banyak inti, WCET juga sulit karena inti lain berebut cache dan bus memori.
+
+**Toleransi kesalahan**
+
+- **TMR**: tiga salinan dan satu pemilih suara. R = 3R² − 2R³.
+- **N-version programming**: tiga **tim berbeda** menulis program yang sama
+- **Recovery block**: jalankan, periksa, kalau gagal pakai cadangan
+- **Degradasi anggun**: fungsi berkurang, tetapi tetap aman
+
+**Bahasa**: **Ada** punya tugas, waktu, dan prioritas di dalam bahasanya. Profil **Ravenscar** membatasinya supaya bisa dianalisis. **C** paling umum, ditambah aturan MISRA. **Rust** mencegah banyak kesalahan memori saat kompilasi.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def tmr(r): return 3 * r ** 2 - 2 * r ** 3
+
+for r in (0.99, 0.9, 0.5, 0.4):
+    print("satu komputer %.2f -> tiga komputer %.4f" % (r, tmr(r)), "" if tmr(r) > r else "(tidak menolong)")`,
+      penjelasan: `Kalau setiap komputer lebih sering benar daripada salah, tiga lebih baik. Di bawah 0,5, suara terbanyak justru menguatkan kesalahan.
+
+Keandalan turun seiring waktu. Karena itu TMR sangat baik untuk tugas **pendek**, tetapi untuk misi yang sangat lama tanpa perbaikan ia bisa kalah dari satu komputer.
+
+Rumusnya menganggap pemilih suaranya tidak pernah rusak. Di sistem sungguhan, pemilihnya juga digandakan.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import gcd, lcm, ceil
+
+# ---------- 1. Jadwal siklik ----------
+TUGAS = {"kemudi": (25, 6), "sensor": (25, 5), "layar": (50, 9), "catat": (100, 12)}      # periode, waktu
+H = lcm(*(t for t, _ in TUGAS.values()))
+frame = [f for f in range(max(c for _, c in TUGAS.values()), H + 1) if H % f == 0 and all(2 * f - gcd(f, t) <= t for t, _ in TUGAS.values())]
+f = frame[-1]
+print("== Jadwal siklik ==\nmajor cycle", H, "| panjang frame yang sah:", frame, "| dipakai", f)
+isi = [[] for _ in range(H // f)]; sisa = [f] * (H // f)
+kerja = sorted((r + t, r, n, c) for n, (t, c) in TUGAS.items() for r in range(0, H, t))
+for tenggat, rilis, n, c in kerja:
+    for i in range(H // f):
+        if i * f >= rilis and (i + 1) * f <= tenggat and sisa[i] >= c:
+            isi[i].append(n); sisa[i] -= c; break
+    else: print("tidak muat:", n)
+for i, x in enumerate(isi): print("%3d-%3d" % (i * f, (i + 1) * f), " + ".join(x), "| longgar", sisa[i])
+
+# ---------- 2. Efek Dhall ----------
+def simulasi(tugas, inti, sampai):
+    """Prioritas menurut periode, satu antrean untuk semua inti. Tugas: (periode, waktu)."""
+    sisa, telat = {}, set()
+    for t in range(sampai):
+        for i, (T, C) in enumerate(tugas):
+            if t % T == 0:
+                if sisa.get(i, 0) > 0: telat.add(i)
+                sisa[i] = C
+        for i in sorted((i for i in sisa if sisa[i] > 0), key=lambda i: tugas[i][0])[:inti]: sisa[i] -= 1
+    return telat
+m = 4
+T = [(100, 2)] * m + [(101, 100)]                                       # empat kecil, satu besar
+u = [c / t for t, c in T]
+print("\n== Empat inti, utilisasi total %.2f dari 4 ==" % sum(u))
+print("global : tugas yang telat", simulasi(T, m, 1000) or "tidak ada")
+inti = [[] for _ in range(m)]
+def lulus(g):                                                            # analisis waktu respons
+    g = sorted(g)
+    for i, (t, c) in enumerate(g):
+        r = c
+        while (b := c + sum(ceil(r / tj) * cj for tj, cj in g[:i])) != r:
+            r = b
+            if r > t: return False
+        if r > t: return False
+    return True
+for x in sorted(T, key=lambda x: -x[1] / x[0]):
+    next(g for g in inti if lulus(g + [x])).append(x)
+print("partisi:", inti, "| semua lulus:", all(map(lulus, inti)))
+
+# ---------- 3. TMR menurut lama misi ----------
+import math
+print("\n== Peluang selamat, tiap komputer rata-rata rusak setelah 1000 jam ==")
+for jam in (10, 100, 693, 2000):
+    r = math.exp(-jam / 1000)
+    print("%5d jam: satu %.4f | tiga %.4f" % (jam, r, 3 * r ** 2 - 2 * r ** 3))`
+  },
+  output: `== Jadwal siklik ==
+major cycle 100 | panjang frame yang sah: [25] | dipakai 25
+  0- 25 kemudi + sensor + layar | longgar 5
+ 25- 50 kemudi + sensor + catat | longgar 2
+ 50- 75 kemudi + sensor + layar | longgar 5
+ 75-100 kemudi + sensor | longgar 14
+
+== Empat inti, utilisasi total 1.07 dari 4 ==
+global : tugas yang telat {4}
+partisi: [[(101, 100)], [(100, 2), (100, 2), (100, 2), (100, 2)], [], []] | semua lulus: True
+
+== Peluang selamat, tiap komputer rata-rata rusak setelah 1000 jam ==
+   10 jam: satu 0.9900 | tiga 0.9997
+  100 jam: satu 0.9048 | tiga 0.9746
+  693 jam: satu 0.5001 | tiga 0.5001
+ 2000 jam: satu 0.1353 | tiga 0.0500`,
+  proyek: [
+    {
+      nama: 'Tiga peladen yang meniru kesalahan yang sama (percobaan untuk catatan ini)',
+      isi: `Halaman Sistem Tersebar mengajariku kenapa replika sebaiknya berjumlah ganjil. TMR punya alasan yang sama: supaya selalu ada suara terbanyak.
+
+Bedanya, di sini aku menyadari batasnya. Kalau tiga komputer menjalankan **program yang sama**, bug yang sama akan membuat ketiganya salah dengan kompak, dan pemilih suaranya akan percaya. Redundansi melindungi dari kerusakan, bukan dari kekeliruan perancang.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memindahkan sistem satu inti ke banyak inti lalu menganggap pasti lebih aman.',
+      kenapa: 'Dua tugas yang dulu tidak mungkin berjalan bersamaan kini bisa.',
+      benar: 'Uji ulang data bersama dan jadwalnya per inti.'
+    },
+    {
+      salah: 'Memilih frame sembarangan pada jadwal siklik.',
+      kenapa: 'Tugas bisa melewati tenggat hanya karena datang tepat setelah framenya mulai.',
+      benar: 'Periksa ketiga syaratnya.'
+    },
+    {
+      salah: 'Menganggap TMR selalu lebih andal.',
+      kenapa: 'Untuk misi yang panjang tanpa perbaikan, dua dari tiga lebih cepat rusak.',
+      benar: 'Hitung menurut lama misi, dan ganti yang rusak.'
+    }
+  ],
+  analogi: `Dapur katering.
+
+**Siklik**: daftar menempel di dinding, "07.00 nasi, 07.25 sayur". Semua orang tahu. Kalau ada pesanan mendadak, daftarnya berantakan. **Banyak inti**: empat kompor. Kalau semua kompor dipakai merebus telur sebentar tepat pukul tujuh, rendang yang butuh seharian penuh sudah terlambat memulai. Beri rendang **satu kompor khusus**. **TMR**: tiga orang mencicipi garamnya.`,
+  latihan: [
+    'Cari semua panjang frame yang sah untuk tugas (4,1), (5,2), dan (20,5), masing-masing (periode, waktu).',
+    'Tambahkan tugas (50, 10) ke jadwal di atas. Masih muat?',
+    'Hitung keandalan TMR kalau pemilih suaranya sendiri 0,999.',
+    'Rancang degradasi anggun untuk mobil yang kehilangan sensor parkirnya.'
   ]
 });

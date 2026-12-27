@@ -26,6 +26,11 @@
    "Dari Proyekku" dijalankan ulang untuk catatan ini memakai
    kode dan data praktikum (sebagian dengan NumPy); percobaan
    itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - RBF, BAM & ART
+   - Dropout, Batch Norm, Autoencoder, GAN & Transfer
    ============================================================ */
 
 TOPICS.push({
@@ -2002,5 +2007,521 @@ Yang pasti, tanpa pembanding yang bodoh, tabel ini akan berjudul "RBM melengkapi
     'Ubah laju pendinginan dari 0,87 menjadi 0,5. Berapa persen yang berhasil?',
     'Kurangi unit tersembunyi menjadi 4. Berapa peluang pada pola garis?',
     'Beri masukan baris atas 1 0 1. Apa yang dibayangkan RBM, dan kenapa?'
+  ]
+});
+
+TOPICS.push({
+  id: 'jst-rbf-bam-art',
+  judul: 'RBF, BAM & ART',
+  kategori: 'jst',
+  tag: [
+    'RBF',
+    'radial basis function',
+    'BAM',
+    'bidirectional associative memory',
+    'ART',
+    'adaptive resonance',
+    'vigilance',
+    'plastisitas'
+  ],
+  ringkas: 'Tiga jaringan klasik: yang menilai kedekatan, yang mengingat pasangan dua arah, dan yang membuat kelas baru saat perlu.',
+  fungsi: `**Melengkapi jaringan klasik yang sering ada di silabus JST tetapi jarang dijelaskan dengan contoh.**
+
+Terpakai di:
+
+- **RBF** — peramalan dan pengendali, karena cepat dilatih
+- **BAM** — mengingat pasangan, misalnya wajah dan nama
+- **ART** — mengelompokkan data yang terus berdatangan tanpa melupakan yang lama
+- **Ujian** — hitungan BAM dan ART1 sering keluar`,
+  feynman: {
+    inti: `**RBF**: beberapa pos ronda di kampung. Setiap pos berteriak makin keras kalau kejadiannya makin **dekat**. Dari kerasnya teriakan, kamu tahu kejadiannya di mana.
+
+**BAM**: dengar lagu, ingat orangnya. Lihat orangnya, ingat lagunya. **Dua arah**, memakai ingatan yang sama.
+
+**ART**: anak kecil melihat hewan. "Itu kucing." Hewan berikutnya agak mirip: tetap kucing. Lalu datang sapi. Terlalu berbeda, jadi ia membuat kotak baru: "sapi". Seberapa cerewet ia dalam membedakan, itulah **vigilance**.`,
+    istilah: [
+      {
+        awam: 'pos ronda',
+        teknis: 'pusat (center)'
+      },
+      {
+        awam: 'jangkauan teriakan',
+        teknis: 'sebaran (sigma)'
+      },
+      {
+        awam: 'ingatan dua arah',
+        teknis: 'BAM'
+      },
+      {
+        awam: 'kotak baru',
+        teknis: 'kategori baru'
+      },
+      {
+        awam: 'tingkat kecerewetan',
+        teknis: 'vigilance (rho)'
+      },
+      {
+        awam: 'belajar yang baru tanpa lupa yang lama',
+        teknis: 'dilema stabilitas-plastisitas'
+      }
+    ],
+    uji: [
+      'Kenapa RBF bisa menyelesaikan XOR dengan satu lapisan bobot yang dilatih?',
+      'Berapa kira-kira pasangan yang bisa diingat BAM?',
+      'Apa yang terjadi kalau vigilance ART dinaikkan mendekati 1?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung bobot BAM dengan tangan, menjalankan ART1, dan menyelesaikan XOR dengan RBF.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Selesaikan XOR dengan RBF',
+        isi: 'Dua pusat di (0,0) dan (1,1). Hitung jarak keempat titik ke keduanya.'
+      },
+      {
+        judul: 'Gambar hasilnya',
+        isi: 'Di ruang baru, keempat titik bisa dipisah satu garis.'
+      },
+      {
+        judul: 'Hitung bobot BAM',
+        isi: 'Untuk dua pasangan bipolar, jumlahkan xᵀy.'
+      },
+      {
+        judul: 'Panggil ke dua arah',
+        isi: 'x ke y, lalu y ke x. Coba dengan satu bit rusak.'
+      },
+      {
+        judul: 'Jalankan ART1',
+        isi: 'Satu per satu, dengan vigilance 0,5. Catat kategori yang dibuat.'
+      },
+      {
+        judul: 'Naikkan vigilance',
+        isi: 'Ulangi dengan 0,8. Hitung kategorinya.'
+      }
+    ],
+    cek: [
+      'XOR benar di keempat titik',
+      'BAM memulihkan pasangan walau satu bit rusak',
+      'Vigilance tinggi menghasilkan kategori lebih banyak'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**RBF**
+
+\`φ(x) = exp(−‖x − c‖² / 2σ²)\` lalu \`y = Σ w·φ\`
+
+- Tahap 1: pusat dipilih, biasanya dengan k-means
+- Tahap 2: bobot dihitung langsung dengan kuadrat terkecil
+
+| | MLP | RBF |
+|---|---|---|
+| Neuron tersembunyi | membagi ruang dengan garis | menyala di sekitar satu titik |
+| Pelatihan | backpropagation, lama | dua tahap, cepat |
+| Jauh dari data latih | bisa menebak sembarangan dengan yakin | mendekati nol |
+| Dimensi tinggi | lebih tahan | butuh pusat sangat banyak |
+
+**BAM (Kosko)**
+
+- Bobot: W = Σ xᵀy, dengan nilai bipolar (−1, 1)
+- Maju: y = tanda(x·W). Balik: x = tanda(y·Wᵀ)
+- Bolak-balik sampai tidak berubah
+- Kapasitasnya paling banyak sekitar min(n, m), dan praktiknya lebih kecil
+
+**ART1** (masukan biner)
+
+- Pilih kategori yang paling cocok
+- Uji: \`|x ∧ w| / |x| ≥ ρ\`
+- Lolos: pola kategori menjadi x ∧ w. Gagal: coba kategori berikutnya. Semua gagal: buat baru.
+
+ART2 untuk angka kontinu. **Fuzzy ART** mengganti ∧ dengan min.
+
+**Dilema stabilitas-plastisitas**: jaringan biasa yang dilatih data baru bisa melupakan yang lama (*catastrophic forgetting*). ART menjawabnya dengan membuat kategori baru, bukan menimpa.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import math
+
+pusat = [(0, 0), (1, 1)]
+for p, benar in (((0, 0), 0), ((0, 1), 1), ((1, 0), 1), ((1, 1), 0)):
+    f = [math.exp(-math.dist(p, c) ** 2) for c in pusat]
+    print(p, "->", [round(v, 2) for v in f], "jumlah %.2f" % sum(f), "| XOR", benar)`,
+      penjelasan: `Di ruang asli, XOR tidak bisa dipisah satu garis. Setelah diganti menjadi "seberapa dekat dengan pusat", titik (0,1) dan (1,0) jatuh di tempat **yang sama**.
+
+Sekarang satu ambang cukup: jumlah di bawah 1 berarti 1, di atasnya berarti 0.
+
+Trik ini sama dengan **kernel RBF** pada SVM: ubah ruangnya, lalu pakai garis lurus.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+
+# ---------- 1. RBF menebak sinus ----------
+def selesaikan(A, b):                                  # eliminasi Gauss
+    n = len(b); M = [r[:] + [v] for r, v in zip(A, b)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda r: abs(M[r][i])); M[i], M[p] = M[p], M[i]
+        for r in range(n):
+            if r != i:
+                f = M[r][i] / M[i][i]; M[r] = [a - f * c for a, c in zip(M[r], M[i])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+random.seed(2)
+X = [i * 2 * math.pi / 40 for i in range(41)]
+Y = [math.sin(x) + random.gauss(0, 0.1) for x in X]
+def latih(pusat, s):
+    F = [[math.exp(-(x - c) ** 2 / (2 * s * s)) for c in pusat] for x in X]
+    n = len(pusat)
+    A = [[sum(f[i] * f[j] for f in F) + (1e-6 if i == j else 0) for j in range(n)] for i in range(n)]
+    w = selesaikan(A, [sum(f[i] * y for f, y in zip(F, Y)) for i in range(n)])
+    return lambda x: sum(a * math.exp(-(x - c) ** 2 / (2 * s * s)) for a, c in zip(w, pusat))
+print("== RBF, 6 pusat ==")
+pusat = [i * 2 * math.pi / 5 for i in range(6)]
+for s in (0.1, 1.0):
+    f = latih(pusat, s)
+    print("sebaran %.1f: galat rata-rata %.3f" % (s, sum(abs(f(x) - math.sin(x)) for x in X) / len(X)))
+print("jauh di luar data, x = 20: %.3f" % f(20))
+
+# ---------- 2. BAM ----------
+tanda = lambda v, lama: [1 if a > 0 else -1 if a < 0 else b for a, b in zip(v, lama)]
+PASANG = [([1, 1, 1, -1, -1, -1], [1, 1, -1, -1]), ([1, -1, 1, -1, 1, -1], [1, -1, 1, -1])]
+W = [[sum(x[i] * y[j] for x, y in PASANG) for j in range(4)] for i in range(6)]
+def ingat(x):
+    y = [1] * 4
+    for _ in range(10):
+        y2 = tanda([sum(x[i] * W[i][j] for i in range(6)) for j in range(4)], y)
+        x2 = tanda([sum(W[i][j] * y2[j] for j in range(4)) for i in range(6)], x)
+        if (x2, y2) == (x, y): break
+        x, y = x2, y2
+    return x, y
+print("\n== BAM ==\nbobot:", *W, sep="\n  ")
+for x, y in PASANG:
+    rusak = [-x[0]] + x[1:]
+    a, b = ingat(rusak)
+    print("bit pertama rusak -> x pulih:", a == x, "| pasangannya benar:", b == y)
+
+# ---------- 3. ART1 ----------
+DATA = {"A": "11110000", "B": "11100000", "C": "00001111", "D": "00000111", "E": "11000011", "F": "11110001"}
+def art(rho):
+    kat = []
+    for nama, s in DATA.items():
+        x = {i for i, c in enumerate(s) if c == "1"}
+        for k in sorted(kat, key=lambda k: -len(x & k[0]) / (0.5 + len(k[0]))):
+            if len(x & k[0]) / len(x) >= rho:
+                k[0] &= x; k[1].append(nama); break
+        else:
+            kat.append([set(x), [nama]])
+    return ["".join(k[1]) for k in kat]
+print("\n== ART1 ==")
+for r in (0.3, 0.6, 0.9):
+    print("vigilance", r, "->", art(r))`
+  },
+  output: `== RBF, 6 pusat ==
+sebaran 0.1: galat rata-rata 0.519
+sebaran 1.0: galat rata-rata 0.048
+jauh di luar data, x = 20: 0.000
+
+== BAM ==
+bobot:
+  [2, 0, 0, -2]
+  [0, 2, -2, 0]
+  [2, 0, 0, -2]
+  [-2, 0, 0, 2]
+  [0, -2, 2, 0]
+  [-2, 0, 0, 2]
+bit pertama rusak -> x pulih: True | pasangannya benar: True
+bit pertama rusak -> x pulih: True | pasangannya benar: True
+
+== ART1 ==
+vigilance 0.3 -> ['ABEF', 'CD']
+vigilance 0.6 -> ['ABF', 'CD', 'E']
+vigilance 0.9 -> ['AB', 'CD', 'E', 'F']`,
+  proyek: [
+    {
+      nama: 'Aturan Hebb yang muncul lagi (percobaan untuk catatan ini)',
+      isi: `Bobot BAM kuhitung dengan menjumlahkan hasil kali pasangan. Itu persis aturan Hebb di halaman sebelumnya, dan persis cara jaringan Hopfield menyimpan pola. BAM hanyalah Hopfield yang masukan dan keluarannya dipisah.
+
+Setelah melihat ketiganya memakai satu rumus, aku tidak lagi menghafalnya sebagai tiga bab.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai nilai 0 dan 1 untuk BAM.',
+      kenapa: 'Nol tidak menyumbang apa pun ke bobot, sehingga ingatannya jauh lebih lemah.',
+      benar: 'Ubah menjadi −1 dan 1.'
+    },
+    {
+      salah: 'Memilih sebaran RBF sembarangan.',
+      kenapa: 'Terlalu sempit membuat celah antarpusat, terlalu lebar membuat semua neuron menyala sama.',
+      benar: 'Mulai dari jarak rata-rata antarpusat, lalu setel dengan data validasi.'
+    },
+    {
+      salah: 'Menganggap urutan data tidak berpengaruh di ART.',
+      kenapa: 'Kategori dibentuk oleh yang datang lebih dulu, lalu menyusut.',
+      benar: 'Coba beberapa urutan, dan laporkan seberapa berubah hasilnya.'
+    }
+  ],
+  analogi: `Tiga cara menata lemari buku.
+
+**RBF**: beberapa rak punya tema. Buku baru ditimbang kedekatannya ke setiap tema. **BAM**: setiap buku punya kembaran di lemari seberang. Tunjuk salah satu, yang lain ketemu. **ART**: penjaga yang cerewet. Buku yang tidak cukup mirip dengan rak mana pun mendapat rak baru, dan rak lama tidak pernah dibongkar.`,
+  latihan: [
+    'Hitung bobot BAM untuk satu pasangan x = (1, −1, 1), y = (1, −1).',
+    'Tambahkan pasangan ketiga ke BAM. Apakah semuanya masih teringat?',
+    'Jalankan ART dengan urutan terbalik. Apakah kategorinya sama?',
+    'Kenapa keluaran RBF mendekati nol di tempat yang jauh dari data, dan kapan itu menguntungkan?'
+  ]
+});
+
+TOPICS.push({
+  id: 'jst-autoencoder',
+  judul: 'Dropout, Batch Norm, Autoencoder, GAN & Transfer',
+  kategori: 'jst',
+  tag: [
+    'dropout',
+    'batch normalization',
+    'autoencoder',
+    'GAN',
+    'transfer learning',
+    'fine-tuning',
+    'regularisasi',
+    'model generatif'
+  ],
+  ringkas: 'Teknik yang membuat jaringan dalam bisa dilatih, dan jaringan yang membuat data baru.',
+  fungsi: `**Yang memisahkan jaringan saraf tahun 1990-an dari yang sekarang.**
+
+Terpakai di:
+
+- **Skripsi klasifikasi gambar** — hampir semua memakai transfer learning
+- **Deteksi keanehan** — autoencoder yang bingung berarti datanya tidak biasa
+- **Membuat gambar** — GAN, lalu model difusi
+- **Melatih jaringan dalam** — dropout dan normalisasi`,
+  feynman: {
+    inti: `**Dropout**: latihan tim bola dengan beberapa pemain sengaja diliburkan acak. Tidak ada yang boleh bergantung pada satu bintang.
+
+**Batch norm**: sebelum setiap lapisan, nilainya disamakan dulu skalanya. Seperti menyetel gitar sebelum setiap lagu.
+
+**Autoencoder**: ceritakan film dua jam dalam satu kalimat, lalu temanmu menceritakannya kembali. Kalau ceritanya mirip, kalimatmu berhasil menangkap intinya.
+
+**GAN**: pemalsu lukisan melawan polisi. Keduanya makin pintar karena satu sama lain.
+
+**Transfer**: orang yang sudah bisa naik motor belajar mobil lebih cepat. Rambu dan jalannya sudah ia kenal.`,
+    istilah: [
+      {
+        awam: 'pemain diliburkan acak',
+        teknis: 'dropout'
+      },
+      {
+        awam: 'menyetel gitar',
+        teknis: 'normalisasi batch'
+      },
+      {
+        awam: 'satu kalimat ringkasan',
+        teknis: 'kode laten (bottleneck)'
+      },
+      {
+        awam: 'pemalsu',
+        teknis: 'generator'
+      },
+      {
+        awam: 'polisi',
+        teknis: 'diskriminator'
+      },
+      {
+        awam: 'memakai kepandaian lama',
+        teknis: 'transfer learning'
+      }
+    ],
+    uji: [
+      'Kenapa dropout dimatikan saat dipakai menebak?',
+      'Apa yang terjadi kalau bottleneck autoencoder sama besar dengan masukannya?',
+      'Kapan lapisan awal dibekukan, dan kapan ikut dilatih?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjelaskan kelima teknik dengan satu kalimat, dan melatih autoencoder kecil untuk mendeteksi data aneh.',
+    alat: [
+      'Python 3',
+      'PyTorch atau Keras untuk proyek sungguhan (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung dropout dengan tangan',
+        isi: 'Empat angka, peluang mati 0,5. Yang selamat dikalikan dua.'
+      },
+      {
+        judul: 'Normalkan satu batch',
+        isi: 'Kurangi rata-rata, bagi simpangan baku.'
+      },
+      {
+        judul: 'Latih autoencoder',
+        isi: 'Empat masukan, dua di tengah, empat keluaran.'
+      },
+      {
+        judul: 'Beri data aneh',
+        isi: 'Lihat galat rekonstruksinya. Tentukan ambang dari data normal.'
+      },
+      {
+        judul: 'Ambil model pralatih',
+        isi: 'Bekukan semua, ganti lapisan terakhir, dan latih itu saja.'
+      },
+      {
+        judul: 'Cairkan pelan-pelan',
+        isi: 'Lapisan akhir ikut dilatih, dengan laju belajar sangat kecil.'
+      }
+    ],
+    cek: [
+      'Rata-rata sebelum dan sesudah dropout kira-kira sama',
+      'Data aneh menghasilkan galat jauh lebih besar',
+      'Ukuran masukan dan cara penskalaannya sama dengan model pralatih'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Mencegah overfitting dan menstabilkan**
+
+| Teknik | Saat latihan | Saat dipakai |
+|---|---|---|
+| Dropout | matikan acak, kalikan yang selamat 1/(1 − p) | semua menyala |
+| Batch norm | rata-rata dari batch ini | rata-rata berjalan yang disimpan |
+| Layer norm | per contoh, dipakai transformer | sama |
+| Augmentasi | gambar diputar dan digeser | tidak ada |
+| Sambungan pintas (ResNet) | keluaran = F(x) + x | sama |
+
+Lupa memindahkan model ke mode evaluasi (\`model.eval()\` di PyTorch) adalah kesalahan yang sangat umum.
+
+**Autoencoder**
+
+- Encoder → kode kecil → decoder. Labelnya adalah masukannya sendiri.
+- *Denoising*: masukan diberi derau, targetnya yang bersih
+- **VAE**: kodenya berupa sebaran, sehingga bisa diambil contoh baru
+- Autoencoder linear mempelajari ruang yang sama dengan **PCA**
+
+**GAN**
+
+- Generator: derau menjadi data palsu
+- Diskriminator: asli atau palsu?
+- Masalahnya: *mode collapse* (hanya membuat satu jenis) dan pelatihan yang tidak stabil
+
+Untuk gambar, model **difusi** kini lebih umum karena lebih stabil dilatih.
+
+**Transfer learning**
+
+| Datamu | Mirip data asal | Lakukan |
+|---|---|---|
+| Sedikit | ya | bekukan, latih lapisan akhir |
+| Sedikit | tidak | bekukan sebagian, tambah augmentasi |
+| Banyak | ya | cairkan semua, laju kecil |
+| Banyak | tidak | cairkan semua, atau latih dari awal |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import random
+random.seed(5)
+
+x = [2.0, 4.0, 6.0, 8.0]
+def dropout(x, p):
+    return [0 if random.random() < p else v / (1 - p) for v in x]
+
+print("satu kali :", dropout(x, 0.5))
+n = 20000
+rata = [sum(k) / n for k in zip(*(dropout(x, 0.5) for _ in range(n)))]
+print("rata-rata :", [round(v, 1) for v in rata])`,
+      penjelasan: `Setiap kali berbeda, tetapi **rata-ratanya sama** dengan aslinya. Pembagian 1 − p yang menjaganya.
+
+Karena itu, saat dipakai menebak, dropout cukup dimatikan tanpa penyesuaian apa pun. Cara ini disebut *inverted dropout*.
+
+Kalau lupa mematikannya, jawaban model berubah setiap kali ditanya dengan masukan yang sama.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+random.seed(4)
+
+# Data normal: 4 sensor yang sebenarnya diatur oleh 2 hal (beban dan suhu)
+def normal():
+    a, b = random.uniform(-1, 1), random.uniform(-1, 1)
+    return [v + random.gauss(0, 0.03) for v in (a, b, 0.5 * a + 0.5 * b, a - b)]
+latih = [normal() for _ in range(300)]
+
+def buat(n_kode, putaran=60, laju=0.05):
+    E = [[random.gauss(0, 0.3) for _ in range(4)] for _ in range(n_kode)]
+    D = [[random.gauss(0, 0.3) for _ in range(n_kode)] for _ in range(4)]
+    def maju(x):
+        h = [sum(w * v for w, v in zip(r, x)) for r in E]
+        return h, [sum(w * v for w, v in zip(r, h)) for r in D]
+    for _ in range(putaran):
+        random.shuffle(latih)
+        for x in latih:
+            h, y = maju(x)
+            g = [a - b for a, b in zip(y, x)]
+            gh = [sum(g[i] * D[i][j] for i in range(4)) for j in range(n_kode)]
+            for i in range(4):
+                for j in range(n_kode): D[i][j] -= laju * g[i] * h[j]
+            for j in range(n_kode):
+                for i in range(4): E[j][i] -= laju * gh[j] * x[i]
+    return lambda x: math.sqrt(sum((a - b) ** 2 for a, b in zip(maju(x)[1], x)) / 4)
+
+uji = [normal() for _ in range(200)]
+aneh = [0.5, 0.5, -0.5, 0.0]                 # tiap angka wajar, gabungannya tidak mungkin
+print("== Autoencoder: 4 sensor -> kode -> 4 sensor ==")
+print("kode  galat data normal  galat data aneh")
+for k in (1, 2, 4):
+    galat = buat(k)
+    g = sum(map(galat, uji)) / 200
+    print("%4d %14.3f %17.3f  (%.0f kali)" % (k, g, galat(aneh), galat(aneh) / g))
+    if k == 2:
+        ambang = max(map(galat, latih)); dua = galat
+print("ambang dari data normal: %.3f -> data aneh ditandai: %s" % (ambang, dua(aneh) > ambang))
+print("salah menandai data normal: %d dari 200" % sum(dua(u) > ambang for u in uji))
+
+# ---------- Normalisasi batch ----------
+batch = [1200, 1500, 900, 1800]
+m = sum(batch) / 4; s = math.sqrt(sum((v - m) ** 2 for v in batch) / 4)
+print("\nbatch", batch, "->", [round((v - m) / s, 2) for v in batch])`
+  },
+  output: `== Autoencoder: 4 sensor -> kode -> 4 sensor ==
+kode  galat data normal  galat data aneh
+   1          0.293             0.434  (1 kali)
+   2          0.019             0.414  (22 kali)
+   4          0.011             0.249  (23 kali)
+ambang dari data normal: 0.053 -> data aneh ditandai: True
+salah menandai data normal: 0 dari 200
+
+batch [1200, 1500, 900, 1800] -> [-0.45, 0.45, -1.34, 1.34]`,
+  proyek: [
+    {
+      nama: 'Sensor yang wajar satu per satu (percobaan untuk catatan ini)',
+      isi: `Aku menyiapkan satu data aneh yang setiap angkanya berada di rentang normal. Pemeriksaan "nilai minimum dan maksimum" tidak akan pernah menangkapnya. Autoencoder menangkapnya, karena ia belajar **hubungan** antarsensor, bukan rentangnya.
+
+Baris terakhir memberi peringatan. Dengan kode sebesar masukannya, galat data aneh **turun**, karena tidak ada lagi yang memaksanya meringkas. Makin lama dilatih, makin dekat ia menjadi tukang fotokopi yang menyalin apa saja, termasuk yang aneh. Kemampuan itu datang dari **penyempitannya**.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menebak dengan model yang masih dalam mode latihan.',
+      kenapa: 'Dropout tetap mematikan neuron, dan batch norm memakai rata-rata batch yang sedang lewat.',
+      benar: 'Panggil mode evaluasi sebelum mengukur dan sebelum dipakai.'
+    },
+    {
+      salah: 'Mencairkan semua lapisan model pralatih dengan laju belajar biasa.',
+      kenapa: 'Lapisan akhir yang masih acak mengirim gradien besar dan merusak kepandaian lama.',
+      benar: 'Latih lapisan akhir dulu, lalu cairkan dengan laju 10 sampai 100 kali lebih kecil.'
+    },
+    {
+      salah: 'Memakai GAN untuk "menambah data" lalu menguji dengan data buatan itu.',
+      kenapa: 'Data buatannya hanya mengulang yang sudah ada di data latih.',
+      benar: 'Uji selalu dengan data asli yang dipisahkan sejak awal.'
+    }
+  ],
+  analogi: `Bayangkan sekolah memasak.
+
+**Dropout**: setiap hari satu alat disembunyikan, supaya murid tidak bergantung pada blender. **Autoencoder**: tulis resep di kartu sekecil perangko, lalu orang lain memasaknya. **GAN**: murid membuat rendang tiruan, juri mencoba membedakannya dari rendang asli. **Transfer**: koki masakan Padang belajar masakan Thailand dalam seminggu, karena menumis dan menakar bumbu sudah ia kuasai.`,
+  latihan: [
+    'Hitung dropout p = 0,2 untuk [10, 20, 30] kalau hanya angka kedua yang mati.',
+    'Kenapa batch norm bermasalah kalau ukuran batch-nya 1?',
+    'Ubah data aneh menjadi (0,5; 0,5; 0,5; 0). Apakah masih ditandai? Kenapa?',
+    'Kamu punya 400 foto daun untuk 4 penyakit. Susun rencana transfer learning-nya.'
   ]
 });

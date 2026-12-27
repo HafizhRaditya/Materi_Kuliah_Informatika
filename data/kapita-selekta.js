@@ -31,6 +31,11 @@
    hasil eksekusinya. Percobaan di "Dari Proyekku" dijalankan
    ulang untuk catatan ini memakai aturan atau data dari tugas
    kuliah; percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Model Difusi & Pembuatan Gambar
+   - Komputasi Tepi, Tanpa Server, 5G & Kembaran Digital
    ============================================================ */
 
 TOPICS.push({
@@ -1746,5 +1751,486 @@ Yang kubawa pulang: model yang yakin tahan dibulatkan, model yang ragu tidak. Da
     'Hitung memori model 13 miliar bobot pada 4 bit.',
     'Ubah watt dan intensitas karbon sesuai daerahmu. Bagaimana hasilnya?',
     'Kuantisasi model kecil dari tugasmu dan catat kapan mulai rusak.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kapsel-difusi',
+  judul: 'Model Difusi & Pembuatan Gambar',
+  kategori: 'kapsel',
+  tag: [
+    'difusi',
+    'diffusion model',
+    'denoising',
+    'stable diffusion',
+    'generative AI',
+    'DDPM',
+    'classifier-free guidance',
+    'deepfake',
+    'asal-usul konten'
+  ],
+  ringkas: 'Bagaimana mesin membuat gambar dengan cara membersihkan derau sedikit demi sedikit.',
+  fungsi: `**Cara kerja di balik sebagian besar pembuat gambar dan video sekarang.**
+
+Terpakai di:
+
+- **Memahami alatnya** — kenapa jari sering salah, kenapa hasilnya beda setiap kali
+- **Ilmiah** — merancang struktur protein dan mempertajam citra medis
+- **Kebijakan** — hak cipta, gambar palsu, dan tanda asal konten
+- **Mata kuliah Kapita Selekta** — tema yang sangat sering dipilih`,
+  feynman: {
+    inti: `Teteskan tinta ke air. Lama-lama tintanya menyebar sampai airnya keruh merata. Mudah.
+
+Sekarang putar videonya **mundur**: air keruh berkumpul kembali menjadi tetes. Tidak mungkin di dunia nyata, tetapi kalau kamu sudah menonton jutaan video tinta menyebar, kamu bisa menebak **sedikit** langkah mundurnya. Ulangi seribu kali.
+
+Model difusi belajar satu hal saja: "dari gambar yang berderau ini, **deraunya yang mana?**" Buang sedikit, tanya lagi. Mulai dari derau murni, berakhir di gambar yang belum pernah ada.
+
+Kalimat perintahmu hanya mengarahkan: "bersihkan ke arah yang lebih mirip kucing".`,
+    istilah: [
+      {
+        awam: 'tinta menyebar',
+        teknis: 'proses maju'
+      },
+      {
+        awam: 'memutar mundur',
+        teknis: 'proses balik (denoising)'
+      },
+      {
+        awam: 'seberapa keruh',
+        teknis: 'jadwal derau'
+      },
+      {
+        awam: '"lebih mirip kucing"',
+        teknis: 'pengkondisian (conditioning)'
+      },
+      {
+        awam: 'seberapa patuh pada kalimat',
+        teknis: 'skala panduan (guidance)'
+      }
+    ],
+    uji: [
+      'Kenapa model menebak derau, bukan langsung menebak gambarnya?',
+      'Kenapa dua kali perintah yang sama menghasilkan gambar berbeda?',
+      'Apa untung dan ruginya dibanding GAN?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjelaskan proses maju dan balik, dan menjalankan difusi satu dimensi tanpa pustaka.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Rusak satu gambar pelan-pelan',
+        isi: 'Tambahkan derau dalam sepuluh tahap. Kapan kamu berhenti mengenalinya?'
+      },
+      {
+        judul: 'Pahami jalan pintasnya',
+        isi: 'Langsung melompat ke tahap berapa pun dengan satu rumus.'
+      },
+      {
+        judul: 'Jalankan versi satu dimensi',
+        isi: 'Datanya hanya angka yang mengumpul di dua tempat.'
+      },
+      {
+        judul: 'Kurangi jumlah langkahnya',
+        isi: '200, 20, lalu 3. Lihat apa yang rusak.'
+      },
+      {
+        judul: 'Tambahkan panduan',
+        isi: 'Minta hanya kelompok kanan. Naikkan skalanya, dan lihat ragamnya menyusut.'
+      },
+      {
+        judul: 'Uji kejujurannya',
+        isi: 'Coba tentukan apakah sebuah gambar buatan mesin. Catat berapa kali kamu salah.'
+      }
+    ],
+    cek: [
+      'Contoh yang dihasilkan mengikuti bentuk data aslinya',
+      'Kamu bisa menjelaskan peran benih acak',
+      'Kamu punya aturan pribadi kapan gambar buatan harus diberi label'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Proses maju** (tidak ada yang dipelajari)
+
+\`x_t = √ᾱ_t · x₀ + √(1 − ᾱ_t) · ε\`
+
+ᾱ turun dari 1 menuju 0. Artinya bagian gambar mengecil dan bagian derau membesar.
+
+**Pelatihan**
+
+- Ambil gambar, pilih t acak, tambahkan derau ε
+- Minta jaringan menebak ε
+- Galatnya cukup selisih kuadrat
+
+Karena itu pelatihannya **stabil**, tidak seperti GAN yang berupa dua jaringan yang bertarung.
+
+| | GAN | Difusi | Autoregresif |
+|---|---|---|---|
+| Membuat | sekali jalan | puluhan langkah | satu token demi satu |
+| Kecepatan | sangat cepat | lebih lambat | lambat |
+| Ragam hasil | bisa macet di satu jenis | luas | luas |
+
+**Yang membuatnya praktis**
+
+- **Difusi laten** (dipakai Stable Diffusion): bekerja di gambar yang sudah dipadatkan autoencoder, sehingga jauh lebih murah
+- **U-Net** atau transformer sebagai penebak derau
+- **Panduan tanpa pengklasifikasi**: tebakan = tanpa teks + s × (dengan teks − tanpa teks)
+- **Penyampel cepat** seperti DDIM: ribuan langkah menjadi puluhan
+
+**Yang harus dipikirkan**
+
+- **Hak cipta** data latih dan hasilnya masih diperdebatkan, dan aturannya berbeda antarnegara
+- **Gambar palsu** orang sungguhan: jangan dibuat tanpa izinnya
+- **C2PA** menyimpan riwayat asal di berkasnya, tetapi bisa hilang saat diambil tangkapan layar
+- **Alat pendeteksi** sering salah. Jangan menuduh orang hanya dari skornya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import math
+
+for t in (0, 250, 500, 750, 1000):
+    a = math.cos((t / 1000 + 0.008) / 1.008 * math.pi / 2) ** 2       # jadwal kosinus
+    print("tahap %4d: gambar %3.0f%%  derau %3.0f%%" % (t, math.sqrt(a) * 100, math.sqrt(1 - a) * 100))`,
+      penjelasan: `Kedua bilangan tidak berjumlah 100. Yang berjumlah satu adalah **kuadratnya**, supaya ragam datanya tetap sama di semua tahap dan jaringan tidak kebingungan dengan skala yang berubah.
+
+Di tahap 1000 tidak ada gambar yang tersisa. Itulah kenapa pembuatan bisa dimulai dari derau acak: bagi model, keduanya tidak bisa dibedakan.
+
+Benih acak menentukan derau awalnya. Benih, perintah, dan model yang sama umumnya menghasilkan gambar yang sama.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+random.seed(6)
+
+# Data: angka yang mengumpul di -2 (30%) dan +2 (70%), simpangan 0.3.
+# Untuk data sesederhana ini, tebakan derau terbaik bisa dihitung dengan rumus,
+# jadi tidak perlu melatih jaringan. Di model gambar, bagian inilah yang dipelajari.
+KEL = {"kiri": (-2.0, 0.3), "kanan": (2.0, 0.7)}
+SD = 0.3
+def alfa(u): return math.cos((u + 0.008) / 1.008 * math.pi / 2) ** 2 * 0.9999 + 1e-5
+def tebak_derau(x, a, hanya=None):
+    ragam = a * SD * SD + 1 - a
+    w = {k: p * math.exp(-(x - math.sqrt(a) * m) ** 2 / (2 * ragam)) + 1e-300 for k, (m, p) in KEL.items() if hanya in (None, k)}
+    s = sum(w[k] * -(x - math.sqrt(a) * KEL[k][0]) / ragam for k in w) / sum(w.values())
+    return -math.sqrt(1 - a) * s
+def buat(langkah, hanya=None, panduan=1.0, jejak=False):
+    x, j = random.gauss(0, 1), []
+    for i in range(langkah, 0, -1):
+        a, b = alfa(i / langkah), alfa((i - 1) / langkah)
+        e = tebak_derau(x, a)
+        if hanya: e = e + panduan * (tebak_derau(x, a, hanya) - e)
+        x0 = (x - math.sqrt(1 - a) * e) / math.sqrt(a)                    # tebakan hasil akhir
+        if jejak and (i % (langkah // 5) == 0): j.append(x)
+        x = math.sqrt(b) * x0 + math.sqrt(1 - b) * e                      # mundur satu langkah (DDIM)
+    return (j + [x]) if jejak else x
+def gambar(xs):
+    n = [0] * 25
+    for x in xs: n[min(24, max(0, int((x + 3.5) / 7 * 25)))] += 1
+    return "".join(" .:-=+*#%@"[min(9, v * 45 // len(xs))] for v in n)
+
+asli = [random.gauss(KEL[k][0], SD) for k in random.choices(list(KEL), [p for _, p in KEL.values()], k=3000)]
+print("== Satu contoh, dari derau menjadi data ==\n" + " -> ".join("%.2f" % v for v in buat(50, jejak=True)))
+print("\n== Bentuk sebaran (-3,5 sampai 3,5) ==")
+print("data asli    |%s| kanan %.0f%%" % (gambar(asli), sum(x > 0 for x in asli) / 30))
+for n in (100, 10, 2):
+    xs = [buat(n) for _ in range(3000)]
+    print("%3d langkah  |%s| kanan %.0f%%, nyasar di tengah %.1f%%" % (n, gambar(xs), sum(x > 0 for x in xs) / 30, sum(abs(x) < 1 for x in xs) / 30))
+print("\n== Diminta 'kanan' ==")
+for s in (0, 1, 3):
+    xs = [buat(50, "kanan", s) for _ in range(2000)]; m = sum(xs) / 2000
+    print("panduan %d: patuh %.0f%%, simpangan hasil %.2f" % (s, sum(x > 0 for x in xs) / 20, math.sqrt(sum((x - m) ** 2 for x in xs) / 2000)))`
+  },
+  output: `== Satu contoh, dari derau menjadi data ==
+-0.44 -> -0.23 -> -0.01 -> 0.48 -> 1.14 -> 1.49
+
+== Bentuk sebaran (-3,5 sampai 3,5) ==
+data asli    |   .=+:          .#@%:   | kanan 70%
+100 langkah  |   .-=:          .*@%:   | kanan 71%, nyasar di tengah 0.1%
+ 10 langkah  |    -=-.         .#@%.   | kanan 71%, nyasar di tengah 0.4%
+  2 langkah  |     ...    ....::#@     | kanan 84%, nyasar di tengah 17.0%
+
+== Diminta 'kanan' ==
+panduan 0: patuh 71%, simpangan hasil 1.82
+panduan 1: patuh 100%, simpangan hasil 0.29
+panduan 3: patuh 100%, simpangan hasil 0.20`,
+  proyek: [
+    {
+      nama: 'Gambar buatan di tugas kuliah (catatan sikap)',
+      isi: `Ilustrasi untuk poster dan presentasi sekarang bisa dibuat dalam semenit. Aturan yang masuk akal untuk tugas kuliah: ilustrasi boleh, asalkan disebutkan. **Bukti tidak boleh.** Tangkapan layar hasil uji, foto kegiatan, dan grafik data harus asli. Kalau dosennya punya aturan sendiri, ikuti itu.
+
+Bedanya sederhana. Ilustrasi membantu orang membayangkan. Bukti meminta orang percaya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira model menyimpan lalu menempelkan potongan gambar latih.',
+      kenapa: 'Yang disimpan adalah bobot penebak derau. Namun ia memang bisa mengingat gambar yang muncul berkali-kali.',
+      benar: 'Pahami keduanya: umumnya membuat baru, tetapi hafalan bisa terjadi.'
+    },
+    {
+      salah: 'Menaikkan skala panduan setinggi mungkin.',
+      kenapa: 'Hasilnya seragam dan warnanya berlebihan.',
+      benar: 'Mulai dari nilai sedang, dan bandingkan beberapa benih.'
+    },
+    {
+      salah: 'Memakai alat pendeteksi sebagai bukti bahwa seseorang curang.',
+      kenapa: 'Alarm palsunya nyata, dan yang menanggungnya orang sungguhan.',
+      benar: 'Tanyakan proses dan berkas kerjanya.'
+    }
+  ],
+  analogi: `Pemahat berkata patungnya sudah ada di dalam batu, dan ia hanya membuang yang bukan patung.
+
+**Difusi** persis begitu. Derau adalah batunya. Setiap langkah membuang sedikit yang "bukan gambar". Perintahmu adalah bisikan di telinga pemahatnya. Bisikan yang terlalu keras membuat semua patungnya mirip.`,
+  latihan: [
+    'Jalankan dengan 5 langkah. Kelompok mana yang lebih dulu rusak bentuknya?',
+    'Ubah datanya menjadi tiga kelompok.',
+    'Tulis kebijakan setengah halaman tentang gambar buatan untuk organisasi mahasiswa.',
+    'Kenapa model gambar sering kesulitan dengan tulisan dan jumlah jari?'
+  ]
+});
+
+TOPICS.push({
+  id: 'kapsel-tepi-kembaran',
+  judul: 'Komputasi Tepi, Tanpa Server, 5G & Kembaran Digital',
+  kategori: 'kapsel',
+  tag: [
+    'edge computing',
+    'IoT',
+    'serverless',
+    'cloud native',
+    '5G',
+    'digital twin',
+    'kembaran digital',
+    'AR',
+    'VR',
+    'big data'
+  ],
+  ringkas: 'Di mana sebaiknya komputasi dilakukan: di alatnya, di dekatnya, atau di awan.',
+  fungsi: `**Merangkai beberapa istilah yang sering muncul di seminar menjadi satu pertanyaan: hitungnya di mana?**
+
+Terpakai di:
+
+- **Pabrik dan pertanian** — sensor yang harus tetap bekerja saat internet putus
+- **Aplikasi kecil** — bayar hanya saat dipakai
+- **Perawatan mesin** — mencoba perubahan di tiruannya dulu
+- **Tugas Kapita Selekta** — bahan makalah`,
+  feynman: {
+    inti: `Tanganmu menyentuh panci panas. Tangan langsung **tertarik** sebelum otak sempat berpikir. Baru kemudian otak mencatat, "besok pakai lap".
+
+- Refleks di tulang belakang = **komputasi tepi**
+- Otak yang belajar pelan-pelan = **awan**
+
+Kalau semua harus lewat otak, tanganmu melepuh.
+
+**Tanpa server**: naik ojek, bukan membeli motor. Bayar per perjalanan. Kelemahannya, kadang menunggu pengemudi datang (**mulai dingin**).
+
+**Kembaran digital**: boneka uji tabrak yang selalu mengikuti keadaan mobil aslinya.`,
+    istilah: [
+      {
+        awam: 'refleks',
+        teknis: 'komputasi tepi (edge)'
+      },
+      {
+        awam: 'naik ojek',
+        teknis: 'komputasi tanpa server (serverless)'
+      },
+      {
+        awam: 'menunggu pengemudi datang',
+        teknis: 'cold start'
+      },
+      {
+        awam: 'boneka yang mengikuti aslinya',
+        teknis: 'kembaran digital'
+      },
+      {
+        awam: 'gambar ditempel di dunia nyata',
+        teknis: 'augmented reality'
+      }
+    ],
+    uji: [
+      'Sebutkan tiga alasan memindahkan komputasi ke tepi.',
+      'Kapan komputasi tanpa server lebih mahal daripada menyewa mesin?',
+      'Apa bedanya kembaran digital dan simulasi biasa?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memutuskan letak sebuah komputasi dengan hitungan, bukan karena sedang ramai dibicarakan.',
+    alat: [
+      'Python 3',
+      'ESP32 atau Raspberry Pi (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis batas waktunya',
+        isi: 'Berapa milidetik sebelum jawabannya tidak berguna lagi?'
+      },
+      {
+        judul: 'Hitung datanya',
+        isi: 'Berapa megabit per detik kalau semuanya dikirim mentah?'
+      },
+      {
+        judul: 'Tentukan yang harus tetap jalan',
+        isi: 'Saat internet putus, apa yang tidak boleh berhenti?'
+      },
+      {
+        judul: 'Bandingkan biaya',
+        isi: 'Per panggilan melawan sewa bulanan. Cari titik impasnya.'
+      },
+      {
+        judul: 'Buat kembaran kecil',
+        isi: 'Satu mesin, satu model, dan pembaruan dari sensornya.'
+      },
+      {
+        judul: 'Pakai kembarannya untuk bertanya',
+        isi: '"Kalau kecepatannya kunaikkan 20%, apa yang terjadi?"'
+      }
+    ],
+    cek: [
+      'Keputusan letaknya punya angka',
+      'Ada perilaku aman saat jaringan putus',
+      'Kembarannya diperbarui dari data nyata'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Tiga tempat menghitung**
+
+| | Alat | Tepi | Awan |
+|---|---|---|---|
+| Jeda | di bawah 10 ms | belasan ms | puluhan sampai ratusan ms |
+| Kemampuan | kecil | sedang | hampir tak terbatas |
+| Internet putus | jalan | jalan | berhenti |
+| Privasi | data tidak keluar | di lokasi | di tempat orang lain |
+| Merawat | sulit, tersebar | sedang | mudah, satu tempat |
+
+Pola yang umum: **model dilatih di awan, dijalankan di tepi**, dan hanya ringkasannya yang dikirim.
+
+**Tanpa server**
+
+- Kode berjalan saat ada peristiwa, bayar per panggilan dan lamanya
+- Tidak menyimpan keadaan antarpanggilan
+- Ada batas waktu dan mulai dingin
+- Cocok untuk beban yang jarang atau meledak-ledak
+
+***Cloud native***: kontainer, orkestrasi (Kubernetes), layanan kecil, dan pengiriman otomatis.
+
+**5G** punya tiga sasaran: kecepatan tinggi, jeda rendah yang andal, dan sangat banyak alat per wilayah. Jangan berharap ketiganya sekaligus di satu tempat.
+
+**Kembaran digital**
+
+- **Model digital**: data dimasukkan dengan tangan
+- **Bayangan digital**: data mengalir otomatis satu arah
+- **Kembaran digital**: dua arah, hasilnya memengaruhi yang asli
+
+**AR, VR, dan XR**: VR mengganti seluruh pandangan, AR menambahkan di atas dunia nyata. Jeda gerak ke gambar yang terasa nyaman kira-kira di bawah 20 ms. Itu alasan hitungannya harus dekat.
+
+**Data besar** sering diringkas 5V: *volume, velocity, variety, veracity, value*. Yang terakhir paling sering dilupakan.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def biaya_fungsi(panggilan, detik=0.3, gb=0.25, per_juta=0.2, per_gb_detik=0.0000167):
+    return panggilan / 1e6 * per_juta + panggilan * detik * gb * per_gb_detik
+
+SEWA = 15                                            # dolar per bulan, angka contoh
+for n in (10_000, 1_000_000, 20_000_000):
+    print("%10d panggilan: tanpa server %7.2f | sewa %d" % (n, biaya_fungsi(n), SEWA))
+print("impas sekitar %.1f juta panggilan" % (SEWA / biaya_fungsi(1e6)))`,
+      penjelasan: `Untuk layanan kecil, tanpa server hampir gratis. Untuk layanan yang sibuk terus-menerus, ia menjadi lebih mahal dari mesin sewaan. Persis seperti ojek dan motor sendiri.
+
+Harganya contoh dengan bentuk yang umum. Periksa harga penyedia yang sebenarnya, dan masukkan juga biaya basis data dan lalu lintas keluar.
+
+Mesin sewaan juga punya batas kemampuan. Di jutaan panggilan, satu mesin mungkin tidak cukup.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(10)
+
+# ---------- 1. Rem darurat mesin: alat, tepi, atau awan? ----------
+TEMPAT = {"alat": (lambda: random.gauss(8, 1), 0.0), "tepi": (lambda: random.gauss(15, 3), 0.0005), "awan": (lambda: 60 + random.expovariate(1 / 40), 0.01)}
+print("== Tenggat 50 ms, 20.000 kejadian ==")
+for n, (jeda, putus) in TEMPAT.items():
+    telat = sum(random.random() < putus or jeda() > 50 for _ in range(20000))
+    print("%-5s terlambat atau putus: %.2f%%" % (n, telat / 200))
+
+# ---------- 2. Berapa yang perlu dikirim? ----------
+mentah = 8 * 25 * 200_000 * 8 / 1e6                                      # 8 kamera, 25 gambar/dtk, 200 KB
+kejadian = 8 * 2 / 3600 * 200_000 * 8 / 1e6 + 8 * 200 * 8 / 1e6          # 2 gambar penting/jam + angka ringkas
+print("\n== Delapan kamera ==\nkirim semua gambar: %.0f Mbit/dtk | olah di tepi: %.3f Mbit/dtk" % (mentah, kejadian))
+
+# ---------- 3. Kembaran digital sebuah pompa ----------
+class Pompa:
+    """Yang asli. Saringannya pelan-pelan tersumbat, dan kita tidak bisa melihatnya."""
+    def __init__(s): s.sumbat = 0.0
+    def jalan(s, putaran): s.sumbat += 0.004 * putaran; return 40 + 25 * putaran * (1 + s.sumbat) + random.gauss(0, 0.8)
+class Kembaran:
+    def __init__(s): s.sumbat = 0.0; s.laju = 0.0
+    def suhu(s, putaran, sumbat=None): return 40 + 25 * putaran * (1 + (s.sumbat if sumbat is None else sumbat))
+    def perbarui(s, putaran, terukur):                                    # cocokkan dengan sensor
+        lama = s.sumbat
+        s.sumbat += 0.15 * (terukur - s.suhu(putaran)) / (25 * putaran)
+        s.laju += 0.05 * ((s.sumbat - lama) / putaran - s.laju)
+    def kapan(s, putaran, batas=85):
+        x, h = s.sumbat, 0
+        while s.suhu(putaran, x) < batas and h < 999: x += s.laju * putaran; h += 1
+        return h
+asli, kembar = Pompa(), Kembaran()
+for hari in range(80): kembar.perbarui(1.0, asli.jalan(1.0))
+print("\n== Kembaran digital setelah 80 hari ==")
+print("sumbatan sebenarnya %.2f, menurut kembaran %.2f" % (asli.sumbat, kembar.sumbat))
+print("tanya kembaran: hari sampai suhu 85, putaran normal %d | putaran 1,2x: %d" % (kembar.kapan(1.0), kembar.kapan(1.2)))
+h = 0
+while asli.jalan(1.0) < 85: h += 1
+print("ternyata di pompa asli, putaran normal: %d hari" % h)`
+  },
+  output: `== Tenggat 50 ms, 20.000 kejadian ==
+alat  terlambat atau putus: 0.00%
+tepi  terlambat atau putus: 0.10%
+awan  terlambat atau putus: 100.00%
+
+== Delapan kamera ==
+kirim semua gambar: 320 Mbit/dtk | olah di tepi: 0.020 Mbit/dtk
+
+== Kembaran digital setelah 80 hari ==
+sumbatan sebenarnya 0.32, menurut kembaran 0.30
+tanya kembaran: hari sampai suhu 85, putaran normal 127 | putaran 1,2x: 43
+ternyata di pompa asli, putaran normal: 108 hari`,
+  proyek: [
+    {
+      nama: 'Alat bantu yang tidak boleh menunggu internet (Studi kasus sistem tertanam)',
+      isi: `Di halaman Sistem Tertanam ada studi kasus tongkat untuk tunanetra. Dengan hitungan halaman ini, letak komputasinya jelas: deteksi halangan **harus** di alatnya. Terlambat setengah detik berarti orangnya sudah menabrak.
+
+Yang boleh ke awan adalah hal yang tidak mendesak, misalnya mencatat daya baterai atau memperbarui program. Aku jadi punya pertanyaan baku untuk setiap ide IoT: "apa yang terjadi kalau internetnya putus **sekarang**?"`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengirim semua data sensor mentah ke awan "siapa tahu berguna".',
+      kenapa: 'Jaringannya mahal, dan tidak ada yang pernah melihatnya.',
+      benar: 'Olah di dekatnya, kirim ringkasan dan kejadian penting.'
+    },
+    {
+      salah: 'Memakai fungsi tanpa server untuk pekerjaan yang berjalan terus-menerus.',
+      kenapa: 'Biayanya melewati mesin sewaan, dan terpotong batas waktu.',
+      benar: 'Hitung titik impasnya dulu.'
+    },
+    {
+      salah: 'Menyebut tampilan 3D sebagai kembaran digital.',
+      kenapa: 'Tanpa data langsung dari yang asli, ia hanya gambar.',
+      benar: 'Pastikan ada aliran data dan model yang diperbarui.'
+    }
+  ],
+  analogi: `Restoran cabang.
+
+Memadamkan api di wajan dilakukan juru masak di tempat (**alat**). Mengatur antrean diurus kepala cabang (**tepi**). Menu tahun depan dirancang di kantor pusat (**awan**). Kalau api di wajan harus menunggu persetujuan pusat, restorannya tinggal kenangan.
+
+**Kembaran digital** adalah dapur uji di kantor pusat yang peralatannya selalu dibuat seusang dapur cabang.`,
+  latihan: [
+    'Tentukan letak komputasi: pengenal wajah di pintu, laporan penjualan bulanan, dan penyiram otomatis.',
+    'Kembaran menebak 127 hari, pompa aslinya hanya 108 hari. Kenapa ia terlalu optimis?',
+    'Rancang perilaku aman penyiram tanaman saat jaringan putus tiga hari.',
+    'Apa yang terjadi pada kembaran pompa kalau sensornya sendiri rusak pelan-pelan?'
   ]
 });

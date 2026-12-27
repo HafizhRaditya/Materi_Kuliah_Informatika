@@ -25,6 +25,11 @@
    "Dari Proyekku" dijalankan ulang untuk catatan ini memakai
    kode dan data praktikum; percobaan itu bukan bagian dari
    tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Semut, Burung & Pendinginan: ACO, PSO, SA, DE
+   - Teorema Skema & Pemrograman Genetik
    ============================================================ */
 
 TOPICS.push({
@@ -1682,5 +1687,535 @@ Ini tidak membuat praktikumnya sia-sia. Soal kecil memang dipilih supaya jawaban
     'Naikkan ANGGARAN menjadi 10.000 pada fungsi jebakan. Cara mana yang pertama mencapai 40?',
     'Ubah laju mutasi menjadi 0,1 / 1 / 3 per kromosom dan buat tabel hasilnya.',
     'Cari satu artikel yang memakai GA. Apakah pembanding dan jumlah ulangannya disebutkan?'
+  ]
+});
+
+TOPICS.push({
+  id: 'ga-kawanan',
+  judul: 'Semut, Burung & Pendinginan: ACO, PSO, SA, DE',
+  kategori: 'ga',
+  tag: [
+    'ACO',
+    'ant colony',
+    'PSO',
+    'particle swarm',
+    'simulated annealing',
+    'differential evolution',
+    'metaheuristik',
+    'swarm intelligence'
+  ],
+  ringkas: 'Empat saudara algoritma genetika, dan kapan masing-masing lebih cocok.',
+  fungsi: `**Algoritma genetika bukan satu-satunya cara meniru alam.**
+
+Semuanya disebut **metaheuristik**: cara mencari yang tidak menjamin terbaik, tetapi bisa dipakai saat rumus tidak ada.
+
+Terpakai di:
+
+- **ACO** — rute pengiriman dan jaringan
+- **PSO** — menyetel parameter pengendali dan jaringan saraf
+- **Simulated annealing** — tata letak cip dan jadwal
+- **Differential evolution** — angka riil dengan banyak lembah`,
+  feynman: {
+    inti: `**Semut**: setiap semut meninggalkan bau. Jalan pendek lebih cepat dilalui bolak-balik, jadi baunya lebih kuat, jadi makin banyak yang ikut. Bau lama menguap, supaya jalan buruk terlupakan.
+
+**Burung**: kawanan mencari makanan. Setiap burung menimbang tiga hal: arah terbangnya sekarang, tempat terbaik yang pernah **ia** lihat, dan tempat terbaik yang dilihat **kawanannya**.
+
+**Pendinginan**: orang mencari titik terendah sambil matanya tertutup. Awalnya ia bersemangat, mau saja memanjat. Makin lelah, makin hanya mau turun.
+
+**Evolusi diferensial**: ambil selisih dua orang, tambahkan ke orang ketiga. Kalau hasilnya lebih baik, gantikan.`,
+    istilah: [
+      {
+        awam: 'bau di jalan',
+        teknis: 'feromon'
+      },
+      {
+        awam: 'bau yang menguap',
+        teknis: 'evaporasi'
+      },
+      {
+        awam: 'tempat terbaikku',
+        teknis: 'pbest'
+      },
+      {
+        awam: 'tempat terbaik kawanan',
+        teknis: 'gbest'
+      },
+      {
+        awam: 'tingkat semangat',
+        teknis: 'suhu'
+      },
+      {
+        awam: 'selisih dua orang',
+        teknis: 'vektor mutasi'
+      }
+    ],
+    uji: [
+      'Apa yang terjadi pada ACO kalau feromonnya tidak pernah menguap?',
+      'Kenapa simulated annealing mau menerima langkah yang lebih buruk?',
+      'Mana dari keempatnya yang alami untuk masalah urutan, dan mana untuk angka riil?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjalankan keempatnya, membandingkannya secara adil, dan memilih sesuai bentuk masalah.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan bentuk jawabannya',
+        isi: 'Urutan, pilihan ya/tidak, atau deretan angka riil?'
+      },
+      {
+        judul: 'Hitung satu keputusan semut',
+        isi: 'Dua jalan dengan feromon 1 dan 2, panjang 5 dan 10. Hitung peluangnya.'
+      },
+      {
+        judul: 'Hitung satu gerakan burung',
+        isi: 'Kecepatan 1, posisi 4, pbest 6, gbest 10.'
+      },
+      {
+        judul: 'Hitung peluang menerima yang buruk',
+        isi: 'Selisih 5 pada suhu 10, lalu pada suhu 1.'
+      },
+      {
+        judul: 'Samakan jatahnya',
+        isi: 'Bandingkan dengan **jumlah penilaian** yang sama, bukan jumlah generasi.'
+      },
+      {
+        judul: 'Ulangi minimal 20 kali',
+        isi: 'Laporkan rata-rata dan yang terburuk.'
+      }
+    ],
+    cek: [
+      'Jatah penilaian semua metode sama',
+      'Ada pembanding pencarian acak',
+      'Kamu bisa menjelaskan satu kenop terpenting di tiap metode'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**ACO**
+
+- Peluang memilih jalan ∝ feromon^α × (1/jarak)^β
+- Setelah semua tiba: feromon × (1 − ρ), lalu ditambah Q/panjang
+
+**PSO**
+
+\`v = w·v + c1·r1·(pbest − x) + c2·r2·(gbest − x)\`, lalu \`x = x + v\`
+
+- w besar: menjelajah. w kecil: mempertajam. Nilai umum: w = 0,72 dan c1 = c2 = 1,49.
+
+**Simulated annealing**
+
+- Terima yang lebih buruk dengan peluang e^(−Δ/T)
+- T turun pelan, misalnya dikali 0,995 tiap langkah
+
+**Differential evolution**
+
+- Mutan = a + F·(b − c)
+- Campur dengan yang lama memakai peluang CR, lalu ambil yang lebih baik
+- Langkahnya mengecil sendiri saat populasi mengumpul
+
+| | Alami untuk | Kenop terpenting |
+|---|---|---|
+| GA | apa saja, asal punya kromosom | tekanan seleksi, mutasi |
+| ACO | urutan dan graf | penguapan |
+| PSO | angka riil | w |
+| SA | apa saja, satu jawaban | jadwal pendinginan |
+| DE | angka riil | F dan CR |
+
+**Teorema *no free lunch***: kalau dirata-rata untuk semua masalah yang mungkin, tidak ada yang menang. Jadi klaim "metode X terbaik" selalu butuh "untuk masalah apa".`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import math
+
+for T in (10, 5, 1):
+    print("suhu %2d: peluang menerima jawaban 5 lebih buruk = %.3f" % (T, math.exp(-5 / T)))`,
+      penjelasan: `Pada suhu tinggi, langkah buruk masih sering diterima. Pada suhu 1, hampir tidak pernah.
+
+Itulah peralihan dari menjelajah ke mempertajam, dalam satu rumus.
+
+Kesalahan yang umum: suhu awal dipilih tanpa melihat besarnya selisih nilai. Kalau selisihnya biasanya 5000, suhu 10 sudah sama dengan beku sejak awal.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+
+def rastrigin(x):                                   # banyak lembah, terendah 0 di titik nol
+    return sum(v * v - 10 * math.cos(2 * math.pi * v) + 10 for v in x)
+D, B, JATAH = 5, 5.12, 6000
+jepit = lambda v: max(-B, min(B, v))
+baru = lambda: [random.uniform(-B, B) for _ in range(D)]
+
+def acak():
+    return min(rastrigin(baru()) for _ in range(JATAH))
+
+def sa():
+    x = baru(); fx = terbaik = rastrigin(x)
+    for i in range(JATAH - 1):
+        T = 20 * 0.001 ** (i / JATAH)
+        y = [jepit(v + random.gauss(0, 0.5)) if random.random() < 0.4 else v for v in x]
+        fy = rastrigin(y)
+        if fy < fx or random.random() < math.exp((fx - fy) / T):
+            x, fx = y, fy; terbaik = min(terbaik, fx)
+    return terbaik
+
+def pso(n=30):
+    X = [baru() for _ in range(n)]; V = [[0.0] * D for _ in X]
+    P = [x[:] for x in X]; fp = [rastrigin(x) for x in X]; g = min(range(n), key=fp.__getitem__)
+    for _ in range(JATAH // n - 1):
+        for i in range(n):
+            for d in range(D):
+                V[i][d] = 0.72 * V[i][d] + 1.49 * random.random() * (P[i][d] - X[i][d]) + 1.49 * random.random() * (P[g][d] - X[i][d])
+                X[i][d] = jepit(X[i][d] + V[i][d])
+            f = rastrigin(X[i])
+            if f < fp[i]:
+                P[i], fp[i] = X[i][:], f
+                if f < fp[g]: g = i
+    return fp[g]
+
+def de(n=30, F=0.5, CR=0.3):
+    X = [baru() for _ in range(n)]; f = [rastrigin(x) for x in X]
+    for _ in range(JATAH // n - 1):
+        for i in range(n):
+            a, b, c = random.sample([j for j in range(n) if j != i], 3)
+            w = random.randrange(D)
+            u = [jepit(X[a][d] + F * (X[b][d] - X[c][d])) if d == w or random.random() < CR else X[i][d] for d in range(D)]
+            fu = rastrigin(u)
+            if fu <= f[i]: X[i], f[i] = u, fu
+    return min(f)
+
+print("== Rastrigin 5 dimensi, %d penilaian, 20 ulangan (0 = sempurna) ==" % JATAH)
+for nama, m in (("acak", acak), ("SA", sa), ("PSO", pso), ("DE", de)):
+    random.seed(4)
+    h = sorted(m() for _ in range(20))
+    print("%-5s rata-rata %6.2f  terbaik %6.2f  terburuk %6.2f" % (nama, sum(h) / 20, h[0], h[-1]))
+
+# ---------- ACO untuk rute keliling ----------
+random.seed(6)
+N = 14
+kota = [(random.random() * 100, random.random() * 100) for _ in range(N)]
+J = [[math.dist(a, b) or 1e-9 for b in kota] for a in kota]
+panjang = lambda r: sum(J[a][b] for a, b in zip(r, r[1:] + r[:1]))
+def aco(uap, putaran=60, semut=14):
+    F = [[1.0] * N for _ in range(N)]; terbaik = None
+    for _ in range(putaran):
+        rute = []
+        for _ in range(semut):
+            r = [random.randrange(N)]
+            while len(r) < N:
+                sisa = [k for k in range(N) if k not in r]
+                r.append(random.choices(sisa, [F[r[-1]][k] * J[r[-1]][k] ** -3 for k in sisa])[0])
+            rute.append(r)
+        F = [[v * (1 - uap) for v in b] for b in F]
+        for r in rute:
+            for a, b in zip(r, r[1:] + r[:1]):
+                F[a][b] += 100 / panjang(r); F[b][a] = F[a][b]
+        terbaik = min(rute + ([terbaik] if terbaik else []), key=panjang)
+    return panjang(terbaik)
+print("\n== Rute 14 kota ==")
+print("acak 840 rute      : %.0f" % min(panjang(random.sample(range(N), N)) for _ in range(840)))
+print("semut, 840 rute    : %.0f" % aco(0.3))`
+  },
+  output: `== Rastrigin 5 dimensi, 6000 penilaian, 20 ulangan (0 = sempurna) ==
+acak  rata-rata  18.97  terbaik   8.92  terburuk  26.72
+SA    rata-rata   0.11  terbaik   0.02  terburuk   0.53
+PSO   rata-rata   1.59  terbaik   0.00  terburuk   4.97
+DE    rata-rata   0.00  terbaik   0.00  terburuk   0.00
+
+== Rute 14 kota ==
+acak 840 rute      : 416
+semut, 840 rute    : 257`,
+  proyek: [
+    {
+      nama: 'Memilih metode untuk rute kunjungan (percobaan untuk catatan ini)',
+      isi: `Aku menjalankan empat metode dengan jatah penilaian yang persis sama. Sebelumnya aku hampir membandingkan "200 generasi PSO" dengan "200 langkah SA", padahal satu generasi PSO berisi 30 penilaian. Dengan cara itu PSO akan terlihat menang telak hanya karena bekerja 30 kali lebih banyak.
+
+Rute 14 kota tetap paling enak dikerjakan semut, karena jawabannya memang urutan, bukan angka.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Membandingkan metode dengan jumlah iterasi yang sama.',
+      kenapa: 'Satu iterasi tiap metode berisi jumlah penilaian yang berbeda.',
+      benar: 'Samakan jumlah pemanggilan fungsi tujuannya.'
+    },
+    {
+      salah: 'Menamai metode baru dari hewan baru lalu menyebutnya terobosan.',
+      kenapa: 'Banyak yang ternyata hanya PSO atau evolusi dengan istilah lain.',
+      benar: 'Bandingkan dengan metode lama yang disetel dengan baik.'
+    },
+    {
+      salah: 'Memakai PSO untuk urutan kota tanpa menyesuaikannya.',
+      kenapa: '"Setengah jalan antara dua urutan" tidak punya arti.',
+      benar: 'Pakai ACO atau GA dengan operator permutasi.'
+    }
+  ],
+  analogi: `Mencari tempat parkir di mal.
+
+**Semut**: ikut jalur yang terlihat paling sering dipakai orang. **Burung**: rombongan beberapa mobil saling menelepon. **Pendinginan**: awalnya mau berputar ke mana saja, lama-lama ambil yang terdekat. **Acak**: masuk lantai mana pun, dan sering kali tidak seburuk yang dikira kalau malnya kecil.`,
+  latihan: [
+    'Hitung peluang semut memilih jalan pertama: feromon 1 dan 2, panjang 5 dan 10, α = 1, β = 2.',
+    'Ubah penguapan ACO menjadi 0 dan 0,9. Apa yang terjadi?',
+    'Kenapa SA hanya butuh memori untuk satu jawaban, sedangkan PSO tidak?',
+    'Untuk menyetel dua angka pada pengendali suhu, mana yang kamu pilih, dan kenapa?'
+  ]
+});
+
+TOPICS.push({
+  id: 'ga-skema-gp',
+  judul: 'Teorema Skema & Pemrograman Genetik',
+  kategori: 'ga',
+  tag: [
+    'teorema skema',
+    'building block',
+    'Holland',
+    'pemrograman genetik',
+    'genetic programming',
+    'pohon ekspresi',
+    'symbolic regression',
+    'bloat'
+  ],
+  ringkas: 'Penjelasan klasik kenapa algoritma genetika bekerja, dan versi yang mengevolusikan rumus, bukan angka.',
+  fungsi: `**Menjawab "kenapa bisa berhasil?", lalu memperluasnya dari angka ke program.**
+
+Terpakai di:
+
+- **Ujian Algoritma Genetika** — hitungan orde dan panjang skema sangat sering keluar
+- **Mencari rumus dari data** — *symbolic regression*, hasilnya bisa dibaca manusia
+- **Merancang operator** — tahu kenapa gen yang berhubungan sebaiknya berdekatan`,
+  feynman: {
+    inti: `**Skema** itu pola dengan tempat kosong, seperti teka-teki silang: \`1**0\`. Tanda bintang berarti boleh apa saja.
+
+Bayangkan resep. Potongan "bawang ditumis dulu" muncul di banyak masakan enak. Kamu tidak pernah menilai potongan itu sendiri, tetapi karena masakan yang memuatnya sering dipilih, potongannya ikut menyebar.
+
+Potongan yang **pendek** lebih mudah selamat saat resep digunting dan disambung. Potongan yang langkah pertamanya di awal dan langkah keduanya di akhir hampir pasti terpotong.
+
+**Pemrograman genetik**: yang digunting dan disambung bukan daftar, melainkan **pohon rumus**. Hasilnya bisa kamu baca: \`x*x + 3\`.`,
+    istilah: [
+      {
+        awam: 'tempat kosong',
+        teknis: `simbol * (don't care)`
+      },
+      {
+        awam: 'banyaknya huruf yang sudah pasti',
+        teknis: 'orde'
+      },
+      {
+        awam: 'jarak huruf pasti pertama ke terakhir',
+        teknis: 'panjang definisi'
+      },
+      {
+        awam: 'potongan resep yang bagus',
+        teknis: 'building block'
+      },
+      {
+        awam: 'rumus yang makin gemuk tanpa makin baik',
+        teknis: 'bloat'
+      }
+    ],
+    uji: [
+      'Berapa orde dan panjang definisi dari `*1**0*1*`?',
+      'Kenapa skema pendek berorde rendah lebih sering bertahan?',
+      'Kenapa ukuran pohon harus dibatasi dalam pemrograman genetik?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung batas bawah teorema skema, dan mengevolusikan rumus sederhana dari data.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung orde dan panjangnya',
+        isi: 'Untuk lima skema. Orde menghitung huruf pasti, panjang menghitung jaraknya.'
+      },
+      {
+        judul: 'Hitung peluang selamat dari crossover',
+        isi: '1 − pc × δ/(L − 1).'
+      },
+      {
+        judul: 'Masukkan ke teorema',
+        isi: 'Kalikan dengan rasio nilai skema terhadap rata-rata.'
+      },
+      {
+        judul: 'Gambar satu rumus sebagai pohon',
+        isi: '(x + 2) × x. Tukar satu cabang dengan pohon lain.'
+      },
+      {
+        judul: 'Evolusikan rumus',
+        isi: 'Jalankan contoh kode. Baca rumus yang ditemukan.'
+      },
+      {
+        judul: 'Uji di luar rentang',
+        isi: 'Coba rumusnya pada x yang belum pernah dilihat.'
+      }
+    ],
+    cek: [
+      '`*1**0*1*` memberi orde 3 dan panjang 5',
+      'Simulasi tidak lebih rendah dari batas teoremanya',
+      'Rumus hasil evolusi kamu sederhanakan dengan tangan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Skema H pada kromosom sepanjang L**
+
+- **Orde o(H)**: banyaknya posisi pasti
+- **Panjang definisi δ(H)**: posisi pasti terakhir dikurangi yang pertama
+- H mewakili 2^(L − o) kromosom
+
+**Teorema skema (Holland, 1975)**
+
+\`E[m(H, t+1)] ≥ m(H, t) · f(H)/f̄ · [1 − pc·δ(H)/(L−1) − o(H)·pm]\`
+
+| Bagian | Arti |
+|---|---|
+| f(H)/f̄ | yang di atas rata-rata bertambah |
+| pc·δ/(L−1) | terpotong oleh crossover |
+| o·pm | rusak oleh mutasi |
+
+Kesimpulannya: skema **pendek, berorde rendah, di atas rata-rata** bertambah cepat. Itulah *building block*.
+
+**Batasnya.** Ini pertidaksamaan untuk **satu** generasi berikutnya, dan f̄ serta f(H) terus berubah. Jadi teorema ini tidak membuktikan GA akan menemukan yang terbaik. Ada juga masalah yang sengaja **menipu**: potongan yang bagus mengarah ke jawaban yang salah.
+
+**Pemrograman genetik (Koza)**
+
+- **Fungsi**: +, −, ×, dan pembagian yang dilindungi dari nol
+- **Terminal**: x dan angka
+- **Crossover**: tukar cabang
+- **Mutasi**: ganti satu cabang dengan pohon baru
+
+**Bloat**: pohon membesar tanpa perbaikan. Atasi dengan batas kedalaman, atau kurangi nilai menurut ukurannya (*parsimony pressure*).`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def orde_panjang(h):
+    p = [i for i, c in enumerate(h) if c != "*"]
+    return len(p), p[-1] - p[0]
+
+for h in ("*1**0*1*", "11******", "1******1"):
+    o, d = orde_panjang(h)
+    print(h, "orde", o, "panjang", d, "peluang terpotong %.2f" % (d / (len(h) - 1)))`,
+      penjelasan: `Dua skema terakhir punya orde yang sama. Yang satu hampir selalu selamat dari pemotongan, yang lain **pasti** terpotong.
+
+Bedanya hanya letak gennya. Karena itu, saat merancang kromosom, taruh gen yang saling bergantung **berdekatan**, atau pakai *uniform crossover* yang tidak mengenal letak.
+
+Terpotong tidak selalu berarti hilang. Kalau pasangannya kebetulan punya huruf yang sama, skemanya tetap utuh. Itu sebabnya teoremanya berupa batas bawah.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+
+# ---------- 1. Teorema skema lawan simulasi ----------
+random.seed(1)
+L, N, PC, PM = 10, 100, 0.8, 0.01
+nilai = lambda k: 1 + int(k, 2) / 1023                 # makin besar angkanya makin baik
+punya = lambda k, h: all(a in ("*", b) for a, b in zip(h, k))
+populasi = ["".join(random.choice("01") for _ in range(L)) for _ in range(N)]
+def generasi(P):
+    bobot, anak = [nilai(k) for k in P], []
+    while len(anak) < N:
+        a, b = random.choices(P, bobot, k=2)
+        if random.random() < PC:
+            t = random.randrange(1, L); a, b = a[:t] + b[t:], b[:t] + a[t:]
+        anak += ["".join(str(1 - int(c)) if random.random() < PM else c for c in k) for k in (a, b)]
+    return anak
+rata = sum(map(nilai, populasi)) / N
+print("== Skema setelah satu generasi (rata-rata 1500 ulangan) ==")
+print("skema       awal  batas teorema  simulasi")
+hasil = [generasi(populasi) for _ in range(1500)]
+for h in ("11********", "1********1", "00********"):
+    m = [k for k in populasi if punya(k, h)]
+    p = [i for i, c in enumerate(h) if c != "*"]
+    batas = len(m) * (sum(map(nilai, m)) / len(m)) / rata * (1 - PC * (p[-1] - p[0]) / (L - 1) - len(p) * PM)
+    print("%s %4d %10.1f %12.1f" % (h, len(m), batas, sum(sum(punya(k, h) for k in g) for g in hasil) / 1500))
+
+# ---------- 2. Pemrograman genetik ----------
+random.seed(3)
+def pohon(d):
+    if d == 0 or random.random() < 0.25:
+        return "x" if random.random() < 0.6 else random.randint(-4, 4)
+    return (random.choice("+-*"), pohon(d - 1), pohon(d - 1))
+def hitung(p, x):
+    if p == "x": return x
+    if not isinstance(p, tuple): return p
+    a, b = hitung(p[1], x), hitung(p[2], x)
+    return a + b if p[0] == "+" else a - b if p[0] == "-" else a * b
+def tulis(p):
+    return str(p) if not isinstance(p, tuple) else "(" + tulis(p[1]) + p[0] + tulis(p[2]) + ")"
+ukuran = lambda p: 1 + ukuran(p[1]) + ukuran(p[2]) if isinstance(p, tuple) else 1
+def cabang(p, jalan=()):
+    yield jalan, p
+    if isinstance(p, tuple):
+        yield from cabang(p[1], jalan + (1,)); yield from cabang(p[2], jalan + (2,))
+def ganti(p, jalan, baru):
+    if not jalan: return baru
+    q = list(p); q[jalan[0]] = ganti(p[jalan[0]], jalan[1:], baru); return tuple(q)
+DATA = [(x, 2 * x * x - 3 * x + 1) for x in range(-5, 6)]
+galat = lambda p: sum(abs(hitung(p, x) - y) for x, y in DATA)
+skor = lambda p: galat(p) + 0.1 * ukuran(p)             # hukuman kecil untuk rumus gemuk
+P = [pohon(3) for _ in range(300)]
+print("\n== Mencari rumus dari 11 titik ==")
+for g in range(41):
+    P.sort(key=skor)
+    if g in (0, 5, 10, 20, 40) or galat(P[0]) == 0:
+        print("generasi %2d galat %3d  %s" % (g, galat(P[0]), tulis(P[0])))
+        if galat(P[0]) == 0: break
+    turnamen = lambda: min(random.sample(P, 4), key=skor)
+    baru = P[:10]
+    while len(baru) < 300:
+        a, b = turnamen(), turnamen()
+        j = random.choice(list(cabang(a)))[0]
+        sisip = random.choice(list(cabang(b)))[1] if random.random() < 0.85 else pohon(2)
+        c = ganti(a, j, sisip)
+        if ukuran(c) <= 31: baru.append(c)
+    P = baru
+print("di luar data, x = 20:", hitung(P[0], 20), "| seharusnya", 2 * 400 - 60 + 1)`
+  },
+  output: `== Skema setelah satu generasi (rata-rata 1500 ulangan) ==
+skema       awal  batas teorema  simulasi
+11********   14       16.0         18.8
+1********1   26        5.4         29.2
+00********   25       17.4         20.3
+
+== Mencari rumus dari 11 titik ==
+generasi  0 galat  31  (((x*x)-x)+(x*(x-1)))
+generasi  5 galat   0  (((x+x)*(-1+x))-(x-1))
+di luar data, x = 20: 741 | seharusnya 741`,
+  proyek: [
+    {
+      nama: 'Rumus yang bisa dibaca (percobaan untuk catatan ini)',
+      isi: `Aku memberi program sebelas titik dari sebuah persamaan kuadrat tanpa menyebutkan rumusnya. Yang keluar bukan bobot angka seperti jaringan saraf, melainkan **rumus** yang bisa kubongkar dengan aljabar SMA.
+
+Itu yang paling menarik bagiku: jawabannya bisa kuperiksa. Kalau rumusnya benar, ia tetap benar jauh di luar titik yang pernah dilihat.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyimpulkan bahwa teorema skema membuktikan GA pasti berhasil.',
+      kenapa: 'Ia hanya batas bawah untuk satu generasi, dan peluang serta rata-ratanya berubah terus.',
+      benar: 'Sebut sebagai penjelasan tentang kecenderungan, bukan jaminan.'
+    },
+    {
+      salah: 'Meletakkan gen yang saling bergantung di kedua ujung kromosom.',
+      kenapa: 'Crossover satu titik hampir selalu memisahkannya.',
+      benar: 'Dekatkan, atau pakai uniform crossover.'
+    },
+    {
+      salah: 'Membiarkan pohon tumbuh tanpa batas.',
+      kenapa: 'Rumusnya menghafal data, lambat dihitung, dan tidak terbaca.',
+      benar: 'Batasi ukurannya dan beri hukuman kecil.'
+    }
+  ],
+  analogi: `**Skema** seperti pantun yang diwariskan dari mulut ke mulut. Dua baris pendek yang enak didengar bertahan ratusan tahun. Cerita panjang yang hanya masuk akal kalau awal dan akhirnya lengkap cepat rusak di perjalanan.
+
+**Pemrograman genetik** seperti menyambung-nyambung balok Lego menjadi mesin. Setiap potongan bisa dipasang ke mesin lain, dan sesekali hasilnya benar-benar berjalan.`,
+  latihan: [
+    'Hitung orde, panjang, dan jumlah kromosom untuk `1*0**1`.',
+    'Hitung batas teorema untuk m = 8, rasio nilai 1,25, pc = 0,7, pm = 0, δ = 2, L = 8.',
+    'Sederhanakan rumus yang ditemukan program dengan tangan.',
+    'Tambahkan pembagian yang aman terhadap nol ke daftar fungsinya.'
   ]
 });

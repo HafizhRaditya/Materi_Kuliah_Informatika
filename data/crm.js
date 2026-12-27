@@ -25,6 +25,10 @@
    hasil eksekusinya. Percobaan di "Dari Proyekku" dijalankan
    ulang untuk catatan ini memakai aturan dari kode tugas
    kuliah; percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Strategi CRM: Tiga Jenis, RFM & Rekomendasi Silang
    ============================================================ */
 
 TOPICS.push({
@@ -1645,5 +1649,266 @@ Kalau ia benar-benar mentraktir sesekali, kamu senang berteman dengannya. Kalau 
     'Tulis pemeriksa yang membandingkan kolom saldo dengan jumlah mutasi untuk semua pelanggan.',
     'Tentukan apakah poin yang hampir hangus sebaiknya dipakai lebih dulu. Bagaimana mencatatnya?',
     'Baca satu pesan promosi yang kamu terima minggu ini. Apakah cara berhentinya jelas?'
+  ]
+});
+
+TOPICS.push({
+  id: 'crm-strategi',
+  judul: 'Strategi CRM: Tiga Jenis, RFM & Rekomendasi Silang',
+  kategori: 'crm',
+  tag: [
+    'CRM operasional',
+    'CRM analitis',
+    'CRM kolaboratif',
+    'omnichannel',
+    'RFM',
+    'segmentasi',
+    'cross-selling',
+    'market basket',
+    'social CRM',
+    'implementasi CRM'
+  ],
+  ringkas: 'Gambaran besar CRM: apa saja bagiannya, siapa yang diutamakan, apa yang ditawarkan, dan kenapa banyak proyeknya gagal.',
+  fungsi: `**CRM bukan nama aplikasi. Ia cara memutuskan siapa mendapat perhatian apa, lalu alat untuk melakukannya terus-menerus.**
+
+Terpakai di:
+
+- **Ujian CRM** — tiga jenis CRM dan tahap hubungan pelanggan
+- **Usaha kecil** — RFM cukup dengan satu spreadsheet
+- **Toko daring** — "yang beli ini juga beli itu"
+- **Proyek sistem** — tahu kenapa aplikasinya jadi tetapi tidak dipakai`,
+  feynman: {
+    inti: `Bayangkan pemilik warung yang hafal pelanggannya.
+
+- Ia **melayani**: mencatat pesanan dan utang. Itu CRM **operasional**.
+- Malamnya ia **berpikir**: "Bu Rina sudah sebulan tidak datang." Itu CRM **analitis**.
+- Ia **menitip pesan** ke anaknya yang menjaga pagi: "kalau Bu Rina datang, tanyakan kabarnya." Itu CRM **kolaboratif**.
+
+Warung dengan seratus pelanggan bisa melakukannya di kepala. Dengan sepuluh ribu, butuh sistem.
+
+**RFM** adalah tiga pertanyaan pemilik warung: kapan **terakhir** datang, **seberapa sering**, dan **berapa** belanjanya.`,
+    istilah: [
+      {
+        awam: 'mencatat pesanan',
+        teknis: 'CRM operasional'
+      },
+      {
+        awam: 'berpikir di malam hari',
+        teknis: 'CRM analitis'
+      },
+      {
+        awam: 'menitip pesan ke penjaga pagi',
+        teknis: 'CRM kolaboratif'
+      },
+      {
+        awam: 'kapan, seberapa sering, berapa',
+        teknis: 'RFM'
+      },
+      {
+        awam: 'yang beli ini juga beli itu',
+        teknis: 'cross-selling'
+      },
+      {
+        awam: 'satu percakapan di semua saluran',
+        teknis: 'omnichannel'
+      }
+    ],
+    uji: [
+      'Apa bedanya multichannel dan omnichannel?',
+      'Kenapa "sering dibeli bersama" belum cukup untuk menawarkan barang?',
+      'Sebutkan dua penyebab proyek CRM gagal yang bukan soal teknologi.'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membagi pelanggan dengan RFM, memilih tindakan untuk tiap kelompok, dan menilai rekomendasi dengan lift.',
+    alat: [
+      'Python 3 atau spreadsheet'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan satu tujuan',
+        isi: 'Misalnya "menaikkan pembelian kedua", bukan "memasang CRM".'
+      },
+      {
+        judul: 'Hitung RFM',
+        isi: 'Beri nilai 1 sampai 3 untuk masing-masing.'
+      },
+      {
+        judul: 'Beri nama kelompoknya',
+        isi: 'Setia, baru, mulai menjauh, hilang.'
+      },
+      {
+        judul: 'Tentukan satu tindakan per kelompok',
+        isi: 'Yang setia tidak perlu diskon. Ucapan terima kasih cukup.'
+      },
+      {
+        judul: 'Hitung lift pasangan barang',
+        isi: 'Buang yang terlalu jarang muncul.'
+      },
+      {
+        judul: 'Samakan catatan antarsaluran',
+        isi: 'Keluhan lewat WhatsApp harus terlihat oleh petugas toko.'
+      },
+      {
+        judul: 'Ukur dan hentikan yang tidak berguna',
+        isi: 'Selalu sisakan kelompok yang tidak diberi apa-apa sebagai pembanding.'
+      }
+    ],
+    cek: [
+      'Setiap kelompok punya tindakan yang berbeda',
+      'Rekomendasi memakai lift, bukan hanya jumlah',
+      'Ada orang yang bertanggung jawab atas mutu datanya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Tiga jenis CRM**
+
+| Jenis | Isi | Pemakai |
+|---|---|---|
+| Operasional | otomatisasi penjualan, pemasaran, layanan | petugas depan |
+| Analitis | segmentasi, churn, nilai pelanggan | analis |
+| Kolaboratif | berbagi informasi antarsaluran dan mitra | semua |
+
+**Tahap hubungan**: menarik (*acquire*), mengembangkan (*enhance*), mempertahankan (*retain*).
+
+**Saluran**
+
+- *Multichannel*: banyak saluran, masing-masing berdiri sendiri
+- *Omnichannel*: banyak saluran, **satu riwayat**. Pelanggan tidak mengulang ceritanya.
+
+**Social CRM**: mendengarkan dan menjawab di media sosial. Hati-hati, percakapannya terlihat semua orang.
+
+**Mengukur kaitan barang**
+
+- *Support*: seberapa sering muncul bersama
+- *Confidence* A → B: dari yang membeli A, berapa yang membeli B
+- **Lift** = confidence ÷ peluang B secara umum. Di atas 1 berarti benar-benar berkaitan.
+
+| Tawaran | Artinya |
+|---|---|
+| *Cross-sell* | barang pelengkap |
+| *Up-sell* | versi yang lebih tinggi |
+
+**Kenapa proyek CRM gagal**
+
+- Dimulai dari memilih aplikasi, bukan dari strategi
+- Petugas merasa hanya menambah pekerjaan, sehingga datanya asal isi
+- Tidak ada pemilik data, sehingga satu pelanggan tercatat lima kali
+- Mengejar hubungan yang tidak diinginkan pelanggan
+
+**Persetujuan**: di UU PDP, memakai data untuk pemasaran butuh dasar yang sah, dan pelanggan bisa menariknya kembali. Sediakan cara berhenti yang mudah.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `n, kopi, gula, minyak = 1000, 300, 800, 40
+kopi_gula, kopi_minyak = 240, 30
+
+for nama, bersama, b in (("gula", kopi_gula, gula), ("minyak", kopi_minyak, minyak)):
+    conf = bersama / kopi
+    print("kopi -> %-6s confidence %.2f  lift %.2f" % (nama, conf, conf / (b / n)))`,
+      penjelasan: `Delapan dari sepuluh pembeli kopi membeli gula. Terdengar hebat. Tetapi delapan dari sepuluh **semua orang** juga membeli gula. Lift-nya tepat 1: kopi tidak memberi informasi apa pun.
+
+Minyak hanya dibeli sedikit pembeli kopi, tetapi peluangnya dua setengah kali lipat dibanding orang biasa. Itulah yang layak ditawarkan.
+
+Lift untuk barang yang sangat jarang mudah menipu. Selalu sertakan batas minimum jumlahnya.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+from collections import Counter
+from itertools import combinations
+random.seed(21)
+
+# ---------- 1. RFM ----------
+# (hari sejak terakhir, jumlah kunjungan, total belanja ribuan)
+PELANGGAN = {"A": (3, 24, 1900), "B": (5, 2, 90), "C": (75, 20, 1600), "D": (160, 1, 40),
+             "E": (12, 9, 700), "F": (90, 15, 2400), "G": (2, 1, 350), "H": (140, 3, 120), "I": (20, 12, 800)}
+def tingkat(i, terbalik=False):
+    urut = sorted(PELANGGAN, key=lambda p: PELANGGAN[p][i], reverse=terbalik)
+    return {p: 1 + 3 * k // len(urut) for k, p in enumerate(urut)}
+R, Fr, M = tingkat(0, True), tingkat(1), tingkat(2)
+def kelompok(p):
+    if R[p] == 3 and Fr[p] == 1: return "baru", "sambut, bantu pembelian kedua"
+    if Fr[p] == 3 and R[p] < 3: return "setia yang menjauh", "hubungi langsung, tanyakan sebabnya"
+    if Fr[p] == 3: return "setia", "ucapan terima kasih, bukan diskon"
+    if R[p] == 1: return "hampir hilang", "satu pesan, lalu berhenti"
+    return "biasa", "tawaran pelengkap"
+print("== RFM (3 = terbaik) ==")
+for p in PELANGGAN: print(p, "R%d F%d M%d" % (R[p], Fr[p], M[p]), "->", ": ".join(kelompok(p)))
+
+# ---------- 2. Kaitan barang ----------
+def keranjang():
+    k = {"gula"} if random.random() < 0.7 else set()
+    if random.random() < 0.3: k |= {"kopi"} | ({"filter"} if random.random() < 0.35 else set())
+    if random.random() < 0.4: k |= {"mi"} | ({"telur"} if random.random() < 0.6 else set())
+    if random.random() < 0.15: k.add("telur")
+    if random.random() < 0.002: k |= {"lilin", "kado"}
+    return k
+T = [keranjang() for _ in range(3000)]
+satu = Counter(x for t in T for x in t); dua = Counter(p for t in T for p in combinations(sorted(t), 2))
+def lift(p): return dua[p] * len(T) / (satu[p[0]] * satu[p[1]])
+print("\n== Diurutkan menurut jumlah ==")
+for p in sorted(dua, key=lambda p: -dua[p])[:3]: print("%-14s bersama %4d  lift %.2f" % ("+".join(p), dua[p], lift(p)))
+print("== Diurutkan menurut lift ==")
+for p in sorted(dua, key=lift, reverse=True)[:3]: print("%-14s bersama %4d  lift %.2f" % ("+".join(p), dua[p], lift(p)))
+print("== Lift, minimal 60 kali bersama ==")
+for p in sorted((p for p in dua if dua[p] >= 60), key=lift, reverse=True)[:3]: print("%-14s bersama %4d  lift %.2f" % ("+".join(p), dua[p], lift(p)))`
+  },
+  output: `== RFM (3 = terbaik) ==
+A R3 F3 M3 -> setia: ucapan terima kasih, bukan diskon
+B R3 F1 M1 -> baru: sambut, bantu pembelian kedua
+C R2 F3 M3 -> setia yang menjauh: hubungi langsung, tanyakan sebabnya
+D R1 F1 M1 -> hampir hilang: satu pesan, lalu berhenti
+E R2 F2 M2 -> biasa: tawaran pelengkap
+F R1 F3 M3 -> setia yang menjauh: hubungi langsung, tanyakan sebabnya
+G R3 F1 M2 -> baru: sambut, bantu pembelian kedua
+H R1 F2 M1 -> hampir hilang: satu pesan, lalu berhenti
+I R2 F2 M2 -> biasa: tawaran pelengkap
+
+== Diurutkan menurut jumlah ==
+gula+mi        bersama  802  lift 0.97
+mi+telur       bersama  793  lift 1.86
+gula+telur     bersama  744  lift 1.00
+== Diurutkan menurut lift ==
+kado+lilin     bersama   11  lift 272.73
+filter+kopi    bersama  320  lift 3.29
+mi+telur       bersama  793  lift 1.86
+== Lift, minimal 60 kali bersama ==
+filter+kopi    bersama  320  lift 3.29
+mi+telur       bersama  793  lift 1.86
+filter+mi      bersama  134  lift 1.06`,
+  proyek: [
+    {
+      nama: 'Fitur atau kebiasaan? (proyek Manajemen Proyek)',
+      isi: `Aplikasi laundry kelompokku menyimpan data pelanggan dan riwayat pesanan, jadi bahan RFM-nya sudah ada: tanggal terakhir, jumlah pesanan, dan total. Yang belum ada adalah **kebiasaan** melihatnya setiap minggu.
+
+Halaman ini membuatku sadar bahwa menambah layar "segmentasi" tidak akan mengubah apa pun kalau tidak ada yang bertugas menghubungi pelanggan yang menjauh. Fiturnya kecil, kebiasaannya yang besar.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memberi diskon terbesar kepada pelanggan paling setia.',
+      kenapa: 'Mereka akan membeli juga tanpa diskon, sehingga kamu membayar untuk hal yang sudah kamu punya.',
+      benar: 'Beri pelayanan lebih, dan simpan diskon untuk yang bisa dipengaruhi.'
+    },
+    {
+      salah: 'Menawarkan barang yang paling sering dibeli bersama.',
+      kenapa: 'Barang yang dibeli semua orang akan selalu muncul.',
+      benar: 'Pakai lift dengan batas jumlah minimum.'
+    },
+    {
+      salah: 'Membeli aplikasi CRM lalu mencari kegunaannya.',
+      kenapa: 'Petugas mengisi data karena disuruh, dan datanya tidak bisa dipercaya.',
+      benar: 'Mulai dari satu masalah dan spreadsheet. Pindah ke aplikasi kalau spreadsheet-nya tidak cukup.'
+    }
+  ],
+  analogi: `Teman yang baik ingat kapan terakhir kita bertemu, tahu kita sering cerita apa, dan tidak meminta kita mengulang dari awal. Itulah CRM yang berhasil.
+
+Teman yang hanya menghubungi saat ingin menjual sesuatu juga "punya data" tentang kita. Itulah CRM yang gagal.`,
+  latihan: [
+    'Hitung support, confidence, dan lift: 500 transaksi, roti 100, selai 50, keduanya 40.',
+    'Buat aturan untuk kelompok "sering datang tetapi belanjanya kecil".',
+    'Tulis alur omnichannel untuk keluhan yang dimulai di Instagram dan selesai di toko.',
+    'Rancang percobaan kecil untuk mengetahui apakah pesan "kami rindu" benar-benar berguna.'
   ]
 });

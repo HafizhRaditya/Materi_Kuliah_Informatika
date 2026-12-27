@@ -29,6 +29,11 @@
    adalah titik umum di Surabaya, bukan lokasi usahanya.
 
    Data suhu: arsip cuaca Open-Meteo.com (CC BY 4.0).
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Georeferensi, GPS & Citra Satelit (NDVI)
+   - Kesesuaian Lahan: Overlay Berbobot & AHP
    ============================================================ */
 
 TOPICS.push({
@@ -2144,5 +2149,531 @@ Yang akan kupilih baris ketiga: batasnya kira-kira tiga kali lipat setiap langka
     'Bagi 1, 2, 3, 20, 21, 50 menjadi tiga kelas dengan ketiga cara.',
     'Cari satu peta di berita dan periksa apakah angkanya sudah dinormalkan.',
     'Buat satu peta di QGIS dari data BPS dan minta teman membacanya selama lima detik.'
+  ]
+});
+
+TOPICS.push({
+  id: 'sig-citra-satelit',
+  judul: 'Georeferensi, GPS & Citra Satelit (NDVI)',
+  kategori: 'sig',
+  tag: [
+    'georeferensi',
+    'titik kontrol tanah',
+    'GCP',
+    'GPS',
+    'trilaterasi',
+    'penginderaan jauh',
+    'NDVI',
+    'resolusi',
+    'sentinel',
+    'akurasi peta'
+  ],
+  ringkas: 'Bagaimana foto dan sinyal dari langit menjadi data peta yang bisa dihitung.',
+  fungsi: `**Asal-usul data yang selama ini kamu anggap sudah jadi.**
+
+Terpakai di:
+
+- **Pertanian** — melihat sawah yang stres sebelum terlihat mata
+- **Bencana** — luas banjir dari citra radar
+- **Peta lama** — memindai lalu menempelkannya ke koordinat sekarang
+- **Ponselmu** — titik biru di peta`,
+  feynman: {
+    inti: `**Georeferensi**: menempelkan peta kertas ke bola dunia. Tancapkan **jarum** di beberapa tempat yang jelas, misalnya persimpangan. Sisanya ikut menyesuaikan.
+
+**GPS**: tiga teman berteriak dari tempat yang kamu tahu. Dari lamanya suara tiba, kamu tahu jarak ke masing-masing. Hanya ada satu tempat yang cocok. Karena jam di ponselmu tidak tepat, butuh **teman keempat** untuk membetulkan jamnya.
+
+**NDVI**: daun sehat memantulkan cahaya inframerah dekat dengan sangat kuat, dan menelan cahaya merah. Mata tidak bisa melihatnya. Satelit bisa. Bandingkan keduanya, dan kamu tahu mana yang sehat.`,
+    istilah: [
+      {
+        awam: 'jarum di persimpangan',
+        teknis: 'titik kontrol tanah (GCP)'
+      },
+      {
+        awam: 'sisa selisih setelah ditempel',
+        teknis: 'RMSE'
+      },
+      {
+        awam: 'teman yang berteriak',
+        teknis: 'satelit GNSS'
+      },
+      {
+        awam: 'cahaya yang tak terlihat',
+        teknis: 'inframerah dekat (NIR)'
+      },
+      {
+        awam: 'nilai kesehatan daun',
+        teknis: 'NDVI'
+      }
+    ],
+    uji: [
+      'Kenapa GPS butuh empat satelit, bukan tiga?',
+      'Kenapa titik kontrol sebaiknya tersebar sampai ke pinggir peta?',
+      'Kenapa NDVI dibagi dengan jumlahnya, tidak cukup selisihnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung NDVI, menempelkan peta dengan titik kontrol, dan menilai ketelitiannya.',
+    alat: [
+      'Python 3',
+      'QGIS (opsional)',
+      'Citra Sentinel-2 gratis dari Copernicus (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Pilih titik kontrol',
+        isi: 'Minimal empat untuk transformasi affine, tersebar, dan jelas di kedua gambar.'
+      },
+      {
+        judul: 'Hitung transformasinya',
+        isi: 'Kuadrat terkecil. Catat RMSE.'
+      },
+      {
+        judul: 'Periksa dengan titik lain',
+        isi: 'Titik uji tidak boleh ikut dipakai menghitung.'
+      },
+      {
+        judul: 'Hitung NDVI satu piksel',
+        isi: 'NIR 0,5 dan merah 0,08.'
+      },
+      {
+        judul: 'Buat peta NDVI',
+        isi: 'Kelompokkan: air, tanah, tanaman jarang, tanaman lebat.'
+      },
+      {
+        judul: 'Ukur ketelitiannya',
+        isi: 'Datangi beberapa titik, lalu buat matriks kebingungan.'
+      }
+    ],
+    cek: [
+      'RMSE dari titik uji dilaporkan, bukan hanya dari titik kontrol',
+      'NDVI berada di antara −1 dan 1',
+      'Tanggal citra tercantum di peta'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Empat resolusi citra**
+
+| Resolusi | Artinya | Sentinel-2 | Landsat 8/9 |
+|---|---|---|---|
+| Spasial | ukuran satu piksel | 10 m | 30 m |
+| Temporal | berapa sering lewat | sekitar 5 hari dengan dua satelit | 8 hari dengan dua satelit |
+| Spektral | jumlah pita warna | 13 | 11 |
+| Radiometrik | kehalusan tingkat terang | 12 bit | 12 bit |
+
+Citra yang lebih tajam biasanya lebih jarang atau lebih mahal.
+
+**Indeks**
+
+- **NDVI** = (NIR − merah) / (NIR + merah): tanaman
+- **NDWI** = (hijau − NIR) / (hijau + NIR): air
+- **NDBI** = (SWIR − NIR) / (SWIR + NIR): bangunan
+
+Pembagian menghilangkan pengaruh terang-gelap. Lereng yang teduh memantulkan separuh cahaya di **kedua** pita, sehingga perbandingannya tetap.
+
+**Optik dan radar**: citra optik terhalang awan. Radar (Sentinel-1) menembus awan dan bekerja malam hari, jadi penting untuk banjir di daerah tropis.
+
+**GPS**
+
+- Tiap satelit mengirim waktu dan posisinya. Jarak = lama perjalanan × kecepatan cahaya.
+- Empat hal yang dicari: x, y, z, dan **kesalahan jam**
+- Salah jam satu mikrodetik berarti salah sekitar 300 meter
+- Ponsel meleset beberapa meter. RTK bisa sampai beberapa sentimeter.
+
+**Akurasi klasifikasi**: *producer's accuracy* menjawab "berapa sawah asli yang ketemu?", *user's accuracy* menjawab "kalau peta bilang sawah, berapa yang benar?".`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `ndvi = lambda nir, merah: (nir - merah) / (nir + merah)
+for nama, nir, merah in (("sawah, kena matahari", 0.50, 0.08), ("sawah, lereng teduh", 0.25, 0.04), ("tanah kosong", 0.30, 0.25), ("air", 0.02, 0.05)):
+    print("%-21s selisih %5.2f  NDVI %5.2f" % (nama, nir - merah, ndvi(nir, merah)))`,
+      penjelasan: `Dua baris pertama adalah tanaman yang sama. Selisihnya beda dua kali lipat, tetapi NDVI-nya **persis sama**. Itulah gunanya pembagian.
+
+Air bernilai negatif karena menyerap inframerah dekat hampir seluruhnya.
+
+Batas angkanya bukan hukum alam. NDVI 0,3 di musim kemarau dan di musim hujan punya arti berbeda, jadi bandingkan dengan tempat yang sama di tanggal yang sebanding.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+random.seed(9)
+
+def selesaikan(A, b):
+    n = len(b); M = [r[:] + [v] for r, v in zip(A, b)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda r: abs(M[r][i])); M[i], M[p] = M[p], M[i]
+        for r in range(n):
+            if r != i: f = M[r][i] / M[i][i]; M[r] = [a - f * c for a, c in zip(M[r], M[i])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+def kuadrat(F, y):
+    n = len(F[0])
+    return selesaikan([[sum(f[i] * f[j] for f in F) for j in range(n)] for i in range(n)], [sum(f[i] * v for f, v in zip(F, y)) for i in range(n)])
+
+# ---------- 1. Georeferensi affine ----------
+def bumi(k, b): return 300000 + 2.0 * k + 0.1 * b, 9200000 + 0.1 * k - 2.0 * b     # yang sebenarnya, meter
+def coba(gcp):
+    data = [((k, b), [v + random.gauss(0, 3) for v in bumi(k, b)]) for k, b in gcp]  # klik meleset sekitar 3 m
+    F = [[1, k, b] for (k, b), _ in data]
+    X, Y = ([kuadrat(F, [d[1][i] - o for d in data]) for i, o in ((0, 300000), (1, 9200000))])
+    def peta(k, b): return 300000 + X[0] + X[1] * k + X[2] * b, 9200000 + Y[0] + Y[1] * k + Y[2] * b
+    rms = lambda t: math.sqrt(sum(math.dist(p, q) ** 2 for p, q in t) / len(t))
+    uji = [(0, 0), (1000, 0), (0, 800), (1000, 800), (500, 400)]
+    return rms([(peta(*a), t) for a, t in data]), rms([(peta(*u), bumi(*u)) for u in uji])
+print("== Letak titik kontrol, rata-rata 300 percobaan (meter) ==")
+for nama, g in (("6 titik, tersebar", [(50, 50), (950, 60), (60, 750), (940, 740), (500, 100), (480, 700)]),
+                ("6 titik, di satu sudut", [(50, 50), (150, 60), (60, 150), (160, 140), (100, 100), (120, 70)])):
+    h = [coba(g) for _ in range(300)]
+    print("%-23s RMSE titik kontrol %.1f | galat seluruh peta %.1f" % (nama, sum(a for a, _ in h) / 300, sum(b for _, b in h) / 300))
+
+# ---------- 2. GPS: mencari posisi dan kesalahan jam ----------
+SAT = [(15e6, 5e6, 20e6), (-12e6, 14e6, 18e6), (3e6, -17e6, 19e6), (-8e6, -6e6, 24e6)]
+AKU, JAM = (1200.0, -3400.0, 150.0), 299792458 * 1e-6                                 # jam ponsel salah 1 mikrodetik
+ukur = [math.dist(AKU, s) + JAM for s in SAT]
+x = [0.0, 0.0, 0.0, 0.0]
+for _ in range(8):                                                                    # Newton
+    J, r = [], []
+    for s, u in zip(SAT, ukur):
+        d = math.dist(x[:3], s)
+        J.append([(x[i] - s[i]) / d for i in range(3)] + [1]); r.append(u - d - x[3])
+    x = [a + b for a, b in zip(x, selesaikan(J, r))]
+print("\n== GPS ==")
+print("posisi ditemukan:", [round(v, 1) for v in x[:3]], "| jam salah %.0f m" % x[3])
+y = [0.0, 0.0, 0.0]
+for _ in range(8):
+    J = [[(y[i] - s[i]) / math.dist(y, s) for i in range(3)] for s in SAT[:3]]
+    y = [a + b for a, b in zip(y, selesaikan(J, [u - math.dist(y, s) for s, u in zip(SAT[:3], ukur)]))]
+print("hanya 3 satelit, jam dianggap tepat: meleset %.0f m" % math.dist(y, AKU))
+
+# ---------- 3. Peta NDVI kecil ----------
+JENIS = {"~": (0.03, 0.05), ".": (0.28, 0.22), "t": (0.35, 0.15), "#": (0.50, 0.06)}
+asli = ["~~~~..tt##", "~~~..ttt##", "~~..tt####", "~...tt####", "..ttt#####"]
+def kelas(n): return "~" if n < 0 else "." if n < 0.25 else "t" if n < 0.6 else "#"
+def lihat(c):
+    terang = random.uniform(0.6, 1.2); nir, merah = (v * terang + random.gauss(0, 0.012) for v in JENIS[c])
+    return kelas((nir - merah) / (nir + merah))
+hasil = ["".join(map(lihat, b)) for b in asli]
+print("\n== Asli dan hasil NDVI (~ air, . tanah, t jarang, # lebat) ==")
+for a, h in zip(asli, hasil): print(a, " ", h)
+print("benar %d dari 50 piksel" % sum(a == b for x, y in zip(asli, hasil) for a, b in zip(x, y)))`
+  },
+  output: `== Letak titik kontrol, rata-rata 300 percobaan (meter) ==
+6 titik, tersebar       RMSE titik kontrol 2.8 | galat seluruh peta 3.2
+6 titik, di satu sudut  RMSE titik kontrol 2.8 | galat seluruh peta 28.8
+
+== GPS ==
+posisi ditemukan: [1200.0, -3400.0, 150.0] | jam salah 300 m
+hanya 3 satelit, jam dianggap tepat: meleset 410 m
+
+== Asli dan hasil NDVI (~ air, . tanah, t jarang, # lebat) ==
+~~~~..tt##   ~~~...tt##
+~~~..ttt##   ~~~..ttt##
+~~..tt####   ~~..tt####
+~...tt####   ....tt####
+..ttt#####   ..ttt#####
+benar 48 dari 50 piksel`,
+  proyek: [
+    {
+      nama: 'Peta yang kelihatannya sudah pas (percobaan untuk catatan ini)',
+      isi: `Aku menempelkan peta dengan enam titik kontrol, sekali tersebar dan sekali berkumpul di satu sudut. RMSE di titik kontrolnya hampir sama, jadi dari laporan perangkat lunaknya kedua peta tampak sama bagus.
+
+Galat di seluruh peta berbeda berkali-kali lipat. Ini pelajaran yang sama dengan data latih dan data uji di machine learning: nilai pada titik yang dipakai menghitung **tidak pernah** cukup sebagai bukti.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menaruh semua titik kontrol di tengah atau di satu sudut.',
+      kenapa: 'Kesalahan kecil di sana membesar saat ditarik ke ujung lain.',
+      benar: 'Sebar sampai ke keempat pinggir, dan sisakan beberapa untuk menguji.'
+    },
+    {
+      salah: 'Membandingkan NDVI dari dua tanggal tanpa memeriksa awan dan musim.',
+      kenapa: 'Bayangan awan menurunkan nilainya, dan panen memang membuat sawah menjadi gundul.',
+      benar: 'Pakai citra terkoreksi atmosfer, tutup bagian berawan, dan bandingkan musim yang sama.'
+    },
+    {
+      salah: 'Menulis koordinat GPS ponsel sampai tujuh angka desimal.',
+      kenapa: 'Itu menyiratkan ketelitian sentimeter yang tidak dimiliki ponsel.',
+      benar: 'Lima desimal sudah sekitar satu meter. Tulis juga perkiraan galatnya.'
+    }
+  ],
+  analogi: `**Georeferensi** seperti menempel stiker besar di dinding. Kalau kamu hanya memegang satu sudut, sudut itu rapi, tetapi ujung seberangnya miring sejengkal.
+
+**GPS** seperti menebak jarak petir dari jeda kilat dan guruh. Kalau jam tanganmu terlambat, semua petir terasa lebih jauh. Tetapi kalau empat petir terdengar terlambat dengan jumlah yang sama, kamu tahu yang salah adalah jammu.`,
+  latihan: [
+    'Hitung NDVI untuk NIR 0,42 dan merah 0,14, lalu tentukan kelasnya.',
+    'Berapa kesalahan jarak kalau jam meleset 10 nanodetik?',
+    'Unduh satu citra Sentinel-2 daerah yang kamu kenal. Pita berapa yang merah dan berapa yang inframerah dekat?',
+    'Dari 40 titik sawah asli, peta menemukan 34. Dari 50 piksel yang disebut sawah, 34 benar. Hitung kedua akurasinya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'sig-kesesuaian',
+  judul: 'Kesesuaian Lahan: Overlay Berbobot & AHP',
+  kategori: 'sig',
+  tag: [
+    'kesesuaian lahan',
+    'overlay berbobot',
+    'AHP',
+    'multikriteria',
+    'MCDA',
+    'buffer',
+    'pembatas',
+    'analisis sensitivitas',
+    'pemilihan lokasi'
+  ],
+  ringkas: 'Mencari tempat terbaik dengan menumpuk beberapa peta, dan memeriksa apakah jawabannya bisa dipercaya.',
+  fungsi: `**Pertanyaan SIG yang paling sering muncul: "di mana sebaiknya ...?"**
+
+Terpakai di:
+
+- **Tata ruang** — lokasi sekolah, puskesmas, tempat pembuangan
+- **Pertanian** — lahan yang cocok untuk padi atau kopi
+- **Usaha** — cabang baru
+- **Skripsi SIG** — gabungan SIG dan AHP adalah salah satu tema yang paling umum`,
+  feynman: {
+    inti: `Bayangkan beberapa lembar plastik bening di atas satu peta.
+
+- Lembar pertama: makin landai makin hijau
+- Lembar kedua: makin dekat jalan makin hijau
+- Lembar ketiga: **hitam** di atas sungai dan hutan lindung
+
+Tumpuk semuanya. Tempat paling hijau yang tidak tertutup hitam adalah jawabannya.
+
+Dua keputusan ada di tanganmu, bukan di komputer: seberapa **tebal** warna tiap lembar, dan lembar mana yang **hitam mutlak**.`,
+    istilah: [
+      {
+        awam: 'lembar plastik',
+        teknis: 'layer'
+      },
+      {
+        awam: 'hitam mutlak',
+        teknis: 'pembatas (constraint)'
+      },
+      {
+        awam: 'hijau bertahap',
+        teknis: 'faktor (factor)'
+      },
+      {
+        awam: 'tebal warna',
+        teknis: 'bobot'
+      },
+      {
+        awam: 'menyamakan skala warna',
+        teknis: 'standardisasi'
+      },
+      {
+        awam: 'menggeser bobot sedikit lalu melihat',
+        teknis: 'analisis sensitivitas'
+      }
+    ],
+    uji: [
+      'Apa bedanya pembatas dan faktor?',
+      'Kenapa setiap peta harus disamakan skalanya sebelum dijumlah?',
+      'Apa arti rasio konsistensi AHP di atas 0,1?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat peta kesesuaian dari tiga kriteria, dan menunjukkan apakah lokasi terbaiknya stabil.',
+    alat: [
+      'Python 3',
+      'QGIS dengan Raster Calculator (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis kriterianya bersama yang paham',
+        isi: 'Pisahkan menjadi pembatas dan faktor. Catat dasar aturannya.'
+      },
+      {
+        judul: 'Samakan petanya',
+        isi: 'Koordinat, ukuran piksel, dan batas wilayah harus sama.'
+      },
+      {
+        judul: 'Ubah ke skala 0 sampai 1',
+        isi: 'Lereng 0 derajat menjadi 1, lereng 15 derajat menjadi 0.'
+      },
+      {
+        judul: 'Tentukan bobot dengan AHP',
+        isi: 'Bandingkan berpasangan, lalu periksa konsistensinya.'
+      },
+      {
+        judul: 'Jumlahkan, lalu kalikan pembatas',
+        isi: 'Pembatas bernilai 0 atau 1.'
+      },
+      {
+        judul: 'Goyangkan bobotnya',
+        isi: 'Naik turun 20%. Apakah lokasinya berpindah?'
+      },
+      {
+        judul: 'Datangi lokasinya',
+        isi: 'Peta tidak tahu ada makam keluarga di sana.'
+      }
+    ],
+    cek: [
+      'Semua faktor searah: makin besar makin cocok',
+      'Tidak ada lokasi terpilih di dalam pembatas',
+      'Bobot dan sumber datanya ditulis di peta'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Rumus**
+
+\`S = (Σ wᵢ · xᵢ) × Π cⱼ\`
+
+w adalah bobot (berjumlah 1), x adalah faktor berskala 0–1, dan c adalah pembatas 0 atau 1.
+
+**Menggabungkan peta**
+
+| Cara | Sifat |
+|---|---|
+| Boolean DAN | semua syarat harus lolos, terlalu kaku |
+| Overlay berbobot | kekurangan satu faktor bisa **ditutup** faktor lain |
+| Fuzzy minimum | dinilai dari yang **terburuk** |
+| OWA | bisa diatur di antara keduanya |
+
+Overlay berbobot berarti kamu menerima bahwa jalan yang dekat boleh menebus lereng yang curam. Kalau tidak boleh, jadikan pembatas.
+
+**AHP singkat**
+
+- Bandingkan berpasangan dengan skala 1–9
+- Bobot = vektor eigen utama, bisa didekati dengan rata-rata geometrik
+- CI = (λ − n)/(n − 1), CR = CI/RI. **CR ≤ 0,1** dianggap cukup konsisten.
+
+Rincian AHP ada di mata kuliah Sistem Pendukung Keputusan.
+
+**Kelas kesesuaian FAO**: S1 (sangat sesuai), S2 (cukup), S3 (marginal), dan N (tidak sesuai).
+
+**Masalah satuan wilayah** (MAUP): hasil bisa berubah hanya karena ukuran piksel atau batas wilayahnya diganti. Coba dua ukuran.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def ahp(M):
+    n = len(M); g = []
+    for r in M:
+        p = 1
+        for v in r: p *= v
+        g.append(p ** (1 / n))
+    w = [x / sum(g) for x in g]
+    lam = sum(sum(M[i][j] * w[j] for j in range(n)) / w[i] for i in range(n)) / n
+    return [round(x, 2) for x in w], round((lam - n) / (n - 1) / 0.58, 3)      # RI untuk n = 3
+
+print("lereng 3x jalan, jalan 2x sungai, lereng 5x sungai:", *ahp([[1, 3, 5], [1/3, 1, 2], [1/5, 1/2, 1]]))
+print("lereng > jalan > sungai > lereng (berputar)      :", *ahp([[1, 3, 1/3], [1/3, 1, 3], [3, 1/3, 1]]))`,
+      penjelasan: `Baris kedua menghasilkan bobot yang rata. Kelihatannya adil, padahal penilaiannya **berputar**: A lebih penting dari B, B dari C, tetapi C dari A.
+
+Angka konsistensinya membongkar itu. Tanpa menghitungnya, bobot 0,33 untuk semua akan diterima begitu saja.
+
+Kalau CR tinggi, jangan mengutak-atik angkanya sampai lolos. Tanyakan lagi ke orangnya bagian mana yang ia ragukan.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+random.seed(14)
+T, L = 14, 40
+
+# ---------- Peta dasar buatan ----------
+tinggi = lambda b, k: 60 * math.exp(-((k - 32) ** 2 + (b - 3) ** 2) / 60) + 25 * math.exp(-((k - 8) ** 2 + (b - 11) ** 2) / 30)
+def lereng(b, k): return math.degrees(math.atan(math.hypot((tinggi(b, k + 1) - tinggi(b, k - 1)) / 2, (tinggi(b + 1, k) - tinggi(b - 1, k)) / 2) / 10))
+sungai = {(b, round(18 + 4 * math.sin(b / 3))) for b in range(T)}
+jalan = {(7, k) for k in range(L)} | {(b, 27) for b in range(7, T)}
+hutan = {(b, k) for b in range(T) for k in range(L) if b < 5 and k < 10}
+jarak = lambda p, s: min(math.dist(p, q) for q in s)
+sel = [(b, k) for b in range(T) for k in range(L)]
+
+# ---------- Faktor 0..1 (makin besar makin cocok) dan pembatas ----------
+JEPIT = lambda v: max(0.0, min(1.0, v))
+F = {p: (JEPIT(1 - lereng(*p) / 15), JEPIT(1 - jarak(p, jalan) / 8), JEPIT(jarak(p, sungai) / 12)) for p in sel}
+boleh = {p: jarak(p, sungai) > 1.5 and p not in hutan and p not in jalan for p in sel}
+def skor(w): return {p: sum(a * b for a, b in zip(w, F[p])) if boleh[p] else 0 for p in sel}
+def terbaik(s, n=5): return sorted(sel, key=lambda p: -s[p])[:n]
+
+W = (0.65, 0.23, 0.12)
+S = skor(W)
+print("== Kesesuaian: 9 terbaik, 0 terburuk; ~ sungai  = jalan  x hutan lindung ==")
+pilih = terbaik(S, 1)[0]
+for b in range(T):
+    print("".join("*" if (b, k) == pilih else "~" if (b, k) in sungai else "=" if (b, k) in jalan else "x" if (b, k) in hutan
+                  else " " if not boleh[b, k] else str(min(9, int(S[b, k] * 10))) for k in range(L)))
+print("lokasi terbaik:", pilih, "skor %.2f" % S[pilih], "| luas yang boleh: %.0f%%" % (sum(boleh.values()) / len(sel) * 100))
+
+# ---------- Apakah stabil? ----------
+from collections import Counter
+menang, masuk = Counter(), Counter()
+sepuluh = set(terbaik(S, 56))                                       # 10% teratas
+irisan = []
+for _ in range(300):
+    w = [v * random.uniform(0.8, 1.2) for v in W]; w = [v / sum(w) for v in w]
+    s = skor(w); menang[terbaik(s, 1)[0]] += 1
+    irisan.append(len(sepuluh & set(terbaik(s, 56))) / 56)
+print("\n== Bobot digoyang 20%, 300 kali ==")
+print("lokasi yang pernah menang:", len(menang), "| pemenang tersering: %d kali" % menang.most_common(1)[0][1])
+print("10%% wilayah teratas yang tetap sama: %.0f%%" % (sum(irisan) / 300 * 100))
+
+# ---------- Bobot lain, jawaban lain ----------
+print("\n== Siapa yang menentukan bobot? ==")
+for nama, w in (("petugas bencana", (0.4, 0.1, 0.5)), ("pedagang", (0.15, 0.75, 0.1))):
+    p = terbaik(skor(w), 1)[0]; f = F[p]
+    print("%-16s -> %s  lereng %.2f, dekat jalan %.2f, jauh sungai %.2f" % (nama, p, *f))`
+  },
+  output: `== Kesesuaian: 9 terbaik, 0 terburuk; ~ sungai  = jalan  x hutan lindung ==
+xxxxxxxxxx6666666 ~  0000000111111111111
+xxxxxxxxxx6666666  ~  000011111111111111
+xxxxxxxxxx56667765  ~  11111111131222222
+xxxxxxxxxx455667765  ~  11111113*4222222
+xxxxxxxxxx3445677754  ~ 1111222242222222
+776543222223345777653 ~ 1222222222222222
+76543333222223567875  ~ 2222222233333333
+=====================~==================
+653333222222223467  ~  2222=222233333333
+5422222222222223   ~  22222=222222222222
+532222234311111  ~   432122=222222222222
+43222214841111  ~  65532122=222222222222
+4321111242111  ~  666543322=222222222222
+4311111111000 ~  5666554433=222221111123
+lokasi terbaik: (3, 32) skor 0.87 | luas yang boleh: 72%
+
+== Bobot digoyang 20%, 300 kali ==
+lokasi yang pernah menang: 2 | pemenang tersering: 296 kali
+10% wilayah teratas yang tetap sama: 98%
+
+== Siapa yang menentukan bobot? ==
+petugas bencana  -> (5, 0)  lereng 0.77, dekat jalan 0.75, jauh sungai 1.00
+pedagang         -> (6, 0)  lereng 0.69, dekat jalan 0.88, jauh sungai 1.00`,
+  proyek: [
+    {
+      nama: 'Juara yang ternyata puncak bukit (percobaan untuk catatan ini)',
+      isi: `Lokasi terbaiknya punya skor tertinggi. Bobotnya kugoyang 300 kali, dan ia hampir selalu tetap menang. Kelihatannya meyakinkan.
+
+Lalu kulihat petanya. Petak itu dikelilingi angka 1 sampai 4. Ternyata itu **puncak bukit**: datar tepat di satu petak, curam di semua sisinya. Hitungannya benar, tetapi tidak ada yang bisa membangun sekolah di sana. Stabil terhadap bobot tidak berarti masuk akal di lapangan. Yang kurang adalah syarat **luas minimum**, dan itu baru ketahuan karena petanya digambar, bukan hanya dicetak skornya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menjumlahkan jarak dalam meter dengan lereng dalam derajat.',
+      kenapa: 'Angka yang besar menguasai hasilnya, bukan yang penting.',
+      benar: 'Ubah semuanya ke skala 0 sampai 1 lebih dulu.'
+    },
+    {
+      salah: 'Memasukkan larangan sebagai faktor berbobot.',
+      kenapa: 'Hutan lindung bisa "ditebus" oleh jalan yang dekat.',
+      benar: 'Jadikan pembatas yang mengalikan dengan nol.'
+    },
+    {
+      salah: 'Menyerahkan bobot kepada satu orang lalu menyebut hasilnya objektif.',
+      kenapa: 'Komputernya hanya menghitung pendapat orang itu dengan rapi.',
+      benar: 'Tulis siapa yang memberi bobot, dan tunjukkan hasil dari sudut pandang lain.'
+    }
+  ],
+  analogi: `Memilih kos.
+
+**Pembatas**: di luar anggaran, coret. **Faktor**: dekat kampus, sepi, ada jendela. Kamu rela agak jauh kalau sepi. Itulah overlay berbobot.
+
+Temanmu punya daftar kos yang sama, tetapi memilih yang lain. Datanya tidak berbeda. **Bobotnya** yang berbeda.`,
+  latihan: [
+    'Nilai setiap petak dengan rata-rata 3 × 3 di sekitarnya. Apakah puncak bukit masih menang?',
+    'Ganti penjumlahan berbobot dengan nilai minimum. Lokasi mana yang menang sekarang?',
+    'Buat matriks AHP 3 × 3 untuk lokasi warung, lalu hitung CR-nya.',
+    'Tulis tiga hal yang tidak ada di peta tetapi harus diperiksa di lapangan.'
   ]
 });

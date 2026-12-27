@@ -27,6 +27,10 @@
    Percobaan di "Dari Proyekku" dijalankan ulang untuk catatan
    ini memakai data dan kasus praktikum Kecerdasan Buatan;
    percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Ragam Neuro-Fuzzy: Fuzzy ART, NEFCON, GARIC & Genetik
    ============================================================ */
 
 TOPICS.push({
@@ -1830,5 +1834,266 @@ Resep aslinya 27 langkah. Ia menghilangkan satu langkah, memasak, dan meminta ke
     'Dari bagian 4, apakah ada dua aturan yang bisa digabung?',
     'Tambahkan fitur pengganggu kedua. Apakah validasi tetap menemukannya?',
     'Tunjukkan satu data yang salah digolongkan dan aturan mana yang menyebabkannya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'nf-ragam',
+  judul: 'Ragam Neuro-Fuzzy: Fuzzy ART, NEFCON, GARIC & Genetik',
+  kategori: 'nf',
+  tag: [
+    'fuzzy ART',
+    'ARTMAP',
+    'NEFCON',
+    'GARIC',
+    'FALCON',
+    'genetic fuzzy system',
+    'pengendali fuzzy',
+    'penguatan'
+  ],
+  ringkas: 'Yang bisa dilakukan saat tidak ada data berlabel, atau saat hanya ada nilai baik dan buruk.',
+  fungsi: `**ANFIS butuh jawaban benar untuk setiap contoh. Dunia sering tidak memberikannya.**
+
+Terpakai di:
+
+- **Pengendali** — tahu suhunya terlalu panas, tetapi tidak tahu putaran kipas yang "benar"
+- **Data yang terus datang** — jenis baru muncul setelah sistem dipasang
+- **Aturan yang tidak bisa diturunkan** — dicari dengan algoritma genetika`,
+  feynman: {
+    inti: `**ANFIS**: guru memberi soal **dan** kuncinya.
+
+**NEFCON**: guru hanya berkata "terlalu panas". Kamu mundur dan bertanya, "aturan mana yang tadi paling keras bersuara? Kurangi sedikit."
+
+**GARIC**: ada dua orang. Yang satu bertindak, yang satu mengomentari. Komentatornya juga belajar.
+
+**Fuzzy ART**: tidak ada guru. Kamu menata barang ke kotak, dan membuat kotak baru kalau tidak ada yang cocok. Kotaknya **membesar**, tidak pernah menyusut.
+
+**Genetik**: buat seratus buku aturan, uji semuanya, kawinkan yang terbaik.`,
+    istilah: [
+      {
+        awam: 'hanya berkata "terlalu panas"',
+        teknis: 'galat fuzzy'
+      },
+      {
+        awam: 'aturan yang paling keras bersuara',
+        teknis: 'firing strength'
+      },
+      {
+        awam: 'komentator',
+        teknis: 'critic'
+      },
+      {
+        awam: 'kotak yang membesar',
+        teknis: 'hyperbox'
+      },
+      {
+        awam: 'seratus buku aturan',
+        teknis: 'populasi sistem fuzzy'
+      }
+    ],
+    uji: [
+      'Kenapa ANFIS tidak bisa dilatih langsung untuk pengendali?',
+      'Apa peran komplemen (1 − x) di Fuzzy ART?',
+      'Apa untungnya menyetel aturan dengan genetika dibanding gradien?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memilih jenis neuro-fuzzy dari bentuk umpan baliknya, dan menjalankan dua di antaranya.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan umpan baliknya',
+        isi: 'Ada jawaban benar? Hanya nilai? Atau tidak ada sama sekali?'
+      },
+      {
+        judul: 'Buat model tiruan sistemnya',
+        isi: 'Suhu ruang yang dipengaruhi pemanas dan udara luar.'
+      },
+      {
+        judul: 'Mulai dari aturan kosong',
+        isi: 'Semua keluarannya nol. Lihat suhunya tidak terkendali.'
+      },
+      {
+        judul: 'Betulkan aturan yang bersuara',
+        isi: 'Sebanding dengan kekuatannya dan besarnya galat.'
+      },
+      {
+        judul: 'Pasang batas',
+        isi: 'Aturan "terlalu dingin" tidak boleh memerintahkan pendinginan.'
+      },
+      {
+        judul: 'Kelompokkan tanpa label',
+        isi: 'Jalankan Fuzzy ART dengan dua nilai vigilance.'
+      }
+    ],
+    cek: [
+      'Suhu mendekati target setelah beberapa putaran',
+      'Aturan akhirnya masuk akal dibaca manusia',
+      'Jumlah kotak bertambah saat vigilance naik'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `| Sistem | Umpan balik | Aturan | Untuk |
+|---|---|---|---|
+| ANFIS | jawaban benar | Sugeno | regresi |
+| NEFCLASS | kelas benar | fuzzy | klasifikasi |
+| NEFCON | galat fuzzy | Mamdani | pengendali |
+| GARIC | hadiah, lewat komentator | Mamdani | pengendali |
+| FALCON | jawaban benar, dua tahap | Mamdani | umum |
+| Fuzzy ART | tidak ada | kotak | pengelompokan |
+| Fuzzy ARTMAP | kelas benar | kotak | klasifikasi bertahap |
+
+**Fuzzy ART**
+
+- Masukan dilengkapi komplemennya: I = (x, 1 − x)
+- Pilih kotak: T = |I ∧ w| / (α + |w|), dengan ∧ berarti min
+- Uji: |I ∧ w| / |I| ≥ ρ
+- Belajar: w = β(I ∧ w) + (1 − β)w
+
+Tanpa komplemen, bobotnya terus mengecil dan kotak baru tercipta tanpa henti.
+
+**Genetic fuzzy system**
+
+- **Pittsburgh**: satu kromosom = satu buku aturan lengkap
+- **Michigan**: satu kromosom = satu aturan, dan populasinya adalah bukunya
+- Tidak butuh turunan, jadi fungsi keanggotaan segitiga dan aturan ya/tidak bisa ikut dicari
+- Mahal: setiap penilaian berarti satu simulasi penuh
+
+**Menjaga keterbacaan**
+
+Setelah dilatih, dua himpunan bisa hampir bertumpuk, atau "dingin" bergeser melewati "panas". Batasi: urutannya tetap, tumpang tindihnya wajar, dan jumlah aturannya sedikit. Kalau aturannya tidak bisa dibaca, kelebihan fuzzy hilang.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def komplemen(x): return x + [round(1 - v, 2) for v in x]
+def irisan(a, b): return [min(p, q) for p, q in zip(a, b)]
+
+w = komplemen([0.2, 0.3])
+for x in ([0.3, 0.3], [0.9, 0.8]):
+    i = komplemen(x)
+    print(x, "kecocokan %.2f" % (sum(irisan(i, w)) / sum(i)), "| kotak jadi", irisan(i, w))`,
+      penjelasan: `Dua angka pertama adalah **sudut bawah** kotak, dua terakhir adalah satu dikurangi **sudut atas**. Jadi [0,2; 0,3; 0,7; 0,7] berarti kotak dari (0,2; 0,3) sampai (0,3; 0,3).
+
+Jumlah |I| selalu sama dengan banyaknya ciri, karena x + (1 − x) = 1. Itulah yang menormalkan masukannya tanpa membuang besarannya.
+
+Titik kedua akan memperbesar kotak sangat lebar. Kecocokannya rendah, sehingga dengan vigilance yang wajar ia mendapat kotak sendiri.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+# ---------- 1. NEFCON sederhana: belajar mengatur pemanas ----------
+TARGET, LUAR = 24.0, 10.0
+HIMP = {"dingin": (-99, -6, 0), "pas": (-6, 0, 6), "panas": (0, 6, 99)}      # galat = suhu - target
+def anggota(nama, e):
+    a, b, c = HIMP[nama]
+    if nama == "dingin" and e <= b or nama == "panas" and e >= b: return 1.0
+    return max(0.0, (e - a) / (b - a) if e <= b else (c - e) / (c - b))
+def jalankan(aturan, belajar, langkah=200, laju=0.6, luar=LUAR):
+    suhu, jejak = luar, []
+    for _ in range(langkah):
+        e = suhu - TARGET
+        f = {k: anggota(k, e) for k in HIMP}
+        daya = sum(f[k] * aturan[k] for k in HIMP) / sum(f.values())
+        suhu += 0.1 * (luar - suhu) + 0.05 * daya
+        if belajar:
+            for k in HIMP:                                                # yang bersuara, yang dibetulkan
+                aturan[k] = min(100, max(0, aturan[k] - laju * f[k] * (suhu - TARGET)))
+        jejak.append(suhu)
+    return sum(abs(s - TARGET) for s in jejak[-50:]) / 50, jejak[-1]
+aturan = dict.fromkeys(HIMP, 0.0)
+print("== Pengendali tanpa contoh jawaban ==")
+print("aturan kosong  : meleset %.1f derajat" % jalankan(dict(aturan), False)[0])
+for p in range(5): jalankan(aturan, True)
+print("setelah belajar: meleset %.1f derajat" % jalankan(dict(aturan), False)[0])
+for k in HIMP: print("  jika ruang %-6s maka daya pemanas %.0f%%" % (k, aturan[k]))
+print("saat luar 2 derajat: meleset %.1f derajat" % jalankan(dict(aturan), False, luar=2.0)[0])
+
+# ---------- 2. Fuzzy ART ----------
+random.seed(3)
+PUSAT = [(0.2, 0.2), (0.75, 0.25), (0.5, 0.8)]
+data = [(i, [min(1, max(0, c + random.gauss(0, 0.05))) for c in PUSAT[i]]) for i in range(3) for _ in range(30)]
+random.shuffle(data)
+def fuzzy_art(rho, alfa=0.01):
+    kotak, isi = [], []
+    for asal, x in data:
+        I = x + [1 - v for v in x]
+        iris = [[min(a, b) for a, b in zip(I, w)] for w in kotak]
+        for j in sorted(range(len(kotak)), key=lambda j: -sum(iris[j]) / (alfa + sum(kotak[j]))):
+            if sum(iris[j]) / len(x) >= rho: kotak[j] = iris[j]; isi[j].append(asal); break
+        else: kotak.append(I); isi.append([asal])
+    return kotak, isi
+print("\n== Fuzzy ART: 90 titik dari 3 kelompok ==")
+for rho in (0.3, 0.7, 0.9):
+    kotak, isi = fuzzy_art(rho)
+    campur = sum(len(set(s)) > 1 for s in isi)
+    print("vigilance %.1f: %2d kotak, %d di antaranya bercampur" % (rho, len(kotak), campur))
+for w, s in zip(*fuzzy_art(0.7)):
+    print("  kotak (%.2f, %.2f) sampai (%.2f, %.2f) berisi %d titik" % (w[0], w[1], 1 - w[2], 1 - w[3], len(s)))
+
+# ---------- 3. Genetik mencari aturan yang sama ----------
+random.seed(1)
+nilai = lambda g: jalankan(dict(zip(HIMP, g)), False, 120)[0] + jalankan(dict(zip(HIMP, g)), False, 120, luar=2.0)[0]
+P = [[random.uniform(0, 100) for _ in HIMP] for _ in range(20)]
+for _ in range(15):
+    P.sort(key=nilai)
+    P = P[:6] + [[min(100, max(0, random.choice(p) + random.gauss(0, 8))) for p in zip(*random.sample(P[:6], 2))] for _ in range(14)]
+g = min(P, key=nilai)
+print("\n== Genetik, dinilai pada dua cuaca sekaligus ==")
+print("aturan:", dict(zip(HIMP, map(round, g))), "| meleset total %.1f derajat" % nilai(g))`
+  },
+  output: `== Pengendali tanpa contoh jawaban ==
+aturan kosong  : meleset 14.0 derajat
+setelah belajar: meleset 0.0 derajat
+  jika ruang dingin maka daya pemanas 100%
+  jika ruang pas    maka daya pemanas 28%
+  jika ruang panas  maka daya pemanas 0%
+saat luar 2 derajat: meleset 1.1 derajat
+
+== Fuzzy ART: 90 titik dari 3 kelompok ==
+vigilance 0.3:  2 kotak, 2 di antaranya bercampur
+vigilance 0.7:  3 kotak, 0 di antaranya bercampur
+vigilance 0.9: 13 kotak, 0 di antaranya bercampur
+  kotak (0.09, 0.08) sampai (0.30, 0.26) berisi 30 titik
+  kotak (0.43, 0.69) sampai (0.54, 0.86) berisi 30 titik
+  kotak (0.57, 0.13) sampai (0.85, 0.37) berisi 30 titik
+
+== Genetik, dinilai pada dua cuaca sekaligus ==
+aturan: {'dingin': 100, 'pas': 28, 'panas': 15} | meleset total 1.2 derajat`,
+  proyek: [
+    {
+      nama: 'Tiga cara, satu pemanas (percobaan untuk catatan ini)',
+      isi: `Aku tidak pernah memberi tahu programnya berapa daya pemanas yang benar. Yang kuberi hanya "sekarang terlalu dingin" atau "terlalu panas", dan ternyata itu cukup.
+
+Kelemahannya juga terlihat: aturan yang dipelajari di satu cuaca meleset di cuaca lain, karena sistem hanya menyetel dirinya untuk keadaan yang pernah ia alami. Itulah gunanya menilai di dua cuaca sekaligus.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai ANFIS untuk pengendali tanpa data dari operator ahli.',
+      kenapa: 'Tidak ada kolom "jawaban benar" untuk dilatih.',
+      benar: 'Pakai NEFCON, pembelajaran penguatan, atau rekam operatornya dulu.'
+    },
+    {
+      salah: 'Membiarkan pelatihan menggeser himpunan tanpa batas.',
+      kenapa: '"Dingin" bisa berakhir di sebelah kanan "panas".',
+      benar: 'Jaga urutan dan tumpang tindihnya setiap kali memperbarui.'
+    },
+    {
+      salah: 'Melatih pengendali langsung di alat sungguhan.',
+      kenapa: 'Percobaan awal hampir pasti buruk dan bisa merusak.',
+      benar: 'Latih di simulasi, beri batas aman, baru sesuaikan di alat.'
+    }
+  ],
+  analogi: `Belajar menyetel keran air panas.
+
+**ANFIS**: ada stiker "38 derajat = putar segini". **NEFCON**: tidak ada stiker. Kamu hanya merasakan "aduh, panas", lalu memutar sedikit. **GARIC**: adikmu berkomentar dari luar, dan komentarnya makin tepat. **Genetik**: seratus orang mencoba seratus putaran, lalu yang paling nyaman ditiru.`,
+  latihan: [
+    'Hitung kecocokan Fuzzy ART untuk x = (0,4; 0,6) dengan bobot (0,3; 0,5; 0,5; 0,4).',
+    'Ubah laju belajar pemanas menjadi 5. Apa yang terjadi?',
+    'Pilih sistem yang tepat: mengelompokkan suara mesin tanpa label, dan menyetel lampu otomatis dari keluhan penghuni.',
+    'Tambahkan himpunan "sangat dingin". Apakah hasilnya lebih baik atau hanya lebih rumit?'
   ]
 });

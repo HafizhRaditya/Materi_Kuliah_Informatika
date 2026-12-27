@@ -27,6 +27,13 @@
    di komputer mana pun. Percobaan di "Dari Proyekku" dijalankan
    ulang untuk catatan ini memakai kode dan data tugas kuliah;
    percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Mencari Pola: KMP, Rabin-Karp & Trie
+   - Bellman-Ford, Floyd-Warshall, Aliran Maksimum &
+   Topologis
+   - Algoritma Acak, Urut Tanpa Banding & Geometri
    ============================================================ */
 
 TOPICS.push({
@@ -1800,5 +1807,834 @@ Kalau seseorang membisikkan angkanya, kamu tahu dalam dua detik apakah ia benar.
     'Tunjukkan 2-pewarnaan graf ada di P dengan menulis algoritmanya.',
     'Buat graf yang membuat cara "pasangan" tepat dua kali optimum.',
     'Pilih satu masalah dari kampusmu, misalnya menyusun jadwal ujian. Tulis versi ya-atau-tidaknya dan tebak kelasnya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'aa-string',
+  judul: 'Mencari Pola: KMP, Rabin-Karp & Trie',
+  kategori: 'aa',
+  tag: [
+    'KMP',
+    'Knuth-Morris-Pratt',
+    'Rabin-Karp',
+    'rolling hash',
+    'Boyer-Moore',
+    'trie',
+    'pencocokan string',
+    'fungsi awalan'
+  ],
+  ringkas: 'Menemukan sebuah kata di dalam teks panjang tanpa membandingkan ulang yang sudah diketahui.',
+  fungsi: `**Yang terjadi setiap kali kamu menekan Ctrl+F.**
+
+Terpakai di:
+
+- **Editor dan peramban** — pencarian teks
+- **Deteksi plagiarisme** — mencari banyak potongan sekaligus
+- **Bioinformatika** — mencari urutan DNA
+- **Saran kata** — trie menyelesaikan awalan yang kamu ketik
+- **IDS** — mencocokkan ribuan tanda serangan sekaligus`,
+  feynman: {
+    inti: `**Cara polos**: menggeser cetakan satu langkah, lalu memeriksa dari awal lagi. Setiap gagal, semua yang sudah kamu baca dilupakan.
+
+**KMP**: kamu mencari "ABABC" dan sudah cocok "ABAB", lalu gagal. Kamu **ingat** dua huruf terakhir tadi "AB", dan itu juga awal pola. Jadi lanjutkan dari sana. Mata tidak pernah mundur.
+
+**Rabin-Karp**: jangan membandingkan huruf. Bandingkan **berat** potongannya. Saat bergeser satu huruf, berat baru dihitung dari berat lama: kurangi yang keluar, tambah yang masuk.
+
+**Trie**: pohon keluarga kata. "Makan" dan "makanan" memakai jalan yang sama sampai huruf kelima.`,
+    istilah: [
+      {
+        awam: 'ingat awal pola yang sudah terlihat',
+        teknis: 'fungsi awalan (failure function)'
+      },
+      {
+        awam: 'berat potongan',
+        teknis: 'nilai hash'
+      },
+      {
+        awam: 'berat baru dari berat lama',
+        teknis: 'rolling hash'
+      },
+      {
+        awam: 'berat sama tetapi isinya beda',
+        teknis: 'tabrakan hash'
+      },
+      {
+        awam: 'pohon keluarga kata',
+        teknis: 'trie'
+      }
+    ],
+    uji: [
+      'Kenapa indeks teks pada KMP tidak pernah mundur?',
+      'Kapan cara polos menjadi O(nm)?',
+      'Kenapa Rabin-Karp tetap harus membandingkan hurufnya setelah hash cocok?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung fungsi awalan dengan tangan, dan memilih algoritma sesuai keadaan.',
+    alat: [
+      'Python 3',
+      'Kertas berpetak'
+    ],
+    langkah: [
+      {
+        judul: 'Jalankan cara polos',
+        isi: 'Teks "AAAAAAB", pola "AAB". Hitung perbandingannya.'
+      },
+      {
+        judul: 'Hitung fungsi awalan',
+        isi: 'Untuk ABABC: berapa panjang awalan yang juga menjadi akhiran, di setiap posisi?'
+      },
+      {
+        judul: 'Jalankan KMP',
+        isi: 'Tulis posisi teks dan pola di setiap langkah.'
+      },
+      {
+        judul: 'Hitung rolling hash',
+        isi: 'Pakai basis 10 dan angka saja: cari 315 di 723159.'
+      },
+      {
+        judul: 'Buat trie',
+        isi: 'Masukkan: makan, makanan, main, minum. Tandai akhir kata.'
+      },
+      {
+        judul: 'Bandingkan jumlah langkahnya',
+        isi: 'Pada teks biasa dan pada teks yang berulang.'
+      }
+    ],
+    cek: [
+      'Fungsi awalan ABABC adalah 0 0 1 2 0',
+      'Hasil ketiga cara sama',
+      'Kamu bisa menyebut masukan yang membuat cara polos lambat'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `| Algoritma | Persiapan | Pencarian | Unggul saat |
+|---|---|---|---|
+| Polos | — | O(nm) terburuk, sering dekat O(n) | teks biasa, pola pendek |
+| KMP | O(m) | O(n) pasti | teks berulang, aliran data |
+| Rabin-Karp | O(m) | O(n + m) rata-rata, O(nm) terburuk | **banyak pola** sepanjang sama |
+| Boyer-Moore | O(m + alfabet) | bisa lebih cepat dari O(n) | pola panjang, alfabet besar |
+| Aho-Corasick | O(total pola) | O(n + jumlah temuan) | ribuan pola berbeda panjang |
+
+**Fungsi awalan** π[i]: panjang awalan terpanjang dari pola[0..i] yang juga akhirannya, dan bukan dirinya sendiri.
+
+| Pola | A | B | A | B | C |
+|---|---|---|---|---|---|
+| π | 0 | 0 | 1 | 2 | 0 |
+
+**Rolling hash**
+
+\`baru = (lama − keluar × bᵐ⁻¹) × b + masuk (mod p)\`
+
+**Boyer-Moore** membandingkan dari **belakang**. Kalau huruf yang ditemui tidak ada di pola, lompat sejauh panjang pola.
+
+**Trie**: mencari kata sepanjang m butuh O(m), tidak peduli ada sejuta kata. Bayarannya memori. **Suffix array** dan **suffix tree** menyimpan semua akhiran, sehingga teks yang sama bisa dicari berkali-kali dengan cepat.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def awalan(p):
+    pi, k = [0] * len(p), 0
+    for i in range(1, len(p)):
+        while k and p[i] != p[k]:
+            k = pi[k - 1]
+        k += p[i] == p[k]
+        pi[i] = k
+    return pi
+
+for p in ("ABABC", "AAAA", "ABCD"):
+    print(p, awalan(p))`,
+      penjelasan: `Baris \`k = pi[k - 1]\` adalah inti KMP: kalau gagal, jangan kembali ke nol. Mundurlah ke awalan **berikutnya yang lebih pendek** yang masih cocok.
+
+Ada perulangan di dalam perulangan, tetapi totalnya tetap O(m). Alasannya: k hanya naik paling banyak satu per putaran, jadi tidak mungkin turun lebih banyak daripada naiknya. Ini **analisis amortisasi**.
+
+"ABCD" semuanya nol: tidak ada pengulangan, sehingga KMP tidak menghemat apa pun dibanding cara polos.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+def polos(t, p):
+    n, hasil = 0, []
+    for i in range(len(t) - len(p) + 1):
+        j = 0
+        while j < len(p):
+            n += 1
+            if t[i + j] != p[j]: break
+            j += 1
+        if j == len(p): hasil.append(i)
+    return hasil, n
+
+def kmp(t, p):
+    pi, k = [0] * len(p), 0
+    for i in range(1, len(p)):
+        while k and p[i] != p[k]: k = pi[k - 1]
+        k += p[i] == p[k]; pi[i] = k
+    n, k, hasil = 0, 0, []
+    for i, c in enumerate(t):
+        while True:
+            n += 1
+            if c == p[k]: k += 1; break
+            if k == 0: break
+            k = pi[k - 1]
+        if k == len(p): hasil.append(i - k + 1); k = pi[k - 1]
+    return hasil, n
+
+def horspool(t, p):                                      # Boyer-Moore yang disederhanakan
+    m, n, i, hasil = len(p), 0, 0, []
+    geser = {c: m - 1 - j for j, c in enumerate(p[:-1])}
+    while i <= len(t) - m:
+        j = m - 1
+        while j >= 0:
+            n += 1
+            if t[i + j] != p[j]: break
+            j -= 1
+        if j < 0: hasil.append(i)
+        i += geser.get(t[i + m - 1], m)
+    return hasil, n
+
+def rabin_karp(t, p, b=256, q=101):
+    m, hasil, palsu = len(p), [], 0
+    hp = ht = 0
+    for i in range(m): hp, ht = (hp * b + ord(p[i])) % q, (ht * b + ord(t[i])) % q
+    pangkat = pow(b, m - 1, q)
+    for i in range(len(t) - m + 1):
+        if hp == ht:
+            if t[i:i + m] == p: hasil.append(i)
+            else: palsu += 1
+        if i < len(t) - m:
+            ht = ((ht - ord(t[i]) * pangkat) * b + ord(t[i + m])) % q
+    return hasil, palsu
+
+random.seed(1)
+KATA = "saya kamu makan minum belajar algoritma teks panjang mencari pola cepat sekali di dalam buku".split()
+biasa = " ".join(random.choice(KATA) for _ in range(3000)) + " analisis algoritma"
+ulang = "A" * 20000 + "B"
+for nama, t, p in (("teks biasa", biasa, "analisis algoritma"), ("teks berulang", ulang, "A" * 50 + "B")):
+    h, a = polos(t, p); h2, b = kmp(t, p); h3, c = horspool(t, p); h4, palsu = rabin_karp(t, p)
+    print("== %s: %d huruf, pola %d huruf ==" % (nama, len(t), len(p)))
+    print("polos %d | KMP %d | Horspool %d perbandingan" % (a, b, c))
+    print("semua sepakat:", h == h2 == h3 == h4, "| hash cocok tetapi isinya beda:", palsu)
+
+# ---------- Trie ----------
+akar = {}
+for w in ("makan", "makanan", "makna", "main", "minum"):
+    s = akar
+    for c in w: s = s.setdefault(c, {})
+    s["$"] = True
+def saran(aw):
+    s = akar
+    for c in aw:
+        if c not in s: return []
+        s = s[c]
+    def turun(s, w):
+        for c in sorted(s):
+            if c == "$": yield w
+            else: yield from turun(s[c], w + c)
+    return list(turun(s, aw))
+print("\n== Trie ==\nmak ->", saran("mak"), "\nmi  ->", saran("mi"), "\nz   ->", saran("z"))`
+  },
+  output: `== teks biasa: 18607 huruf, pola 18 huruf ==
+polos 22498 | KMP 21957 | Horspool 3746 perbandingan
+semua sepakat: True | hash cocok tetapi isinya beda: 172
+== teks berulang: 20001 huruf, pola 51 huruf ==
+polos 1017501 | KMP 39951 | Horspool 20001 perbandingan
+semua sepakat: True | hash cocok tetapi isinya beda: 0
+
+== Trie ==
+mak -> ['makan', 'makanan', 'makna'] 
+mi  -> ['minum'] 
+z   -> []`,
+  proyek: [
+    {
+      nama: 'Aturan Suricata dan ribuan pola (tugas Keamanan Informasi)',
+      isi: `Di tugas IDS, setiap paket jaringan diperiksa terhadap banyak aturan, dan tiap aturan berisi potongan teks yang dicari. Memeriksanya satu per satu dengan cara polos tidak mungkin mengejar kecepatan jaringan.
+
+Karena itu mesin semacam ini memakai pencocokan **banyak pola sekaligus**, keluarga Aho-Corasick: gabungan trie dan fungsi awalan KMP. Dua hal yang kupelajari terpisah di halaman ini ternyata digabung untuk pekerjaan yang nyata.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis KMP sendiri untuk mencari kata di aplikasi.',
+      kenapa: 'Fungsi bawaan bahasa sudah ditulis dengan C dan dioptimalkan untuk teks biasa.',
+      benar: 'Pakai `in` atau `find`. Pahami KMP untuk aliran data dan ujian.'
+    },
+    {
+      salah: 'Percaya hash yang sama berarti teksnya sama.',
+      kenapa: 'Dua potongan berbeda bisa punya hash yang sama.',
+      benar: 'Bandingkan hurufnya setelah hash cocok.'
+    },
+    {
+      salah: 'Mengulang teks dari awal setelah gagal pada KMP.',
+      kenapa: 'Kalau begitu, seluruh keuntungannya hilang.',
+      benar: 'Hanya posisi pola yang mundur, lewat fungsi awalan.'
+    }
+  ],
+  analogi: `Mencari potongan lagu di radio yang terus berjalan. Radio tidak bisa diputar mundur.
+
+Pendengar **polos** berkata "tunggu, ulangi dari tadi". **KMP** tidak perlu, karena ia ingat nada terakhir yang ia dengar dan tahu nada itu juga awal lagunya. **Rabin-Karp** tidak mendengar nadanya, hanya mengukur keras-lembutnya, lalu mendengarkan sungguh-sungguh kalau ukurannya cocok.`,
+  latihan: [
+    'Hitung fungsi awalan untuk ABACABA dan AABAAAB.',
+    'Jalankan KMP dengan tangan: teks ABABABC, pola ABABC.',
+    'Hitung semua nilai rolling hash untuk mencari 26 di 3141592653589793 dengan modulo 11. Di mana tabrakannya?',
+    'Bagaimana Rabin-Karp dipakai mencari 100 pola sekaligus dalam satu kali jalan?'
+  ]
+});
+
+TOPICS.push({
+  id: 'aa-aliran-jalur',
+  judul: 'Bellman-Ford, Floyd-Warshall, Aliran Maksimum & Topologis',
+  kategori: 'aa',
+  tag: [
+    'Bellman-Ford',
+    'Floyd-Warshall',
+    'aliran maksimum',
+    'Ford-Fulkerson',
+    'Edmonds-Karp',
+    'potongan minimum',
+    'urutan topologis',
+    'bobot negatif'
+  ],
+  ringkas: 'Jalur terpendek saat ada bobot negatif, untuk semua pasangan, dan berapa banyak yang bisa mengalir lewat jaringan.',
+  fungsi: `**Yang dilakukan setelah Dijkstra tidak lagi cukup.**
+
+Terpakai di:
+
+- **Kurs mata uang** — siklus negatif berarti peluang untung berputar
+- **Protokol routing** — RIP adalah Bellman-Ford yang tersebar
+- **Penugasan** — memasangkan orang dan pekerjaan adalah aliran maksimum
+- **Prasyarat mata kuliah** — urutan topologis`,
+  feynman: {
+    inti: `**Bellman-Ford**: kabar harga termurah disebarkan dari mulut ke mulut. Setelah n − 1 putaran, semua orang tahu. Kalau di putaran berikutnya harganya **masih turun**, ada yang tidak beres: jalan berputar yang selalu menguntungkan.
+
+**Floyd-Warshall**: untuk setiap kota, tanyakan "kalau boleh transit di sini, adakah yang jadi lebih dekat?" Setelah semua kota mendapat giliran, semua jarak sudah benar.
+
+**Aliran maksimum**: pipa air. Air yang sampai ditentukan oleh **bagian tersempit**, bukan pipa terbesar.
+
+**Topologis**: kaus kaki sebelum sepatu.`,
+    istilah: [
+      {
+        awam: 'masih turun setelah n − 1 putaran',
+        teknis: 'siklus negatif'
+      },
+      {
+        awam: 'boleh transit di sini',
+        teknis: 'simpul perantara'
+      },
+      {
+        awam: 'bagian tersempit',
+        teknis: 'potongan minimum (min cut)'
+      },
+      {
+        awam: 'mengembalikan air yang sudah dikirim',
+        teknis: 'sisi balik (residual)'
+      },
+      {
+        awam: 'kaus kaki sebelum sepatu',
+        teknis: 'urutan topologis'
+      }
+    ],
+    uji: [
+      'Kenapa Dijkstra bisa salah kalau ada bobot negatif?',
+      'Kenapa sisi balik diperlukan dalam aliran maksimum?',
+      'Kapan sebuah graf tidak punya urutan topologis?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memilih algoritma dari bentuk soalnya, dan mengerjakan keempatnya pada graf kecil.',
+    alat: [
+      'Python 3',
+      'Kertas'
+    ],
+    langkah: [
+      {
+        judul: 'Tanyakan tiga hal',
+        isi: 'Satu sumber atau semua pasangan? Ada bobot negatif? Yang dicari jarak atau jumlah aliran?'
+      },
+      {
+        judul: 'Kerjakan Bellman-Ford',
+        isi: 'Empat simpul. Tulis tabel jarak tiap putaran.'
+      },
+      {
+        judul: 'Kerjakan Floyd-Warshall',
+        isi: 'Tiga simpul, tiga tabel.'
+      },
+      {
+        judul: 'Cari satu jalur penambah',
+        isi: 'Di jaringan pipa kecil, kirim sebanyak sisi tersempitnya.'
+      },
+      {
+        judul: 'Perbarui sisanya',
+        isi: 'Kurangi sisi maju, tambah sisi balik.'
+      },
+      {
+        judul: 'Potong jaringannya',
+        isi: 'Setelah tidak ada jalur lagi, lihat simpul mana yang masih terjangkau. Sisi yang menyeberang adalah potongan minimum.'
+      }
+    ],
+    cek: [
+      'Besar aliran sama dengan jumlah kapasitas potongannya',
+      'Siklus negatif terdeteksi',
+      'Semua prasyarat muncul lebih dulu'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `| Algoritma | Menjawab | Bobot negatif | Waktu |
+|---|---|---|---|
+| BFS | satu sumber, tanpa bobot | — | O(V + E) |
+| Dijkstra | satu sumber | tidak boleh | O((V + E) log V) |
+| Bellman-Ford | satu sumber | boleh, siklusnya terdeteksi | O(VE) |
+| Floyd-Warshall | semua pasangan | boleh, tanpa siklus negatif | O(V³) |
+| Topologis + DP | satu sumber di graf tanpa siklus | boleh | O(V + E) |
+
+**Floyd-Warshall adalah pemrograman dinamis**
+
+\`d[i][j] = min(d[i][j], d[i][k] + d[k][j])\`
+
+Urutan perulangannya **harus** k di luar. Artinya "boleh transit di simpul 1 sampai k".
+
+**Aliran maksimum**
+
+- Cari jalur dari sumber ke muara yang masih punya sisa
+- Kirim sebanyak sisi tersempitnya
+- Catat **sisi balik**, supaya keputusan yang salah bisa dibatalkan
+- Berhenti saat tidak ada jalur
+
+Ford-Fulkerson memilih jalur bebas. **Edmonds-Karp** memakai BFS, dan waktunya O(VE²).
+
+**Teorema aliran maksimum = potongan minimum.** Besar aliran terbanyak tepat sama dengan kapasitas terkecil yang harus dipotong untuk memisahkan sumber dan muara.
+
+**Urutan topologis** (Kahn): ambil simpul tanpa prasyarat, hapus, ulangi. Kalau ada yang tersisa, berarti ada siklus.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import math
+
+INF = math.inf
+def floyd(urut):
+    d = [[0, INF, INF, 1], [1, 0, INF, INF], [INF, 1, 0, INF], [INF, INF, 1, 0]]
+    n = range(4)
+    for a in n:
+        for b in n:
+            for c in n:
+                i, j, k = (b, c, a) if urut == "k di luar" else (a, b, c)
+                d[i][j] = min(d[i][j], d[i][k] + d[k][j])
+    return d
+
+for u in ("k di luar", "k di dalam"):
+    print(u, "-> jarak 0 ke 1:", floyd(u)[0][1])`,
+      penjelasan: `Rumusnya sama, hanya urutan perulangannya berbeda, dan yang kedua memberi jawaban yang salah.
+
+Kalau k di dalam, pasangan (0, 1) diperiksa **sekali saja**, ketika jalur menuju simpul perantaranya belum ditemukan. Ia tidak pernah diperiksa lagi.
+
+Kesalahan ini berbahaya karena pada banyak graf kecil kedua urutan kebetulan memberi hasil yang sama.`
+    }
+  ],
+  kode: {
+    python: String.raw`import heapq
+import math
+from collections import deque
+
+# ---------- 1. Bobot negatif ----------
+S = [("A", "B", 4), ("A", "C", 5), ("C", "B", -3), ("B", "D", 2)]
+def dijkstra(sisi, s):
+    d, beres, q = {s: 0}, set(), [(0, s)]
+    while q:
+        j, u = heapq.heappop(q)
+        if u in beres: continue
+        beres.add(u)
+        for a, b, w in sisi:
+            if a == u and b not in beres and j + w < d.get(b, math.inf):
+                d[b] = j + w; heapq.heappush(q, (d[b], b))
+    return d
+def bellman(sisi, s):
+    simpul = {x for a, b, _ in sisi for x in (a, b)}
+    d = {x: math.inf for x in simpul}; d[s] = 0
+    for _ in range(len(simpul) - 1):
+        for a, b, w in sisi: d[b] = min(d[b], d[a] + w)
+    siklus = any(d[a] + w < d[b] for a, b, w in sisi)
+    return dict(sorted(d.items())), siklus
+print("== Bobot negatif ==")
+print("Dijkstra    :", dict(sorted(dijkstra(S, "A").items())))
+print("Bellman-Ford:", *bellman(S, "A"))
+print("tambah B->C bobot 1, siklus negatif?", bellman(S + [("B", "C", 1)], "A")[1])
+
+# ---------- 2. Untung berputar di penukaran uang ----------
+KURS = {("X", "Y"): 0.90, ("Y", "Z"): 1.30, ("Z", "X"): 0.88, ("Y", "X"): 1.08, ("Z", "Y"): 0.75, ("X", "Z"): 1.10}
+print("\nada putaran yang untung?", bellman([(a, b, -math.log(k)) for (a, b), k in KURS.items()], "X")[1],
+      "| X->Y->Z->X = %.4f" % (0.90 * 1.30 * 0.88))
+
+# ---------- 3. Aliran maksimum (Edmonds-Karp) ----------
+def aliran(kap, s, t):
+    sisa = {}
+    for (a, b), c in kap.items():
+        sisa[a, b] = sisa.get((a, b), 0) + c; sisa.setdefault((b, a), 0)
+    simpul = {x for e in kap for x in e}; total = 0; jejak = []
+    while True:
+        dari, q = {s: None}, deque([s])
+        while q:
+            u = q.popleft()
+            for v in sorted(simpul):
+                if v not in dari and sisa.get((u, v), 0) > 0: dari[v] = u; q.append(v)
+        if t not in dari:
+            return total, jejak, [e for e in kap if e[0] in dari and e[1] not in dari]
+        j = [t]
+        while dari[j[-1]] is not None: j.append(dari[j[-1]])
+        j = j[::-1]; f = min(sisa[e] for e in zip(j, j[1:]))
+        for a, b in zip(j, j[1:]): sisa[a, b] -= f; sisa[b, a] += f
+        total += f; jejak.append("-".join(j) + ":" + str(f))
+PIPA = {("S", "A"): 10, ("S", "B"): 8, ("A", "B"): 5, ("A", "C"): 4, ("B", "C"): 9, ("B", "D"): 3, ("C", "T"): 7, ("D", "T"): 6}
+total, jejak, potong = aliran(PIPA, "S", "T")
+print("\n== Aliran ==\n" + "  ".join(jejak))
+print("terbanyak", total, "| potongan minimum", potong, "=", sum(PIPA[e] for e in potong))
+
+# memasangkan asisten dan kelas = aliran dengan kapasitas 1
+BISA = {"asisten1": ["alpro", "basdat"], "asisten2": ["alpro"], "asisten3": ["basdat", "jarkom"]}
+k = {("S", a): 1 for a in BISA} | {(a, m): 1 for a, l in BISA.items() for m in l} | {(m, "T"): 1 for m in ("alpro", "basdat", "jarkom")}
+print("asisten yang mendapat kelas:", aliran(k, "S", "T")[0], "dari 3")
+
+# ---------- 4. Urutan topologis ----------
+SYARAT = {"Struktur Data": ["Alpro"], "Basis Data": ["Alpro"], "Kecerdasan Buatan": ["Struktur Data", "Statistika"], "Machine Learning": ["Kecerdasan Buatan"], "Alpro": [], "Statistika": []}
+def topologis(sy):
+    sisa, urut = {k: set(v) for k, v in sy.items()}, []
+    while siap := sorted(k for k, v in sisa.items() if not v):
+        urut += siap
+        for k in siap: del sisa[k]
+        for v in sisa.values(): v -= set(siap)
+    return urut, sorted(sisa)
+print("\n== Prasyarat ==\n" + " -> ".join(topologis(SYARAT)[0]))
+print("kalau Alpro mensyaratkan ML, yang terjebak:", len(topologis({**SYARAT, "Alpro": ["Machine Learning"]})[1]), "mata kuliah")`
+  },
+  output: `== Bobot negatif ==
+Dijkstra    : {'A': 0, 'B': 4, 'C': 5, 'D': 6}
+Bellman-Ford: {'A': 0, 'B': 2, 'C': 5, 'D': 4} False
+tambah B->C bobot 1, siklus negatif? True
+
+ada putaran yang untung? True | X->Y->Z->X = 1.0296
+
+== Aliran ==
+S-A-C-T:4  S-B-C-T:3  S-B-D-T:3
+terbanyak 10 | potongan minimum [('B', 'D'), ('C', 'T')] = 10
+asisten yang mendapat kelas: 3 dari 3
+
+== Prasyarat ==
+Alpro -> Statistika -> Basis Data -> Struktur Data -> Kecerdasan Buatan -> Machine Learning
+kalau Alpro mensyaratkan ML, yang terjebak: 5 mata kuliah`,
+  proyek: [
+    {
+      nama: 'Biaya yang selalu positif (game ular, PBO)',
+      isi: `Di halaman Dijkstra, ular mencari jalan aman dengan biaya 1 untuk petak biasa dan 5 untuk petak berbahaya. Semuanya positif, dan aku tidak pernah bertanya **kenapa** harus positif. Contoh pertama di sini menjawabnya: begitu sebuah simpul dinyatakan selesai, Dijkstra tidak pernah menengoknya lagi, padahal ada jalan memutar yang kemudian menjadi lebih murah.
+
+Prasyarat mata kuliah juga ternyata graf. Peta kurikulum di situs ini pun bisa diurutkan dengan cara yang sama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menambahkan angka yang sama ke semua sisi supaya tidak negatif, lalu memakai Dijkstra.',
+      kenapa: 'Jalur dengan sisi lebih banyak mendapat tambahan lebih besar, sehingga jawabannya berubah.',
+      benar: 'Pakai Bellman-Ford, atau pembobotan ulang Johnson.'
+    },
+    {
+      salah: 'Menulis Floyd-Warshall dengan k di perulangan terdalam.',
+      kenapa: 'Hasilnya salah pada sebagian graf, dan benar pada sebagian lain.',
+      benar: 'Letakkan k paling luar.'
+    },
+    {
+      salah: 'Mencari aliran maksimum tanpa sisi balik.',
+      kenapa: 'Jalur pertama yang buruk tidak bisa dibatalkan.',
+      benar: 'Setiap kali mengirim f, tambahkan f ke arah sebaliknya.'
+    }
+  ],
+  analogi: `Orang mudik.
+
+**Bellman-Ford**: kabar jalan tercepat menyebar lewat grup, setiap putaran satu kota lebih jauh. **Floyd-Warshall**: petugas mencoba setiap kota sebagai tempat transit. **Aliran maksimum**: berapa mobil per jam yang bisa sampai ditentukan jembatan tersempit. Melebarkan jalan tol tidak menolong kalau jembatannya tetap satu lajur. **Topologis**: isi bensin sebelum berangkat, pesan tiket sebelum naik kapal.`,
+  latihan: [
+    'Cari graf tiga simpul dengan satu bobot negatif yang membuat Dijkstra salah.',
+    'Di jaringan pipa di atas, pipa mana yang sebaiknya dilebarkan supaya alirannya naik?',
+    'Kenapa logaritma dipakai untuk mengubah perkalian kurs menjadi penjumlahan bobot?',
+    'Ubah penugasan asisten supaya satu asisten boleh memegang dua kelas.'
+  ]
+});
+
+TOPICS.push({
+  id: 'aa-acak-geometri',
+  judul: 'Algoritma Acak, Urut Tanpa Banding & Geometri',
+  kategori: 'aa',
+  tag: [
+    'quickselect',
+    'algoritma acak',
+    'Las Vegas',
+    'Monte Carlo',
+    'counting sort',
+    'radix sort',
+    'convex hull',
+    'FFT',
+    'reservoir sampling'
+  ],
+  ringkas: 'Memakai keberuntungan dengan sengaja, menembus batas n log n, dan mencari pagar terpendek yang mengelilingi titik.',
+  fungsi: `**Tiga cara mendapat hasil lebih cepat dengan melonggarkan satu anggapan.**
+
+- Melepaskan "selalu sama jalannya" → **algoritma acak**
+- Melepaskan "hanya boleh membandingkan" → **urut linear**
+- Memanfaatkan bentuk masalahnya → **geometri** dan **FFT**
+
+Terpakai di:
+
+- **Median dan persentil** — quickselect tanpa mengurutkan semuanya
+- **Kunci RSA** — uji prima Miller-Rabin
+- **Permainan dan peta** — convex hull untuk tabrakan dan wilayah
+- **Audio dan gambar** — FFT`,
+  feynman: {
+    inti: `**Acak**: mencari orang yang tinggi badannya di tengah. Tunjuk sembarang orang, suruh yang lebih pendek ke kiri dan yang lebih tinggi ke kanan. Sekarang cukup urus **satu sisi**. Tunjuk lagi.
+
+Kenapa sembarang? Karena musuhmu tidak bisa menyiapkan barisan yang buruk untuk pilihan yang belum kamu buat.
+
+**Urut tanpa banding**: menyortir surat. Kamu tidak membandingkan dua surat, tetapi langsung memasukkannya ke kotak RT 1, RT 2, RT 3.
+
+**Convex hull**: paku-paku di papan, dilingkari karet gelang. Paku yang menyentuh karet itulah jawabannya.`,
+    istilah: [
+      {
+        awam: 'tunjuk sembarang orang',
+        teknis: 'pivot acak'
+      },
+      {
+        awam: 'selalu benar, waktunya bisa beda',
+        teknis: 'Las Vegas'
+      },
+      {
+        awam: 'waktunya pasti, jawabannya bisa salah',
+        teknis: 'Monte Carlo'
+      },
+      {
+        awam: 'kotak surat per RT',
+        teknis: 'counting sort'
+      },
+      {
+        awam: 'karet gelang',
+        teknis: 'convex hull'
+      }
+    ],
+    uji: [
+      'Kenapa counting sort tidak melanggar batas bawah n log n?',
+      'Kenapa quickselect rata-rata O(n), padahal quicksort O(n log n)?',
+      'Bagaimana menurunkan peluang salah algoritma Monte Carlo?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memakai quickselect dan radix sort dengan tangan, serta menggambar convex hull.',
+    alat: [
+      'Python 3',
+      'Kertas berpetak'
+    ],
+    langkah: [
+      {
+        judul: 'Cari median tanpa mengurutkan',
+        isi: 'Sembilan angka. Pilih pivot, pecah, dan buang satu sisi.'
+      },
+      {
+        judul: 'Beri masukan yang jahat',
+        isi: 'Data terurut dengan pivot elemen pertama. Hitung langkahnya, lalu bandingkan dengan pivot acak.'
+      },
+      {
+        judul: 'Lakukan radix sort',
+        isi: '170, 45, 75, 90, 802, 24, 2, 66. Dari digit satuan.'
+      },
+      {
+        judul: 'Periksa kestabilannya',
+        isi: 'Kenapa urutan yang sama harus dijaga di setiap digit?'
+      },
+      {
+        judul: 'Cari belokannya',
+        isi: 'Tiga titik: hitung hasil kali silangnya. Positif berarti belok kiri.'
+      },
+      {
+        judul: 'Bangun pagarnya',
+        isi: 'Urutkan titik, lalu buang titik yang membuat belokan salah.'
+      }
+    ],
+    cek: [
+      'Median hasil quickselect sama dengan hasil mengurutkan',
+      'Radix sort benar setelah digit terakhir',
+      'Semua titik ada di dalam atau di atas pagarnya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Dua jenis algoritma acak**
+
+| | Las Vegas | Monte Carlo |
+|---|---|---|
+| Jawaban | selalu benar | bisa salah, peluangnya kecil |
+| Waktu | berubah-ubah | tetap |
+| Contoh | quickselect, quicksort acak | Miller-Rabin, Bloom filter |
+
+Ulangi Monte Carlo k kali. Kalau peluang salah sekali jalan ¼, setelah 20 kali menjadi ¼²⁰.
+
+**Quickselect**: n + n/2 + n/4 + ... = 2n kalau pembagiannya bagus. Rata-ratanya tetap O(n) dengan pivot acak, terburuknya O(n²).
+
+**Urut tanpa membandingkan**
+
+| | Waktu | Syarat |
+|---|---|---|
+| Counting sort | O(n + k) | bilangan bulat, rentang k kecil |
+| Radix sort | O(d·(n + b)) | d digit, dasar b |
+| Bucket sort | O(n) rata-rata | datanya tersebar merata |
+
+Batas bawah n log n hanya berlaku untuk pengurutan yang **membandingkan**. Memakai nilai sebagai alamat bukan membandingkan.
+
+**Convex hull** (rantai monoton Andrew): urutkan titik menurut x, O(n log n). Belokan dihitung dengan hasil kali silang:
+
+\`(bx − ax)(cy − ay) − (by − ay)(cx − ax)\`
+
+**FFT**: mengubah perkalian dua polinom dari O(n²) menjadi O(n log n), dengan membagi suku genap dan ganjil. Ini pembagi-dan-taklukkan yang paling banyak dipakai di dunia.
+
+**Reservoir sampling**: mengambil k contoh acak yang adil dari aliran yang panjangnya tidak diketahui.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def belok(a, b, c):
+    s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    return "kiri" if s > 0 else "kanan" if s < 0 else "lurus"
+
+print(belok((0, 0), (2, 0), (3, 1)), belok((0, 0), (2, 0), (3, -1)), belok((0, 0), (2, 2), (5, 5)))`,
+      penjelasan: `Satu rumus tanpa sudut, tanpa sinus, dan tanpa pembagian. Kalau koordinatnya bilangan bulat, hasilnya **tepat**.
+
+Bandingkan dengan menghitung sudut memakai \`atan2\`: pembulatan bisa membuat titik yang lurus terlihat belok sedikit.
+
+Fungsi kecil ini dipakai di hampir semua geometri komputasi: convex hull, garis berpotongan, dan titik di dalam poligon.`
+    }
+  ],
+  kode: {
+    python: String.raw`import cmath
+import random
+
+# ---------- 1. Quickselect ----------
+def quickselect(a, k, acak):
+    n = 0
+    while True:
+        p = random.choice(a) if acak else a[0]
+        kiri = [x for x in a if x < p]; sama = [x for x in a if x == p]; kanan = [x for x in a if x > p]
+        n += len(a)
+        if k < len(kiri): a = kiri
+        elif k < len(kiri) + len(sama): return p, n
+        else: k -= len(kiri) + len(sama); a = kanan
+random.seed(2)
+urut = list(range(2001))
+print("== Median 2001 angka yang sudah terurut ==")
+print("pivot pertama: median %d, %d elemen disentuh" % quickselect(urut, 1000, False))
+r = [quickselect(urut, 1000, True) for _ in range(200)]
+print("pivot acak   : median %d, rata-rata %.0f elemen (%.1f n)" % (r[0][0], sum(x[1] for x in r) / 200, sum(x[1] for x in r) / 200 / 2001))
+
+# ---------- 2. Radix sort ----------
+a = [170, 45, 75, 90, 802, 24, 2, 66]
+print("\n== Radix sort ==")
+for d in (1, 10, 100):
+    kotak = [[] for _ in range(10)]
+    for x in a: kotak[x // d % 10].append(x)
+    a = [x for k in kotak for x in k]
+    print("digit %3d:" % d, a)
+
+# ---------- 3. Convex hull ----------
+def silang(a, b, c): return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+def pagar(t):
+    t = sorted(set(t))
+    def setengah(t):
+        h = []
+        for p in t:
+            while len(h) > 1 and silang(h[-2], h[-1], p) <= 0: h.pop()
+            h.append(p)
+        return h[:-1]
+    return setengah(t) + setengah(t[::-1])
+random.seed(5)
+T = [(random.randrange(30), random.randrange(12)) for _ in range(25)]
+H = pagar(T)
+print("\n== Pagar ==\n%d titik, %d di pagar" % (len(set(T)), len(H)))
+for y in range(11, -1, -1):
+    print("".join("O" if (x, y) in H else "." if (x, y) in T else " " for x in range(30)).rstrip())
+print("semua titik di dalam:", all(silang(a, b, p) >= 0 for a, b in zip(H, H[1:] + H[:1]) for p in T))
+
+# ---------- 4. FFT mengalikan polinom ----------
+def fft(a, tanda=1):
+    n = len(a)
+    if n == 1: return a
+    g, j = fft(a[::2], tanda), fft(a[1::2], tanda)
+    w = [cmath.exp(tanda * 2j * cmath.pi * k / n) * j[k] for k in range(n // 2)]
+    return [x + y for x, y in zip(g, w)] + [x - y for x, y in zip(g, w)]
+def kali(a, b):
+    n = 1
+    while n < len(a) + len(b): n *= 2
+    A, B = fft(a + [0] * (n - len(a))), fft(b + [0] * (n - len(b)))
+    return [round((x / n).real) for x in fft([p * q for p, q in zip(A, B)], -1)][:len(a) + len(b) - 1]
+print("\n== FFT ==\n(1+2x+3x^2)(4+5x) =", kali([1, 2, 3], [4, 5]))
+
+# ---------- 5. Contoh acak dari aliran ----------
+hitung = [0] * 10
+for _ in range(20000):
+    simpan = []
+    for i in range(10):
+        if len(simpan) < 3: simpan.append(i)
+        elif (j := random.randrange(i + 1)) < 3: simpan[j] = i
+    for x in simpan: hitung[x] += 1
+print("\npeluang tiap elemen terpilih (harus 0,30):", [round(h / 20000, 2) for h in hitung])`
+  },
+  output: `== Median 2001 angka yang sudah terurut ==
+pivot pertama: median 1000, 1502501 elemen disentuh
+pivot acak   : median 1000, rata-rata 6775 elemen (3.4 n)
+
+== Radix sort ==
+digit   1: [170, 90, 802, 2, 24, 45, 75, 66]
+digit  10: [802, 2, 24, 45, 66, 170, 75, 90]
+digit 100: [2, 24, 45, 66, 75, 90, 170, 802]
+
+== Pagar ==
+25 titik, 7 di pagar
+                         OO
+
+   O.
+            .       .
+O                  .
+     .
+   .     .             .
+             .     .
+      .        .       ..
+    ..                      O
+     .
+O      .            O
+semua titik di dalam: True
+
+== FFT ==
+(1+2x+3x^2)(4+5x) = [4, 13, 22, 15]
+
+peluang tiap elemen terpilih (harus 0,30): [0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3, 0.3]`,
+  proyek: [
+    {
+      nama: 'Median waktu respons (uji beban, proyek UKPL)',
+      isi: `Laporan uji beban kelompokku memuat p95 dari puluhan ribu permintaan. Cara yang terpikir olehku untuk menghitungnya: urutkan semua, lalu ambil yang di posisi 95%.
+
+Setelah halaman ini aku tahu bahwa persentil sebenarnya tidak butuh urutan lengkap, cukup satu elemen di posisi yang tepat. Quickselect menemukannya dengan menyentuh beberapa kali n saja, sedangkan masukan terurut dengan pivot pertama menyentuhnya ratusan kali lipat.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai elemen pertama sebagai pivot.',
+      kenapa: 'Data yang sudah terurut sangat umum, dan justru itu kasus terburuknya.',
+      benar: 'Pilih pivot acak, atau median dari tiga.'
+    },
+    {
+      salah: 'Memakai counting sort untuk nomor telepon.',
+      kenapa: 'Rentangnya miliaran, sehingga tabelnya tidak muat.',
+      benar: 'Pakai radix sort, atau pengurutan biasa.'
+    },
+    {
+      salah: 'Memakai pengurutan yang tidak stabil di dalam radix sort.',
+      kenapa: 'Urutan dari digit sebelumnya rusak.',
+      benar: 'Jaga urutan masuk di setiap kotak.'
+    }
+  ],
+  analogi: '**Quickselect**: mencari halaman tengah buku tanpa nomor. Buka sembarang, buang separuh yang jelas bukan. **Radix sort**: mesin sortir uang koin, setiap koin jatuh ke lubangnya sendiri tanpa dibandingkan. **Convex hull**: menggiring bebek, dan yang perlu dijaga hanya bebek paling luar.',
+  latihan: [
+    'Cari elemen terkecil keempat dari [7, 2, 9, 4, 1, 8, 5] dengan quickselect.',
+    'Ubah radix sort supaya mengurutkan kata tiga huruf.',
+    'Cari convex hull dari (0,0), (4,0), (4,3), (2,1), (0,3), (2,4) dengan tangan.',
+    'Uji prima salah dengan peluang paling besar ¼. Berapa ulangan supaya peluang salahnya di bawah satu per sejuta?'
   ]
 });

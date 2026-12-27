@@ -182,7 +182,28 @@ const UJI = [
   ['minta izin lokasi di android', 'mobile-perangkat-izin'],
   ['business model canvas', 'kwu-model-bisnis'],
   ['hak pembeli barang rusak', 'ecom-konsumen-seo'],
-  ['analisis hasil wawancara', 'metpen-kualitatif-dsr']
+  ['analisis hasil wawancara', 'metpen-kualitatif-dsr'],
+  ['membagi kunci rahasia ke beberapa orang', 'kripto-lanjut'],
+  ['i2c spi uart', 'tertanam-komunikasi'],
+  ['tabel hash terdistribusi', 'tersebar-p2p'],
+  ['validasi silang', 'ml-alur-kerja'],
+  ['q-learning', 'ml-penguatan'],
+  ['rotasi gambar interpolasi', 'citra-geometri'],
+  ['particle swarm', 'ga-kawanan'],
+  ['hopfield bam', 'jst-rbf-bam-art'],
+  ['aliran maksimum', 'aa-aliran-jalur'],
+  ['pencocokan string kmp', 'aa-string'],
+  ['mesin moore mealy', 'oto-hierarki'],
+  ['pengenalan wajah pca', 'pola-eigenface'],
+  ['ndvi citra satelit', 'sig-citra-satelit'],
+  ['bullwhip rantai pasok', 'erp-rantai-pasok'],
+  ['pajak umkm', 'akun-kas-pajak'],
+  ['jurnal penutup', 'akun-tutup-buku'],
+  ['penyebaran penyakit sir', 'med-bioinformatika'],
+  ['stable diffusion', 'kapsel-difusi'],
+  ['digital twin', 'kapsel-tepi-kembaran'],
+  ['perundungan siber', 'kommas-kesehatan-anak'],
+  ['limbah elektronik', 'kommas-lingkungan-akses']
 ];
 const AWAL = 45;                                  // banyak soal kelompok pertama
 

@@ -29,6 +29,11 @@
    dijalankan sungguhan dengan Python murni, dan isi `output`
    disalin dari hasilnya. Angka waktu di topik hash diukur di
    laptop sendiri dan akan berbeda di mesin lain.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Playfair, Hill & Sandi Transposisi
+   - ElGamal, Berbagi Rahasia & Bukti Tanpa Pengetahuan
    ============================================================ */
 
 TOPICS.push({
@@ -2253,5 +2258,503 @@ Dengan kecepatan yang sama, kunci DES butuh 2,28 tahun, hanya **seratus kali** l
     'Jalankan LFSR 4 bit dengan sadapan 4 dan 3. Setelah berapa langkah berulang?',
     'Kenapa menambah ronde DES tidak menolong kalau kuncinya tetap 56 bit?',
     'Cari sandi apa yang dipakai peramban saat membuka satu situs, lewat tombol gembok.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kripto-playfair-hill',
+  judul: 'Playfair, Hill & Sandi Transposisi',
+  kategori: 'kriptografi',
+  tag: [
+    'Playfair',
+    'Hill cipher',
+    'transposisi',
+    'substitusi',
+    'matriks',
+    'known-plaintext',
+    'sandi klasik'
+  ],
+  ringkas: 'Tiga sandi klasik yang menyandikan huruf berpasangan, memakai matriks, atau hanya mengacak urutannya.',
+  fungsi: `**Memahami dua gagasan yang masih dipakai AES: mengganti dan mengacak.**
+
+Caesar dan Vigenère mengganti huruf satu per satu, jadi frekuensinya mudah dibaca. Ketiga sandi di halaman ini adalah usaha memperbaikinya. Semuanya sudah tidak aman, tetapi dari sinilah istilah **konfusi** dan **difusi** terasa masuk akal.
+
+Terpakai di:
+
+- **Ujian Kriptografi** — hitungan tangan Playfair dan Hill sangat sering keluar
+- **Memahami AES** — SubBytes mengganti, ShiftRows mengacak, MixColumns mirip Hill
+- **Belajar menyerang** — Hill runtuh hanya dengan aljabar linear`,
+  feynman: {
+    inti: `**Substitusi**: setiap orang di kelas memakai topeng. Tempat duduknya tetap.
+
+**Transposisi**: semua orang bertukar tempat duduk. Wajahnya tetap.
+
+**Playfair**: topeng dibagikan untuk **pasangan**. Huruf E tidak selalu menjadi huruf yang sama, karena tergantung siapa yang duduk di sebelahnya.
+
+**Hill**: setiap pasangan dimasukkan ke mesin hitung. Hasilnya campuran keduanya. Tetapi mesinnya **terlalu jujur**: beri dua contoh masukan dan keluaran, dan orang bisa menghitung isi mesinnya.`,
+    istilah: [
+      {
+        awam: 'memakai topeng',
+        teknis: 'substitusi'
+      },
+      {
+        awam: 'bertukar tempat duduk',
+        teknis: 'transposisi'
+      },
+      {
+        awam: 'pasangan huruf',
+        teknis: 'digraf'
+      },
+      {
+        awam: 'mesin hitung rahasia',
+        teknis: 'matriks kunci'
+      },
+      {
+        awam: 'menebak kunci dari contoh',
+        teknis: 'known-plaintext attack'
+      }
+    ],
+    uji: [
+      'Kenapa matriks kunci Hill harus punya determinan yang relatif prima dengan 26?',
+      'Apa yang dilakukan Playfair kalau dua huruf dalam satu pasangan sama?',
+      'Kenapa transposisi mudah dikenali dari frekuensi hurufnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengerjakan Playfair dan Hill 2 × 2 dengan tangan, lalu mencari kunci Hill dari satu contoh.',
+    alat: [
+      'Kertas berpetak',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Buat kotak Playfair 5 × 5',
+        isi: 'Tulis kunci tanpa huruf kembar, lalu lanjutkan sisa abjad. I dan J berbagi satu kotak.'
+      },
+      {
+        judul: 'Pecah pesannya menjadi pasangan',
+        isi: 'Kalau dua huruf sama bertemu, sisipkan X. Kalau jumlahnya ganjil, tambahkan X di akhir.'
+      },
+      {
+        judul: 'Terapkan tiga aturan',
+        isi: 'Sebaris: geser ke kanan. Sekolom: geser ke bawah. Lainnya: tukar kolomnya, membentuk persegi panjang.'
+      },
+      {
+        judul: 'Kerjakan Hill 2 × 2',
+        isi: 'Ubah huruf menjadi 0 sampai 25, kalikan dengan matriks kunci, lalu ambil sisa bagi 26.'
+      },
+      {
+        judul: 'Cari invers matriksnya',
+        isi: 'Hitung determinan, cari inversnya modulo 26, lalu kalikan dengan adjoin.'
+      },
+      {
+        judul: 'Serang Hill',
+        isi: 'Dari dua pasang huruf yang diketahui, hitung K = C × P⁻¹.'
+      }
+    ],
+    cek: [
+      'INSTRUMENTS dengan kunci MONARCHY menjadi GATLMZCLRQXA',
+      'Membuka sandi mengembalikan pesan semula',
+      'Kunci hasil serangan sama dengan kunci aslinya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Aturan Playfair**
+
+| Letak pasangan | Penggantinya |
+|---|---|
+| satu baris | huruf di kanannya, memutar ke awal |
+| satu kolom | huruf di bawahnya, memutar ke atas |
+| lainnya | huruf di baris sendiri, kolom milik pasangannya |
+
+Ada 26 × 26 pasangan, jadi analisis frekuensi huruf tunggal tidak langsung mempan. Tetapi frekuensi **pasangan** tetap terlihat pada teks panjang.
+
+**Hill**
+
+- Enkripsi: \`C = K × P mod 26\`
+- Dekripsi: \`P = K⁻¹ × C mod 26\`
+- Syarat: gcd(det K, 26) = 1. Kalau tidak, inversnya tidak ada dan pesan tidak bisa dibuka.
+
+Satu huruf berubah, seluruh blok ikut berubah. Itulah **difusi**. Kelemahannya: seluruh operasinya **linear**, jadi cukup diselesaikan sebagai persamaan. AES menambahkan kotak-S yang tidak linear persis untuk menutup lubang ini.
+
+**Transposisi kolom**
+
+Tulis pesan mendatar di bawah kunci, lalu baca menurun mengikuti urutan abjad kunci. Hurufnya tidak berubah, sehingga frekuensinya sama dengan bahasa asalnya.
+
+**Dua istilah Shannon**
+
+| Istilah | Tujuan | Di AES |
+|---|---|---|
+| Konfusi | menyembunyikan hubungan kunci dan sandi | SubBytes |
+| Difusi | menyebarkan pengaruh satu huruf | ShiftRows, MixColumns |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from math import gcd
+
+for K in ([[3, 3], [2, 5]], [[2, 4], [1, 5]]):
+    det = (K[0][0] * K[1][1] - K[0][1] * K[1][0]) % 26
+    print(K, "det", det, "->", "invers " + str(pow(det, -1, 26)) if gcd(det, 26) == 1 else "tidak bisa dibuka lagi")`,
+      penjelasan: `Matriks kedua masih bisa **mengenkripsi**. Tidak ada galat, dan sandinya terlihat normal. Baru saat penerima ingin membukanya, ketahuan bahwa dua pesan berbeda menghasilkan sandi yang sama.
+
+Karena itu determinan diperiksa **sebelum** kunci dipakai.
+
+\`pow(det, -1, 26)\` mencari invers modular dengan Euclid yang diperluas. Di ujian, cari angka yang kalau dikalikan 9 bersisa 1 dibagi 26, yaitu 3.`
+    }
+  ],
+  kode: {
+    python: String.raw`A = "ABCDEFGHIKLMNOPQRSTUVWXYZ"             # tanpa J
+
+# ---------- Playfair ----------
+def kotak(kunci):
+    s = ""
+    for c in kunci.upper().replace("J", "I") + A:
+        if c not in s:
+            s += c
+    return s
+
+def pasangan(teks):
+    t, hasil, i = teks.upper().replace("J", "I"), [], 0
+    while i < len(t):
+        a = t[i]
+        b = t[i + 1] if i + 1 < len(t) else "X"
+        if a == b:
+            b, i = "X", i - 1
+        hasil.append((a, b))
+        i += 2
+    return hasil
+
+def playfair(pas, k, arah=1):
+    hasil = ""
+    for a, b in pas:
+        (ba, ka), (bb, kb) = divmod(k.index(a), 5), divmod(k.index(b), 5)
+        if ba == bb:
+            ka, kb = (ka + arah) % 5, (kb + arah) % 5
+        elif ka == kb:
+            ba, bb = (ba + arah) % 5, (bb + arah) % 5
+        else:
+            ka, kb = kb, ka
+        hasil += k[ba * 5 + ka] + k[bb * 5 + kb]
+    return hasil
+
+k = kotak("MONARCHY")
+for i in range(0, 25, 5):
+    print(" ".join(k[i:i + 5]))
+c = playfair(pasangan("INSTRUMENTS"), k)
+print("INSTRUMENTS ->", c, "->", playfair(list(zip(c[::2], c[1::2])), k, -1))
+print("BALLOON     ->", pasangan("BALLOON"))
+
+# ---------- Hill 2 x 2 ----------
+def kali(M, N):
+    return [[sum(M[i][x] * N[x][j] for x in range(2)) % 26 for j in range(2)] for i in range(2)]
+
+def invers(M):
+    d = pow((M[0][0] * M[1][1] - M[0][1] * M[1][0]) % 26, -1, 26)
+    return [[M[1][1] * d % 26, -M[0][1] * d % 26], [-M[1][0] * d % 26, M[0][0] * d % 26]]
+
+matriks = lambda t: [[ord(t[0]) - 65, ord(t[2]) - 65], [ord(t[1]) - 65, ord(t[3]) - 65]]
+huruf = lambda M: "".join(chr(M[b][s] + 65) for s in range(2) for b in range(2))
+
+K = [[3, 3], [2, 5]]
+C = kali(K, matriks("HELP"))
+print("\nHill: HELP ->", huruf(C), "->", huruf(kali(invers(K), C)))
+print("penyerang tahu HELP dan", huruf(C), "-> kunci", kali(C, invers(matriks("HELP"))))
+
+# ---------- Transposisi kolom ----------
+def transposisi(teks, kunci):
+    teks += "X" * (-len(teks) % len(kunci))
+    urut = sorted(range(len(kunci)), key=lambda i: kunci[i])
+    return "".join(teks[i::len(kunci)] for i in urut)
+
+pesan = "SERANGPUKULENAM"
+s = transposisi(pesan, "KUNCI")
+print("\nTransposisi:", pesan, "->", s, "| isi huruf sama:", sorted(s) == sorted(pesan))`
+  },
+  output: `M O N A R
+C H Y B D
+E F G I K
+L P Q S T
+U V W X Z
+INSTRUMENTS -> GATLMZCLRQXA -> INSTRUMENTSX
+BALLOON     -> [('B', 'A'), ('L', 'X'), ('L', 'O'), ('O', 'N')]
+
+Hill: HELP -> HIAT -> HELP
+penyerang tahu HELP dan HIAT -> kunci [[3, 3], [2, 5]]
+
+Transposisi: SERANGPUKULENAM -> AKANUMSGLRUNEPE | isi huruf sama: True`,
+  proyek: [
+    {
+      nama: 'Matriks yang sama dengan UTS Aljabar Linear (percobaan untuk catatan ini)',
+      isi: `Di Aljabar Linear, invers 2 × 2 ditulis dengan pembagian: satu per determinan. Di Hill tidak ada pecahan, karena semuanya bekerja modulo 26. "Dibagi 9" berubah menjadi "dikali 3", sebab 9 × 3 = 27 bersisa 1.
+
+Aku mencoba menyerangnya dengan satu contoh empat huruf, HELP dan sandinya. Kuncinya keluar utuh, tanpa menebak sekali pun. Rumus yang dulu terasa seperti hafalan ternyata cukup untuk membobol sebuah sandi.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai matriks kunci Hill tanpa memeriksa determinannya.',
+      kenapa: 'Enkripsinya tetap jalan, tetapi pesannya tidak bisa dibuka lagi.',
+      benar: 'Pastikan gcd determinan dan 26 bernilai 1.'
+    },
+    {
+      salah: 'Lupa menyisipkan X di antara huruf kembar pada Playfair.',
+      kenapa: 'Aturan persegi panjang tidak punya arti kalau kedua hurufnya di kotak yang sama.',
+      benar: 'Pecah menjadi pasangan dulu, sisipkan X, baru sandikan.'
+    },
+    {
+      salah: 'Menganggap sandi klasik yang ditumpuk menjadi aman.',
+      kenapa: 'Dua Hill berturut-turut tetap satu Hill, karena hasil kali dua matriks juga matriks.',
+      benar: 'Untuk keperluan nyata, pakai AES-GCM atau ChaCha20-Poly1305 dari pustaka.'
+    }
+  ],
+  analogi: `Bayangkan mengirim resep rahasia.
+
+**Playfair**: bahan ditulis berpasangan dengan nama samaran untuk tiap pasangan. **Transposisi**: resepnya dipotong per kata lalu disusun ulang. **Hill**: setiap dua takaran dicampur dengan rumus. Kalau pesaing pernah melihat satu resep asli beserta versi campurannya, ia bisa menghitung rumusnya, dan semua resepmu terbuka.`,
+  latihan: [
+    'Sandikan BELAJAR dengan Playfair kunci INFORMATIKA.',
+    'Hitung invers modulo 26 dari matriks [[7, 8], [11, 11]].',
+    'Tunjukkan bahwa dua kali Hill sama dengan satu kali Hill dengan kunci lain.',
+    'Kenapa analisis frekuensi huruf langsung membocorkan bahwa sebuah pesan memakai transposisi?'
+  ]
+});
+
+TOPICS.push({
+  id: 'kripto-lanjut',
+  judul: 'ElGamal, Berbagi Rahasia & Bukti Tanpa Pengetahuan',
+  kategori: 'kriptografi',
+  tag: [
+    'ElGamal',
+    'Shamir secret sharing',
+    'zero-knowledge proof',
+    'Schnorr',
+    'kurva eliptik',
+    'pascakuantum',
+    'ML-KEM'
+  ],
+  ringkas: 'Mengenkripsi dengan logaritma diskret, membelah kunci untuk beberapa orang, dan membuktikan tahu rahasia tanpa menyebutnya.',
+  fungsi: `**Tiga alat yang dibangun dari matematika yang sama: pangkat modulo prima.**
+
+Terpakai di:
+
+- **ElGamal** — dasar tanda tangan DSA dan banyak sistem pemungutan suara elektronik
+- **Berbagi rahasia** — kunci utama perusahaan yang baru terbuka kalau 3 dari 5 orang hadir
+- **Bukti tanpa pengetahuan** — masuk tanpa mengirim kata sandi, dan beberapa mata uang kripto
+- **Pascakuantum** — kenapa semua di atas sedang diganti`,
+  feynman: {
+    inti: `**Berbagi rahasia**: peta harta dilipat menjadi garis. Dua titik cukup untuk menarik garis lurus. Satu titik saja tidak memberi tahu apa pun, karena garis lewat satu titik bisa ke mana saja. Bagikan lima titik kepada lima orang, dan dua orang mana pun bisa menemukan hartanya.
+
+**Bukti tanpa pengetahuan**: gua berbentuk cincin dengan pintu rahasia di tengah. Kamu masuk dari kiri atau kanan. Temanmu berteriak "keluar dari kanan!" Kalau kamu selalu berhasil sepuluh kali, kamu pasti bisa membuka pintunya. Tetapi temanmu tetap tidak tahu mantranya.`,
+    istilah: [
+      {
+        awam: 'garis dari dua titik',
+        teknis: 'ambang (threshold)'
+      },
+      {
+        awam: 'satu titik milik satu orang',
+        teknis: 'share'
+      },
+      {
+        awam: 'teriakan acak temanmu',
+        teknis: 'tantangan (challenge)'
+      },
+      {
+        awam: 'yakin tanpa tahu mantranya',
+        teknis: 'zero-knowledge'
+      },
+      {
+        awam: 'angka sekali pakai',
+        teknis: 'nonce'
+      }
+    ],
+    uji: [
+      'Berapa titik yang dibutuhkan untuk skema 3 dari 5, dan kenapa?',
+      'Apa yang terjadi kalau nonce ElGamal atau Schnorr dipakai dua kali?',
+      'Kenapa tantangan harus dipilih setelah komitmen?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjalankan ketiganya dengan angka kecil, dan menunjukkan kebocoran saat nonce diulang.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung ElGamal dengan prima kecil',
+        isi: 'Pakai p = 467 dan g = 2. Kerjakan satu enkripsi di kertas.'
+      },
+      {
+        judul: 'Belah sebuah angka',
+        isi: 'Buat garis f(x) = rahasia + a·x. Bagikan f(1), f(2), dan f(3).'
+      },
+      {
+        judul: 'Satukan lagi',
+        isi: 'Ambil dua titik, tarik garisnya, lalu baca nilainya di x = 0.'
+      },
+      {
+        judul: 'Coba dengan satu titik',
+        isi: 'Cari garis untuk dua rahasia berbeda yang sama-sama melewati titik itu.'
+      },
+      {
+        judul: 'Jalankan Schnorr',
+        isi: 'Komitmen, tantangan, jawaban. Periksa persamaannya.'
+      },
+      {
+        judul: 'Ulangi noncenya',
+        isi: 'Pakai nonce yang sama untuk dua tantangan, lalu hitung kunci rahasianya.'
+      }
+    ],
+    cek: [
+      'Dua gabungan titik yang berbeda memberi rahasia yang sama',
+      'Schnorr palsu tidak lolos',
+      'Kamu bisa menghitung kunci dari nonce yang diulang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**ElGamal**
+
+- Kunci rahasia x, kunci publik y = gˣ mod p
+- Enkripsi: pilih k acak, kirim (gᵏ, m · yᵏ)
+- Dekripsi: bagi bagian kedua dengan (gᵏ)ˣ
+
+Karena k acak, pesan yang sama menghasilkan sandi berbeda setiap kali. Bayarannya: sandinya dua kali lebih panjang.
+
+**Kurva eliptik** memakai rumus yang sama, tetapi "pangkat" diganti penjumlahan titik pada kurva. Kunci 256 bit setara RSA 3072 bit, jadi cocok untuk ponsel dan kartu.
+
+**Shamir (k dari n)**
+
+Polinom derajat k − 1 ditentukan tepat oleh k titik. Rahasianya di x = 0. Dengan k − 1 titik, **setiap** rahasia masih sama mungkinnya. Jadi keamanannya mutlak, tidak bergantung pada kekuatan komputer.
+
+**Schnorr**
+
+| Langkah | Pembukti | Pemeriksa |
+|---|---|---|
+| Komitmen | kirim t = gʳ | |
+| Tantangan | | kirim c acak |
+| Jawaban | kirim s = r + c·x | periksa gˢ = t · yᶜ |
+
+Kalau tantangan dihitung dari hash, bukan dari lawan bicara, bukti ini berubah menjadi **tanda tangan** (cara Fiat-Shamir).
+
+**Pascakuantum**
+
+Komputer kuantum besar akan memecahkan RSA, Diffie-Hellman, ElGamal, dan kurva eliptik dengan algoritma Shor. NIST menerbitkan penggantinya pada 2024: **ML-KEM** (FIPS 203) untuk pertukaran kunci, serta **ML-DSA** (FIPS 204) dan **SLH-DSA** (FIPS 205) untuk tanda tangan. Shamir tidak terpengaruh.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `p, q, g, x = 23, 11, 2, 7                 # g berorde q
+r = 5                                      # nonce yang DIPAKAI DUA KALI
+s1, c1 = (r + 3 * x) % q, 3
+s2, c2 = (r + 8 * x) % q, 8
+print("kunci yang bocor:", (s1 - s2) * pow(c1 - c2, -1, q) % q, "| kunci asli:", x)`,
+      penjelasan: `Dua persamaan, dua yang tidak diketahui: r dan x. Kurangkan, dan r hilang.
+
+Kesalahan ini pernah terjadi sungguhan. Tanda tangan ECDSA di PlayStation 3 memakai nonce yang tetap, dan kunci rahasianya bisa dihitung orang.
+
+Karena itu skema modern seperti Ed25519 menurunkan nonce dari pesan dan kunci, tidak mengandalkan pembangkit acak.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(12)          # hanya supaya contoh ini bisa diulang; jangan dipakai untuk kunci sungguhan
+
+# ---------- 1. ElGamal ----------
+p, g = 467, 2
+x = 127
+y = pow(g, x, p)
+def enkripsi(m):
+    k = random.randrange(2, p - 1)
+    return pow(g, k, p), m * pow(y, k, p) % p
+def dekripsi(a, b):
+    return b * pow(pow(a, x, p), -1, p) % p
+print("== ElGamal, kunci publik", y, "==")
+for _ in range(2):
+    s = enkripsi(100)
+    print("pesan 100 ->", s, "->", dekripsi(*s))
+
+# ---------- 2. Shamir: 3 dari 5 ----------
+P = 2 ** 61 - 1
+def belah(rahasia, k, n):
+    koef = [rahasia] + [random.randrange(P) for _ in range(k - 1)]
+    return [(i, sum(c * pow(i, j, P) for j, c in enumerate(koef)) % P) for i in range(1, n + 1)]
+def satukan(titik):
+    total = 0
+    for i, (xi, yi) in enumerate(titik):
+        atas = bawah = 1
+        for j, (xj, _) in enumerate(titik):
+            if i != j:
+                atas, bawah = atas * -xj % P, bawah * (xi - xj) % P
+        total += yi * atas * pow(bawah, -1, P)
+    return total % P
+titik = belah(20261231, 3, 5)
+print("\n== Shamir 3 dari 5 ==")
+print("orang 1,2,3:", satukan(titik[:3]))
+print("orang 2,4,5:", satukan([titik[1], titik[3], titik[4]]))
+print("hanya 1,2  :", satukan(titik[:2]), "(angka tak berarti)")
+
+# ---------- 3. Schnorr ----------
+p2, q2, g2, x2 = 2039, 1019, 4, 777
+y2 = pow(g2, x2, p2)
+def lolos(tahu, putaran):
+    for _ in range(putaran):
+        c_tebak = random.randrange(2)
+        if tahu:
+            r = random.randrange(q2); t = pow(g2, r, p2)
+        else:                                  # penipu menyiapkan jawaban untuk tantangan tebakannya
+            s = random.randrange(q2); t = pow(g2, s, p2) * pow(y2, -c_tebak, p2) % p2
+        c = random.randrange(2)                # tantangan 0 atau 1
+        if tahu:
+            s = (r + c * x2) % q2
+        if pow(g2, s, p2) != t * pow(y2, c, p2) % p2:
+            return False
+    return True
+print("\n== Bukti tanpa pengetahuan, tantangan 0 atau 1 ==")
+print("yang tahu rahasianya lolos 10 putaran:", lolos(True, 10))
+for n in (1, 5, 10):
+    print("penipu,", n, "putaran:", sum(lolos(False, n) for _ in range(4000)) / 40, "% lolos")`
+  },
+  output: `== ElGamal, kunci publik 132 ==
+pesan 100 -> (287, 417) -> 100
+pesan 100 -> (353, 240) -> 100
+
+== Shamir 3 dari 5 ==
+orang 1,2,3: 20261231
+orang 2,4,5: 20261231
+hanya 1,2  : 692742665401362556 (angka tak berarti)
+
+== Bukti tanpa pengetahuan, tantangan 0 atau 1 ==
+yang tahu rahasianya lolos 10 putaran: True
+penipu, 1 putaran: 50.525 % lolos
+penipu, 5 putaran: 3.65 % lolos
+penipu, 10 putaran: 0.125 % lolos`,
+  proyek: [
+    {
+      nama: 'Kunci yang dipegang satu orang (tugas Blockchain, Keamanan Informasi)',
+      isi: 'Aplikasi peraga verifikasi sertifikat yang kubuat belum memakai kunci penerbit. Kalau dikembangkan, setiap sertifikat sebaiknya ditandatangani. Tetapi itu melahirkan pertanyaan baru: siapa yang memegang kuncinya? Kalau satu orang, ia bisa menerbitkan apa saja, dan kalau kuncinya hilang, semuanya berhenti. Dengan Shamir 2 dari 3, kunci itu bisa dibagi ke tiga orang: satu orang nakal tidak cukup, dan satu orang yang kehilangan bagiannya tidak menghentikan semuanya. Ini gagasan pengembangan, belum ada di aplikasinya.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai ulang nonce.',
+      kenapa: 'Dua persamaan dengan nonce yang sama langsung membuka kunci rahasia.',
+      benar: 'Ambil nonce baru dari CSPRNG, atau pakai skema deterministik seperti Ed25519.'
+    },
+    {
+      salah: 'Membelah kunci dengan memotong teksnya menjadi tiga.',
+      kenapa: 'Setiap orang tahu sepertiga kuncinya, sehingga sisanya jauh lebih mudah ditebak. Kehilangan satu bagian juga berarti kehilangan semuanya.',
+      benar: 'Pakai Shamir: sebelum ambangnya tercapai, tidak ada informasi yang bocor.'
+    },
+    {
+      salah: 'Menulis sendiri kripto semacam ini untuk produk sungguhan.',
+      kenapa: 'Angka kecil, waktu proses yang bocor, dan pemeriksaan yang terlewat membuatnya rapuh.',
+      benar: 'Pakai pustaka yang sudah diaudit. Kode di sini hanya untuk memahami.'
+    }
+  ],
+  analogi: `**Shamir** seperti brankas bank dengan beberapa kunci. Manajer sendirian tidak bisa membukanya, tetapi manajer yang sakit juga tidak membuat bank tutup.
+
+**Bukti tanpa pengetahuan** seperti membuktikan kepada temanmu yang buta warna bahwa dua bola berbeda warna. Ia menyembunyikannya di belakang punggung, kadang menukarnya, lalu bertanya "kutukar atau tidak?" Kamu selalu benar. Ia yakin bolanya berbeda, tetapi tetap tidak tahu mana yang merah.`,
+  latihan: [
+    'Kerjakan ElGamal dengan p = 23, g = 5, x = 6, k = 3, dan m = 10.',
+    'Buat skema 2 dari 3 dengan rahasia 7 memakai modulo 11, lalu satukan dari dua titik.',
+    'Hitung peluang penipu lolos setelah 20 putaran.',
+    'Kenapa Shamir tetap aman walaupun ada komputer kuantum?'
   ]
 });

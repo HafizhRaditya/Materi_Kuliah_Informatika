@@ -27,6 +27,11 @@
    hasil eksekusinya. Percobaan di "Dari Proyekku" dijalankan
    ulang untuk catatan ini memakai angka atau aturan dari tugas
    kuliah; percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Rekonsiliasi Bank, Kas Kecil, PPN & Utang
+   - Jurnal Penutup, Perusahaan Dagang & Siklus Lengkap
    ============================================================ */
 
 TOPICS.push({
@@ -1597,5 +1602,529 @@ Bensin dibagi rata berempat, padahal satu orang minta diantar memutar lima kilom
     'Cari tawaran terendah yang masih layak saat kapasitasnya 1.100.',
     'Buat contoh di mana menutup satu bagian memang benar.',
     'Pilih satu keputusanmu yang bertahan karena "sayang sudah telanjur". Apa biaya relevannya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-kas-pajak',
+  judul: 'Rekonsiliasi Bank, Kas Kecil, PPN & Utang',
+  kategori: 'akun',
+  tag: [
+    'rekonsiliasi bank',
+    'kas kecil',
+    'imprest',
+    'PPN',
+    'PPh final',
+    'utang bank',
+    'anuitas',
+    'obligasi',
+    'jurnal khusus'
+  ],
+  ringkas: 'Urusan uang sehari-hari: mencocokkan bank, mengelola kas kecil, memungut pajak, dan mencicil utang.',
+  fungsi: `**Yang dikerjakan bagian keuangan setiap minggu, di luar laporan besar.**
+
+Terpakai di:
+
+- **Ujian Pengantar Akuntansi** — rekonsiliasi bank dan kas kecil hampir selalu keluar
+- **Membuat aplikasi kasir atau keuangan** — PPN dan cicilan harus tepat sampai rupiah
+- **Usaha sendiri** — tahu pajak apa yang berlaku`,
+  feynman: {
+    inti: `**Rekonsiliasi bank**: kamu dan temanmu sama-sama mencatat utang. Catatannya beda. Belum tentu ada yang curang. Mungkin kamu sudah mencatat, dan ia **belum tahu**. Jadi betulkan masing-masing sampai bertemu di angka yang sama.
+
+**Kas kecil**: toples berisi Rp500 ribu untuk beli air dan bensin. Aturannya: uang + struk **selalu** Rp500 ribu. Kalau tidak, ada yang hilang.
+
+**PPN**: kamu hanya **dititipi** pajak oleh pembeli. Pajak yang kamu bayar saat kulakan boleh dikurangkan. Sisanya disetor.
+
+**Cicilan**: jumlah yang sama setiap bulan, tetapi isinya berubah. Awalnya hampir semua bunga, akhirnya hampir semua pokok.`,
+    istilah: [
+      {
+        awam: 'ia belum tahu',
+        teknis: 'setoran dalam perjalanan, cek beredar'
+      },
+      {
+        awam: 'uang + struk selalu tetap',
+        teknis: 'sistem dana tetap (imprest)'
+      },
+      {
+        awam: 'pajak titipan dari pembeli',
+        teknis: 'PPN keluaran'
+      },
+      {
+        awam: 'pajak yang kubayar saat kulakan',
+        teknis: 'PPN masukan'
+      },
+      {
+        awam: 'cicilan yang isinya berubah',
+        teknis: 'anuitas'
+      }
+    ],
+    uji: [
+      'Mana dari selisih bank yang perlu dijurnal, dan mana yang tidak?',
+      'Kenapa PPN bukan pendapatan dan bukan beban penjual?',
+      'Kenapa di awal cicilan pokoknya hampir tidak berkurang?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat rekonsiliasi bank, mengisi ulang kas kecil, menghitung PPN, dan menyusun tabel cicilan.',
+    alat: [
+      'Spreadsheet atau Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Cocokkan satu per satu',
+        isi: 'Rekening koran dan buku kas. Tandai yang ada di keduanya.'
+      },
+      {
+        judul: 'Betulkan sisi bank',
+        isi: 'Tambah setoran yang belum masuk, kurangi cek yang belum dicairkan.'
+      },
+      {
+        judul: 'Betulkan sisi buku',
+        isi: 'Biaya administrasi, bunga, dan salah catat.'
+      },
+      {
+        judul: 'Jurnal hanya sisi buku',
+        isi: 'Yang di sisi bank akan beres sendiri.'
+      },
+      {
+        judul: 'Isi ulang kas kecil',
+        isi: 'Jumlahkan struknya. Isi sebesar itu, bukan jumlah bulat.'
+      },
+      {
+        judul: 'Hitung PPN satu bulan',
+        isi: 'Keluaran dikurangi masukan.'
+      },
+      {
+        judul: 'Buat tabel cicilan',
+        isi: 'Bunga dihitung dari sisa pokok. Saldo akhir harus nol.'
+      }
+    ],
+    cek: [
+      'Kedua saldo yang sudah dibetulkan sama persis',
+      'Uang dan struk kas kecil genap',
+      'Saldo terakhir cicilan nol'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Rekonsiliasi bank**
+
+| Selisih | Dibetulkan di | Dijurnal? |
+|---|---|---|
+| Setoran dalam perjalanan | bank (+) | tidak |
+| Cek beredar | bank (−) | tidak |
+| Biaya administrasi | buku (−) | ya |
+| Bunga atau transfer masuk | buku (+) | ya |
+| Salah catat di buku | buku (±) | ya |
+
+**Kas kecil (dana tetap)**: jurnal hanya saat dibentuk dan saat **diisi ulang**. Pengeluaran kecil cukup dikumpulkan struknya.
+
+**PPN**
+
+- PPN terutang = PPN keluaran − PPN masukan
+- Sejak 2025 tarif di undang-undang **12%**. Untuk barang dan jasa yang **bukan mewah**, dasar pengenaannya 11/12 dari harga (PMK 131/2024), sehingga beban sebenarnya **11%**.
+- Yang memungut hanya **Pengusaha Kena Pajak**. Omzet sampai Rp4,8 miliar setahun boleh tidak mendaftar.
+
+**PPh final UMKM**
+
+- **0,5%** dari omzet, untuk omzet sampai Rp4,8 miliar setahun (PP 55/2022, diubah dengan PP 20/2026)
+- Orang pribadi: Rp500 juta pertama setahun tidak dikenai
+
+Aturan siapa yang boleh memakai dan sampai kapan sudah beberapa kali berubah. Untuk urusan sungguhan, periksa situs DJP. Halaman ini hanya bahan belajar.
+
+**Utang jangka panjang**
+
+- **Anuitas**: cicilan tetap = P × i / (1 − (1 + i)⁻ⁿ)
+- Bagian yang jatuh tempo dalam setahun dipindah ke **utang lancar**
+- **Obligasi**: utang yang dipecah dan dijual. Kalau bunga pasar lebih tinggi dari kupon, harganya di bawah nominal (**diskonto**).
+
+**Jurnal khusus**: penjualan kredit, pembelian kredit, penerimaan kas, dan pengeluaran kas dicatat di buku terpisah. Yang tidak cocok masuk jurnal umum.
+
+**Bunga flat dan efektif**: "bunga flat 1% per bulan" dihitung dari pokok **awal** terus-menerus. Bunga sebenarnya jauh lebih tinggi, bisa mendekati dua kali lipatnya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `harga = 250000
+dpp = harga * 11 / 12
+print("dasar %.2f  PPN %.0f  dibayar pembeli %.0f" % (dpp, dpp * 0.12, harga + dpp * 0.12))
+
+termasuk = 277500                                 # harga di label sudah termasuk pajak
+print("dari harga termasuk pajak: harga asli %.0f, PPN %.0f" % (termasuk / 1.11, termasuk - termasuk / 1.11))
+print("cara yang salah: 11%% x %d = %.0f" % (termasuk, termasuk * 0.11))`,
+      penjelasan: `Baris terakhir adalah kesalahan yang sangat umum. Kalau harga sudah **termasuk** pajak, pajaknya bukan 11% dari angka itu, melainkan 11/111-nya.
+
+Untuk aplikasi kasir, simpan harga dan pajak sebagai bilangan bulat rupiah, bukan pecahan. Tentukan juga pembulatannya di satu tempat saja: per barang atau per struk. Kalau dicampur, totalnya selisih beberapa rupiah dan tidak ada yang bisa menemukan sebabnya.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Rekonsiliasi bank ----------
+buku = [("S1", 5000000), ("C101", -1200000), ("S2", 2500000), ("C102", -750000), ("C103", -540000), ("S3", 1800000)]
+bank = [("S1", 5000000), ("C101", -1200000), ("S2", 2500000), ("C103", -450000), ("ADM", -15000), ("BUNGA", 8200)]
+b, k = dict(buku), dict(bank)
+saldo_buku, saldo_bank = sum(b.values()), sum(k.values())
+di_bank = {i: v for i, v in b.items() if i not in k}
+di_buku = {i: v for i, v in k.items() if i not in b}
+salah = {i: k[i] - b[i] for i in b if i in k and k[i] != b[i]}
+print("== Rekonsiliasi bank ==")
+print("saldo buku %d | saldo bank %d | selisih %d" % (saldo_buku, saldo_bank, saldo_buku - saldo_bank))
+print("belum dikenal bank :", di_bank)
+print("belum ada di buku  :", di_buku, "| salah catat:", salah)
+A, B = saldo_bank + sum(di_bank.values()), saldo_buku + sum(di_buku.values()) + sum(salah.values())
+print("setelah dibetulkan : bank %d, buku %d, cocok: %s" % (A, B, A == B))
+
+# ---------- 2. Kas kecil ----------
+DANA, struk, tunai = 500000, {"bensin": 120000, "air galon": 57000, "fotokopi": 43500}, 275000
+pakai = sum(struk.values()); beda = DANA - pakai - tunai
+print("\n== Kas kecil ==\nstruk %d + tunai %d = %d dari %d -> selisih %d" % (pakai, tunai, pakai + tunai, DANA, beda))
+print("isi ulang %d: beban %d, selisih kas %d" % (DANA - tunai, pakai, beda))
+
+# ---------- 3. PPN dan PPh final ----------
+ppn = lambda harga: round(harga * 11 / 12 * 0.12)
+jual, beli = [12000000, 8500000, 4000000], [9000000, 3000000]
+print("\n== PPN sebulan ==\nkeluaran %d - masukan %d = disetor %d" % (sum(map(ppn, jual)), sum(map(ppn, beli)), sum(map(ppn, jual)) - sum(map(ppn, beli))))
+omzet, sudah, total = [70e6] * 12, 0, 0
+for bulan, o in enumerate(omzet, 1):
+    kena = max(0, sudah + o - 500e6) - max(0, sudah - 500e6); sudah += o; total += kena * 0.005
+    if kena and kena < o: print("PPh final orang pribadi: mulai kena di bulan ke-%d, baru dari %d" % (bulan, kena))
+print("setahun omzet %d -> PPh final %d" % (sum(omzet), total))
+
+# ---------- 4. Cicilan anuitas ----------
+def tabel(P, i, n):
+    c, s, baris = P * i / (1 - (1 + i) ** -n), P, []
+    for t in range(1, n + 1):
+        bunga = s * i; s -= c - bunga; baris.append((t, c, bunga, c - bunga, s))
+    return baris
+T = tabel(100e6, 0.01, 60)
+print("\n== Pinjaman 100 juta, 1% per bulan dari sisa pokok, 60 bulan ==\nbulan   cicilan     bunga     pokok      sisa")
+for t in (1, 30, 60): print("%5d %9.0f %9.0f %9.0f %9.0f" % T[t - 1])
+print("sisa pokok yang jatuh tempo tahun depan (utang lancar): %.0f" % (T[0][4] + T[0][3] - T[11][4]))
+flat = 100e6 / 60 + 100e6 * 0.01                                       # bunga flat 1%
+a, z = 0.0, 0.1
+for _ in range(80):                                                     # cari bunga efektifnya
+    m = (a + z) / 2
+    a, z = (m, z) if 100e6 * m / (1 - (1 + m) ** -60) < flat else (a, m)
+print("flat 1%% per bulan: cicilan %.0f, bunga sebenarnya %.2f%% per bulan" % (flat, m * 100))
+
+# ---------- 5. Harga obligasi ----------
+harga = lambda pasar: sum(80 / (1 + pasar) ** t for t in range(1, 6)) + 1000 / (1 + pasar) ** 5
+print("\n== Obligasi nominal 1000, kupon 8%, 5 tahun ==\n" + "  ".join("bunga pasar %d%%: %.0f" % (p * 100, harga(p)) for p in (0.06, 0.08, 0.10)))`
+  },
+  output: `== Rekonsiliasi bank ==
+saldo buku 6810000 | saldo bank 5843200 | selisih 966800
+belum dikenal bank : {'C102': -750000, 'S3': 1800000}
+belum ada di buku  : {'ADM': -15000, 'BUNGA': 8200} | salah catat: {'C103': 90000}
+setelah dibetulkan : bank 6893200, buku 6893200, cocok: True
+
+== Kas kecil ==
+struk 220500 + tunai 275000 = 495500 dari 500000 -> selisih 4500
+isi ulang 225000: beban 220500, selisih kas 4500
+
+== PPN sebulan ==
+keluaran 2695000 - masukan 1320000 = disetor 1375000
+PPh final orang pribadi: mulai kena di bulan ke-8, baru dari 60000000
+setahun omzet 840000000 -> PPh final 1700000
+
+== Pinjaman 100 juta, 1% per bulan dari sisa pokok, 60 bulan ==
+bulan   cicilan     bunga     pokok      sisa
+    1   2224445   1000000   1224445  98775555
+   30   2224445    590418   1634026  57407822
+   60   2224445     22024   2202421         0
+sisa pokok yang jatuh tempo tahun depan (utang lancar): 15529024
+flat 1% per bulan: cicilan 2666667, bunga sebenarnya 1.69% per bulan
+
+== Obligasi nominal 1000, kupon 8%, 5 tahun ==
+bunga pasar 6%: 1084  bunga pasar 8%: 1000  bunga pasar 10%: 924`,
+  proyek: [
+    {
+      nama: 'Selisih yang ada penjelasannya (percobaan untuk catatan ini)',
+      isi: `Saat menyusun contoh rekonsiliasi, aku sengaja menukar dua angka: 450.000 tercatat 540.000. Selisihnya 90.000, dan **habis dibagi 9**. Itu trik lama akuntan: selisih yang habis dibagi 9 sering berarti ada angka yang tertukar.
+
+Bunga flat adalah kejutan yang lebih pribadi. "Satu persen" di brosur ternyata sekitar 1,7% per bulan kalau dihitung dari sisa utang. Ini kusimpan untuk dipakai di luar kuliah.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menjurnal cek yang belum dicairkan.',
+      kenapa: 'Cek itu sudah tercatat di buku. Banknya yang belum tahu.',
+      benar: 'Jurnal hanya penyesuaian di sisi buku.'
+    },
+    {
+      salah: 'Mencatat PPN yang dipungut sebagai pendapatan.',
+      kenapa: 'Itu uang titipan, dan omzetmu terlihat lebih besar dari sebenarnya.',
+      benar: 'Catat sebagai utang pajak sampai disetor.'
+    },
+    {
+      salah: 'Membandingkan pinjaman dari persentase bunganya saja.',
+      kenapa: 'Flat, efektif, dan biaya di muka tidak bisa dibandingkan langsung.',
+      benar: 'Bandingkan total yang dibayar, atau hitung bunga efektifnya.'
+    }
+  ],
+  analogi: `**Rekonsiliasi** seperti dua orang mencocokkan jam. Bukan mencari siapa yang salah, tetapi mencari tahu kenapa berbeda.
+
+**PPN** seperti kamu menalangi iuran kelas. Uangnya lewat tanganmu, tetapi bukan milikmu.
+
+**Cicilan** seperti menguras bak yang bocor masuk. Di awal, hampir semua yang kamu timba hanya mengimbangi air yang masuk. Makin surut baknya, makin terasa hasilnya.`,
+  latihan: [
+    'Buat rekonsiliasi: saldo bank 8.200.000, buku 7.650.000, cek beredar 900.000, setoran dalam perjalanan 400.000, biaya bank 25.000, dan transfer masuk 75.000.',
+    'Hitung PPN dari harga label Rp55.500 yang sudah termasuk pajak.',
+    'Susun tabel cicilan Rp12 juta, 1% per bulan, 3 kali bayar.',
+    'Cari satu iklan pinjaman, lalu hitung bunga efektifnya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'akun-tutup-buku',
+  judul: 'Jurnal Penutup, Perusahaan Dagang & Siklus Lengkap',
+  kategori: 'akun',
+  tag: [
+    'jurnal penutup',
+    'jurnal pembalik',
+    'perusahaan dagang',
+    'siklus akuntansi',
+    'neraca lajur',
+    'retur',
+    'diskon',
+    'perubahan ekuitas',
+    'akun nominal'
+  ],
+  ringkas: 'Menutup satu periode sampai siap dibuka lagi, lengkap dengan akun khas toko.',
+  fungsi: `**Tahap terakhir yang sering terlewat: mengosongkan papan skor sebelum pertandingan berikutnya.**
+
+Terpakai di:
+
+- **Ujian dan praktikum** — satu siklus lengkap dari bukti sampai neraca penutup
+- **Aplikasi akuntansi** — fitur "tutup buku" yang tidak boleh salah
+- **Toko** — retur, potongan, dan ongkos angkut`,
+  feynman: {
+    inti: `Papan skor bola menunjukkan gol **pertandingan ini**. Setelah selesai, skornya dicatat di klasemen, lalu papannya **dikosongkan**.
+
+- **Papan skor**: pendapatan, beban, prive. Mulai dari nol setiap periode.
+- **Klasemen**: kas, utang, modal. Terus berlanjut.
+
+**Jurnal penutup** adalah memindahkan skor ke klasemen dan mengosongkan papannya.
+
+Kalau lupa, laba tahun ini bercampur dengan laba tahun lalu.`,
+    istilah: [
+      {
+        awam: 'papan skor',
+        teknis: 'akun nominal (sementara)'
+      },
+      {
+        awam: 'klasemen',
+        teknis: 'akun riil (permanen)'
+      },
+      {
+        awam: 'memindahkan skor',
+        teknis: 'jurnal penutup'
+      },
+      {
+        awam: 'wadah sebelum masuk klasemen',
+        teknis: 'ikhtisar laba rugi'
+      },
+      {
+        awam: 'membalik catatan akhir tahun',
+        teknis: 'jurnal pembalik'
+      }
+    ],
+    uji: [
+      'Akun mana yang masih punya saldo setelah penutupan?',
+      'Kenapa prive ditutup ke modal, bukan ke ikhtisar laba rugi?',
+      'Apa gunanya jurnal pembalik, dan apakah wajib?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyelesaikan satu siklus akuntansi toko, dari transaksi sampai neraca saldo setelah penutupan.',
+    alat: [
+      'Buku berkolom atau spreadsheet',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Kelompokkan akunnya',
+        isi: 'Nominal atau riil? Tulis di samping setiap akun.'
+      },
+      {
+        judul: 'Catat transaksi toko',
+        isi: 'Beli, jual, retur, potongan, dan ongkos.'
+      },
+      {
+        judul: 'Buat penyesuaian',
+        isi: 'Sewa terpakai dan persediaan akhir.'
+      },
+      {
+        judul: 'Susun laporannya',
+        isi: 'Laba rugi, perubahan ekuitas, lalu neraca. Urutannya tidak bisa ditukar.'
+      },
+      {
+        judul: 'Tulis empat jurnal penutup',
+        isi: 'Pendapatan, beban, laba, dan prive.'
+      },
+      {
+        judul: 'Periksa neraca saldo sekali lagi',
+        isi: 'Hanya akun riil yang tersisa.'
+      }
+    ],
+    cek: [
+      'Semua akun nominal bersaldo nol',
+      'Modal akhir sama dengan yang di laporan perubahan ekuitas',
+      'Neraca seimbang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Siklus lengkap**
+
+- Bukti transaksi → jurnal → buku besar → neraca saldo
+- Penyesuaian → laporan keuangan
+- **Penutup** → neraca saldo setelah penutupan → (pembalik) → periode baru
+
+**Empat jurnal penutup**
+
+| Ditutup | Debit | Kredit |
+|---|---|---|
+| Pendapatan | Pendapatan | Ikhtisar laba rugi |
+| Beban | Ikhtisar laba rugi | Beban |
+| Laba | Ikhtisar laba rugi | Modal |
+| Prive | Modal | Prive |
+
+**Akun khas perusahaan dagang**
+
+- Penjualan, **retur penjualan**, **potongan penjualan** (keduanya mengurangi penjualan)
+- Beban pokok penjualan
+- Beban angkut keluar. Ongkos angkut **masuk** menjadi bagian harga persediaan.
+
+**Dua cara mencatat persediaan**
+
+| | Perpetual | Periodik |
+|---|---|---|
+| Beban pokok | dicatat setiap penjualan | dihitung di akhir |
+| Butuh | sistem kasir | hitung fisik |
+| Barang hilang | terlihat sebagai selisih | tersembunyi di beban pokok |
+
+Rumus periodik: persediaan awal + pembelian bersih − persediaan akhir.
+
+**Syarat pembayaran 2/10, n/30**: potongan 2% kalau dibayar dalam 10 hari, lunas paling lambat 30 hari.
+
+**Laporan perubahan ekuitas**: modal awal + laba − prive = modal akhir. Ia jembatan antara laba rugi dan neraca.
+
+**Jurnal pembalik** dibuat di hari pertama periode baru untuk penyesuaian tertentu, misalnya gaji terutang. Tidak wajib, tetapi membuat pencatatan berikutnya bisa dilakukan seperti biasa.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `beban_gaji, utang_gaji = 0, 3000000                  # tahun lalu: gaji terutang 3 juta sudah menjadi beban
+beban_gaji -= 3000000; utang_gaji -= 3000000         # 1 Januari: jurnal pembalik
+beban_gaji += 5000000                                # gajian biasa: beban 5 juta, kas 5 juta
+print("beban gaji tahun ini:", beban_gaji, "| utang tersisa:", utang_gaji)`,
+      penjelasan: `Petugas yang membayar gaji tidak perlu tahu bahwa sebagian adalah beban tahun lalu. Ia mencatat seperti biasa, dan hasilnya tetap benar: hanya 2 juta yang menjadi beban tahun ini.
+
+Tanpa pembalik, ia harus ingat memecah pembayaran menjadi dua akun. Itu mudah terlupa di bulan Januari yang sibuk.
+
+Di aplikasi modern, pembalik biasanya dibuat otomatis dari penyesuaian yang ditandai.`
+    }
+  ],
+  kode: {
+    python: String.raw`from collections import defaultdict
+S = defaultdict(int)                                    # debit positif, kredit negatif
+JENIS = {"Kas": "R", "Piutang": "R", "Persediaan": "R", "Sewa dimuka": "R", "Utang": "R", "Modal": "R",
+         "Penjualan": "N", "Retur": "N", "Potongan": "N", "Beban pokok": "N", "Beban angkut": "N", "Beban sewa": "N", "Prive": "N", "Ikhtisar": "N"}
+def jurnal(ket, **akun):
+    baris = {k.replace("_", " "): v for k, v in akun.items()}
+    assert sum(baris.values()) == 0, "tidak seimbang: " + ket
+    for a, v in baris.items(): assert a in JENIS, a; S[a] += v
+
+# ---------- Transaksi toko sebulan (ribu rupiah, perpetual) ----------
+jurnal("setor modal", Kas=50000, Modal=-50000)
+jurnal("sewa 5 bulan", Sewa_dimuka=10000, Kas=-10000)
+jurnal("beli 100 unit @200 kredit", Persediaan=20000, Utang=-20000)
+jurnal("ongkos angkut masuk", Persediaan=1000, Kas=-1000)              # harga pokok menjadi 210
+jurnal("jual 60 unit @350 kredit 2/10", Piutang=21000, Penjualan=-21000)
+jurnal("beban pokoknya", Beban_pokok=12600, Persediaan=-12600)
+jurnal("retur 4 unit", Retur=1400, Piutang=-1400)
+jurnal("barang kembali", Persediaan=840, Beban_pokok=-840)
+jurnal("dibayar hari ke-8, potongan 2%", Kas=19208, Potongan=392, Piutang=-19600)
+jurnal("ongkos kirim ke pembeli", Beban_angkut=500, Kas=-500)
+jurnal("bayar utang", Utang=12000, Kas=-12000)
+jurnal("prive", Prive=1500, Kas=-1500)
+# ---------- Penyesuaian ----------
+jurnal("sewa sebulan", Beban_sewa=2000, Sewa_dimuka=-2000)
+fisik = 42
+jurnal("2 unit hilang", Beban_pokok=(44 - fisik) * 210, Persediaan=-(44 - fisik) * 210)
+
+bersih = -S["Penjualan"] - S["Retur"] - S["Potongan"]
+kotor = bersih - S["Beban pokok"]; laba = kotor - S["Beban angkut"] - S["Beban sewa"]
+print("== Laba rugi (ribu) ==\npenjualan bersih %d | beban pokok %d | laba kotor %d | laba bersih %d" % (bersih, S["Beban pokok"], kotor, laba))
+modal_akhir = -S["Modal"] + laba - S["Prive"]
+print("== Perubahan ekuitas ==\n%d + %d - %d = %d" % (-S["Modal"], laba, S["Prive"], modal_akhir))
+
+# ---------- Penutup ----------
+print("\n== Jurnal penutup ==")
+def tutup(akun, ke):
+    v = S[akun]; S[akun] -= v; S[ke] += v
+    print("%-12s -> %-9s %6d" % (akun, ke, abs(v)))
+for a in ("Penjualan", "Retur", "Potongan", "Beban pokok", "Beban angkut", "Beban sewa"): tutup(a, "Ikhtisar")
+tutup("Ikhtisar", "Modal"); tutup("Prive", "Modal")
+print("\n== Neraca saldo setelah penutupan ==")
+for a, v in S.items():
+    if v: print("%-12s %7s %7s" % (a, v if v > 0 else "", -v if v < 0 else ""))
+print("akun nominal kosong semua:", all(S[a] == 0 for a, j in JENIS.items() if j == "N"), "| modal cocok:", -S["Modal"] == modal_akhir, "| seimbang:", sum(S.values()) == 0)
+
+# ---------- Kalau lupa menutup ----------
+print("\nbulan depan penjualan 18000. Laporan menampilkan: ditutup 18000, lupa ditutup %d" % (18000 + 21000))`
+  },
+  output: `== Laba rugi (ribu) ==
+penjualan bersih 19208 | beban pokok 12180 | laba kotor 7028 | laba bersih 4528
+== Perubahan ekuitas ==
+50000 + 4528 - 1500 = 53028
+
+== Jurnal penutup ==
+Penjualan    -> Ikhtisar   21000
+Retur        -> Ikhtisar    1400
+Potongan     -> Ikhtisar     392
+Beban pokok  -> Ikhtisar   12180
+Beban angkut -> Ikhtisar     500
+Beban sewa   -> Ikhtisar    2000
+Ikhtisar     -> Modal       4528
+Prive        -> Modal       1500
+
+== Neraca saldo setelah penutupan ==
+Kas            44208        
+Modal                  53028
+Sewa dimuka     8000        
+Persediaan      8820        
+Utang                   8000
+akun nominal kosong semua: True | modal cocok: True | seimbang: True
+
+bulan depan penjualan 18000. Laporan menampilkan: ditutup 18000, lupa ditutup 39000`,
+  proyek: [
+    {
+      nama: 'Tombol "tutup buku" yang menakutkan (percobaan untuk catatan ini)',
+      isi: `Sebelum menulis halaman ini, aku mengira tutup buku berarti menghapus transaksi. Ternyata tidak ada yang dihapus. Yang terjadi hanya **satu jurnal lagi**, dan semua catatan lama tetap ada.
+
+Itu pelajaran perancangan yang bagus: di aplikasi keuangan, periode yang sudah ditutup sebaiknya **dikunci**, bukan dihapus. Kalau ada kesalahan, dibetulkan dengan jurnal baru di periode sekarang.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menutup akun kas, piutang, atau utang.',
+      kenapa: 'Uang dan utangmu tidak hilang hanya karena tahun berganti.',
+      benar: 'Tutup hanya akun nominal dan prive.'
+    },
+    {
+      salah: 'Memasukkan ongkos kirim ke pembeli ke harga persediaan.',
+      kenapa: 'Barangnya sudah dijual. Ongkos itu beban penjualan.',
+      benar: 'Angkut masuk menambah persediaan, angkut keluar menjadi beban.'
+    },
+    {
+      salah: 'Menghitung potongan 2% dari nilai sebelum retur.',
+      kenapa: 'Pembeli mendapat potongan untuk barang yang ia kembalikan.',
+      benar: 'Kurangi returnya dulu.'
+    }
+  ],
+  analogi: `Lomba lari tahunan di kampung.
+
+Setiap tahun stopwatch **dinolkan**. Kalau tidak, pemenang tahun ini harus mengalahkan catatan dua tahun yang dijumlahkan. Tetapi nama juara tetap ditulis di papan kehormatan, yang tidak pernah dihapus. **Stopwatch** adalah pendapatan dan beban. **Papan kehormatan** adalah modal.`,
+  latihan: [
+    'Tulis empat jurnal penutup: pendapatan 80, beban 55, prive 10.',
+    'Pembelian 500, retur 40, syarat 3/10. Berapa yang dibayar pada hari ke-9?',
+    'Hitung beban pokok periodik: awal 30, pembelian bersih 200, akhir 45.',
+    'Rancang tabel basis data yang mencegah transaksi masuk ke periode yang sudah ditutup.'
   ]
 });

@@ -26,6 +26,11 @@
    batu-gunting-kertas dari praktikum Kecerdasan Buatan yang
    diperkecil dan dijadikan abu-abu; percobaan itu bukan bagian
    dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Transformasi Geometri, Interpolasi & Hough
+   - Tekstur GLCM, Watershed & Wavelet
    ============================================================ */
 
 TOPICS.push({
@@ -2363,5 +2368,514 @@ Aku belum mencobanya. Tetapi sekarang aku tahu apa yang mau dicoba, dan itu yang
     'Buat latar bergradasi. Berapa ketepatan tiga ciri sekarang?',
     'Hitung ketepatan per kelas dari matriks di "Dari Proyekku".',
     'Ubah jendela tetangga menjadi 7 × 7. Apa yang hilang dari peta?'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-geometri',
+  judul: 'Transformasi Geometri, Interpolasi & Hough',
+  kategori: 'citra',
+  tag: [
+    'transformasi geometri',
+    'rotasi',
+    'skala',
+    'interpolasi bilinear',
+    'homografi',
+    'transformasi Hough',
+    'affine'
+  ],
+  ringkas: 'Memutar dan memperbesar gambar tanpa meninggalkan lubang, dan menemukan garis lurus di antara titik-titik tepi.',
+  fungsi: `**Dua kemampuan dasar yang dipakai setiap kali ponselmu memindai dokumen.**
+
+Pertama menemukan empat sisi kertasnya (Hough), lalu meluruskannya (transformasi).
+
+Terpakai di:
+
+- **Pemindai dokumen** — meluruskan foto miring
+- **Mobil otonom** — menemukan garis jalan
+- **Augmentasi data** — memutar dan menggeser gambar latih
+- **Menggabungkan foto** — panorama`,
+  feynman: {
+    inti: `**Memutar gambar**: jangan memindahkan setiap piksel ke tempat barunya, karena hasilnya berlubang. Lakukan **terbalik**: untuk setiap petak kosong di gambar baru, tanyakan "aku dulu berasal dari mana?"
+
+**Interpolasi**: jawabannya sering jatuh di **antara** empat piksel. Ambil campurannya. Yang lebih dekat, lebih banyak pengaruhnya.
+
+**Hough**: setiap titik tepi adalah saksi. Kamu bertanya, "garis mana saja yang mungkin melewatimu?" Setiap saksi menyebut banyak garis. Garis yang disebut **paling banyak saksi** itulah garis sesungguhnya, walaupun ada saksi yang ngawur.`,
+    istilah: [
+      {
+        awam: 'bertanya "aku berasal dari mana"',
+        teknis: 'pemetaan balik'
+      },
+      {
+        awam: 'campuran empat tetangga',
+        teknis: 'interpolasi bilinear'
+      },
+      {
+        awam: 'saksi yang menyebut garis',
+        teknis: 'pemungutan suara'
+      },
+      {
+        awam: 'kotak penghitung suara',
+        teknis: 'akumulator Hough'
+      },
+      {
+        awam: 'meluruskan foto miring',
+        teknis: 'transformasi perspektif'
+      }
+    ],
+    uji: [
+      'Kenapa pemetaan maju menghasilkan lubang?',
+      'Kenapa garis di Hough ditulis dengan sudut dan jarak, bukan y = mx + c?',
+      'Berapa titik yang dibutuhkan untuk menentukan transformasi perspektif?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memutar gambar kecil dengan benar, dan menemukan sebuah garis dengan pemungutan suara.',
+    alat: [
+      'Python 3',
+      'OpenCV untuk proyek sungguhan (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Putar dengan cara yang salah dulu',
+        isi: 'Pindahkan tiap piksel, lalu hitung lubangnya.'
+      },
+      {
+        judul: 'Putar dengan pemetaan balik',
+        isi: 'Pakai sudut **negatif** untuk mencari asalnya.'
+      },
+      {
+        judul: 'Hitung satu interpolasi',
+        isi: 'Empat tetangga bernilai 10, 20, 30, 40, di titik (0,25; 0,5).'
+      },
+      {
+        judul: 'Buat akumulator',
+        isi: 'Untuk setiap titik dan setiap sudut, hitung ρ, lalu tambah satu suara.'
+      },
+      {
+        judul: 'Tambahkan titik pengganggu',
+        isi: 'Pastikan garisnya tetap menang.'
+      },
+      {
+        judul: 'Coba pada foto',
+        isi: '`cv2.HoughLinesP` lalu `cv2.warpPerspective`.'
+      }
+    ],
+    cek: [
+      'Tidak ada lubang di hasil pemetaan balik',
+      'Interpolasi tanganmu menghasilkan 22,5',
+      'Puncak akumulator cocok dengan garis yang kamu gambar'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Matriks transformasi** (koordinat homogen, supaya geser juga bisa ditulis sebagai perkalian)
+
+| Jenis | Derajat bebas | Yang terjaga |
+|---|---|---|
+| Geser + putar (kaku) | 3 | jarak dan sudut |
+| + skala seragam (serupa) | 4 | sudut |
+| Affine | 6 | garis sejajar tetap sejajar |
+| Perspektif (homografi) | 8 | garis lurus tetap lurus |
+
+Setiap pasangan titik memberi dua persamaan. Jadi affine butuh 3 titik, perspektif butuh **4 titik**.
+
+**Interpolasi**
+
+| Cara | Tetangga | Hasil |
+|---|---|---|
+| Terdekat | 1 | cepat, bergerigi; wajib untuk **gambar label** |
+| Bilinear | 4 | halus, sedikit kabur |
+| Bikubik | 16 | lebih tajam, lebih lambat |
+
+**Hough untuk garis**
+
+\`ρ = x·cos θ + y·sin θ\`
+
+Bentuk y = mx + c gagal pada garis tegak, karena kemiringannya tak hingga. Dengan ρ dan θ, semua garis punya nilai terbatas.
+
+Satu titik di gambar menjadi satu **kurva sinus** di ruang (ρ, θ). Titik-titik segaris menghasilkan kurva yang berpotongan di satu tempat.
+
+Untuk lingkaran, akumulatornya tiga dimensi: x pusat, y pusat, dan jari-jari.
+
+Saat **mengecilkan** gambar, haluskan dulu. Kalau tidak, muncul pola palsu (*aliasing*).`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def bilinear(a, b, c, d, dx, dy):
+    atas = a * (1 - dx) + b * dx
+    bawah = c * (1 - dx) + d * dx
+    return atas * (1 - dy) + bawah * dy
+
+print(bilinear(10, 20, 30, 40, 0.25, 0.5))
+print(bilinear(10, 20, 30, 40, 0, 0), bilinear(10, 20, 30, 40, 1, 1))`,
+      penjelasan: `Tiga campuran sederhana: dua mendatar, satu tegak. Urutannya boleh dibalik, hasilnya sama.
+
+Baris kedua adalah pemeriksaan murah. Tepat di sudut, hasilnya harus sama dengan piksel di sudut itu. Kalau tidak, dx dan dy tertukar.
+
+Untuk gambar **label** (0 = latar, 1 = kucing, 2 = anjing), jangan pakai cara ini. Rata-rata latar dan anjing adalah kucing.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+random.seed(1)
+
+# ---------- 1. Memutar: maju lawan balik ----------
+N = 15
+asal = [[1 if 3 <= b <= 11 and (3 <= k <= 5 or 9 <= b and k <= 11 and k >= 3) else 0 for k in range(N)] for b in range(N)]
+S, t = math.radians(30), (N - 1) / 2
+c, s = math.cos(S), math.sin(S)
+maju = [[0] * N for _ in range(N)]
+for b in range(N):
+    for k in range(N):
+        if asal[b][k]:
+            y, x = b - t, k - t
+            B, K = round(t + x * s + y * c), round(t + x * c - y * s)
+            if 0 <= B < N and 0 <= K < N: maju[B][K] = 1
+balik = [[0] * N for _ in range(N)]
+for b in range(N):
+    for k in range(N):
+        y, x = b - t, k - t
+        B, K = round(t - x * s + y * c), round(t + x * c + y * s)
+        if 0 <= B < N and 0 <= K < N: balik[b][k] = asal[B][K]
+print("asal             maju             balik")
+for a, m, h in zip(asal, maju, balik):
+    print("  ".join("".join(".#"[v] for v in r) for r in (a, m, h)))
+print("piksel hilang pada cara maju:", sum(map(sum, balik)) - sum(map(sum, maju)))
+
+# ---------- 2. Hough ----------
+titik = [(x, round(20 - 0.5 * x)) for x in range(0, 40, 2)]          # garis y = 20 - x/2
+titik += [(random.randrange(40), random.randrange(40)) for _ in range(30)]
+suara = {}
+for x, y in titik:
+    for d in range(180):
+        r = round(x * math.cos(math.radians(d)) + y * math.sin(math.radians(d)))
+        suara[r, d] = suara.get((r, d), 0) + 1
+(r, d), n = max(suara.items(), key=lambda i: i[1])
+print("\n20 titik segaris + 30 titik acak")
+print("pemenang: rho", r, "theta", d, "derajat, suara", n)
+print("sebagai y = %.2f x + %.1f" % (-1 / math.tan(math.radians(d)), r / math.sin(math.radians(d))))
+lain = max(v for (a, b), v in suara.items() if abs(b - d) > 15)
+print("calon lain yang arahnya jauh berbeda: suara", lain)`
+  },
+  output: `asal             maju             balik
+...............  ...............  ...............
+...............  ...............  ...............
+...............  .....##........  .....###.......
+...###.........  .....###.......  .....###.......
+...###.........  ....###........  ....###........
+...###.........  ....###........  ...####........
+...###.........  ...###.........  ...###.........
+...###.........  ...#.#.........  ..####.........
+...###.........  ..####.........  ..####.........
+...#########...  ..######.......  ..######.......
+...#########...  ....###.##.....  ....######.....
+...#########...  ......####.....  .....#####.....
+...............  ........##.....  .......###.....
+...............  ...............  ...............
+...............  ...............  ...............
+piksel hilang pada cara maju: 7
+
+20 titik segaris + 30 titik acak
+pemenang: rho 18 theta 63 derajat, suara 20
+sebagai y = -0.51 x + 20.2
+calon lain yang arahnya jauh berbeda: suara 6`,
+  proyek: [
+    {
+      nama: 'Satu matriks, tiga mata kuliah (UTS Aljabar Linear)',
+      isi: `Matriks rotasi 2 × 2 di sini sama dengan yang kupelajari di Aljabar Linear dan yang dipakai memutar kubus di Pemrograman Game. Bedanya satu: di citra, yang dipakai justru **inversnya**.
+
+Untuk rotasi, inversnya gratis. Matriksnya ortogonal, jadi inversnya cukup dengan menukar tanda sinusnya. Di kode, dua blok perulangan itu hanya berbeda di dua tanda.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memutar gambar dengan memindahkan piksel satu per satu ke depan.',
+      kenapa: 'Pembulatan membuat dua piksel jatuh di petak yang sama, dan petak lain kosong.',
+      benar: 'Pakai pemetaan balik.'
+    },
+    {
+      salah: 'Memutar mask segmentasi dengan interpolasi bilinear.',
+      kenapa: 'Nomor kelas ikut dirata-rata dan menghasilkan kelas yang tidak ada di sana.',
+      benar: 'Pakai tetangga terdekat untuk label.'
+    },
+    {
+      salah: 'Menjalankan Hough langsung pada foto asli.',
+      kenapa: 'Hampir semua piksel ikut memilih, sehingga pemenangnya tidak berarti.',
+      benar: 'Jalankan deteksi tepi dulu, baru Hough.'
+    }
+  ],
+  analogi: `**Pemetaan balik** seperti mengisi kursi bioskop. Kalau penonton memilih sendiri, ada kursi rebutan dan ada yang kosong. Kalau petugas berjalan dari kursi ke kursi sambil bertanya "siapa pemilik nomor ini?", semua kursi terisi benar.
+
+**Hough** seperti pemilihan ketua kelas dengan banyak nama. Tidak perlu semua orang setuju, dan beberapa suara asal-asalan tidak mengubah pemenangnya.`,
+  latihan: [
+    'Hitung interpolasi bilinear di (0,5; 0,5) untuk 100, 100, 200, 200.',
+    'Tulis matriks untuk memutar 90 derajat terhadap titik (5, 5), bukan titik nol.',
+    'Apa yang terjadi pada akumulator kalau dua garis sejajar?',
+    'Ubah programnya supaya mencari lingkaran dengan jari-jari yang sudah diketahui.'
+  ]
+});
+
+TOPICS.push({
+  id: 'citra-tekstur',
+  judul: 'Tekstur GLCM, Watershed & Wavelet',
+  kategori: 'citra',
+  tag: [
+    'tekstur',
+    'GLCM',
+    'region growing',
+    'watershed',
+    'wavelet',
+    'Haar',
+    'multiresolusi'
+  ],
+  ringkas: 'Mengukur kasar-halusnya permukaan, memisahkan benda yang menempel, dan melihat gambar di beberapa skala sekaligus.',
+  fungsi: `**Tiga alat untuk keadaan ketika warna saja tidak cukup.**
+
+Terpakai di:
+
+- **Pertanian** — membedakan daun sehat dan sakit dari permukaannya
+- **Medis** — menghitung sel yang saling menempel
+- **Penginderaan jauh** — hutan dan kebun sama-sama hijau, tetapi polanya beda
+- **JPEG 2000** — kompresinya memakai wavelet`,
+  feynman: {
+    inti: `**GLCM**: tutup mata dan raba. Kain halus: di sebelah gelap ada gelap juga. Karpet kasar: di sebelah gelap ada terang. Jadi hitung saja **pasangan tetangga**.
+
+**Region growing**: tumpahkan setetes tinta di satu titik. Ia merembes ke tetangga yang warnanya mirip, dan berhenti di pagar.
+
+**Watershed**: bayangkan gambar sebagai pegunungan. Tuang air dari tiap lembah. Saat dua danau hampir bertemu, bangun bendungan. Bendungan itulah batas antarbenda.
+
+**Wavelet**: lihat foto dari jauh untuk bentuknya, lalu dekati untuk detailnya. Simpan keduanya terpisah.`,
+    istilah: [
+      {
+        awam: 'menghitung pasangan tetangga',
+        teknis: 'GLCM'
+      },
+      {
+        awam: 'tetes tinta',
+        teknis: 'benih (seed)'
+      },
+      {
+        awam: 'bendungan antardanau',
+        teknis: 'garis watershed'
+      },
+      {
+        awam: 'peta jarak ke tepi',
+        teknis: 'distance transform'
+      },
+      {
+        awam: 'lihat jauh lalu dekat',
+        teknis: 'multiresolusi'
+      }
+    ],
+    uji: [
+      'Kenapa histogram biasa tidak bisa membedakan papan catur dan setengah hitam setengah putih?',
+      'Kenapa watershed langsung pada gradien menghasilkan terlalu banyak potongan?',
+      'Apa keunggulan wavelet dibanding Fourier?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung GLCM kecil dengan tangan, dan memisahkan dua lingkaran yang bertumpuk.',
+    alat: [
+      'Python 3',
+      'scikit-image (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Buat dua gambar dengan histogram sama',
+        isi: 'Papan catur, dan belah dua. Hitung GLCM keduanya.'
+      },
+      {
+        judul: 'Hitung kontras dan homogenitas',
+        isi: 'Pakai tabel di bawah.'
+      },
+      {
+        judul: 'Tumbuhkan satu wilayah',
+        isi: 'Mulai dari satu benih, dengan toleransi 10. Lalu coba 40.'
+      },
+      {
+        judul: 'Gambar dua lingkaran yang bertumpuk',
+        isi: 'Komponen terhubung akan menghitungnya sebagai satu.'
+      },
+      {
+        judul: 'Hitung jarak ke latar',
+        isi: 'Setiap lingkaran punya satu puncak. Puncak itulah benihnya.'
+      },
+      {
+        judul: 'Pecah deretan angka dengan Haar',
+        isi: 'Rata-rata dan selisih. Balikkan, dan pastikan sama.'
+      }
+    ],
+    cek: [
+      'Papan catur punya kontras jauh lebih tinggi',
+      'Dua lingkaran menempel terhitung dua',
+      'Haar bisa dibalik tanpa kehilangan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: String.raw`**Ciri dari GLCM** (P adalah peluang pasangan i dan j)
+
+| Ciri | Rumus | Tinggi kalau |
+|---|---|---|
+| Kontras | Σ P·(i − j)² | tetangganya sangat berbeda |
+| Homogenitas | Σ P / (1 + selisih i dan j) | tetangganya mirip |
+| Energi | akar dari Σ P² | polanya teratur |
+| Korelasi | hubungan linear i dan j | berubah pelan dan searah |
+
+GLCM bergantung pada **arah** dan **jarak**. Biasanya dihitung untuk 0°, 45°, 90°, dan 135°, lalu dirata-rata. Kurangi dulu tingkat abu-abunya menjadi 8 atau 16. Alternatif yang murah: **LBP**.
+
+**Watershed dengan penanda**
+
+- Ambang, lalu bersihkan
+- Hitung jarak tiap piksel ke latar
+- Puncak jarak menjadi penanda
+- Banjiri dari penanda saja
+
+Tanpa penanda, setiap lembah kecil akibat derau menjadi danau sendiri (*over-segmentation*).
+
+**Wavelet Haar**
+
+- Rata-rata = (a + b)/2, detail = (a − b)/2
+- Balik: a = rata + detail, b = rata − detail
+
+Pada gambar dilakukan mendatar dan tegak, menghasilkan empat bagian: LL (versi kecil), LH, HL, dan HH (detail). LL dipecah lagi, dan seterusnya.
+
+Fourier tahu **frekuensi apa** yang ada, tetapi tidak **di mana**. Wavelet tahu keduanya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def haar(x):
+    return [(a + b) / 2 for a, b in zip(x[::2], x[1::2])], [(a - b) / 2 for a, b in zip(x[::2], x[1::2])]
+
+x = [10, 10, 10, 10, 80, 90, 80, 80]
+r, d = haar(x)
+print("rata", r, "| detail", d)
+print("dibalik:", [v for a, b in zip(r, d) for v in (a + b, a - b)] == x)`,
+      penjelasan: `Dari empat detail, hanya satu yang bukan nol. Bagian datar tidak menghasilkan detail.
+
+Itulah kunci kompresi: nol yang banyak bisa disimpan sangat ringkas. Buang detail yang kecil, dan gambarnya hampir tidak berubah.
+
+Lompatan dari 10 ke 80 tidak muncul di tingkat ini, karena jatuh di antara dua pasangan. Ia akan muncul saat rata-ratanya dipecah **sekali lagi**.`
+    }
+  ],
+  kode: {
+    python: String.raw`from collections import deque
+
+# ---------- 1. GLCM ----------
+def glcm(g, L=2, dx=1):
+    P, n = [[0] * L for _ in range(L)], 0
+    for b in g:
+        for i, j in zip(b, b[dx:]):
+            P[i][j] += 1; P[j][i] += 1; n += 2
+    P = [[v / n for v in r] for r in P]
+    sel = [(i, j, P[i][j]) for i in range(L) for j in range(L)]
+    return (sum(p * (i - j) ** 2 for i, j, p in sel), sum(p / (1 + abs(i - j)) for i, j, p in sel),
+            sum(p * p for *_, p in sel) ** 0.5)
+catur = [[(b + k) % 2 for k in range(8)] for b in range(8)]
+belah = [[int(k >= 4) for k in range(8)] for b in range(8)]
+print("== Dua gambar, histogram sama:", sum(map(sum, catur)), "dan", sum(map(sum, belah)), "piksel putih ==")
+for nama, g in (("papan catur", catur), ("belah dua", belah)):
+    print("%-12s kontras %.2f  homogenitas %.2f  energi %.2f" % ((nama,) + glcm(g)))
+
+# ---------- 2. Dua lingkaran menempel ----------
+T, L = 13, 30
+g = [[int((k - 9) ** 2 + (b - 6) ** 2 <= 30 or (k - 18) ** 2 + (b - 6) ** 2 <= 30) for k in range(L)] for b in range(T)]
+TETANGGA = ((0, 1), (1, 0), (0, -1), (-1, 0))
+def banjir(benih, boleh, urut=None):
+    """Meluap dari beberapa benih; label mengikuti yang tiba lebih dulu."""
+    lab = {p: i + 1 for i, p in enumerate(benih)}
+    q = deque(benih)
+    while q:
+        b, k = q.popleft()
+        for db, dk in TETANGGA:
+            p = (b + db, k + dk)
+            if p in boleh and p not in lab:
+                lab[p] = lab[b, k]; q.append(p)
+    return lab
+isi = {(b, k) for b in range(T) for k in range(L) if g[b][k]}
+sisa, komponen = set(isi), 0
+while sisa:
+    sisa -= set(banjir([next(iter(sisa))], sisa)); komponen += 1
+latar = [(b, k) for b in range(T) for k in range(L) if not g[b][k]]
+jarak = {p: min((p[0] - b) ** 2 + (p[1] - k) ** 2 for b, k in latar) ** 0.5 for p in isi}
+puncak = []
+for p in sorted(isi, key=lambda p: -jarak[p]):                 # puncak yang saling berjauhan
+    if jarak[p] > 0.7 * max(jarak.values()) and all((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 > 25 for q in puncak):
+        puncak.append(p)
+print("\n== Benda menempel ==")
+print("komponen terhubung:", komponen, "| puncak jarak:", len(puncak), "di", sorted(puncak))
+lab = banjir(sorted(puncak), isi)
+for b in range(T):
+    print("".join(str(lab[b, k]) if (b, k) in lab else "." for k in range(L)))
+
+# ---------- 3. Haar bertingkat, buang detail kecil ----------
+x = [12, 14, 13, 11, 60, 62, 61, 59, 60, 61, 20, 21, 19, 20, 22, 20]
+r, tingkat = x, []
+while len(r) > 1:
+    d = [(a - b) / 2 for a, b in zip(r[::2], r[1::2])]
+    r = [(a + b) / 2 for a, b in zip(r[::2], r[1::2])]
+    tingkat.append(d)
+total = sum(map(len, tingkat)) + 1
+simpan = [[v if abs(v) > 2 else 0 for v in d] for d in tingkat]
+for d in reversed(simpan):
+    r = [v for a, b in zip(r, d) for v in (a + b, a - b)]
+ada = sum(v != 0 for d in simpan for v in d) + 1
+print("\n== Haar ==\nangka disimpan: %d dari %d | selisih terbesar: %.1f" % (ada, total, max(abs(a - b) for a, b in zip(x, r))))`
+  },
+  output: `== Dua gambar, histogram sama: 32 dan 32 piksel putih ==
+papan catur  kontras 1.00  homogenitas 0.50  energi 0.71
+belah dua    kontras 0.14  homogenitas 0.93  energi 0.61
+
+== Benda menempel ==
+komponen terhubung: 1 | puncak jarak: 2 di [(6, 9), (6, 18)]
+..............................
+.......11111....22222.........
+......1111111..2222222........
+.....111111111222222222.......
+....11111111112222222222......
+....11111111112222222222......
+....11111111112222222222......
+....11111111112222222222......
+....11111111112222222222......
+.....111111111222222222.......
+......1111111..2222222........
+.......11111....22222.........
+..............................
+
+== Haar ==
+angka disimpan: 5 dari 16 | selisih terbesar: 1.8`,
+  proyek: [
+    {
+      nama: 'Daun yang sama-sama hijau (percobaan untuk catatan ini)',
+      isi: `Aku membuat dua gambar yang jumlah piksel putihnya persis sama. Bagi histogram, keduanya kembar. Bagi GLCM, kontrasnya berbeda jauh.
+
+Ini menjelaskan kenapa penelitian penyakit daun hampir selalu menambahkan ciri tekstur di samping warna. Bercak dan daun kering bisa punya rata-rata warna yang sama, tetapi susunan pikselnya tidak.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghitung GLCM dari gambar 256 tingkat abu-abu.',
+      kenapa: 'Tabelnya 65.536 sel dan hampir semuanya kosong, sehingga cirinya tidak stabil.',
+      benar: 'Kurangi menjadi 8, 16, atau 32 tingkat dulu.'
+    },
+    {
+      salah: 'Memakai watershed tanpa penanda.',
+      kenapa: 'Setiap riak derau menjadi wilayah sendiri.',
+      benar: 'Cari penanda dari peta jarak, atau tandai dengan tangan.'
+    },
+    {
+      salah: 'Memakai toleransi region growing yang besar.',
+      kenapa: 'Wilayahnya bocor lewat satu celah sempit lalu memenuhi seluruh gambar.',
+      benar: 'Haluskan dulu, bandingkan dengan rata-rata wilayah, dan batasi ukurannya.'
+    }
+  ],
+  analogi: `Bayangkan dua kue serabi yang menempel di wajan.
+
+Dilihat dari atas, itu satu benda. Tetapi **bagian tengahnya** paling tebal, dan ada dua yang tebal. Mulai dari kedua titik tertebal itu, bergerak ke luar bersamaan. Tempat bertemunya adalah garis potong yang tepat. Itulah watershed dengan peta jarak.`,
+  latihan: [
+    'Hitung GLCM mendatar untuk [[0,0,1],[1,1,0]].',
+    'Tambahkan lingkaran ketiga. Apakah hasilnya tiga?',
+    'Pecah hasil rata-rata pada contoh Haar kecil sekali lagi. Di mana lompatan 10 ke 80 muncul?',
+    'Kapan region growing lebih cocok daripada Otsu?'
   ]
 });

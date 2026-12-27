@@ -34,6 +34,11 @@
    dijalankan ulang untuk catatan ini memakai aturan atau data
    dari tugas kuliah; percobaan itu bukan bagian dari tugas
    aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Bioinformatika & Model Penyebaran Penyakit
+   - SIMRS, PACS, Klaim & Perangkat Medis
    ============================================================ */
 
 TOPICS.push({
@@ -1912,5 +1917,512 @@ Ini berlaku lebih luas. Setiap kali layanan tatap muka dipindah ke layar, ada pe
     'Hitung waktu kirim 20 foto 3 MB di jaringan 1 Mbit per detik.',
     'Tulis lima tanda yang harus menghentikan percakapan daring di bidang lain, misalnya listrik rumah.',
     'Rancang tampilan yang membedakan "aman" dari "tidak ada data".'
+  ]
+});
+
+TOPICS.push({
+  id: 'med-bioinformatika',
+  judul: 'Bioinformatika & Model Penyebaran Penyakit',
+  kategori: 'med',
+  tag: [
+    'bioinformatika',
+    'DNA',
+    'Needleman-Wunsch',
+    'penjajaran sekuens',
+    'epidemi',
+    'SIR',
+    'R0',
+    'kekebalan kelompok',
+    'epidemiologi'
+  ],
+  ringkas: 'Membandingkan urutan DNA dengan pemrograman dinamis, dan memahami kenapa kurva wabah naik lalu turun.',
+  fungsi: `**Dua bidang tempat algoritma langsung menyentuh kesehatan orang banyak.**
+
+Terpakai di:
+
+- **Melacak virus** — membandingkan urutannya dari waktu ke waktu
+- **Penyakit keturunan** — mencari perubahan satu huruf
+- **Kebijakan wabah** — berapa orang yang perlu divaksin
+- **Skripsi** — tema yang menggabungkan algoritma dan kesehatan`,
+  feynman: {
+    inti: `**Penjajaran DNA**: dua catatan resep yang disalin dari buku yang sama, bertahun-tahun lalu. Ada kata yang salah tulis, ada yang terlewat. Letakkan berdampingan, geser sedikit, sampai sebanyak mungkin kata berhadapan. Kamu tahu mana yang berubah.
+
+**SIR**: kelas berisi 30 anak. Satu tahu gosip.
+
+- **S**: belum tahu
+- **I**: tahu dan masih bercerita
+- **R**: tahu tetapi sudah bosan
+
+Awalnya cepat, karena semua orang belum tahu. Lama-lama melambat, bukan karena gosipnya basi, tetapi karena **orang yang belum tahu makin sulit ditemukan**.`,
+    istilah: [
+      {
+        awam: 'kata yang terlewat',
+        teknis: 'gap (sela)'
+      },
+      {
+        awam: 'salah tulis',
+        teknis: 'substitusi (mutasi titik)'
+      },
+      {
+        awam: 'satu anak bercerita ke berapa orang',
+        teknis: 'R0'
+      },
+      {
+        awam: 'belum tahu, bercerita, bosan',
+        teknis: 'S, I, R'
+      },
+      {
+        awam: 'gosip mati karena sulit mencari pendengar',
+        teknis: 'kekebalan kelompok'
+      }
+    ],
+    uji: [
+      'Kenapa penjajaran memakai pemrograman dinamis, bukan mencoba semua?',
+      'Kapan jumlah kasus mulai turun dalam model SIR?',
+      'Kenapa model SIR tidak boleh dibaca sebagai ramalan yang pasti?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengisi tabel penjajaran dengan tangan, dan menghitung ambang kekebalan kelompok.',
+    alat: [
+      'Python 3',
+      'Kertas berpetak'
+    ],
+    langkah: [
+      {
+        judul: 'Isi tabel penjajaran',
+        isi: 'GATTACA dan GCATGCA. Cocok +1, beda −1, sela −1.'
+      },
+      {
+        judul: 'Telusuri balik',
+        isi: 'Dari pojok kanan bawah. Tulis hasilnya berhadapan.'
+      },
+      {
+        judul: 'Terjemahkan DNA',
+        isi: 'Tiga huruf menjadi satu asam amino. Ubah satu huruf, lihat akibatnya.'
+      },
+      {
+        judul: 'Jalankan SIR',
+        isi: 'R0 = 2,5. Catat puncaknya dan harinya.'
+      },
+      {
+        judul: 'Turunkan kontaknya',
+        isi: 'Bukan hanya jumlah totalnya yang berubah, tetapi juga **tinggi** puncaknya.'
+      },
+      {
+        judul: 'Hitung ambang vaksin',
+        isi: '1 − 1/R0.'
+      }
+    ],
+    cek: [
+      'Skor di pojok sama dengan jumlah skor penjajarannya',
+      'S + I + R selalu tetap',
+      'Kamu bisa menyebut tiga anggapan SIR yang tidak nyata'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Penjajaran**
+
+| Algoritma | Mencari | Bedanya |
+|---|---|---|
+| Needleman-Wunsch | seluruh urutan (global) | sel boleh negatif |
+| Smith-Waterman | potongan termirip (lokal) | sel minimal 0 |
+| BLAST | potongan mirip di basis data raksasa | cepat, tidak dijamin terbaik |
+
+\`F[i][j] = maks( F[i−1][j−1] + skor, F[i−1][j] − sela, F[i][j−1] − sela )\`
+
+Ini saudara dekat **jarak sunting** dan LCS.
+
+**Dari DNA ke protein**: DNA → RNA → protein. Tiga basa (kodon) = satu asam amino. Ada 64 kodon untuk 20 asam amino, sehingga sebagian perubahan tidak berpengaruh (*silent*). Sisipan satu huruf menggeser **semua** kodon sesudahnya.
+
+**Model SIR**
+
+- dS/dt = −βSI/N
+- dI/dt = βSI/N − γI
+- dR/dt = γI
+- **R0 = β/γ**: rata-rata orang yang ditulari satu orang di populasi yang seluruhnya rentan
+
+Kasus turun ketika S/N < 1/R0. Itulah **ambang kekebalan kelompok**: 1 − 1/R0.
+
+**SEIR** menambah masa inkubasi. **Model berbasis agen** mengikuti setiap orang satu per satu.
+
+**Batasnya**: SIR menganggap semua orang bertemu secara acak dan merata, tidak berubah perilaku, dan kebal selamanya. Gunanya membandingkan skenario, bukan menebak angka tanggal sekian.
+
+**Privasi**: data genetik mengungkap kerabatmu juga, dan tidak bisa diganti. UU PDP memasukkannya ke data pribadi spesifik.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `KODON = {"GAG": "Glu", "GAA": "Glu", "GTG": "Val", "CCT": "Pro", "AGG": "Arg", "CTG": "Leu", "TGA": "BERHENTI", "GGA": "Gly", "GAC": "Asp"}
+def baca(d): return [KODON.get(d[i:i + 3], "?") for i in range(0, len(d) - 2, 3)]
+
+print("asli        ", baca("CCTGAGGAG"))
+print("GAG jadi GAA", baca("CCTGAAGAG"), "tidak berpengaruh")
+print("GAG jadi GTG", baca("CCTGTGGAG"), "satu asam amino berubah")
+print("sisip satu C", baca("CCTCGAGGAG"), "semua sesudahnya bergeser")`,
+      penjelasan: `Tiga perubahan sekecil satu huruf, tiga akibat yang sangat berbeda.
+
+Yang kedua, Glu menjadi Val, adalah jenis perubahan yang menyebabkan penyakit **sel sabit** di gen hemoglobin.
+
+Tanda tanya di baris terakhir hanya berarti kodonnya tidak ada di kamus kecil contoh ini. Di tabel lengkap, ke-64 kodon punya arti.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Needleman-Wunsch ----------
+def jajar(a, b, cocok=1, beda=-1, sela=-1):
+    n, m = len(a), len(b)
+    F = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n + 1): F[i][0] = i * sela
+    for j in range(m + 1): F[0][j] = j * sela
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            F[i][j] = max(F[i-1][j-1] + (cocok if a[i-1] == b[j-1] else beda), F[i-1][j] + sela, F[i][j-1] + sela)
+    x = y = ""; i, j = n, m
+    while i or j:
+        if i and j and F[i][j] == F[i-1][j-1] + (cocok if a[i-1] == b[j-1] else beda): x, y, i, j = a[i-1] + x, b[j-1] + y, i - 1, j - 1
+        elif i and F[i][j] == F[i-1][j] + sela: x, y, i = a[i-1] + x, "-" + y, i - 1
+        else: x, y, j = "-" + x, b[j-1] + y, j - 1
+    return F[n][m], x, y
+print("== Penjajaran ==")
+for a, b in (("GATTACA", "GCATGCA"), ("ATGGAGCCTGACTGA", "ATGGTGCCTGCTGA")):
+    s, x, y = jajar(a, b)
+    print(x, "\n" + "".join("|" if p == q else " " for p, q in zip(x, y)), "\n" + y, "  skor", s)
+
+# ---------- 2. Siapa kerabat terdekat? ----------
+VIRUS = {"awal": "ATGCCGTTAGCAACGT", "v1": "ATGCCGTTAGCTACGT", "v2": "ATGACGTTAGCTACGT", "v3": "ATGCCGTTAGCAACCT"}
+beda = lambda a, b: sum(p != q for p, q in zip(a, b))
+print("\n== Banyaknya huruf berbeda ==")
+print("      " + " ".join(n.rjust(5) for n in VIRUS))
+for n, a in VIRUS.items(): print(n.ljust(5), " ".join(str(beda(a, b)).rjust(5) for b in VIRUS.values()))
+
+# ---------- 3. SIR ----------
+def sir(r0, sembuh=7, kebal=0.0, hari=400, N=100000):
+    g = 1 / sembuh; b = r0 * g; I = 10.0; R = kebal * N; S = N - I - R; puncak = (0, 0); awal = R; dt = 0.1
+    for t in range(int(hari / dt)):
+        baru, pulih = b * S * I / N * dt, g * I * dt
+        S, I, R = S - baru, I + baru - pulih, R + pulih
+        if I > puncak[0]: puncak = (I, t * dt)
+    return puncak, (N - S - awal) / N * 100
+print("\n== SIR, 100.000 orang ==")
+print("keadaan                 puncak sakit  hari  pernah sakit")
+for nama, r, k in (("R0 = 2,5", 2.5, 0), ("kontak turun 40%", 1.5, 0), ("50% sudah kebal", 2.5, 0.5), ("65% sudah kebal", 2.5, 0.65)):
+    (p, h), t = sir(r, kebal=k)
+    print("%-23s %12.0f %5.0f %11.1f%%" % (nama, p, h, t))
+print("ambang kekebalan kelompok untuk R0 = 2,5: %.0f%%" % ((1 - 1 / 2.5) * 100))
+print("\nranjang 1000, 5% yang sakit perlu dirawat ->", {n: "cukup" if sir(r)[0][0] * 0.05 <= 1000 else "tidak cukup" for n, r in (("R0 2,5", 2.5), ("kontak turun", 1.5))})`
+  },
+  output: `== Penjajaran ==
+G-ATTACA 
+| | | || 
+GCA-TGCA   skor 2
+ATGGAGCCTGACTGA 
+|||| ||||| |||| 
+ATGGTGCCTG-CTGA   skor 11
+
+== Banyaknya huruf berbeda ==
+       awal    v1    v2    v3
+awal      0     1     2     1
+v1        1     0     1     2
+v2        2     1     0     3
+v3        1     2     3     0
+
+== SIR, 100.000 orang ==
+keadaan                 puncak sakit  hari  pernah sakit
+R0 = 2,5                       23458    45        89.4%
+kontak turun 40%                6321   113        58.3%
+50% sudah kebal                 1083   172        18.6%
+65% sudah kebal                   10     0         0.1%
+ambang kekebalan kelompok untuk R0 = 2,5: 60%
+
+ranjang 1000, 5% yang sakit perlu dirawat -> {'R0 2,5': 'tidak cukup', 'kontak turun': 'cukup'}`,
+  proyek: [
+    {
+      nama: 'Tabel yang sudah kukenal (Analisis Algoritma)',
+      isi: `Tabel penjajaran DNA ternyata tabel yang sama dengan **jarak sunting** untuk salah ketik. Yang berubah hanya angkanya: mencari skor terbesar, bukan biaya terkecil. Pemrograman dinamis yang kupakai untuk membandingkan dua kata dipakai peneliti untuk membandingkan dua makhluk.
+
+Di bagian SIR, yang mengubah pikiranku adalah tinggi puncaknya. Menurunkan kontak bukan hanya mengurangi jumlah yang sakit, tetapi juga membuat mereka **tidak sakit bersamaan**.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Membaca keluaran SIR sebagai ramalan tanggal.',
+      kenapa: 'Orang mengubah perilakunya begitu mendengar kabar, dan model ini tidak tahu itu.',
+      benar: 'Pakai untuk membandingkan skenario, dan tampilkan rentangnya.'
+    },
+    {
+      salah: 'Membandingkan dua urutan DNA huruf demi huruf tanpa menjajarkan.',
+      kenapa: 'Satu huruf hilang membuat semua sesudahnya tampak berbeda.',
+      benar: 'Jajarkan dulu, baru hitung perbedaannya.'
+    },
+    {
+      salah: 'Mengunggah data genetik ke layanan gratis untuk mencoba-coba.',
+      kenapa: 'Data itu juga milik keluargamu, dan tidak bisa ditarik kembali.',
+      benar: 'Pakai urutan publik dari basis data penelitian.'
+    }
+  ],
+  analogi: `**Penjajaran** seperti mencocokkan dua rekaman lagu yang sama dari dua penyanyi. Yang satu melewatkan satu kata. Kalau diputar bersamaan, sejak kata itu semuanya meleset. Jeda sebentar di tempat yang tepat, dan keduanya kembali serempak.
+
+**Kekebalan kelompok** seperti hutan dengan jarak antarpohon. Api tidak padam karena pohonnya tahan api, tetapi karena pohon berikutnya terlalu jauh.`,
+  latihan: [
+    'Isi tabel Needleman-Wunsch untuk ACG dan AG dengan tangan.',
+    'Ubah programnya menjadi Smith-Waterman. Dua baris mana yang berubah?',
+    'Hitung ambang kekebalan kelompok untuk R0 = 15 (mirip campak) dan 1,3.',
+    'Tambahkan masa inkubasi 5 hari ke model. Apa yang berubah pada puncaknya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'med-simrs',
+  judul: 'SIMRS, PACS, Klaim & Perangkat Medis',
+  kategori: 'med',
+  tag: [
+    'SIMRS',
+    'PACS',
+    'BPJS',
+    'INA-CBG',
+    'klaim',
+    'perangkat medis',
+    'wearable',
+    'alur pasien',
+    'LIS',
+    'RIS',
+    'keselamatan pasien'
+  ],
+  ringkas: 'Perjalanan seorang pasien melewati semua sistem di rumah sakit, dan titik-titik tempat kesalahan terjadi.',
+  fungsi: `**Menggabungkan rekam medis, laboratorium, radiologi, obat, dan pembayaran menjadi satu gambar.**
+
+Terpakai di:
+
+- **Proyek sistem informasi** — klinik dan rumah sakit adalah klien yang umum
+- **Magang di rumah sakit** — tahu singkatan yang dipakai semua orang
+- **Merancang aplikasi kesehatan** — kesalahan kecil bisa berakibat pada orang`,
+  feynman: {
+    inti: `Bayangkan pasien membawa **satu map**. Ia mampir ke pendaftaran, dokter, laboratorium, radiologi, apotek, lalu kasir. Dulu mapnya kertas, bisa hilang, dan hanya ada di satu tempat.
+
+**SIMRS** adalah map yang bisa dibuka semua ruangan sekaligus, dan setiap ruangan hanya melihat halaman yang ia perlukan.
+
+**PACS** adalah lemari foto rontgennya. Fotonya besar, jadi disimpan di lemari sendiri, dan di map hanya ada **nomor raknya**.
+
+**Klaim**: rumah sakit tidak menagih per suntikan, tetapi per **paket penyakit**. Kalau kodenya salah tulis, yang dibayar juga salah.`,
+    istilah: [
+      {
+        awam: 'map semua ruangan',
+        teknis: 'SIMRS'
+      },
+      {
+        awam: 'lemari foto',
+        teknis: 'PACS'
+      },
+      {
+        awam: 'sistem laboratorium, sistem radiologi',
+        teknis: 'LIS, RIS'
+      },
+      {
+        awam: 'paket penyakit',
+        teknis: 'tarif per kasus (INA-CBG)'
+      },
+      {
+        awam: 'gelang bernama di tangan',
+        teknis: 'identifikasi pasien'
+      }
+    ],
+    uji: [
+      'Kenapa citra medis disimpan di PACS, bukan di basis data SIMRS?',
+      'Apa akibat salah kode diagnosis bagi pasien dan rumah sakit?',
+      'Kenapa jam tangan pintar belum tentu boleh dipakai untuk mendiagnosis?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menggambar alur pasien rawat jalan beserta sistemnya, dan merancang pemeriksaan sebelum obat diberikan.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Ikuti satu pasien',
+        isi: 'Tulis setiap ruangan, data yang dibuat, dan data yang dibaca.'
+      },
+      {
+        judul: 'Tandai titik rawan',
+        isi: 'Nama mirip, hasil laboratorium tertukar, dosis salah satuan.'
+      },
+      {
+        judul: 'Tentukan hak aksesnya',
+        isi: 'Kasir perlu tahu tindakan, tetapi tidak perlu isi konsultasinya.'
+      },
+      {
+        judul: 'Buat pemeriksaan lima benar',
+        isi: 'Pasien, obat, dosis, cara, dan waktu.'
+      },
+      {
+        judul: 'Periksa kelengkapan klaim',
+        isi: 'Diagnosis utama, tindakan, dan ringkasan pulang.'
+      },
+      {
+        judul: 'Rencanakan saat sistem mati',
+        isi: 'Formulir kertas dan cara memasukkannya kembali.'
+      }
+    ],
+    cek: [
+      'Setiap pasien dikenali dengan dua tanda, bukan nama saja',
+      'Semua akses tercatat',
+      'Ada prosedur saat jaringan putus'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Sistem di rumah sakit**
+
+| Sistem | Isi | Standar yang dipakai |
+|---|---|---|
+| SIMRS | pendaftaran, poli, kasir, stok | — |
+| RME | catatan klinis | FHIR, ICD-10 |
+| LIS | laboratorium | LOINC, HL7 |
+| RIS | jadwal dan laporan radiologi | HL7 |
+| PACS | gambar | DICOM |
+| Farmasi | resep dan stok obat | kamus obat |
+
+**Alur gambar**: dokter memesan → RIS menjadwalkan → alat memotret → PACS menyimpan → radiolog menulis laporan → SIMRS menampilkan **tautannya**.
+
+**Pembiayaan**
+
+- *Fee for service*: dibayar per tindakan. Risikonya tindakan berlebihan.
+- *Kapitasi*: dibayar per peserta terdaftar, dipakai di puskesmas dan klinik. Risikonya pelayanan kurang.
+- **Paket per kasus**: dipakai BPJS Kesehatan untuk rumah sakit lewat INA-CBG. Risikonya kode dinaikkan (*upcoding*).
+
+Pemerintah menyiapkan pengelompokan baru untuk menggantikan INA-CBG, jadi periksa aturan terbarunya sebelum membuat aplikasi klaim.
+
+**Kewajiban di Indonesia**: rekam medis elektronik diwajibkan lewat Permenkes 24/2022, dan datanya disambungkan ke SATUSEHAT.
+
+**Perangkat yang dikenakan**
+
+- Kebugaran (jumlah langkah) berbeda dari **alat kesehatan** yang butuh izin edar
+- Detak dari cahaya (PPG) mudah terganggu gerakan
+- Alarm palsu yang banyak membuat orang berhenti memakainya
+
+**Keamanan**: rumah sakit adalah sasaran *ransomware* karena tidak bisa berhenti beroperasi. Alat medis lama sering tidak bisa diperbarui, jadi taruh di jaringan terpisah.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def dosis(mg_per_kg, berat, satuan):
+    if satuan not in ("kg", "g"): raise ValueError("satuan berat tidak jelas")
+    kg = berat / 1000 if satuan == "g" else berat
+    if not 0.4 <= kg <= 300: raise ValueError("berat %s kg tidak wajar, timbang ulang" % kg)
+    return mg_per_kg * kg
+
+print(dosis(10, 12, "kg"), "mg |", dosis(10, 3200, "g"), "mg")
+try: dosis(10, 3200, "kg")
+except ValueError as e: print("ditolak:", e)`,
+      penjelasan: `Bayi ditimbang dalam gram, orang dewasa dalam kilogram. Tanpa satuan, 3200 bisa menjadi dosis seribu kali lipat.
+
+Batas "wajar" tidak menggantikan dokter. Gunanya menghentikan kesalahan ketik sebelum menjadi suntikan.
+
+Angka di sini hanya contoh pemrograman, bukan pedoman dosis.`
+    }
+  ],
+  kode: {
+    python: String.raw`import datetime as dt
+
+# ---------- 1. Pemeriksaan sebelum obat diberikan ----------
+PASIEN = {"RM001": {"nama": "Pasien A", "lahir": "1980-03-02", "alergi": {"penisilin"}},
+          "RM002": {"nama": "Pasien A", "lahir": "1995-11-20", "alergi": set()}}       # nama sama persis
+RESEP = [{"rm": "RM001", "obat": "amoksisilin", "golongan": "penisilin", "mg": 500, "cara": "minum", "jam": 8},
+         {"rm": "RM002", "obat": "parasetamol", "golongan": "analgesik", "mg": 500, "cara": "minum", "jam": 8}]
+log = []
+def beri(gelang, lahir, obat, mg, cara, jam, petugas):
+    p = PASIEN[gelang]; r = next((x for x in RESEP if x["rm"] == gelang and x["obat"] == obat), None)
+    salah = []
+    if p["lahir"] != lahir: salah.append("tanggal lahir tidak cocok dengan gelang")
+    if not r: salah.append("obat tidak ada di resep pasien ini")
+    else:
+        if r["golongan"] in p["alergi"]: salah.append("ALERGI " + r["golongan"])
+        if r["mg"] != mg: salah.append("dosis %d, resep %d" % (mg, r["mg"]))
+        if r["cara"] != cara: salah.append("cara pemberian beda")
+        if abs(r["jam"] - jam) > 1: salah.append("bukan waktunya")
+    log.append((petugas, gelang, obat, "DITAHAN: " + "; ".join(salah) if salah else "diberikan"))
+    return log[-1][-1]
+print("== Lima benar ==")
+print("RM001:", beri("RM001", "1980-03-02", "amoksisilin", 500, "minum", 8, "perawat1"))
+print("RM002, salah orang:", beri("RM002", "1980-03-02", "parasetamol", 500, "minum", 8, "perawat1"))
+print("RM002:", beri("RM002", "1995-11-20", "parasetamol", 500, "minum", 8, "perawat2"))
+
+# ---------- 2. Siapa boleh melihat apa ----------
+BERKAS = {"identitas": "RM001", "diagnosis": "J18.9", "catatan": "keluhan pribadi pasien", "tindakan": "foto dada", "gambar": "pacs://studi/77"}
+HAK = {"dokter": set(BERKAS), "radiolog": {"identitas", "tindakan", "gambar"}, "kasir": {"identitas", "tindakan"}, "apotek": {"identitas", "diagnosis"}}
+print("\n== Satu map, beberapa mata ==")
+for peran, h in HAK.items(): print(peran.ljust(9), sorted(h & set(BERKAS)))
+
+# ---------- 3. Klaim: periksa sebelum dikirim ----------
+TARIF = {"paru-ringan": 3500, "paru-berat": 6800}                                      # ribu rupiah, angka contoh
+def kelompok(k): return "paru-berat" if k["penyulit"] else "paru-ringan"
+KLAIM = [{"no": 1, "diagnosis": "J18.9", "penyulit": [], "ringkasan": True, "hari": 4, "biaya": 3100},
+         {"no": 2, "diagnosis": "J18.9", "penyulit": ["gagal napas"], "ringkasan": True, "hari": 9, "biaya": 7400},
+         {"no": 3, "diagnosis": "", "penyulit": [], "ringkasan": False, "hari": 3, "biaya": 2500},
+         {"no": 4, "diagnosis": "J18.9", "penyulit": ["gagal napas"], "ringkasan": True, "hari": 1, "biaya": 1900}]
+print("\n== Klaim ==")
+for k in KLAIM:
+    kurang = [n for n, ada in (("diagnosis", k["diagnosis"]), ("ringkasan pulang", k["ringkasan"])) if not ada]
+    if kurang: print(k["no"], "dikembalikan, kurang:", ", ".join(kurang)); continue
+    t = TARIF[kelompok(k)]; tanda = " <- perlu ditinjau: penyulit berat tetapi dirawat 1 hari" if k["penyulit"] and k["hari"] < 2 else ""
+    print(k["no"], kelompok(k), "dibayar", t, "biaya", k["biaya"], "selisih %+d" % (t - k["biaya"]) + tanda)
+
+# ---------- 4. Detak dari gelang ----------
+detak = [72, 74, 73, 75, 178, 74, 72, 150, 152, 155, 151, 149, 153, 76]
+gerak = [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+polos = sum(d > 140 for d in detak)
+pintar = [i for i in range(4, len(detak)) if all(d > 140 for d in detak[i-4:i+1]) and not any(gerak[i-4:i+1])]
+print("\n== Alarm detak ==\nsetiap angka tinggi: %d alarm | lima menit berturut-turut tanpa gerakan: mulai menit ke-%d, %d kejadian" % (polos, pintar[0], 1))`
+  },
+  output: `== Lima benar ==
+RM001: DITAHAN: ALERGI penisilin
+RM002, salah orang: DITAHAN: tanggal lahir tidak cocok dengan gelang
+RM002: diberikan
+
+== Satu map, beberapa mata ==
+dokter    ['catatan', 'diagnosis', 'gambar', 'identitas', 'tindakan']
+radiolog  ['gambar', 'identitas', 'tindakan']
+kasir     ['identitas', 'tindakan']
+apotek    ['diagnosis', 'identitas']
+
+== Klaim ==
+1 paru-ringan dibayar 3500 biaya 3100 selisih +400
+2 paru-berat dibayar 6800 biaya 7400 selisih -600
+3 dikembalikan, kurang: diagnosis, ringkasan pulang
+4 paru-berat dibayar 6800 biaya 1900 selisih +4900 <- perlu ditinjau: penyulit berat tetapi dirawat 1 hari
+
+== Alarm detak ==
+setiap angka tinggi: 7 alarm | lima menit berturut-turut tanpa gerakan: mulai menit ke-11, 1 kejadian`,
+  proyek: [
+    {
+      nama: 'Dua pasien bernama sama (percobaan untuk catatan ini)',
+      isi: `Aku sengaja membuat dua pasien dengan nama yang persis sama. Kalau program hanya memeriksa nama, obatnya lolos ke orang yang salah. Tanggal lahir yang menangkapnya.
+
+Di aplikasi kasir, salah memilih pelanggan yang bernama sama paling-paling berarti salah tagihan. Di sini, akibat dari rancangan yang sama jauh lebih berat. Ukuran "cukup baik" tergantung siapa yang menanggung kesalahannya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyimpan gambar CT langsung di basis data SIMRS.',
+      kenapa: 'Satu pemeriksaan bisa ratusan megabita dan memperlambat semua ruangan.',
+      benar: 'Simpan di PACS, dan simpan pengenalnya di SIMRS.'
+    },
+    {
+      salah: 'Mencari pasien dengan nama saja.',
+      kenapa: 'Nama yang sama sangat umum.',
+      benar: 'Pakai minimal dua tanda, misalnya nomor rekam medis dan tanggal lahir.'
+    },
+    {
+      salah: 'Memberi peringatan untuk setiap hal kecil.',
+      kenapa: 'Petugas akan menekan "abaikan" tanpa membaca, termasuk saat peringatannya penting.',
+      benar: 'Tahan hanya yang berbahaya. Sisanya cukup catatan.'
+    }
+  ],
+  analogi: `Bengkel resmi yang baik.
+
+Mobilmu punya satu nomor rangka. Setiap mekanik melihat riwayatnya, tetapi kasir hanya melihat pekerjaannya. Foto kerusakannya disimpan di arsip, dan di lembar kerja hanya ada nomor fotonya. Sebelum kunci diserahkan, petugas mencocokkan **pelat dan STNK**, bukan hanya bertanya "yang merah, ya?".`,
+  latihan: [
+    'Gambar alur pasien gawat darurat. Bagian mana yang boleh dikerjakan sebelum identitasnya lengkap?',
+    'Tambahkan pemeriksaan interaksi dua obat ke fungsi pemberian.',
+    'Susun daftar kerja kertas untuk satu jam saat sistem mati.',
+    'Sebutkan data dari gelang pintar yang berguna bagi dokter, dan yang hanya menambah kebisingan.'
   ]
 });

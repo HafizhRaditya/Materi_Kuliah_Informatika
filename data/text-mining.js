@@ -25,6 +25,10 @@
    Proyekku" mengukur teks situs catatan ini sendiri: judul,
    ringkasan, fungsi, konsep, dan analogi dari 299 topik yang
    ada sebelum tiga mata kuliah pilihan terbaru ditambahkan.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - N-gram, Kelas Kata & Menilai Teks (BLEU, ROUGE)
    ============================================================ */
 
 TOPICS.push({
@@ -1764,5 +1768,278 @@ Untuk surat tanpa kode pos, ia harus **membaca** alamatnya dan memakai pengetahu
     'Tulis regex untuk plat nomor kendaraan Indonesia, beserta tiga contoh yang harus ditolak.',
     'Tambahkan pemeriksaan supaya tanggal 31/02/2026 ditolak.',
     'Bandingkan ringkasan TextRank dua kalimat dengan ringkasan buatanmu sendiri. Apa yang hilang?'
+  ]
+});
+
+TOPICS.push({
+  id: 'teks-model-bahasa',
+  judul: 'N-gram, Kelas Kata & Menilai Teks (BLEU, ROUGE)',
+  kategori: 'teks',
+  tag: [
+    'n-gram',
+    'model bahasa',
+    'perplexity',
+    'POS tagging',
+    'Viterbi',
+    'BLEU',
+    'ROUGE',
+    'koreksi ejaan',
+    'relasi'
+  ],
+  ringkas: 'Menebak kata berikutnya, menandai kelas kata, dan mengukur apakah kalimat buatan mesin mendekati buatan manusia.',
+  fungsi: `**Dasar yang membuat model bahasa besar terasa masuk akal.**
+
+Papan ketikmu menebak kata berikutnya. Itu pekerjaan yang sama dengan yang dilakukan ChatGPT atau Claude, hanya konteksnya jauh lebih pendek.
+
+Terpakai di:
+
+- **Papan ketik ponsel** — saran kata dan perbaikan salah ketik
+- **Pengenalan suara** — memilih kalimat yang wajar dari bunyi yang mirip
+- **Menilai penerjemah dan peringkas** — BLEU dan ROUGE ada di hampir semua makalah NLP`,
+  feynman: {
+    inti: `**N-gram**: temanmu selalu menyelesaikan kalimatmu. "Selamat..." ia menjawab "pagi". Ia tidak paham artinya, hanya pernah mendengar pasangan itu ribuan kali.
+
+**Kelas kata**: "Bisa" di "ular itu punya bisa" dan "aku bisa" tulisannya sama. Kamu tahu bedanya dari **tetangganya**.
+
+**BLEU**: guru memeriksa terjemahanmu dengan menghitung berapa potongan kata yang juga ada di kunci jawaban.
+
+**ROUGE**: kebalikannya. Berapa banyak isi kunci jawaban yang berhasil kamu sebut?`,
+    istilah: [
+      {
+        awam: 'dua kata berurutan',
+        teknis: 'bigram'
+      },
+      {
+        awam: 'seberapa kaget model',
+        teknis: 'perplexity'
+      },
+      {
+        awam: 'memberi sedikit peluang pada yang belum pernah',
+        teknis: 'smoothing'
+      },
+      {
+        awam: 'bisa sebagai racun atau dapat',
+        teknis: 'ambiguitas kelas kata'
+      },
+      {
+        awam: 'ketepatan terhadap kunci',
+        teknis: 'BLEU'
+      },
+      {
+        awam: 'kelengkapan terhadap kunci',
+        teknis: 'ROUGE'
+      }
+    ],
+    uji: [
+      'Kenapa satu bigram yang belum pernah muncul membuat peluang seluruh kalimat menjadi nol?',
+      'Kenapa BLEU memotong hitungan kata yang diulang-ulang?',
+      'Apa yang tidak bisa diukur oleh BLEU maupun ROUGE?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung peluang bigram dengan tangan, dan menghitung BLEU serta ROUGE untuk satu kalimat.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung bigram',
+        isi: 'Dari tiga kalimat pendek, buat tabel pasangan kata. Tambahkan tanda awal dan akhir.'
+      },
+      {
+        judul: 'Hitung peluang satu kalimat',
+        isi: 'Kalikan. Lalu masukkan kata yang belum pernah muncul.'
+      },
+      {
+        judul: 'Tambahkan Laplace',
+        isi: 'Tambah satu ke setiap hitungan.'
+      },
+      {
+        judul: 'Tandai kelas kata',
+        isi: 'Pakai Viterbi. Bandingkan dengan memilih kelas tersering untuk tiap kata.'
+      },
+      {
+        judul: 'Hitung BLEU dan ROUGE',
+        isi: 'Beri kalimat curang "saya saya saya saya".'
+      },
+      {
+        judul: 'Betulkan salah ketik',
+        isi: 'Cari kata kamus terdekat, lalu pilih yang paling cocok dengan kata sebelumnya.'
+      }
+    ],
+    cek: [
+      'Peluang semua lanjutan satu kata berjumlah 1',
+      'Kalimat curang mendapat BLEU rendah',
+      '"bisa" mendapat dua kelas berbeda di dua kalimat'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Bigram**
+
+\`P(kata | sebelumnya) = hitung(sebelumnya, kata) / hitung(sebelumnya)\`
+
+Dengan Laplace: tambah 1 di atas, tambah ukuran kosakata V di bawah. Cara yang lebih baik: *backoff* dan **Kneser-Ney**.
+
+**Perplexity** = 2 pangkat rata-rata "kejutan" per kata. Angka 20 berarti model seolah memilih di antara 20 kata yang sama mungkinnya. Makin kecil makin baik, dan harus dihitung pada teks yang **belum** dilihat.
+
+**Dari n-gram ke transformer**
+
+| | Konteks | Masalah |
+|---|---|---|
+| Bigram | 1 kata | lupa segalanya |
+| 5-gram | 4 kata | tabelnya raksasa dan kosong |
+| RNN/LSTM | bertahap | lambat dan memudar |
+| Transformer | ribuan token | mahal |
+
+**Penandaan kelas kata** dengan HMM: peluang kelas berikutnya (transisi) dikali peluang kata di kelas itu (emisi). Viterbi mencari urutan terbaik.
+
+**Menilai**
+
+- **BLEU**: ketepatan n-gram (dipotong), rata-rata geometrik, dikali hukuman kalau terlalu pendek
+- **ROUGE-N**: kelengkapan n-gram. **ROUGE-L**: urutan bersama terpanjang.
+- **BERTScore**: membandingkan makna lewat vektor
+
+Keduanya tidak tahu makna. "Dia **tidak** datang" dan "dia datang" hampir sama di mata BLEU.
+
+**Ekstraksi relasi**: dari "Budi bekerja di Toko Maju" menjadi (Budi, bekerja_di, Toko Maju). Caranya: pola tulisan tangan, pengklasifikasi, atau model bahasa besar dengan keluaran terstruktur.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from collections import Counter
+
+def tepat(calon, rujukan, potong):
+    c, r = Counter(calon.split()), Counter(rujukan.split())
+    cocok = sum(min(n, r[k]) if potong else n * (k in r) for k, n in c.items())
+    return cocok, sum(c.values())
+
+print("tanpa dipotong:", tepat("saya saya saya saya", "saya pergi ke pasar", False))
+print("dipotong      :", tepat("saya saya saya saya", "saya pergi ke pasar", True))`,
+      penjelasan: `Tanpa pemotongan, kalimat kosong makna itu mendapat nilai sempurna: setiap katanya memang ada di kunci.
+
+Pemotongan membatasi setiap kata sebanyak kemunculannya di kunci. "Saya" hanya ada satu kali, jadi hanya satu yang dihitung.
+
+Pelajaran umumnya: setiap ukuran otomatis bisa diakali. Selalu baca beberapa hasilnya dengan mata.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+from collections import Counter, defaultdict
+random.seed(2)
+
+# ---------- 1. Bigram ----------
+KORPUS = """saya makan nasi goreng
+saya makan mi goreng
+saya minum teh hangat
+ibu makan nasi hangat
+ibu minum kopi hangat
+adik makan mi hangat""".split("\n")
+bi, uni = defaultdict(Counter), Counter()
+for k in KORPUS:
+    w = ["<s>"] + k.split() + ["</s>"]
+    for a, b in zip(w, w[1:]):
+        bi[a][b] += 1; uni[a] += 1
+V = len({w for k in KORPUS for w in k.split()} | {"</s>"})
+def peluang(kal, laplace):
+    w, p = ["<s>"] + kal.split() + ["</s>"], 1.0
+    for a, b in zip(w, w[1:]):
+        p *= (bi[a][b] + laplace) / (uni[a] + laplace * V) if uni[a] + laplace else 0
+    return p, p ** (-1 / (len(w) - 1)) if p else math.inf
+print("== Peluang dan perplexity ==")
+for kal in ("adik makan nasi goreng", "adik minum teh hangat", "goreng nasi makan adik"):
+    print("%-24s tanpa: %.4f   Laplace: %.6f  perplexity %.1f" % ((kal, peluang(kal, 0)[0]) + peluang(kal, 1)))
+def lanjut():
+    w = "<s>"; hasil = []
+    while True:
+        w = random.choices(list(bi[w]), bi[w].values())[0]
+        if w == "</s>": return " ".join(hasil)
+        hasil.append(w)
+print("buatan mesin:", [lanjut() for _ in range(3)])
+
+# ---------- 2. Kelas kata dengan Viterbi ----------
+LATIH = """ular/N punya/V bisa/N berbahaya/A
+aku/N bisa/M makan/V
+ibu/N bisa/M minum/V kopi/N
+adik/N bisa/M makan/V nasi/N
+kobra/N punya/V bisa/N""".split("\n")
+tr, em, jml = defaultdict(Counter), defaultdict(Counter), Counter()
+for k in LATIH:
+    p = "S"
+    for x in k.split():
+        w, t = x.split("/"); tr[p][t] += 1; em[t][w] += 1; jml[t] += 1; p = t
+def viterbi(kal):
+    KELAS = list(jml)
+    f = lambda a, t: (tr[a][t] + 0.1) / (sum(tr[a].values()) + 0.1 * len(KELAS))
+    e = lambda t, w: (em[t][w] + 0.01) / (jml[t] + 1)
+    jalur = {t: (f("S", t) * e(t, kal[0]), [t]) for t in KELAS}
+    for w in kal[1:]:
+        jalur = {t: max((p * f(a, t) * e(t, w), j + [t]) for a, (p, j) in jalur.items()) for t in KELAS}
+    return max(jalur.values())[1]
+print("\n== Kelas kata (N benda, V kerja, M modal, A sifat) ==")
+for k in ("kobra punya bisa berbahaya", "adik bisa minum kopi"):
+    print(" ".join(w + "/" + t for w, t in zip(k.split(), viterbi(k.split()))))
+
+# ---------- 3. BLEU-2 dan ROUGE-1 ----------
+def ngram(k, n):
+    w = k.split(); return Counter(tuple(w[i:i + n]) for i in range(len(w) - n + 1))
+def bleu2(c, r):
+    p = [sum((ngram(c, n) & ngram(r, n)).values()) / max(1, sum(ngram(c, n).values())) for n in (1, 2)]
+    pendek = min(1, math.exp(1 - len(r.split()) / len(c.split())))
+    return pendek * math.sqrt(p[0] * p[1])
+def rouge1(c, r):
+    return sum((ngram(c, 1) & ngram(r, 1)).values()) / len(r.split())
+KUNCI = "dia tidak datang ke rapat pagi ini"
+print("\n== Kunci:", KUNCI, "==")
+for c in ("dia tidak datang ke rapat pagi ini", "dia datang ke rapat pagi ini", "pagi ini ia absen dari pertemuan", "rapat pagi"):
+    print("%-36s BLEU-2 %.2f  ROUGE-1 %.2f" % (c, bleu2(c, KUNCI), rouge1(c, KUNCI)))`
+  },
+  output: `== Peluang dan perplexity ==
+adik makan nasi goreng   tanpa: 0.0417   Laplace: 0.000098  perplexity 6.3
+adik minum teh hangat    tanpa: 0.0000   Laplace: 0.000059  perplexity 7.0
+goreng nasi makan adik   tanpa: 0.0000   Laplace: 0.000001  perplexity 14.9
+buatan mesin: ['adik makan nasi goreng', 'ibu minum teh hangat', 'ibu makan nasi goreng']
+
+== Kelas kata (N benda, V kerja, M modal, A sifat) ==
+kobra/N punya/V bisa/N berbahaya/A
+adik/N bisa/M minum/V kopi/N
+
+== Kunci: dia tidak datang ke rapat pagi ini ==
+dia tidak datang ke rapat pagi ini   BLEU-2 1.00  ROUGE-1 1.00
+dia datang ke rapat pagi ini         BLEU-2 0.76  ROUGE-1 0.86
+pagi ini ia absen dari pertemuan     BLEU-2 0.22  ROUGE-1 0.29
+rapat pagi                           BLEU-2 0.08  ROUGE-1 0.29`,
+  proyek: [
+    {
+      nama: 'Dua kalimat yang artinya berlawanan (percobaan untuk catatan ini)',
+      isi: `Aku membandingkan empat jawaban terhadap satu kunci. Kalimat yang **menghilangkan** kata "tidak" mendapat nilai tinggi, padahal artinya terbalik. Kalimat yang artinya tepat tetapi memakai kata lain mendapat nilai rendah.
+
+Aku dulu mengira skor BLEU mengukur benar-salahnya terjemahan. Ternyata ia hanya mengukur kemiripan kata. Untuk tugas NLP nanti, aku akan selalu menyertakan contoh kalimat, bukan angka saja.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghitung perplexity pada teks latih.',
+      kenapa: 'Model sudah menghafalnya, sehingga angkanya selalu bagus.',
+      benar: 'Pakai teks yang dipisahkan sejak awal.'
+    },
+    {
+      salah: 'Membuang tanda awal dan akhir kalimat.',
+      kenapa: 'Model tidak tahu kata apa yang wajar membuka kalimat, dan kapan harus berhenti.',
+      benar: 'Sisipkan tanda awal dan akhir di setiap kalimat.'
+    },
+    {
+      salah: 'Membandingkan BLEU dari dua makalah dengan data atau tokenisasi berbeda.',
+      kenapa: 'Perbedaan cara memecah kata saja sudah mengubah nilainya.',
+      benar: 'Bandingkan hanya pada data dan alat hitung yang sama, misalnya sacreBLEU.'
+    }
+  ],
+  analogi: `**N-gram** seperti main sambung kata: hanya mendengar satu kata terakhir. Kalimatnya lancar per potong, tetapi ceritanya ke mana-mana.
+
+**BLEU** seperti guru yang mencocokkan kata tanpa membaca. Murid yang menulis ulang dengan kalimatnya sendiri rugi, dan murid yang lupa menulis "tidak" malah untung.`,
+  latihan: [
+    'Hitung P(goreng | nasi) dari korpus di atas, tanpa dan dengan Laplace.',
+    'Buat trigram dari korpus yang sama. Apa untung dan ruginya?',
+    'Tulis satu contoh kalimat dengan kata "bulan" yang berkelas sama tetapi bermakna beda. Bisakah penanda kelas kata membedakannya?',
+    'Hitung ROUGE-L untuk kunci dan jawaban kedua di atas.'
   ]
 });

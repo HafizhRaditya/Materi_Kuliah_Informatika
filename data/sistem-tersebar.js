@@ -25,6 +25,11 @@
    Semua contoh kode adalah SIMULASI satu proses dengan
    pembangkit acak berbenih tetap, bukan jaringan sungguhan.
    Isi `output` disalin dari hasil eksekusinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - RPC, Layanan Mikro, Antrean Pesan & Pemutus Arus
+   - P2P, Gosip, CRDT & MapReduce
    ============================================================ */
 
 TOPICS.push({
@@ -1638,5 +1643,540 @@ Dengan cara **saga**, panitia memesan gedung, lalu katering. Kalau fotografernya
     'Cari satu penulisan ganda di proyekmu sendiri, lalu tuliskan keadaan yang tersisa kalau proses mati di tengahnya.',
     'Kenapa pengiriman email sebaiknya menjadi langkah terakhir di sebuah saga?',
     'Tambahkan kolom jumlah percobaan ke tabel outbox. Apa yang sebaiknya terjadi setelah 10 kali gagal?'
+  ]
+});
+
+TOPICS.push({
+  id: 'tersebar-layanan',
+  judul: 'RPC, Layanan Mikro, Antrean Pesan & Pemutus Arus',
+  kategori: 'tersebar',
+  tag: [
+    'RPC',
+    'gRPC',
+    'microservice',
+    'message queue',
+    'Kafka',
+    'circuit breaker',
+    'API gateway',
+    'at-least-once'
+  ],
+  ringkas: 'Memecah aplikasi menjadi beberapa layanan, dan menjaga supaya satu yang mati tidak menyeret semuanya.',
+  fungsi: `**Jawaban atas dua pertanyaan: bagaimana layanan saling bicara, dan apa yang terjadi kalau yang diajak bicara diam?**
+
+Terpakai di:
+
+- **Toko daring** — pesanan, pembayaran, dan pengiriman dijalankan tim berbeda
+- **Pekerjaan lama** — mengirim surel atau membuat laporan di belakang layar
+- **Keandalan** — rekomendasi mati, tetapi pembayaran tetap jalan
+- **Wawancara kerja backend** — hampir selalu ditanyakan`,
+  feynman: {
+    inti: `**RPC** itu menelepon: kamu menunggu jawabannya. **Antrean pesan** itu menulis surat: masukkan ke kotak, lalu pergi. Tukang pos mengurus sisanya, dan penerima boleh sedang tidur.
+
+**Layanan mikro** itu ruko-ruko kecil, bukan satu toserba. Kalau toko roti tutup, toko buku tetap buka. Tetapi sekarang mereka harus saling menelepon, dan telepon bisa putus.
+
+**Pemutus arus**: kamu menelepon teman yang tidak pernah mengangkat. Setelah lima kali, berhentilah menelepon selama sepuluh menit. Kamu tidak membuang waktu, dan ia sempat beristirahat.`,
+    istilah: [
+      {
+        awam: 'menelepon dan menunggu',
+        teknis: 'RPC (sinkron)'
+      },
+      {
+        awam: 'memasukkan surat ke kotak',
+        teknis: 'antrean pesan (asinkron)'
+      },
+      {
+        awam: 'ruko-ruko kecil',
+        teknis: 'layanan mikro'
+      },
+      {
+        awam: 'berhenti menelepon sementara',
+        teknis: 'circuit breaker'
+      },
+      {
+        awam: 'resepsionis di pintu depan',
+        teknis: 'API gateway'
+      },
+      {
+        awam: 'surat yang tidak bisa diantar',
+        teknis: 'dead letter queue'
+      }
+    ],
+    uji: [
+      'Kenapa penerima pesan harus idempoten?',
+      'Apa tiga keadaan pemutus arus?',
+      'Kapan satu aplikasi besar lebih baik daripada layanan mikro?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menentukan mana yang perlu ditelepon dan mana yang cukup disurati, lalu melindungi keduanya dari kegagalan.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar satu alur',
+        isi: 'Pesan barang: bayar, kurangi stok, kirim surel, perbarui rekomendasi.'
+      },
+      {
+        judul: 'Tanyakan "apakah pengguna harus menunggu?"',
+        isi: 'Bayar: ya. Surel: tidak. Yang tidak ditunggu masuk antrean.'
+      },
+      {
+        judul: 'Beri setiap panggilan batas waktu',
+        isi: 'Panggilan tanpa batas waktu akan menggantung selamanya di hari yang buruk.'
+      },
+      {
+        judul: 'Pasang pemutus arus',
+        isi: 'Jalankan contoh kode. Hitung berapa detik yang diselamatkan.'
+      },
+      {
+        judul: 'Buat penerima yang tahan pesan kembar',
+        isi: 'Simpan nomor pesan yang sudah dikerjakan.'
+      },
+      {
+        judul: 'Tentukan nasib pesan yang selalu gagal',
+        isi: 'Setelah beberapa kali, pindahkan ke antrean khusus supaya tidak menghambat yang lain.'
+      }
+    ],
+    cek: [
+      'Tidak ada panggilan tanpa batas waktu',
+      'Pesan kembar tidak menagih dua kali',
+      'Matinya satu layanan tidak mematikan halaman utama'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Sinkron atau asinkron**
+
+| | RPC, REST | Antrean pesan |
+|---|---|---|
+| Pengirim menunggu | ya | tidak |
+| Kalau penerima mati | gagal saat itu juga | pesannya menunggu |
+| Lonjakan beban | diteruskan | diredam |
+| Kesulitannya | kegagalan beruntun | urutan dan pesan kembar |
+
+**gRPC** memakai HTTP/2 dan Protocol Buffers: bentuk pesan ditulis dulu di berkas \`.proto\`, lalu kodenya dibuatkan untuk banyak bahasa.
+
+**Antrean dan log**
+
+- **RabbitMQ**: pesan dihapus setelah dikerjakan
+- **Kafka**: pesan disimpan sebagai **log berurutan** yang bisa dibaca ulang oleh banyak kelompok. Urutan hanya dijamin di dalam satu partisi.
+
+**Jaminan pengiriman**: paling banyak sekali (bisa hilang), minimal sekali (bisa kembar), dan "tepat sekali" yang pada praktiknya adalah minimal sekali **ditambah** penerima idempoten.
+
+**Pemutus arus**
+
+- **Tertutup**: normal, sambil menghitung kegagalan
+- **Terbuka**: langsung menolak tanpa menelepon
+- **Setengah terbuka**: mencoba satu panggilan. Berhasil berarti tertutup lagi.
+
+**Layanan mikro bukan tujuan.** Ia menukar kerumitan kode dengan kerumitan jaringan. Untuk tim kecil, **monolit yang tersusun rapi** hampir selalu lebih baik. Pecah saat ada alasan: tim yang saling menunggu, atau satu bagian yang butuh dibesarkan sendiri.
+
+**Pelengkapnya**: API gateway di depan, penemuan layanan, dan **pelacakan tersebar**, yaitu satu nomor yang ikut di setiap panggilan supaya perjalanannya bisa disusun ulang.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `sudah = set()
+saldo = 100
+
+def tagih(id_pesan, jumlah):
+    global saldo
+    if id_pesan in sudah:
+        return "dilewati, sudah pernah"
+    saldo -= jumlah
+    sudah.add(id_pesan)
+    return "ditagih"
+
+for p in ("P-7", "P-7", "P-8"):
+    print(p, tagih(p, 30), "saldo", saldo)`,
+      penjelasan: `Antrean mengirim ulang kalau tidak mendapat konfirmasi. Tetapi konfirmasinya bisa hilang **setelah** tagihannya berhasil. Dari sudut antrean, kedua keadaan itu tidak bisa dibedakan.
+
+Jadi penerimalah yang harus menjaga diri.
+
+Di sistem sungguhan, mencatat nomor dan mengurangi saldo harus terjadi dalam **satu transaksi** basis data. Kalau terpisah, mati listrik di antara keduanya mengembalikan masalah yang sama.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Pemutus arus ----------
+class Pemutus:
+    def __init__(self, batas=3, istirahat=10):
+        self.batas, self.istirahat = batas, istirahat
+        self.gagal, self.keadaan, self.buka_sejak = 0, "tertutup", 0
+
+    def panggil(self, t, layanan):
+        if self.keadaan == "terbuka":
+            if t - self.buka_sejak < self.istirahat:
+                return "cadangan", 0                      # langsung, tanpa menunggu
+            self.keadaan = "setengah terbuka"
+        berhasil = layanan(t)
+        if berhasil:
+            self.gagal, self.keadaan = 0, "tertutup"
+            return "berhasil", 0.1
+        self.gagal += 1
+        if self.gagal >= self.batas or self.keadaan == "setengah terbuka":
+            self.keadaan, self.buka_sejak = "terbuka", t
+        return "gagal", 5                                 # habis batas waktu 5 detik
+
+mati = lambda t: not 10 <= t < 40                         # layanan mati detik 10 sampai 39
+p, tunggu_dengan, tunggu_tanpa, jejak = Pemutus(), 0, 0, []
+for t in range(60):
+    sebelum = p.keadaan
+    hasil, lama = p.panggil(t, mati)
+    tunggu_dengan += lama
+    tunggu_tanpa += 0.1 if mati(t) else 5
+    if p.keadaan != sebelum:
+        jejak.append("detik %d: %s" % (t, p.keadaan))
+print("== Pemutus arus ==")
+print("\n".join(jejak))
+print("waktu tunggu tanpa pemutus: %.0f dtk, dengan pemutus: %.0f dtk" % (tunggu_tanpa, tunggu_dengan))
+
+# ---------- 2. Antrean meredam lonjakan ----------
+datang = [2, 2, 20, 20, 2, 0, 0, 0, 0, 0, 0]
+antre, puncak, hilang, garis = 0, 0, 0, ""
+for d in datang:
+    hilang += max(0, d - 5)                               # tanpa antrean, kelebihan ditolak
+    antre += d
+    antre -= min(5, antre)
+    puncak = max(puncak, antre)
+    garis += "%3d" % antre
+print("\n== Lonjakan, kemampuan 5 per detik ==")
+print("tanpa antrean ditolak:", hilang, "| dengan antrean: 0, puncak menunggu", puncak)
+print("isi antrean tiap detik:", garis)
+
+# ---------- 3. Pesan gagal terus -> antrean khusus ----------
+from collections import deque
+q, khusus, selesai = deque([("A", 0), ("rusak", 0), ("B", 0)]), [], []
+while q:
+    isi, coba = q.popleft()
+    if isi == "rusak":
+        (khusus if coba + 1 == 3 else q).append((isi, coba + 1))
+    else:
+        selesai.append(isi)
+print("\nselesai", selesai, "| dead letter", khusus)
+
+# ---------- 4. Ketersediaan beruntun ----------
+print("\n10 layanan 99,9%% dipanggil beruntun: %.2f%%" % (0.999 ** 10 * 100))`
+  },
+  output: `== Pemutus arus ==
+detik 12: terbuka
+detik 42: tertutup
+waktu tunggu tanpa pemutus: 153 dtk, dengan pemutus: 28 dtk
+
+== Lonjakan, kemampuan 5 per detik ==
+tanpa antrean ditolak: 30 | dengan antrean: 0, puncak menunggu 30
+isi antrean tiap detik:   0  0 15 30 27 22 17 12  7  2  0
+
+selesai ['A', 'B'] | dead letter [('rusak', 3)]
+
+10 layanan 99,9% dipanggil beruntun: 99.00%`,
+  proyek: [
+    {
+      nama: 'Pesan WhatsApp di tengah simpanan (proyek Manajemen Proyek)',
+      isi: `Aplikasi laundry kelompokku mengirim pemberitahuan WhatsApp lewat layanan luar pada saat pesanan disimpan. Kalau layanan itu lambat, kasir ikut menunggu, padahal pesanannya sendiri sudah beres.
+
+Dari halaman ini perbaikannya jelas: simpan pesanan, masukkan "kirim pemberitahuan" ke antrean, lalu selesai. Pelanggan mungkin menerima pesannya dua detik lebih lambat, dan kasir tidak pernah menunggu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memecah aplikasi menjadi layanan mikro sejak hari pertama.',
+      kenapa: 'Batasnya belum jelas, dan setiap perubahan menyentuh beberapa layanan sekaligus.',
+      benar: 'Mulai dari satu aplikasi dengan modul yang rapi.'
+    },
+    {
+      salah: 'Mencoba lagi tanpa jeda saat layanan lain gagal.',
+      kenapa: 'Ribuan klien yang mencoba bersamaan membuat layanan yang baru bangun langsung jatuh lagi.',
+      benar: 'Beri jeda yang membesar dan acak, lalu pasang pemutus arus.'
+    },
+    {
+      salah: 'Mengandalkan urutan pesan di seluruh antrean.',
+      kenapa: 'Kebanyakan antrean hanya menjamin urutan per partisi, dan percobaan ulang mengubahnya.',
+      benar: 'Pakai kunci partisi yang sama untuk data yang harus berurutan, atau sertakan nomor versi.'
+    }
+  ],
+  analogi: `Bayangkan dapur restoran.
+
+Pelayan yang berdiri menunggu masakan matang adalah **RPC**. Kertas pesanan di jepitan adalah **antrean**: pelayan melayani meja lain, dan saat ramai kertasnya menumpuk tanpa ada yang hilang. Kertas yang tidak terbaca dipindah ke paku khusus supaya tidak menghambat (**dead letter**).
+
+**Pemutus arus** adalah tulisan "es krim habis" di papan. Tanpa itu, setiap pelayan akan berjalan ke dapur, menunggu, lalu kembali dengan tangan kosong.`,
+  latihan: [
+    'Tentukan sinkron atau asinkron: cek saldo, kirim struk, potong stok, buat laporan bulanan.',
+    'Ubah masa istirahat pemutus menjadi 3 dan 30 detik. Apa untung ruginya?',
+    'Hitung ketersediaan kalau dua dari sepuluh layanan dipindah ke antrean.',
+    'Buat pesan "stok sekarang 5" dan "stok berkurang 1". Mana yang lebih tahan kembar dan tertukar?'
+  ]
+});
+
+TOPICS.push({
+  id: 'tersebar-p2p',
+  judul: 'P2P, Gosip, CRDT & MapReduce',
+  kategori: 'tersebar',
+  tag: [
+    'tabel hash terdistribusi',
+    'peer-to-peer',
+    'DHT',
+    'Chord',
+    'gossip',
+    'CRDT',
+    'MapReduce',
+    'HDFS',
+    'Spark',
+    'sistem tanpa pusat'
+  ],
+  ringkas: 'Sistem yang bekerja tanpa pemimpin, dan cara menghitung data yang tidak muat di satu mesin.',
+  fungsi: `**Empat gagasan yang membuat ribuan mesin bekerja sama tanpa ada yang mengatur semuanya.**
+
+Terpakai di:
+
+- **BitTorrent** — mencari siapa yang punya berkas tanpa peladen pusat
+- **Cassandra** — menyebarkan kabar siapa yang mati lewat gosip
+- **Dokumen bersama** — dua orang menyunting saat luring lalu digabung
+- **Pengolahan data besar** — Hadoop dan Spark`,
+  feynman: {
+    inti: `**DHT**: buku telepon yang disobek dan dibagi ke seribu orang. Kamu bertanya ke satu orang, dan ia menunjuk orang yang **lebih dekat** ke halaman yang kamu cari. Sepuluh pertanyaan cukup untuk seribu orang.
+
+**Gosip**: satu orang bercerita ke dua orang acak, lalu mereka melakukan hal yang sama. Sekelas tahu dalam beberapa menit.
+
+**CRDT**: dua teman mencatat jumlah tamu di dua pintu. Mereka tidak perlu saling menelepon. Akhir malam, tinggal **dijumlahkan**, dan urutannya tidak penting.
+
+**MapReduce**: menghitung semua kata di perpustakaan. Bagikan satu rak per orang, masing-masing menghitung, lalu yang mengurus kata "kucing" mengumpulkan angka dari semua orang.`,
+    istilah: [
+      {
+        awam: 'buku telepon yang disobek',
+        teknis: 'DHT'
+      },
+      {
+        awam: 'bercerita ke dua orang acak',
+        teknis: 'protokol gosip'
+      },
+      {
+        awam: 'dijumlahkan dalam urutan apa pun',
+        teknis: 'CRDT'
+      },
+      {
+        awam: 'satu rak per orang',
+        teknis: 'map'
+      },
+      {
+        awam: 'yang mengumpulkan angka',
+        teknis: 'reduce'
+      },
+      {
+        awam: 'mengirim ke pengumpul yang tepat',
+        teknis: 'shuffle'
+      }
+    ],
+    uji: [
+      'Kenapa pencarian di Chord butuh sekitar log₂ n langkah?',
+      'Kenapa penghitung biasa tidak bisa digabung dari dua salinan?',
+      'Bagian mana dari MapReduce yang paling mahal, dan kenapa?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjelaskan keempatnya dengan contoh kecil, dan membuktikan bahwa penggabungan CRDT tidak bergantung urutan.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar cincin Chord',
+        isi: 'Enam belas nomor, lima mesin. Setiap kunci milik mesin pertama searah jarum jam.'
+      },
+      {
+        judul: 'Buat jalan pintasnya',
+        isi: 'Setiap mesin mengenal mesin di jarak 1, 2, 4, 8. Cari satu kunci dan hitung lompatannya.'
+      },
+      {
+        judul: 'Sebarkan gosip',
+        isi: 'Jalankan contoh kode dan catat jumlah putaran untuk 100 dan 10.000 mesin.'
+      },
+      {
+        judul: 'Buat penghitung dua salinan',
+        isi: 'Tambah di keduanya, gabungkan bolak-balik, lalu gabungkan **dua kali**. Hasilnya harus tetap.'
+      },
+      {
+        judul: 'Hitung kata dengan MapReduce',
+        isi: 'Tiga potong teks, dua pengumpul. Tulis isi tiap tahapnya.'
+      },
+      {
+        judul: 'Matikan satu pekerja',
+        isi: 'Kerjakan ulang hanya bagiannya. Itu keunggulan terbesar model ini.'
+      }
+    ],
+    cek: [
+      'Jumlah lompatan bertambah pelan walaupun mesinnya berlipat',
+      'Penggabungan ganda tidak mengubah hasil',
+      'Hasil MapReduce sama dengan hitungan satu mesin'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**P2P**
+
+| Jenis | Mencari | Contoh |
+|---|---|---|
+| Berpusat | tanya peladen indeks | Napster |
+| Tak terstruktur | tanya semua tetangga | Gnutella awal |
+| Terstruktur (DHT) | ikuti jarak kunci, O(log n) | Chord, Kademlia (BitTorrent) |
+
+**Gosip** (*epidemic*) menyebar ke semua mesin dalam kira-kira log n putaran, tahan terhadap mesin mati, dan bebannya merata. Bayarannya: ada saat ketika sebagian mesin belum tahu.
+
+**CRDT** (*Conflict-free Replicated Data Type*)
+
+Penggabungannya harus memenuhi tiga sifat:
+
+- **komutatif**: urutan tidak penting
+- **asosiatif**: pengelompokan tidak penting
+- **idempoten**: diulang tidak mengubah hasil
+
+| Nama | Isi | Gabung |
+|---|---|---|
+| G-Counter | satu angka per mesin | ambil yang terbesar per mesin |
+| PN-Counter | dua G-Counter, tambah dan kurang | sama |
+| OR-Set | elemen dengan tanda unik | gabungan himpunan |
+| LWW-Register | nilai dan waktu | waktu terbaru menang |
+
+**MapReduce**
+
+- **Map**: tiap potong diolah di mesin yang **sudah menyimpan** datanya
+- **Shuffle**: hasil dengan kunci sama dikirim ke pengumpul yang sama. Ini yang paling mahal, karena lewat jaringan.
+- **Reduce**: digabung
+
+**HDFS** memecah berkas menjadi blok besar (bawaan 128 MB) dan menyimpan tiga salinan. **Spark** menyimpan hasil antara di memori, jadi jauh lebih cepat untuk pekerjaan berulang.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def gabung(a, b):
+    return {m: max(a.get(m, 0), b.get(m, 0)) for m in a.keys() | b.keys()}
+
+pintu1, pintu2 = {"p1": 40}, {"p2": 25}
+sekali = gabung(pintu1, pintu2)
+dua = gabung(sekali, pintu2)                      # kabar yang sama datang lagi
+print(sum(sekali.values()), sum(dua.values()), "| kalau hanya dijumlah:", 40 + 25 + 25)`,
+      penjelasan: `Setiap mesin hanya menaikkan **angkanya sendiri**. Karena angka itu tidak pernah turun, "ambil yang terbesar" selalu berarti "ambil yang terbaru".
+
+Kabar yang datang dua kali tidak merusak apa pun. Bandingkan dengan penjumlahan biasa, yang menjadi 90.
+
+Inilah kenapa CRDT cocok dengan jaringan yang buruk: pesan boleh terlambat, tertukar, atau kembar.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+from collections import Counter, defaultdict
+random.seed(8)
+
+# ---------- 1. Chord ----------
+BIT = 20
+def chord(n):
+    simpul = sorted(random.sample(range(2 ** BIT), n))
+    def pemilik(k):
+        k %= 2 ** BIT
+        return next((s for s in simpul if s >= k), simpul[0]) if n < 200 else simpul[cari(k)]
+    def cari(k):
+        lo, hi = 0, n
+        while lo < hi:
+            m = (lo + hi) // 2
+            if simpul[m] < k: lo = m + 1
+            else: hi = m
+        return lo % n
+    jari = {s: [pemilik(s + 2 ** i) for i in range(BIT)] for s in simpul}
+    jarak = lambda a, b: (b - a) % 2 ** BIT
+    total = 0
+    for _ in range(300):
+        s, k = random.choice(simpul), random.randrange(2 ** BIT)
+        while jarak(s, k) and jarak(s, k) > 0 and pemilik(k) != s:
+            maju = [f for f in jari[s] if 0 < jarak(s, f) < jarak(s, k)]
+            total += 1
+            if not maju:
+                break
+            s = max(maju, key=lambda f: jarak(s, f))
+    return total / 300
+print("== Chord: rata-rata lompatan ==")
+for n in (16, 128, 1024):
+    print("%5d mesin: %.1f lompatan (log2 = %d)" % (n, chord(n), math.log2(n)))
+
+# ---------- 2. Gosip ----------
+def gosip(n, mati=0.0):
+    hidup = {i for i in range(n) if i == 0 or random.random() >= mati}
+    tahu, putaran = {0}, 0
+    while len(tahu) < len(hidup):
+        putaran += 1
+        tahu |= {x for _ in tahu for x in random.sample(range(n), 2)} & hidup
+    return putaran
+print("\n== Gosip ke 2 mesin acak ==")
+for n in (100, 10000):
+    print("%6d mesin: %d putaran, kalau 20%% mati: %d putaran" % (n, gosip(n), gosip(n, 0.2)))
+
+# ---------- 3. CRDT: enam urutan penggabungan ----------
+from itertools import permutations
+def gabung(a, b):
+    return {m: max(a.get(m, 0), b.get(m, 0)) for m in a.keys() | b.keys()}
+salinan = [{"a": 3, "b": 1}, {"b": 4}, {"a": 2, "c": 5}]
+hasil = set()
+for u in permutations(salinan):
+    x = {}
+    for s in u: x = gabung(gabung(x, s), s)
+    hasil.add(sum(x.values()))
+print("\n== CRDT ==\nenam urutan, tiap kabar diulang dua kali, hasil:", hasil)
+
+# ---------- 4. MapReduce ----------
+potong = ["ayam makan jagung", "ayam makan ayam", "sapi makan rumput"]
+petakan = [[(k, 1) for k in t.split()] for t in potong]
+ringkas = [Counter(k for k, _ in p) for p in petakan]         # combiner di mesin asal
+kirim = defaultdict(list)
+for r in ringkas:
+    for k, v in r.items():
+        kirim[k].append(v)
+print("\n== MapReduce ==")
+print("lewat jaringan tanpa combiner:", sum(map(len, petakan)), "pasang, dengan:", sum(map(len, ringkas)))
+print({k: sum(v) for k, v in sorted(kirim.items())})`
+  },
+  output: `== Chord: rata-rata lompatan ==
+   16 mesin: 2.8 lompatan (log2 = 4)
+  128 mesin: 4.4 lompatan (log2 = 7)
+ 1024 mesin: 5.8 lompatan (log2 = 10)
+
+== Gosip ke 2 mesin acak ==
+   100 mesin: 7 putaran, kalau 20% mati: 7 putaran
+ 10000 mesin: 14 putaran, kalau 20% mati: 17 putaran
+
+== CRDT ==
+enam urutan, tiap kabar diulang dua kali, hasil: {12}
+
+== MapReduce ==
+lewat jaringan tanpa combiner: 9 pasang, dengan: 8
+{'ayam': 3, 'jagung': 1, 'makan': 3, 'rumput': 1, 'sapi': 1}`,
+  proyek: [
+    {
+      nama: 'Dua anggota yang tidak bisa memilih (UAS Sistem Operasi)',
+      isi: `Di UAS, kelompokku memasang replica set MongoDB dengan dua anggota. Kalau yang satu mati, yang tersisa tidak punya mayoritas, sehingga tidak bisa menjadi pemimpin dan tidak menerima tulisan.
+
+Sistem tanpa pemimpin menjawab masalah itu dengan cara lain: keduanya boleh menerima tulisan, lalu digabung belakangan. Harganya, data harus berbentuk sesuatu yang **bisa** digabung. Penghitung bisa. Saldo yang tidak boleh minus tidak bisa, karena dua salinan bisa sama-sama menyetujui penarikan terakhir.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai CRDT untuk saldo atau stok yang tidak boleh minus.',
+      kenapa: 'Setiap salinan hanya melihat datanya sendiri, jadi aturannya bisa dilanggar bersama-sama.',
+      benar: 'Pakai konsensus atau satu pemilik untuk aturan seperti itu.'
+    },
+    {
+      salah: 'Menyelesaikan bentrokan dengan "waktu terbaru menang" tanpa berpikir.',
+      kenapa: 'Jam antarmesin berbeda, dan perubahan yang kalah hilang tanpa bekas.',
+      benar: 'Pakai jika kehilangan satu perubahan memang bisa diterima.'
+    },
+    {
+      salah: 'Memakai Hadoop untuk data 5 GB.',
+      kenapa: 'Menyiapkan dan mengirim datanya lebih lama daripada menghitung di satu laptop.',
+      benar: 'Coba satu mesin dengan alat yang baik dulu. Pindah saat benar-benar tidak muat.'
+    }
+  ],
+  analogi: `Bayangkan desa tanpa telepon dan tanpa kepala desa.
+
+Mencari tukang gigi: tanya tetangga, ia menunjuk orang yang lebih dekat ke sana (**DHT**). Kabar hajatan menyebar dari mulut ke mulut (**gosip**). Dua warung mencatat utang di buku masing-masing, lalu disatukan di akhir bulan (**CRDT**). Panen raya: setiap keluarga menimbang ladangnya sendiri, lalu satu orang menjumlahkan padi dan satu orang menjumlahkan jagung (**MapReduce**).`,
+  latihan: [
+    'Gambar cincin Chord dengan mesin 1, 4, 9, 11, 14 pada ruang 16. Siapa pemilik kunci 12 dan 15?',
+    'Buat PN-Counter yang bisa berkurang.',
+    'Tulis tahap map dan reduce untuk mencari suhu tertinggi per kota.',
+    'Kenapa rata-rata tidak bisa langsung digabung di combiner? Perbaiki caranya.'
   ]
 });

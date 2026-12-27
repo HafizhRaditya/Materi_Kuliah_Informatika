@@ -25,6 +25,11 @@
    dari hasil eksekusinya. Percobaan di "Dari Proyekku"
    dijalankan ulang untuk catatan ini memakai kode dan data
    tugas kuliah; percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Hierarki Chomsky, Bentuk Normal, Mealy & Moore
+   - FIRST, FOLLOW, LL(1), LR & Kode Antara
    ============================================================ */
 
 TOPICS.push({
@@ -1808,5 +1813,606 @@ Kamu bertanya: "Apakah aku akan mengangkat tangan?" Kalau ia bilang ya, kamu dia
     'Tunjukkan bahwa "apakah program ini pernah mencetak kata halo?" tidak bisa diputuskan.',
     'Untuk mesin dengan memori terbatas, masalah henti sebenarnya bisa diputuskan. Bagaimana caranya, dan kenapa tidak praktis?',
     'Cari satu tempat di aplikasimu yang seharusnya punya batas waktu tetapi belum.'
+  ]
+});
+
+TOPICS.push({
+  id: 'oto-hierarki',
+  judul: 'Hierarki Chomsky, Bentuk Normal, Mealy & Moore',
+  kategori: 'oto',
+  tag: [
+    'hierarki chomsky',
+    'CNF',
+    'bentuk normal chomsky',
+    'GNF',
+    'greibach',
+    'mesin mealy',
+    'mesin moore',
+    'rekursi kiri',
+    'produksi epsilon'
+  ],
+  ringkas: 'Peta seluruh kelas bahasa, cara merapikan tata bahasa, dan automata yang menghasilkan keluaran.',
+  fungsi: `**Menyatukan semua bab otomata dalam satu peta.**
+
+DFA, pushdown automata, dan mesin Turing bukan tiga hal terpisah. Mereka adalah tingkatan, dan setiap tingkat bisa mengerjakan semua yang di bawahnya.
+
+Terpakai di:
+
+- **Ujian** — mengubah tata bahasa ke CNF dan GNF hampir pasti keluar
+- **Algoritma CYK** — hanya bekerja kalau tata bahasanya sudah CNF
+- **Rangkaian digital** — mesin Mealy dan Moore
+- **Memilih alat** — regex, parser, atau program penuh?`,
+  feynman: {
+    inti: `Bayangkan empat penjaga pintu dengan ingatan berbeda.
+
+- Yang pertama hanya ingat **satu hal** dalam satu waktu (automata hingga)
+- Yang kedua punya **tumpukan piring**: hanya bisa melihat yang teratas (pushdown)
+- Yang ketiga punya **papan tulis seukuran pesannya**
+- Yang keempat punya **kertas tak terbatas** (Turing)
+
+**Bentuk normal** itu merapikan resep: setiap langkah hanya boleh "gabungkan dua adonan" atau "ambil satu bahan". Masakannya sama, hanya cara menulisnya yang seragam, sehingga mesin mudah mengikutinya.
+
+**Moore dan Mealy**: Moore seperti lampu lalu lintas, warnanya tergantung **keadaan**. Mealy seperti pintu otomatis, bunyinya tergantung keadaan **dan** siapa yang baru lewat.`,
+    istilah: [
+      {
+        awam: 'tumpukan piring',
+        teknis: 'stack'
+      },
+      {
+        awam: 'kertas tak terbatas',
+        teknis: 'pita mesin Turing'
+      },
+      {
+        awam: 'gabungkan dua atau ambil satu',
+        teknis: 'bentuk normal Chomsky'
+      },
+      {
+        awam: 'aturan yang tidak menghasilkan apa-apa',
+        teknis: 'produksi epsilon'
+      },
+      {
+        awam: 'aturan yang hanya berganti nama',
+        teknis: 'produksi unit'
+      },
+      {
+        awam: 'keluaran menempel di keadaan',
+        teknis: 'mesin Moore'
+      },
+      {
+        awam: 'keluaran menempel di panah',
+        teknis: 'mesin Mealy'
+      }
+    ],
+    uji: [
+      'Kelas mana yang tepat untuk bahasa aⁿbⁿcⁿ, dan kenapa bukan bebas konteks?',
+      'Kenapa produksi epsilon harus dihapus sebelum produksi unit?',
+      'Kenapa keluaran Moore biasanya satu lebih panjang daripada Mealy?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menempatkan sebuah bahasa di hierarki, dan mengubah tata bahasa kecil menjadi CNF.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tempatkan lima bahasa',
+        isi: 'a*b*, aⁿbⁿ, aⁿbⁿcⁿ, palindrom, dan "program yang berhenti".'
+      },
+      {
+        judul: 'Tambahkan simbol awal baru',
+        isi: 'Supaya simbol awal tidak pernah muncul di ruas kanan.'
+      },
+      {
+        judul: 'Hapus produksi epsilon',
+        isi: 'Cari yang bisa hilang, lalu tulis semua kemungkinan hilang atau tidaknya.'
+      },
+      {
+        judul: 'Hapus produksi unit',
+        isi: 'A → B diganti dengan semua isi B.'
+      },
+      {
+        judul: 'Ganti terminal dan pecah yang panjang',
+        isi: 'A → aBC menjadi A → XY dengan nama bantuan.'
+      },
+      {
+        judul: 'Uji dengan CYK',
+        isi: 'Kalimat yang diterima sebelum dan sesudah harus sama.'
+      },
+      {
+        judul: 'Buat pendeteksi 101',
+        isi: 'Sekali dengan Moore, sekali dengan Mealy. Hitung keadaannya.'
+      }
+    ],
+    cek: [
+      'Setiap aturan CNF berupa dua variabel atau satu terminal',
+      'Bahasa tata bahasanya tidak berubah',
+      'Moore dan Mealy menghasilkan tanda di tempat yang sama'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Hierarki Chomsky**
+
+| Tipe | Bahasa | Mesin | Bentuk aturan | Contoh |
+|---|---|---|---|---|
+| 3 | Regular | automata hingga | A → aB atau A → a | nomor telepon |
+| 2 | Bebas konteks | pushdown | A → apa saja | kurung seimbang |
+| 1 | Peka konteks | *linear bounded* | ruas kanan tidak lebih pendek | aⁿbⁿcⁿ |
+| 0 | Terhitung rekursif | mesin Turing | bebas | masalah henti |
+
+Untuk automata hingga, versi tak deterministik **sama kuat**. Untuk pushdown, versi deterministik **lebih lemah**: palindrom butuh yang tak deterministik.
+
+**CNF**: A → BC atau A → a. Pohon urainya biner, dan kalimat sepanjang n selalu memakai tepat **2n − 1** langkah.
+
+**GNF** (Greibach): A → aα, selalu diawali terminal. Setiap langkah memakan satu huruf, jadi mudah diubah menjadi pushdown automata. Kalimat sepanjang n memakai tepat **n** langkah.
+
+**Menghapus rekursi kiri** (perlu untuk GNF dan pengurai turun):
+
+\`A → Aα | β\` menjadi \`A → βA′\` dan \`A′ → αA′ | ε\`
+
+**Mealy dan Moore**
+
+| | Moore | Mealy |
+|---|---|---|
+| Keluaran dari | keadaan | keadaan dan masukan |
+| Jumlah keadaan | sama atau lebih banyak | sama atau lebih sedikit |
+| Bereaksi | satu detak kemudian | seketika |
+| Panjang keluaran | n + 1 | n |
+
+Keduanya sama kuat dan bisa saling diubah.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: String.raw`def moore(s):
+    pindah = {("A", "1"): "B", ("A", "0"): "A", ("B", "1"): "B", ("B", "0"): "C", ("C", "1"): "D", ("C", "0"): "A", ("D", "1"): "B", ("D", "0"): "C"}
+    q, k = "A", "0"
+    for c in s: q = pindah[q, c]; k += "1" if q == "D" else "0"
+    return k
+def mealy(s):
+    pindah = {("A", "1"): ("B", "0"), ("A", "0"): ("A", "0"), ("B", "1"): ("B", "0"), ("B", "0"): ("C", "0"), ("C", "1"): ("B", "1"), ("C", "0"): ("A", "0")}
+    q, k = "A", ""
+    for c in s: q, o = pindah[q, c]; k += o
+    return k
+print("masukan  1101011\nMoore  ", moore("1101011"), "\nMealy   ", mealy("1101011"))`,
+      penjelasan: `Keduanya menandai setiap kemunculan 101, termasuk yang bertumpuk.
+
+Moore butuh keadaan tambahan D yang artinya "baru saja ketemu". Mealy tidak perlu, karena tandanya menempel di panah dari C.
+
+Angka pertama Moore adalah keluaran keadaan awal, sebelum ada masukan. Kalau dibuang, hasilnya sama persis dengan Mealy.`
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import product
+
+def ke_cnf(G, awal):
+    G = {k: {tuple(p) for p in v} for k, v in G.items()}
+    G = {"S0": {(awal,)}, **G}
+    # 1. epsilon
+    hilang = set()
+    while baru := {k for k, v in G.items() if k not in hilang and any(all(s in hilang for s in p) for p in v)}:
+        hilang |= baru
+    for k in G:
+        hasil = set()
+        for p in G[k]:
+            for pakai in product(*[(0, 1) if s in hilang else (1,) for s in p]):
+                hasil.add(tuple(s for s, u in zip(p, pakai) if u))
+        G[k] = {p for p in hasil if p or k == "S0"}
+    # 2. unit
+    while unit := [(k, p) for k in G for p in G[k] if len(p) == 1 and p[0] in G]:
+        k, p = unit[0]; G[k].discard(p)
+        G[k] |= {q for q in G[p[0]] if q != (k,) and q}
+    # 3. terminal di aturan panjang, lalu 4. pecah menjadi dua-dua
+    T, n = {}, 0
+    for k in list(G):
+        baru = set()
+        for p in sorted(G[k]):
+            if len(p) > 1:
+                p = [s if s in G else T.setdefault(s, "T" + s) for s in p]
+                while len(p) > 2:
+                    ada = next((x for x in T if T[x][0] == "Y" and x == tuple(p[-2:])), None)
+                    if ada is None: n += 1; T[tuple(p[-2:])] = "Y%d" % n
+                    p[-2:] = [T[tuple(p[-2:])]]
+            baru.add(tuple(p))
+        G[k] = baru
+    for s, nama in T.items(): G[nama] = {s if isinstance(s, tuple) else (s,)}
+    dipakai, antre = {"S0"}, ["S0"]                       # buang yang tak terjangkau
+    while antre:
+        for p in G[antre.pop()]:
+            for s in p:
+                if s in G and s not in dipakai: dipakai.add(s); antre.append(s)
+    return {k: v for k, v in G.items() if k in dipakai}
+
+def cyk(G, w):
+    if not w: return () in G["S0"]
+    n = len(w); t = [[set() for _ in range(n + 1)] for _ in range(n)]
+    for i, c in enumerate(w): t[i][1] = {k for k, v in G.items() if (c,) in v}
+    for p in range(2, n + 1):
+        for i in range(n - p + 1):
+            for b in range(1, p):
+                t[i][p] |= {k for k, v in G.items() for q in v if len(q) == 2 and q[0] in t[i][b] and q[1] in t[i + b][p - b]}
+    return "S0" in t[0][n]
+
+# S -> a S b | A ;  A -> c A | epsilon     menghasilkan a^n c^m b^n
+C = ke_cnf({"S": ["aSb", "A"], "A": ["cA", ""]}, "S")
+print("== CNF ==")
+for k, v in C.items(): print(k.ljust(3), "->", " | ".join(" ".join(p) or "eps" for p in sorted(v)))
+print("bentuknya sah:", all(p == () and k == "S0" or len(p) == 1 and p[0] not in C or len(p) == 2 and p[0] in C and p[1] in C for k, v in C.items() for p in v))
+
+def milik(w):
+    n = 0
+    while w[:1] == "a" and w[-1:] == "b": w = w[1:-1]; n += 1
+    return set(w) <= {"c"}
+kata = ["".join(p) for n in range(7) for p in product("abc", repeat=n)]
+beda = [w for w in kata if cyk(C, w) != milik(w)]
+print("diuji pada", len(kata), "kata, yang berbeda:", len(beda), "| contoh diterima:", [w for w in kata if cyk(C, w)][:9])
+
+# ---------- Menghapus rekursi kiri ----------
+def tanpa_kiri(A, aturan):
+    al = [p[1:] for p in aturan if p[0] == A]; be = [p for p in aturan if p[0] != A]
+    return {A: [b + [A + "'"] for b in be], A + "'": [a + [A + "'"] for a in al] + [["eps"]]}
+print("\n== Rekursi kiri ==\nE -> E + T | E - T | T   menjadi")
+for k, v in tanpa_kiri("E", [["E", "+", "T"], ["E", "-", "T"], ["T"]]).items():
+    print(k.ljust(2), "->", " | ".join(" ".join(p) for p in v))`
+  },
+  output: `== CNF ==
+S0  -> eps | Ta Tb | Ta Y1 | Tc A | c
+S   -> Ta Tb | Ta Y1 | Tc A | c
+A   -> Tc A | c
+Ta  -> a
+Tb  -> b
+Y1  -> S Tb
+Tc  -> c
+bentuknya sah: True
+diuji pada 1093 kata, yang berbeda: 0 | contoh diterima: ['', 'c', 'ab', 'cc', 'acb', 'ccc', 'aabb', 'accb', 'cccc']
+
+== Rekursi kiri ==
+E -> E + T | E - T | T   menjadi
+E  -> T E'
+E' -> + T E' | - T E' | eps`,
+  proyek: [
+    {
+      nama: 'Lampu merah yang ternyata mesin Moore (percobaan untuk catatan ini)',
+      isi: `Halaman Pemrograman Waktu Nyata dan Game di situs ini memakai mesin keadaan tanpa menyebut jenisnya. Sekarang keduanya punya nama. Lampu lalu lintas adalah **Moore**, karena warnanya melekat pada keadaan. Musuh yang berteriak tepat saat melihat pemain adalah **Mealy**, karena teriakannya melekat pada peristiwa.
+
+Untuk CNF, aku menguji semua kata sampai enam huruf, bukan hanya beberapa contoh. Kesalahan urutan penghapusan epsilon hampir selalu baru terlihat di kata yang sangat pendek.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghapus produksi unit sebelum epsilon.',
+      kenapa: 'Penghapusan epsilon bisa melahirkan produksi unit yang baru.',
+      benar: 'Urutannya: simbol awal, epsilon, unit, terminal, pecah.'
+    },
+    {
+      salah: 'Menganggap bahasa yang lebih tinggi "lebih baik".',
+      kenapa: 'Makin kuat mesinnya, makin sedikit yang bisa dipastikan. Untuk mesin Turing, berhenti atau tidaknya saja tidak bisa diputuskan.',
+      benar: 'Pakai tingkat terendah yang cukup.'
+    },
+    {
+      salah: 'Lupa kemungkinan "tidak hilang" saat menghapus epsilon.',
+      kenapa: 'Kalimat yang memakai simbol itu ikut lenyap dari bahasanya.',
+      benar: 'Tulis semua gabungan: hilang dan tidak hilang.'
+    }
+  ],
+  analogi: `**Hierarki** seperti alat dapur. Gunting cukup untuk membuka bungkus. Pisau bisa melakukan yang dilakukan gunting dan lebih banyak lagi. Dapur lengkap bisa semuanya, tetapi tidak ada yang bisa menjamin kapan masakannya selesai.
+
+**CNF** seperti menulis resep hanya dengan dua jenis kalimat: "campur A dan B" dan "ambil gula". Resepnya jadi panjang, tetapi robot paling bodoh pun bisa mengikutinya.`,
+  latihan: [
+    'Ubah S → aSa | bSb | ε menjadi CNF.',
+    'Ubah A → Ab | c menjadi tanpa rekursi kiri, lalu tulis tiga kata yang dihasilkannya.',
+    'Gambar mesin Mealy yang mengeluarkan 1 setiap kali jumlah angka 1 genap.',
+    'Tempatkan di hierarki: HTML yang tag-nya bersarang, dan kata sandi minimal 8 huruf.'
+  ]
+});
+
+TOPICS.push({
+  id: 'oto-pengurai-lr',
+  judul: 'FIRST, FOLLOW, LL(1), LR & Kode Antara',
+  kategori: 'oto',
+  tag: [
+    'FIRST',
+    'FOLLOW',
+    'LL(1)',
+    'LR',
+    'shift-reduce',
+    'tabel urai',
+    'analisis semantik',
+    'kode antara',
+    'kode tiga alamat',
+    'tabel simbol'
+  ],
+  ringkas: 'Bagaimana kompilator mengurai tanpa menebak, lalu mengubah pohon menjadi instruksi.',
+  fungsi: `**Bagian mata kuliah kompilasi yang tersisa setelah pemindai dan pengurai turun rekursif.**
+
+Terpakai di:
+
+- **Ujian** — menghitung FIRST dan FOLLOW, lalu mengisi tabel LL(1)
+- **Alat pembuat pengurai** — Bison memakai LALR, ANTLR memakai keluarga LL
+- **Membaca pesan galat** — "shift/reduce conflict" jadi masuk akal
+- **Optimasi** — kenapa kode tiga alamat memudahkan perbaikan`,
+  feynman: {
+    inti: `**LL(1)**: membaca kalimat sambil **menebak jenisnya dari kata pertama**. "Apakah..." pasti pertanyaan. **FIRST** adalah daftar kata yang bisa membuka sebuah bagian. **FOLLOW** adalah daftar kata yang bisa datang **setelah** bagian itu selesai, berguna saat bagiannya kosong.
+
+**LR**: tidak menebak. Kumpulkan dulu kata-katanya di atas meja (*shift*). Begitu tumpukannya membentuk sesuatu yang utuh, satukan (*reduce*).
+
+**Analisis semantik**: "Meja itu memakan kuda" benar tata bahasanya, tetapi ngawur maknanya.
+
+**Kode antara**: hitungan panjang dipecah menjadi langkah-langkah kecil, satu operasi setiap baris.`,
+    istilah: [
+      {
+        awam: 'kata pembuka yang mungkin',
+        teknis: 'FIRST'
+      },
+      {
+        awam: 'kata yang bisa datang sesudahnya',
+        teknis: 'FOLLOW'
+      },
+      {
+        awam: 'menaruh di meja',
+        teknis: 'shift'
+      },
+      {
+        awam: 'menyatukan tumpukan',
+        teknis: 'reduce'
+      },
+      {
+        awam: 'benar tata bahasa tapi ngawur',
+        teknis: 'galat semantik'
+      },
+      {
+        awam: 'satu operasi per baris',
+        teknis: 'kode tiga alamat'
+      }
+    ],
+    uji: [
+      'Kapan FOLLOW dipakai untuk mengisi tabel LL(1)?',
+      'Kenapa LR bisa menerima rekursi kiri, sedangkan LL tidak?',
+      'Sebutkan dua galat yang hanya bisa ditemukan di tahap semantik.'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung FIRST dan FOLLOW, mengisi tabel LL(1), dan menelusuri pengurai LR dengan tangan.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hapus rekursi kiri dulu',
+        isi: 'E → E + T menjadi E → T E′.'
+      },
+      {
+        judul: 'Hitung FIRST',
+        isi: 'Mulai dari yang ruas kanannya diawali terminal.'
+      },
+      {
+        judul: 'Hitung FOLLOW',
+        isi: 'Taruh $ di simbol awal. Untuk A → αBβ, tambahkan FIRST(β) ke FOLLOW(B).'
+      },
+      {
+        judul: 'Isi tabelnya',
+        isi: 'Dua isi dalam satu kotak berarti bukan LL(1).'
+      },
+      {
+        judul: 'Telusuri dengan tumpukan',
+        isi: 'Kalimat: id + id * id.'
+      },
+      {
+        judul: 'Bandingkan dengan geser-satukan',
+        isi: 'Tulis tumpukan dan sisa masukan setiap langkah.'
+      },
+      {
+        judul: 'Tulis kode tiga alamat',
+        isi: 'Untuk a = b + c * 2.'
+      }
+    ],
+    cek: [
+      'Tidak ada kotak tabel berisi dua aturan',
+      'Perkalian disatukan sebelum penjumlahan',
+      'Variabel yang belum dideklarasikan ditolak'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Aturan FOLLOW**
+
+- $ ada di FOLLOW(simbol awal)
+- A → αBβ: tambahkan FIRST(β) tanpa ε ke FOLLOW(B)
+- A → αB, atau β bisa kosong: tambahkan FOLLOW(A) ke FOLLOW(B)
+
+**Mengisi tabel LL(1)**, untuk A → α:
+
+- Setiap terminal di FIRST(α): isi M[A, terminal]
+- Kalau α bisa kosong: isi juga untuk setiap terminal di FOLLOW(A)
+
+**LL dan LR**
+
+| | LL(1) | LR(1) |
+|---|---|---|
+| Membangun pohon | dari akar | dari daun |
+| Rekursi kiri | tidak boleh | boleh |
+| Tata bahasa yang bisa | lebih sedikit | lebih banyak |
+| Ditulis tangan | mudah | hampir tidak pernah |
+| Pesan galat | mudah dibuat jelas | lebih sulit |
+
+Urutan kekuatan: LR(0) < SLR < LALR < LR(1).
+
+**Dua bentrokan LR**
+
+- **Shift/reduce**: contoh klasiknya *dangling else*
+- **Reduce/reduce**: dua aturan cocok sekaligus, biasanya tata bahasanya yang salah
+
+**Tahap sesudah pengurai**
+
+- **Tabel simbol**: nama, tipe, dan cakupan
+- **Semantik**: tipe cocok? sudah dideklarasikan? jumlah argumennya benar?
+- **Kode antara**: \`t1 = c * 2\`, lalu \`t2 = b + t1\`
+- **Optimasi**: hitung konstanta di muka, buang yang tidak terpakai, jangan hitung dua kali
+- **Kode mesin**: memilih register`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def tiga_alamat(p, kode):
+    if not isinstance(p, tuple): return p
+    o, a, b = p[0], tiga_alamat(p[1], kode), tiga_alamat(p[2], kode)
+    kode.append((f"t{len(kode) + 1}", a, o, b))
+    return kode[-1][0]
+
+kode = []
+hasil = tiga_alamat(("+", "b", ("*", "c", 2)), kode)
+for t, a, o, b in kode: print(t, "=", a, o, b)
+print("a =", hasil)`,
+      penjelasan: `Perkaliannya keluar lebih dulu, padahal di teks ia tertulis di belakang. Prioritas operator sudah diselesaikan oleh **bentuk pohonnya**, bukan oleh tahap ini.
+
+Setiap baris punya paling banyak satu operator. Bentuk seragam ini yang membuat optimasi mudah: dua baris dengan ruas kanan yang sama langsung terlihat.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- Tata bahasa ekspresi tanpa rekursi kiri ----------
+G = {"E": [["T", "E'"]], "E'": [["+", "T", "E'"], []], "T": [["F", "T'"]], "T'": [["*", "F", "T'"], []], "F": [["(", "E", ")"], ["id"]]}
+
+def first_urut(alfa, F):
+    hasil = set()
+    for s in alfa:
+        f = F[s] if s in G else {s}
+        hasil |= f - {"eps"}
+        if "eps" not in f: return hasil
+    return hasil | {"eps"}
+F = {k: set() for k in G}; L = {k: set() for k in G}; L["E"].add("$")
+def ulang(langkah):
+    while True:
+        lama = str([sorted(x) for x in [*F.values(), *L.values()]])
+        langkah()
+        if lama == str([sorted(x) for x in [*F.values(), *L.values()]]): return
+def isi_first():
+    for A, v in G.items():
+        for p in v: F[A] |= first_urut(p, F)
+def isi_follow():
+    for A, v in G.items():
+        for p in v:
+            for i, B in enumerate(p):
+                if B in G:
+                    f = first_urut(p[i + 1:], F)
+                    L[B] |= f - {"eps"} | (L[A] if "eps" in f else set())
+ulang(isi_first); ulang(isi_follow)
+print("== FIRST dan FOLLOW ==")
+for A in G: print(A.ljust(3), "FIRST", str(sorted(F[A])).ljust(16), "FOLLOW", sorted(L[A]))
+
+M, bentrok = {}, 0
+for A, v in G.items():
+    for p in v:
+        f = first_urut(p, F)
+        for t in f - {"eps"} | (L[A] if "eps" in f else set()):
+            bentrok += (A, t) in M; M[A, t] = p
+print("isi tabel:", len(M), "kotak, bentrok:", bentrok)
+
+def ll1(masuk):
+    tumpuk, i, n = ["$", "E"], 0, 0
+    masuk = masuk.split() + ["$"]
+    while tumpuk:
+        X = tumpuk.pop(); n += 1
+        if X in G:
+            if (X, masuk[i]) not in M: return "ditolak di '%s', yang diharapkan: %s" % (masuk[i], sorted(t for A, t in M if A == X))
+            tumpuk += M[X, masuk[i]][::-1]
+        elif X == masuk[i]: i += 1
+        else: return "ditolak di '%s', yang diharapkan: ['%s']" % (masuk[i], X)
+    return "diterima, %d langkah" % n
+print("\n== LL(1) ==")
+for s in ("id + id * id", "( id + id ) * id", "id + * id", "( id"): print(s.ljust(17), ll1(s))
+
+# ---------- Geser-satukan dengan prioritas ----------
+print("\n== Geser dan satukan: b + c * 2 ==")
+def geser(t):
+    PR, nilai, op, no = {"+": 1, "*": 2}, [], [], 0
+    def satukan():
+        nonlocal no
+        b, a, o = nilai.pop(), nilai.pop(), op.pop(); no += 1
+        print("satukan: t%d = %s %s %s" % (no, a, o, b)); nilai.append("t%d" % no)
+    for x in t.split():
+        if x in PR:
+            while op and PR[op[-1]] >= PR[x]: satukan()
+            op.append(x)
+        else: nilai.append(x)
+        print("geser  ", x, "| nilai", nilai, "operator", op)
+    while op: satukan()
+geser("b + c * 2")
+
+# ---------- Semantik ----------
+print("\n== Semantik ==")
+SIMBOL = {"umur": "int", "nama": "str"}
+def tipe(p):
+    if isinstance(p, tuple):
+        a, b = tipe(p[1]), tipe(p[2])
+        if a != b: raise TypeError("tidak bisa %s %s %s" % (a, p[0], b))
+        return a
+    if isinstance(p, int): return "int"
+    if p not in SIMBOL: raise NameError("'%s' belum dideklarasikan" % p)
+    return SIMBOL[p]
+for p in (("+", "umur", 1), ("+", "umur", "nama"), ("*", "tinggi", 2)):
+    try: print(p, "->", tipe(p))
+    except (TypeError, NameError) as e: print(p, "->", e)`
+  },
+  output: `== FIRST dan FOLLOW ==
+E   FIRST ['(', 'id']      FOLLOW ['$', ')']
+E'  FIRST ['+', 'eps']     FOLLOW ['$', ')']
+T   FIRST ['(', 'id']      FOLLOW ['$', ')', '+']
+T'  FIRST ['*', 'eps']     FOLLOW ['$', ')', '+']
+F   FIRST ['(', 'id']      FOLLOW ['$', ')', '*', '+']
+isi tabel: 13 kotak, bentrok: 0
+
+== LL(1) ==
+id + id * id      diterima, 17 langkah
+( id + id ) * id  diterima, 24 langkah
+id + * id         ditolak di '*', yang diharapkan: ['(', 'id']
+( id              ditolak di '$', yang diharapkan: [')']
+
+== Geser dan satukan: b + c * 2 ==
+geser   b | nilai ['b'] operator []
+geser   + | nilai ['b'] operator ['+']
+geser   c | nilai ['b', 'c'] operator ['+']
+geser   * | nilai ['b', 'c'] operator ['+', '*']
+geser   2 | nilai ['b', 'c', '2'] operator ['+', '*']
+satukan: t1 = c * 2
+satukan: t2 = b + t1
+
+== Semantik ==
+('+', 'umur', 1) -> int
+('+', 'umur', 'nama') -> tidak bisa int + str
+('*', 'tinggi', 2) -> 'tinggi' belum dideklarasikan`,
+  proyek: [
+    {
+      nama: 'Pesan galat yang membantu (percobaan untuk catatan ini)',
+      isi: `Yang paling kusukai dari tabel LL(1) bukan kecepatannya, melainkan pesan galatnya. Karena tabel tahu apa saja yang **boleh** muncul, program bisa berkata "yang diharapkan: ( atau id", bukan hanya "syntax error".
+
+Aku jadi mengerti kenapa pesan galat PHP dan Python sering menyebut token yang diharapkan. Itu bukan tebakan, melainkan isi satu baris tabel.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghitung FIRST dan FOLLOW hanya satu putaran.',
+      kenapa: 'Isi satu himpunan bergantung pada himpunan lain yang belum lengkap.',
+      benar: 'Ulangi sampai tidak ada yang berubah.'
+    },
+    {
+      salah: 'Memasukkan ε ke dalam FOLLOW.',
+      kenapa: 'FOLLOW berisi token yang benar-benar datang. Kekosongan bukan token.',
+      benar: 'Kalau sesudahnya bisa kosong, tambahkan FOLLOW milik induknya.'
+    },
+    {
+      salah: 'Menyelesaikan bentrokan dengan mengacak urutan aturan.',
+      kenapa: 'Alatnya memilih diam-diam, dan artinya bisa berbeda dari maksudmu.',
+      benar: 'Perbaiki tata bahasanya, atau nyatakan prioritasnya secara jelas.'
+    }
+  ],
+  analogi: `Menyusun lemari dari kotak kiriman.
+
+**LL**: baca judul di buku petunjuk, lalu tahu persis bagian apa yang harus muncul berikutnya. **LR**: keluarkan bagian satu per satu ke lantai. Begitu terlihat empat kaki dan satu papan, rakit menjadi meja, lalu teruskan.
+
+**Semantik** adalah saat kamu sadar semua baut terpasang benar, tetapi pintunya menghadap ke dinding.`,
+  latihan: [
+    'Hitung FIRST dan FOLLOW untuk S → aSb | ε.',
+    'Tunjukkan bahwa S → aB | aC bukan LL(1), lalu perbaiki dengan memfaktorkan kiri.',
+    'Tulis kode tiga alamat untuk x = (a + b) * (a + b), lalu hilangkan perhitungan yang berulang.',
+    'Tambahkan pengurangan ke tata bahasanya. Kotak tabel mana yang bertambah?'
   ]
 });

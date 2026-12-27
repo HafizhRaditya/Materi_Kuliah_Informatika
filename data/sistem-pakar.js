@@ -28,6 +28,10 @@
    eksekusinya. Percobaan di "Dari Proyekku" dijalankan ulang
    untuk catatan ini memakai basis aturan praktikum; percobaan
    itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Penalaran Berbasis Kasus & Membangun Sistem Pakar
    ============================================================ */
 
 TOPICS.push({
@@ -1625,5 +1629,276 @@ Ia tidak membongkar seluruh motor. Ia bertanya "bunyinya waktu digas atau waktu 
     'Tambahkan jawaban "tidak tahu" pada program. Apa yang terjadi pada kandidatnya?',
     'Hitung kappa untuk dua penilai: 45 sama-sama ya, 15 sama-sama tidak, 25 dan 15 berbeda.',
     'Tulis penjelasan "why not" untuk satu kerusakan yang tidak terpilih pada bagian 3.'
+  ]
+});
+
+TOPICS.push({
+  id: 'sp-berbasis-kasus',
+  judul: 'Penalaran Berbasis Kasus & Membangun Sistem Pakar',
+  kategori: 'pakar',
+  tag: [
+    'case-based reasoning',
+    'CBR',
+    'runut maju',
+    'runut balik',
+    'siklus pengembangan',
+    'frame',
+    'similarity',
+    'akuisisi pengetahuan'
+  ],
+  ringkas: 'Menjawab dengan mengingat kasus lama yang mirip, dan urutan membangun sistem pakar dari awal sampai dirawat.',
+  fungsi: `**Pilihan ketika pakarnya sulit menjelaskan aturan, tetapi punya banyak cerita.**
+
+Tanyakan ke montir berpengalaman, "apa aturanmu?" Ia bingung. Tanyakan "pernah ketemu yang seperti ini?" Ia bercerita sejam.
+
+Terpakai di:
+
+- **Pusat bantuan** — mencari tiket lama yang mirip
+- **Hukum** — perkara terdahulu yang serupa
+- **Medis dan bengkel** — riwayat penanganan
+- **Tugas Sistem Pakar** — alternatif dari certainty factor dan Dempster-Shafer`,
+  feynman: {
+    inti: `**Aturan**: kakakmu memberi daftar "kalau A maka B". Rapi, tetapi seseorang harus menuliskannya semua.
+
+**Kasus**: kakakmu bilang, "Ini mirip kejadian tahun lalu. Waktu itu solusinya X. Coba itu dulu, sesuaikan sedikit."
+
+Setelah berhasil, kejadian hari ini **ikut disimpan**. Jadi besok ia lebih pintar tanpa ada yang menulis aturan baru.`,
+    istilah: [
+      {
+        awam: 'mirip kejadian tahun lalu',
+        teknis: 'retrieve'
+      },
+      {
+        awam: 'pakai solusinya',
+        teknis: 'reuse'
+      },
+      {
+        awam: 'sesuaikan sedikit',
+        teknis: 'revise'
+      },
+      {
+        awam: 'simpan untuk besok',
+        teknis: 'retain'
+      },
+      {
+        awam: 'seberapa mirip',
+        teknis: 'similarity'
+      },
+      {
+        awam: 'lemari berisi cerita',
+        teknis: 'basis kasus'
+      }
+    ],
+    uji: [
+      'Kapan penalaran berbasis kasus lebih cocok daripada aturan?',
+      'Kenapa setiap ciri perlu diberi bobot?',
+      'Apa bedanya runut maju dan runut balik, dan kapan masing-masing dipakai?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung kemiripan dua kasus dengan bobot, dan menyusun rencana membangun sistem pakar.',
+    alat: [
+      'Python 3',
+      'Seorang pakar yang mau diwawancarai'
+    ],
+    langkah: [
+      {
+        judul: 'Kumpulkan sepuluh kasus',
+        isi: 'Gejala, penyebab, solusi, dan **apakah berhasil**.'
+      },
+      {
+        judul: 'Beri bobot setiap ciri',
+        isi: 'Tanyakan ke pakarnya: mana yang paling membedakan?'
+      },
+      {
+        judul: 'Hitung kemiripan',
+        isi: 'Ciri sama: 1. Angka: satu dikurangi selisih dibagi rentang.'
+      },
+      {
+        judul: 'Tentukan ambang',
+        isi: 'Di bawah 0,6 misalnya, katakan "belum pernah ada yang mirip". Jangan memaksa.'
+      },
+      {
+        judul: 'Minta konfirmasi',
+        isi: 'Pakar menyetujui atau membetulkan.'
+      },
+      {
+        judul: 'Simpan yang baru',
+        isi: 'Tetapi jangan simpan kembarannya.'
+      }
+    ],
+    cek: [
+      'Kasus yang sama persis mendapat kemiripan 1',
+      'Kasus asing ditolak, bukan dijawab asal',
+      'Setiap kasus tersimpan punya keterangan hasil'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Siklus empat R**: *retrieve*, *reuse*, *revise*, *retain*.
+
+**Kemiripan berbobot**
+
+\`sim = Σ (bobot × kemiripan ciri) / Σ bobot\`
+
+**Aturan atau kasus?**
+
+| | Berbasis aturan | Berbasis kasus |
+|---|---|---|
+| Sumber | pakar bisa menjelaskan | riwayat kejadian |
+| Kejadian baru | tidak ada jawaban | jawaban kasus terdekat |
+| Bertambah pintar | aturan ditulis ulang | kasus disimpan |
+| Penjelasan | rantai aturan | "mirip kasus nomor 12" |
+| Risikonya | aturan bertentangan | meniru kesalahan lama |
+
+**Runut maju dan runut balik**
+
+| | Maju | Balik |
+|---|---|---|
+| Mulai dari | fakta | dugaan |
+| Bertanya | "apa yang bisa disimpulkan?" | "apa yang perlu dibuktikan?" |
+| Cocok untuk | pemantauan, perencanaan | diagnosis |
+| Contoh | CLIPS | MYCIN, Prolog |
+
+**Frame** menyimpan pengetahuan sebagai benda berisi slot, bisa diwariskan, dan punya nilai bawaan. Mirip kelas di pemrograman berorientasi objek.
+
+**Tahap membangun**
+
+- **Penilaian**: layakkah masalahnya? Ada pakarnya? Jawabannya disepakati?
+- **Akuisisi**: wawancara, pengamatan, contoh kasus
+- **Rancangan**: cara menyimpan dan menalar
+- **Pengujian**: bandingkan dengan pakar **lain**, bukan yang diwawancarai
+- **Dokumentasi dan perawatan**: siapa yang memperbarui saat ilmunya berubah?`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def mirip(a, b, bobot, rentang):
+    total = 0
+    for c, w in bobot.items():
+        s = 1 - abs(a[c] - b[c]) / rentang[c] if c in rentang else a[c] == b[c]
+        total += w * s
+    return total / sum(bobot.values())
+
+lama = {"bunyi": "klik", "lampu": "redup", "umur": 4}
+baru = {"bunyi": "klik", "lampu": "redup", "umur": 2}
+print(round(mirip(lama, baru, {"bunyi": 3, "lampu": 2, "umur": 1}, {"umur": 10}), 3))
+print(round(mirip(lama, baru, {"bunyi": 1, "lampu": 1, "umur": 8}, {"umur": 10}), 3))`,
+      penjelasan: `Angka tidak dibandingkan "sama atau tidak". Umur 4 dan 2 tahun memang tidak sama, tetapi **dekat** kalau rentangnya 10.
+
+Bobotnya mengubah hasil. Baris kedua menunjukkan apa yang terjadi kalau umur dianggap terpenting.
+
+Karena itu bobot sebaiknya diuji, bukan ditebak: keluarkan satu kasus, cari jawabannya dari sisanya, lalu hitung berapa yang benar.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Berbasis kasus: motor yang tidak mau hidup ----------
+CIRI = ["bunyi", "lampu", "bensin", "bau", "umur_aki"]
+KASUS = [dict(zip(CIRI + ["sebab"], b)) for b in [
+    ("klik", "redup", "ada", "tidak", 3.0, "aki lemah"),
+    ("klik", "redup", "ada", "tidak", 4.0, "aki lemah"),
+    ("sunyi", "mati", "ada", "tidak", 2.0, "sekring putus"),
+    ("sunyi", "mati", "ada", "hangus", 1.0, "sekring putus"),
+    ("berputar", "terang", "habis", "tidak", 1.0, "bensin habis"),
+    ("berputar", "terang", "habis", "tidak", 2.5, "bensin habis"),
+    ("berputar", "terang", "ada", "bensin", 1.5, "busi basah"),
+    ("berputar", "terang", "ada", "bensin", 0.5, "busi basah"),
+    ("berputar", "terang", "ada", "tidak", 2.0, "busi aus")]]
+BOBOT = {"bunyi": 3, "lampu": 3, "bensin": 4, "bau": 2, "umur_aki": 1}
+
+def mirip(a, b, bobot):
+    s = sum(w * (1 - min(1, abs(a[c] - b[c]) / 5) if c == "umur_aki" else a[c] == b[c]) for c, w in bobot.items())
+    return s / sum(bobot.values())
+
+def tanya(baru, ambang=0.7):
+    urut = sorted(((mirip(baru, k, BOBOT), i) for i, k in enumerate(KASUS)), reverse=True)
+    s, i = urut[0]
+    if s < ambang:
+        return "belum ada yang mirip (terdekat %.2f), tanya montir" % s
+    return "%s (mirip %.2f dengan kasus %d)" % (KASUS[i]["sebab"], s, i + 1)
+
+print("== Bertanya ==")
+aneh = dict(zip(CIRI, ("berputar", "redup", "ada", "hangus", 5.0)))
+print("klik, lampu redup      :", tanya(dict(zip(CIRI, ("klik", "redup", "ada", "tidak", 2.0)))))
+print("berputar, redup, hangus:", tanya(aneh))
+KASUS.append({**aneh, "sebab": "kabel starter terbakar"})        # retain, setelah montir memastikan
+print("ditanya lagi           :", tanya({**aneh, "umur_aki": 4.0}))
+KASUS.pop()
+
+print("\n== Keluarkan satu, tebak dari sisanya ==")
+for nama, b in (("bobot pakar", BOBOT), ("bobot rata", dict.fromkeys(CIRI, 1)), ("hanya umur aki", {"umur_aki": 1})):
+    benar = 0
+    for i, k in enumerate(KASUS):
+        lain = [x for j, x in enumerate(KASUS) if j != i]
+        benar += max(lain, key=lambda x: mirip(k, x, b))["sebab"] == k["sebab"]
+    print("%-15s %d dari %d benar" % (nama, benar, len(KASUS)))
+
+# ---------- 2. Aturan yang sama, dua arah ----------
+ATURAN = [({"klik", "redup"}, "aki lemah"), ({"aki lemah", "umur > 3"}, "ganti aki"),
+          ({"aki lemah", "umur <= 3"}, "cas aki"), ({"sunyi", "mati"}, "sekring putus"), ({"sekring putus"}, "ganti sekring")]
+FAKTA = {"klik", "redup", "umur > 3"}
+def maju(fakta):
+    f, jejak = set(fakta), []
+    while True:
+        jadi = [(a, k) for a, k in ATURAN if a <= f and k not in f]
+        if not jadi: return jejak
+        f.add(jadi[0][1]); jejak.append(jadi[0][1])
+def balik(tujuan, ditanya):
+    cara = [a for a, k in ATURAN if k == tujuan]
+    if not cara:
+        ditanya.append(tujuan); return tujuan in FAKTA
+    return any(all(balik(x, ditanya) for x in sorted(a)) for a in cara)
+print("\n== Runut maju ==\ndari fakta:", " -> ".join(maju(FAKTA)))
+print("== Runut balik ==")
+for t in ("ganti aki", "ganti sekring"):
+    q = []
+    print("buktikan '%s': %s, yang ditanyakan: %s" % (t, balik(t, q), q))`
+  },
+  output: `== Bertanya ==
+klik, lampu redup      : aki lemah (mirip 0.98 dengan kasus 1)
+berputar, redup, hangus: belum ada yang mirip (terdekat 0.60), tanya montir
+ditanya lagi           : kabel starter terbakar (mirip 0.98 dengan kasus 10)
+
+== Keluarkan satu, tebak dari sisanya ==
+bobot pakar     8 dari 9 benar
+bobot rata      8 dari 9 benar
+hanya umur aki  1 dari 9 benar
+
+== Runut maju ==
+dari fakta: aki lemah -> ganti aki
+== Runut balik ==
+buktikan 'ganti aki': True, yang ditanyakan: ['klik', 'redup', 'umur > 3']
+buktikan 'ganti sekring': False, yang ditanyakan: ['mati']`,
+  proyek: [
+    {
+      nama: 'Tiket lama sebagai kasus (percobaan untuk catatan ini)',
+      isi: `Halaman CRM di situs ini membahas tiket layanan pelanggan. Dengan cara halaman ini, setiap tiket yang selesai adalah satu kasus: keluhannya, sebabnya, solusinya, dan apakah pelanggan puas.
+
+Yang kupelajari dari percobaannya: kasus kesembilan, "busi aus", **tidak mungkin** ditebak dengan benar saat dikeluarkan, karena tidak ada kembarannya. Jadi angka akurasi di sini bukan hanya soal rumus, tetapi soal apakah basis kasusnya mencakup kejadian itu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Selalu memberi jawaban dari kasus terdekat.',
+      kenapa: 'Kasus terdekat bisa tetap sangat jauh, dan pengguna tidak tahu.',
+      benar: 'Beri ambang, dan tampilkan nilai kemiripannya.'
+    },
+    {
+      salah: 'Menyimpan semua kasus tanpa mencatat hasilnya.',
+      kenapa: 'Solusi yang gagal akan disarankan lagi.',
+      benar: 'Simpan hasilnya, dan utamakan yang berhasil.'
+    },
+    {
+      salah: 'Menguji sistem dengan pakar yang sama dengan sumbernya.',
+      kenapa: 'Kekeliruannya ikut dinilai benar.',
+      benar: 'Minta pakar lain menilai tanpa tahu mana jawaban sistem.'
+    }
+  ],
+  analogi: `Dua dukun pijat di satu kampung.
+
+Yang pertama punya buku: "kalau sakit di sini, tekan di sana." Yang kedua tidak punya buku, tetapi ingat semua orang yang pernah datang: "Ini persis Pak Tani bulan lalu, habis angkat karung." Yang pertama mudah diajarkan. Yang kedua makin ahli setiap hari, asalkan ia juga ingat siapa yang **tidak** sembuh.`,
+  latihan: [
+    'Hitung kemiripan dua kasus dengan tiga ciri buatanmu sendiri.',
+    'Tambahkan syarat "jangan simpan kalau sudah ada yang miripnya di atas 0,95".',
+    'Buat dua pertanyaan wawancara yang memancing cerita, bukan aturan.',
+    'Tentukan runut maju atau balik: alarm pabrik, diagnosis penyakit tanaman, dan penyusunan menu.'
   ]
 });

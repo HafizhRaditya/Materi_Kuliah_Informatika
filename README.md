@@ -35,7 +35,7 @@ Jekyll, yang kalau dibiarkan akan mengabaikan berkas berawalan titik.
 
 ## Isi saat ini
 
-**465 topik**: 455 topik di **62 mata kuliah** dan 10 topik bahasa **Rust**,
+**504 topik**: 494 topik di **62 mata kuliah** dan 10 topik bahasa **Rust**,
 ditambah glosarium.
 
 | Semester | Mata kuliah |

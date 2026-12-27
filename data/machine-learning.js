@@ -26,6 +26,11 @@
    "Dari Proyekku" dijalankan ulang untuk catatan ini memakai
    data dari praktikum dan proyek kuliah; percobaan itu bukan
    bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Validasi Silang, Kebocoran Data & Penjelasan Model
+   - Pembelajaran Penguatan: Bandit & Q-Learning
    ============================================================ */
 
 TOPICS.push({
@@ -1696,5 +1701,506 @@ PCA: kamu menyadari bahwa label "ukuran baju", "panjang lengan", dan "lingkar da
     'Buat 180 titik acak yang rata, lalu jalankan bagian 1. Berapa siluet tertingginya, dan apa kesimpulanmu?',
     'Kalikan satu kolom di bagian 3 dengan 100. Apa yang terjadi pada komponen pertama?',
     'Rancang data dua kelas yang gagal dipisahkan oleh komponen pertama PCA.'
+  ]
+});
+
+TOPICS.push({
+  id: 'ml-alur-kerja',
+  judul: 'Validasi Silang, Kebocoran Data & Penjelasan Model',
+  kategori: 'ml',
+  tag: [
+    'validasi silang',
+    'cross-validation',
+    'kebocoran data',
+    'data leakage',
+    'hyperparameter',
+    'permutation importance',
+    'SHAP',
+    'pipeline'
+  ],
+  ringkas: 'Urutan kerja yang membuat angka akurasimu bisa dipercaya, dari membagi data sampai menjelaskan hasilnya.',
+  fungsi: `**Menjaga supaya nilai bagus di laptop tidak berubah menjadi kegagalan saat dipakai.**
+
+Memilih algoritma itu bagian yang mudah. Yang sering salah adalah cara menilainya.
+
+Terpakai di:
+
+- **Skripsi dan lomba data** — penguji hampir selalu bertanya bagaimana datamu dibagi
+- **Kerja di industri** — kebocoran data adalah penyebab umum model yang "tiba-tiba bodoh"
+- **Membaca jurnal** — akurasi 99% yang terlalu indah patut dicurigai`,
+  feynman: {
+    inti: `Kamu belajar dari buku soal, lalu diuji dengan soal **yang sama**. Nilaimu 100, tetapi belum tentu kamu paham.
+
+**Data uji** adalah soal yang disimpan di amplop tertutup dan baru dibuka sekali, di akhir.
+
+**Validasi silang**: buku soalnya dibagi lima. Empat bagian untuk belajar, satu untuk latihan ujian, lalu bergantian. Nilaimu diambil dari rata-rata lima latihan, jadi tidak tergantung keberuntungan.
+
+**Kebocoran** terjadi saat kunci jawaban ikut terselip di buku soal. Kamu tidak merasa menyontek, tetapi nilainya tetap palsu.`,
+    istilah: [
+      {
+        awam: 'amplop tertutup',
+        teknis: 'data uji'
+      },
+      {
+        awam: 'latihan ujian bergantian',
+        teknis: 'validasi silang k lipatan'
+      },
+      {
+        awam: 'kunci jawaban terselip',
+        teknis: 'kebocoran data'
+      },
+      {
+        awam: 'kenop yang disetel sebelum belajar',
+        teknis: 'hyperparameter'
+      },
+      {
+        awam: 'mengacak satu kolom lalu melihat nilainya turun',
+        teknis: 'permutation importance'
+      }
+    ],
+    uji: [
+      'Kenapa pemilihan fitur harus dilakukan di dalam setiap lipatan?',
+      'Apa bedanya parameter dan hyperparameter?',
+      'Kenapa data deret waktu tidak boleh dibagi acak?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun evaluasi yang bebas kebocoran, dan menjelaskan fitur mana yang dipakai model.',
+    alat: [
+      'Python 3',
+      'scikit-learn untuk proyek sungguhan (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Pisahkan data uji sekarang juga',
+        isi: 'Sebelum melihat grafik apa pun. Simpan, jangan disentuh.'
+      },
+      {
+        judul: 'Pasang pembanding bodoh',
+        isi: 'Selalu menebak kelas terbanyak. Modelmu harus mengalahkannya.'
+      },
+      {
+        judul: 'Bungkus semua olahan ke dalam pipeline',
+        isi: 'Penskalaan, pengisian nilai kosong, dan pemilihan fitur dihitung dari data latih saja.'
+      },
+      {
+        judul: 'Setel hyperparameter dengan validasi silang',
+        isi: 'Coba beberapa nilai, dan pilih dari rata-rata lipatannya.'
+      },
+      {
+        judul: 'Buka amplopnya sekali',
+        isi: 'Laporkan angka itu, walaupun lebih rendah dari latihan.'
+      },
+      {
+        judul: 'Jelaskan',
+        isi: 'Acak satu kolom, lihat penurunannya. Kolom yang aneh di peringkat atas sering berarti kebocoran.'
+      }
+    ],
+    cek: [
+      'Tidak ada langkah yang memakai data uji untuk memutuskan sesuatu',
+      'Ada pembanding sederhana di tabel hasil',
+      'Simpangan antarlipatan ikut dilaporkan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Cara membagi**
+
+| Cara | Dipakai saat |
+|---|---|
+| Hold-out | data sangat banyak |
+| K-fold (5 atau 10) | umum |
+| Stratified | kelasnya timpang |
+| Group | satu orang punya banyak baris |
+| Time series split | data berurutan waktu |
+
+**Kebocoran yang sering terjadi**
+
+- Menskalakan atau memilih fitur **sebelum** membagi data
+- Foto pasien yang sama ada di latih dan uji
+- Kolom yang baru terisi **setelah** kejadiannya, misalnya "tanggal pelunasan" untuk menebak kredit macet
+- Baris kembar
+- Menggandakan data kelas kecil sebelum membagi
+
+**Mencari hyperparameter**
+
+- *Grid search*: semua gabungan
+- *Random search*: acak, biasanya lebih hemat kalau hanya sedikit kenop yang penting
+- *Bayesian optimization*: menebak berdasarkan percobaan sebelumnya
+
+Kalau pemilihannya memakai validasi silang yang sama dengan pelaporannya, angkanya sedikit terlalu bagus. **Validasi silang bersarang** memisahkan keduanya.
+
+**Menjelaskan model**
+
+- **Permutation importance**: seluruh model, mudah
+- **SHAP**: sumbangan tiap fitur untuk **satu** tebakan, berdasarkan nilai Shapley dari teori permainan
+- **LIME**: meniru model rumit dengan model sederhana di sekitar satu titik
+
+Penjelasan ini menunjukkan apa yang dipakai **model**, bukan apa yang menyebabkan kejadiannya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `data = [2, 4, 6, 8, 100]                     # 100 adalah satu-satunya data uji
+latih, uji = data[:4], data[4]
+rata_bocor = sum(data) / len(data)
+rata_benar = sum(latih) / len(latih)
+print("rata-rata bocor", rata_bocor, "| benar", rata_benar)`,
+      penjelasan: `Angka 100 ada di amplop tertutup, tetapi rata-rata yang bocor sudah "tahu" tentangnya.
+
+Di sini akibatnya besar karena datanya sedikit. Pada data ribuan baris, kebocoran dari penskalaan sering kecil. Tetapi kebocoran dari **pemilihan fitur** tetap besar, seperti yang terlihat di contoh utama.
+
+Di scikit-learn, bungkus dengan \`make_pipeline(...)\` lalu serahkan ke \`cross_val_score\`. Urutannya dijaga otomatis.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(3)
+
+def buat(n, fitur, sinyal=0):
+    X, y = [], []
+    for _ in range(n):
+        k = random.randrange(2)
+        X.append([random.gauss(k * 1.5 if j < sinyal else 0, 1) for j in range(fitur)])
+        y.append(k)
+    return X, y
+
+def pusat(X, y, pakai):
+    return {k: [sum(x[j] for x, t in zip(X, y) if t == k) / max(1, y.count(k)) for j in pakai] for k in (0, 1)}
+
+def tebak(m, x, pakai):
+    return min(m, key=lambda k: sum((x[j] - c) ** 2 for j, c in zip(pakai, m[k])))
+
+def pilih(X, y, n):
+    m = pusat(X, y, range(len(X[0])))
+    return sorted(range(len(X[0])), key=lambda j: -abs(m[0][j] - m[1][j]))[:n]
+
+def silang(X, y, n_fitur, bocor, k=5):
+    semua = pilih(X, y, n_fitur) if bocor else None
+    nilai = []
+    for f in range(k):
+        la = [i for i in range(len(X)) if i % k != f]
+        te = [i for i in range(len(X)) if i % k == f]
+        Xl, yl = [X[i] for i in la], [y[i] for i in la]
+        pakai = semua or pilih(Xl, yl, n_fitur)
+        m = pusat(Xl, yl, pakai)
+        nilai.append(sum(tebak(m, X[i], pakai) == y[i] for i in te) / len(te))
+    return sum(nilai) / k, min(nilai), max(nilai)
+
+print("== Data MURNI ACAK: 60 baris, 1000 fitur, tidak ada pola sama sekali ==")
+X, y = buat(60, 1000)
+print("pilih fitur di luar lipatan (bocor): %.0f%%" % (silang(X, y, 10, True)[0] * 100))
+print("pilih fitur di dalam lipatan       : %.0f%%" % (silang(X, y, 10, False)[0] * 100))
+Xb, yb = [], []
+for _ in range(600):
+    a, b = buat(1, 1000); Xb += a; yb += b
+p = pilih(X, y, 10); m = pusat(X, y, p)
+print("data baru yang sesungguhnya        : %.0f%%" % (sum(tebak(m, a, p) == b for a, b in zip(Xb, yb)) / 6))
+
+print("\n== Data dengan 2 fitur berguna dari 6 ==")
+X, y = buat(300, 6, sinyal=2)
+print("validasi silang: rata-rata %.2f, terendah %.2f, tertinggi %.2f" % silang(X, y, 6, False))
+Xu, yu = buat(400, 6, sinyal=2)
+semua = list(range(6)); m = pusat(X, y, semua)
+dasar = sum(tebak(m, a, semua) == b for a, b in zip(Xu, yu)) / 400
+print("amplop dibuka: %.2f" % dasar)
+print("\n== Kolom diacak, akurasi turun berapa? ==")
+for j in range(6):
+    kolom = [a[j] for a in Xu]; random.shuffle(kolom)
+    Xa = [a[:j] + [v] + a[j + 1:] for a, v in zip(Xu, kolom)]
+    turun = dasar - sum(tebak(m, a, semua) == b for a, b in zip(Xa, yu)) / 400
+    print("fitur", j, "%6.3f" % turun, "#" * round(max(0, turun) * 100))`
+  },
+  output: `== Data MURNI ACAK: 60 baris, 1000 fitur, tidak ada pola sama sekali ==
+pilih fitur di luar lipatan (bocor): 85%
+pilih fitur di dalam lipatan       : 60%
+data baru yang sesungguhnya        : 51%
+
+== Data dengan 2 fitur berguna dari 6 ==
+validasi silang: rata-rata 0.84, terendah 0.78, tertinggi 0.87
+amplop dibuka: 0.85
+
+== Kolom diacak, akurasi turun berapa? ==
+fitur 0  0.193 ###################
+fitur 1  0.170 #################
+fitur 2  0.005 #
+fitur 3  0.013 #
+fitur 4 -0.002 
+fitur 5 -0.002`,
+  proyek: [
+    {
+      nama: 'Akurasi yang harus dicurigai dulu (percobaan untuk catatan ini)',
+      isi: `Aku membuat data yang benar-benar acak: labelnya hasil lempar koin, seribu kolomnya angka acak. Tidak ada yang bisa dipelajari. Dengan memilih fitur memakai seluruh data lalu melakukan validasi silang, akurasinya tetap terlihat sangat bagus.
+
+Validasi silangnya sendiri tidak salah. Yang salah adalah satu langkah **sebelumnya**. Kalau suatu hari skripsiku mendapat angka yang mengagumkan, pertanyaan pertamaku adalah: "di baris mana data uji sempat terlihat?"`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menskalakan seluruh data, baru membaginya.',
+      kenapa: 'Rata-rata dan rentangnya sudah dihitung bersama data uji.',
+      benar: 'Hitung dari data latih, lalu terapkan ke data uji.'
+    },
+    {
+      salah: 'Mencoba dua puluh model di data uji lalu melaporkan yang terbaik.',
+      kenapa: 'Data uji berubah menjadi data latih. Yang menang bisa jadi hanya beruntung.',
+      benar: 'Pilih dengan validasi silang. Data uji dipakai sekali.'
+    },
+    {
+      salah: 'Membaca fitur penting sebagai penyebab.',
+      kenapa: 'Model hanya melihat hubungan. Penjualan es krim bisa "penting" untuk menebak kasus tenggelam.',
+      benar: 'Tulis "fitur ini dipakai model", bukan "fitur ini menyebabkan".'
+    }
+  ],
+  analogi: `Bayangkan juru masak yang ingin membuka warung.
+
+Ia mencicipi sendiri terus-menerus: itu **data latih**. Lima temannya bergantian menilai: **validasi silang**. Pelanggan pertama di hari pembukaan: **data uji**. Kalau pelanggan itu ternyata sudah membocorkan makanan kesukaannya seminggu sebelumnya, pujiannya tidak membuktikan apa-apa.`,
+  latihan: [
+    'Cari kebocorannya: "Kami mengisi nilai kosong dengan rata-rata kolom, lalu membagi data 80:20."',
+    'Bagaimana membagi data rekaman suara dari 20 orang, masing-masing 50 rekaman?',
+    'Ulangi contoh pertama dengan 50 fitur, bukan 1000. Apa yang berubah dan kenapa?',
+    'Buat pembanding bodoh untuk data dengan 90% kelas "tidak".'
+  ]
+});
+
+TOPICS.push({
+  id: 'ml-penguatan',
+  judul: 'Pembelajaran Penguatan: Bandit & Q-Learning',
+  kategori: 'ml',
+  tag: [
+    'reinforcement learning',
+    'Q-learning',
+    'multi-armed bandit',
+    'MDP',
+    'epsilon-greedy',
+    'Bellman',
+    'eksplorasi'
+  ],
+  ringkas: 'Belajar dari hadiah dan hukuman, tanpa pernah diberi tahu jawaban yang benar.',
+  fungsi: `**Cabang ketiga pembelajaran mesin, setelah yang punya label dan yang tidak.**
+
+Terpakai di:
+
+- **Permainan** — AlphaGo dan pemain Atari buatan DeepMind
+- **Robot** — belajar berjalan dari ribuan kali jatuh
+- **Iklan dan rekomendasi** — memilih mana yang ditampilkan berikutnya
+- **Model bahasa** — tahap penyelarasan dengan penilaian manusia`,
+  feynman: {
+    inti: `Anak kucing tidak pernah membaca buku tentang pintu. Ia mencoba sana-sini. Yang menghasilkan makanan diulang, yang menghasilkan air dingin dihindari.
+
+Sulitnya ada dua:
+
+**Hadiahnya terlambat.** Kamu menang catur di langkah ke-40. Langkah mana yang berjasa?
+
+**Coba baru atau ulang yang lama?** Warung langgananmu enak. Kalau tidak pernah mencoba yang lain, kamu tidak akan tahu ada yang lebih enak. Kalau selalu mencoba yang baru, kamu sering makan yang tidak enak.`,
+    istilah: [
+      {
+        awam: 'anak kucing',
+        teknis: 'agen'
+      },
+      {
+        awam: 'rumah dan pintunya',
+        teknis: 'lingkungan'
+      },
+      {
+        awam: 'makanan atau air dingin',
+        teknis: 'hadiah (reward)'
+      },
+      {
+        awam: 'kebiasaan memilih',
+        teknis: 'kebijakan (policy)'
+      },
+      {
+        awam: 'mencoba warung baru',
+        teknis: 'eksplorasi'
+      },
+      {
+        awam: 'ke warung langganan',
+        teknis: 'eksploitasi'
+      }
+    ],
+    uji: [
+      'Apa bedanya dengan pembelajaran terawasi?',
+      'Apa akibatnya kalau epsilon selalu nol?',
+      'Kenapa hadiah masa depan dikalikan angka di bawah satu?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung satu pembaruan Q dengan tangan, lalu melatih agen kecil menemukan jalan.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis masalahnya sebagai MDP',
+        isi: 'Keadaan apa saja, tindakan apa saja, hadiahnya berapa, kapan selesai.'
+      },
+      {
+        judul: 'Mulai dari bandit',
+        isi: 'Tiga mesin dengan peluang menang berbeda. Coba tanpa eksplorasi, lalu dengan 10%.'
+      },
+      {
+        judul: 'Hitung satu pembaruan',
+        isi: 'Q lama 0, hadiah −1, Q terbaik berikutnya 5, α 0,5, γ 0,9.'
+      },
+      {
+        judul: 'Buat peta kecil',
+        isi: 'Beri titik awal, tujuan, dan jurang.'
+      },
+      {
+        judul: 'Latih dan gambar kebijakannya',
+        isi: 'Cetak panah terbaik di setiap petak.'
+      },
+      {
+        judul: 'Ubah hadiahnya',
+        isi: 'Hilangkan hukuman per langkah. Apakah agennya masih mencari jalan pendek?'
+      }
+    ],
+    cek: [
+      'Pembaruan tanganmu menghasilkan 1,75',
+      'Panah di peta membawa ke tujuan',
+      'Kamu bisa menyebut satu perilaku aneh akibat hadiah yang salah rancang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Proses keputusan Markov (MDP)**: keadaan S, tindakan A, peluang pindah P, hadiah R, dan potongan γ. Sifat Markov: yang akan datang hanya bergantung pada keadaan **sekarang**.
+
+**Pembaruan Q-learning**
+
+\`Q(s,a) ← Q(s,a) + α · [ r + γ · maks Q(s′,·) − Q(s,a) ]\`
+
+- \`r + γ · maks Q\` adalah perkiraan baru
+- Selisihnya disebut **galat TD**
+- α menentukan seberapa cepat percaya pada pengalaman terbaru
+
+Hadiah di tujuan **merambat mundur** satu petak setiap kali dilewati. Itulah jawaban atas "langkah mana yang berjasa".
+
+| Metode | Ciri |
+|---|---|
+| Q-learning | belajar dari tindakan terbaik, walau yang dilakukan berbeda (*off-policy*) |
+| SARSA | belajar dari tindakan yang benar-benar dilakukan (*on-policy*), lebih hati-hati |
+| DQN | tabel Q diganti jaringan saraf |
+| Policy gradient, PPO | langsung menyetel kebijakannya |
+
+**Bandit** adalah versi paling sederhana: satu keadaan saja. Caranya: ε-greedy, UCB, atau Thompson sampling.
+
+**Bahaya merancang hadiah.** Agen mengejar **angkanya**, bukan maksudmu. Penyapu debu yang diberi hadiah per debu yang tersedot bisa belajar menumpahkan debu lalu menyedotnya lagi.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `alfa, gama = 0.5, 0.9
+q, hadiah, q_berikut = 0, -1, 5
+target = hadiah + gama * q_berikut
+print("target", target, "| galat TD", target - q, "| Q baru", q + alfa * (target - q))`,
+      penjelasan: `Q yang baru berhenti di **tengah jalan** antara tebakan lama dan targetnya, karena α = 0,5.
+
+Kalau α = 1, agen langsung percaya pada pengalaman terakhir. Itu boleh di dunia yang pasti, tetapi di dunia yang acak tebakannya akan melompat-lompat.
+
+Targetnya sendiri memakai tebakan lain (\`q_berikut\`). Belajar dari tebakan ini disebut *bootstrapping*.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(7)
+
+# ---------- 1. Bandit ----------
+PELUANG = [0.30, 0.50, 0.65]
+def bandit(eps, langkah=1000):
+    n, nilai, menang = [0] * 3, [0.0] * 3, 0
+    for _ in range(langkah):
+        a = random.randrange(3) if random.random() < eps else max(range(3), key=lambda i: nilai[i])
+        r = random.random() < PELUANG[a]
+        n[a] += 1; nilai[a] += (r - nilai[a]) / n[a]; menang += r
+    return menang
+print("== Tiga mesin, 1000 tarikan, rata-rata 200 ulangan ==")
+for e in (0, 0.1, 1):
+    print("eksplorasi %3d%% -> menang %.0f" % (e * 100, sum(bandit(e) for _ in range(200)) / 200))
+print("kalau sudah tahu yang terbaik -> 650")
+
+# ---------- 2. Q-learning di tepi jurang ----------
+PETA = ["........",
+        "........",
+        "........",
+        "AJJJJJJT"]
+ARAH = {"^": (-1, 0), "v": (1, 0), "<": (0, -1), ">": (0, 1)}
+def langkah(s, a):
+    b = min(3, max(0, s[0] + ARAH[a][0])); k = min(7, max(0, s[1] + ARAH[a][1]))
+    if PETA[b][k] == "J":
+        return (3, 0), -100, False                        # jatuh, ulang dari awal
+    return (b, k), -1, PETA[b][k] == "T"
+
+def latih(sarsa, episode=3000, eps=0.1, alfa=0.2, gama=1.0):
+    Q = {((b, k), a): 0.0 for b in range(4) for k in range(8) for a in ARAH}
+    terbaik = lambda s: max(ARAH, key=lambda a: Q[s, a])
+    pilih = lambda s: random.choice(list(ARAH)) if random.random() < eps else terbaik(s)
+    skor = []
+    for _ in range(episode):
+        s, a, total, tamat = (3, 0), None, 0, False
+        a = pilih(s)
+        while not tamat:
+            s2, r, tamat = langkah(s, a)
+            a2 = pilih(s2)
+            depan = 0 if tamat else Q[s2, a2] if sarsa else Q[s2, terbaik(s2)]
+            Q[s, a] += alfa * (r + gama * depan - Q[s, a])
+            s, a, total = s2, a2, total + r
+        skor.append(total)
+    jalur, s = {}, (3, 0)
+    while s not in jalur and PETA[s[0]][s[1]] != "T":
+        jalur[s] = terbaik(s); s = langkah(s, jalur[s])[0]
+    return jalur, skor
+for nama, m in (("Q-learning", False), ("SARSA", True)):
+    jalur, skor = latih(m)
+    print("\n== %s: %d langkah, skor selama latihan %.0f ==" % (nama, len(jalur), sum(skor[-1000:]) / 1000))
+    for b in range(4):
+        print("".join(jalur.get((b, k), PETA[b][k]) for k in range(8)))`
+  },
+  output: `== Tiga mesin, 1000 tarikan, rata-rata 200 ulangan ==
+eksplorasi   0% -> menang 301
+eksplorasi  10% -> menang 613
+eksplorasi 100% -> menang 484
+kalau sudah tahu yang terbaik -> 650
+
+== Q-learning: 9 langkah, skor selama latihan -31 ==
+........
+........
+>>>>>>>v
+^JJJJJJT
+
+== SARSA: 13 langkah, skor selama latihan -17 ==
+..>>>>>v
+>>^....v
+^......v
+^JJJJJJT`,
+  proyek: [
+    {
+      nama: 'Ular yang belajar sendiri (gagasan dari game ular, PBO)',
+      isi: `Game ularku cocok sekali menjadi MDP. Keadaannya: arah apel dan apakah ada tembok atau badan di kiri, depan, dan kanan. Tindakannya: belok kiri, lurus, belok kanan. Hadiahnya: +10 makan apel, −10 mati.
+
+Kalau hanya itu hadiahnya, ular bisa belajar **berputar-putar selamanya**, karena berputar tidak pernah dihukum. Hukuman kecil per langkah, seperti di contoh, mencegahnya. Ini gagasan percobaan, belum kukerjakan.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Tidak pernah mengeksplorasi.',
+      kenapa: 'Mesin pertama yang kebetulan menang akan dipilih selamanya.',
+      benar: 'Sisakan beberapa persen untuk mencoba, dan kurangi pelan-pelan.'
+    },
+    {
+      salah: 'Memberi hadiah untuk hal yang mudah diukur, bukan yang diinginkan.',
+      kenapa: 'Agen akan menemukan jalan pintas yang tidak kamu bayangkan.',
+      benar: 'Hadiahi hasil akhirnya, lalu tonton perilakunya, bukan hanya skornya.'
+    },
+    {
+      salah: 'Memakai pembelajaran penguatan untuk masalah yang sudah punya label.',
+      kenapa: 'Butuh percobaan jauh lebih banyak untuk hasil yang sama.',
+      benar: 'Pakai pembelajaran terawasi. Penguatan dipakai saat tindakan sekarang memengaruhi keadaan nanti.'
+    }
+  ],
+  analogi: `Belajar naik sepeda. Tidak ada yang memberi tahu "miringkan badan 3,2 derajat". Yang kamu dapat hanya jatuh atau tidak jatuh. Setelah puluhan kali, badanmu tahu.
+
+Di tepi parit, ada dua gaya. Yang satu mengambil jalan terpendek persis di bibir parit, karena ia menghitung seolah-olah tidak akan pernah oleng (**Q-learning**). Yang lain mengambil jalan agak jauh, karena ia tahu dirinya kadang oleng (**SARSA**).`,
+  latihan: [
+    'Hitung pembaruan Q dengan α = 0,1, γ = 0,9, Q lama 2, hadiah 10, dan Q berikutnya 0.',
+    'Ubah ε menjadi 0 setelah latihan. Mana yang lebih baik sekarang, dan kenapa?',
+    'Rancang keadaan, tindakan, dan hadiah untuk lampu lalu lintas.',
+    'Kenapa tabel Q tidak bisa dipakai untuk catur?'
   ]
 });

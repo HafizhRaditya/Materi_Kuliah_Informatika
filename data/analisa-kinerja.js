@@ -27,6 +27,10 @@
    pengukuran, dan profiler adalah data tiruan; angka di topik
    hukum operasional berasal dari uji beban sungguhan. Isi
    `output` disalin dari hasil eksekusinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Gustafson, Keandalan, M/G/1 & Jaringan Antrean
    ============================================================ */
 
 TOPICS.push({
@@ -1608,5 +1612,263 @@ Setelah obat diberikan, dokter **mengukur suhu lagi**. Kalau tidak turun, diagno
     'Sebuah permintaan memakan 800 ms, 600 ms di antaranya menunggu API luar. Berapa percepatan terbaik jika kodemu dibuat 10 kali lebih cepat?',
     'Cari pola N+1 di salah satu proyek Laravel-mu dan hitung jumlah query sebelum dan sesudah eager loading.',
     'Kenapa profiler instrumentasi bisa membuat fungsi kecil terlihat lebih mahal dari kenyataannya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'kinerja-keandalan',
+  judul: 'Gustafson, Keandalan, M/G/1 & Jaringan Antrean',
+  kategori: 'kinerja',
+  tag: [
+    'hukum Gustafson',
+    'MTBF',
+    'MTTR',
+    'availability',
+    'M/G/1',
+    'Pollaczek-Khinchine',
+    'jaringan antrean',
+    'MVA'
+  ],
+  ringkas: 'Mempercepat dengan memperbesar masalah, menghitung peluang sistem tetap hidup, dan antrean yang lebih mirip dunia nyata.',
+  fungsi: `**Melengkapi Amdahl dan M/M/1 dengan versi yang asumsinya lebih dekat ke kenyataan.**
+
+- Amdahl menganggap ukuran masalah tetap. **Gustafson** tidak.
+- M/M/1 menganggap lama layanan acak secara khusus. **M/G/1** menerima bentuk apa pun.
+- Satu antrean jarang berdiri sendiri. **Jaringan antrean** menyambungkan CPU, disk, dan basis data.
+- Sistem yang cepat tetapi sering mati tetap buruk. Di situlah **keandalan** dihitung.
+
+Terpakai di:
+
+- **Komputasi ilmiah** — cuaca dan simulasi memakai mesin lebih banyak untuk hasil lebih teliti
+- **SLA** — menghitung ketersediaan dari komponennya
+- **Perencanaan kapasitas** — menebak komponen mana yang jenuh duluan`,
+  feynman: {
+    inti: `**Amdahl**: mengecat satu pagar. Menambah orang ada batasnya, karena semua tetap menunggu catnya dibuka.
+
+**Gustafson**: kalau dapat sepuluh orang, siapa yang masih mengecat satu pagar? Kamu akan mengecat **sepuluh pagar**.
+
+**M/G/1**: antrean di kasir. Rata-rata dua menit per orang, tetapi sesekali ada yang membawa tiga troli. Yang membuat antrean panjang bukan rata-ratanya, melainkan **ketidakteraturannya**.
+
+**Keandalan**: lampu hias yang disambung seri mati semua kalau satu putus. Yang paralel tidak.`,
+    istilah: [
+      {
+        awam: 'sepuluh orang, sepuluh pagar',
+        teknis: 'hukum Gustafson'
+      },
+      {
+        awam: 'rata-rata umur sebelum rusak',
+        teknis: 'MTBF'
+      },
+      {
+        awam: 'rata-rata lama perbaikan',
+        teknis: 'MTTR'
+      },
+      {
+        awam: 'sesekali tiga troli',
+        teknis: 'ragam waktu layanan'
+      },
+      {
+        awam: 'beberapa loket yang bersambung',
+        teknis: 'jaringan antrean'
+      }
+    ],
+    uji: [
+      'Kenapa Amdahl dan Gustafson tidak saling bertentangan?',
+      'Apa yang lebih murah: menaikkan MTBF dua kali atau memangkas MTTR separuh?',
+      'Kenapa dua sistem dengan utilisasi sama bisa punya waktu tunggu berbeda jauh?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung ketersediaan susunan seri dan paralel, dan menemukan komponen yang jenuh lebih dulu.',
+    alat: [
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Bandingkan dua hukum',
+        isi: 'Bagian serial 5%, prosesor 10, 100, dan 1000. Tulis keduanya berdampingan.'
+      },
+      {
+        judul: 'Gambar susunan sistemmu',
+        isi: 'Mana yang seri (semuanya harus hidup) dan mana yang paralel (cukup satu)?'
+      },
+      {
+        judul: 'Hitung ketersediaannya',
+        isi: 'Seri dikalikan. Paralel: satu dikurangi peluang semuanya mati.'
+      },
+      {
+        judul: 'Ukur ragam waktu layanan',
+        isi: 'Catat 30 lama permintaan. Hitung rata-rata dan simpangan bakunya.'
+      },
+      {
+        judul: 'Masukkan ke rumus Pollaczek-Khinchine',
+        isi: 'Bandingkan dengan M/M/1.'
+      },
+      {
+        judul: 'Jalankan MVA',
+        isi: 'Naikkan jumlah pengguna sampai throughput-nya berhenti naik. Komponen mana yang 100%?'
+      }
+    ],
+    cek: [
+      'Kamu bisa menyebut asumsi tiap hukum',
+      'Hitungan M/G/1 cocok dengan simulasi',
+      'Titik jenuh hasil MVA sesuai komponen dengan beban terbesar'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Amdahl dan Gustafson** (s = bagian serial, N = prosesor)
+
+| | Rumus | Yang tetap |
+|---|---|---|
+| Amdahl | 1 / (s + (1 − s)/N) | ukuran masalah |
+| Gustafson | s + (1 − s)·N | waktu pengerjaan |
+
+**Ketersediaan**
+
+\`A = MTBF / (MTBF + MTTR)\`
+
+- Seri: A₁ × A₂ × ...
+- Paralel: 1 − (1 − A₁)(1 − A₂)...
+
+Rumus paralel menganggap kegagalannya **tidak saling berhubungan**. Dua peladen di satu stopkontak melanggar anggapan itu.
+
+**M/G/1: rumus Pollaczek-Khinchine**
+
+\`Wq = ρ·S/(1 − ρ) × (1 + Cv²)/2\`
+
+Cv adalah simpangan baku dibagi rata-rata.
+
+| Layanan | Cv | Dibanding M/M/1 |
+|---|---|---|
+| Selalu sama lama | 0 | setengahnya |
+| Eksponensial | 1 | sama |
+| Sesekali sangat lama | 3 | lima kali |
+
+**Notasi Kendall**: A/B/c, yaitu pola kedatangan, pola layanan, dan jumlah pelayan. M acak, D tetap, G umum.
+
+**Jaringan antrean tertutup dan MVA**
+
+*Mean Value Analysis* menghitung dari 1 pengguna, lalu 2, dan seterusnya. Gagasannya: pengguna ke-n yang tiba melihat antrean seperti saat hanya ada n − 1 pengguna.
+
+Batas throughput ditentukan komponen dengan **permintaan layanan terbesar**. Mempercepat yang lain hampir tidak terasa.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def tersedia(mtbf, mttr):
+    return mtbf / (mtbf + mttr)
+
+a = tersedia(1000, 10)
+print("satu peladen  : %.3f%%" % (a * 100))
+print("MTBF dua kali : %.3f%%" % (tersedia(2000, 10) * 100))
+print("MTTR separuh  : %.3f%%" % (tersedia(1000, 5) * 100))
+print("dua peladen   : %.4f%%" % ((1 - (1 - a) ** 2) * 100))`,
+      penjelasan: `Baris kedua dan ketiga **persis sama**. Yang menentukan hanya perbandingannya.
+
+Tetapi harganya beda. Membuat perangkat dua kali lebih awet itu mahal. Memangkas perbaikan dari 10 jam menjadi 5 jam sering cukup dengan panduan tertulis, pemantauan, dan suku cadang di lemari.
+
+Dua peladen biasa mengalahkan satu peladen yang sangat bagus, asalkan peralihannya otomatis.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(5)
+
+print("== Bagian serial 5% ==")
+print("prosesor  Amdahl  Gustafson")
+for N in (10, 100, 1000):
+    print("%8d %7.1f %10.1f" % (N, 1 / (0.05 + 0.95 / N), 0.05 + 0.95 * N))
+
+# ---------- M/G/1: rumus lawan simulasi ----------
+def simulasi(layanan, lam, n=400000):
+    """Rumus Lindley: tunggu berikutnya = max(0, tunggu + layanan - jarak kedatangan)."""
+    w = total = 0.0
+    for _ in range(n):
+        total += w
+        w = max(0.0, w + layanan() - random.expovariate(lam))
+    return total / n
+
+print("\n== Tunggu rata-rata, layanan rata-rata 1 detik, utilisasi 80% ==")
+def troli():
+    return 10.0 if random.random() < 0.05 else 0.5263157894736842
+for nama, f, cv2 in (("selalu 1 detik", lambda: 1.0, 0), ("eksponensial", lambda: random.expovariate(1), 1),
+                     ("5% sangat lama", troli, 0.05 * 100 + 0.95 * 0.5263157894736842 ** 2 - 1)):
+    rumus = 0.8 / 0.2 * (1 + cv2) / 2
+    print("%-15s rumus %5.2f  simulasi %5.2f" % (nama, rumus, simulasi(f, 0.8)))
+
+# ---------- MVA ----------
+D = {"CPU": 0.010, "disk": 0.030, "basis data": 0.020}      # detik per permintaan
+Z = 1.0                                                      # waktu berpikir pengguna
+def mva(D, maks):
+    Q, hasil = {k: 0.0 for k in D}, {}
+    for n in range(1, maks + 1):
+        R = {k: D[k] * (1 + Q[k]) for k in D}
+        X = n / (Z + sum(R.values()))
+        Q = {k: X * R[k] for k in D}
+        hasil[n] = (X, sum(R.values()), {k: X * D[k] for k in D})
+    return hasil
+print("\n== MVA: disk paling berat (30 ms) ==")
+h = mva(D, 120)
+print("pengguna  permintaan/dtk  respons(ms)  disk sibuk")
+for n in (1, 20, 40, 80, 120):
+    X, R, U = h[n]
+    print("%8d %15.1f %12.0f %10.0f%%" % (n, X, R * 1000, U["disk"] * 100))
+for nama, beda in (("CPU dua kali cepat", {"CPU": 0.005}), ("disk dua kali cepat", {"disk": 0.015})):
+    print("%-20s -> 120 pengguna: %.1f permintaan/dtk" % (nama, mva({**D, **beda}, 120)[120][0]))`
+  },
+  output: `== Bagian serial 5% ==
+prosesor  Amdahl  Gustafson
+      10     6.9        9.6
+     100    16.8       95.0
+    1000    19.6      950.0
+
+== Tunggu rata-rata, layanan rata-rata 1 detik, utilisasi 80% ==
+selalu 1 detik  rumus  2.00  simulasi  2.00
+eksponensial    rumus  4.00  simulasi  4.02
+5% sangat lama  rumus 10.53  simulasi 10.35
+
+== MVA: disk paling berat (30 ms) ==
+pengguna  permintaan/dtk  respons(ms)  disk sibuk
+       1             0.9           60          3%
+      20            18.2          102         54%
+      40            31.3          278         94%
+      80            33.3         1400        100%
+     120            33.3         2600        100%
+CPU dua kali cepat   -> 120 pengguna: 33.3 permintaan/dtk
+disk dua kali cepat  -> 120 pengguna: 50.0 permintaan/dtk`,
+  proyek: [
+    {
+      nama: 'Tiga jenis uji, satu pertanyaan (GTAVerse, proyek UKPL)',
+      isi: `Uji beban kelompokku memakai tiga skenario JMeter dan melaporkan hasil untuk jumlah pengguna tertentu. Dengan MVA, angka dari **beban kecil** saja sudah bisa dipakai menebak titik jenuhnya: ukur berapa milidetik satu permintaan memakai CPU, disk, dan basis data, lalu hitung.
+
+Tebakan itu tidak menggantikan uji beban. Gunanya sebagai pembanding: kalau hasil ujinya jauh lebih buruk daripada hitungan, berarti ada sesuatu di luar model, misalnya kunci basis data.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai Amdahl untuk menyimpulkan bahwa seribu prosesor sia-sia.',
+      kenapa: 'Kesimpulan itu hanya benar kalau ukuran masalahnya tetap.',
+      benar: 'Tanyakan dulu apakah mesin tambahan dipakai untuk lebih cepat atau untuk lebih besar.'
+    },
+    {
+      salah: 'Menghitung dua peladen di rak yang sama sebagai paralel sempurna.',
+      kenapa: 'Listrik, jaringan, dan kesalahan konfigurasi mematikan keduanya bersamaan.',
+      benar: 'Pisahkan penyebab kegagalannya, lalu hitung bagian bersamanya sebagai seri.'
+    },
+    {
+      salah: 'Hanya melaporkan rata-rata waktu layanan.',
+      kenapa: 'Antrean ditentukan juga oleh ragamnya. Dua sistem dengan rata-rata sama bisa berbeda lima kali.',
+      benar: 'Laporkan simpangan baku atau persentilnya.'
+    }
+  ],
+  analogi: `Bayangkan loket di puskesmas.
+
+Pendaftaran, dokter, dan apotek adalah **jaringan antrean**. Menambah petugas pendaftaran hanya memindahkan kerumunan ke depan dokter.
+
+Lima menit per pasien terdengar lancar, sampai satu pasien butuh empat puluh menit, dan semua orang di belakangnya ikut menunggu (**M/G/1**). Karena itu ada loket khusus untuk urusan singkat: rata-ratanya tidak berubah, ragamnya yang diperkecil.`,
+  latihan: [
+    'Hitung ketersediaan: dua peladen web paralel (99%) seri dengan satu basis data (99,5%).',
+    'Berapa bagian serial maksimum supaya 64 prosesor memberi percepatan Amdahl minimal 30?',
+    'Hitung Wq untuk layanan 2 detik, Cv = 2, utilisasi 70%.',
+    'Tambahkan komponen "jaringan 25 ms" ke MVA. Apakah titik jenuhnya berubah?'
   ]
 });

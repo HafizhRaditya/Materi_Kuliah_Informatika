@@ -105,29 +105,29 @@ Mata kuliah umum dan tahap akhir (KP, KKN, pendadaran, tugas akhir) sengaja tida
 
 | Kode | Mata kuliah | SKS | Status |
 |---|---|---|---|
-| IF21B10 | Algoritma Genetika | 3 | 6 topik |
-| IF21B05 | Analisa Kinerja Sistem | 3 | 6 topik |
-| IF21A01 | Analisis Algoritma | 3 | 6 topik |
-| IF21B12 | CRM | 3 | 6 topik |
-| IF21A07 | Data Warehouse | 3 | 6 topik |
-| IF21A12 | ERP | 3 | 6 topik |
-| IF21A02 | Informatika Medik | 3 | 7 topik |
-| IF21A08 | Jaringan Syaraf Tiruan | 3 | 7 topik |
-| IF21B03 | Kapita Selekta Informatika | 3 | 6 topik |
+| IF21B10 | Algoritma Genetika | 3 | 8 topik |
+| IF21B05 | Analisa Kinerja Sistem | 3 | 7 topik |
+| IF21A01 | Analisis Algoritma | 3 | 9 topik |
+| IF21B12 | CRM | 3 | 7 topik |
+| IF21A07 | Data Warehouse | 3 | 7 topik |
+| IF21A12 | ERP | 3 | 8 topik |
+| IF21A02 | Informatika Medik | 3 | 9 topik |
+| IF21A08 | Jaringan Syaraf Tiruan | 3 | 9 topik |
+| IF21B03 | Kapita Selekta Informatika | 3 | 8 topik |
 | IF21B04 | Komputer Forensik | 2 | 8 topik |
-| IF21B02 | Komputer dan Masyarakat | 2 | 6 topik |
-| IF21A05 | Kriptografi | 3 | 7 topik |
-| IF21B11 | Machine Learning | 3 | 6 topik |
-| IF21B09 | Neuro Fuzzy | 3 | 6 topik |
-| IF21A10 | Pemrograman Game | 2 | 6 topik |
-| IF21605 | Pemrograman Sistem Tertanam | 2 | 6 topik |
-| IF21B06 | Pemrograman Waktu Nyata | 3 | 7 topik |
-| IF21A09 | Pengantar Akutansi | 2 | 6 topik |
-| IF21A04 | Pengenalan Pola | 3 | 7 topik |
-| IF21A03 | Pengolahan Citra Digital | 3 | 8 topik |
+| IF21B02 | Komputer dan Masyarakat | 2 | 8 topik |
+| IF21A05 | Kriptografi | 3 | 9 topik |
+| IF21B11 | Machine Learning | 3 | 8 topik |
+| IF21B09 | Neuro Fuzzy | 3 | 7 topik |
+| IF21A10 | Pemrograman Game | 2 | 7 topik |
+| IF21605 | Pemrograman Sistem Tertanam | 2 | 7 topik |
+| IF21B06 | Pemrograman Waktu Nyata | 3 | 8 topik |
+| IF21A09 | Pengantar Akutansi | 2 | 8 topik |
+| IF21A04 | Pengenalan Pola | 3 | 8 topik |
+| IF21A03 | Pengolahan Citra Digital | 3 | 10 topik |
 | IF21606 | Praktikum Pemrograman Sistem Tertanam | 1 | digabung ke Pemrograman Sistem Tertanam |
-| IF21A06 | Sistem Informasi Geografis | 3 | 7 topik |
-| IF21B08 | Sistem Pakar | 3 | 6 topik |
-| IF21B07 | Sistem Tersebar | 3 | 6 topik |
-| IF21B01 | Teori Bahasa dan Otomata | 3 | 6 topik |
-| IF21A11 | Text Mining | 3 | 6 topik |
+| IF21A06 | Sistem Informasi Geografis | 3 | 9 topik |
+| IF21B08 | Sistem Pakar | 3 | 7 topik |
+| IF21B07 | Sistem Tersebar | 3 | 8 topik |
+| IF21B01 | Teori Bahasa dan Otomata | 3 | 8 topik |
+| IF21A11 | Text Mining | 3 | 7 topik |

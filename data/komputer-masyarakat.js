@@ -33,6 +33,11 @@
    Percobaan di "Dari Proyekku" dijalankan ulang untuk catatan
    ini memakai data atau aturan dari tugas kuliah; percobaan
    itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Layar, Kesehatan & Keselamatan di Dunia Digital
+   - Limbah Elektronik, Aksesibilitas & Budaya Digital
    ============================================================ */
 
 TOPICS.push({
@@ -1573,5 +1578,498 @@ Perbaikannya tiga baris: tolak isiannya, katakan kenapa, dan catat. Yang membuat
     'Ubah penghitung menjadi dua byte. Kapan pemeriksaannya terlewat?',
     'Cari di kodemu nilai pengganti (0, "", -1) yang menyembunyikan kesalahan.',
     'Tulis satu postmortem untuk bug yang pernah membuatmu begadang, tanpa menyebut nama siapa pun.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-kesehatan-anak',
+  judul: 'Layar, Kesehatan & Keselamatan di Dunia Digital',
+  kategori: 'kommas',
+  tag: [
+    'kesehatan digital',
+    'ergonomi',
+    'RSI',
+    'rancangan adiktif',
+    'perundungan siber',
+    'pelindungan anak',
+    'literasi digital',
+    'PP Tunas',
+    'UU ITE'
+  ],
+  ringkas: 'Pengaruh komputer pada badan, perhatian, dan rasa aman, beserta apa yang bisa dilakukan perancangnya.',
+  fungsi: `**Bagian yang menyentuh setiap orang di ruangan ini, termasuk yang membuat aplikasinya.**
+
+Terpakai di:
+
+- **Merancang aplikasi** — tahu batas antara menarik dan menjerat
+- **Kebiasaan sendiri** — duduk, mata, dan notifikasi
+- **Membantu orang lain** — tahu langkah saat teman dirundung
+- **Ujian** — dampak sosial dan aturan pelindungan anak`,
+  feynman: {
+    inti: `Mesin jepit boneka di pasar malam tidak pernah memberi boneka setiap kali. Kalau selalu dapat, kamu bosan. Kalau tidak pernah, kamu pergi. **Kadang-kadang** adalah yang membuat orang berdiri di sana sejam.
+
+Linimasa bekerja dengan cara yang sama. Tarik ke bawah, siapa tahu ada yang menarik.
+
+Jadi ketika seseorang sulit berhenti, itu bukan semata-mata kemauannya lemah. Di seberang layar ada **rancangan** yang diuji berkali-kali supaya ia tidak berhenti.
+
+Itu juga kabar baik: rancangan bisa **diubah**, oleh pembuatnya dan oleh pemakainya.`,
+    istilah: [
+      {
+        awam: 'kadang-kadang dapat',
+        teknis: 'hadiah berselang acak (variable reward)'
+      },
+      {
+        awam: 'linimasa tanpa ujung',
+        teknis: 'infinite scroll'
+      },
+      {
+        awam: 'menjerat, bukan membantu',
+        teknis: 'pola gelap (dark pattern)'
+      },
+      {
+        awam: 'cedera karena gerakan berulang',
+        teknis: 'RSI'
+      },
+      {
+        awam: 'menjelek-jelekkan lewat layar',
+        teknis: 'perundungan siber'
+      }
+    ],
+    uji: [
+      'Kenapa hadiah yang tidak pasti lebih mengikat daripada yang pasti?',
+      'Apa bedanya bukti hubungan dan bukti sebab-akibat dalam penelitian layar dan kesehatan mental?',
+      'Apa tiga hal pertama yang sebaiknya dilakukan korban perundungan siber?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menilai sebuah aplikasi dari cara ia memperlakukan perhatian pemakainya, dan mengusulkan perbaikannya.',
+    alat: [
+      'Pencatat waktu layar bawaan ponsel',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Catat seminggu tanpa mengubah apa pun',
+        isi: 'Berapa kali dibuka, bukan hanya berapa jam.'
+      },
+      {
+        judul: 'Pilah notifikasinya',
+        isi: 'Dari manusia, atau dari mesin? Matikan yang dari mesin.'
+      },
+      {
+        judul: 'Tambahkan satu hambatan kecil',
+        isi: 'Keluar dari akun, pindahkan ikonnya, atau taruh pengisi daya di luar kamar.'
+      },
+      {
+        judul: 'Atur tempat duduknya',
+        isi: 'Layar setinggi mata, siku kira-kira 90 derajat, kaki menapak.'
+      },
+      {
+        judul: 'Periksa satu aplikasi',
+        isi: 'Cari pola gelap: tombol "tidak" yang disembunyikan, hitungan mundur palsu, berhenti berlangganan yang berbelit.'
+      },
+      {
+        judul: 'Tulis ulang satu layar',
+        isi: 'Buat berhenti semudah memulai.'
+      }
+    ],
+    cek: [
+      'Kamu tahu aplikasi mana yang paling sering kamu buka tanpa niat',
+      'Rancangan barumu punya titik berhenti yang jelas',
+      'Kamu tahu ke mana melapor'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Badan**
+
+- **RSI** dan nyeri leher: posisi yang sama terlalu lama. Obat utamanya bergerak, bukan kursi mahal.
+- **Mata lelah**: kita lebih jarang berkedip di depan layar. Aturan 20-20-20: tiap 20 menit, lihat sejauh 6 meter selama 20 detik.
+- **Tidur**: isi yang membuat tegang dan waktu yang tersita sering lebih berpengaruh daripada warna layarnya
+
+**Pikiran**
+
+Penelitian menemukan hubungan antara pemakaian media sosial dan suasana hati, tetapi rata-ratanya **kecil** dan **berbeda-beda antarorang**. Yang lebih menentukan biasanya *apa* yang dilakukan (membandingkan diri, atau mengobrol dengan teman) dan *apa yang tergeser* (tidur, gerak, bertemu orang). Kalau terasa mengganggu hidup, berbicara dengan tenaga kesehatan adalah langkah yang wajar.
+
+**Rancangan yang menjerat**
+
+| Pola | Rancangan yang menghormati |
+|---|---|
+| Gulir tanpa ujung | "Kamu sudah melihat semuanya" |
+| Putar otomatis | tanya dulu |
+| Angka merah untuk segalanya | hanya dari orang |
+| Rekor beruntun yang hangus | boleh libur |
+| Berhenti langganan lewat telepon | satu tombol |
+
+**Perundungan siber**
+
+- Jangan membalas. **Simpan bukti** (tangkapan layar, tautan, tanggal). Blokir dan laporkan. Ceritakan ke orang yang dipercaya.
+- Sebagai saksi: sapa korbannya secara pribadi. Itu sudah sangat berarti.
+- Ancaman, pemerasan, dan penyebaran gambar pribadi bisa dilaporkan ke polisi
+
+**Aturan di Indonesia**
+
+- **UU ITE** (terakhir diubah dengan UU 1/2024)
+- **PP 17/2025** (PP Tunas): kewajiban penyelenggara sistem elektronik untuk melindungi anak
+- **UU PDP**: data anak termasuk data spesifik dan butuh persetujuan orang tua
+- **UU 12/2022** tentang tindak pidana kekerasan seksual, termasuk yang berbasis elektronik
+
+**Literasi digital**: cakap, aman, beretika, dan berbudaya. Bukan hanya bisa memakai.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `buka = [("08:02", "pesan teman"), ("08:15", "tanpa niat"), ("08:21", "tanpa niat"), ("09:40", "peta"),
+        ("12:05", "tanpa niat"), ("12:09", "tanpa niat"), ("21:30", "video kuliah"), ("23:10", "tanpa niat")]
+tanpa = [j for j, k in buka if k == "tanpa niat"]
+menit = lambda s: int(s[:2]) * 60 + int(s[3:])
+kembali = sum(menit(b) - menit(a) < 10 for (a, _), (b, _) in zip(buka, buka[1:]))
+print("dibuka %d kali, tanpa niat %d kali | dibuka lagi dalam 10 menit: %d kali" % (len(buka), len(tanpa), kembali))`,
+      penjelasan: `Yang dihitung adalah **niat**, bukan jam. Dua jam menonton kuliah dan dua jam menggulir punya angka waktu layar yang sama.
+
+"Dibuka lagi dalam 10 menit" adalah tanda yang mudah dilihat bahwa tangan bergerak sebelum pikiran.
+
+Catatan seperti ini cukup disimpan di ponsel sendiri. Aplikasi yang mengirim kebiasaanmu ke peladen untuk "membantumu fokus" patut dicurigai.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+# ---------- 1. Kenapa "kadang-kadang" mengikat ----------
+def bertahan(pola, ulangan=3000):
+    """Orang belajar pola hadiahnya 60 kali, lalu hadiahnya DIHENTIKAN. Berapa kali ia tetap mencoba?"""
+    random.seed(3); total = 0
+    for _ in range(ulangan):
+        jeda, terakhir = [], 0
+        for i in range(60):
+            if pola == "selalu" or pola == "tiap ke-5" and i % 5 == 4 or pola == "acak 1 dari 5" and random.random() < 0.2:
+                jeda.append(i - terakhir); terakhir = i
+        # ia baru yakin hadiahnya sudah tidak ada kalau menunggu lebih lama dari jeda terpanjang yang pernah dialami
+        total += max(jeda[1:] or [60]) * 1.5
+    return total / ulangan
+print("== Terus mencoba setelah hadiah dihentikan (model sederhana) ==")
+for p in ("selalu", "tiap ke-5", "acak 1 dari 5"):
+    n = bertahan(p); print("%-14s %5.1f kali %s" % (p, n, "#" * round(n)))
+
+# ---------- 2. Titik berhenti ----------
+def sesi(batas=None, tanya=None, n=20000):
+    random.seed(5); t = []
+    for _ in range(n):
+        i = 0
+        while True:
+            i += 1
+            if random.random() < 0.02: break                        # berhenti sendiri
+            if batas and i >= batas and random.random() < 0.6: break  # "kamu sudah melihat semuanya"
+            if tanya and i % tanya == 0 and random.random() < 0.35: break
+        t.append(i)
+    t.sort(); return t[n // 2], t[int(n * 0.95)]
+print("\n== Lama satu sesi (banyaknya kiriman yang dilihat) ==")
+for nama, a in (("gulir tanpa ujung", {}), ("ada ujungnya, 30 kiriman", {"batas": 30}), ("ditanya tiap 20 kiriman", {"tanya": 20})):
+    print("%-26s tengah %3d | 5%% terlama %3d ke atas" % (nama, *sesi(**a)))
+
+# ---------- 3. Notifikasi: satu-satu atau dikumpulkan ----------
+random.seed(8)
+tiba = sorted(random.uniform(8 * 60, 22 * 60) for _ in range(60))
+PENTING = 4                                                          # 4 di antaranya dari orang terdekat
+def fokus(gangguan, pulih=10):
+    g = [8 * 60] + sorted(gangguan) + [22 * 60]
+    return sum(max(0, b - a - pulih) for a, b in zip(g, g[1:]) if b - a >= 25) / 60
+print("\n== 60 notifikasi, 14 jam: jam yang bisa dipakai fokus (minimal 25 menit utuh) ==")
+print("semua langsung berbunyi        : %.1f jam" % fokus(tiba))
+print("dikumpulkan 3 kali, 4 langsung : %.1f jam" % fokus(random.sample(tiba, PENTING) + [600, 840, 1140]))`
+  },
+  output: `== Terus mencoba setelah hadiah dihentikan (model sederhana) ==
+selalu           1.5 kali ##
+tiap ke-5        7.5 kali ########
+acak 1 dari 5   20.4 kali ####################
+
+== Lama satu sesi (banyaknya kiriman yang dilihat) ==
+gulir tanpa ujung          tengah  35 | 5% terlama 150 ke atas
+ada ujungnya, 30 kiriman   tengah  30 | 5% terlama  32 ke atas
+ditanya tiap 20 kiriman    tengah  20 | 5% terlama  80 ke atas
+
+== 60 notifikasi, 14 jam: jam yang bisa dipakai fokus (minimal 25 menit utuh) ==
+semua langsung berbunyi        : 4.7 jam
+dikumpulkan 3 kali, 4 langsung : 12.5 jam`,
+  proyek: [
+    {
+      nama: 'Tombol berhenti yang jujur (percobaan untuk catatan ini)',
+      isi: `Model kecil di halaman ini tidak membuktikan apa pun tentang manusia. Angkanya kutentukan sendiri. Gunanya menunjukkan **bentuknya**: titik berhenti hampir tidak mengubah sesi yang biasa, tetapi memotong sesi yang paling panjang.
+
+Karena itu, situs catatan ini sengaja tidak punya rekor beruntun, notifikasi, atau hitungan hari. Setiap halaman punya akhir. Kalau sudah selesai belajar, tutup saja.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyebut semua pemakaian ponsel yang lama sebagai kecanduan.',
+      kenapa: 'Istilah itu punya arti klinis, dan jumlah jam saja tidak cukup untuk menilainya.',
+      benar: 'Tanyakan apakah tidur, tugas, dan hubungan terganggu, dan ajak bicara tenaga kesehatan kalau iya.'
+    },
+    {
+      salah: 'Menyalahkan kemauan pemakainya saja.',
+      kenapa: 'Rancangannya memang diuji untuk membuat orang bertahan.',
+      benar: 'Ubah lingkungannya: kurangi pemicu, tambah hambatan kecil.'
+    },
+    {
+      salah: 'Menghapus percakapan perundungan karena ingin melupakannya.',
+      kenapa: 'Buktinya hilang.',
+      benar: 'Simpan dulu, minta orang lain yang menyimpannya kalau berat, baru blokir.'
+    }
+  ],
+  analogi: `Kue di atas meja dan kue di dalam lemari yang tinggi. Orangnya sama, laparnya sama, tetapi yang termakan berbeda.
+
+Perancang aplikasi adalah orang yang memutuskan **letak kuenya**. Ia bisa menaruhnya tepat di depan hidungmu dan menggantinya setiap habis satu. Ia juga bisa membiarkanmu selesai makan.`,
+  latihan: [
+    'Cari tiga pola gelap di aplikasi yang kamu pakai, lalu tulis perbaikannya.',
+    'Rancang fitur "libur" untuk aplikasi belajar yang memakai rekor beruntun.',
+    'Bandingkan dua penelitian tentang layar dan tidur. Mana yang percobaan, mana yang hanya mengamati?',
+    'Tulis pesan singkat untuk teman yang sedang dirundung di grup.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kommas-lingkungan-akses',
+  judul: 'Limbah Elektronik, Aksesibilitas & Budaya Digital',
+  kategori: 'kommas',
+  tag: [
+    'limbah elektronik',
+    'e-waste',
+    'aksesibilitas',
+    'disabilitas',
+    'WCAG',
+    'ekonomi gig',
+    'demokrasi digital',
+    'bahasa daerah',
+    'bias gender',
+    'sejarah komputer'
+  ],
+  ringkas: 'Siapa yang tertinggal, siapa yang menanggung sampahnya, dan bagaimana teknologi mengubah kebiasaan bersama.',
+  fungsi: `**Akibat yang tidak muncul di layar pembuatnya.**
+
+Terpakai di:
+
+- **Membuat aplikasi publik** — aksesibilitas adalah kewajiban, bukan hiasan
+- **Membeli perangkat** — memperpanjang umur sering lebih berarti daripada membeli yang "hijau"
+- **Esai dan diskusi** — bahan dengan angka dan sumber`,
+  feynman: {
+    inti: `Setiap ponsel punya dua kehidupan yang tidak kamu lihat: **sebelum** kamu beli dan **sesudah** kamu buang.
+
+Sebagian besar jejak karbon sebuah ponsel sudah terjadi **sebelum** kotaknya dibuka. Jadi ponsel paling ramah lingkungan biasanya yang sudah ada di sakumu.
+
+**Aksesibilitas**: jalur landai di trotoar dibuat untuk kursi roda. Ternyata dipakai juga oleh kereta bayi, koper, dan gerobak. Takarir dibuat untuk yang tuli, dan dipakai semua orang di angkutan umum.
+
+Merancang untuk yang paling kesulitan hampir selalu menolong semua orang.`,
+    istilah: [
+      {
+        awam: 'kehidupan sebelum dibeli',
+        teknis: 'emisi terkandung (embodied)'
+      },
+      {
+        awam: 'kehidupan sesudah dibuang',
+        teknis: 'limbah elektronik'
+      },
+      {
+        awam: 'jalur landai di trotoar',
+        teknis: 'efek curb cut'
+      },
+      {
+        awam: 'aplikasi yang membagi pekerjaan',
+        teknis: 'ekonomi gig'
+      },
+      {
+        awam: 'data yang tidak memuat semua orang',
+        teknis: 'bias representasi'
+      }
+    ],
+    uji: [
+      'Kenapa mengganti laptop setiap dua tahun dengan yang lebih hemat listrik bisa memperburuk keadaan?',
+      'Sebutkan tiga jenis hambatan yang ditolong oleh takarir.',
+      'Kenapa ponsel lama yang dijual tetap berbahaya bagi pemilik lamanya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung untung-rugi mengganti perangkat, dan memeriksa aksesibilitas satu halaman.',
+    alat: [
+      'Papan ketik (tanpa tetikus)',
+      'Pembaca layar: NVDA atau TalkBack',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung umur perangkatmu',
+        isi: 'Bagi jejak pembuatannya dengan jumlah tahun pemakaian.'
+      },
+      {
+        judul: 'Perpanjang satu perangkat',
+        isi: 'Ganti baterai, tambah memori, atau pasang Linux.'
+      },
+      {
+        judul: 'Hapus datanya dengan benar',
+        isi: 'Enkripsi, setel ulang ke pabrik, dan keluarkan akun.'
+      },
+      {
+        judul: 'Pakai situs tanpa tetikus',
+        isi: 'Tab, Enter, dan panah saja. Catat di mana kamu tersesat.'
+      },
+      {
+        judul: 'Dengarkan situsmu',
+        isi: 'Nyalakan pembaca layar dan tutup mata.'
+      },
+      {
+        judul: 'Tanyakan siapa yang tidak ada',
+        isi: 'Di data, di tim, dan di daftar orang yang diuji.'
+      }
+    ],
+    cek: [
+      'Kontras teks minimal 4,5 : 1',
+      'Semua gambar bermakna punya teks pengganti',
+      'Perangkat lama diserahkan ke pengumpul resmi'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Limbah elektronik**
+
+Menurut Global E-waste Monitor 2024, dunia menghasilkan sekitar **62 juta ton** pada 2022, dan hanya **22,3%** yang tercatat dikumpulkan dan didaur ulang dengan benar.
+
+- Isinya emas dan tembaga, **dan** timbal serta raksa
+- Pembakaran terbuka meracuni pekerjanya lebih dulu
+- Urutannya: **pakai lebih lama → perbaiki → jual atau beri → daur ulang**
+
+**Aksesibilitas**
+
+| Hambatan | Permanen | Sementara | Situasi |
+|---|---|---|---|
+| Penglihatan | buta | habis operasi mata | layar di bawah terik |
+| Gerak | satu tangan | tangan digips | menggendong bayi |
+| Pendengaran | tuli | infeksi telinga | di dalam bus |
+
+- **WCAG**: bisa dilihat, dioperasikan, dipahami, dan tahan uji
+- **UU 8/2016** menjamin hak penyandang disabilitas, termasuk mendapat informasi dan berkomunikasi
+
+**Ekonomi gig**: jam kerja luwes, tetapi risikonya pindah ke pekerja. Penilaian bintang menjadi atasan yang tidak bisa diajak bicara. Pertanyaan utamanya: mitra atau karyawan?
+
+**Demokrasi**: warga bisa mengawasi dan bersuara lebih mudah, dan disinformasi serta akun palsu juga lebih murah. Pemungutan suara elektronik sulit karena harus **rahasia** dan **bisa diperiksa** sekaligus.
+
+**Pendidikan**: teknologi menolong kalau mengubah cara belajar, bukan hanya memindahkan buku ke layar. Kesenjangan perangkat ikut menjadi kesenjangan nilai.
+
+**Budaya dan bahasa**: ratusan bahasa daerah di Indonesia hampir tidak punya data digital, sehingga papan ketik, penerjemah, dan pengenal suara tidak mengenalnya.
+
+**Keberagaman**: pemrogram pertama ENIAC adalah enam perempuan, dan lama tidak disebut. Sistem yang diuji pada satu jenis orang cenderung gagal pada orang lain, misalnya pengenal wajah yang lebih sering salah pada perempuan berkulit gelap.
+
+**Garis waktu**: mesin hitung → komputer besar → PC → internet → ponsel → AI. Setiap lompatan menghapus sebagian pekerjaan, melahirkan yang lain, dan **membagi untungnya tidak merata**.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def terang(h):
+    k = [int(h[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+    k = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in k]
+    return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2]
+def kontras(a, b):
+    x, y = sorted((terang(a), terang(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+
+for teks in ("#aaaaaa", "#767676", "#0b7558"):
+    print(teks, "di atas putih: %.2f" % kontras(teks, "#ffffff"), "lulus" if kontras(teks, "#ffffff") >= 4.5 else "GAGAL")`,
+      penjelasan: `Abu-abu muda yang tampak elegan di layar perancang tidak terbaca oleh mata yang menua, atau oleh siapa pun di bawah matahari.
+
+Warna hijau di baris terakhir adalah warna utama situs ini. Semua pasangan warnanya diperiksa dengan rumus yang sama sebelum diterbitkan.
+
+Lulus kontras bukan berarti sudah aksesibel. Urutan judul, label formulir, dan navigasi papan ketik tidak terlihat dari warnanya.`
+    }
+  ],
+  kode: {
+    python: String.raw`import re
+
+# ---------- 1. Ganti atau pertahankan? (kg CO2, angka perkiraan untuk contoh) ----------
+BUAT, LISTRIK = 250, 0.8                                    # membuat satu laptop; kg CO2 per kWh
+def jejak(umur, watt, tahun=12, jam=6):
+    return BUAT * tahun / umur + watt / 1000 * jam * 300 * LISTRIK * tahun
+print("== 12 tahun memakai laptop ==")
+for nama, umur, watt in (("ganti tiap 2 tahun, 25 W", 2, 25), ("ganti tiap 4 tahun, 30 W", 4, 30), ("ganti tiap 6 tahun, 40 W", 6, 40)):
+    t = jejak(umur, watt); print("%-26s %5.0f kg, dari pembuatan %2.0f%%" % (nama, t, BUAT * 12 / umur / t * 100))
+hemat = (40 - 25) / 1000 * 6 * 300 * LISTRIK
+print("mengganti yang 40 W dengan 25 W baru impas setelah %.1f tahun" % (BUAT / hemat))
+
+# ---------- 2. Pemeriksa aksesibilitas kecil ----------
+HALAMAN = """<html><h1>Daftar</h1><h3>Data diri</h3>
+<img src="kopi.png"><img src="garis.png" alt=""><img src="grafik.png" alt="Penjualan naik dari 20 ke 35">
+<input id="nama"><label for="surel">Surel</label><input id="surel">
+<a href="/syarat">klik di sini</a><div onclick="kirim()">Kirim</div></html>"""
+def periksa(h):
+    m = []
+    if "<html lang=" not in h: m.append("bahasa halaman tidak disebut: pembaca layar salah melafalkan")
+    m += ["gambar tanpa alt: " + re.search(r'src="([^"]*)', t)[1] for t in re.findall(r"<img[^>]*>", h) if "alt=" not in t]
+    label = set(re.findall(r'<label for="([^"]*)', h))
+    m += ["isian tanpa label: " + i for i in re.findall(r'<input id="([^"]*)', h) if i not in label]
+    m += ["tautan tidak jelas: '%s'" % t for t in re.findall(r"<a[^>]*>([^<]*)</a>", h) if t.strip().lower() in ("klik di sini", "di sini", "baca")]
+    m += ["bukan tombol sungguhan, tidak bisa ditekan dengan papan ketik: '%s'" % t for t in re.findall(r"<div onclick[^>]*>([^<]*)", h)]
+    j = [int(x) for x in re.findall(r"<h([1-6])", h)]
+    m += ["judul melompat dari h%d ke h%d" % (a, b) for a, b in zip(j, j[1:]) if b > a + 1]
+    return m
+print("\n== Temuan di satu halaman pendek ==")
+for x in periksa(HALAMAN): print("-", x)
+
+# ---------- 3. Rata-rata yang menyembunyikan ----------
+UJI = {"kelompok A": (900, 0.97), "kelompok B": (80, 0.79), "kelompok C": (20, 0.65)}
+total = sum(n for n, _ in UJI.values())
+print("\n== Ketepatan yang dilaporkan: %.0f%% ==" % (sum(n * a for n, a in UJI.values()) / total * 100))
+for k, (n, a) in UJI.items(): print("%s: %3d orang diuji, tepat %.0f%%" % (k, n, a * 100))
+
+# ---------- 4. Pendapatan mitra: kotor dan bersih ----------
+kotor, jam, km = 180000, 10, 110
+bersih = kotor - km * 350 - 25000 - 15000
+print("\nmitra antar: kotor %d, bersih %d, per jam %d (angka contoh)" % (kotor, bersih, bersih / jam))`
+  },
+  output: `== 12 tahun memakai laptop ==
+ganti tiap 2 tahun, 25 W    1932 kg, dari pembuatan 78%
+ganti tiap 4 tahun, 30 W    1268 kg, dari pembuatan 59%
+ganti tiap 6 tahun, 40 W    1191 kg, dari pembuatan 42%
+mengganti yang 40 W dengan 25 W baru impas setelah 11.6 tahun
+
+== Temuan di satu halaman pendek ==
+- bahasa halaman tidak disebut: pembaca layar salah melafalkan
+- gambar tanpa alt: kopi.png
+- isian tanpa label: nama
+- tautan tidak jelas: 'klik di sini'
+- bukan tombol sungguhan, tidak bisa ditekan dengan papan ketik: 'Kirim'
+- judul melompat dari h1 ke h3
+
+== Ketepatan yang dilaporkan: 95% ==
+kelompok A: 900 orang diuji, tepat 97%
+kelompok B:  80 orang diuji, tepat 79%
+kelompok C:  20 orang diuji, tepat 65%
+
+mitra antar: kotor 180000, bersih 101500, per jam 10150 (angka contoh)`,
+  proyek: [
+    {
+      nama: 'Memeriksa situsku sendiri (situs catatan ini)',
+      isi: `Aku memakai daftar di halaman ini untuk situs catatan ini. Kontras setiap pasangan warna dihitung otomatis, dan yang terendah masih di atas 4,5 : 1. Situsnya juga tetap bisa dibaca tanpa internet, jadi berguna untuk yang kuotanya terbatas.
+
+Yang **belum** kulakukan: mengujinya bersama orang yang benar-benar memakai pembaca layar. Pemeriksaan otomatis menemukan yang hilang. Ia tidak bisa berkata, "aku tersesat di sini."`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis teks pengganti "gambar" untuk semua gambar.',
+      kenapa: 'Pembaca layar akan mengucapkan "gambar, gambar, gambar".',
+      benar: 'Jelaskan isinya. Untuk hiasan, kosongkan dengan alt="".'
+    },
+    {
+      salah: 'Menjual ponsel lama setelah menghapus foto satu per satu.',
+      kenapa: 'Data yang dihapus biasa bisa dipulihkan, dan akunnya masih masuk.',
+      benar: 'Pastikan penyimpanannya terenkripsi, keluarkan akun, lalu setel ulang ke pabrik.'
+    },
+    {
+      salah: 'Melaporkan satu angka ketepatan untuk semua orang.',
+      kenapa: 'Kelompok yang kecil tertutup oleh kelompok yang besar.',
+      benar: 'Laporkan per kelompok, dan sebutkan yang belum diuji.'
+    }
+  ],
+  analogi: `Membangun rumah ibadah di kampung. Kalau panitianya hanya anak muda, tangganya tinggi, tulisannya kecil, dan suaranya terlalu keras. Tidak ada yang berniat jahat. Hanya saja nenek tidak diajak rapat.
+
+**Teknologi** hampir selalu begitu. Bukan soal niat, melainkan soal **siapa yang tidak ada di ruangan** saat keputusan dibuat.`,
+  latihan: [
+    'Hitung ulang jejak laptop kalau listriknya dari tenaga surya. Apakah kesimpulannya berubah?',
+    'Pakai satu situs layanan publik hanya dengan papan ketik, lalu tulis tiga temuan.',
+    'Cari tempat pengumpulan limbah elektronik terdekat dan apa yang mereka terima.',
+    'Kumpulkan 50 kata bahasa daerahmu beserta artinya. Apa yang harus dipikirkan sebelum menerbitkannya?'
   ]
 });

@@ -26,6 +26,11 @@
    eksekusinya. Percobaan di "Dari Proyekku" dijalankan ulang
    untuk catatan ini memakai kode dan data tugas kuliah;
    percobaan itu bukan bagian dari tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Rantai Pasok, Efek Cambuk & Penggajian
+   - Rekayasa Proses, Perubahan & ERP Awan
    ============================================================ */
 
 TOPICS.push({
@@ -1683,5 +1688,490 @@ Tidak ada yang mau mendarat dulu, jadi setiap langkah harus punya jalan kembali.
     'Ubah peluang modul bermasalah menjadi 5% dan 30%. Cara mana yang terbaik di setiap keadaan?',
     'Golongkan lima kebutuhan aplikasimu: cocok, setel, ubah cara kerja, atau tambah.',
     'Tulis rencana mundur satu halaman untuk mengganti sistem absensi organisasimu.'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-rantai-pasok',
+  judul: 'Rantai Pasok, Efek Cambuk & Penggajian',
+  kategori: 'erp',
+  tag: [
+    'SCM',
+    'rantai pasok',
+    'bullwhip effect',
+    'SDM',
+    'HRM',
+    'penggajian',
+    'payroll',
+    'safety stock',
+    'modul ERP'
+  ],
+  ringkas: 'Dua modul besar ERP yang melewati batas perusahaan dan menyentuh setiap karyawan.',
+  fungsi: `**Modul yang paling terasa kalau salah: barang tidak datang, atau gaji tidak masuk.**
+
+Terpakai di:
+
+- **Ujian ERP** — modul SCM dan HRM hampir selalu ada
+- **Menjelaskan kelangkaan** — kenapa rak kosong walaupun permintaan hanya naik sedikit
+- **Aplikasi penggajian** — salah satu proyek sistem informasi yang paling umum`,
+  feynman: {
+    inti: `**Efek cambuk**: gerakkan pegangan cambuk sedikit, ujungnya mengayun jauh.
+
+Pembeli membeli 10% lebih banyak. Toko panik, memesan 20% lebih banyak. Pedagang besar melihat lonjakan itu, memesan 40%. Pabrik melihat ledakan. Bulan depan semuanya terlalu penuh, dan pesanan berhenti total.
+
+Tidak ada yang bodoh. Setiap orang hanya melihat **pesanan dari orang di depannya**, bukan pembeli yang sebenarnya.
+
+**Penggajian**: rumusnya sederhana, tetapi bahannya dari mana-mana: absen, cuti, lembur, pajak, iuran. Satu saja terlambat, semua orang mengeluh di hari yang sama.`,
+    istilah: [
+      {
+        awam: 'ujung cambuk mengayun',
+        teknis: 'bullwhip effect'
+      },
+      {
+        awam: 'melihat pembeli yang sebenarnya',
+        teknis: 'berbagi data permintaan'
+      },
+      {
+        awam: 'barang cadangan untuk berjaga',
+        teknis: 'safety stock'
+      },
+      {
+        awam: 'gaji sebelum potongan',
+        teknis: 'gaji bruto'
+      },
+      {
+        awam: 'gaji yang diterima',
+        teknis: 'gaji neto (take-home pay)'
+      }
+    ],
+    uji: [
+      'Sebutkan empat penyebab efek cambuk.',
+      'Kenapa berbagi data penjualan mengurangi ayunannya?',
+      'Kenapa modul penggajian harus tersambung ke modul keuangan?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menunjukkan efek cambuk dengan angka, dan menghitung satu slip gaji beserta jurnalnya.',
+    alat: [
+      'Python 3 atau spreadsheet'
+    ],
+    langkah: [
+      {
+        judul: 'Mainkan permainan bir',
+        isi: 'Empat orang: toko, grosir, distributor, pabrik. Hanya boleh berkomunikasi lewat kertas pesanan.'
+      },
+      {
+        judul: 'Catat pesanan tiap orang',
+        isi: 'Gambar keempat garisnya di satu grafik.'
+      },
+      {
+        judul: 'Ulangi dengan data dibagikan',
+        isi: 'Semua melihat penjualan toko.'
+      },
+      {
+        judul: 'Hitung satu slip gaji',
+        isi: 'Gaji pokok, tunjangan, lembur, lalu potongan.'
+      },
+      {
+        judul: 'Tulis jurnalnya',
+        isi: 'Beban gaji di debit. Utang pajak, utang iuran, dan kas di kredit.'
+      },
+      {
+        judul: 'Periksa akibat perubahan',
+        isi: 'Tarif iuran berubah pertengahan tahun. Apakah slip bulan lalu ikut berubah? Seharusnya tidak.'
+      }
+    ],
+    cek: [
+      'Ayunan pabrik lebih besar daripada ayunan toko',
+      'Debit sama dengan kredit',
+      'Tarif disimpan dengan tanggal berlakunya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Aliran di rantai pasok**: barang ke hilir, uang ke hulu, dan **informasi ke dua arah**.
+
+**Model SCOR**: rencanakan, cari sumber, buat, kirim, terima kembali.
+
+**Penyebab efek cambuk dan obatnya**
+
+| Penyebab | Obat |
+|---|---|
+| Ramalan dari pesanan, bukan penjualan | bagikan data kasir |
+| Memesan sekaligus banyak | pesan lebih sering, lebih kecil |
+| Promosi dan harga naik turun | harga yang stabil |
+| Memesan berlebih saat langka | jatah menurut penjualan sebelumnya |
+| Waktu tunggu lama | perpendek |
+
+**VMI** (*vendor-managed inventory*): pemasok yang mengisi stok toko, berdasarkan data tokonya.
+
+**Modul SDM di ERP**
+
+- Data pegawai dan struktur organisasi
+- Rekrutmen, pelatihan, penilaian
+- Kehadiran dan cuti
+- **Penggajian**, tersambung ke keuangan dan pajak
+
+**Potongan yang umum di Indonesia**: PPh 21, BPJS Kesehatan, dan BPJS Ketenagakerjaan. Sebagian iuran dibayar perusahaan, sebagian pegawai. Tarif dan batas upahnya berubah lewat peraturan, jadi simpan sebagai **data bertanggal**, bukan angka di dalam kode.
+
+**Pemisahan tugas**: yang mendaftarkan pegawai tidak boleh menjalankan pembayaran. Tanpa itu, "pegawai hantu" mudah dibuat.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `TARIF = [("2025-01-01", 0.01), ("2026-07-01", 0.02)]          # contoh, bukan tarif resmi
+
+def tarif(tanggal):
+    return max((t for t in TARIF if t[0] <= tanggal))[1]
+
+for bulan in ("2026-06-30", "2026-07-31"):
+    print(bulan, "iuran", round(5000000 * tarif(bulan)))`,
+      penjelasan: `Slip bulan Juni tetap benar walaupun dicetak ulang bulan Desember, karena tarif dicari menurut **tanggal slipnya**, bukan tanggal hari ini.
+
+Kalau tarifnya ditulis langsung di kode, perubahan peraturan akan mengubah semua laporan lama tanpa ada yang sadar.
+
+Perbandingan teks bekerja di sini karena formatnya tahun-bulan-hari. Dengan format hari-bulan-tahun, urutannya kacau.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+# ---------- 1. Efek cambuk ----------
+def rantai(berbagi, minggu=300, tunggu=2):
+    random.seed(8)
+    n = 4; stok = [40.0] * n; jalan = [[10.0] * tunggu for _ in range(n)]; ramal = [10.0] * n
+    pesan = [[] for _ in range(n)]; jual = []; kosong = 0
+    for _ in range(minggu):
+        beli = max(0, random.gauss(10, 1)); jual.append(beli)
+        minta = beli
+        for i in range(n):
+            stok[i] += jalan[i].pop(0)
+            kosong += stok[i] < minta
+            stok[i] -= minta                                      # minus = utang barang
+            ramal[i] += 0.3 * ((beli if berbagi else minta) - ramal[i])
+            sasaran = ramal[i] * (tunggu + 2)
+            p = max(0, minta + (sasaran - stok[i] - sum(jalan[i])) * 0.5)
+            pesan[i].append(p); jalan[i].append(p); minta = p      # pesanannya menjadi permintaan bagi hulu
+    def goyang(x):
+        x = x[50:]; m = sum(x) / len(x); return (sum((v - m) ** 2 for v in x) / len(x)) ** 0.5
+    return [goyang(jual)] + [goyang(p) for p in pesan], kosong
+print("== Simpangan pesanan per minggu (rata-rata 10 unit) ==")
+print("                     pembeli  toko  grosir  distributor  pabrik")
+for nama, b in (("melihat pesanan saja", False), ("data kasir dibagikan", True)):
+    g, k = rantai(b)
+    print("%-21s %5.1f %6.1f %6.1f %10.1f %9.1f" % (nama, *g))
+
+# ---------- 2. Slip gaji dan jurnal (tarif contoh, bukan tarif resmi) ----------
+ATURAN = {"lembur_per_jam": 1 / 173, "iuran_pegawai": 0.03, "iuran_perusahaan": 0.08}
+def slip(pokok, tunjangan, jam_lembur, hari_absen, pajak):
+    lembur = round(pokok * ATURAN["lembur_per_jam"] * 1.5 * jam_lembur)
+    absen = round(pokok / 25 * hari_absen)
+    bruto = pokok + tunjangan + lembur - absen
+    iuran = round(pokok * ATURAN["iuran_pegawai"])
+    return {"bruto": bruto, "pajak": pajak, "iuran": iuran, "neto": bruto - pajak - iuran,
+            "iuran_perusahaan": round(pokok * ATURAN["iuran_perusahaan"])}
+S = [slip(5000000, 500000, 8, 0, 75000), slip(4000000, 300000, 0, 2, 0)]
+print("\n== Slip ==")
+for s in S: print(s)
+J = {"Beban gaji": sum(s["bruto"] for s in S), "Beban iuran": sum(s["iuran_perusahaan"] for s in S),
+     "Utang pajak": -sum(s["pajak"] for s in S), "Utang iuran": -sum(s["iuran"] + s["iuran_perusahaan"] for s in S),
+     "Kas": -sum(s["neto"] for s in S)}
+print("\n== Jurnal ==")
+for a, v in J.items(): print("%-12s %11s %11s" % (a, v if v > 0 else "", -v if v < 0 else ""))
+print("seimbang:", sum(J.values()) == 0, "| biaya sebenarnya bagi perusahaan:", J["Beban gaji"] + J["Beban iuran"])
+
+# ---------- 3. Pemeriksaan pegawai hantu ----------
+pegawai = {"P1": "rek-11", "P2": "rek-22", "P3": "rek-11"}
+hadir = {"P1", "P2"}
+print("\nrekening dipakai ganda:", [p for p in pegawai if list(pegawai.values()).count(pegawai[p]) > 1], "| digaji tanpa pernah hadir:", sorted(set(pegawai) - hadir))`
+  },
+  output: `== Simpangan pesanan per minggu (rata-rata 10 unit) ==
+                     pembeli  toko  grosir  distributor  pabrik
+melihat pesanan saja    1.0    2.2    4.7        8.8      13.5
+data kasir dibagikan    1.0    2.2    4.0        6.5       9.2
+
+== Slip ==
+{'bruto': 5846821, 'pajak': 75000, 'iuran': 150000, 'neto': 5621821, 'iuran_perusahaan': 400000}
+{'bruto': 3980000, 'pajak': 0, 'iuran': 120000, 'neto': 3860000, 'iuran_perusahaan': 320000}
+
+== Jurnal ==
+Beban gaji       9826821            
+Beban iuran       720000            
+Utang pajak                    75000
+Utang iuran                   990000
+Kas                          9481821
+seimbang: True | biaya sebenarnya bagi perusahaan: 10546821
+
+rekening dipakai ganda: ['P1', 'P3'] | digaji tanpa pernah hadir: ['P3']`,
+  proyek: [
+    {
+      nama: 'Pesanan yang bergerak sendiri (percobaan untuk catatan ini)',
+      isi: `Dalam simulasi ini, pembelinya hampir tidak berubah: sekitar sepuluh unit setiap minggu. Pesanan yang sampai ke pabrik tetap berayun jauh lebih besar.
+
+Aku lalu mengubah **satu** hal: semua orang melihat data kasir. Barangnya sama, aturannya sama, orangnya sama. Ayunan di pabrik berkurang sekitar sepertiga. Dulu kukira ERP berguna karena menghemat ketikan. Ternyata nilai besarnya ada di sini: semua orang melihat angka yang sama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap lonjakan pesanan sebagai lonjakan permintaan.',
+      kenapa: 'Pesanan sudah tercampur dengan kepanikan dan stok cadangan pelanggan.',
+      benar: 'Lihat penjualan di ujungnya.'
+    },
+    {
+      salah: 'Menulis tarif pajak dan iuran di dalam kode program.',
+      kenapa: 'Tarif berubah, dan slip lama ikut berubah.',
+      benar: 'Simpan di tabel bersama tanggal berlakunya.'
+    },
+    {
+      salah: 'Memberi satu orang hak menambah pegawai sekaligus membayar gaji.',
+      kenapa: 'Ia bisa membuat pegawai yang tidak pernah ada.',
+      benar: 'Pisahkan tugasnya, dan cocokkan daftar gaji dengan kehadiran.'
+    }
+  ],
+  analogi: `Permainan pesan berantai. Orang pertama berkata "beli sepuluh telur". Setiap orang menambahkan sedikit "supaya aman". Orang kelima datang membawa satu truk.
+
+Obatnya bukan memilih orang yang lebih pintar. Obatnya membiarkan semua orang **mendengar orang pertama**.`,
+  latihan: [
+    'Ubah waktu tunggu menjadi 1 dan 4 minggu. Apa pengaruhnya pada pabrik?',
+    'Hitung slip: pokok 3.460.000, tanpa tunjangan, lembur 10 jam dengan pengali 1,5, iuran 3%, tanpa pajak.',
+    'Tulis tiga pemeriksaan otomatis sebelum gaji dibayarkan.',
+    'Jelaskan efek cambuk memakai contoh masker di awal pandemi.'
+  ]
+});
+
+TOPICS.push({
+  id: 'erp-bpr-awan',
+  judul: 'Rekayasa Proses, Perubahan & ERP Awan',
+  kategori: 'erp',
+  tag: [
+    'BPR',
+    'business process reengineering',
+    'change management',
+    'manajemen perubahan',
+    'ADKAR',
+    'SaaS',
+    'cloud ERP',
+    'TCO',
+    'vendor lock-in',
+    'pemilihan ERP'
+  ],
+  ringkas: 'Mengubah cara kerja dulu, mengajak orangnya, baru memilih sewa atau beli.',
+  fungsi: `**Bagian ERP yang paling sering menentukan berhasil atau gagalnya, dan paling jarang diajarkan dengan contoh.**
+
+Terpakai di:
+
+- **Ujian ERP** — BPR dan manajemen perubahan
+- **Memilih sistem** — ERP awan, pasang sendiri, atau buat sendiri
+- **Proyek apa pun** — orang menolak perubahan yang tidak mereka mengerti`,
+  feynman: {
+    inti: `Jalan setapak di kampung berkelok-kelok karena dulu ada pohon besar. Pohonnya sudah lama tumbang, tetapi semua orang masih berkelok.
+
+**Mengaspal jalan itu** berarti memasang ERP di atas proses lama. Jadi lebih cepat, tetapi tetap berkelok. **BPR** bertanya: "kenapa berkelok?"
+
+Lalu ada **orangnya**. Kakek sudah empat puluh tahun lewat sana. Kalau besok jalannya dipindah tanpa bicara, ia akan membuat jalan setapak baru di samping aspalmu. Namanya **spreadsheet tandingan**.
+
+**Awan**: menyewa rumah. Murah di awal, atapnya diurus pemilik, tetapi tidak boleh membongkar dinding.`,
+    istilah: [
+      {
+        awam: 'mengaspal jalan berkelok',
+        teknis: 'mengotomatiskan proses lama'
+      },
+      {
+        awam: 'bertanya kenapa berkelok',
+        teknis: 'rekayasa ulang proses (BPR)'
+      },
+      {
+        awam: 'jalan setapak baru di samping aspal',
+        teknis: 'shadow IT'
+      },
+      {
+        awam: 'menyewa rumah',
+        teknis: 'SaaS'
+      },
+      {
+        awam: 'sulit pindah karena barangnya menyatu',
+        teknis: 'vendor lock-in'
+      }
+    ],
+    uji: [
+      'Apa bedanya BPR dan perbaikan bertahap (kaizen)?',
+      'Kenapa spreadsheet tandingan muncul setelah ERP dipasang?',
+      'Apa biaya yang sering terlupa saat membandingkan sewa dan beli?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung waktu proses sebelum dan sesudah diubah, menyusun rencana perubahan, dan membandingkan biaya lima tahun.',
+    alat: [
+      'Python 3 atau spreadsheet',
+      'Kertas tempel'
+    ],
+    langkah: [
+      {
+        judul: 'Ikuti satu dokumen',
+        isi: 'Dari meja ke meja. Catat waktu **dikerjakan** dan waktu **menunggu**.'
+      },
+      {
+        judul: 'Tanyakan "kenapa" pada setiap persetujuan',
+        isi: 'Banyak yang dibuat karena satu kejadian bertahun-tahun lalu.'
+      },
+      {
+        judul: 'Rancang ulang',
+        isi: 'Gabungkan langkah, kerjakan bersamaan, dan setujui otomatis untuk nilai kecil.'
+      },
+      {
+        judul: 'Petakan orangnya',
+        isi: 'Siapa kehilangan apa? Siapa disegani?'
+      },
+      {
+        judul: 'Jelaskan alasannya sebelum caranya',
+        isi: 'Lalu latih dengan pekerjaan mereka sendiri.'
+      },
+      {
+        judul: 'Bandingkan biaya lima tahun',
+        isi: 'Termasuk pelatihan, migrasi, dan keluar dari vendor.'
+      }
+    ],
+    cek: [
+      'Waktu menunggu lebih banyak dihemat daripada waktu kerja',
+      'Setiap kelompok terdampak punya orang yang mendampingi',
+      'Ada rencana mengambil data kembali kalau berhenti berlangganan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**BPR (Hammer dan Champy)**: pemikiran ulang mendasar dan perancangan ulang **radikal** untuk perbaikan dramatis.
+
+| | BPR | Kaizen |
+|---|---|---|
+| Perubahan | besar, sekali | kecil, terus-menerus |
+| Datang dari | atas | siapa saja |
+| Risiko | tinggi | rendah |
+
+**Prinsipnya**: susun menurut hasil, bukan tugas. Data ditangkap sekali di sumbernya. Keputusan diambil di tempat pekerjaan dilakukan.
+
+**Pilihan saat proses dan ERP tidak cocok**
+
+- Ubah **prosesnya** mengikuti ERP: untuk hal yang umum, seperti akuntansi
+- Ubah **ERP-nya**: hanya untuk hal yang membuat perusahaan unggul. Setiap penyesuaian harus dirawat di setiap pembaruan.
+
+**Manajemen perubahan: ADKAR**
+
+- *Awareness*: tahu kenapa
+- *Desire*: mau
+- *Knowledge*: tahu caranya
+- *Ability*: bisa melakukannya
+- *Reinforcement*: dijaga supaya tidak kembali
+
+Pelatihan hanya menyentuh huruf ketiga. Kalau dua yang pertama kosong, pelatihannya sia-sia.
+
+**Pasang sendiri atau awan**
+
+| | Pasang sendiri | Awan (SaaS) |
+|---|---|---|
+| Biaya awal | besar | kecil |
+| Biaya tahunan | perawatan dan orang | langganan per pengguna |
+| Pembaruan | kapan mau, sering tertunda | otomatis |
+| Penyesuaian | bebas | terbatas |
+| Internet putus | tetap jalan di dalam | berhenti |
+| Letak data | di tempatmu | baca kontraknya |
+
+Contoh ERP: SAP S/4HANA, Oracle, Microsoft Dynamics 365, dan **Odoo** yang punya edisi sumber terbuka.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def biaya(awal, tahunan, per_orang, orang, tumbuh, tahun=5):
+    total = awal
+    for t in range(tahun):
+        total += tahunan + per_orang * orang * (1 + tumbuh) ** t
+    return round(total)
+
+for orang in (15, 60, 200):
+    print("%4d orang | pasang sendiri %5d | awan %5d (juta, 5 tahun)" % (orang, biaya(400, 150, 0, orang, 0.1), biaya(50, 20, 4, orang, 0.1)))`,
+      penjelasan: `Untuk perusahaan kecil, awan jauh lebih murah. Untuk yang besar, urutannya bisa terbalik. Tidak ada jawaban yang berlaku untuk semua.
+
+Angkanya contoh. Yang berguna adalah **bentuknya**: yang satu hampir tetap, yang lain naik bersama jumlah orang.
+
+Tambahkan biaya pindah di akhir tahun kelima. Itulah saat *vendor lock-in* terasa.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(17)
+
+# ---------- 1. Persetujuan pembelian: lama dan baru ----------
+# (nama, menit dikerjakan, rata-rata jam menunggu di meja)
+LAMA = [("isi formulir", 15, 0), ("atasan", 5, 10), ("gudang cek stok", 10, 6), ("keuangan", 10, 14), ("direktur", 3, 24), ("ketik ulang ke sistem", 12, 8)]
+def lama(nilai):
+    return sum(k / 60 for _, k, _ in LAMA), sum(random.expovariate(1 / t) for *_, t in LAMA if t)
+def baru(nilai):
+    kerja, tunggu = 8 / 60, 0                                              # diisi sekali, stok dicek otomatis
+    if nilai > 1:                                                          # juta rupiah
+        a, b = random.expovariate(1 / 10), random.expovariate(1 / 14)      # atasan dan keuangan bersamaan
+        kerja += 15 / 60; tunggu += max(a, b)
+    if nilai > 50: kerja += 3 / 60; tunggu += random.expovariate(1 / 24)
+    return kerja, tunggu
+beli = [random.lognormvariate(0.2, 1.6) for _ in range(3000)]
+print("== 3000 permintaan pembelian ==")
+print("           dikerjakan  menunggu  (jam per permintaan)")
+for nama, f in (("lama", lama), ("aspal", lambda n: tuple(v * s for v, s in zip(lama(n), (0.5, 1)))), ("dirancang", baru)):
+    h = [f(n) for n in beli]
+    print("%-10s %8.2f %10.1f" % (nama, sum(a for a, _ in h) / 3000, sum(b for _, b in h) / 3000))
+print("selesai tanpa menunggu siapa pun: %.0f%% | nilai uang yang tetap diperiksa: %.0f%%" % (sum(n <= 1 for n in beli) / 30, sum(n for n in beli if n > 1) / sum(beli) * 100))
+
+# ---------- 2. Perubahan menyebar lewat orang yang dipercaya ----------
+def adopsi(mulai, minggu=20, ulangan=200):
+    total = 0
+    for _ in range(ulangan):
+        n = 60; pengaruh = [8 if i < 5 else 1 for i in range(n)]           # 5 orang yang disegani
+        teman = [random.choices(range(n), pengaruh, k=6) for _ in range(n)]
+        pakai = set(mulai())
+        for _ in range(minggu):
+            pakai |= {i for i in range(n) if i not in pakai and sum(t in pakai for t in teman[i]) >= 3}
+        total += len(pakai) / n
+    return total / ulangan * 100
+print("\n== Lima orang dilatih lebih dulu, 60 pegawai, 20 minggu ==")
+print("lima orang acak         : %.0f%% akhirnya memakai" % adopsi(lambda: random.sample(range(60), 5)))
+print("lima orang yang disegani: %.0f%% akhirnya memakai" % adopsi(lambda: range(5)))`
+  },
+  output: `== 3000 permintaan pembelian ==
+           dikerjakan  menunggu  (jam per permintaan)
+lama           0.92       62.1
+aspal          0.46       61.6
+dirancang      0.27        9.8
+selesai tanpa menunggu siapa pun: 46% | nilai uang yang tetap diperiksa: 95%
+
+== Lima orang dilatih lebih dulu, 60 pegawai, 20 minggu ==
+lima orang acak         : 14% akhirnya memakai
+lima orang yang disegani: 100% akhirnya memakai`,
+  proyek: [
+    {
+      nama: 'Yang lama bukan mengerjakan, tetapi menunggu (percobaan untuk catatan ini)',
+      isi: `Baris "aspal" adalah yang paling mengajariku sesuatu. Di situ aku membuat setiap orang bekerja **dua kali lebih cepat**, persis seperti yang dijanjikan banyak aplikasi. Waktu totalnya hampir tidak berubah, karena hampir semua waktunya adalah formulir yang tergeletak di meja.
+
+Bagian keduanya kusimpan untuk proyek berikutnya: sebelum menyerahkan aplikasi, cari tahu siapa yang biasanya ditanya oleh yang lain, lalu latih orang itu lebih dulu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memindahkan formulir kertas ke layar tanpa mengubah alurnya.',
+      kenapa: 'Waktu menunggunya tetap sama.',
+      benar: 'Hapus, gabung, atau kerjakan bersamaan dulu.'
+    },
+    {
+      salah: 'Menganggap penolakan sebagai kebodohan pegawai.',
+      kenapa: 'Sering kali mereka tahu satu kasus yang dilupakan perancangnya.',
+      benar: 'Tanyakan apa yang hilang bagi mereka, lalu perbaiki rancangannya.'
+    },
+    {
+      salah: 'Menghitung hanya biaya langganan.',
+      kenapa: 'Pelatihan, migrasi, dan integrasi sering lebih besar.',
+      benar: 'Hitung lima tahun, termasuk biaya keluar.'
+    }
+  ],
+  analogi: `Pindah dapur.
+
+**Mengotomatiskan** itu membeli blender untuk dapur yang kompor dan wastafelnya berseberangan. **BPR** itu memindahkan wastafelnya. **Manajemen perubahan** itu mengajak ibu ikut memilih letaknya, karena beliau yang akan memasak di sana setiap hari. Dapur terbaik yang tidak disukai ibu akan kalah dari kompor kecil di teras.`,
+  latihan: [
+    'Pilih satu urusan administrasi di kampus. Hitung waktu kerja dan waktu tunggunya.',
+    'Tulis rencana ADKAR lima baris untuk mengganti presensi kertas menjadi digital.',
+    'Hitung titik jumlah pengguna saat awan dan pasang sendiri sama mahalnya.',
+    'Sebutkan satu penyesuaian ERP yang layak dilakukan dan satu yang tidak, untuk toko roti.'
   ]
 });

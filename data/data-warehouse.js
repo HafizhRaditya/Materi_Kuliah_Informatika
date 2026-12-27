@@ -26,6 +26,10 @@
    di "Dari Proyekku" dijalankan ulang untuk catatan ini memakai
    data dan kode tugas kuliah; percobaan itu bukan bagian dari
    tugas aslinya.
+
+   TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
+   tetapi belum ada:
+   - Membangun Gudang Data: Siklus, Staging & Metadata
    ============================================================ */
 
 TOPICS.push({
@@ -1689,5 +1693,279 @@ Setiap orang bisa membangun rumahnya sendiri dengan cepat. Tetapi kalau tonjolan
     'Tulis definisi "mahasiswa aktif" selengkap mungkin. Siapa yang mungkin tidak setuju?',
     'Pada bagian 1, apakah DISTINCT bisa memperbaikinya? Buktikan dengan contoh.',
     'Cari dua angka di situs atau laporan yang seharusnya sama tetapi berbeda. Apa bedanya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'dw-siklus-hidup',
+  judul: 'Membangun Gudang Data: Siklus, Staging & Metadata',
+  kategori: 'dw',
+  tag: [
+    'siklus Kimball',
+    'staging area',
+    'metadata',
+    'katalog data',
+    'lineage',
+    'matriks bus',
+    'dasbor',
+    'MOLAP',
+    'ROLAP',
+    'keamanan data'
+  ],
+  ringkas: 'Urutan membangun gudang data dari pertanyaan pertama sampai dasbor yang dipercaya orang.',
+  fungsi: `**Menghubungkan semua teknik di mata kuliah ini menjadi satu proyek.**
+
+Banyak gudang data gagal bukan karena skema bintangnya salah, melainkan karena tidak ada yang memakainya.
+
+Terpakai di:
+
+- **Tugas besar Data Warehouse** — urutan kerja dan dokumennya
+- **Pekerjaan data engineer** — staging, katalog, dan lineage dipakai setiap hari
+- **Rapat** — menjawab "angka ini dari mana?"`,
+  feynman: {
+    inti: `Membangun gudang data itu seperti membuka supermarket, bukan gudang penyimpanan.
+
+- **Tanya dulu** apa yang ingin dibeli orang
+- **Ruang penerimaan** di belakang: barang datang, diperiksa, dilabeli. Pembeli tidak boleh masuk ke sini.
+- **Rak** disusun menurut cara orang mencari
+- **Label**: isi, asal, dan tanggal kedaluwarsa. Tanpa label, tidak ada yang berani membeli.
+
+Kalau ada barang busuk, kamu harus bisa menelusuri: ini datang dari truk mana?`,
+    istilah: [
+      {
+        awam: 'ruang penerimaan',
+        teknis: 'staging area'
+      },
+      {
+        awam: 'label barang',
+        teknis: 'metadata'
+      },
+      {
+        awam: 'menelusuri sampai truknya',
+        teknis: 'lineage'
+      },
+      {
+        awam: 'daftar rak dan isinya',
+        teknis: 'katalog data'
+      },
+      {
+        awam: 'tabel proses dan dimensi',
+        teknis: 'matriks bus'
+      }
+    ],
+    uji: [
+      'Kenapa proyek dimulai dari proses bisnis, bukan dari tabel sumber?',
+      'Apa tiga jenis metadata, dan siapa yang memakainya?',
+      'Kenapa pengguna tidak boleh melihat staging?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun rencana gudang data kecil, lengkap dengan matriks bus dan pemeriksaan mutunya.',
+    alat: [
+      'Python 3 dengan SQLite',
+      'Kertas atau spreadsheet'
+    ],
+    langkah: [
+      {
+        judul: 'Wawancarai calon pemakai',
+        isi: 'Tanyakan keputusan apa yang mereka ambil setiap minggu, bukan "data apa yang kamu mau".'
+      },
+      {
+        judul: 'Buat matriks bus',
+        isi: 'Baris: proses bisnis. Kolom: dimensi. Beri tanda silang.'
+      },
+      {
+        judul: 'Pilih satu proses dulu',
+        isi: 'Yang bernilai tinggi **dan** datanya tersedia.'
+      },
+      {
+        judul: 'Salin ke staging apa adanya',
+        isi: 'Tanpa diubah, ditambah waktu ambil dan nama sumbernya.'
+      },
+      {
+        judul: 'Pasang pemeriksaan',
+        isi: 'Jumlah baris, total, nilai kosong, dan kunci yang tidak punya pasangan.'
+      },
+      {
+        judul: 'Catat asal setiap angka',
+        isi: 'Tabel, kolom, aturan, dan nomor muatannya.'
+      },
+      {
+        judul: 'Uji bersama pemakai',
+        isi: 'Angkanya harus cocok dengan laporan yang mereka percaya. Kalau beda, cari tahu kenapa.'
+      }
+    ],
+    cek: [
+      'Total di gudang cocok dengan sumbernya',
+      'Setiap ukuran di dasbor punya definisi tertulis',
+      'Muatan yang gagal tidak setengah masuk'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Siklus hidup Kimball**
+
+- Rencana dan kebutuhan
+- Tiga jalur berjalan bersamaan: **teknologi**, **data** (model, fisik, ETL), dan **aplikasi** (laporan, dasbor)
+- Penerapan, pemeliharaan, lalu **proses berikutnya**
+
+**Top-down atau bottom-up**
+
+| | Inmon | Kimball |
+|---|---|---|
+| Mulai dari | gudang perusahaan, bentuk normal | satu proses, skema bintang |
+| Hasil pertama | lama | cepat |
+| Kesatuan dijaga oleh | satu model besar | dimensi bersama |
+
+**Matriks bus** (contoh)
+
+| Proses | Tanggal | Produk | Toko | Pelanggan |
+|---|---|---|---|---|
+| Penjualan | ✓ | ✓ | ✓ | ✓ |
+| Stok | ✓ | ✓ | ✓ | |
+| Retur | ✓ | ✓ | ✓ | ✓ |
+
+**Tiga jenis metadata**
+
+| Jenis | Isi | Pemakai |
+|---|---|---|
+| Bisnis | arti "pelanggan aktif" | analis, pimpinan |
+| Teknis | tipe, kunci, asal kolom | pengembang |
+| Operasional | kapan dimuat, berapa baris, gagal atau tidak | operator |
+
+**Tempat menyimpan OLAP**
+
+- **ROLAP**: langsung di basis data relasional. Muat banyak, lebih lambat.
+- **MOLAP**: kubus dihitung di muka. Cepat, ukurannya terbatas.
+- **HOLAP**: ringkasan di kubus, rincian di tabel.
+
+**Dasbor yang baik**: satu layar, setiap angka punya pembanding, dan ada keterangan "data per tanggal".
+
+**Keamanan**: batasi per baris (kepala cabang hanya cabangnya) dan samarkan data pribadi sejak staging.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""CREATE TABLE stg(id, tgl, jumlah); CREATE TABLE fakta(id PRIMARY KEY, tgl NOT NULL, jumlah);
+INSERT INTO stg VALUES (1,'2026-12-01',50),(2,'2026-12-01',70),(3,NULL,20)""")
+try:
+    with db:                                          # semua atau tidak sama sekali
+        db.execute("INSERT INTO fakta SELECT * FROM stg")
+except sqlite3.IntegrityError as e:
+    print("dibatalkan:", e)
+print("baris di fakta:", db.execute("SELECT COUNT(*) FROM fakta").fetchone()[0], "(bukan 2)")`,
+      penjelasan: `Satu baris yang rusak menggagalkan seluruh muatan, dan itu **disengaja**. Dasbor yang menampilkan data kemarin lebih baik daripada dasbor yang menampilkan separuh data hari ini.
+
+Alternatifnya: pisahkan baris rusak ke tabel karantina, muat sisanya, dan **tampilkan jumlah yang ditahan**. Yang tidak boleh adalah membuangnya diam-diam.`
+    }
+  ],
+  kode: {
+    python: String.raw`import sqlite3
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE stg_jual(muatan, sumber, id, tgl, kode_produk, jumlah);
+CREATE TABLE karantina(muatan, id, alasan);
+CREATE TABLE dim_produk(sk INTEGER PRIMARY KEY, kode UNIQUE, nama, kategori);
+CREATE TABLE fakta_jual(id PRIMARY KEY, tgl, sk_produk, jumlah, muatan);
+CREATE TABLE log_muat(muatan PRIMARY KEY, masuk, dimuat, ditahan, total_sumber, total_gudang, status);
+CREATE TABLE katalog(ukuran PRIMARY KEY, arti, rumus, pemilik);
+INSERT INTO dim_produk(kode,nama,kategori) VALUES ('P1','Kopi','Minuman'),('P2','Teh','Minuman'),('P3','Roti','Makanan');
+INSERT INTO katalog VALUES ('omzet','Nilai penjualan sebelum retur','SUM(fakta_jual.jumlah)','Keuangan');
+""")
+
+ATURAN = [("tanggal kosong", "tgl IS NULL"),
+          ("jumlah tidak wajar", "jumlah IS NULL OR jumlah <= 0 OR jumlah > 1000000"),
+          ("produk tidak dikenal", "kode_produk NOT IN (SELECT kode FROM dim_produk)")]
+
+def muat(no, baris, total_sumber):
+    with db:
+        db.execute("DELETE FROM stg_jual WHERE muatan=?", (no,))            # boleh diulang
+        db.executemany("INSERT INTO stg_jual VALUES (?,'kasir',?,?,?,?)", [(no, *b) for b in baris])
+        db.execute("DELETE FROM karantina WHERE muatan=?", (no,))
+        for alasan, syarat in ATURAN:
+            db.execute(f"""INSERT INTO karantina SELECT muatan,id,? FROM stg_jual WHERE muatan=? AND ({syarat})
+                           AND id NOT IN (SELECT id FROM karantina WHERE muatan=?)""", (alasan, no, no))
+        db.execute("""INSERT OR REPLACE INTO fakta_jual SELECT s.id, s.tgl, p.sk, s.jumlah, s.muatan
+                      FROM stg_jual s JOIN dim_produk p ON p.kode=s.kode_produk
+                      WHERE s.muatan=? AND s.id NOT IN (SELECT id FROM karantina WHERE muatan=?)""", (no, no))
+        dimuat, total = db.execute("SELECT COUNT(*), COALESCE(SUM(jumlah),0) FROM fakta_jual WHERE muatan=?", (no,)).fetchone()
+        tahan = len(baris) - dimuat
+        status = "cocok" if total == total_sumber else "SELISIH %d" % (total_sumber - total)
+        db.execute("INSERT OR REPLACE INTO log_muat VALUES (?,?,?,?,?,?,?)", (no, len(baris), dimuat, tahan, total_sumber, total, status))
+
+hari1 = [(1, "2026-12-01", "P1", 15000), (2, "2026-12-01", "P3", 12000), (3, "2026-12-01", "P2", 8000)]
+hari2 = [(4, "2026-12-02", "P1", 30000), (5, None, "P2", 8000), (6, "2026-12-02", "P9", 25000), (7, "2026-12-02", "P3", 24000)]
+muat(1, hari1, 35000)
+muat(2, hari2, 87000)
+muat(2, hari2, 87000)                                                        # tidak sengaja dijalankan dua kali
+print("== Catatan muatan (metadata operasional) ==")
+print("no masuk dimuat ditahan  sumber  gudang status")
+for r in db.execute("SELECT * FROM log_muat"): print("%2d %5d %6d %7d %7d %7d %s" % r)
+print("\n== Yang ditahan ==")
+for r in db.execute("SELECT * FROM karantina"): print(r)
+
+db.execute("INSERT INTO dim_produk(kode,nama,kategori) VALUES ('P9','Donat','Makanan')")
+muat(2, hari2, 87000)
+print("\nsetelah produk P9 didaftarkan:", db.execute("SELECT dimuat, ditahan, status FROM log_muat WHERE muatan=2").fetchone())
+
+print("\n== Dasbor ==")
+for r in db.execute("""SELECT p.kategori, SUM(f.jumlah) FROM fakta_jual f JOIN dim_produk p ON p.sk=f.sk_produk GROUP BY 1 ORDER BY 2 DESC"""):
+    print("%-8s %6d %s" % (r[0], r[1], "#" * (r[1] // 4000)))
+print("omzet artinya:", *db.execute("SELECT arti, pemilik FROM katalog WHERE ukuran='omzet'").fetchone(), sep=" | ")
+print("data per:", db.execute("SELECT MAX(tgl) FROM fakta_jual").fetchone()[0], "| baris masih ditahan:", db.execute("SELECT COUNT(*) FROM karantina").fetchone()[0])
+print("angka 25000 berasal dari:", db.execute("SELECT s.sumber, s.muatan, s.id FROM stg_jual s JOIN fakta_jual f USING(id) WHERE f.jumlah=25000").fetchone())`
+  },
+  output: `== Catatan muatan (metadata operasional) ==
+no masuk dimuat ditahan  sumber  gudang status
+ 1     3      3       0   35000   35000 cocok
+ 2     4      2       2   87000   54000 SELISIH 33000
+
+== Yang ditahan ==
+(2, 5, 'tanggal kosong')
+(2, 6, 'produk tidak dikenal')
+
+setelah produk P9 didaftarkan: (3, 1, 'SELISIH 8000')
+
+== Dasbor ==
+Makanan   61000 ###############
+Minuman   53000 #############
+omzet artinya: | Nilai penjualan sebelum retur | Keuangan
+data per: 2026-12-02 | baris masih ditahan: 1
+angka 25000 berasal dari: ('kasir', 2, 6)`,
+  proyek: [
+    {
+      nama: 'Laporan yang angkanya tidak cocok (percobaan untuk catatan ini)',
+      isi: `Dalam percobaan ini, total gudang tidak sama dengan total kasir pada hari kedua. Yang penting bukan selisihnya, melainkan bahwa selisih itu **terlihat**, lengkap dengan alasan dan nomor barisnya.
+
+Tanpa catatan muatan, selisih seperti itu baru ketahuan saat ada yang protes. Dengan catatan, ia ketahuan sebelum dasbornya dibuka.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Membersihkan data langsung di sistem sumber.',
+      kenapa: 'Data asli hilang, dan sistem operasionalnya bisa terganggu.',
+      benar: 'Salin apa adanya ke staging, lalu bersihkan di sana.'
+    },
+    {
+      salah: 'Membuang baris rusak tanpa catatan.',
+      kenapa: 'Totalnya tidak cocok, dan tidak ada yang tahu sebabnya.',
+      benar: 'Simpan di karantina dengan alasannya, dan tampilkan jumlahnya.'
+    },
+    {
+      salah: 'Membangun gudang lengkap selama setahun sebelum dipakai siapa pun.',
+      kenapa: 'Kebutuhannya sudah berubah, dan kepercayaan sudah habis.',
+      benar: 'Selesaikan satu proses dalam beberapa minggu, lalu lanjutkan.'
+    }
+  ],
+  analogi: `Perpustakaan yang baik.
+
+Buku sumbangan masuk lewat **ruang belakang**, diperiksa, dan yang berjamur dipisahkan. Setiap buku dicatat di **katalog**: judul, pengarang, letak rak, dan dari siapa. Raknya disusun menurut topik, bukan menurut warna atau tanggal datang.
+
+Perpustakaan tanpa katalog tetap punya semua buku itu. Hanya saja tidak ada yang bisa menemukannya.`,
+  latihan: [
+    'Buat matriks bus untuk klinik: pendaftaran, pemeriksaan, dan penjualan obat.',
+    'Tambahkan aturan mutu "tanggal tidak boleh di masa depan".',
+    'Tulis definisi bisnis "pelanggan aktif" yang tidak bisa ditafsirkan dua cara.',
+    'Kapan karantina lebih baik daripada menolak seluruh muatan, dan sebaliknya?'
   ]
 });
