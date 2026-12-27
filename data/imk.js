@@ -16,6 +16,10 @@
    Tiga topik tambahan (hukum Fitts & Hick, KLM-GOMS, evaluasi
    heuristik Nielsen) disusun dari REFERENSI LUAR -- keterangan
    lengkapnya ada di kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - imk-gestalt-persona
    ============================================================ */
 
 TOPICS.push({
@@ -2982,5 +2986,305 @@ Langkah lanjutan: sebelum uji berikutnya, 3 sampai 5 anggota memeriksa prototipe
     'Hitung banyaknya temuan per heuristik dari evaluasi kelompokmu, lalu jelaskan pola yang terlihat.',
     'Jelaskan kenapa masalah yang cuma ditemukan satu evaluator bisa jadi masalah yang paling parah.',
     'Rancang rencana evaluasi untuk projek IMK-mu yang menggabungkan evaluasi heuristik, KLM, dan uji pengguna dengan SUS, lengkap dengan urutannya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'imk-gestalt-persona',
+  judul: 'Gestalt, Persona & Ergonomi',
+  kategori: 'imk',
+  tag: [
+    'Gestalt',
+    'proximity',
+    'similarity',
+    'persona',
+    'ergonomi',
+    'Hukum Fitts',
+    'Hukum Hick',
+    'zona jempol',
+    'target sentuh'
+  ],
+  ringkas: 'Bagaimana mata mengelompokkan, bagaimana jari menjangkau, dan untuk siapa sebenarnya kita merancang.',
+  fungsi: `**Merancang berdasarkan manusia yang sebenarnya: matanya, tangannya, dan kebutuhannya.**
+
+- **Gestalt** menjelaskan kenapa dua layar dengan isi sama bisa terasa rapi atau berantakan.
+- **Persona** menjaga tim tetap merancang untuk pengguna, bukan untuk dirinya sendiri.
+- **Ergonomi** memastikan orang bisa memakainya tanpa salah pencet dan tanpa pegal.
+
+Terpakai di:
+
+- **Formulir** — label yang dekat dengan kolomnya tidak pernah membingungkan
+- **Aplikasi ponsel** — tombol utama ditaruh di jangkauan jempol
+- **Rapat desain** — "Bu Sari tidak akan mengerti istilah ini" lebih kuat daripada "menurutku"
+- **Ruang kerja** — tinggi layar, kursi, dan jeda istirahat`,
+  feynman: {
+    inti: `**Gestalt**: lihat langit malam. Bintang-bintangnya acak, tetapi matamu langsung membuat **rasi**. Otak tidak tahan melihat titik-titik terpisah, jadi ia menyambungkannya sendiri. Desainer yang baik mengatur titiknya supaya otak menyambungkan yang **benar**.
+
+**Persona**: kalau membeli kado untuk "orang", kamu bingung. Kalau membeli kado untuk "Bu Sari, 52 tahun, suka berkebun, matanya mulai rabun", kamu langsung tahu.
+
+**Ergonomi**: gagang pintu yang terlalu tinggi bukan salah orang yang pendek.`,
+    istilah: [
+      {
+        awam: 'yang berdekatan dianggap satu kelompok',
+        teknis: 'proximity'
+      },
+      {
+        awam: 'yang mirip dianggap sejenis',
+        teknis: 'similarity'
+      },
+      {
+        awam: 'melengkapi gambar yang terputus',
+        teknis: 'closure'
+      },
+      {
+        awam: 'tokoh yang mewakili sekelompok pengguna',
+        teknis: 'persona'
+      },
+      {
+        awam: 'tombol besar dan dekat lebih cepat dicapai',
+        teknis: 'Hukum Fitts'
+      },
+      {
+        awam: 'makin banyak pilihan makin lama memilih',
+        teknis: 'Hukum Hick'
+      }
+    ],
+    uji: [
+      'Prinsip mana yang dilanggar kalau jarak label ke kolom atas sama dengan ke kolom bawah?',
+      'Apa beda persona dan target pasar?',
+      'Kenapa tombol hapus sebaiknya tidak ditaruh tepat di sebelah tombol simpan?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengkritik sebuah layar dengan menyebut prinsipnya, dan menyusun persona dari data sungguhan.',
+    alat: [
+      'Tangkapan layar aplikasi yang sering kamu pakai',
+      'Hasil wawancara atau kuesioner',
+      'Penggaris atau DevTools'
+    ],
+    langkah: [
+      {
+        judul: 'Kaburkan layarnya',
+        isi: 'Pasang efek kabur pada tangkapan layar, atau pandang sambil menyipitkan mata. Kelompok yang masih terlihat adalah kelompok yang dilihat pengguna.'
+      },
+      {
+        judul: 'Sebutkan prinsipnya',
+        isi: 'Untuk setiap kelompok, tulis kenapa ia terlihat menyatu: dekat, mirip, atau dalam satu kotak?'
+      },
+      {
+        judul: 'Ukur jaraknya',
+        isi: 'Jarak **di dalam** kelompok harus jelas lebih kecil daripada jarak **antar**kelompok. Pegangan awal: separuhnya.'
+      },
+      {
+        judul: 'Kumpulkan data pengguna',
+        isi: 'Wawancara minimal lima orang. Catat tujuan, kebiasaan, dan hambatannya, bukan warna kesukaannya.'
+      },
+      {
+        judul: 'Tulis satu sampai tiga persona',
+        isi: 'Setiap kalimat harus bisa ditunjuk asalnya dari data. Kalau tidak bisa, hapus.'
+      },
+      {
+        judul: 'Uji dengan jempol',
+        isi: 'Pegang ponsel dengan satu tangan. Tombol apa yang tidak terjangkau tanpa menggeser genggaman?'
+      }
+    ],
+    cek: [
+      'Kelompok di layar kabur sesuai dengan maksudmu',
+      'Setiap sifat di persona punya sumber data',
+      'Tombol sentuh minimal 44 sampai 48 satuan, dan ada jarak di antaranya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Prinsip Gestalt**
+
+| Prinsip | Bunyinya | Contoh di layar |
+|---|---|---|
+| Proximity | yang dekat dianggap satu | label menempel ke kolomnya |
+| Similarity | yang mirip dianggap sejenis | semua tautan berwarna sama |
+| Common region | yang satu kotak dianggap satu | kartu |
+| Continuity | mata mengikuti garis | teks rata kiri |
+| Closure | otak melengkapi yang terputus | ikon dari garis putus-putus |
+| Figure-ground | ada depan dan latar | dialog dengan latar digelapkan |
+| Common fate | yang bergerak bersama dianggap satu | baris yang ikut tergeser |
+
+Proximity umumnya cukup kuat untuk menggantikan garis dan kotak. Sebelum menambah garis pemisah, coba tambah jarak.
+
+**Persona**
+
+Isinya: nama dan foto rekaan, peran, tujuan, kebiasaan, hambatan, dan satu kutipan yang mewakili. Yang paling penting adalah **tujuan** dan **hambatan**.
+
+| | Target pasar | Persona |
+|---|---|---|
+| Contoh | wanita 25 sampai 40 tahun | Rina, membuka aplikasi sambil menggendong anak |
+| Dipakai untuk | menjual | merancang |
+
+Persona yang dikarang tanpa data hanya memindahkan prasangka tim ke wajah rekaan. Kalau datanya belum ada, sebut itu **proto-persona** dan segera uji.
+
+**Hukum yang bisa dihitung**
+
+- **Fitts**: waktu = a + b × log₂(jarak / lebar + 1). Tombol besar dan dekat lebih cepat dicapai. Tepi layar istimewa bagi tetikus, karena kursor berhenti di sana.
+- **Hick**: waktu = b × log₂(pilihan + 1). Berlaku untuk pilihan yang setara. Tidak berlaku untuk daftar yang sudah urut abjad. Memecah menu menjadi dua tingkat juga tidak otomatis lebih cepat: di contoh kode, 12 pilihan sekaligus malah menang tipis. Menu bertingkat baru menolong kalau nama kelompoknya jelas.
+
+**Ergonomi**
+
+| Hal | Pegangan |
+|---|---|
+| Target sentuh | iOS 44 × 44 pt, Android 48 × 48 dp |
+| Batas minimal WCAG 2.2 (AA) | 24 × 24 piksel CSS, dengan pengecualian |
+| Layar monitor | sejauh lengan, tepi atas setinggi mata |
+| Siku dan lutut | kira-kira 90 derajat |
+| Mata | setiap 20 menit, lihat benda sejauh 6 meter selama 20 detik |
+
+Banyak orang memegang ponsel dengan satu tangan. Sudut atas paling sulit dijangkau, sedangkan bagian tengah bawah paling mudah. Karena itu navigasi utama banyak aplikasi berada di bawah.`,
+  logicSyntax: [
+    {
+      bahasa: 'css',
+      kode: 'label { display: block; margin-top: 24px; margin-bottom: 6px; }',
+      penjelasan: `Satu baris ini adalah proximity yang ditulis dengan CSS.
+
+Jarak ke kolom miliknya 6 piksel. Jarak ke kolom sebelumnya 24 piksel. Mata langsung tahu label ini milik siapa tanpa membaca apa pun.
+
+Kesalahan yang paling umum adalah \`margin: 12px 0\`. Jaraknya sama ke atas dan ke bawah, sehingga label melayang di tengah, dan pengguna harus berpikir.`
+    },
+    {
+      bahasa: 'python',
+      kode: `import math
+
+def fitts(jarak, lebar, a=0.1, b=0.15):
+    return round(a + b * math.log2(jarak / lebar + 1), 2)
+
+print("tombol 24:", fitts(400, 24), "detik")
+print("tombol 48:", fitts(400, 48), "detik")
+print("tombol 96:", fitts(400, 96), "detik")`,
+      penjelasan: `Setiap kali lebarnya digandakan, waktunya berkurang dengan jumlah yang **hampir sama**, bukan menjadi separuh. Itu sifat logaritma: perbaikan terbesar justru datang dari menghilangkan tombol yang terlalu kecil. Membesarkan yang sudah besar hampir tidak terasa.
+
+Angka \`a\` dan \`b\` di sini hanya contoh. Nilainya berbeda untuk tetikus, jari, dan pena, dan didapat dari percobaan.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+
+# ---------- 1. Proximity: bagaimana mata mengelompokkan ----------
+def kelompok(posisi, faktor=1.5):
+    """Celah yang jauh lebih besar dari celah terkecil dianggap batas kelompok."""
+    celah = [b[1] - a[1] for a, b in zip(posisi, posisi[1:])]
+    batas = min(celah) * faktor
+    hasil = [[posisi[0][0]]]
+    for (nama, _), c in zip(posisi[1:], celah):
+        if c > batas:
+            hasil.append([])
+        hasil[-1].append(nama)
+    return hasil
+
+def formulir(label_ke_kolom, antar_isian):
+    y, isi = 0, []
+    for nama in ("Nama", "Email"):
+        isi.append(("label " + nama, y))
+        y += label_ke_kolom
+        isi.append(("kolom " + nama, y))
+        y += antar_isian
+    return isi
+
+print("== Jarak sama rata (30 dan 30) ==")
+print(kelompok(formulir(30, 30)))
+print("== Label didekatkan (24 dan 60) ==")
+print(kelompok(formulir(24, 60)))
+
+# ---------- 2. Hukum Hick: menu 12 pilihan ----------
+hick = lambda n, b=0.2: b * math.log2(n + 1)
+print("\n== Hukum Hick (b = 0,2 contoh) ==")
+print("12 pilihan sekaligus   : %.2f detik" % hick(12))
+print("3 kelompok lalu 4 pilih: %.2f detik" % (hick(3) + hick(4)))
+
+# ---------- 3. Target sentuh dalam milimeter ----------
+print("\n== Ukuran di layar sungguhan ==")
+for dp in (24, 32, 48):
+    print("%2d dp = %.1f mm" % (dp, dp / 160 * 25.4))
+
+# ---------- 4. Persona: setiap sifat harus punya asal ----------
+jawaban = [("P1", "tujuan", "cari cepat"), ("P2", "tujuan", "cari cepat"), ("P3", "tujuan", "unduh dokumen"),
+           ("P4", "tujuan", "cari cepat"), ("P1", "hambatan", "istilah sulit"),
+           ("P3", "hambatan", "istilah sulit"), ("P5", "hambatan", "huruf kecil")]
+print("\n== Persona dari 5 wawancara (contoh) ==")
+for sisi in ("tujuan", "hambatan"):
+    hitung = {}
+    for orang, s, isi in jawaban:
+        if s == sisi:
+            hitung.setdefault(isi, []).append(orang)
+    for isi, siapa in sorted(hitung.items(), key=lambda x: -len(x[1])):
+        cap = "masuk persona" if len(siapa) >= 2 else "catat dulu, baru satu orang"
+        print("%-9s %-14s %s -> %s" % (sisi, isi, ",".join(siapa), cap))
+rekaan = "suka warna biru"
+print("rekaan    %-14s %s" % (rekaan, "-> hapus" if not any(rekaan == j[2] for j in jawaban) else "ada"))`
+  },
+  output: `== Jarak sama rata (30 dan 30) ==
+[['label Nama', 'kolom Nama', 'label Email', 'kolom Email']]
+== Label didekatkan (24 dan 60) ==
+[['label Nama', 'kolom Nama'], ['label Email', 'kolom Email']]
+
+== Hukum Hick (b = 0,2 contoh) ==
+12 pilihan sekaligus   : 0.74 detik
+3 kelompok lalu 4 pilih: 0.86 detik
+
+== Ukuran di layar sungguhan ==
+24 dp = 3.8 mm
+32 dp = 5.1 mm
+48 dp = 7.6 mm
+
+== Persona dari 5 wawancara (contoh) ==
+tujuan    cari cepat     P1,P2,P4 -> masuk persona
+tujuan    unduh dokumen  P3 -> catat dulu, baru satu orang
+hambatan  istilah sulit  P1,P3 -> masuk persona
+hambatan  huruf kecil    P5 -> catat dulu, baru satu orang
+rekaan    suka warna biru -> hapus`,
+  proyek: [
+    {
+      nama: 'Tombol Kembali yang kurang terlihat (proyek IMK kelompok)',
+      isi: `Di pengujian redesign kelompokku, seorang responden menyebut tombol **Kembali** di halaman detail kurang menonjol. Dari halaman ini penyebabnya bisa dicari di dua tempat: *similarity*, kalau tombolnya mirip teks biasa sehingga tidak dikenali sebagai tombol, dan *Hukum Fitts*, kalau ukurannya kecil dan letaknya jauh di sudut atas.
+
+Usulan responden untuk menambah **filter rentang anggaran** punya alasan serupa: daftar paket yang panjang harus dibaca satu per satu, dan filter memotongnya sebelum orang mulai membaca.`
+    },
+    {
+      nama: 'Dari empathy map ke persona (proyek IMK kelompok)',
+      isi: 'Kelompokku sudah membuat empathy map dan kuesioner awal, dan 17 orang mengisi pengujian. Bahan untuk persona sebenarnya sudah ada. Langkah lanjutannya: kelompokkan jawabannya menurut **tujuan**, bukan umur. Warga yang mencari paket dan penyedia yang mengikuti paket membuka situs yang sama dengan niat yang sangat berbeda, jadi keduanya layak menjadi dua persona.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menambah garis dan kotak supaya terlihat rapi.',
+      kenapa: 'Setiap garis menjadi benda baru yang harus dibaca mata.',
+      benar: 'Atur jaraknya dulu. Tambah garis hanya kalau jarak tidak cukup.'
+    },
+    {
+      salah: 'Mengarang persona di awal proyek lalu tidak pernah memakainya.',
+      kenapa: 'Dokumennya ada, tetapi keputusan desain tetap berdasarkan selera.',
+      benar: 'Tulis dari data, dan sebut namanya setiap kali memutuskan sesuatu.'
+    },
+    {
+      salah: 'Mengecilkan ikon beserta wilayah sentuhnya.',
+      kenapa: 'Ikon 20 piksel boleh, tetapi wilayah yang bisa disentuh tidak boleh sekecil itu.',
+      benar: 'Tambah padding supaya wilayah sentuhnya tetap 44 sampai 48.'
+    },
+    {
+      salah: 'Menaruh aksi berbahaya di sebelah aksi yang sering dipakai.',
+      kenapa: 'Jari yang meleset beberapa milimeter menghapus data.',
+      benar: 'Beri jarak, bedakan warnanya, dan sediakan pembatalan.'
+    }
+  ],
+  analogi: `Bayangkan menata rak dapur.
+
+**Proximity**: gula ditaruh di sebelah kopi. Tidak perlu label, tamu pun tahu keduanya sepasang.
+
+**Similarity**: semua toples bumbu berbentuk sama. Kalau racun tikus dimasukkan ke toples yang sama bentuknya, itu bencana, dan bukan salah orang yang memasak.
+
+**Persona**: dapurnya dipakai nenek. Maka panci berat tidak ditaruh di rak atas, walaupun untukmu tidak masalah.
+
+**Hukum Fitts**: pisau yang dipakai setiap hari digantung di depan tangan. Cetakan kue yang dipakai setahun sekali boleh ditaruh di lemari paling jauh.`,
+  latihan: [
+    'Ambil satu layar aplikasi, kaburkan, lalu tulis kelompok yang masih terlihat beserta prinsipnya.',
+    'Perbaiki formulir yang jarak label ke atas dan ke bawahnya sama. Tulis CSS-nya.',
+    'Buat lima pertanyaan wawancara yang jawabannya bisa menjadi isi persona.',
+    'Kenapa menu di tepi layar komputer lebih cepat dijangkau, tetapi keuntungan itu hilang di ponsel?',
+    'Periksa meja belajarmu dengan tabel ergonomi. Sebutkan dua hal yang bisa diperbaiki hari ini.'
   ]
 });

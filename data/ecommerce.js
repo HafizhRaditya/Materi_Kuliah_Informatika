@@ -17,6 +17,10 @@
    iklan) disusun dari REFERENSI LUAR -- pokok bahasan yang
    berulang di beberapa RPS E-Commerce kampus lain. Keterangan
    lengkapnya ada di kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - ecom-konsumen-seo
    ============================================================ */
 
 TOPICS.push({
@@ -4260,5 +4264,259 @@ Brosur yang sama. Hasil penjualan yang sama. Satu rugi, satu untung — dan beda
     'Susun rantai iklan dari tayangan sampai pesanan untuk satu kampanye nyata atau contoh, lalu hitung biaya per klik dan per pesanan.',
     'Hitung ROAS impas untuk setiap produkmu, lalu tunjukkan produk mana yang rugi bila diiklankan dengan target ROAS seragam tiga.',
     'Tambahkan kolom laba iklan ke satu laporan iklan, lalu tandai kampanye yang ROAS-nya tampak baik tetapi merugi.'
+  ]
+});
+
+TOPICS.push({
+  id: 'ecom-konsumen-seo',
+  judul: 'Pelindungan Konsumen, Rekening Bersama & SEO',
+  kategori: 'ecommerce',
+  tag: [
+    'perlindungan konsumen',
+    'escrow',
+    'rekening bersama',
+    'retur',
+    'SEO',
+    'dropship',
+    'penipuan',
+    'QRIS'
+  ],
+  ringkas: 'Kenapa pembeli berani mengirim uang ke orang asing, apa haknya, dan bagaimana ia menemukan tokomu.',
+  fungsi: `**Menjawab dua kekhawatiran: pembeli takut ditipu, penjual takut tidak ditemukan.**
+
+Terpakai di:
+
+- **Lokapasar** — uang ditahan sampai barang diterima
+- **Toko sendiri** — kebijakan retur yang jelas dan sesuai hukum
+- **Menulis halaman produk** — supaya muncul di mesin pencari
+- **Menangani sengketa** — tahu siapa yang harus membuktikan apa`,
+  feynman: {
+    inti: `Dua anak ingin bertukar kelereng, tetapi tidak saling percaya. Yang satu takut kelerengnya diambil lalu temannya lari. Solusinya: keduanya menitipkan ke **kakak kelas**. Kalau kedua kelereng sudah ada, baru ditukar. Kakak kelas itu adalah **rekening bersama**.
+
+**SEO** itu memasang papan nama yang benar di toko yang benar. Orang mencari "sepatu lari untuk kaki lebar". Papanmu bertuliskan "Produk Unggulan 07". Barangnya tepat, tetapi tidak ada yang tahu.`,
+    istilah: [
+      {
+        awam: 'kakak kelas yang memegang kelereng',
+        teknis: 'rekening bersama (escrow)'
+      },
+      {
+        awam: 'hak pembeli yang dijaga negara',
+        teknis: 'pelindungan konsumen'
+      },
+      {
+        awam: 'papan nama yang bisa dibaca mesin',
+        teknis: 'SEO'
+      },
+      {
+        awam: 'menjual barang yang dikirim orang lain',
+        teknis: 'dropship'
+      },
+      {
+        awam: 'meminta uang kembali lewat penerbit kartu',
+        teknis: 'chargeback'
+      }
+    ],
+    uji: [
+      'Kapan dana di rekening bersama dilepas kalau pembeli tidak menekan apa pun?',
+      'Bolehkah toko menulis "barang yang dibeli tidak dapat dikembalikan" tanpa pengecualian?',
+      'Kenapa menumpuk kata kunci justru merugikan?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa merancang alur dana yang adil bagi kedua pihak, dan menulis halaman produk yang mudah ditemukan.',
+    alat: [
+      'Python 3',
+      'Halaman produk mana pun'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar keadaan pesanan',
+        isi: 'Dibayar, dikirim, diterima, selesai, sengketa, dikembalikan. Tulis siapa yang boleh memindahkan ke mana.'
+      },
+      {
+        judul: 'Tentukan batas waktunya',
+        isi: 'Berapa hari penjual harus mengirim? Berapa hari pembeli boleh mengeluh? Tanpa batas, uang menggantung selamanya.'
+      },
+      {
+        judul: 'Tulis kebijakan retur dengan kalimat biasa',
+        isi: 'Siapa yang menanggung ongkos kirim kalau barangnya salah? Kalau pembeli berubah pikiran?'
+      },
+      {
+        judul: 'Cari kata yang dipakai pembeli',
+        isi: 'Ketik di kolom pencarian dan lihat sarannya. Itulah bahasa pelanggan.'
+      },
+      {
+        judul: 'Perbaiki satu halaman produk',
+        isi: 'Judul, keterangan, nama berkas gambar, dan teks alternatif. Tulis untuk manusia dulu.'
+      },
+      {
+        judul: 'Periksa kecepatannya',
+        isi: 'Pakai Lighthouse di DevTools. Halaman lambat kehilangan pengunjung **dan** peringkat.'
+      }
+    ],
+    cek: [
+      'Setiap keadaan punya jalan keluar dan batas waktu',
+      'Kebijakanmu tidak menghapus hak pembeli',
+      'Judul halaman memakai kata yang dicari orang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Rekening bersama (escrow)**
+
+- Pembeli membayar ke perantara
+- Penjual mengirim
+- Pembeli memastikan barangnya
+- Dana dilepas ke penjual, atau dikembalikan kalau sengketanya dimenangkan pembeli
+
+Pelepasan otomatis setelah beberapa hari melindungi penjual dari pembeli yang diam. Masa komplain melindungi pembeli dari kiriman yang salah.
+
+**Dasar hukum di Indonesia**
+
+| Aturan | Isi yang penting |
+|---|---|
+| UU 8/1999 tentang Perlindungan Konsumen | hak atas informasi yang benar, keamanan, dan ganti rugi |
+| PP 80/2019 tentang Perdagangan Melalui Sistem Elektronik | kewajiban pedagang dan penyelenggara daring, termasuk identitas dan pengembalian |
+| UU 27/2022 tentang Pelindungan Data Pribadi | data pembeli |
+
+UU 8/1999 pasal 18 melarang **klausula baku** yang mengalihkan tanggung jawab penjual, termasuk menyatakan penjual berhak menolak pengembalian barang. Jadi tulisan "barang yang sudah dibeli tidak dapat dikembalikan" tidak menghapus hak pembeli atas barang yang cacat. Ini ringkasan untuk belajar, bukan nasihat hukum.
+
+**Model penjualan**
+
+| Model | Stok milik | Risikonya |
+|---|---|---|
+| Stok sendiri | penjual | modal tertahan |
+| Dropship | pemasok | mutu dan waktu kirim di luar kendali, tetapi pembeli tetap menagih **kamu** |
+| Titip jual | pemasok, barang di penjual | selisih stok |
+| C2C | perorangan | kepercayaan, penipuan |
+
+**SEO**
+
+- **Teknis**: bisa dirayapi, cepat, ramah ponsel, HTTPS
+- **Isi**: menjawab maksud pencari, judul yang jelas, tidak menyalin dari pemasok
+- **Reputasi**: tautan dari situs lain, ulasan asli
+
+**Data terstruktur** (schema.org) memberi tahu mesin harga, stok, dan penilaian, sehingga bisa muncul di hasil pencarian. Isinya harus sama dengan yang tertulis di halaman.
+
+SEO butuh waktu berbulan-bulan tetapi tidak dibayar per klik. Iklan langsung terasa dan berhenti saat uangnya habis. Kebanyakan toko memakai keduanya.`,
+  logicSyntax: [
+    {
+      bahasa: 'html',
+      kode: `<title>Sepatu Lari Kaki Lebar, Ukuran 39–45 | Toko Contoh</title>
+<meta name="description" content="Sepatu lari dengan ruang jari lebih lebar. Bisa tukar ukuran 7 hari.">
+<h1>Sepatu lari untuk kaki lebar</h1>
+<img src="sepatu-lari-kaki-lebar-biru.jpg" alt="Sepatu lari biru dilihat dari atas, bagian jari lebar" width="600" height="400">`,
+      penjelasan: `Keempat baris ini menjawab hal yang sama dengan kata yang dipakai pembeli, bukan kode gudang.
+
+- \`<title>\` muncul sebagai judul biru di hasil pencarian.
+- \`description\` tidak menaikkan peringkat secara langsung, tetapi menentukan apakah orang **mengeklik**.
+- \`alt\` menolong tunanetra, dan sekaligus memberi tahu mesin isi gambarnya.
+- \`width\` dan \`height\` mencegah halaman melompat saat gambarnya selesai dimuat.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Rekening bersama sebagai mesin keadaan ----------
+PINDAH = {("dibayar", "kirim", "penjual"): "dikirim",
+          ("dibayar", "tenggat 3 hari", "sistem"): "dana kembali",
+          ("dikirim", "terima", "pembeli"): "dana ke penjual",
+          ("dikirim", "tenggat 7 hari", "sistem"): "dana ke penjual",
+          ("dikirim", "komplain", "pembeli"): "sengketa",
+          ("sengketa", "bukti pembeli kuat", "penengah"): "dana kembali",
+          ("sengketa", "bukti penjual kuat", "penengah"): "dana ke penjual"}
+
+def jalankan(judul, kejadian):
+    k = "dibayar"
+    print(judul + ": dibayar", end="")
+    for apa, siapa in kejadian:
+        baru = PINDAH.get((k, apa, siapa))
+        if not baru:
+            print(" | '%s' oleh %s DITOLAK" % (apa, siapa), end="")
+            continue
+        k = baru
+        print(" ->", k, end="")
+    print()
+
+print("== Rekening bersama ==")
+jalankan("lancar      ", [("kirim", "penjual"), ("terima", "pembeli")])
+jalankan("pembeli diam", [("kirim", "penjual"), ("tenggat 7 hari", "sistem")])
+jalankan("tidak kirim ", [("tenggat 3 hari", "sistem")])
+jalankan("barang salah", [("kirim", "penjual"), ("komplain", "pembeli"), ("bukti pembeli kuat", "penengah")])
+jalankan("curang      ", [("terima", "penjual"), ("tenggat 3 hari", "sistem")])
+
+# ---------- 2. Dropship: untung yang habis oleh retur ----------
+print("\n== Dropship, 100 pesanan ==")
+untung, ongkos_retur = 18000, 45000
+for retur in (0.02, 0.10, 0.30):
+    n = round(100 * retur)
+    print("retur %2d%% -> hasil bersih Rp%s" % (retur * 100, format((100 - n) * untung - n * ongkos_retur, ",").replace(",", ".")))
+
+# ---------- 3. Seberapa cocok judul dengan yang dicari? ----------
+print("\n== Judul produk ==")
+cari = ["sepatu lari kaki lebar", "sepatu lari pria lebar", "sepatu jogging kaki lebar"]
+judul = ["Produk Unggulan 07", "Sepatu Sepatu Sepatu Murah Sepatu Lari", "Sepatu Lari Kaki Lebar Pria"]
+for j in judul:
+    kata = j.lower().split()
+    kena = sum(len(set(c.split()) & set(kata)) / len(c.split()) for c in cari) / len(cari)
+    ulang = max(kata.count(k) for k in kata)
+    print("%-40s cocok %3.0f%%%s" % (j, kena * 100, "  (kata diulang %d kali)" % ulang if ulang > 2 else ""))`
+  },
+  output: `== Rekening bersama ==
+lancar      : dibayar -> dikirim -> dana ke penjual
+pembeli diam: dibayar -> dikirim -> dana ke penjual
+tidak kirim : dibayar -> dana kembali
+barang salah: dibayar -> dikirim -> sengketa -> dana kembali
+curang      : dibayar | 'terima' oleh penjual DITOLAK -> dana kembali
+
+== Dropship, 100 pesanan ==
+retur  2% -> hasil bersih Rp1.674.000
+retur 10% -> hasil bersih Rp1.170.000
+retur 30% -> hasil bersih Rp-90.000
+
+== Judul produk ==
+Produk Unggulan 07                       cocok   0%
+Sepatu Sepatu Sepatu Murah Sepatu Lari   cocok  42%  (kata diulang 4 kali)
+Sepatu Lari Kaki Lebar Pria              cocok  92%`,
+  proyek: [
+    {
+      nama: 'Tanda percaya yang bisa diperiksa (proyek Web Desain)',
+      isi: 'Beranda proyek kelompokku memuat "2000+ siswa aktif" dan "Terpercaya sejak 2025" sebagai isian contoh. Untuk toko sungguhan, kalimat seperti itu bukan hanya lemah, tetapi juga berisiko: hak pertama konsumen adalah informasi yang **benar**. Tanda percaya yang lebih kuat justru yang membosankan, yaitu alamat, nomor yang bisa dihubungi, dan kebijakan retur dengan angka hari.'
+    },
+    {
+      nama: 'Halaman tautan dan mesin pencari (tugas halaman tautan)',
+      isi: 'Tugasku mengumpulkan tautan media sosial di satu halaman. Untuk pengunjung dari media sosial, itu berguna. Untuk mesin pencari, hampir tidak ada yang bisa dibaca: isinya hanya nama platform. Satu paragraf tentang siapa pemiliknya, apa yang dijual, dan melayani daerah mana akan memberi mesin pencari sesuatu untuk dicocokkan.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis "tidak menerima retur dalam keadaan apa pun".',
+      kenapa: 'Klausula yang menghapus tanggung jawab penjual dilarang, dan pembeli yang kecewa menulis ulasan.',
+      benar: 'Bedakan salah penjual, cacat, dan berubah pikiran. Tulis siapa yang menanggung ongkosnya.'
+    },
+    {
+      salah: 'Menyalin deskripsi dari pemasok.',
+      kenapa: 'Ratusan toko memakai teks yang sama, dan mesin pencari hanya menampilkan sedikit di antaranya.',
+      benar: 'Tulis ulang dengan jawaban atas pertanyaan yang sering masuk.'
+    },
+    {
+      salah: 'Transaksi di luar rekening bersama karena "lebih murah".',
+      kenapa: 'Begitu uangnya terkirim langsung, tidak ada penengah lagi.',
+      benar: 'Tetap di dalam sistem. Permintaan untuk keluar adalah tanda bahaya.'
+    },
+    {
+      salah: 'Membeli ulasan palsu.',
+      kenapa: 'Melanggar aturan lokapasar, menyesatkan konsumen, dan mudah terlihat dari polanya.',
+      benar: 'Minta ulasan dari pembeli sungguhan setelah barangnya diterima.'
+    }
+  ],
+  analogi: `Bayangkan pasar kaget yang pengelolanya baik.
+
+Uang pembeli dititipkan di meja pengelola sampai barangnya dicoba (**rekening bersama**). Di papan tertulis: barang rusak boleh kembali sampai pukul lima (**kebijakan retur**). Di atas papan itu ada aturan pemerintah yang tidak boleh ditimpa papan mana pun (**undang-undang**).
+
+**SEO** adalah tulisan di atas lapak. "Bakso Urat Pedas" didatangi orang yang lapar. "Kuliner Inovatif" dilewati.`,
+  latihan: [
+    'Tambahkan keadaan "retur sebagian" ke contoh kode.',
+    'Tulis kebijakan retur untuk toko baju dalam 100 kata.',
+    'Hitung persen retur maksimum supaya dropship di contoh masih untung.',
+    'Perbaiki judul dan deskripsi tiga produk di toko daring mana pun.',
+    'Kenapa penyedia rekening bersama tidak boleh memakai uang titipan untuk operasionalnya?'
   ]
 });

@@ -3,6 +3,10 @@
    Catatan: bahasa C tidak punya OOP. Kalau tab C diisi, isinya
    adalah PADANAN MANUAL memakai struct + fungsi, supaya mahasiswa
    melihat apa yang sebenarnya dikerjakan oleh sebuah class.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - oop-exception-pola
    ============================================================ */
 
 TOPICS.push({
@@ -5625,5 +5629,387 @@ Terakhir, tekankan **uji kalimat** yang sama seperti pada inheritance, karena in
     'Di JavaScript, buat class "abstract" memakai kedua siasat: pemeriksaan `new.target` dan method yang melempar error. Bandingkan kapan masing-masing kesalahan tertangkap.',
     'Rancang satu kasus yang tepat memakai abstract class dan satu yang tepat memakai interface. Tuliskan uji kalimat "adalah sebuah" dan "bisa melakukan" untuk membuktikan pilihanmu.',
     'Uji pemahaman: jelaskan ulang dalam 5 menit dengan kata-katamu sendiri tentang beda abstract class dan interface memakai analogi jurusan dan sertifikat. Targetnya, pendengarmu bisa memilih sendiri untuk kasus baru yang kamu berikan.'
+  ]
+});
+
+TOPICS.push({
+  id: 'oop-exception-pola',
+  judul: 'Exception, Generic & Pola Desain',
+  kategori: 'oop',
+  tag: [
+    'exception',
+    'try catch finally',
+    'generic',
+    'collection',
+    'Singleton',
+    'Strategy',
+    'Observer',
+    'Factory',
+    'pola desain'
+  ],
+  ringkas: 'Menangani kegagalan dengan rapi, menulis kode untuk segala tipe, dan memakai solusi yang sudah teruji.',
+  fungsi: `**Tiga hal yang membedakan program latihan dari program yang dipakai orang.**
+
+- **Exception** membuat program tidak langsung mati saat ada yang salah, dan memberi tahu apa yang salah.
+- **Generic** membuat satu kelas bisa dipakai untuk tipe apa pun tanpa kehilangan pemeriksaan tipe.
+- **Pola desain** memberi nama pada solusi yang sudah berkali-kali dipakai orang, sehingga tim bisa berkomunikasi dengan satu kata.
+
+Terpakai di:
+
+- **Hampir semua pustaka Java** — \`ArrayList<String>\` adalah generic
+- **Membaca berkas, jaringan, dan basis data** — semuanya bisa gagal di luar kendalimu
+- **Kerangka kerja** — Laravel, Spring, dan Android penuh dengan pola desain
+- **Wawancara kerja** — pertanyaan yang sangat sering muncul`,
+  feynman: {
+    inti: `**Exception** itu tombol darurat di pabrik. Begitu ada masalah, pekerja menekannya, dan masalahnya naik ke orang yang **berwenang menanganinya**. Yang menemukan masalah tidak harus yang menyelesaikannya.
+
+**Generic** itu kotak dengan label isian: "Kotak berisi ____". Kamu menulis "sepatu" di labelnya, dan sejak saat itu tidak ada yang bisa menaruh piring di sana.
+
+**Pola desain** itu nama jurus. Daripada menjelaskan "pakai satu kelas yang cara menghitungnya bisa ditukar-tukar", cukup bilang "pakai Strategy".`,
+    istilah: [
+      {
+        awam: 'menekan tombol darurat',
+        teknis: 'throw'
+      },
+      {
+        awam: 'orang yang berwenang menangani',
+        teknis: 'catch'
+      },
+      {
+        awam: '"apa pun yang terjadi, matikan mesin"',
+        teknis: 'finally'
+      },
+      {
+        awam: 'label isian di kotak',
+        teknis: 'parameter tipe T'
+      },
+      {
+        awam: 'cara menghitung yang bisa ditukar',
+        teknis: 'Strategy'
+      },
+      {
+        awam: 'langganan pemberitahuan',
+        teknis: 'Observer'
+      }
+    ],
+    uji: [
+      'Apa beda checked dan unchecked exception di Java?',
+      'Kenapa menangkap semua exception lalu diam adalah ide buruk?',
+      'Masalah apa yang diselesaikan Strategy, yang tidak diselesaikan rantai if?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat exception sendiri, menulis kelas generic kecil, dan mengganti rantai if dengan Strategy.',
+    alat: [
+      'Java 17 atau lebih baru, atau Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Lihat apa yang terjadi tanpa penanganan',
+        isi: 'Bagi angka dengan nol dan baca jejak galatnya. Baris yang paling berguna biasanya baris pertama yang menunjuk kodemu sendiri.'
+      },
+      {
+        judul: 'Buat exception milikmu',
+        isi: '`SaldoTidakCukup` jauh lebih jelas daripada `Exception`. Sertakan angka yang membantu mencari penyebabnya.'
+      },
+      {
+        judul: 'Tangkap di tempat yang tepat',
+        isi: 'Tanyakan: di sini aku bisa **berbuat apa**? Kalau jawabannya "tidak ada", biarkan naik.'
+      },
+      {
+        judul: 'Tulis kelas generic kecil',
+        isi: 'Buat `Kotak<T>` dengan `isi` dan `ambil`. Coba masukkan tipe yang salah, dan lihat kompilator menolaknya.'
+      },
+      {
+        judul: 'Cari rantai if tentang jenis',
+        isi: 'Temukan kode seperti "kalau member emas, kalau perak, kalau biasa". Pindahkan tiap cabang ke kelasnya sendiri.'
+      },
+      {
+        judul: 'Tambah jenis baru',
+        isi: 'Kalau untuk menambah jenis kamu hanya membuat satu kelas baru tanpa menyentuh kode lama, polanya berhasil.'
+      }
+    ],
+    cek: [
+      'Tidak ada catch kosong di kodemu',
+      'Salah tipe ketahuan saat dikompilasi, bukan saat dijalankan',
+      'Menambah satu jenis diskon tidak mengubah kelas Kasir'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Exception di Java**
+
+| Jenis | Contoh | Wajib ditangani? |
+|---|---|---|
+| Checked | \`IOException\`, \`SQLException\` | ya, atau ditulis di \`throws\` |
+| Unchecked | \`NullPointerException\`, \`IllegalArgumentException\` | tidak |
+| Error | \`OutOfMemoryError\` | jangan ditangkap |
+
+Checked untuk kegagalan di luar kendali program. Unchecked biasanya berarti ada bug. C#, Python, dan Kotlin tidak punya checked exception.
+
+Urutannya: \`try\` dijalankan, \`catch\` pertama yang cocok dipakai, dan \`finally\` **selalu** berjalan. Urutkan catch dari yang paling khusus ke yang paling umum.
+
+Untuk berkas dan koneksi, pakai **try-with-resources**. Ia menutup sumber daya secara otomatis, juga saat terjadi galat.
+
+**Generic**
+
+Tanpa generic, daftar berisi \`Object\` dan setiap pengambilan butuh *cast* yang bisa gagal saat program berjalan. Dengan generic, kesalahannya ketahuan **saat dikompilasi**.
+
+- \`<T>\` parameter tipe
+- \`<T extends Comparable<T>>\` T harus bisa dibandingkan
+- Di Java, T tidak bisa berupa tipe primitif. Pakai \`Integer\`, bukan \`int\`.
+
+**Koleksi yang paling sering dipakai**
+
+| Kebutuhan | Java | Python |
+|---|---|---|
+| Berurutan, boleh kembar | \`ArrayList\` | \`list\` |
+| Tanpa kembaran | \`HashSet\` | \`set\` |
+| Kunci dan nilai | \`HashMap\` | \`dict\` |
+| Antrean | \`ArrayDeque\` | \`deque\` |
+
+**Pola desain yang paling sering ditemui**
+
+| Pola | Masalah yang diselesaikan | Contoh nyata |
+|---|---|---|
+| Singleton | hanya boleh ada satu objek | pengaturan aplikasi |
+| Factory | pembuatan objek bergantung jenisnya | membuat koneksi basis data |
+| Strategy | cara menghitung bisa ditukar | diskon, ongkos kirim |
+| Observer | banyak pihak ingin diberi tahu | notifikasi, tombol di layar |
+| Decorator | menambah kemampuan tanpa mengubah kelas | \`BufferedReader\` membungkus \`FileReader\` |
+
+Pola bukan tujuan. Memakai lima pola untuk program 100 baris hanya membuatnya sulit dibaca.`,
+  logicSyntax: [
+    {
+      bahasa: 'java',
+      kode: `try (var pembaca = new BufferedReader(new FileReader("data.txt"))) {
+    return pembaca.readLine();
+} catch (FileNotFoundException e) {
+    return "bawaan";                      // tahu harus berbuat apa
+} catch (IOException e) {
+    throw new GagalMuat("data.txt", e);   // tidak tahu: teruskan ke atas
+}`,
+      penjelasan: `Tiga keputusan di potongan pendek ini:
+
+- **Kurung setelah \`try\`** membuat pembacanya ditutup otomatis. Tanpa itu, berkas tetap terkunci kalau \`readLine\` gagal.
+- **\`FileNotFoundException\` ditulis lebih dulu** karena ia turunan \`IOException\`. Kalau dibalik, kompilator menolak: cabang keduanya tidak akan pernah tercapai.
+- **\`e\` ikut dikirim** ke \`GagalMuat\`. Tanpa itu, jejak penyebab aslinya hilang, dan orang yang mencari kesalahan hanya melihat "gagal memuat".`
+    },
+    {
+      bahasa: 'java',
+      kode: `interface Diskon { int potong(int harga); }
+
+class Kasir {
+    private final Diskon diskon;
+    Kasir(Diskon d) { this.diskon = d; }
+    int bayar(int harga) { return harga - diskon.potong(harga); }
+}
+
+new Kasir(h -> h * 20 / 100).bayar(50000);`,
+      penjelasan: `\`Kasir\` tidak tahu ada berapa jenis diskon. Ia hanya tahu ada **sesuatu** yang bisa memotong harga. Inilah Strategy.
+
+Bandingkan dengan \`if (jenis.equals("emas")) ... else if ...\` di dalam Kasir. Setiap jenis baru membuatmu membuka dan mengubah Kasir, dengan risiko merusak yang lama.
+
+Karena interface-nya hanya punya satu method, Java mengizinkan lambda. Jadi pola yang dulu butuh satu kelas per cara sekarang cukup satu baris.`
+    }
+  ],
+  kode: {
+    java: `import java.util.*;
+import java.util.function.Consumer;
+
+public class Main {
+    // ---------- Exception milik sendiri ----------
+    static class SaldoTidakCukup extends Exception {
+        final int kurang;
+        SaldoTidakCukup(int kurang) {
+            super("saldo kurang Rp" + kurang);
+            this.kurang = kurang;
+        }
+    }
+
+    // ---------- Generic: gudang untuk tipe apa pun ----------
+    static class Gudang<T extends Comparable<T>> {
+        private final List<T> isi = new ArrayList<>();
+        void simpan(T barang) { isi.add(barang); }
+        T terbesar() {
+            if (isi.isEmpty()) throw new IllegalStateException("gudang kosong");
+            return Collections.max(isi);
+        }
+    }
+
+    // ---------- Strategy ----------
+    interface Diskon { int potong(int harga); }
+
+    // ---------- Dompet: melempar exception dan memberi tahu pelanggan (Observer) ----------
+    static class Dompet {
+        private int saldo;
+        private final List<Consumer<String>> pendengar = new ArrayList<>();
+        Dompet(int saldo) { this.saldo = saldo; }
+        void dengarkan(Consumer<String> p) { pendengar.add(p); }
+        void bayar(int harga, Diskon d) throws SaldoTidakCukup {
+            int akhir = harga - d.potong(harga);
+            if (akhir > saldo) throw new SaldoTidakCukup(akhir - saldo);
+            saldo -= akhir;
+            pendengar.forEach(p -> p.accept("dibayar Rp" + akhir + ", sisa Rp" + saldo));
+        }
+    }
+
+    public static void main(String[] args) {
+        Map<String, Diskon> jenis = new LinkedHashMap<>();
+        jenis.put("biasa", h -> 0);
+        jenis.put("emas", h -> h * 20 / 100);
+        jenis.put("kupon", h -> Math.min(h, 15000));
+
+        Dompet dompet = new Dompet(100000);
+        dompet.dengarkan(s -> System.out.println("  [SMS]  " + s));
+        dompet.dengarkan(s -> System.out.println("  [log]  " + s));
+
+        for (var j : jenis.entrySet()) {
+            System.out.println("bayar 50000 dengan diskon " + j.getKey());
+            try {
+                dompet.bayar(50000, j.getValue());
+            } catch (SaldoTidakCukup e) {
+                System.out.println("  gagal: " + e.getMessage());
+            } finally {
+                System.out.println("  selesai diproses");
+            }
+        }
+
+        Gudang<Integer> angka = new Gudang<>();
+        for (int n : new int[]{4, 9, 2}) angka.simpan(n);
+        Gudang<String> kata = new Gudang<>();
+        for (String s : List.of("apel", "zaitun", "mangga")) kata.simpan(s);
+        System.out.println("terbesar: " + angka.terbesar() + " dan " + kata.terbesar());
+        // angka.simpan("tujuh");   <- ditolak saat dikompilasi
+
+        try {
+            new Gudang<Integer>().terbesar();
+        } catch (IllegalStateException e) {
+            System.out.println("ditangkap: " + e.getMessage());
+        }
+    }
+}`,
+    python: `class SaldoTidakCukup(Exception):
+    def __init__(self, kurang):
+        super().__init__("saldo kurang Rp" + str(kurang))
+        self.kurang = kurang
+
+class Gudang:
+    """Python tidak memeriksa tipe saat berjalan, jadi generic hanya petunjuk."""
+    def __init__(self):
+        self.isi = []
+
+    def simpan(self, barang):
+        self.isi.append(barang)
+
+    def terbesar(self):
+        if not self.isi:
+            raise ValueError("gudang kosong")
+        return max(self.isi)
+
+class Dompet:
+    def __init__(self, saldo):
+        self.saldo = saldo
+        self.pendengar = []
+
+    def dengarkan(self, fungsi):
+        self.pendengar.append(fungsi)
+
+    def bayar(self, harga, diskon):
+        akhir = harga - diskon(harga)
+        if akhir > self.saldo:
+            raise SaldoTidakCukup(akhir - self.saldo)
+        self.saldo -= akhir
+        for p in self.pendengar:
+            p("dibayar Rp" + str(akhir) + ", sisa Rp" + str(self.saldo))
+
+jenis = {"biasa": lambda h: 0,
+         "emas": lambda h: h * 20 // 100,
+         "kupon": lambda h: min(h, 15000)}
+
+dompet = Dompet(100000)
+dompet.dengarkan(lambda s: print("  [SMS]  " + s))
+dompet.dengarkan(lambda s: print("  [log]  " + s))
+
+for nama, diskon in jenis.items():
+    print("bayar 50000 dengan diskon " + nama)
+    try:
+        dompet.bayar(50000, diskon)
+    except SaldoTidakCukup as e:
+        print("  gagal: " + str(e))
+    finally:
+        print("  selesai diproses")
+
+angka, kata = Gudang(), Gudang()
+for n in (4, 9, 2):
+    angka.simpan(n)
+for s in ("apel", "zaitun", "mangga"):
+    kata.simpan(s)
+print("terbesar:", angka.terbesar(), "dan", kata.terbesar())
+
+try:
+    Gudang().terbesar()
+except ValueError as e:
+    print("ditangkap:", e)`
+  },
+  output: `bayar 50000 dengan diskon biasa
+  [SMS]  dibayar Rp50000, sisa Rp50000
+  [log]  dibayar Rp50000, sisa Rp50000
+  selesai diproses
+bayar 50000 dengan diskon emas
+  [SMS]  dibayar Rp40000, sisa Rp10000
+  [log]  dibayar Rp40000, sisa Rp10000
+  selesai diproses
+bayar 50000 dengan diskon kupon
+  gagal: saldo kurang Rp25000
+  selesai diproses
+terbesar: 9 dan zaitun
+ditangkap: gudang kosong`,
+  proyek: [
+    {
+      nama: 'Pembayaran e-wallet yang sudah setengah Strategy (Responsi 2 Praktikum PBO)',
+      isi: `Di responsi, aku membuat interface \`PaymentMethod\` dengan \`processPayment()\`, \`getPaymentDetails()\`, \`getTransactionFee()\`, dan \`getBalance()\`. Setiap cara bayar punya kelasnya sendiri. Itu **Strategy**, walaupun waktu itu aku hanya mengenalnya sebagai "materi interface".
+
+Yang bisa ditingkatkan adalah kegagalannya. Kalau saldo tidak cukup, exception bernama \`SaldoTidakCukup\` yang membawa jumlah kekurangannya lebih berguna daripada pesan yang dicetak di tempat. Dengan begitu pemanggil bisa memilih: tampilkan pesan, tawarkan isi ulang, atau coba cara bayar lain.`
+    },
+    {
+      nama: 'Rantai instanceof suara mesin (Responsi 2 Praktikum PBO)',
+      isi: 'Soal data mesin memakai rantai `instanceof`: cek motor, lalu traktor listrik, lalu traktor, baru memanggil `suaraMesin()`. Rantai seperti itu adalah tanda klasik bahwa polimorfisme bisa mengambil alih. Kalau `suaraMesin()` ada di interface bersama, seluruh rantainya menjadi satu baris. Pola desain umumnya hanyalah polimorfisme yang diberi nama.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis catch kosong supaya programnya tidak mati.',
+      kenapa: 'Kesalahannya tetap terjadi, hanya saja tidak ada yang tahu. Data rusak diam-diam, dan pencarian sebabnya memakan waktu berhari-hari.',
+      benar: 'Tangani, catat, atau teruskan. Kalau tidak bisa ketiganya, jangan ditangkap.'
+    },
+    {
+      salah: 'Menangkap Exception paling umum di mana-mana.',
+      kenapa: 'Bug seperti NullPointerException ikut tertelan dan dikira gangguan jaringan.',
+      benar: 'Tangkap jenis yang memang kamu perkirakan.'
+    },
+    {
+      salah: 'Memakai exception untuk alur biasa, misalnya keluar dari perulangan.',
+      kenapa: 'Kodenya sulit diikuti, dan membuat exception relatif mahal karena jejaknya dikumpulkan.',
+      benar: 'Pakai kondisi biasa. Exception hanya untuk keadaan yang tidak seharusnya terjadi.'
+    },
+    {
+      salah: 'Memakai Singleton untuk semua yang dipakai bersama.',
+      kenapa: 'Ia menjadi variabel global terselubung, dan sulit diganti saat pengujian.',
+      benar: 'Kirim objeknya lewat constructor. Pakai Singleton hanya kalau benar-benar harus satu.'
+    }
+  ],
+  analogi: `Bayangkan sebuah restoran.
+
+**Exception**: koki kehabisan ayam. Dia tidak mendatangi tamu, dan juga tidak diam-diam mengirim piring kosong. Dia memberi tahu pelayan (**throw**). Pelayan tahu harus berbuat apa: menawarkan ikan (**catch**). Apa pun hasilnya, dapur tetap dibersihkan malam itu (**finally**).
+
+**Generic**: rak berlabel "piring" dan rak berlabel "gelas". Raknya sama, labelnya berbeda, dan tidak ada yang tertukar.
+
+**Strategy**: cara membayar. Kasir tidak peduli tunai, kartu, atau QRIS. **Observer**: bel pesanan. Dapur, kasir, dan layar semuanya mendengar bel yang sama. **Factory**: tamu bilang "paket hemat", dan dapur yang tahu isinya apa saja.`,
+  latihan: [
+    'Buat exception StokHabis yang membawa nama barang dan sisa stok, lalu pakai di program toko.',
+    'Tulis kelas generic Pasangan<A, B> dengan dua isi berbeda tipe.',
+    'Ubah kode ongkos kirim berisi empat cabang if menjadi Strategy.',
+    'Jelaskan kenapa urutan catch IOException sebelum FileNotFoundException ditolak kompilator.',
+    'Cari satu pola desain di kerangka kerja yang pernah kamu pakai, dan jelaskan masalah yang ia selesaikan.'
   ]
 });

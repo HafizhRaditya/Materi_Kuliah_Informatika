@@ -4,6 +4,10 @@
    ganti isinya. Lihat README.md untuk arti tiap kolom.
    PENTING: kode ditulis dengan String.raw`...` supaya backslash
    seperti \n tetap utuh apa adanya.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - alpro-flowchart-berkas
    ============================================================ */
 
 TOPICS.push({
@@ -9011,5 +9015,321 @@ Sebagai asprak, manfaatkan ini: **minta mahasiswa menjelaskan dulu maksud kodeny
     'Kerjakan di Python: buat program yang memicu `TypeError`, `IndexError`, dan `ValueError`. Baca traceback-nya dari bawah ke atas, lalu tulis ulang pesan errornya dengan bahasamu sendiri.',
     'Susun **kartu contekan gejala → penyebab** berisi minimal 10 baris, berdasarkan error yang benar-benar kamu alami sendiri. Bawa saat mendampingi praktikum.',
     'Uji pemahaman: susun cara menjawab mahasiswa yang bilang *"Kak, error"* tanpa memberi tahu jawabannya langsung. Susun tiga pertanyaan pemandu yang membuat mereka menemukan bug-nya sendiri.'
+  ]
+});
+
+TOPICS.push({
+  id: 'alpro-flowchart-berkas',
+  judul: 'Flowchart, Pseudocode & Baca-Tulis Berkas',
+  kategori: 'algoritma',
+  tag: [
+    'flowchart',
+    'pseudocode',
+    'file handling',
+    'fopen',
+    'fgets',
+    'CSV',
+    'EOF'
+  ],
+  ringkas: 'Merancang langkah sebelum mengetik, lalu menyimpan hasilnya supaya tidak hilang saat program ditutup.',
+  fungsi: `**Dua keterampilan di ujung awal dan ujung akhir sebuah program.**
+
+- **Flowchart dan pseudocode** dipakai sebelum menulis kode, untuk memastikan langkahnya benar.
+- **Baca-tulis berkas** dipakai supaya datanya masih ada besok. Variabel hilang begitu program selesai.
+
+Terpakai di:
+
+- **Tugas dan ujian** — soal sering meminta rancangan lebih dulu
+- **Diskusi tim** — orang yang tidak membaca C tetap bisa memeriksa flowchart
+- **Menyimpan data** — nilai siswa, pengaturan, catatan kejadian
+- **Bertukar data** — hampir semua aplikasi bisa membuka CSV`,
+  feynman: {
+    inti: `**Flowchart** itu denah rumah. Memindahkan pintu di denah cukup dengan penghapus. Memindahkan pintu di rumah yang sudah jadi butuh palu.
+
+**Variabel** itu tulisan di papan tulis: begitu kelas selesai, papannya dihapus. **Berkas** itu buku catatan: kelas selesai, tulisannya masih ada.
+
+Membuka buku ada tiga cara: **membaca**, **menulis dari halaman kosong** (isi lama dibuang), dan **melanjutkan di halaman terakhir**. Kebanyakan kecelakaan terjadi karena orang memilih yang kedua padahal maksudnya yang ketiga.`,
+    istilah: [
+      {
+        awam: 'denah sebelum membangun',
+        teknis: 'flowchart'
+      },
+      {
+        awam: 'resep dengan bahasa sendiri',
+        teknis: 'pseudocode'
+      },
+      {
+        awam: 'belah ketupat berisi pertanyaan',
+        teknis: 'keputusan (decision)'
+      },
+      {
+        awam: 'tulis dari halaman kosong',
+        teknis: 'mode w'
+      },
+      {
+        awam: 'lanjutkan di halaman terakhir',
+        teknis: 'mode a'
+      },
+      {
+        awam: '"sudah tidak ada halaman lagi"',
+        teknis: 'EOF'
+      }
+    ],
+    uji: [
+      'Berapa panah yang keluar dari simbol keputusan?',
+      'Apa yang terjadi kalau berkas lama dibuka dengan mode w?',
+      'Kenapa hasil fopen harus diperiksa?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa merancang program kecil dengan flowchart, lalu membuat programnya menyimpan dan membaca data dari berkas.',
+    alat: [
+      'Kertas, atau draw.io (gratis)',
+      'Kompilator C atau Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis masukan, proses, dan keluaran',
+        isi: 'Tiga baris saja. Kalau kamu tidak bisa mengisinya, soalnya belum dipahami.'
+      },
+      {
+        judul: 'Gambar jalur yang normal',
+        isi: 'Satu garis dari Mulai sampai Selesai, tanpa cabang.'
+      },
+      {
+        judul: 'Tambahkan pertanyaannya',
+        isi: 'Di mana jalurnya bisa berbeda? Setiap pertanyaan menjadi belah ketupat dengan dua panah berlabel Ya dan Tidak.'
+      },
+      {
+        judul: 'Telusuri dengan nilai batas',
+        isi: 'Ambil pensil dan jalankan flowchart itu memakai nilai di sekitar batas, misalnya 84 dan 85. Kesalahan ditemukan di sini, sebelum ada kode.'
+      },
+      {
+        judul: 'Ubah menjadi kode',
+        isi: 'Belah ketupat menjadi `if`. Panah yang kembali ke atas menjadi perulangan.'
+      },
+      {
+        judul: 'Simpan hasilnya',
+        isi: 'Tulis ke CSV, tutup program, buka lagi, lalu baca. Data yang masih ada adalah buktinya.'
+      }
+    ],
+    cek: [
+      'Setiap belah ketupat punya tepat dua jalan keluar',
+      'Programmu tidak mati saat berkasnya tidak ada',
+      'Isi berkas masih ada setelah program ditutup'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Simbol flowchart**
+
+| Simbol | Arti |
+|---|---|
+| Lonjong | mulai dan selesai |
+| Jajar genjang | masukan dan keluaran |
+| Persegi panjang | proses atau perhitungan |
+| Belah ketupat | keputusan, dua jalan keluar |
+| Panah | arah alur |
+| Lingkaran kecil | penyambung ke bagian lain |
+
+**Pseudocode** menulis hal yang sama dengan kata-kata. Tidak ada aturan baku. Yang penting satu baris satu langkah, dan isi cabang serta perulangan dibuat menjorok:
+
+- \`BACA nilai\`
+- \`JIKA nilai >= 85 MAKA huruf = A\`
+- \`SELAIN ITU JIKA nilai >= 70 MAKA huruf = B\`
+- \`CETAK huruf\`
+
+Flowchart bagus untuk alur bercabang yang pendek. Untuk program panjang, pseudocode lebih mudah diubah.
+
+**Mode membuka berkas**
+
+| Mode | Isi lama | Kalau berkas belum ada |
+|---|---|---|
+| r | dipertahankan, hanya dibaca | gagal |
+| w | **dihapus** | dibuat |
+| a | dipertahankan, tulis di akhir | dibuat |
+| tambahan b | mode biner, tanpa mengubah akhir baris | |
+
+**Urutan wajib**: buka, periksa berhasil atau tidak, baca atau tulis, lalu **tutup**.
+
+Kenapa harus ditutup? Tulisan ditampung dulu di memori (*buffer*) supaya cepat. Menutup berkas memaksa sisanya turun ke disk. Program yang mati sebelum itu bisa kehilangan baris terakhirnya.
+
+**CSV** hanyalah teks dengan pemisah koma. Mudah, tetapi hati-hati dengan data yang mengandung koma, misalnya "Jalan Mawar, No 5". Untuk itu pakai pustaka CSV, jangan \`split(',')\`.`,
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`FILE *f = fopen("nilai.csv", "r");
+if (f == NULL) {
+    printf("Berkas belum ada\n");
+    return 0;
+}
+char baris[100];
+while (fgets(baris, sizeof baris, f) != NULL) {
+    printf("%s", baris);
+}
+fclose(f);`,
+      penjelasan: `\`fopen\` mengembalikan **NULL** kalau gagal. Memakai pointer NULL di \`fgets\` membuat programnya langsung mati, jadi pemeriksaan ini bukan hiasan.
+
+Perhatikan syarat perulangannya: \`fgets(...) != NULL\`. Banyak contoh lama menulis \`while (!feof(f))\`, dan itu **salah**. \`feof\` baru bernilai benar **setelah** ada pembacaan yang gagal, sehingga baris terakhir diproses dua kali.
+
+\`sizeof baris\` memberi tahu \`fgets\` ukuran wadahnya supaya tidak menulis melewati batas. Itulah kelebihannya dibanding \`gets\`, yang sudah dihapus dari standar C karena berbahaya.`
+    },
+    {
+      bahasa: 'python',
+      kode: String.raw`with open("catatan.txt", "w", encoding="utf-8") as f:
+    f.write("baris pertama\n")
+with open("catatan.txt", "a", encoding="utf-8") as f:
+    f.write("baris kedua\n")
+with open("catatan.txt", encoding="utf-8") as f:
+    for nomor, baris in enumerate(f, start=1):
+        print(nomor, baris.strip())`,
+      penjelasan: `\`with\` menutup berkasnya sendiri, juga kalau di tengah jalan terjadi galat. Karena itu hampir tidak ada alasan menulis \`f.close()\` dengan tangan di Python.
+
+\`for baris in f\` membaca **satu baris setiap kali**. Berkas 5 GB pun aman. Sebaliknya \`f.read()\` memuat semuanya ke memori.
+
+\`encoding="utf-8"\` sebaiknya selalu ditulis. Tanpanya, Windows bisa memakai pengodean lain, dan huruf seperti é menjadi simbol aneh.`
+    }
+  ],
+  kode: {
+    python: String.raw`import os
+
+def huruf(nilai):
+    """Rancangan: batas diperiksa dari ATAS, jadi tidak ada celah di antaranya."""
+    if nilai >= 85:
+        return "A"
+    if nilai >= 70:
+        return "B"
+    if nilai >= 55:
+        return "C"
+    return "D"
+
+# 1. Telusuri rancangan dengan nilai batas
+print("Uji batas:", " ".join(str(n) + "=" + huruf(n) for n in (85, 84, 70, 69, 55, 54)))
+
+# 2. Tulis dari kosong (w)
+with open("nilai.csv", "w") as f:
+    f.write("Rina,90\nBudi,84\n")
+
+# 3. Tambah di akhir (a)
+with open("nilai.csv", "a") as f:
+    f.write("Sari,61\n")
+
+# 4. Baca kembali
+jumlah = total = 0
+with open("nilai.csv") as f:
+    for baris in f:
+        nama, nilai = baris.strip().split(",")
+        print(nama, nilai, huruf(int(nilai)))
+        jumlah += 1
+        total += int(nilai)
+print("rata-rata: %.2f" % (total / jumlah))
+
+# 5. Mode w menghapus isi lama TANPA bertanya
+open("nilai.csv", "w").close()
+print("ukuran setelah dibuka dengan w:", os.path.getsize("nilai.csv"), "byte")
+
+# 6. Berkas yang tidak ada
+try:
+    open("tidak-ada.csv")
+except FileNotFoundError:
+    print("tidak-ada.csv: berkas tidak ditemukan")`,
+    c: String.raw`#include <stdio.h>
+
+char huruf(int nilai) {
+    /* Batas diperiksa dari ATAS, jadi tidak ada celah di antaranya */
+    if (nilai >= 85) return 'A';
+    if (nilai >= 70) return 'B';
+    if (nilai >= 55) return 'C';
+    return 'D';
+}
+
+int main(void) {
+    int uji[] = {85, 84, 70, 69, 55, 54};
+    printf("Uji batas:");
+    for (int i = 0; i < 6; i++) printf(" %d=%c", uji[i], huruf(uji[i]));
+    printf("\n");
+
+    FILE *f = fopen("nilai.csv", "w");           /* tulis dari kosong */
+    if (f == NULL) return 1;
+    fprintf(f, "Rina,90\nBudi,84\n");
+    fclose(f);
+
+    f = fopen("nilai.csv", "a");                 /* tambah di akhir */
+    if (f == NULL) return 1;
+    fprintf(f, "Sari,61\n");
+    fclose(f);
+
+    f = fopen("nilai.csv", "r");                 /* baca kembali */
+    if (f == NULL) return 1;
+    char nama[30];
+    int nilai, jumlah = 0, total = 0;
+    while (fscanf(f, " %29[^,],%d", nama, &nilai) == 2) {
+        printf("%s %d %c\n", nama, nilai, huruf(nilai));
+        jumlah++;
+        total += nilai;
+    }
+    fclose(f);
+    printf("rata-rata: %.2f\n", (double) total / jumlah);
+
+    f = fopen("nilai.csv", "w");                 /* isi lama langsung hilang */
+    if (f == NULL) return 1;
+    fseek(f, 0, SEEK_END);
+    printf("ukuran setelah dibuka dengan w: %ld byte\n", ftell(f));
+    fclose(f);
+
+    if (fopen("tidak-ada.csv", "r") == NULL)
+        printf("tidak-ada.csv: berkas tidak ditemukan\n");
+    return 0;
+}`
+  },
+  output: `Uji batas: 85=A 84=B 70=B 69=C 55=C 54=D
+Rina 90 A
+Budi 84 B
+Sari 61 C
+rata-rata: 78.33
+ukuran setelah dibuka dengan w: 0 byte
+tidak-ada.csv: berkas tidak ditemukan`,
+  proyek: [
+    {
+      nama: 'Nilai 84 yang mendapat D (Praktikum Alpro, pertemuan 2)',
+      isi: `Program konversi nilaiku memberi A untuk nilai di atas 85, dan B untuk nilai antara 69 dan 83. Nilai 84 dan 85 tidak masuk ke mana pun, lalu jatuh ke D.
+
+Kesalahan ini akan terlihat di flowchart. Begitu belah ketupat "nilai di atas 85?" digambar, panah **Tidak** harus menuju ke suatu tempat. Pertanyaan berikutnya cukup "nilai minimal 70?", karena yang di atas 85 sudah pasti tersaring. Batas atas tidak perlu ditulis lagi, dan celahnya tidak bisa muncul. Contoh kode di halaman ini memakai rancangan yang sudah diperbaiki.`
+    },
+    {
+      nama: 'Program belanja yang lupa semuanya (Praktikum Alpro)',
+      isi: 'Program toko dan kalkulator di praktikumku bekerja baik, tetapi semua datanya hilang begitu jendela ditutup. Waktu itu wajar, karena materinya belum sampai. Tambahan terkecil yang membuatnya terasa seperti aplikasi sungguhan adalah satu baris `a` ke berkas CSV setelah setiap transaksi.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai mode w untuk menambah data.',
+      kenapa: 'Isi lama dihapus pada saat berkas dibuka, bahkan sebelum satu huruf pun ditulis.',
+      benar: 'Pakai mode a untuk menambah.'
+    },
+    {
+      salah: 'Menulis while (!feof(f)) di C.',
+      kenapa: 'feof baru benar setelah pembacaan gagal, sehingga baris terakhir diolah dua kali.',
+      benar: 'Jadikan hasil pembacaannya sendiri sebagai syarat perulangan.'
+    },
+    {
+      salah: 'Belah ketupat dengan satu panah keluar.',
+      kenapa: 'Artinya ada keadaan yang belum dipikirkan, dan keadaan itu akan muncul sebagai bug.',
+      benar: 'Setiap keputusan punya jalur Ya dan jalur Tidak.'
+    },
+    {
+      salah: 'Menggambar flowchart setelah kodenya jadi.',
+      kenapa: 'Gambarnya hanya menyalin kode, termasuk kesalahannya.',
+      benar: 'Rancang dulu, telusuri dengan nilai batas, baru ketik.'
+    }
+  ],
+  analogi: `**Flowchart** seperti petunjuk di mesin penjual minuman: masukkan uang, uangnya cukup? kalau tidak, minta lagi. Stoknya ada? kalau tidak, kembalikan. Yang membuatnya berguna bukan jalur normalnya, tetapi jawaban untuk setiap "kalau tidak".
+
+**Berkas** seperti buku kas warung. Mode **a** menulis di baris berikutnya. Mode **r** hanya mengintip. Mode **w** menyobek semua halaman lalu mulai dari awal, dan buku itu tidak pernah bertanya "yakin?".`,
+  latihan: [
+    'Gambar flowchart untuk menentukan tahun kabisat, lalu telusuri dengan 1900, 2000, dan 2024.',
+    'Tulis pseudocode ATM: masukkan PIN dengan maksimal tiga kesempatan.',
+    'Buat program yang membaca berkas teks lalu menghitung jumlah baris, kata, dan huruf.',
+    'Program pencatat pengeluaran: tambah data, tampilkan semua, dan jumlahkan. Data harus tetap ada setelah program ditutup.',
+    `Kenapa memecah CSV dengan split(',') berbahaya? Beri contoh data yang membuatnya salah.`
   ]
 });

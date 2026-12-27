@@ -45,6 +45,10 @@
    pengendalian internal, akses logik & fisik, RTO/RPO, dan
    pencadangan di Audit Sistem Informasi; TLS pada lapis
    jaringan di Jaringan Komputer.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - kaminfo-pertahanan-jaringan
    ============================================================ */
 
 TOPICS.push({
@@ -6189,5 +6193,287 @@ Catatan auditnya cocok dengan A02:2025 Security Misconfiguration, kategori yang 
     'Kenapa daftar argumen tanpa shell membuat "halo & echo TERSISIP" diperlakukan sebagai data biasa?',
     'Di DVWA level Low, temukan satu IDOR atau command injection, lalu jelaskan perbaikannya dalam kode.',
     'Ambil laporan tugas lamamu yang memakai OWASP 2021, lalu petakan setiap temuannya ke edisi 2025.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kaminfo-pertahanan-jaringan',
+  judul: 'Firewall, VPN, Zero Trust, SIEM & Malware',
+  kategori: 'kaminfo',
+  tag: [
+    'firewall',
+    'VPN',
+    'zero trust',
+    'SIEM',
+    'malware',
+    'ransomware',
+    'WPA3',
+    'PKI',
+    'DMZ'
+  ],
+  ringkas: 'Lapisan pertahanan di jaringan, jenis program jahat yang dihadapinya, dan cara menyatukan semua catatannya.',
+  fungsi: `**Menyambungkan alat-alat keamanan menjadi satu pertahanan.**
+
+IDS mendeteksi, kriptografi melindungi isi, dan hak akses membatasi orang. Halaman ini mengisi sisanya: siapa yang boleh lewat, bagaimana pekerja jarak jauh masuk, kenapa "sudah di dalam jaringan" bukan alasan untuk dipercaya, dan bagaimana serangan terlihat dari gabungan catatan kecil.
+
+Terpakai di:
+
+- **Kantor dan kampus** — firewall dan jaringan tamu
+- **Kerja jarak jauh** — VPN atau akses zero trust
+- **Pusat operasi keamanan** — SIEM adalah layar utamanya
+- **Rumah** — mengatur Wi-Fi dan cadangan data`,
+  feynman: {
+    inti: `**Firewall** itu satpam di gerbang dengan daftar: "tamu untuk nomor 443 boleh, sisanya tidak".
+
+**VPN** itu terowongan pribadi dari rumahmu ke kantor. Orang di luar melihat ada terowongan, tetapi tidak melihat siapa yang lewat.
+
+**Zero trust** itu satpam di **setiap pintu**, bukan hanya di gerbang. Orang yang sudah masuk gedung tetap harus menunjukkan kartu di setiap ruangan.
+
+**SIEM** itu ruang CCTV. Satu kamera melihat orang mencoba gagang pintu. Itu biasa. Dua puluh kamera melihat orang yang sama mencoba dua puluh pintu. Itu pencuri.`,
+    istilah: [
+      {
+        awam: 'satpam dengan daftar',
+        teknis: 'firewall'
+      },
+      {
+        awam: 'terowongan pribadi',
+        teknis: 'VPN'
+      },
+      {
+        awam: 'kartu di setiap ruangan',
+        teknis: 'zero trust'
+      },
+      {
+        awam: 'ruang CCTV',
+        teknis: 'SIEM'
+      },
+      {
+        awam: 'ruang tamu yang terpisah dari kamar',
+        teknis: 'DMZ'
+      },
+      {
+        awam: 'notaris yang menjamin identitas',
+        teknis: 'PKI, otoritas sertifikat'
+      }
+    ],
+    uji: [
+      'Kenapa aturan terakhir firewall sebaiknya "tolak semua"?',
+      'Apa beda virus, worm, dan trojan?',
+      'Kenapa cadangan yang selalu tersambung tidak menolong saat terkena ransomware?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca aturan firewall dari atas ke bawah, merancang zona jaringan, dan menyusun korelasi sederhana dari beberapa log.',
+    alat: [
+      'Python 3',
+      'Firewall bawaan sistem operasimu'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar zonanya',
+        isi: 'Internet, DMZ untuk peladen yang boleh diakses umum, jaringan dalam, dan basis data.'
+      },
+      {
+        judul: 'Tulis siapa boleh ke mana',
+        isi: 'Mulai dari "tidak ada". Tambahkan izin satu per satu beserta alasannya.'
+      },
+      {
+        judul: 'Uji urutan aturannya',
+        isi: 'Jalankan contoh kode. Tukar dua aturan, lalu lihat apa yang bocor.'
+      },
+      {
+        judul: 'Periksa Wi-Fi rumahmu',
+        isi: 'Pastikan WPA2-AES atau WPA3, WPS dimatikan, dan kata sandi admin router sudah diganti.'
+      },
+      {
+        judul: 'Susun satu korelasi',
+        isi: 'Pilih dua kejadian yang masing-masing biasa, tetapi mencurigakan kalau berurutan.'
+      },
+      {
+        judul: 'Uji cadanganmu',
+        isi: 'Lepaskan media cadangannya, lalu coba pulihkan satu folder.'
+      }
+    ],
+    cek: [
+      'Aturan terakhir menolak semuanya',
+      'Basis data tidak bisa dijangkau dari internet',
+      'Kamu punya satu cadangan yang tidak tersambung'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Jenis firewall**
+
+| Jenis | Melihat |
+|---|---|
+| Penyaring paket | alamat dan port, satu per satu |
+| Stateful | apakah paket ini balasan dari sambungan yang sah |
+| Aplikasi (WAF) | isi HTTP, misalnya pola SQL injection |
+| Generasi baru | aplikasi, pengguna, dan ancaman |
+
+Aturan dibaca **dari atas** dan berhenti di yang pertama cocok. Aturan paling khusus di atas, dan "tolak semua" di bawah.
+
+**DMZ** menampung peladen yang menghadap internet. Kalau peladen web jebol, penyerang masih harus menembus firewall kedua untuk sampai ke data.
+
+**VPN**
+
+- **Site-to-site** menghubungkan dua kantor. **Remote access** menghubungkan satu orang.
+- Protokol umum: IPsec, WireGuard, OpenVPN.
+- VPN melindungi **perjalanannya**, bukan ujungnya. Laptop yang terinfeksi membawa infeksinya masuk lewat terowongan.
+
+**Zero trust**
+
+- Selalu verifikasi, jangan percaya karena lokasi
+- Beri hak sekecil mungkin
+- Anggap sudah ada yang masuk, jadi batasi gerakannya
+
+**PKI**: otoritas sertifikat menjamin bahwa sebuah kunci publik memang milik nama tertentu. Browser memercayai otoritas akar, otoritas akar memercayai otoritas antara, lalu situsnya. Sertifikat kedaluwarsa atau dicabut memutus rantai itu.
+
+**Malware**
+
+| Jenis | Ciri |
+|---|---|
+| Virus | menempel di berkas, butuh dijalankan |
+| Worm | menyebar sendiri lewat jaringan |
+| Trojan | menyamar sebagai program berguna |
+| Ransomware | mengenkripsi data lalu memeras |
+| Spyware | mencuri data diam-diam |
+| Rootkit | menyembunyikan diri di dalam sistem |
+
+Pertahanan terbaik untuk ransomware adalah cadangan **3-2-1**: tiga salinan, dua jenis media, satu di tempat lain. Usahakan satu salinan **luring**.
+
+**SIEM** mengumpulkan log dari banyak sumber, menyamakan formatnya, lalu mencari pola gabungan. **SOAR** menambahkan tindakan otomatis. **Honeypot** adalah umpan: tidak ada orang yang punya alasan menyentuhnya, jadi setiap sentuhan patut dicurigai.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `aturan = [("tolak", "internet", "*"), ("izin", "internet", 443)]
+
+def periksa(asal, port):
+    for aksi, a, p in aturan:
+        if a in (asal, "*") and p in (port, "*"):
+            return aksi
+    return "tolak"
+
+print("443 dari internet:", periksa("internet", 443))
+aturan.reverse()
+print("setelah urutannya dibalik:", periksa("internet", 443))`,
+      penjelasan: `Dua aturan yang sama, dua hasil yang berlawanan. Aturan izin di bawah aturan tolak **tidak akan pernah dibaca**.
+
+Kebalikannya lebih berbahaya: "izinkan semua" yang ditambahkan untuk mencoba sesuatu, lalu terlupa di baris atas. Semua aturan di bawahnya masih terlihat rapi, tetapi tidak ada yang bekerja.
+
+\`return "tolak"\` di akhir fungsi adalah **default deny**. Kalau tidak ada aturan yang cocok, jawabannya tidak.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Firewall stateful antarzona ----------
+aturan = [("izin", "internet", "dmz", 443), ("izin", "dmz", "data", 3306),
+          ("izin", "kantor", "dmz", 22), ("izin", "kantor", "internet", 443)]
+sambungan = set()
+
+def lewat(asal, tujuan, port, balasan=False):
+    if balasan:
+        return (tujuan, asal, port) in sambungan
+    for aksi, a, t, p in aturan:
+        if (a, t, p) == (asal, tujuan, port):
+            if aksi == "izin":
+                sambungan.add((asal, tujuan, port))
+            return aksi == "izin"
+    return False                                    # default deny
+
+print("== Firewall ==")
+for p in [("internet", "dmz", 443), ("dmz", "internet", 443, True), ("internet", "data", 3306),
+          ("dmz", "data", 3306), ("dmz", "kantor", 22), ("kantor", "internet", 443)]:
+    print(("%s -> %s :%d%s" % (p[0], p[1], p[2], " (balasan)" if len(p) == 4 else "")).ljust(34),
+          "LEWAT" if lewat(*p) else "ditolak")
+
+# ---------- 2. SIEM: kejadian biasa yang menjadi aneh kalau digabung ----------
+log = [(1, "vpn", "rina", "gagal"), (2, "vpn", "rina", "gagal"), (3, "vpn", "rina", "gagal"),
+       (4, "vpn", "rina", "masuk"), (6, "berkas", "rina", "unduh 4200"),
+       (7, "vpn", "budi", "gagal"), (8, "vpn", "budi", "masuk"), (9, "berkas", "budi", "unduh 12"),
+       (11, "honeypot", "10.0.0.7", "sentuh")]
+print("\n== SIEM ==")
+gagal, curiga = {}, {}
+for menit, sumber, siapa, apa in log:
+    if sumber == "vpn" and apa == "gagal":
+        gagal[siapa] = gagal.get(siapa, 0) + 1
+    elif sumber == "vpn":
+        if gagal.get(siapa, 0) >= 3:
+            curiga[siapa] = menit
+        gagal[siapa] = 0
+    elif sumber == "berkas" and siapa in curiga and int(apa.split()[1]) > 1000 and menit - curiga[siapa] <= 10:
+        print("menit", menit, "TINGGI:", siapa, "- gagal berulang, masuk, lalu mengunduh", apa.split()[1], "berkas")
+    elif sumber == "honeypot":
+        print("menit", menit, "TINGGI:", siapa, "menyentuh umpan")
+print("budi salah ketik sekali: tidak ada peringatan")
+
+# ---------- 3. Cadangan setelah ransomware ----------
+print("\n== Ransomware hari ke-10, ketahuan hari ke-13 ==")
+salinan = {"disk kedua, selalu tersambung": (True, 13), "awan dengan 30 versi": (False, 9), "disk luring mingguan": (False, 7)}
+for nama, (ikut, hari) in salinan.items():
+    print(nama.ljust(31), "ikut terenkripsi" if ikut else "bisa dipulihkan ke hari %d, hilang %d hari" % (hari, 13 - hari))`
+  },
+  output: `== Firewall ==
+internet -> dmz :443               LEWAT
+dmz -> internet :443 (balasan)     LEWAT
+internet -> data :3306             ditolak
+dmz -> data :3306                  LEWAT
+dmz -> kantor :22                  ditolak
+kantor -> internet :443            LEWAT
+
+== SIEM ==
+menit 6 TINGGI: rina - gagal berulang, masuk, lalu mengunduh 4200 berkas
+menit 11 TINGGI: 10.0.0.7 menyentuh umpan
+budi salah ketik sekali: tidak ada peringatan
+
+== Ransomware hari ke-10, ketahuan hari ke-13 ==
+disk kedua, selalu tersambung   ikut terenkripsi
+awan dengan 30 versi            bisa dipulihkan ke hari 9, hilang 4 hari
+disk luring mingguan            bisa dipulihkan ke hari 7, hilang 6 hari`,
+  proyek: [
+    {
+      nama: 'Suricata melihat satu sisi saja (tugas DVWA dan Suricata)',
+      isi: `Di tugas itu, empat rule buatanku mencatat SQL injection, XSS, CSRF, dan SYN flood ke \`fast.log\`. Setiap baris berdiri sendiri. Suricata bisa bilang "ada pola SQL injection", tetapi tidak bisa bilang apakah serangannya **berhasil**.
+
+Jawabannya ada di log lain: log peladen web menunjukkan ukuran balasannya, dan log basis data menunjukkan kueri yang dijalankan. Menyatukan ketiganya adalah tugas SIEM. Itu langkah lanjutan yang wajar setelah tugas IDS.`
+    },
+    {
+      nama: 'Aturan NAT dan firewall yang sering tertukar (Praktikum Jarkom)',
+      isi: 'Di praktikum MikroTik, laptop kelompokku bisa ke internet setelah NAT dipasang. NAT menyembunyikan alamat, dan dari luar memang sulit masuk. Tetapi NAT **bukan** firewall. Ia tidak punya aturan tentang siapa yang boleh, dan tidak menahan apa pun yang keluar. Router yang dipakai sungguhan tetap butuh aturan filter dengan "tolak" di baris terakhir.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menambahkan aturan sementara "izinkan semua" untuk mencari masalah.',
+      kenapa: 'Aturan sementara biasanya menjadi permanen karena semuanya "sudah jalan".',
+      benar: 'Buka satu port tertentu dari satu alamat, beri tanggal berakhir, lalu catat.'
+    },
+    {
+      salah: 'Menganggap jaringan dalam pasti aman.',
+      kenapa: 'Satu laptop terinfeksi bisa menjangkau semuanya tanpa hambatan.',
+      benar: 'Pisahkan zona dan tetap minta verifikasi di setiap layanan.'
+    },
+    {
+      salah: 'Menganggap VPN melindungi dari malware.',
+      kenapa: 'VPN mengamankan perjalanan data, bukan isi komputernya.',
+      benar: 'Periksa juga keadaan perangkat sebelum diberi akses.'
+    },
+    {
+      salah: 'Mengumpulkan semua log tanpa aturan korelasi.',
+      kenapa: 'Ribuan peringatan per hari membuat yang penting ikut diabaikan.',
+      benar: 'Mulai dari beberapa skenario yang jelas, lalu tambah pelan-pelan.'
+    }
+  ],
+  analogi: `Bayangkan sebuah rumah sakit.
+
+**Firewall**: pintu depan. **DMZ**: ruang tunggu, siapa pun boleh masuk, tetapi dari sana tidak bisa langsung ke ruang obat. **Zero trust**: setiap ruang butuh kartu, termasuk untuk dokter yang sudah bekerja dua puluh tahun. **VPN**: ambulans, jalur aman dari luar ke dalam.
+
+**Worm** menular lewat udara. **Virus** butuh sentuhan. **Trojan** datang memakai jas dokter.
+
+**SIEM** adalah kepala perawat yang memperhatikan bahwa tiga pasien dari tiga lantai berbeda makan di kantin yang sama.`,
+  latihan: [
+    'Tulis aturan firewall untuk toko dengan peladen web, basis data, dan kasir.',
+    'Buat dua skenario korelasi SIEM untuk aplikasi kampus.',
+    'Kelompokkan: program bajakan yang mencuri kata sandi, program yang menyebar lewat celah jaringan, dokumen berisi makro.',
+    'Rancang cadangan 3-2-1 untuk data skripsimu dengan biaya paling kecil.',
+    'Apa yang berubah untuk pegawai kalau kantor pindah dari VPN ke zero trust?'
   ]
 });

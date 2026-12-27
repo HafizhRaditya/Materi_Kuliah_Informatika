@@ -26,6 +26,11 @@
    dipakai di praktikum.
 
    Topik di sini memakai `judulLogicSyntax` menjadi "Bedah Konsep".
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - so-linux-hak-akses
+     - so-berkas-disk
    ============================================================ */
 
 TOPICS.push({
@@ -2120,3 +2125,617 @@ Dan inilah bagian yang menyesatkan: kalau kamu melihat ruangan itu, **mejanya te
   ]
 });
 
+TOPICS.push({
+  id: 'so-linux-hak-akses',
+  judul: 'Perintah Linux & Hak Akses (chmod, chown)',
+  kategori: 'sistem-operasi',
+  tag: [
+    'Linux',
+    'terminal',
+    'ls',
+    'chmod',
+    'chown',
+    'sudo',
+    'hak akses',
+    'pipa',
+    'proses',
+    'kill',
+    'mount'
+  ],
+  ringkas: 'Bekerja di terminal Linux dan membaca arti rwxr-x--- tanpa menebak.',
+  fungsi: `**Mengoperasikan komputer yang tidak punya layar.**
+
+Sebagian besar peladen web, layanan awan, dan router berjalan di Linux dan hanya bisa diatur lewat terminal. Begitu masuk ke sana, yang kamu butuhkan bukan hafal ratusan perintah, melainkan sekitar dua puluh perintah dan **satu model hak akses**.
+
+Terpakai di:
+
+- **Memasang aplikasi web** — folder unggahan harus bisa ditulis oleh peladen web, tetapi tidak oleh semua orang
+- **SSH** — kunci pribadi ditolak kalau hak aksesnya terlalu longgar
+- **Mencari masalah** — membaca log dengan \`tail\` dan \`grep\`
+- **Keamanan** — salah satu hal pertama yang dicari penyerang adalah berkas dengan hak akses ceroboh`,
+  feynman: {
+    inti: `Setiap berkas di Linux punya **satu pemilik** dan **satu grup**. Bayangkan buku harian: **pemiliknya** boleh baca dan tulis, **keluarganya** (grup) boleh baca saja, dan **orang lain** tidak boleh apa-apa.
+
+Tiga golongan itu masing-masing punya tiga izin: baca, tulis, jalankan. Angkanya 4, 2, dan 1. Boleh baca dan tulis berarti 4 + 2 = **6**. Jadi \`640\` dibaca: pemilik 6, keluarga 4, orang lain 0.
+
+Angka-angka itu tidak perlu dihafal. Cukup dijumlahkan.`,
+    istilah: [
+      {
+        awam: 'yang punya buku harian',
+        teknis: 'owner (user)'
+      },
+      {
+        awam: 'keluarganya',
+        teknis: 'group'
+      },
+      {
+        awam: 'orang di jalan',
+        teknis: 'others'
+      },
+      {
+        awam: 'boleh membaca, menulis, menjalankan',
+        teknis: 'r, w, x'
+      },
+      {
+        awam: 'orang yang pegang semua kunci',
+        teknis: 'root'
+      },
+      {
+        awam: 'meminjam kunci itu sebentar',
+        teknis: 'sudo'
+      },
+      {
+        awam: 'menyambung selang antarperintah',
+        teknis: 'pipa'
+      }
+    ],
+    uji: [
+      'Apa arti izin x pada folder, dan apa bedanya dengan pada berkas?',
+      'Kenapa chmod 777 hampir selalu jawaban yang salah?',
+      'Apa beda kill dan kill -9?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat folder bersama untuk satu grup, dan menjelaskan setiap huruf dari keluaran ls -l.',
+    alat: [
+      'Linux di VirtualBox (Debian, Ubuntu, atau Kali)',
+      'Python 3 untuk contoh kode'
+    ],
+    langkah: [
+      {
+        judul: 'Kenali tempatmu berdiri',
+        isi: '`pwd` menampilkan folder sekarang, `ls -la` isinya termasuk berkas tersembunyi, dan `cd ..` naik satu tingkat. Tekan Tab untuk melengkapi nama.'
+      },
+      {
+        judul: 'Buat, salin, pindah, hapus',
+        isi: '`mkdir latihan`, `cp a.txt b.txt`, `mv b.txt arsip/`, `rm a.txt`. Ingat: `rm` **tidak punya tempat sampah**.'
+      },
+      {
+        judul: 'Buat pengguna dan grup',
+        isi: '`sudo adduser rina`, `sudo groupadd tim`, lalu `sudo usermod -aG tim rina`. Pengguna harus keluar dan masuk lagi supaya grup barunya berlaku.'
+      },
+      {
+        judul: 'Atur kepemilikan dan izinnya',
+        isi: '`sudo chown :tim laporan.txt` lalu `sudo chmod 660 laporan.txt`. Periksa dengan `ls -l laporan.txt`. Hasilnya harus diawali `-rw-rw----`.'
+      },
+      {
+        judul: 'Uji sebagai orang lain',
+        isi: '`sudo -u rina cat laporan.txt` harus berhasil. Coba dengan pengguna di luar grup, dan harus muncul *Permission denied*. Izin yang tidak diuji belum tentu benar.'
+      },
+      {
+        judul: 'Cari lalu hentikan proses',
+        isi: 'Jalankan `sleep 1000 &`, cari dengan `ps aux`, lalu `kill` nomor PID-nya.'
+      }
+    ],
+    cek: [
+      'Kamu bisa mengubah rwxr-x--- menjadi 750 tanpa alat',
+      'Anggota grup bisa menulis, orang luar tidak',
+      'Kamu bisa menyambung minimal dua perintah dengan pipa'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Perintah yang paling sering dipakai**
+
+| Tujuan | Perintah |
+|---|---|
+| Lihat isi folder | \`ls -la\` |
+| Pindah folder | \`cd /var/log\` |
+| Buat atau hapus folder | \`mkdir -p a/b\`, \`rmdir a\` |
+| Salin, pindah, hapus | \`cp -r\`, \`mv\`, \`rm\` |
+| Baca berkas | \`cat\`, \`less\`, \`head\`, \`tail -f\` |
+| Cari berkas | \`find . -name "*.log"\` |
+| Cari isi | \`grep -r "error" .\` |
+| Lihat proses | \`ps aux\`, \`top\` |
+| Hentikan proses | \`kill PID\` |
+| Ruang disk | \`df -h\`, \`du -sh folder\` |
+| Manual | \`man ls\` |
+
+**Membaca ls -l**
+
+\`-rw-r----- 1 rina tim 2048 Mar 12 10:30 laporan.txt\`
+
+- Huruf pertama: \`-\` berkas, \`d\` folder, \`l\` tautan
+- Tiga huruf pemilik, tiga huruf grup, tiga huruf orang lain
+- Lalu jumlah tautan, pemilik, grup, ukuran, waktu, nama
+
+**Arti r, w, x**
+
+| Izin | Nilai | Pada berkas | Pada folder |
+|---|---|---|---|
+| r | 4 | membaca isi | melihat daftar nama |
+| w | 2 | mengubah isi | membuat dan menghapus berkas di dalamnya |
+| x | 1 | menjalankan | **masuk** dan menjangkau isinya |
+
+Kejutannya: untuk **menghapus** berkas, yang menentukan izin tulis pada **foldernya**, bukan pada berkasnya.
+
+**Linux hanya memeriksa satu golongan.** Kalau kamu pemiliknya, hanya izin pemilik yang dilihat, walaupun izin grup lebih longgar.
+
+**Angka yang sering muncul**
+
+- \`644\` berkas biasa, \`755\` folder dan program
+- \`600\` rahasia, misalnya kunci SSH
+- \`660\` atau \`770\` untuk kerja kelompok
+- \`777\` semua orang boleh mengubah. Hampir selalu tanda ada masalah lain yang ditutupi.
+
+**umask** menentukan izin bawaan berkas baru. Dengan umask \`022\`, berkas lahir sebagai \`644\` dan folder sebagai \`755\`.
+
+**Pipa dan pengalihan**
+
+- \`perintah1 | perintah2\` keluaran yang pertama menjadi masukan yang kedua
+- \`> berkas\` menimpa, \`>> berkas\` menambah di akhir
+- \`2>\` mengalihkan pesan galat
+
+**Proses**
+
+\`kill\` mengirim sinyal, bukan langsung membunuh. Bawaannya **SIGTERM (15)**: meminta program menutup diri dengan rapi. **SIGKILL (9)** mematikan paksa tanpa kesempatan menyimpan.
+
+**Mount** menempelkan perangkat penyimpanan ke sebuah folder. Di Linux tidak ada huruf drive. Flashdisk muncul sebagai folder, misalnya \`/mnt/usb\`. Lakukan \`umount\` sebelum mencabutnya supaya data yang masih di memori tertulis semua.`,
+  logicSyntax: [
+    {
+      bahasa: 'bash',
+      kode: String.raw`mkdir -p proyek/log
+printf 'INFO mulai\nERROR koneksi putus\nINFO ulang\nERROR waktu habis\n' > proyek/log/app.log
+printf 'INFO selesai\n' >> proyek/log/app.log
+
+grep ERROR proyek/log/app.log | wc -l
+cut -d' ' -f1 proyek/log/app.log | sort | uniq -c
+find proyek -name '*.log'`,
+      penjelasan: `Inilah cara berpikir Unix: banyak perintah kecil yang disambung.
+
+Baris \`cut | sort | uniq -c\` dibaca dari kiri: ambil kata pertama tiap baris, urutkan, lalu hitung yang sama. \`uniq\` hanya menggabungkan baris kembar yang **bersebelahan**, itulah kenapa \`sort\` wajib ada di depannya.
+
+Bedakan \`>\` dan \`>>\`. Baris kedua memakai \`>\` sehingga berkasnya dibuat baru. Baris ketiga memakai \`>>\` supaya isinya ditambah. Tertukar satu karakter saja, seluruh log lama hilang.`
+    },
+    {
+      bahasa: 'bash',
+      kode: `sudo groupadd tim
+sudo usermod -aG tim rina        # -a = TAMBAHKAN
+sudo chown :tim laporan.txt      # hanya grupnya yang diganti
+sudo chmod 660 laporan.txt
+ls -l laporan.txt`,
+      penjelasan: `Huruf \`-a\` pada \`usermod -aG\` penting. Tanpa \`-a\`, pengguna **dikeluarkan** dari semua grup tambahan lain, termasuk grup \`sudo\`. Orang bisa mengunci dirinya sendiri dengan kesalahan ini.
+
+Tanda titik dua di \`chown :tim\` berarti "pemiliknya biarkan, grupnya ganti". Bentuk lengkapnya \`chown rina:tim\`.
+
+\`chmod\` juga punya bentuk huruf: \`chmod g+w laporan.txt\` menambah izin tulis untuk grup tanpa menyentuh yang lain. Bentuk angka menetapkan semuanya sekaligus, sedangkan bentuk huruf mengubah sebagian.`
+    }
+  ],
+  kode: {
+    python: String.raw`import stat
+
+def ke_huruf(oktal, folder=False):
+    """640 -> -rw-r----- (memakai fungsi yang sama dengan ls)."""
+    jenis = stat.S_IFDIR if folder else stat.S_IFREG
+    return stat.filemode(jenis | int(oktal, 8))
+
+def ke_angka(huruf):
+    """rwxr-x--- -> 750, dihitung dengan tangan."""
+    hasil = ""
+    for i in (0, 3, 6):
+        r, w, x = huruf[i:i + 3]
+        hasil += str((4 if r != "-" else 0) + (2 if w != "-" else 0) + (1 if x != "-" else 0))
+    return hasil
+
+def boleh(orang, grup_orang, berkas, izin):
+    """Aturan Linux: hanya SATU golongan yang diperiksa."""
+    nilai = {"r": 4, "w": 2, "x": 1}[izin]
+    p, g, o = (int(c) for c in berkas["mode"])
+    if orang == "root":
+        return True, "root"
+    if orang == berkas["pemilik"]:
+        return bool(p & nilai), "pemilik"
+    if berkas["grup"] in grup_orang:
+        return bool(g & nilai), "grup"
+    return bool(o & nilai), "orang lain"
+
+print("== Angka ke huruf ==")
+for m in ("644", "600", "660", "777"):
+    print(m, ke_huruf(m))
+print("755", ke_huruf("755", folder=True), "(folder)")
+print("rwxr-x--- =", ke_angka("rwxr-x---"))
+
+print("\n== laporan.txt milik rina:tim, mode 640 ==")
+berkas = {"pemilik": "rina", "grup": "tim", "mode": "640"}
+for orang, grup in (("rina", ["rina"]), ("budi", ["budi", "tim"]), ("tono", ["tono"])):
+    for izin in "rw":
+        ya, sebab = boleh(orang, grup, berkas, izin)
+        print(orang.ljust(5), izin, "BOLEH " if ya else "DITOLAK", "sebagai", sebab)
+
+print("\n== Jebakan: pemilik lebih sempit daripada grup (mode 060) ==")
+aneh = {"pemilik": "rina", "grup": "tim", "mode": "060"}
+print("rina (juga anggota tim):", boleh("rina", ["rina", "tim"], aneh, "r"))
+print("budi (anggota tim)     :", boleh("budi", ["budi", "tim"], aneh, "r"))
+
+print("\n== umask memotong izin berkas baru ==")
+for u in ("022", "077", "002"):
+    print("umask", u, "-> berkas", format(0o666 & ~int(u, 8), "03o"),
+          "folder", format(0o777 & ~int(u, 8), "03o"))`
+  },
+  output: `== Angka ke huruf ==
+644 -rw-r--r--
+600 -rw-------
+660 -rw-rw----
+777 -rwxrwxrwx
+755 drwxr-xr-x (folder)
+rwxr-x--- = 750
+
+== laporan.txt milik rina:tim, mode 640 ==
+rina  r BOLEH  sebagai pemilik
+rina  w BOLEH  sebagai pemilik
+budi  r BOLEH  sebagai grup
+budi  w DITOLAK sebagai grup
+tono  r DITOLAK sebagai orang lain
+tono  w DITOLAK sebagai orang lain
+
+== Jebakan: pemilik lebih sempit daripada grup (mode 060) ==
+rina (juga anggota tim): (False, 'pemilik')
+budi (anggota tim)     : (True, 'grup')
+
+== umask memotong izin berkas baru ==
+umask 022 -> berkas 644 folder 755
+umask 077 -> berkas 600 folder 700
+umask 002 -> berkas 664 folder 775`,
+  proyek: [
+    {
+      nama: 'Folder untuk asisten praktikum (Praktikum Sistem Operasi, Bab 6)',
+      isi: `Tugas Bab 6 memintaku membuat pengguna, membuat grup, memasukkan pengguna ke grup itu, lalu memberi grup hak baca dan tulis pada \`test.txt\`. Urutanku: \`adduser\`, \`groupadd\`, \`usermod -aG\`, \`chown :grup\`, lalu \`chmod 660\`.
+
+Dibaca lagi sekarang, dua pilihan di situ tepat. Pertama, memakai \`-aG\` dan bukan \`-G\`. Kedua, \`660\` dan bukan \`777\`: pemilik dan grup boleh mengubah, orang lain tidak bisa membaca sama sekali.
+
+Yang belum kulakukan adalah **menguji sebagai pengguna lain**. Laporanku berhenti di \`ls -l\`, padahal itu baru menunjukkan izinnya terpasang, belum menunjukkan izinnya bekerja.`
+    },
+    {
+      nama: '"access denied" saat reboot (Praktikum Sistem Operasi, Bab 5)',
+      isi: `Di Bab 5 aku mencatat bahwa \`reboot\` tanpa \`sudo\` menghasilkan *access denied*. Itu bukan gangguan, itu sistemnya bekerja. Komputer Linux dirancang untuk dipakai banyak orang sekaligus, jadi satu pengguna biasa tidak boleh mematikan komputer yang sedang dipakai orang lain.
+
+Laporan yang sama juga memberi contoh \`kill 1234\` dan \`kill -9 1234\`. Urutan itu sebaiknya memang dipertahankan: minta dengan sopan dulu, baru paksa kalau tidak menjawab.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai chmod 777 supaya galatnya hilang.',
+      kenapa: 'Siapa pun di mesin itu, termasuk proses peladen web yang diretas, bisa mengubah atau mengganti berkasnya.',
+      benar: 'Cari tahu proses mana yang butuh akses, lalu atur pemilik atau grupnya. Biasanya cukup 640 atau 750.'
+    },
+    {
+      salah: 'Memberi izin r pada folder tanpa x.',
+      kenapa: 'Tanpa x, orang hanya melihat daftar nama dan tidak bisa membuka isinya.',
+      benar: 'Folder yang boleh dibaca membutuhkan r dan x, yaitu 5.'
+    },
+    {
+      salah: 'Langsung memakai kill -9.',
+      kenapa: 'Program tidak diberi kesempatan menyimpan data atau menghapus berkas sementara, sehingga data bisa rusak.',
+      benar: 'Coba kill biasa, tunggu beberapa detik, dan pakai -9 hanya kalau prosesnya tidak menanggapi.'
+    },
+    {
+      salah: 'Mengetik rm -rf dengan jalur yang belum diperiksa.',
+      kenapa: 'Tidak ada tempat sampah di terminal. Satu spasi yang salah tempat bisa menghapus folder yang berbeda.',
+      benar: 'Jalankan ls pada jalur yang sama lebih dulu. Kalau daftarnya benar, baru ganti ls menjadi rm.'
+    }
+  ],
+  analogi: `Bayangkan gedung kantor.
+
+- **Pemilik ruangan** punya kunci penuh.
+- **Rekan satu divisi** (grup) punya kartu yang mungkin hanya bisa membaca papan pengumuman di dalamnya.
+- **Tamu** (others) tidak bisa masuk.
+- **Satpam** (root) bisa membuka semua pintu.
+
+\`sudo\` seperti meminta satpam membukakan satu pintu, dan namamu dicatat di buku tamu. Itu lebih aman daripada semua orang membawa kunci satpam.
+
+\`chmod 777\` adalah mengganjal pintu supaya selalu terbuka. Memang tidak ada lagi yang mengeluh tidak bisa masuk. Pencuri juga tidak mengeluh.`,
+  latihan: [
+    'Ubah rwxrw-r-- menjadi angka, dan 710 menjadi huruf.',
+    'Kelompokmu punya folder /srv/tugas. Tulis perintah supaya semua anggota bisa membuat berkas di sana, dan orang luar tidak bisa melihatnya.',
+    'Berkas bermode 444 milik rina ada di folder milik rina yang bermode 755. Bisakah rina menghapusnya? Jelaskan.',
+    'Buat satu baris perintah untuk menampilkan lima alamat IP yang paling sering muncul di log akses.',
+    'Kenapa SSH menolak kunci pribadi yang bermode 644?'
+  ]
+});
+
+TOPICS.push({
+  id: 'so-berkas-disk',
+  judul: 'Sistem Berkas & Penjadwalan Disk',
+  kategori: 'sistem-operasi',
+  tag: [
+    'sistem berkas',
+    'inode',
+    'FAT',
+    'NTFS',
+    'ext4',
+    'journaling',
+    'FCFS',
+    'SSTF',
+    'SCAN',
+    'C-SCAN',
+    'disk'
+  ],
+  ringkas: 'Bagaimana nama berkas berubah menjadi lokasi di disk, dan urutan mana yang membuat disk bekerja lebih sedikit.',
+  fungsi: `**Menerjemahkan "buka skripsi.docx" menjadi "ambil blok nomor 81.204 sampai 81.219".**
+
+Disk hanya mengenal blok bernomor. Ia tidak tahu apa itu folder, nama, atau pemilik. **Sistem berkas** yang membuat semua itu.
+
+Terpakai di:
+
+- **Memformat flashdisk** — FAT32 menolak berkas di atas 4 GB, exFAT tidak
+- **Pemulihan data** — berkas yang dihapus sering masih ada, hanya catatannya yang hilang
+- **Peladen** — kehabisan inode membuat disk "penuh" padahal ruangnya masih ada
+- **Kinerja** — urutan permintaan sangat berpengaruh pada hard disk berpiringan`,
+  feynman: {
+    inti: `Bayangkan perpustakaan raksasa tanpa judul di punggung buku. Yang ada hanya nomor rak. Supaya bisa menemukan apa pun, petugas punya **buku katalog**: judul ini, halamannya tersebar di rak 12, 87, dan 88.
+
+Buku katalog itu **sistem berkas**. Menghapus berkas berarti **mencoret barisnya di katalog**. Isinya masih di rak sampai ada buku baru yang menempati.
+
+Sekarang petugasnya punya banyak permintaan: rak 90, rak 5, rak 88, rak 7. Kalau dilayani sesuai urutan datang, dia bolak-balik. Kalau disusun sekali jalan, langkahnya jauh lebih sedikit. Itulah **penjadwalan disk**.`,
+    istilah: [
+      {
+        awam: 'baris di buku katalog',
+        teknis: 'inode'
+      },
+      {
+        awam: 'rak bernomor',
+        teknis: 'blok'
+      },
+      {
+        awam: 'nama yang menunjuk ke baris katalog',
+        teknis: 'entri direktori'
+      },
+      {
+        awam: 'buku catatan "aku akan mengubah ini"',
+        teknis: 'journal'
+      },
+      {
+        awam: 'halaman yang tersebar di banyak rak',
+        teknis: 'fragmentasi'
+      },
+      {
+        awam: 'langkah petugas antar rak',
+        teknis: 'seek'
+      }
+    ],
+    uji: [
+      'Di mana nama berkas disimpan? Bukan di inode, lalu di mana?',
+      'Kenapa SSTF bisa membuat sebuah permintaan tidak pernah dilayani?',
+      'Kenapa penjadwalan seek tidak penting untuk SSD?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung pergerakan kepala disk untuk empat algoritma, dan menjelaskan apa yang terjadi saat berkas dihapus.',
+    alat: [
+      'Kertas berpetak',
+      'Python 3',
+      'Linux untuk melihat nomor inode (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Lihat inode sungguhan',
+        isi: 'Di Linux, `ls -i berkas.txt` menampilkan nomor inode dan `stat berkas.txt` menampilkan isinya. Perhatikan: **namanya tidak ada** di daftar isi inode itu sendiri.'
+      },
+      {
+        judul: 'Buat dua nama untuk satu berkas',
+        isi: '`ln berkas.txt kembaran.txt` membuat *hard link*. Kedua nama menunjuk inode yang sama. Hapus salah satunya, dan isinya tetap ada.'
+      },
+      {
+        judul: 'Gambar garis silinder',
+        isi: 'Tulis 0 sampai 199 di kertas. Tandai posisi kepala di 53, dan permintaan 98, 183, 37, 122, 14, 124, 65, 67.'
+      },
+      {
+        judul: 'Hitung FCFS',
+        isi: 'Ikuti urutan datang dan jumlahkan jaraknya. Kamu harus mendapat 640.'
+      },
+      {
+        judul: 'Hitung SSTF, SCAN, dan C-SCAN',
+        isi: 'Kerjakan di kertas dulu, baru cocokkan dengan kode. Untuk SCAN tentukan arah awalnya, karena hasilnya berbeda.'
+      },
+      {
+        judul: 'Coba kasus kelaparan',
+        isi: 'Bayangkan permintaan di dekat kepala terus berdatangan. Dengan SSTF, kapan silinder 183 dilayani?'
+      }
+    ],
+    cek: [
+      'Hitungan tanganmu cocok dengan keluaran kode',
+      'Kamu bisa menjelaskan perbedaan hard link dan symbolic link',
+      'Kamu bisa menyebut kenapa berkas terhapus bisa dipulihkan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Isi sebuah inode (keluarga ext)**
+
+- Ukuran, pemilik, grup, dan izin
+- Waktu diubah dan diakses
+- Jumlah nama yang menunjuk kepadanya
+- Letak blok datanya
+
+Yang **tidak** ada: nama berkas. Nama disimpan di **folder**, yang isinya hanyalah tabel "nama → nomor inode". Karena itu mengganti nama berkas 10 GB terjadi seketika.
+
+**Cara mencatat letak blok**
+
+| Cara | Kelebihan | Kekurangan |
+|---|---|---|
+| Berurutan | sangat cepat dibaca | sulit membesar, ruang terpecah |
+| Berantai (FAT) | mudah membesar | melompat ke tengah berkas lambat tanpa tabel |
+| Berindeks (inode) | lompat ke mana saja cepat | butuh blok indeks |
+| Extent (ext4, NTFS) | satu catatan untuk serangkaian blok | sedikit lebih rumit |
+
+**Perbandingan sistem berkas**
+
+| Nama | Umum di | Catatan |
+|---|---|---|
+| FAT32 | flashdisk lama | berkas paling besar 4 GB, tanpa hak akses |
+| exFAT | flashdisk, kartu memori | tanpa batas 4 GB yang mengganggu |
+| NTFS | Windows | hak akses dan journaling |
+| ext4 | Linux | extent dan journaling |
+
+**Journaling.** Sebelum mengubah struktur, sistem menulis rencananya ke jurnal. Kalau listrik padam di tengah jalan, saat menyala ia membaca jurnal lalu menyelesaikan atau membatalkan. Gagasannya sama dengan transaksi di basis data.
+
+**Penjadwalan disk**
+
+Pada hard disk berpiringan, waktu terbesar habis untuk menggerakkan kepala (*seek*) dan menunggu piringan berputar.
+
+| Algoritma | Cara | Catatan |
+|---|---|---|
+| FCFS | sesuai urutan datang | adil, tetapi boros gerak |
+| SSTF | yang terdekat dulu | hemat, tetapi yang jauh bisa kelaparan |
+| SCAN | menyapu bolak-balik seperti lift | tidak ada yang kelaparan |
+| C-SCAN | menyapu satu arah, lalu kembali ke awal | waktu tunggu lebih merata |
+| LOOK dan C-LOOK | seperti SCAN, tetapi berbalik di permintaan terakhir | tidak jalan sampai ujung percuma |
+
+**SSD tidak punya kepala bergerak**, jadi jarak tidak berarti. Yang penting di sana antrean paralel dan pemerataan penulisan. Linux sering memakai penjadwal \`none\` untuk NVMe.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def fcfs(kepala, permintaan):
+    total = 0
+    for p in permintaan:
+        total += abs(p - kepala)
+        kepala = p
+    return total
+
+print(fcfs(53, [98, 183, 37, 122, 14, 124, 65, 67]))`,
+      penjelasan: `Yang dijumlahkan adalah **jarak**, jadi \`abs\` wajib ada. Tanpa itu, gerakan ke kiri mengurangi total dan hasilnya hanya selisih posisi awal dan akhir.
+
+\`kepala = p\` sama pentingnya. Setelah melayani satu permintaan, kepala **berada di sana**, bukan kembali ke 53. Lupa baris ini adalah kesalahan yang paling sering muncul di jawaban ujian.`
+    },
+    {
+      bahasa: 'bash',
+      kode: `echo "isi penting" > asli.txt
+ln asli.txt kembaran.txt
+ls -l asli.txt | cut -d' ' -f2
+rm asli.txt
+cat kembaran.txt`,
+      penjelasan: `Angka yang ditampilkan \`ls -l\` di kolom kedua adalah **jumlah nama** untuk inode itu: 2.
+
+Perintah \`rm\` sebenarnya menghapus **nama**, bukan isi. Panggilan sistem di baliknya memang bernama \`unlink\`. Isi baru dibebaskan setelah jumlah nama mencapai nol **dan** tidak ada program yang masih membukanya.
+
+Ini menjelaskan kejadian yang membingungkan di peladen: log besar sudah dihapus, tetapi ruang disk tidak bertambah. Programnya masih memegang berkas itu.`
+    }
+  ],
+  kode: {
+    python: String.raw`def fcfs(kepala, minta):
+    return list(minta)
+
+def sstf(kepala, minta):
+    sisa, urut = list(minta), []
+    while sisa:
+        dekat = min(sisa, key=lambda p: (abs(p - kepala), p))
+        sisa.remove(dekat)
+        urut.append(dekat)
+        kepala = dekat
+    return urut
+
+def scan(kepala, minta, ujung=0):
+    """Menyapu ke arah 0 sampai ujung, lalu berbalik."""
+    kiri = sorted((p for p in minta if p <= kepala), reverse=True)
+    kanan = sorted(p for p in minta if p > kepala)
+    return kiri + ([ujung] if kanan else []) + kanan
+
+def look(kepala, minta):
+    """Seperti SCAN, tetapi berbalik di permintaan terakhir."""
+    return [p for p in scan(kepala, minta, None) if p is not None]
+
+def c_scan(kepala, minta, maks=199):
+    """Menyapu ke arah atas, melompat ke 0, menyapu ke atas lagi."""
+    kanan = sorted(p for p in minta if p >= kepala)
+    kiri = sorted(p for p in minta if p < kepala)
+    return kanan + ([maks, 0] if kiri else []) + kiri
+
+def jarak(kepala, urut):
+    total = 0
+    for p in urut:
+        total += abs(p - kepala)
+        kepala = p
+    return total
+
+kepala = 53
+minta = [98, 183, 37, 122, 14, 124, 65, 67]
+print("kepala di", kepala, "permintaan", minta, "\n")
+for nama, f in (("FCFS", fcfs), ("SSTF", sstf), ("SCAN", scan), ("LOOK", look), ("C-SCAN", c_scan)):
+    urut = f(kepala, minta)
+    print(nama.ljust(7), "jarak", str(jarak(kepala, urut)).rjust(4), " ", urut)
+
+# Inode mini: nama ada di folder, isi ada di inode
+print("\n== Hapus berkas = hapus nama ==")
+inode = {7: {"nama": 2, "blok": [12, 87, 88]}}
+folder = {"skripsi.docx": 7, "cadangan.docx": 7}
+for hapus in ("skripsi.docx", "cadangan.docx"):
+    n = folder.pop(hapus)
+    inode[n]["nama"] -= 1
+    status = "blok dibebaskan (isinya masih di disk)" if inode[n]["nama"] == 0 else "isi masih terpakai"
+    print("hapus", hapus.ljust(14), "sisa nama", inode[n]["nama"], "->", status)`
+  },
+  output: `kepala di 53 permintaan [98, 183, 37, 122, 14, 124, 65, 67] 
+
+FCFS    jarak  640   [98, 183, 37, 122, 14, 124, 65, 67]
+SSTF    jarak  236   [65, 67, 37, 14, 98, 122, 124, 183]
+SCAN    jarak  236   [37, 14, 0, 65, 67, 98, 122, 124, 183]
+LOOK    jarak  208   [37, 14, 65, 67, 98, 122, 124, 183]
+C-SCAN  jarak  382   [65, 67, 98, 122, 124, 183, 199, 0, 14, 37]
+
+== Hapus berkas = hapus nama ==
+hapus skripsi.docx   sisa nama 1 -> isi masih terpakai
+hapus cadangan.docx  sisa nama 0 -> blok dibebaskan (isinya masih di disk)`,
+  proyek: [
+    {
+      nama: 'Mount di laporanku (Praktikum Sistem Operasi, Bab 6)',
+      isi: 'Di laporan Bab 6 aku menjelaskan mount sebagai mengaitkan perangkat ke sistem berkas, dan unmount supaya tidak ada data yang sedang ditulis saat perangkat dilepas. Penjelasannya benar, dan sekarang alasannya lebih jelas: sistem operasi **menunda penulisan** di memori supaya cepat. Tombol "Safely Remove" di Windows melakukan hal yang sama, yaitu memaksa sisa tulisan itu turun ke disk.'
+    },
+    {
+      nama: 'Isi yang bertahan setelah dihapus (Komputer Forensik)',
+      isi: 'Materi carving di mata kuliah Komputer Forensik bertumpu penuh pada halaman ini. Karena penghapusan hanya mencoret katalog, alat forensik bisa memindai blok mentah dan mengenali berkas dari tanda pembukanya. Dua mata kuliah melihat hal yang sama dari sisi berlawanan: sistem operasi menganggap blok itu **kosong**, forensik menganggapnya **bukti**.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira nama berkas disimpan di dalam berkas atau inode.',
+      kenapa: 'Karena di layar nama dan isi selalu tampil bersama. Padahal satu inode bisa punya beberapa nama.',
+      benar: 'Nama ada di folder sebagai pasangan nama dan nomor inode.'
+    },
+    {
+      salah: 'Menghitung jarak selalu dari posisi awal kepala.',
+      kenapa: 'Setelah melayani permintaan, kepala tetap di posisi itu. Menghitung dari titik awal terus-menerus menghasilkan total yang salah.',
+      benar: 'Perbarui posisi kepala setiap selesai satu permintaan.'
+    },
+    {
+      salah: 'Mencampur SCAN dan LOOK dalam satu jawaban.',
+      kenapa: 'SCAN berjalan sampai ujung disk, sedangkan LOOK berbalik di permintaan terakhir. Banyak buku menyebut keduanya "SCAN", sehingga hasilnya berbeda.',
+      benar: 'Tulis varian mana yang dipakai dan arah awalnya, sebelum menghitung.'
+    },
+    {
+      salah: 'Melakukan defragmentasi pada SSD.',
+      kenapa: 'SSD tidak punya kepala bergerak, jadi tidak ada seek yang dihemat. Yang terjadi hanya penulisan tambahan yang mengurangi umurnya.',
+      benar: 'Biarkan sistem menjalankan TRIM.'
+    }
+  ],
+  analogi: `Penjadwalan disk persis seperti **lift gedung**.
+
+- **FCFS**: lift menuruti urutan tombol ditekan. Lantai 9, lalu 1, lalu 8, lalu 2. Adil, dan semua orang kesal.
+- **SSTF**: lift selalu ke lantai terdekat. Kalau lantai 2, 3, dan 4 ramai terus, orang di lantai 20 menunggu selamanya.
+- **SCAN**: lift naik sampai atas sambil berhenti di jalan, lalu turun. Inilah lift sungguhan, dan karena itu algoritma ini disebut juga *elevator algorithm*.
+- **C-SCAN**: lift hanya mengangkut saat naik, lalu turun kosong ke dasar. Kedengarannya boros, tetapi waktu tunggu tiap lantai jadi lebih merata.`,
+  latihan: [
+    'Kepala di 100, permintaan 55, 58, 39, 18, 90, 160, 150, 38, 184. Hitung jarak FCFS, SSTF, dan LOOK ke arah kecil.',
+    'Buat contoh permintaan yang membuat SSTF memakai jarak lebih jauh daripada SCAN.',
+    'Flashdisk FAT32 32 GB masih kosong, tetapi menolak film 5 GB. Jelaskan dan beri solusinya.',
+    'Peladen menampilkan "No space left on device" padahal df menunjukkan sisa 40%. Apa yang mungkin habis?',
+    'Jelaskan persamaan journaling pada sistem berkas dengan transaksi pada basis data.'
+  ]
+});

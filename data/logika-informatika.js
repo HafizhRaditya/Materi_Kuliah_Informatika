@@ -8,6 +8,10 @@
 
    Contoh kode diutamakan Python, mengikuti bahasa yang dipakai
    di Praktikum Alpro.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - logika-bentuk-normal
    ============================================================ */
 
 TOPICS.push({
@@ -4315,5 +4319,276 @@ Dan karena Python punya tipe \`set\` bawaan dengan operator yang mirip notasi ma
     'Terjemahkan tiap operasi himpunan ke operator logika yang sesuai, lalu tuliskan hukum logika pasangannya untuk `A ∩ (B ∪ C) = (A∩B) ∪ (A∩C)`.',
     'Kerjakan soal nomor 1 secara manual, lalu periksa jawabanmu dengan tipe `set` di Python. Kalau berbeda, telusuri operasi mana yang keliru.',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri kenapa `|A ∪ B|` tidak sama dengan `|A| + |B|`, memakai contoh pendataan anggota organisasi.'
+  ]
+});
+
+TOPICS.push({
+  id: 'logika-bentuk-normal',
+  judul: 'Bentuk Normal (CNF, DNF) & Resolusi',
+  kategori: 'logika',
+  tag: [
+    'CNF',
+    'DNF',
+    'bentuk normal',
+    'klausa',
+    'literal',
+    'resolusi',
+    'Prolog',
+    'SAT'
+  ],
+  ringkas: 'Mengubah rumus logika apa pun ke satu bentuk baku, supaya mesin bisa membuktikannya dengan satu aturan saja.',
+  fungsi: `**Membuat logika bisa dikerjakan komputer.**
+
+Manusia membuktikan dengan memilih aturan yang cocok. Mesin tidak punya perasaan "cocok". Karena itu rumusnya dirapikan dulu ke bentuk baku, lalu satu aturan bernama **resolusi** dipakai berulang-ulang.
+
+Terpakai di:
+
+- **Merancang rangkaian digital** — tabel kebenaran langsung menjadi rumus
+- **SAT solver** — memeriksa cip, menyusun jadwal, menyelesaikan ketergantungan paket
+- **Prolog** — bahasa pemrograman yang seluruh jalannya adalah resolusi
+- **Kecerdasan buatan** — menarik kesimpulan dari kumpulan fakta`,
+  feynman: {
+    inti: `**DNF** seperti daftar resep yang bisa membuatmu kenyang: "(nasi **dan** ayam) **atau** (roti **dan** telur)". Satu resep saja cukup.
+
+**CNF** seperti syarat masuk: "(KTP **atau** SIM) **dan** (tiket **atau** undangan)". **Semua** baris harus dipenuhi.
+
+**Resolusi** seperti mencoret. Temanmu bilang "Hari ini hujan atau aku ke pantai". Kamu tahu "Hari ini tidak hujan". Coret hujannya, tersisa "aku ke pantai".
+
+Untuk membuktikan sesuatu, mesin melakukan trik: **anggap itu salah**, lalu coret terus. Kalau akhirnya tidak tersisa apa pun, anggapannya mustahil. Berarti pernyataannya benar.`,
+    istilah: [
+      {
+        awam: 'satu syarat tunggal atau lawannya',
+        teknis: 'literal'
+      },
+      {
+        awam: 'satu baris syarat masuk',
+        teknis: 'klausa'
+      },
+      {
+        awam: 'semua baris harus dipenuhi',
+        teknis: 'CNF'
+      },
+      {
+        awam: 'satu resep saja cukup',
+        teknis: 'DNF'
+      },
+      {
+        awam: 'mencoret yang berlawanan',
+        teknis: 'resolusi'
+      },
+      {
+        awam: 'tidak tersisa apa pun',
+        teknis: 'klausa kosong'
+      }
+    ],
+    uji: [
+      'Dari tabel kebenaran, baris mana yang dipakai untuk membuat DNF, dan mana untuk CNF?',
+      'Kenapa pembuktian resolusi dimulai dengan menyangkal kesimpulannya?',
+      'Apa arti klausa kosong?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengubah rumus menjadi CNF, lalu membuktikan sebuah argumen dengan resolusi di kertas.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Buat tabel kebenarannya',
+        isi: 'Mulai dari dua atau tiga variabel saja.'
+      },
+      {
+        judul: 'Tulis DNF dari baris yang benar',
+        isi: 'Setiap baris bernilai B menjadi satu kelompok "dan". Gabungkan semua kelompok dengan "atau".'
+      },
+      {
+        judul: 'Tulis CNF dengan hukum logika',
+        isi: 'Hilangkan panah, dorong "tidak" ke dalam dengan De Morgan, lalu sebarkan "atau" ke dalam "dan".'
+      },
+      {
+        judul: 'Siapkan pembuktian',
+        isi: 'Tulis semua premis sebagai klausa. Tambahkan **ingkaran** dari kesimpulan.'
+      },
+      {
+        judul: 'Coret pasangan yang berlawanan',
+        isi: 'Ambil dua klausa yang memuat p dan ¬p. Gabungkan sisanya menjadi klausa baru.'
+      },
+      {
+        judul: 'Berhenti',
+        isi: 'Klausa kosong berarti terbukti. Kalau tidak ada klausa baru lagi, argumennya tidak sah.'
+      }
+    ],
+    cek: [
+      'CNF dan rumus aslinya punya tabel kebenaran yang sama',
+      'Setiap langkah resolusi hanya mencoret satu pasang',
+      'Kamu bisa menjelaskan apa yang sebenarnya dibuktikan klausa kosong'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Istilahnya**
+
+- **Literal**: p atau ¬p
+- **Klausa**: literal yang disambung ∨, misalnya p ∨ ¬q
+- **CNF**: klausa yang disambung ∧
+- **DNF**: kelompok ∧ yang disambung ∨
+
+**Langkah menuju CNF**
+
+- Ganti p ↔ q dengan (p → q) ∧ (q → p)
+- Ganti p → q dengan ¬p ∨ q
+- Dorong ¬ ke dalam: ¬(p ∧ q) menjadi ¬p ∨ ¬q
+- Hapus ingkaran ganda
+- Sebarkan: p ∨ (q ∧ r) menjadi (p ∨ q) ∧ (p ∨ r)
+
+**Dari tabel kebenaran**
+
+| | Baris yang dipakai | Cara menulisnya |
+|---|---|---|
+| DNF | bernilai benar | nilai B ditulis p, nilai S ditulis ¬p, disambung ∧ |
+| CNF | bernilai salah | **dibalik**: B ditulis ¬p, S ditulis p, disambung ∨ |
+
+**Aturan resolusi**
+
+Dari \`A ∨ p\` dan \`B ∨ ¬p\` disimpulkan \`A ∨ B\`. Modus ponens dan silogisme hipotetis sebenarnya kasus khusus dari aturan ini.
+
+**Kenapa disangkal dulu?** Membuktikan "premis → kesimpulan" sama dengan membuktikan bahwa "premis ∧ ¬kesimpulan" mustahil. Klausa kosong adalah tanda mustahil itu: tidak ada satu pun nilai yang bisa memenuhinya.
+
+**Klausa Horn dan Prolog**
+
+Klausa dengan paling banyak satu literal positif disebut **klausa Horn**. Bentuk ¬a ∨ ¬b ∨ c sama dengan "jika a dan b maka c". Dalam Prolog ditulis \`c :- a, b.\` Pembatasan ini membuat pencariannya jauh lebih cepat.
+
+Mencari nilai yang memenuhi CNF secara umum adalah persoalan **SAT**, persoalan pertama yang terbukti NP-complete.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def resolusi(a, b):
+    hasil = []
+    for lit in a:
+        lawan = lit[1:] if lit[0] == "-" else "-" + lit
+        if lawan in b:
+            hasil.append((a - {lit}) | (b - {lawan}))
+    return hasil
+
+print(resolusi({"hujan", "pantai"}, {"-hujan"}))
+print(resolusi({"p"}, {"-p"}))`,
+      penjelasan: `Klausa disimpan sebagai **himpunan**, bukan daftar. Urutannya tidak penting, dan literal kembar otomatis menyatu. p ∨ p memang sama dengan p.
+
+Baris kedua menghasilkan \`set()\`, yaitu klausa kosong. Artinya p dan ¬p tidak bisa benar bersamaan.
+
+Yang dicoret hanya **satu pasang** setiap kali. Mencoret dua pasang sekaligus adalah kesalahan paling umum di ujian: dari p ∨ q dan ¬p ∨ ¬q **tidak** bisa disimpulkan klausa kosong.`
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import product
+
+imp = lambda a, b: (not a) or b
+rumus = lambda p, q, r: imp(p, q) and imp(q, r)     # (p -> q) dan (q -> r)
+V = ["p", "q", "r"]
+
+dnf, cnf = [], []
+for nilai in product([True, False], repeat=3):
+    if rumus(*nilai):
+        dnf.append("(" + " & ".join(v if n else "-" + v for v, n in zip(V, nilai)) + ")")
+    else:
+        cnf.append("(" + " | ".join("-" + v if n else v for v, n in zip(V, nilai)) + ")")
+print("DNF, dari", len(dnf), "baris benar:\n ", " | ".join(dnf))
+print("CNF, dari", len(cnf), "baris salah:\n ", " & ".join(cnf))
+print("CNF yang sudah disederhanakan: (-p | q) & (-q | r)")
+sama = all(rumus(p, q, r) == ((not p or q) and (not q or r)) for p, q, r in product([True, False], repeat=3))
+print("sama dengan rumus asli:", sama)
+
+def lawan(l):
+    return l[1:] if l[0] == "-" else "-" + l
+
+def tulis(k):
+    return " | ".join(sorted(k, key=lambda l: l.strip("-"))) or "KOSONG"
+
+def buktikan(premis, kesimpulan):
+    klausa = [frozenset(k.split()) for k in premis] + [frozenset([lawan(kesimpulan)])]
+    ada, i = set(klausa), 0
+    for k in klausa:
+        print("  ", tulis(k))
+    while i < len(klausa):
+        for j in range(i):
+            for l in sorted(klausa[i]):
+                if lawan(l) in klausa[j]:
+                    baru = (klausa[i] - {l}) | (klausa[j] - {lawan(l)})
+                    if baru in ada or any(lawan(x) in baru for x in baru):
+                        continue
+                    print("   [%s] + [%s] -> %s" % (tulis(klausa[j]), tulis(klausa[i]), tulis(baru)))
+                    if not baru:
+                        return True
+                    ada.add(baru)
+                    klausa.append(baru)
+        i += 1
+    return False
+
+print("\nJika hujan maka basah. Jika basah maka licin. Hujan. Apakah licin?")
+print("  TERBUKTI" if buktikan(["-hujan basah", "-basah licin", "hujan"], "licin") else "  tidak terbukti")
+print("\nJika hujan maka basah. Basah. Apakah hujan?")
+print("  TERBUKTI" if buktikan(["-hujan basah", "basah"], "hujan") else "  tidak terbukti: basah bisa karena sebab lain")`
+  },
+  output: `DNF, dari 4 baris benar:
+  (p & q & r) | (-p & q & r) | (-p & -q & r) | (-p & -q & -r)
+CNF, dari 4 baris salah:
+  (-p | -q | r) & (-p | q | -r) & (-p | q | r) & (p | -q | r)
+CNF yang sudah disederhanakan: (-p | q) & (-q | r)
+sama dengan rumus asli: True
+
+Jika hujan maka basah. Jika basah maka licin. Hujan. Apakah licin?
+   basah | -hujan
+   -basah | licin
+   hujan
+   -licin
+   [basah | -hujan] + [-basah | licin] -> -hujan | licin
+   [basah | -hujan] + [hujan] -> basah
+   [-basah | licin] + [-licin] -> -basah
+   [hujan] + [-hujan | licin] -> licin
+   [-licin] + [-hujan | licin] -> -hujan
+   [basah] + [-basah] -> KOSONG
+  TERBUKTI
+
+Jika hujan maka basah. Basah. Apakah hujan?
+   basah | -hujan
+   basah
+   -hujan
+  tidak terbukti: basah bisa karena sebab lain`,
+  proyek: [
+    {
+      nama: 'Log kosong, dibuktikan mesin (Praktikum Basis Data, pertemuan 8)',
+      isi: `Di topik inferensi ada ceritaku tentang trigger: "kalau trigger rusak, log kosong. Log kosong. Berarti trigger rusak." Bentuknya persis contoh kedua di kode: dari p → q dan q, disimpulkan p.
+
+Resolusi menolaknya tanpa perlu paham soal trigger. Klausanya ¬rusak ∨ kosong, kosong, dan ¬rusak (ingkaran kesimpulan). Tidak ada satu pun pasangan yang bisa dicoret. Mesin berhenti, dan jawabannya "tidak terbukti".`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mencoret dua pasang literal dalam satu langkah.',
+      kenapa: 'p ∨ q dan ¬p ∨ ¬q bisa benar bersamaan, misalnya saat p benar dan q salah. Jadi tidak ada pertentangan.',
+      benar: 'Coret satu pasang saja per langkah.'
+    },
+    {
+      salah: 'Lupa menyangkal kesimpulan.',
+      kenapa: 'Yang diperiksa menjadi "apakah premisnya bertentangan", bukan "apakah kesimpulannya mengikuti".',
+      benar: 'Tambahkan ingkaran kesimpulan sebagai klausa terakhir.'
+    },
+    {
+      salah: 'Menulis CNF dari baris yang bernilai benar.',
+      kenapa: 'CNF bekerja dengan melarang keadaan yang salah, bukan mendaftar yang benar.',
+      benar: 'Pakai baris salah, dan balik tanda setiap variabelnya.'
+    }
+  ],
+  analogi: `Bayangkan detektif dengan satu trik saja.
+
+Ia tidak menebak pelakunya. Ia berkata, "Anggap si koki **tidak** bersalah," lalu menaruh semua kesaksian di meja. Setiap kali dua kesaksian saling meniadakan, ia mencoretnya. Kalau akhirnya ada pertentangan yang tidak bisa dijelaskan, anggapan awalnya pasti keliru.
+
+**CNF** adalah syarat supaya trik itu jalan: semua kesaksian harus ditulis di kartu dengan format yang sama.`,
+  latihan: [
+    'Ubah p → (q ∧ r) menjadi CNF, lalu periksa dengan tabel kebenaran.',
+    'Tulis DNF dan CNF dari XOR dua variabel.',
+    'Buktikan dengan resolusi: p ∨ q, p → r, q → r, maka r.',
+    'Kenapa DNF mudah diperiksa bisa dipenuhi atau tidak, sedangkan CNF sulit?',
+    'Tulis "jika lapar dan punya uang maka beli makan" sebagai klausa Horn dan sebagai aturan Prolog.'
   ]
 });

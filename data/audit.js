@@ -37,6 +37,10 @@
    "Keamanan Aplikasi Web" (Pemrograman Web II); normalisasi
    dan constraint basis data di Basis Data; SDLC di Rekayasa
    Perangkat Lunak; pengujian perangkat lunak di UKPL.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - audit-coso-itgc
    ============================================================ */
 
 TOPICS.push({
@@ -5391,5 +5395,233 @@ Hasilnya bukan satu angka, melainkan **profil**: dasar kuat, formasi cukup, anal
     'Untuk kampus rekaan dengan lanskap ancaman tinggi dan banyak aplikasi buatan sendiri, objektif apa yang kamu prioritaskan? Jelaskan dari design factor.',
     'Tetapkan target capability untuk lima objektif dengan skor kepentingan 85, 70, 45, 30, dan 10.',
     'Ambil satu artikel audit COBIT 2019, lalu periksa apakah capability-nya dinilai dari bukti per aktivitas atau dari kuesioner.'
+  ]
+});
+
+TOPICS.push({
+  id: 'audit-coso-itgc',
+  judul: 'COSO, ITGC & Pengendalian Umum TI',
+  kategori: 'audit',
+  tag: [
+    'COSO',
+    'ITGC',
+    'pengendalian umum',
+    'manajemen perubahan',
+    'akses logis',
+    'ITIL'
+  ],
+  ringkas: 'Kerangka pengendalian yang dipakai seluruh perusahaan, dan empat kendali TI yang selalu diperiksa auditor.',
+  fungsi: `**Menjelaskan kenapa auditor memeriksa ruang server sebelum memeriksa laporan keuangan.**
+
+Angka di laporan berasal dari aplikasi. Kalau siapa pun bisa mengubah programnya tanpa jejak, perhitungan yang benar hari ini tidak menjamin apa pun untuk besok. **ITGC** memastikan tanah tempat aplikasi itu berdiri cukup kokoh. **COSO** adalah kerangka besarnya.
+
+Terpakai di:
+
+- **Audit laporan keuangan** — auditor TI menguji ITGC lebih dulu
+- **Perusahaan terbuka** — COSO paling umum dipakai sebagai acuan pengendalian internal
+- **Menyusun program audit** — tahu harus mulai dari mana`,
+  feynman: {
+    inti: `Kamu menitipkan uang ke warung, dan pemiliknya menunjukkan buku catatan yang rapi.
+
+Sebelum percaya bukunya, kamu bertanya: siapa yang memegang kunci laci? Siapa yang boleh mencoret buku? Kalau bukunya hilang, ada salinannya? **Itulah ITGC.** Kalau jawabannya "siapa saja boleh", buku yang rapi pun tidak berarti.
+
+**COSO** bertanya lebih luas: apakah pemiliknya jujur, tahu risikonya, punya aturan, menyampaikannya ke pegawai, dan sesekali memeriksa?`,
+    istilah: [
+      {
+        awam: '"siapa yang boleh mencoret buku?"',
+        teknis: 'pengendalian akses'
+      },
+      {
+        awam: '"siapa yang boleh mengganti aturannya?"',
+        teknis: 'manajemen perubahan'
+      },
+      {
+        awam: '"ada salinannya?"',
+        teknis: 'operasi dan cadangan'
+      },
+      {
+        awam: 'suasana jujur di warung',
+        teknis: 'lingkungan pengendalian'
+      },
+      {
+        awam: 'memeriksa sesekali',
+        teknis: 'pemantauan'
+      }
+    ],
+    uji: [
+      'Kenapa ITGC yang lemah membuat pengendalian aplikasi tidak bisa diandalkan?',
+      'Apa lima komponen COSO?',
+      'Kenapa pengembang tidak boleh memasang kodenya sendiri ke produksi?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menguji empat area ITGC dengan data sungguhan, dan menempatkan setiap temuan di komponen COSO.',
+    alat: [
+      'Daftar pengguna, daftar pegawai, dan daftar perubahan (boleh karangan)',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan aplikasi yang penting',
+        isi: 'ITGC hanya diuji untuk sistem yang memengaruhi angka atau layanan penting.'
+      },
+      {
+        judul: 'Uji akses',
+        isi: 'Cocokkan akun aktif dengan daftar pegawai. Akun tanpa pemilik adalah temuan.'
+      },
+      {
+        judul: 'Uji perubahan',
+        isi: 'Untuk setiap perubahan di produksi, cari permintaan, uji, dan persetujuannya. Bandingkan juga pembuat dan pemasangnya.'
+      },
+      {
+        judul: 'Uji operasi',
+        isi: 'Minta catatan cadangan **dan bukti pemulihannya**. Cadangan yang tidak pernah dicoba belum terbukti ada.'
+      },
+      {
+        judul: 'Petakan ke COSO',
+        isi: 'Tulis komponen mana yang gagal. Sering kali bukan aktivitasnya, melainkan pemantauannya.'
+      }
+    ],
+    cek: [
+      'Setiap temuan punya bukti berupa baris data',
+      'Kamu memeriksa dari sistem ke dokumen, bukan sebaliknya',
+      'Dampak ke aplikasi disebutkan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**COSO Internal Control (2013)**: lima komponen dan 17 prinsip
+
+| Komponen | Pertanyaannya |
+|---|---|
+| Lingkungan pengendalian | apakah pimpinan memberi contoh? |
+| Penilaian risiko | apa yang bisa salah? |
+| Aktivitas pengendalian | apa yang mencegahnya? |
+| Informasi dan komunikasi | apakah orang yang tepat tahu? |
+| Pemantauan | apakah masih berjalan? |
+
+Tujuannya tiga: operasi, pelaporan, dan kepatuhan. COSO juga punya kerangka terpisah untuk manajemen risiko perusahaan (ERM, 2017).
+
+**ITGC: empat area yang lazim diperiksa**
+
+| Area | Contoh uji |
+|---|---|
+| Akses ke program dan data | akun mantan pegawai, akun bersama, hak admin |
+| Perubahan program | izin, uji, pemisahan pembuat dan pemasang |
+| Pengembangan program | persetujuan tahap, uji penerimaan, pemindahan data |
+| Operasi komputer | cadangan, pemulihan, pekerjaan terjadwal yang gagal |
+
+**Hubungannya dengan pengendalian aplikasi**
+
+Kendali aplikasi otomatis, misalnya "total harus sama dengan rincian", cukup diuji **sekali**, dengan syarat ITGC kuat. Alasannya, program yang tidak berubah akan bekerja sama besok. Kalau ITGC lemah, alasan itu runtuh, dan auditor harus menguji lebih banyak transaksi.
+
+**Siapa memakai apa**
+
+| Kerangka | Untuk |
+|---|---|
+| COSO | pengendalian internal seluruh organisasi |
+| COBIT | tata kelola dan manajemen TI |
+| ISO/IEC 27001 | manajemen keamanan informasi |
+| ITIL | menjalankan layanan TI sehari-hari |
+
+Keempatnya saling melengkapi. COSO meminta ada pengendalian, COBIT merincinya untuk TI, dan ITIL memberi cara menjalankannya.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `SELECT a.akun, a.peran
+FROM (SELECT 'rina' AS akun, 'kasir' AS peran UNION ALL SELECT 'budi', 'admin' UNION ALL SELECT 'gudang', 'staf') a
+LEFT JOIN (SELECT 'rina' AS akun UNION ALL SELECT 'sari') p ON p.akun = a.akun
+WHERE p.akun IS NULL;`,
+      penjelasan: `Arah gabungannya menentukan apa yang ditemukan.
+
+Dimulai dari **akun**, lalu dicari pegawainya. Yang tidak punya pasangan adalah akun yatim: \`budi\` yang sudah keluar, dan \`gudang\` yang dipakai bersama.
+
+Kalau dibalik, dimulai dari pegawai, yang ditemukan hanyalah Sari yang belum punya akun. Itu ketidaknyamanan, bukan risiko. Auditor sering salah arah di sini, lalu menulis "tidak ada temuan".`
+    }
+  ],
+  kode: {
+    python: String.raw`from datetime import date
+
+pegawai = {"rina": None, "sari": None, "budi": date(2026, 9, 30)}      # nilai = tanggal keluar
+akun = [("rina", "kasir", date(2026, 11, 20)), ("budi", "admin", date(2026, 10, 14)),
+        ("gudang", "staf", date(2026, 11, 21)), ("sari", "staf", date(2026, 5, 2))]
+perubahan = [("P-01", "rilis pajak", "andi", "dewi", True, True),
+             ("P-02", "ubah diskon", "andi", "andi", True, True),
+             ("P-03", "perbaikan malam", "dewi", "andi", False, False)]
+cadangan = [("harian", True, None), ("mingguan", True, date(2026, 3, 1))]
+hari_ini = date(2026, 11, 30)
+temuan = []
+
+def catat(area, isi, coso):
+    temuan.append((area, isi, coso))
+
+for nama, peran, terakhir in akun:
+    if nama not in pegawai:
+        catat("Akses", "akun '%s' tidak punya pemilik" % nama, "Aktivitas pengendalian")
+    elif pegawai[nama] and terakhir > pegawai[nama]:
+        catat("Akses", "'%s' (%s) masuk %d hari setelah keluar" % (nama, peran, (terakhir - pegawai[nama]).days),
+              "Aktivitas pengendalian")
+    elif (hari_ini - terakhir).days > 90:
+        catat("Akses", "'%s' tidak dipakai %d hari" % (nama, (hari_ini - terakhir).days), "Pemantauan")
+
+for no, isi, pembuat, pemasang, disetujui, diuji in perubahan:
+    if pembuat == pemasang:
+        catat("Perubahan", "%s dibuat dan dipasang orang yang sama" % no, "Aktivitas pengendalian")
+    if not (disetujui and diuji):
+        catat("Perubahan", "%s tanpa persetujuan atau uji" % no, "Informasi dan komunikasi")
+
+for nama, jalan, dicoba in cadangan:
+    if dicoba is None:
+        catat("Operasi", "cadangan %s belum pernah dipulihkan" % nama, "Pemantauan")
+
+print("Temuan ITGC per", hari_ini)
+for area, isi, coso in temuan:
+    print("- %-9s %-46s [%s]" % (area, isi, coso))
+
+serius = [t for t in temuan if t[0] == "Perubahan" or "setelah keluar" in t[1]]
+sampel = 25 if serius else 1            # angka contoh, tiap kantor audit punya tabelnya
+print("\nTemuan serius:", len(serius))
+print("Kendali otomatis di aplikasi: uji", sampel, "transaksi", "(ITGC lemah)" if serius else "(ITGC kuat)")`
+  },
+  output: `Temuan ITGC per 2026-11-30
+- Akses     'budi' (admin) masuk 14 hari setelah keluar    [Aktivitas pengendalian]
+- Akses     akun 'gudang' tidak punya pemilik              [Aktivitas pengendalian]
+- Akses     'sari' tidak dipakai 212 hari                  [Pemantauan]
+- Perubahan P-02 dibuat dan dipasang orang yang sama       [Aktivitas pengendalian]
+- Perubahan P-03 tanpa persetujuan atau uji                [Informasi dan komunikasi]
+- Operasi   cadangan harian belum pernah dipulihkan        [Pemantauan]
+
+Temuan serius: 3
+Kendali otomatis di aplikasi: uji 25 transaksi (ITGC lemah)`,
+  proyek: [
+    {
+      nama: 'Pertanyaan yang tepat dari Indeks KAMI (tugas kelompok Audit SI)',
+      isi: 'Kelompokku mengubah butir pemetaan peran menjadi permintaan bukti: periksa apakah peran **pengembang dan administrator produksi** masih dirangkap satu orang. Itu persis uji ITGC area perubahan program, walaupun waktu itu kami menyebutnya pemisahan tugas. Contoh kode di halaman ini mengerjakannya dari data: kolom pembuat dan pemasang dibandingkan baris demi baris.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menguji kendali aplikasi tanpa memeriksa ITGC.',
+      kenapa: 'Program yang lolos uji hari ini bisa diubah besok tanpa ada yang tahu.',
+      benar: 'Uji ITGC dulu, lalu tentukan seberapa banyak kendali aplikasi harus diuji.'
+    },
+    {
+      salah: 'Meminta daftar perubahan dari tim TI, lalu mengambil sampel dari sana.',
+      kenapa: 'Perubahan yang tidak dicatat tidak akan pernah muncul di daftar itu.',
+      benar: 'Mulai dari berkas yang berubah di produksi, lalu cari izinnya.'
+    },
+    {
+      salah: 'Menerima "cadangan berhasil" sebagai bukti.',
+      kenapa: 'Berkas cadangan bisa rusak atau kosong tanpa pesan galat.',
+      benar: 'Minta bukti pemulihan terakhir beserta tanggal dan hasilnya.'
+    }
+  ],
+  analogi: `Bayangkan memeriksa kebersihan makanan di sebuah restoran.
+
+Kamu bisa mencicipi satu piring (**kendali aplikasi**). Tetapi lebih masuk akal memeriksa dapurnya dulu (**ITGC**): siapa yang boleh masuk, siapa yang boleh mengganti resep, apakah kulkasnya menyala semalam. Dapur yang baik membuat satu piring cukup mewakili. Dapur yang kacau membuatmu harus mencicipi semuanya.`,
+  latihan: [
+    'Buat program uji ITGC untuk aplikasi nilai mahasiswa, minimal dua uji per area.',
+    'Kenapa akun bersama melemahkan semua kendali lain?',
+    'Tim TI hanya berisi dua orang. Kendali pengganti apa untuk pemisahan pembuat dan pemasang?',
+    'Petakan lima kontrol ISO/IEC 27001 yang kamu kenal ke empat area ITGC.'
   ]
 });

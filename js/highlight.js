@@ -235,6 +235,15 @@ const LANGS = {
     // Tag pembuka & penutup PHP, plus variabel bertanda $
     prep: '<\\?php|<\\?=|\\?>|\\$[a-zA-Z_]\\w*'
   },
+  bash: {
+    nama: 'Bash', file: 'contoh.sh',
+    kw: ['if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'until', 'do', 'done', 'case', 'esac', 'in',
+      'function', 'return', 'exit', 'local', 'export', 'echo', 'cd', 'set', 'read', 'test', 'trap'],
+    // Tanda # hanya komentar kalau di awal kata; ${#a} dan $# bukan komentar
+    com: '(?<![^\\s;])#[^\\n]*',
+    str: '"(?:\\\\[\\s\\S]|[^"\\\\])*"|\'[^\']*\'',
+    prep: '\\$\\{[^}\\n]*\\}|\\$[A-Za-z_]\\w*|\\$[0-9#?@*!$]'
+  },
   css: {
     nama: 'CSS', file: 'contoh.css',
     kw: KW_CSS,
@@ -260,7 +269,7 @@ const LANGS = {
    Enam yang pertama bahasa prosedural. HTML dan SQL ditaruh paling
    akhir karena beda rumpun: HTML bahasa penanda, SQL bahasa kueri,
    dan keduanya cuma dipakai topik tertentu. */
-const URUTAN_BAHASA = ['c', 'cpp', 'rust', 'csharp', 'java', 'kotlin', 'dart', 'python', 'js', 'php', 'html', 'css', 'sql'];
+const URUTAN_BAHASA = ['c', 'cpp', 'rust', 'csharp', 'java', 'kotlin', 'dart', 'python', 'js', 'php', 'bash', 'html', 'css', 'sql'];
 
 /* regex master dibangun sekali per bahasa lalu disimpan */
 const _cache = {};

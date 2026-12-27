@@ -3234,3 +3234,313 @@ Pada 2 Mbps, 720p sudah mengalahkan 1080p. Pada 1 Mbps, titik terbaiknya 540p, d
     'Batasi kecepatan jaringan di DevTools saat menonton video, lalu catat kapan pemutar menurunkan dan menaikkan kualitas.'
   ]
 });
+
+TOPICS.push({
+  id: 'multimedia-animasi-mdlc',
+  judul: 'Animasi, Storyboard & MDLC',
+  kategori: 'multimedia',
+  tag: [
+    'animasi',
+    'keyframe',
+    'tweening',
+    'easing',
+    'storyboard',
+    'MDLC',
+    'frame rate',
+    'prinsip animasi'
+  ],
+  ringkas: 'Bagaimana gambar diam menjadi gerakan, dan bagaimana proyek multimedia dikerjakan dari ide sampai dibagikan.',
+  fungsi: `**Menghubungkan sisi seni dan sisi kerja tim dari sebuah produk multimedia.**
+
+- **Animasi** membuat gambar terlihat hidup, dan caranya bisa dihitung.
+- **Storyboard** memastikan semua orang membayangkan hal yang sama sebelum kamera dinyalakan.
+- **MDLC** memberi urutan kerja, supaya tidak ada yang mengedit video sebelum bahannya lengkap.
+
+Terpakai di:
+
+- **Aplikasi dan gim** — tombol yang memantul, tokoh yang berjalan
+- **Video penjelasan dan iklan** — storyboard selalu dibuat lebih dulu
+- **Media pembelajaran** — MDLC sangat sering dipakai di skripsi
+- **Motion graphic** — judul dan grafik yang bergerak`,
+  feynman: {
+    inti: `**Animasi** itu menipu mata. Gambar satu buku catatan, setiap halaman sedikit berbeda, lalu gulir cepat dengan jempol. Tidak ada satu pun gambar yang bergerak. Otakmu yang menyambungkannya.
+
+**Keyframe** itu halaman yang digambar sendiri oleh animator utama: tangan di bawah, tangan di atas. **Tweening** itu asisten yang mengisi halaman di antaranya.
+
+**Storyboard** itu komik dari film yang belum dibuat.
+
+**MDLC** itu resep urutan kerja: tentukan mau masak apa, tulis resepnya, belanja, masak, cicipi, hidangkan. Belanja setelah memasak jelas tidak masuk akal.`,
+    istilah: [
+      {
+        awam: 'halaman yang digambar animator utama',
+        teknis: 'keyframe'
+      },
+      {
+        awam: 'halaman di antaranya',
+        teknis: 'tweening (in-between)'
+      },
+      {
+        awam: 'mulai pelan lalu berhenti pelan',
+        teknis: 'easing'
+      },
+      {
+        awam: 'komik dari film yang belum dibuat',
+        teknis: 'storyboard'
+      },
+      {
+        awam: 'jumlah halaman per detik',
+        teknis: 'frame rate'
+      },
+      {
+        awam: 'urutan memasak',
+        teknis: 'MDLC'
+      }
+    ],
+    uji: [
+      'Kenapa gerakan dengan kecepatan tetap terlihat seperti robot?',
+      'Apa isi minimal satu panel storyboard?',
+      'Di tahap MDLC mana aset dikumpulkan, dan kenapa tidak di awal?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung posisi benda di setiap frame, menulis storyboard yang bisa dipakai orang lain, dan menempatkan pekerjaan di tahap MDLC yang benar.',
+    alat: [
+      'Kertas tempel untuk buku gulir (*flipbook*)',
+      'Python 3',
+      'Editor video apa pun'
+    ],
+    langkah: [
+      {
+        judul: 'Buat buku gulir 24 halaman',
+        isi: 'Gambar bola yang jatuh lalu memantul. Buat bolanya sedikit gepeng saat menyentuh lantai, dan lihat bedanya.'
+      },
+      {
+        judul: 'Hitung jumlah frame',
+        isi: 'Durasi dikali frame rate. Adegan 3 detik di 25 fps butuh 75 frame.'
+      },
+      {
+        judul: 'Tentukan keyframe-nya',
+        isi: 'Tulis hanya titik penting: awal, puncak, dan akhir. Sisanya dihitung.'
+      },
+      {
+        judul: 'Ganti gerakan lurus dengan easing',
+        isi: 'Bandingkan posisi bola di contoh kode. Gerakan yang alami rapat di ujung dan renggang di tengah.'
+      },
+      {
+        judul: 'Tulis storyboard',
+        isi: 'Satu baris per adegan: gambar, durasi, suara, dan teks di layar. Jumlahkan durasinya.'
+      },
+      {
+        judul: 'Tempatkan di MDLC',
+        isi: 'Tandai pekerjaan mana yang masuk konsep, desain, pengumpulan bahan, perakitan, pengujian, dan distribusi.'
+      }
+    ],
+    cek: [
+      'Total durasi storyboard sesuai batas yang diminta',
+      'Setiap adegan punya daftar bahan',
+      'Gerakanmu tidak mulai dan berhenti mendadak'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Frame rate**
+
+| Laju | Dipakai untuk |
+|---|---|
+| 12 | animasi gambar tangan yang hemat |
+| 24 | film |
+| 25 | televisi PAL, termasuk Indonesia |
+| 30 | televisi NTSC, video internet |
+| 60 | gim, olahraga, antarmuka |
+
+Animator sering menggambar *on twos*: satu gambar untuk dua frame. Film 24 fps cukup digambar 12 kali per detik.
+
+**Jenis animasi**
+
+- **Frame by frame**: setiap gambar dibuat sendiri. Paling bebas dan paling mahal.
+- **Tween**: komputer mengisi di antara keyframe.
+- **Rangka (*skeletal*)**: tokoh diberi tulang, lalu tulangnya yang digerakkan.
+- **Stop motion**: benda nyata difoto satu per satu.
+- **Motion capture**: gerakan manusia direkam.
+
+**Prinsip animasi yang paling terasa** (dari dua belas prinsip yang dipopulerkan animator Disney)
+
+| Prinsip | Artinya |
+|---|---|
+| Squash and stretch | benda memipih dan memanjang, volumenya tetap |
+| Anticipation | jongkok dulu sebelum melompat |
+| Slow in, slow out | mulai pelan, berhenti pelan |
+| Follow through | rambut masih bergerak setelah kepala berhenti |
+| Arcs | gerakan makhluk hidup melengkung |
+| Timing | jumlah frame menentukan kesan berat |
+
+**Storyboard**
+
+Setiap panel berisi: nomor adegan, sketsa, ukuran bidikan, gerakan kamera, dialog atau suara, dan durasi. Sketsa manusia garis sudah cukup.
+
+**MDLC** (versi Luther–Sutopo, enam tahap)
+
+- **Concept**: tujuan, penonton, dan jenis produknya
+- **Design**: storyboard, struktur navigasi, gaya visual
+- **Material collecting**: gambar, suara, video, beserta **izin**-nya
+- **Assembly**: semuanya dirakit
+- **Testing**: diperiksa tim, lalu dicoba pengguna
+- **Distribution**: disimpan, dibagikan, dan dievaluasi
+
+Tahap di tengah boleh tumpang tindih, tetapi konsep selalu pertama dan distribusi selalu terakhir. Bedanya dengan Waterfall: ada tahap khusus untuk **mengumpulkan bahan**, karena di multimedia bahannya sering lebih mahal daripada perakitannya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def halus(t):
+    return t * t * (3 - 2 * t)          # slow in, slow out
+
+for t in (0, 0.25, 0.5, 0.75, 1):
+    print(t, "lurus", round(100 * t), "halus", round(100 * halus(t), 1))`,
+      penjelasan: `\`t\` berjalan dari 0 sampai 1 dengan laju tetap. Fungsi \`halus\` **membengkokkan waktunya**: seperempat waktu pertama baru menghasilkan sekitar 16% perjalanan.
+
+Di awal dan di akhir nilainya sama persis dengan gerakan lurus. Jadi bendanya berangkat dan tiba di saat yang sama. Yang berubah hanya **rasanya**.
+
+Rumus ini bernama *smoothstep*. Di CSS, perilaku serupa didapat dari \`ease-in-out\`.`
+    },
+    {
+      bahasa: 'css',
+      kode: `@keyframes pantul {
+  0%   { transform: translateY(0)     scale(1, 1); }
+  45%  { transform: translateY(100px) scale(.95, 1.05); }
+  50%  { transform: translateY(105px) scale(1.2, .83); }
+  100% { transform: translateY(0)     scale(1, 1); }
+}`,
+      penjelasan: `Perhatikan 1,2 × 0,83 ≈ 1. Bolanya melebar 20%, jadi tingginya dikurangi supaya **volumenya kira-kira tetap**. Tanpa itu, bolanya terlihat membesar, bukan memipih.
+
+Jarak antara 45% dan 50% sangat pendek. Itulah *timing*: benturan yang singkat terasa keras, sedangkan benturan yang lama terasa seperti balon.
+
+Empat keyframe sudah cukup. Browser yang mengisi sisanya, dan browser itulah asisten tweening-mu.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+
+# ---------- 1. Tweening: dua keyframe, sisanya dihitung ----------
+FPS = 12
+lurus = lambda t: t
+halus = lambda t: t * t * (3 - 2 * t)
+
+def tween(awal, akhir, detik, cara):
+    n = round(FPS * detik)
+    return [awal + (akhir - awal) * cara(i / n) for i in range(n + 1)]
+
+def gambar(posisi, lebar=48):
+    baris = [" "] * (lebar + 1)
+    for p in posisi:
+        baris[round(p)] = "o"
+    return "".join(baris)
+
+print("== Satu detik pada 12 fps, bola dari 0 ke 48 ==")
+for nama, cara in (("lurus", lurus), ("halus", halus)):
+    p = tween(0, 48, 1, cara)
+    print(nama, "|" + gambar(p) + "|", "langkah pertama", round(p[1] - p[0], 1), "- tengah", round(p[7] - p[6], 1))
+
+# ---------- 2. Squash & stretch: volume tetap ----------
+print("\n== Bola memipih ==")
+for lebar in (1.0, 1.2, 1.5):
+    print("lebar %.1f -> tinggi %.2f, luas %.2f" % (lebar, 1 / lebar, lebar * (1 / lebar)))
+
+# ---------- 3. Storyboard ----------
+adegan = [(1, "judul muncul di atas pemandangan", 4, ["musik", "logo"]),
+          (2, "narator berjalan masuk", 9, ["rekaman A", "narasi 1"]),
+          (3, "tampilan dekat tiga fasilitas", 15, ["rekaman B", "narasi 2", "ikon"]),
+          (4, "ajakan dan penutup", 5, ["musik", "logo"])]
+BATAS, FPS_VIDEO = 30, 25
+print("\n== Storyboard ==")
+detik = 0
+for no, isi, lama, _ in adegan:
+    print("%d  %02d:%02d-%02d:%02d  %-34s %4d frame" % (
+        no, detik // 60, detik % 60, (detik + lama) // 60, (detik + lama) % 60, isi, lama * FPS_VIDEO))
+    detik += lama
+print("total", detik, "detik, batas", BATAS, "->", "pas" if detik <= BATAS else "lebih %d detik, potong sekarang" % (detik - BATAS))
+
+# ---------- 4. Tahap pengumpulan bahan ----------
+siap = {"musik": "bebas royalti", "logo": "milik sendiri", "rekaman A": "milik sendiri",
+        "narasi 1": "milik sendiri", "ikon": "belum jelas"}
+print("\n== Sebelum masuk Assembly ==")
+for b in sorted({x for a in adegan for x in a[3]}):
+    status = siap.get(b, "BELUM ADA")
+    if status in ("BELUM ADA", "belum jelas"):
+        print(b, "->", status, "- dipakai adegan", [a[0] for a in adegan if b in a[3]])`
+  },
+  output: `== Satu detik pada 12 fps, bola dari 0 ke 48 ==
+lurus |o   o   o   o   o   o   o   o   o   o   o   o   o| langkah pertama 4.0 - tengah 4.0
+halus |oo  o   o   o     o     o     o     o   o   o  oo| langkah pertama 0.9 - tengah 5.9
+
+== Bola memipih ==
+lebar 1.0 -> tinggi 1.00, luas 1.00
+lebar 1.2 -> tinggi 0.83, luas 1.00
+lebar 1.5 -> tinggi 0.67, luas 1.00
+
+== Storyboard ==
+1  00:00-00:04  judul muncul di atas pemandangan    100 frame
+2  00:04-00:13  narator berjalan masuk              225 frame
+3  00:13-00:28  tampilan dekat tiga fasilitas       375 frame
+4  00:28-00:33  ajakan dan penutup                  125 frame
+total 33 detik, batas 30 -> lebih 3 detik, potong sekarang
+
+== Sebelum masuk Assembly ==
+ikon -> belum jelas - dipakai adegan [3]
+narasi 2 -> BELUM ADA - dipakai adegan [3]
+rekaman B -> BELUM ADA - dipakai adegan [3]`,
+  proyek: [
+    {
+      nama: '7.046 frame untuk hampir lima menit (tugas video kelompok Teknologi Multimedia)',
+      isi: `Video ulasan taman kelompokku berdurasi 281,84 detik pada 25 fps, jadi isinya **7.046 frame**. Kalau setiap frame harus digambar tangan dan satu gambar butuh lima menit, pekerjaannya 587 jam. Itulah kenapa animasi memakai keyframe, tweening, dan menggambar setiap dua frame.
+
+Dipetakan ke MDLC, bagian yang paling mudah dilewatkan di tugas seperti itu adalah **material collecting**, terutama izin musik dan logo. Hal itu tidak menghambat apa pun sampai tahap terakhir, yaitu saat videonya diunggah lalu suaranya dibisukan oleh pemeriksa hak cipta.`
+    },
+    {
+      nama: 'Slider yang berganti setiap lima detik (proyek Web Desain)',
+      isi: 'Beranda proyek web kelompokku punya slider yang berpindah otomatis. Itu juga animasi, dan prinsip *timing* berlaku: lima detik cukup untuk melihat gambar, tetapi sering kurang untuk membaca teks di atasnya. Beri tombol jeda, supaya pengguna yang menentukan lajunya.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai gerakan dengan laju tetap untuk semuanya.',
+      kenapa: 'Benda nyata butuh waktu untuk mulai dan berhenti. Laju tetap terlihat seperti mesin.',
+      benar: 'Pakai easing. Laju tetap hanya untuk benda seperti roda atau ban berjalan.'
+    },
+    {
+      salah: 'Mulai merekam sebelum ada storyboard.',
+      kenapa: 'Adegan yang kurang baru ketahuan saat menyunting, dan lokasinya harus didatangi lagi.',
+      benar: 'Selesaikan storyboard beserta daftar bahannya, lalu rekam sekali jalan.'
+    },
+    {
+      salah: 'Memakai musik dari internet tanpa memeriksa izinnya.',
+      kenapa: 'Video bisa dibisukan atau diturunkan setelah semuanya selesai.',
+      benar: 'Catat sumber dan lisensi setiap bahan sejak dikumpulkan.'
+    },
+    {
+      salah: 'Memutar video 24 fps di proyek 30 fps tanpa penyesuaian.',
+      kenapa: 'Sebagian frame digandakan, sehingga gerakannya tersendat.',
+      benar: 'Tentukan frame rate di tahap desain, dan pakai di semua kamera.'
+    }
+  ],
+  analogi: `Bayangkan pertunjukan boneka di sekolah.
+
+**Concept**: untuk siapa? Anak TK, jadi sepuluh menit cukup.
+
+**Design**: gambar tiap adegannya di kertas. Di sinilah kamu sadar serigalanya muncul di dua tempat sekaligus.
+
+**Material collecting**: membuat boneka, meminjam lampu, minta izin memakai aula.
+
+**Assembly**: latihan menggabungkan semuanya.
+
+**Testing**: tampil di depan adik. Kalau dia bosan di menit keempat, potong.
+
+**Distribution**: pertunjukan sebenarnya, lalu bonekanya disimpan rapi untuk tahun depan.
+
+**Easing** adalah cara tangan menggerakkan bonekanya. Boneka yang berhenti mendadak terlihat seperti barang. Boneka yang melambat lalu menoleh sedikit terlihat hidup.`,
+  latihan: [
+    'Buat storyboard video 30 detik tentang jurusanmu, lengkap dengan bahan dan durasinya.',
+    'Hitung jumlah gambar untuk animasi 2 menit pada 24 fps yang digambar on twos.',
+    'Ubah fungsi halus di contoh kode menjadi ease-out saja, lalu gambarkan perbedaannya.',
+    'Petakan proyek video yang pernah kamu buat ke enam tahap MDLC. Tahap mana yang terlewat?',
+    'Sebutkan tiga animasi di aplikasi ponselmu yang berguna, dan satu yang hanya menghambat.'
+  ]
+});

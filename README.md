@@ -35,7 +35,7 @@ Jekyll, yang kalau dibiarkan akan mengabaikan berkas berawalan titik.
 
 ## Isi saat ini
 
-**435 topik**: 425 topik di **62 mata kuliah** dan 10 topik bahasa **Rust**,
+**465 topik**: 455 topik di **62 mata kuliah** dan 10 topik bahasa **Rust**,
 ditambah glosarium.
 
 | Semester | Mata kuliah |
@@ -229,7 +229,7 @@ gantinya. `tools/uji-render.js` akan menandai kalau ada yang terlewat.
 | `java` | Java | | `html` | HTML |
 | `kotlin` | Kotlin | | `css` | CSS |
 | `dart` | Dart | | `sql` | SQL |
-| `rust` | Rust | | | |
+| `rust` | Rust | | `bash` | Bash |
 
 Urutan tab **selalu mengikuti `URUTAN_BAHASA`** di `js/highlight.js`, bukan
 urutan penulisan di berkas data. Semua bahasa opsional — isi hanya yang relevan.

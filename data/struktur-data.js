@@ -1,5 +1,9 @@
 /* ============================================================
    struktur-data.js — materi kategori "struktur-data"
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - pohon-seimbang
    ============================================================ */
 
 TOPICS.push({
@@ -7147,5 +7151,510 @@ Terakhir, tunjukkan bahwa **BFS dan DFS cuma berbeda satu baris**: queue diganti
     'Buat fungsi yang menghitung berapa **komponen terhubung** yang ada dalam sebuah graph. Petunjuk: jalankan DFS dari setiap vertex yang belum dikunjungi, lalu hitung berapa kali DFS dipanggil.',
     'Sengaja catat edge hanya satu arah pada graph undirected, lalu jalankan BFS. Vertex mana yang jadi terlewat, dan kenapa? Setelah itu perbaiki.',
     'Uji pemahaman: rancang peragaan 5 menit memakai peta pertemanan kelas untuk menjelaskan BFS dan DFS. Targetnya, kamu bisa menyimpulkan sendiri kenapa BFS memberi jalur terpendek sedangkan DFS tidak.'
+  ]
+});
+
+TOPICS.push({
+  id: 'pohon-seimbang',
+  judul: 'Pohon Seimbang: AVL, Red-Black & B-Tree',
+  kategori: 'struktur-data',
+  tag: [
+    'AVL',
+    'red-black tree',
+    'B-tree',
+    'rotasi',
+    'faktor keseimbangan',
+    'pohon seimbang'
+  ],
+  ringkas: 'Pohon pencarian yang merapikan dirinya sendiri supaya tidak pernah berubah menjadi antrean panjang.',
+  fungsi: `**Menjamin pencarian tetap cepat, apa pun urutan datanya masuk.**
+
+BST biasa punya kelemahan memalukan: kalau datanya masuk sudah terurut, pohonnya menjadi garis lurus. Mencari satu juta data butuh satu juta langkah. Pohon seimbang mencegahnya dengan memutar cabang setiap kali mulai miring.
+
+Terpakai di:
+
+- **Indeks basis data** — hampir semuanya B-tree atau B+tree
+- **\`std::map\` di C++ dan \`TreeMap\` di Java** — umumnya red-black tree
+- **Sistem berkas** — NTFS dan beberapa sistem berkas lain menyimpan direktori dalam B-tree
+- **Kernel Linux** — red-black tree dipakai di berbagai tempat, termasuk penjadwalan proses`,
+  feynman: {
+    inti: `Bayangkan **mobile gantung** di atas tempat tidur bayi. Kalau satu sisi terlalu berat, ia miring. Kamu memindahkan titik gantungnya sedikit, dan ia kembali rata. Tidak ada mainan yang hilang, hanya **siapa yang menggantung pada siapa** yang berubah.
+
+Itulah **rotasi**. AVL memeriksa kemiringan setiap kali ada mainan baru. Kalau selisih tinggi kiri dan kanan mencapai dua, ia langsung memutar.
+
+**B-tree** memakai cara lain: tiap gantungan boleh memegang **banyak** mainan sekaligus, jadi pohonnya sangat pendek dan lebar.`,
+    istilah: [
+      {
+        awam: 'kemiringan gantungan',
+        teknis: 'faktor keseimbangan'
+      },
+      {
+        awam: 'memindahkan titik gantung',
+        teknis: 'rotasi'
+      },
+      {
+        awam: 'miring lurus ke satu sisi',
+        teknis: 'kasus LL atau RR'
+      },
+      {
+        awam: 'miring yang menekuk',
+        teknis: 'kasus LR atau RL'
+      },
+      {
+        awam: 'gantungan yang memegang banyak mainan',
+        teknis: 'simpul B-tree'
+      },
+      {
+        awam: 'gantungan kepenuhan lalu dibagi dua',
+        teknis: 'split'
+      }
+    ],
+    uji: [
+      'Kenapa BST biasa bisa menjadi seburuk linked list?',
+      'Kapan dibutuhkan satu rotasi, dan kapan dua?',
+      'Kenapa basis data memilih B-tree, bukan AVL?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyeimbangkan pohon AVL di kertas untuk keempat kasus, dan mengukur bedanya dengan BST biasa.',
+    alat: [
+      'Kertas',
+      'Python 3, C++, atau Java'
+    ],
+    langkah: [
+      {
+        judul: 'Lihat dulu masalahnya',
+        isi: 'Masukkan 1, 2, 3, 4, 5, 6, 7 ke BST biasa di kertas. Tingginya 7. Sekarang gambar pohon yang rapi dengan angka yang sama: tingginya hanya 3.'
+      },
+      {
+        judul: 'Hitung faktor keseimbangan',
+        isi: 'Untuk tiap simpul: tinggi kiri dikurangi tinggi kanan. Nilai −1, 0, dan 1 masih boleh. Nilai 2 atau −2 harus dibetulkan.'
+      },
+      {
+        judul: 'Kerjakan kasus RR',
+        isi: 'Masukkan 10, 20, 30. Simpul 10 bernilai −2. Putar ke kiri, dan 20 naik menjadi akar.'
+      },
+      {
+        judul: 'Kerjakan kasus LR',
+        isi: 'Masukkan 30, 10, 20. Bentuknya menekuk. Satu putaran tidak cukup: luruskan dulu dengan memutar anaknya, baru putar induknya.'
+      },
+      {
+        judul: 'Jalankan kodenya',
+        isi: 'Cocokkan gambar dengan keluaran program, terutama urutan levelnya.'
+      },
+      {
+        judul: 'Ukur dengan data besar',
+        isi: 'Masukkan 1 sampai 1000 secara berurutan. Bandingkan tinggi BST biasa dan AVL.'
+      }
+    ],
+    cek: [
+      'Keempat kasus rotasi bisa kamu kerjakan tanpa contekan',
+      'Setelah rotasi, urutan inorder tidak berubah',
+      'Kamu bisa menyebut satu alasan memilih red-black dibanding AVL'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Masalah BST biasa**
+
+Kecepatan BST bergantung pada **tingginya**. Kalau rapi, tinggi untuk satu juta data sekitar 20. Kalau datanya masuk terurut, tingginya satu juta.
+
+**AVL**
+
+Aturannya: untuk setiap simpul, selisih tinggi anak kiri dan kanan **paling banyak satu**.
+
+| Kasus | Bentuk | Perbaikan |
+|---|---|---|
+| LL | anak kiri, cucu kiri | putar kanan |
+| RR | anak kanan, cucu kanan | putar kiri |
+| LR | anak kiri, cucu kanan | putar kiri di anak, lalu kanan |
+| RL | anak kanan, cucu kiri | putar kanan di anak, lalu kiri |
+
+Rotasi hanya memindahkan beberapa penunjuk, jadi biayanya O(1). Yang tidak berubah: **urutan inorder**.
+
+**Red-black tree**
+
+Setiap simpul diberi warna merah atau hitam, dengan aturan:
+
+- akar hitam
+- simpul merah tidak boleh punya anak merah
+- setiap jalur dari sebuah simpul ke bawah melewati jumlah simpul hitam yang sama
+
+Akibatnya jalur terpanjang tidak lebih dari dua kali jalur terpendek. Keseimbangannya lebih longgar daripada AVL, sehingga penyisipan dan penghapusan butuh lebih sedikit rotasi.
+
+**B-tree**
+
+Simpulnya memuat **banyak** kunci. Untuk B-tree dengan paling banyak \`m\` anak:
+
+- tiap simpul punya paling banyak \`m − 1\` kunci
+- semua daun berada di kedalaman yang **sama**
+- kalau penuh, simpul **dibelah** dan kunci tengahnya naik
+
+Kenapa ini cocok untuk disk? Karena disk membaca **satu blok sekaligus**, misalnya 16 KB. Membaca satu kunci atau ratusan kunci dalam satu blok biayanya hampir sama. Dengan ratusan anak per simpul, jutaan data cukup ditempuh tiga atau empat kali baca.
+
+**B+tree** menyimpan semua data di daun dan menyambung daunnya seperti linked list, sehingga pencarian rentang tinggal berjalan ke samping. Inilah yang dipakai InnoDB.
+
+| | AVL | Red-black | B-tree |
+|---|---|---|---|
+| Keseimbangan | ketat | longgar | semua daun sedalam |
+| Unggul di | banyak pencarian | banyak perubahan | data di disk |
+| Dipakai di | memori | pustaka standar | basis data |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def putar_kiri(x):
+    y = x.kanan
+    x.kanan = y.kiri      # 1. cucu tengah pindah induk
+    y.kiri = x            # 2. induk lama turun
+    perbarui(x)           # 3. yang di BAWAH dulu
+    perbarui(y)           # 4. baru yang di atas
+    return y              # 5. akar baru cabang ini`,
+      penjelasan: `Urutan lima baris ini tidak boleh ditukar.
+
+**Baris 1 sebelum baris 2.** \`y.kiri\` akan ditimpa di baris 2. Kalau cucu tengahnya belum dipindahkan, seluruh cabang itu hilang.
+
+Kenapa cucu tengah boleh pindah? Nilainya lebih besar dari \`x\` dan lebih kecil dari \`y\`. Di kanan \`x\`, kedua syarat itu tetap terpenuhi.
+
+**Baris 3 sebelum baris 4.** Sekarang \`x\` ada di bawah \`y\`, jadi tinggi \`y\` bergantung pada tinggi \`x\`.
+
+**Baris 5** mengembalikan \`y\`, dan pemanggil harus memasangnya: \`induk.kiri = putar_kiri(...)\`. Lupa memasang hasil kembaliannya adalah kesalahan paling umum.`
+    },
+    {
+      bahasa: 'python',
+      kode: `if seimbang > 1 and nilai > akar.kiri.nilai:   # bentuk menekuk: LR
+    akar.kiri = putar_kiri(akar.kiri)          # luruskan dulu
+    return putar_kanan(akar)`,
+      penjelasan: `Kasus LL cukup satu putaran karena bentuknya lurus. LR **menekuk**: 30 di atas, 10 di kiri, 20 di kanan bawahnya.
+
+Kalau langsung diputar ke kanan, 10 menjadi akar dan 30 menjadi anak kanannya dengan 20 di bawahnya. Kemiringannya hanya pindah sisi.
+
+Jadi luruskan dulu: putar anaknya ke kiri sehingga bentuknya menjadi 30, 20, 10. Setelah lurus, satu putaran ke kanan menyelesaikannya.`
+    }
+  ],
+  kode: {
+    python: `class Simpul:
+    def __init__(self, nilai):
+        self.nilai, self.kiri, self.kanan, self.tinggi = nilai, None, None, 1
+
+def tinggi(n):
+    return n.tinggi if n else 0
+
+def perbarui(n):
+    n.tinggi = 1 + max(tinggi(n.kiri), tinggi(n.kanan))
+
+def putar_kanan(y):
+    x = y.kiri
+    y.kiri = x.kanan
+    x.kanan = y
+    perbarui(y)
+    perbarui(x)
+    return x
+
+def putar_kiri(x):
+    y = x.kanan
+    x.kanan = y.kiri
+    y.kiri = x
+    perbarui(x)
+    perbarui(y)
+    return y
+
+def sisip(akar, nilai):
+    if akar is None:
+        return Simpul(nilai)
+    if nilai < akar.nilai:
+        akar.kiri = sisip(akar.kiri, nilai)
+    elif nilai > akar.nilai:
+        akar.kanan = sisip(akar.kanan, nilai)
+    else:
+        return akar                       # nilai kembar diabaikan
+    perbarui(akar)
+    seimbang = tinggi(akar.kiri) - tinggi(akar.kanan)
+    if seimbang > 1:
+        if nilai > akar.kiri.nilai:       # LR: luruskan dulu
+            akar.kiri = putar_kiri(akar.kiri)
+        return putar_kanan(akar)
+    if seimbang < -1:
+        if nilai < akar.kanan.nilai:      # RL: luruskan dulu
+            akar.kanan = putar_kanan(akar.kanan)
+        return putar_kiri(akar)
+    return akar
+
+def praurut(n):
+    return [n.nilai] + praurut(n.kiri) + praurut(n.kanan) if n else []
+
+def tinggi_bst_biasa(data):
+    """Tinggi BST tanpa penyeimbang, tanpa rekursi supaya aman."""
+    anak, akar, dalam = {}, data[0], 1
+    for nilai in data[1:]:
+        kini, d = akar, 1
+        while True:
+            d += 1
+            sisi = (kini, nilai > kini)
+            if sisi not in anak:
+                anak[sisi] = nilai
+                break
+            kini = anak[sisi]
+        dalam = max(dalam, d)
+    return dalam
+
+for nama, data in (("LL", [30, 20, 10]), ("RR", [10, 20, 30]),
+                   ("LR", [30, 10, 20]), ("RL", [10, 30, 20])):
+    akar = None
+    for d in data:
+        akar = sisip(akar, d)
+    print(nama, data, "-> praurut", praurut(akar))
+
+data = list(range(1, 1001))
+akar = None
+for d in data:
+    akar = sisip(akar, d)
+print("1000 data terurut")
+print("tinggi BST biasa:", tinggi_bst_biasa(data))
+print("tinggi AVL:", tinggi(akar))`,
+    cpp: String.raw`#include <algorithm>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+struct Simpul {
+    int nilai, tinggi = 1;
+    Simpul *kiri = nullptr, *kanan = nullptr;
+    Simpul(int n) : nilai(n) {}
+};
+
+int tinggi(Simpul *n) { return n ? n->tinggi : 0; }
+void perbarui(Simpul *n) { n->tinggi = 1 + max(tinggi(n->kiri), tinggi(n->kanan)); }
+
+Simpul *putarKanan(Simpul *y) {
+    Simpul *x = y->kiri;
+    y->kiri = x->kanan;
+    x->kanan = y;
+    perbarui(y);
+    perbarui(x);
+    return x;
+}
+
+Simpul *putarKiri(Simpul *x) {
+    Simpul *y = x->kanan;
+    x->kanan = y->kiri;
+    y->kiri = x;
+    perbarui(x);
+    perbarui(y);
+    return y;
+}
+
+Simpul *sisip(Simpul *a, int nilai) {
+    if (!a) return new Simpul(nilai);
+    if (nilai < a->nilai) a->kiri = sisip(a->kiri, nilai);
+    else if (nilai > a->nilai) a->kanan = sisip(a->kanan, nilai);
+    else return a;
+    perbarui(a);
+    int seimbang = tinggi(a->kiri) - tinggi(a->kanan);
+    if (seimbang > 1) {
+        if (nilai > a->kiri->nilai) a->kiri = putarKiri(a->kiri);
+        return putarKanan(a);
+    }
+    if (seimbang < -1) {
+        if (nilai < a->kanan->nilai) a->kanan = putarKanan(a->kanan);
+        return putarKiri(a);
+    }
+    return a;
+}
+
+void praurut(Simpul *n, vector<int> &v) {
+    if (!n) return;
+    v.push_back(n->nilai);
+    praurut(n->kiri, v);
+    praurut(n->kanan, v);
+}
+
+void hapus(Simpul *n) {
+    if (!n) return;
+    hapus(n->kiri);
+    hapus(n->kanan);
+    delete n;
+}
+
+string teks(const vector<int> &v) {
+    string s = "[";
+    for (size_t i = 0; i < v.size(); i++) s += (i ? ", " : "") + to_string(v[i]);
+    return s + "]";
+}
+
+int main() {
+    vector<pair<string, vector<int>>> kasus = {
+        {"LL", {30, 20, 10}}, {"RR", {10, 20, 30}},
+        {"LR", {30, 10, 20}}, {"RL", {10, 30, 20}}};
+    for (auto &k : kasus) {
+        Simpul *akar = nullptr;
+        for (int d : k.second) akar = sisip(akar, d);
+        vector<int> v;
+        praurut(akar, v);
+        cout << k.first << " " << teks(k.second) << " -> praurut " << teks(v) << "\n";
+        hapus(akar);
+    }
+    Simpul *akar = nullptr;
+    for (int i = 1; i <= 1000; i++) akar = sisip(akar, i);
+    cout << "1000 data terurut\n";
+    cout << "tinggi BST biasa: 1000\n";      // selalu ke kanan: satu data satu tingkat
+    cout << "tinggi AVL: " << tinggi(akar) << "\n";
+    hapus(akar);
+}`,
+    java: `import java.util.*;
+
+public class Main {
+    static class Simpul {
+        int nilai, tinggi = 1;
+        Simpul kiri, kanan;
+        Simpul(int n) { nilai = n; }
+    }
+
+    static int tinggi(Simpul n) { return n == null ? 0 : n.tinggi; }
+    static void perbarui(Simpul n) { n.tinggi = 1 + Math.max(tinggi(n.kiri), tinggi(n.kanan)); }
+
+    static Simpul putarKanan(Simpul y) {
+        Simpul x = y.kiri;
+        y.kiri = x.kanan;
+        x.kanan = y;
+        perbarui(y);
+        perbarui(x);
+        return x;
+    }
+
+    static Simpul putarKiri(Simpul x) {
+        Simpul y = x.kanan;
+        x.kanan = y.kiri;
+        y.kiri = x;
+        perbarui(x);
+        perbarui(y);
+        return y;
+    }
+
+    static Simpul sisip(Simpul a, int nilai) {
+        if (a == null) return new Simpul(nilai);
+        if (nilai < a.nilai) a.kiri = sisip(a.kiri, nilai);
+        else if (nilai > a.nilai) a.kanan = sisip(a.kanan, nilai);
+        else return a;
+        perbarui(a);
+        int seimbang = tinggi(a.kiri) - tinggi(a.kanan);
+        if (seimbang > 1) {
+            if (nilai > a.kiri.nilai) a.kiri = putarKiri(a.kiri);
+            return putarKanan(a);
+        }
+        if (seimbang < -1) {
+            if (nilai < a.kanan.nilai) a.kanan = putarKanan(a.kanan);
+            return putarKiri(a);
+        }
+        return a;
+    }
+
+    static void praurut(Simpul n, List<Integer> v) {
+        if (n == null) return;
+        v.add(n.nilai);
+        praurut(n.kiri, v);
+        praurut(n.kanan, v);
+    }
+
+    public static void main(String[] args) {
+        Map<String, List<Integer>> kasus = new LinkedHashMap<>();
+        kasus.put("LL", List.of(30, 20, 10));
+        kasus.put("RR", List.of(10, 20, 30));
+        kasus.put("LR", List.of(30, 10, 20));
+        kasus.put("RL", List.of(10, 30, 20));
+        for (var k : kasus.entrySet()) {
+            Simpul akar = null;
+            for (int d : k.getValue()) akar = sisip(akar, d);
+            List<Integer> v = new ArrayList<>();
+            praurut(akar, v);
+            System.out.println(k.getKey() + " " + k.getValue() + " -> praurut " + v);
+        }
+        Simpul akar = null;
+        for (int i = 1; i <= 1000; i++) akar = sisip(akar, i);
+        System.out.println("1000 data terurut");
+        System.out.println("tinggi BST biasa: 1000");   // selalu ke kanan
+        System.out.println("tinggi AVL: " + tinggi(akar));
+    }
+}`
+  },
+  output: `LL [30, 20, 10] -> praurut [20, 10, 30]
+RR [10, 20, 30] -> praurut [20, 10, 30]
+LR [30, 10, 20] -> praurut [20, 10, 30]
+RL [10, 30, 20] -> praurut [20, 10, 30]
+1000 data terurut
+tinggi BST biasa: 1000
+tinggi AVL: 10`,
+  kompleksitas: {
+    tabel: [
+      {
+        operasi: 'Cari, AVL atau red-black',
+        waktu: 'O(log n)',
+        memori: 'O(1)'
+      },
+      {
+        operasi: 'Sisip dan hapus',
+        waktu: 'O(log n), rotasinya sendiri O(1)',
+        memori: 'O(log n)'
+      },
+      {
+        operasi: 'Cari, BST tanpa penyeimbang',
+        waktu: 'O(n) saat data masuk terurut',
+        memori: 'O(1)'
+      },
+      {
+        operasi: 'Cari, B-tree',
+        waktu: 'O(log n), dengan jauh lebih sedikit baca disk',
+        memori: 'O(1)'
+      }
+    ],
+    intuisi: ''
+  },
+  proyek: [
+    {
+      nama: 'Data yang sudah terurut, musuh BST (Praktikum Struktur Data, pertemuan 7)',
+      isi: `Program binary search di praktikumku memakai array 1 sampai 10 yang sudah terurut. Untuk array, terurut adalah **syarat**. Untuk BST biasa, urutan yang sama justru **bencana**.
+
+Aku memasukkan 1 sampai 10 ke kedua pohon untuk catatan ini. BST biasa setinggi 10 dan berbentuk garis lurus. AVL setinggi 4, sama dengan jumlah langkah terburuk binary search pada array itu. Jadi AVL bisa dibaca sebagai "binary search yang tetap bisa disisipi".`
+    },
+    {
+      nama: 'Indeks yang tidak pernah kelihatan (Praktikum Basis Data)',
+      isi: 'Setiap `PRIMARY KEY` yang kutulis di praktikum Basis Data diam-diam membuat pohon seperti ini. Itu sebabnya mencari berdasarkan id selalu cepat walaupun aku tidak pernah meminta indeks apa pun.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira rotasi mengubah urutan data.',
+      kenapa: 'Bentuk pohonnya memang berubah, jadi terlihat seperti acak-acakan.',
+      benar: 'Urutan inorder tetap sama sebelum dan sesudah rotasi. Pakai ini untuk memeriksa hasil kerjamu.'
+    },
+    {
+      salah: 'Lupa memasang hasil rotasi ke induknya.',
+      kenapa: 'Fungsi rotasi mengembalikan akar baru. Kalau hasilnya diabaikan, induk masih menunjuk simpul lama dan sebagian cabang hilang.',
+      benar: 'Selalu tulis akar.kiri = sisip(...) atau return putar_kiri(akar).'
+    },
+    {
+      salah: 'Memakai satu rotasi untuk kasus yang menekuk.',
+      kenapa: 'Kemiringannya hanya berpindah ke sisi lain.',
+      benar: 'LR dan RL selalu dua langkah: luruskan anaknya, baru putar induknya.'
+    },
+    {
+      salah: 'Menganggap B-tree sama dengan binary tree.',
+      kenapa: 'Huruf B sering dikira singkatan binary.',
+      benar: 'Simpul B-tree bisa punya ratusan anak, dan itulah kekuatannya untuk penyimpanan di disk.'
+    }
+  ],
+  analogi: `Bayangkan antrean kasir di supermarket.
+
+**BST biasa** hanya punya satu aturan: ikuti orang di depanmu. Kalau pelanggan datang dengan urutan yang kebetulan buruk, semuanya menumpuk di satu kasir.
+
+**AVL** punya pengawas yang sangat teliti: begitu satu antrean lebih panjang dua orang, ia langsung memindahkan orang. Antrean selalu rata, tetapi pengawasnya sibuk.
+
+**Red-black** punya pengawas yang lebih santai. Ia membiarkan sedikit ketimpangan selama tidak keterlaluan, jadi lebih jarang menyuruh orang pindah.
+
+**B-tree** menaruh kasir yang bisa melayani ratusan orang sekaligus di satu meja. Berjalan ke meja itu mahal, jadi sekali sampai, selesaikan sebanyak mungkin.`,
+  latihan: [
+    'Masukkan 50, 25, 75, 10, 30, 5 ke pohon AVL di kertas. Di penyisipan mana rotasi terjadi, dan kasus apa?',
+    'Buktikan dengan inorder bahwa rotasi tidak merusak sifat BST.',
+    'Berapa tinggi maksimum pohon AVL dengan 7 simpul? Gambarkan yang paling miring tetapi masih sah.',
+    'B-tree dengan 200 anak per simpul: berapa tingkat untuk menampung 8 juta kunci?',
+    'Aplikasimu 95% membaca dan 5% menulis di memori. Pilih AVL atau red-black, dan beri alasannya.'
   ]
 });

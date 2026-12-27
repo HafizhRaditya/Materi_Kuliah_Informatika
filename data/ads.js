@@ -22,6 +22,10 @@
    Tiga topik tambahan (DFD, studi kelayakan, state machine
    diagram) disusun dari REFERENSI LUAR -- keterangan lengkapnya
    ada di kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - ads-komponen-deployment
    ============================================================ */
 
 TOPICS.push({
@@ -2708,5 +2712,303 @@ Transisi ke TERLAMBAT adalah time event, bukan tombol, dan time event yang sama 
     'Ubah BFS di program menjadi O(k + t) dengan membangun daftar tetangga lebih dulu.',
     'Bandingkan activity diagram dan state machine diagram untuk sistem peminjaman ruang: pertanyaan apa yang dijawab masing-masing?',
     'Temukan satu aplikasi yang kamu pakai di mana status sebuah objek pernah "terjebak", lalu gambar state machine yang kemungkinan menjelaskannya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'ads-komponen-deployment',
+  judul: 'Diagram Komponen, Deployment & Analisis PIECES',
+  kategori: 'ads',
+  tag: [
+    'component diagram',
+    'deployment diagram',
+    'PIECES',
+    'UML',
+    'arsitektur',
+    'node',
+    'artifact'
+  ],
+  ringkas: 'Menemukan masalah sistem lama dengan rapi, lalu menggambar potongan perangkat lunak dan mesin tempatnya berjalan.',
+  fungsi: `**Menjawab tiga pertanyaan yang tidak dijawab use case dan class diagram.**
+
+- Apa sebenarnya yang salah dengan sistem sekarang? **PIECES**
+- Perangkat lunaknya terdiri dari potongan apa saja? **Diagram komponen**
+- Potongan itu dipasang di mesin mana? **Diagram deployment**
+
+Terpakai di:
+
+- **Proposal** — PIECES menjadi alasan kenapa sistem baru dibutuhkan
+- **Pembagian kerja tim** — satu komponen untuk satu orang, asal antarmukanya disepakati
+- **Serah terima ke bagian operasional** — mereka butuh tahu peladen, port, dan basis datanya
+- **Mencari titik rawan** — mesin tunggal yang kalau mati menghentikan semuanya`,
+  feynman: {
+    inti: `**PIECES** itu daftar periksa dokter. Pasien bilang "badanku tidak enak". Dokter tidak langsung memberi obat, tetapi memeriksa satu per satu: suhu, tekanan darah, tidur, makan. Hasilnya keluhan yang jelas.
+
+**Diagram komponen** itu daftar perabot rumah dan bagaimana mereka saling tersambung: kompor butuh gas, lampu butuh listrik.
+
+**Diagram deployment** itu denah yang menunjukkan **di ruangan mana** perabot itu diletakkan. Kompor yang sama bisa ditaruh di dapur atau di halaman, dan akibatnya berbeda.`,
+    istilah: [
+      {
+        awam: 'daftar periksa dokter',
+        teknis: 'PIECES'
+      },
+      {
+        awam: 'satu perabot utuh',
+        teknis: 'komponen'
+      },
+      {
+        awam: 'colokan yang disediakan',
+        teknis: 'provided interface'
+      },
+      {
+        awam: 'colokan yang dibutuhkan',
+        teknis: 'required interface'
+      },
+      {
+        awam: 'ruangan tempat perabot berdiri',
+        teknis: 'node'
+      },
+      {
+        awam: 'barang yang benar-benar dipasang',
+        teknis: 'artifact'
+      }
+    ],
+    uji: [
+      'Apa beda diagram komponen dan diagram deployment?',
+      'Huruf mana di PIECES untuk "laporannya baru jadi tiga hari kemudian"?',
+      'Kenapa komponen sebaiknya bergantung pada antarmuka?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengubah keluhan pengguna menjadi tabel PIECES, lalu menggambar komponen dan mesin sistem usulannya.',
+    alat: [
+      'Hasil wawancara',
+      'draw.io atau PlantUML',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Kumpulkan keluhan apa adanya',
+        isi: 'Tulis kalimat pengguna tanpa diperhalus. "Bukunya sering hilang di catatan" lebih berguna daripada "integritas data rendah".'
+      },
+      {
+        judul: 'Masukkan ke enam kotak PIECES',
+        isi: 'Satu keluhan boleh masuk dua kotak. Kotak yang kosong berarti belum ditanyakan, bukan berarti tidak ada masalah.'
+      },
+      {
+        judul: 'Beri angka',
+        isi: '"Lama" menjadi "15 menit per peminjaman". Tanpa angka, kamu tidak bisa membuktikan sistem baru lebih baik.'
+      },
+      {
+        judul: 'Potong sistem menjadi komponen',
+        isi: 'Kelompokkan berdasarkan tanggung jawab, bukan berdasarkan layar. Tulis apa yang disediakan dan dibutuhkan tiap komponen.'
+      },
+      {
+        judul: 'Periksa ketergantungan melingkar',
+        isi: 'Kalau A butuh B dan B butuh A, keduanya sebenarnya satu komponen, atau ada antarmuka yang belum dipisah.'
+      },
+      {
+        judul: 'Tempatkan di mesin',
+        isi: 'Gambar kotak tiga dimensi untuk tiap node. Tulis protokol di garis penghubungnya, misalnya HTTPS atau TCP 3306.'
+      }
+    ],
+    cek: [
+      'Setiap kebutuhan sistem baru bisa dilacak ke satu baris PIECES',
+      'Tidak ada komponen yang saling menunggu',
+      'Kamu bisa menunjuk node yang kalau mati menghentikan seluruh layanan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Kerangka PIECES**
+
+| Huruf | Bertanya tentang | Contoh keluhan |
+|---|---|---|
+| P — Performance | kecepatan dan jumlah pekerjaan | satu peminjaman butuh 15 menit |
+| I — Information | ketepatan dan ketersediaan data | catatan stok berbeda dengan rak |
+| E — Economics | biaya dan manfaat | buku hilang terus dibeli ulang |
+| C — Control | keamanan dan pengawasan | siapa pun bisa mengubah catatan |
+| E — Efficiency | pemborosan tenaga dan bahan | data yang sama ditulis tiga kali |
+| S — Service | kemudahan bagi pengguna | warga harus datang untuk mengecek buku |
+
+Beda **Performance** dan **Efficiency**: yang pertama tentang hasil per waktu, yang kedua tentang tenaga yang terbuang untuk mencapai hasil itu.
+
+**Diagram komponen**
+
+Komponen adalah bagian yang bisa **diganti** selama antarmukanya sama.
+
+- **Provided interface** (lingkaran penuh, "lolipop"): layanan yang disediakan
+- **Required interface** (setengah lingkaran, "soket"): layanan yang dibutuhkan
+- Garis putus-putus berpanah: ketergantungan
+
+**Diagram deployment**
+
+- **Node**: mesin atau lingkungan tempat program berjalan. Digambar sebagai kotak tiga dimensi.
+- **Artifact**: berkas yang benar-benar dipasang, misalnya \`perpustakaan.jar\`
+- **Garis**: jalur komunikasi, diberi nama protokolnya
+
+| | Komponen | Deployment |
+|---|---|---|
+| Menjawab | terdiri dari apa? | berjalan di mana? |
+| Pembacanya | pengembang | pengembang dan operasional |
+| Berubah saat | rancangan perangkat lunak berubah | peladen berubah |
+
+**Letaknya di antara diagram lain**: use case (apa yang dilakukan pengguna), class dan sequence (isi dan percakapannya), komponen (potongannya), deployment (tempatnya).`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `butuh = {"Web": {"IPinjam"}, "Peminjaman": {"IBuku", "INotif"}, "Katalog": set(), "Notifikasi": set()}
+sedia = {"IPinjam": "Peminjaman", "IBuku": "Katalog", "INotif": "Notifikasi"}
+
+for komponen, daftar in butuh.items():
+    for antarmuka in sorted(daftar):
+        print(komponen, "--( ", antarmuka, " )--", sedia.get(antarmuka, "??? tidak ada yang menyediakan"))`,
+      penjelasan: `Perhatikan: \`Peminjaman\` tidak menyebut \`Notifikasi\`. Ia menyebut **\`INotif\`**.
+
+Bedanya terasa saat notifikasi email diganti menjadi WhatsApp. Selama penggantinya menyediakan \`INotif\` yang sama, komponen Peminjaman tidak perlu disentuh.
+
+Itulah kenapa simbolnya soket dan lolipop. Kamu tidak menyambung kabel langsung ke dalam mesin, tetapi lewat colokan yang bentuknya sudah disepakati.`
+    },
+    {
+      bahasa: 'python',
+      kode: `pasang = {"Laptop warga": ["Browser"], "Peladen": ["Web", "Peminjaman", "Katalog", "Notifikasi", "Basis data"]}
+for node, isi in pasang.items():
+    if len(isi) > 1:
+        print("Kalau", node, "mati, yang ikut mati:", ", ".join(isi))`,
+      penjelasan: `Diagram komponennya terlihat rapi dan terpisah. Diagram deployment memperlihatkan kenyataan lain: kelimanya duduk di **satu mesin**.
+
+Untuk perpustakaan desa, itu keputusan yang masuk akal dan murah. Tetapi keputusan itu harus **disadari**, lalu ditemani rencana cadangan data.
+
+Jadi dua diagram itu tidak saling menggantikan. Yang satu menunjukkan perpisahan di atas kertas, yang lain menunjukkan nasib yang sebenarnya dibagi bersama.`
+    }
+  ],
+  kode: {
+    python: String.raw`# ---------- 1. Keluhan mentah -> PIECES ----------
+PIECES = [("P", "Performance"), ("I", "Information"), ("E", "Economics"),
+          ("C", "Control"), ("F", "Efficiency"), ("S", "Service")]   # F: E kedua
+keluhan = [
+    ("Mencari buku di catatan butuh 15 menit", "P", "di bawah 1 menit"),
+    ("Jumlah buku di catatan beda dengan rak", "I", "selisih 0"),
+    ("Data peminjam ditulis di tiga buku", "F", "ditulis 1 kali"),
+    ("Siapa pun bisa mencoret catatan", "C", "hanya petugas"),
+    ("Warga harus datang untuk tahu stok", "S", "cek dari HP"),
+]
+print("== PIECES ==")
+for huruf, nama in PIECES:
+    baris = [k for k in keluhan if k[1] == huruf]
+    if not baris:
+        print(nama.ljust(12), "| (kosong: belum ditanyakan?)")
+    for isi, _, target in baris:
+        print(nama.ljust(12), "|", isi, "->", target)
+
+# ---------- 2. Komponen: cari yang belum terpenuhi dan yang melingkar ----------
+sedia = {"Peminjaman": {"IPinjam"}, "Katalog": {"IBuku"}, "Notifikasi": {"INotif"},
+         "Web": set(), "BasisData": {"ISimpan"}}
+butuh = {"Web": {"IPinjam", "IBuku"}, "Peminjaman": {"IBuku", "INotif", "ISimpan"},
+         "Katalog": {"ISimpan"}, "Notifikasi": {"IPinjam"}, "BasisData": set()}
+penyedia = {i: k for k, daftar in sedia.items() for i in daftar}
+
+def putaran(graf):
+    """Kembalikan satu ketergantungan melingkar kalau ada (DFS)."""
+    def jalan(n, jejak):
+        if n in jejak:
+            return jejak[jejak.index(n):] + [n]
+        for t in sorted(graf[n]):
+            hasil = jalan(t, jejak + [n])
+            if hasil:
+                return hasil
+    for n in sorted(graf):
+        hasil = jalan(n, [])
+        if hasil:
+            return hasil
+
+print("\n== Ketergantungan komponen ==")
+graf = {k: {penyedia[i] for i in butuh[k]} for k in butuh}
+print("melingkar:", " > ".join(putaran(graf)))
+butuh["Notifikasi"] = set()               # datanya dikirim lewat parameter
+graf = {k: {penyedia[i] for i in butuh[k]} for k in butuh}
+print("setelah diperbaiki:", putaran(graf) or "tidak ada yang melingkar")
+
+# ---------- 3. Deployment: apa yang mati kalau satu node mati? ----------
+pasang = {"Peladen web": {"Web"}, "Peladen aplikasi": {"Peminjaman", "Katalog", "Notifikasi"},
+          "Peladen data": {"BasisData"}}
+
+def terdampak(mati):
+    rusak = set(mati)
+    while True:
+        baru = {k for k in graf if graf[k] & rusak} - rusak
+        if not baru:
+            return rusak
+        rusak |= baru
+
+print("\n== Kalau satu node mati ==")
+for node, isi in pasang.items():
+    r = terdampak(isi)
+    print(node.ljust(17), "->", len(r), "dari", len(graf), "komponen berhenti:", ", ".join(sorted(r)))`
+  },
+  output: `== PIECES ==
+Performance  | Mencari buku di catatan butuh 15 menit -> di bawah 1 menit
+Information  | Jumlah buku di catatan beda dengan rak -> selisih 0
+Economics    | (kosong: belum ditanyakan?)
+Control      | Siapa pun bisa mencoret catatan -> hanya petugas
+Efficiency   | Data peminjam ditulis di tiga buku -> ditulis 1 kali
+Service      | Warga harus datang untuk tahu stok -> cek dari HP
+
+== Ketergantungan komponen ==
+melingkar: Notifikasi > Peminjaman > Notifikasi
+setelah diperbaiki: tidak ada yang melingkar
+
+== Kalau satu node mati ==
+Peladen web       -> 1 dari 5 komponen berhenti: Web
+Peladen aplikasi  -> 4 dari 5 komponen berhenti: Katalog, Notifikasi, Peminjaman, Web
+Peladen data      -> 4 dari 5 komponen berhenti: BasisData, Katalog, Peminjaman, Web`,
+  proyek: [
+    {
+      nama: 'Sistem peminjaman buku perpustakaan desa (tugas UML ADS kelompok)',
+      isi: `Dokumen kelompokku memuat use case, activity, class, dan sequence diagram, serta rancangan basis data. Dua diagram di halaman ini belum ada di sana.
+
+Untuk catatan ini aku memetakan sistemnya. Ada kebutuhan pengingat otomatis, dan itu paling mudah terlihat sebagai komponen **Notifikasi** yang terpisah. Di diagram deployment, pengingat itu juga memunculkan pertanyaan yang tidak terlihat di use case: **program apa yang membangunkannya setiap hari**, dan di mesin mana ia berjalan? Pertanyaan seperti itulah gunanya diagram ini.
+
+Angka pada tabel PIECES di contoh kode adalah contoh, bukan hasil pengukuran di lapangan.`
+    },
+    {
+      nama: 'Wawancara sistem absensi (kelompok ADS)',
+      isi: 'Kelompokku mewawancarai seorang pegawai perencana, lalu langsung menyusun URS dan SRS. PIECES cocok disisipkan di antara wawancara dan URS: jawaban narasumber dipilah ke enam kotak, dan kotak yang kosong menjadi daftar pertanyaan untuk wawancara kedua. Dengan begitu setiap kebutuhan di SRS punya alasan yang bisa ditunjuk.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengisi PIECES dengan solusi, misalnya "belum ada aplikasi".',
+      kenapa: 'Ketiadaan aplikasi bukan masalah pengguna. Masalahnya adalah akibat yang mereka rasakan.',
+      benar: 'Tulis gejalanya beserta angkanya, lalu biarkan solusi muncul di bab berikutnya.'
+    },
+    {
+      salah: 'Menggambar satu komponen untuk setiap layar.',
+      kenapa: 'Satu tanggung jawab tersebar di banyak layar, sehingga satu perubahan menyentuh semuanya.',
+      benar: 'Potong menurut tanggung jawab: peminjaman, katalog, notifikasi.'
+    },
+    {
+      salah: 'Menulis nama kelas di diagram deployment.',
+      kenapa: 'Yang dipasang di mesin adalah berkas atau layanan, bukan kelas.',
+      benar: 'Tulis artifact, misalnya berkas jar, citra kontainer, atau skema basis data.'
+    },
+    {
+      salah: 'Lupa menulis protokol di garis penghubung.',
+      kenapa: 'Bagian jaringan tidak tahu port mana yang harus dibuka, dan masalahnya baru muncul di hari pemasangan.',
+      benar: 'Tulis HTTPS 443, TCP 3306, dan seterusnya.'
+    }
+  ],
+  analogi: `Bayangkan membuka warung makan.
+
+**PIECES** adalah mendengarkan keluhan pelanggan warung lama lalu memilahnya: pesanan lama (Performance), struk sering salah (Information), bahan terbuang (Economics), uang kas tidak tercatat (Control), pelayan bolak-balik percuma (Efficiency), tidak ada tempat duduk (Service).
+
+**Komponen** adalah bagian-bagiannya: dapur, kasir, gudang. Kasir tidak perlu tahu cara memasak. Ia hanya perlu jendela tempat menyerahkan pesanan.
+
+**Deployment** adalah alamatnya. Apakah dapur dan kasir satu ruko, atau dapurnya di seberang jalan? Bagiannya tetap sama, tetapi kalau jalannya banjir, akibatnya jauh berbeda.`,
+  latihan: [
+    'Buat tabel PIECES untuk antrean administrasi di kampus, lengkap dengan angka target.',
+    'Gambar diagram komponen untuk toko daring dengan minimal lima komponen beserta antarmukanya.',
+    'Gambar diagram deployment untuk aplikasi mobile, API, dan basis data. Tandai titik tunggal kegagalannya.',
+    'Komponen Pembayaran dan Pesanan saling membutuhkan. Usulkan cara memutus putarannya.',
+    'Mana yang berubah kalau aplikasimu pindah dari satu peladen ke tiga kontainer: diagram komponen, diagram deployment, atau keduanya?'
   ]
 });

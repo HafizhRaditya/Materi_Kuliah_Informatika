@@ -2,6 +2,10 @@
    infra-ti.js — materi Infrastruktur Teknologi Informasi
    (Semester 6)
 
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - infra-jaringan-layanan
    ============================================================
    CATATAN KEJUJURAN — HARAP DIBACA
    ============================================================
@@ -1544,5 +1548,265 @@ Dan **monitor pasien** tidak hanya menampilkan apakah pasien bernapas. Perawat j
     'Bedakan Tier II dan Tier III menurut Uptime Institute.',
     'Pada contoh kode, kenapa ambang 80% lebih berguna daripada menunggu disk penuh?',
     'Pasang pemantauan tiga lapis untuk salah satu proyekmu, lalu matikan basis datanya dan catat lapis mana yang menangkap masalah itu.'
+  ]
+});
+
+TOPICS.push({
+  id: 'infra-jaringan-layanan',
+  judul: 'Load Balancer, CDN, IaC & Layanan TI',
+  kategori: 'infra-ti',
+  tag: [
+    'load balancer',
+    'CDN',
+    'SDN',
+    'Infrastructure as Code',
+    'Terraform',
+    'ITIL',
+    'SLA',
+    'LDAP',
+    'Active Directory'
+  ],
+  ringkas: 'Membagi beban ke banyak peladen, mendekatkan isi ke pengguna, dan mengelola semuanya lewat kode dan kesepakatan.',
+  fungsi: `**Menyambungkan komponen infrastruktur menjadi layanan yang bisa diandalkan.**
+
+- **Load balancer** membagi pengunjung ke beberapa peladen.
+- **CDN** menyimpan salinan isi di dekat pengguna.
+- **Infrastructure as Code** membuat peladen dari berkas, bukan dari klik.
+- **Direktori** menyatukan akun seluruh kantor.
+- **ITIL dan SLA** mengatur apa yang dijanjikan kepada pengguna, dan apa yang terjadi saat gagal.
+
+Terpakai di:
+
+- **Situs dengan banyak pengunjung** — hampir semuanya memakai load balancer dan CDN
+- **Kantor dan kampus** — satu akun untuk semua komputer
+- **Tim operasional** — meja bantuan, pencatatan gangguan, jadwal perubahan`,
+  feynman: {
+    inti: `**Load balancer** itu petugas di pintu bank yang mengarahkan nasabah ke loket yang kosong. Kalau satu petugas loket sakit, antreannya dialihkan. Nasabah tidak perlu tahu.
+
+**CDN** itu gudang cabang. Barang tidak dikirim dari Jakarta setiap kali ada pesanan di Makassar.
+
+**Infrastructure as Code** itu resep tertulis. Dapur baru bisa dibuka dengan rasa yang sama, dan perubahan resepnya tercatat.
+
+**SLA** itu janji di brosur: "Listrik padam paling lama 4 jam sebulan."`,
+    istilah: [
+      {
+        awam: 'petugas yang mengarahkan ke loket',
+        teknis: 'load balancer'
+      },
+      {
+        awam: '"loket tiga masih buka?"',
+        teknis: 'health check'
+      },
+      {
+        awam: 'gudang cabang',
+        teknis: 'CDN'
+      },
+      {
+        awam: 'resep tertulis untuk peladen',
+        teknis: 'Infrastructure as Code'
+      },
+      {
+        awam: 'buku induk pegawai',
+        teknis: 'direktori (LDAP, Active Directory)'
+      },
+      {
+        awam: 'janji di brosur',
+        teknis: 'SLA'
+      }
+    ],
+    uji: [
+      'Apa yang terjadi kalau load balancer-nya sendiri mati?',
+      'Isi apa yang tidak boleh disimpan di CDN?',
+      'Berapa menit gangguan sebulan yang diizinkan SLA 99,9%?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung manfaat load balancer dan CDN, dan menerjemahkan persen SLA menjadi menit.',
+    alat: [
+      'Python 3',
+      'DevTools di browser'
+    ],
+    langkah: [
+      {
+        judul: 'Lihat CDN bekerja',
+        isi: 'Buka sebuah situs besar, lalu periksa header balasan gambarnya di tab Network. Cari `cache-control`, `age`, atau `x-cache`.'
+      },
+      {
+        judul: 'Bandingkan cara membagi',
+        isi: 'Jalankan contoh kode. Lihat apa yang terjadi pada round robin kalau satu peladen lebih lambat.'
+      },
+      {
+        judul: 'Hitung SLA',
+        isi: 'Ubah 99%, 99,9%, dan 99,99% menjadi menit per bulan.'
+      },
+      {
+        judul: 'Tulis infrastruktur sebagai data',
+        isi: 'Daftar peladenmu ditulis di satu berkas. Bandingkan dengan keadaan sekarang, lalu cetak selisihnya. Itulah inti Terraform.'
+      },
+      {
+        judul: 'Buat alur gangguan',
+        isi: 'Dari laporan pengguna sampai selesai, siapa melakukan apa, dan dalam berapa menit?'
+      }
+    ],
+    cek: [
+      'Peladen yang mati tidak lagi menerima pengunjung',
+      'Menjalankan IaC dua kali tidak membuat peladen ganda',
+      'Kamu bisa membedakan insiden dan masalah'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Load balancer**
+
+| Cara membagi | Cocok untuk |
+|---|---|
+| Round robin | peladen setara, permintaan seragam |
+| Berbobot | peladen berbeda kekuatan |
+| Least connections | lama permintaan berbeda-beda |
+| Hash alamat | pengguna harus kembali ke peladen yang sama |
+
+- **Layer 4** melihat alamat dan port saja. Cepat.
+- **Layer 7** membaca HTTP, jadi bisa mengarahkan \`/api\` dan \`/gambar\` ke tempat berbeda.
+- **Sesi** jangan disimpan di satu peladen. Simpan di tempat bersama, misalnya Redis.
+- Load balancer juga harus **sepasang**, supaya tidak menjadi titik tunggal kegagalan.
+
+**CDN**
+
+Salinan disimpan di *edge* yang dekat dengan pengguna. Cocok untuk gambar, CSS, JavaScript, dan video. Halaman berisi data pribadi harus diberi \`Cache-Control: private\` atau \`no-store\`. Kalau tidak, orang lain bisa menerima halaman milikmu.
+
+**SDN** (*Software-Defined Networking*) memisahkan otak jaringan dari perangkatnya. Aturan dibuat di satu pengendali, lalu dikirim ke semua switch.
+
+**Infrastructure as Code**
+
+- **Deklaratif** (Terraform): tulis hasil akhir yang diinginkan
+- **Prosedural** (skrip): tulis langkahnya
+- Ciri terpenting **idempoten**: dijalankan dua kali, hasilnya sama
+- Kode disimpan di Git, jadi setiap perubahan punya penulis dan alasan
+
+**Layanan direktori**: LDAP adalah protokolnya. Active Directory adalah produk Microsoft yang memakainya. Pegawai keluar cukup dinonaktifkan di satu tempat.
+
+**Manajemen layanan TI (ITIL)**
+
+| Istilah | Artinya | Tujuan |
+|---|---|---|
+| Insiden | layanan terganggu | pulihkan secepatnya |
+| Masalah | penyebab insiden | cari akarnya |
+| Perubahan | penambahan atau penggantian | kendalikan risikonya |
+| Permintaan layanan | hal rutin, misalnya atur ulang kata sandi | layani |
+
+**SLA** janji ke pelanggan, **SLO** target di dalam tim, dan **SLI** angka yang diukur. SLO dibuat lebih ketat daripada SLA, supaya ada waktu bertindak sebelum janji dilanggar.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `for sla in (99, 99.9, 99.99):
+    print(sla, "% ->", round((100 - sla) / 100 * 30 * 24 * 60, 1), "menit gangguan per 30 hari")`,
+      penjelasan: `Beda 99% dan 99,99% terlihat kecil di brosur. Dalam menit, bedanya antara **tujuh jam** dan **empat menit**.
+
+Empat menit lebih pendek daripada waktu yang dibutuhkan seseorang untuk bangun, membuka laptop, dan masuk. Jadi 99,99% tidak bisa dicapai dengan manusia yang siaga. Pemulihannya harus otomatis.
+
+Setiap tambahan angka sembilan biasanya jauh lebih mahal. Tanyakan dulu apakah penggunanya memang membutuhkannya.`
+    }
+  ],
+  kode: {
+    python: String.raw`import heapq
+
+# ---------- 1. Load balancer: round robin lawan least connections ----------
+def simulasi(cara, n=60):
+    """3 peladen, satu permintaan tiap 1,1 detik. Peladen C lebih lambat."""
+    lama = {"A": 2.4, "B": 2.4, "C": 6}
+    aktif, bebas = {p: [] for p in lama}, {p: 0 for p in lama}
+    jumlah, tunggu = {p: 0 for p in lama}, []
+    for i in range(n):
+        t = i * 1.1
+        for p in aktif:
+            aktif[p] = [s for s in aktif[p] if s > t]
+        p = "ABC"[i % 3] if cara == "round robin" else min(lama, key=lambda x: (len(aktif[x]), x))
+        mulai = max(t, bebas[p])
+        bebas[p] = mulai + lama[p]
+        aktif[p].append(bebas[p])
+        jumlah[p] += 1
+        tunggu.append(bebas[p] - t)
+    return jumlah, sum(tunggu) / n, max(tunggu)
+
+print("== Peladen C 2,5 kali lebih lambat ==")
+for cara in ("round robin", "least connections"):
+    j, rata, maks = simulasi(cara)
+    print(cara.ljust(18), j, "rata-rata %.1f dtk, terlama %.1f dtk" % (rata, maks))
+
+# ---------- 2. CDN ----------
+print("\n== CDN ==")
+asal, tepi = 180, 15                       # ms ke pusat dan ke edge (contoh)
+for kena in (0, 0.8, 0.95):
+    print("hit %3d%% -> rata-rata %.0f ms, beban peladen asal %d%%" % (
+        kena * 100, kena * tepi + (1 - kena) * (tepi + asal), round((1 - kena) * 100)))
+
+# ---------- 3. Infrastructure as Code: bandingkan keinginan dan kenyataan ----------
+print("\n== Rencana perubahan ==")
+ingin = {"web-1": {"ram": 2}, "web-2": {"ram": 2}, "db-1": {"ram": 8}}
+nyata = {"web-1": {"ram": 2}, "db-1": {"ram": 4}, "uji-lama": {"ram": 1}}
+
+def rencana(ingin, nyata):
+    r = [("+ buat", k) for k in ingin if k not in nyata]
+    r += [("~ ubah", k + " " + str(nyata[k]) + " -> " + str(ingin[k])) for k in ingin if k in nyata and ingin[k] != nyata[k]]
+    return r + [("- hapus", k) for k in nyata if k not in ingin]
+
+for aksi, apa in rencana(ingin, nyata):
+    print(aksi, apa)
+print("dijalankan kedua kali:", rencana(ingin, dict(ingin)) or "tidak ada perubahan (idempoten)")`
+  },
+  output: `== Peladen C 2,5 kali lebih lambat ==
+round robin        {'A': 20, 'B': 20, 'C': 20} rata-rata 12.2 dtk, terlama 57.3 dtk
+least connections  {'A': 28, 'B': 22, 'C': 10} rata-rata 3.6 dtk, terlama 6.0 dtk
+
+== CDN ==
+hit   0% -> rata-rata 195 ms, beban peladen asal 100%
+hit  80% -> rata-rata 51 ms, beban peladen asal 20%
+hit  95% -> rata-rata 24 ms, beban peladen asal 5%
+
+== Rencana perubahan ==
++ buat web-2
+~ ubah db-1 {'ram': 4} -> {'ram': 8}
+- hapus uji-lama
+dijalankan kedua kali: tidak ada perubahan (idempoten)`,
+  proyek: [
+    {
+      nama: 'Tiga belas pencatatan, tanpa satu buku induk (tugas individu Sistem Informasi)',
+      isi: 'Inventarisasiku menemukan 13 mekanisme pencatatan di sebuah jurusan, dan hanya 4 yang berupa aplikasi resmi. Dari sudut halaman ini, akibatnya jelas saat seseorang keluar: aksesnya harus dicabut satu per satu, dan pasti ada yang terlewat. Layanan direktori menyelesaikan bagian aplikasinya. Untuk sembilan sisanya, yang dibutuhkan adalah kesepakatan, bukan teknologi.'
+    },
+    {
+      nama: 'Versi lama yang masih terlihat (situs catatan kuliah)',
+      isi: 'Berkas situs ini juga disimpan sementara oleh perantara dan browser. Kalau `app.js` diperbarui tetapi namanya sama, pengunjung lama bisa memakai versi lama. Karena itu setiap berkas diberi akhiran versi di `index.html`, dan akhirannya berubah kalau isinya berubah. Cara ini membuat salinan lama tidak pernah tertukar dengan yang baru, tanpa harus menghapus cache siapa pun.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memasang load balancer, tetapi sesi tetap di memori peladen.',
+      kenapa: 'Pengguna dikeluarkan setiap kali permintaannya mendarat di peladen lain.',
+      benar: 'Simpan sesi di tempat bersama, atau pakai token.'
+    },
+    {
+      salah: 'Menyimpan halaman profil di CDN.',
+      kenapa: 'Halaman milik satu orang bisa disajikan kepada orang lain.',
+      benar: 'Beri Cache-Control private atau no-store untuk isi pribadi.'
+    },
+    {
+      salah: 'Mengubah peladen dengan tangan setelah memakai IaC.',
+      kenapa: 'Kode dan kenyataan berbeda, dan perubahan itu hilang saat IaC dijalankan lagi.',
+      benar: 'Ubah kodenya, tinjau rencananya, baru terapkan.'
+    },
+    {
+      salah: 'Menutup insiden tanpa mencatat penyebabnya.',
+      kenapa: 'Gangguan yang sama kembali minggu depan, dan penyelidikannya mulai dari nol.',
+      benar: 'Pulihkan dulu, lalu buka catatan masalah untuk mencari akarnya.'
+    }
+  ],
+  analogi: `Bayangkan jaringan minimarket.
+
+**Load balancer** adalah petugas yang berkata "kasir dua kosong, Bu". **Health check** adalah lampu di atas meja kasir. **CDN** adalah gudang di setiap kota. **IaC** adalah buku panduan membuka toko: susunan rak, warna, dan harga sudah ditentukan, jadi toko ke-500 sama dengan toko pertama. **Direktori** adalah daftar pegawai pusat. **SLA** adalah tulisan "antrean lebih dari 5 orang, kami buka kasir baru".`,
+  latihan: [
+    'Hitung menit gangguan per tahun untuk 99,95%.',
+    'Kapan hash alamat lebih baik daripada least connections? Apa kelemahannya?',
+    'Tentukan Cache-Control untuk logo, halaman beranda, dan halaman tagihan.',
+    'Tulis perbedaan insiden dan masalah untuk kasus "situs lambat setiap Senin pagi".',
+    'Kembangkan contoh rencana supaya menolak menghapus basis data tanpa persetujuan.'
   ]
 });

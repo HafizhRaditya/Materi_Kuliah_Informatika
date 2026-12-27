@@ -19,6 +19,10 @@
    Tiga topik tambahan (manajemen konfigurasi, pemeliharaan &
    refactoring, metrik desain) disusun dari REFERENSI LUAR --
    keterangan lengkapnya ada di kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - rpl-cicd-rekayasa-balik
    ============================================================ */
 
 TOPICS.push({
@@ -2824,5 +2828,324 @@ Ada satu ketergantungan yang tidak tertangkap tabel ini. \`getHistory30Days()\` 
     'Ubah metrik supaya menimbang banyaknya nama yang diimpor dari setiap modul, bukan hanya banyaknya modul.',
     'Bandingkan metrik modul projek semester lalu dengan projek sekarang, lalu jelaskan perbedaannya.',
     'Jelaskan hubungan antara prinsip ketergantungan stabil dan prinsip dependency inversion di SOLID.'
+  ]
+});
+
+TOPICS.push({
+  id: 'rpl-cicd-rekayasa-balik',
+  judul: 'CI/CD & Rekayasa Balik',
+  kategori: 'rpl',
+  tag: [
+    'CI/CD',
+    'continuous integration',
+    'continuous deployment',
+    'pipeline',
+    'rollback',
+    'reverse engineering',
+    'reengineering',
+    'refactoring'
+  ],
+  ringkas: 'Mengirim perubahan ke pengguna secara otomatis dan aman, serta memahami perangkat lunak lama yang tidak punya dokumen.',
+  fungsi: `**Dua kegiatan yang mengisi sebagian besar umur perangkat lunak: mengirimnya dan merawatnya.**
+
+- **CI/CD** menjalankan pemeriksaan setiap kali ada perubahan, lalu memasangnya ke peladen tanpa langkah manual.
+- **Rekayasa balik** menyusun kembali rancangan dari kode yang sudah ada, karena dokumennya hilang atau tidak pernah dibuat.
+
+Terpakai di:
+
+- **Hampir semua tim** — GitHub Actions, GitLab CI, Jenkins
+- **Situs catatan ini** — setiap perubahan yang dikirim langsung tayang di GitHub Pages
+- **Sistem warisan** — aplikasi lama yang pembuatnya sudah pindah kerja
+- **Pindah basis data atau bahasa** — kamu harus tahu dulu apa yang sebenarnya dilakukan sistem lama`,
+  feynman: {
+    inti: `**CI/CD** itu ban berjalan di pabrik roti. Adonan masuk, ditimbang, dipanggang, difoto, dibungkus. Kalau satu pemeriksaan gagal, bannya **berhenti**, dan roti gosong tidak pernah sampai ke toko. Tidak ada orang yang harus ingat urutannya.
+
+**Rekayasa balik** itu mencicipi masakan nenek yang resepnya tidak pernah ditulis. Kamu mencicipi, menebak bumbunya, lalu menuliskannya. Masakannya tidak berubah, tetapi sekarang resepnya ada.
+
+**Rekayasa ulang** adalah langkah berikutnya: setelah resepnya ada, kamu memperbaiki caranya, dan **rasanya harus tetap sama**.`,
+    istilah: [
+      {
+        awam: 'ban berjalan',
+        teknis: 'pipeline'
+      },
+      {
+        awam: 'periksa setiap adonan yang masuk',
+        teknis: 'continuous integration'
+      },
+      {
+        awam: 'langsung dikirim ke toko',
+        teknis: 'continuous deployment'
+      },
+      {
+        awam: 'menarik roti yang terlanjur dikirim',
+        teknis: 'rollback'
+      },
+      {
+        awam: 'menuliskan resep dari masakan',
+        teknis: 'reverse engineering'
+      },
+      {
+        awam: 'merapikan dapur tanpa mengubah rasa',
+        teknis: 'refactoring'
+      }
+    ],
+    uji: [
+      'Apa beda continuous delivery dan continuous deployment?',
+      'Kenapa pemeriksaan yang cepat ditaruh paling depan?',
+      'Apa beda rekayasa balik, refactoring, dan rekayasa ulang?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa merancang pipeline untuk proyekmu sendiri, dan membuat diagram kelas dari kode yang belum kamu kenal.',
+    alat: [
+      'Repo Git',
+      'Python 3',
+      'PlantUML atau draw.io'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis langkah manualmu',
+        isi: 'Apa saja yang kamu lakukan sebelum mengirim perubahan? Jalankan uji, buka halaman, unggah. Itulah pipeline-mu, hanya belum otomatis.'
+      },
+      {
+        judul: 'Buat satu perintah',
+        isi: 'Gabungkan semua pemeriksaan ke satu skrip yang **gagal** kalau salah satunya gagal.'
+      },
+      {
+        judul: 'Urutkan dari yang tercepat',
+        isi: 'Pemeriksaan sintaks beberapa detik ditaruh sebelum uji browser yang beberapa menit.'
+      },
+      {
+        judul: 'Pindahkan ke layanan CI',
+        isi: 'Di GitHub, buat berkas di `.github/workflows/` yang memanggil skrip itu setiap ada push.'
+      },
+      {
+        judul: 'Siapkan jalan mundur',
+        isi: 'Sebelum otomatis tayang, pastikan kamu bisa kembali ke versi sebelumnya dalam satu menit.'
+      },
+      {
+        judul: 'Latih rekayasa balik',
+        isi: 'Ambil proyek orang lain. Cari pintu masuknya, daftar kelasnya, lalu gambar hubungannya. Baru baca isinya.'
+      }
+    ],
+    cek: [
+      'Uji yang gagal benar-benar menghentikan pemasangan',
+      'Kamu pernah mencoba mundur, bukan hanya merencanakannya',
+      'Diagram hasil rekayasa balikmu cocok dengan kodenya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Tiga istilah yang sering tertukar**
+
+| Istilah | Artinya | Ke produksi |
+|---|---|---|
+| Continuous Integration | setiap perubahan digabung dan diuji otomatis | belum |
+| Continuous Delivery | selalu siap dipasang | menunggu persetujuan orang |
+| Continuous Deployment | yang lolos uji langsung terpasang | otomatis |
+
+**Tahap pipeline yang umum**
+
+- Ambil kode
+- Pasang ketergantungan
+- Periksa gaya dan sintaks
+- Uji unit
+- Bangun (*build*)
+- Uji integrasi
+- Pasang ke lingkungan uji
+- Pasang ke produksi
+
+Prinsipnya **gagal secepat mungkin**. Artinya yang murah di depan.
+
+**Cara memasang yang lebih aman**
+
+| Cara | Ide |
+|---|---|
+| Rolling | peladen diganti satu per satu |
+| Blue-green | versi baru disiapkan di samping yang lama, lalu lalu lintasnya dipindah |
+| Canary | 5% pengguna dulu, dinaikkan kalau aman |
+| Feature flag | kodenya terpasang, tetapi fiturnya masih dimatikan |
+
+Kode mudah dimundurkan. **Basis data tidak.** Karena itu perubahan kolom dibuat bertahap: tambahkan yang baru, pindahkan data, dan baru hapus yang lama di rilis berikutnya.
+
+**Rahasia** seperti kata sandi disimpan di pengaturan rahasia layanan CI, bukan di berkas pipeline.
+
+**Rekayasa balik dan kerabatnya**
+
+| Kegiatan | Dari → ke | Perilaku berubah? |
+|---|---|---|
+| Rekayasa maju | rancangan → kode | membuat baru |
+| Rekayasa balik | kode → rancangan | tidak |
+| Restrukturisasi, refactoring | kode → kode yang lebih rapi | tidak |
+| Rekayasa ulang | balik, perbaiki, lalu maju lagi | boleh, dengan sengaja |
+
+**Sisi hukum**: rekayasa balik pada perangkat lunak milik orang lain dibatasi oleh lisensi dan undang-undang hak cipta. Untuk kode milik sendiri atau sumber terbuka, tidak ada masalah.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import ast
+
+kode = """
+class Hewan:
+    def suara(self): ...
+class Kucing(Hewan):
+    def suara(self): ...
+"""
+for k in ast.parse(kode).body:
+    print(k.name, "turunan", [b.id for b in k.bases], "method", [f.name for f in k.body])`,
+      penjelasan: `\`ast\` membaca struktur kode **tanpa menjalankannya**. Itu penting untuk kode yang belum kamu percaya.
+
+Mencari kata "class" dengan pencarian teks juga bisa, tetapi akan tertipu oleh komentar dan string. \`ast\` memakai pengurai milik Python sendiri, jadi hasilnya tepat.
+
+Dari dua baris keluaran ini sudah terlihat satu garis pewarisan. Dengan 200 berkas, hasilnya menjadi peta seluruh sistem.`
+    },
+    {
+      bahasa: 'python',
+      kode: `hasil = subprocess.run(["python", "-m", "pytest", "-q"])
+if hasil.returncode != 0:
+    sys.exit(1)`,
+      penjelasan: `Seluruh dunia CI berdiri di atas satu kesepakatan lama: program mengembalikan **0 kalau berhasil**, dan angka lain kalau gagal.
+
+Layanan CI tidak membaca tulisan "3 failed". Ia hanya melihat angka ini. Skrip yang mencetak "GAGAL" berwarna merah lalu keluar dengan 0 akan dianggap berhasil, dan versi rusaknya tetap terpasang.`
+    }
+  ],
+  kode: {
+    python: String.raw`import ast
+
+# ---------- 1. Pipeline yang berhenti di kegagalan pertama ----------
+def pipeline(versi, tahap):
+    detik = 0
+    for nama, lama, uji in tahap:
+        detik += lama
+        lolos = uji(versi)
+        print("  %-12s %4d dtk  %s" % (nama, lama, "lolos" if lolos else "GAGAL, berhenti"))
+        if not lolos:
+            return False, detik
+    return True, detik
+
+tahap = [("sintaks", 3, lambda v: v["sintaks"]),
+         ("uji unit", 20, lambda v: v["unit"]),
+         ("uji browser", 240, lambda v: v["browser"])]
+v1 = {"nama": "v1", "sintaks": True, "unit": True, "browser": True, "galat": 0.1}
+v2 = {"nama": "v2", "sintaks": True, "unit": False, "browser": True, "galat": 0.1}
+v3 = {"nama": "v3", "sintaks": True, "unit": True, "browser": True, "galat": 6.0}
+
+terpasang = None
+for v in (v1, v2, v3):
+    print(v["nama"])
+    lolos, detik = pipeline(v, tahap)
+    if not lolos:
+        print("  ketahuan setelah %d detik; kalau urutannya dibalik: %d detik" % (detik, 240 + 20))
+        continue
+    # ---------- 2. Canary: 5% pengguna dulu ----------
+    if v["galat"] > 1:
+        print("  canary 5%%: galat %.1f%% -> mundur ke %s" % (v["galat"], terpasang))
+        continue
+    terpasang = v["nama"]
+    print("  canary 5% aman -> dipasang ke semua")
+print("yang dilihat pengguna:", terpasang)
+
+# ---------- 3. Rekayasa balik: dari kode ke diagram kelas ----------
+WARISAN = '''
+class Barang:
+    def __init__(self, nama, harga):
+        self.nama = nama
+        self.harga = harga
+
+class Gudang:
+    def __init__(self):
+        self.isi = []
+    def terima(self, nama, harga):
+        self.isi.append(Barang(nama, harga))
+    def nilai(self):
+        return sum(b.harga for b in self.isi)
+
+class GudangDingin(Gudang):
+    def terima(self, nama, harga):
+        super().terima(nama, harga * 1.1)
+'''
+print("\n@startuml")
+kelas = [k for k in ast.parse(WARISAN).body if isinstance(k, ast.ClassDef)]
+semua = {k.name for k in kelas}
+for k in kelas:
+    atribut = sorted({n.attr for n in ast.walk(k) if isinstance(n, ast.Attribute)
+                      and isinstance(n.ctx, ast.Store) and getattr(n.value, "id", "") == "self"})
+    method = [f.name for f in k.body if isinstance(f, ast.FunctionDef) and f.name != "__init__"]
+    print("class", k.name, "{", "; ".join(atribut + [m + "()" for m in method]), "}")
+for k in kelas:
+    for b in k.bases:
+        print(b.id, "<|--", k.name)
+    for n in ast.walk(k):
+        if isinstance(n, ast.Call) and getattr(n.func, "id", "") in semua:
+            print(k.name, "..>", n.func.id, ": membuat")
+print("@enduml")`
+  },
+  output: `v1
+  sintaks         3 dtk  lolos
+  uji unit       20 dtk  lolos
+  uji browser   240 dtk  lolos
+  canary 5% aman -> dipasang ke semua
+v2
+  sintaks         3 dtk  lolos
+  uji unit       20 dtk  GAGAL, berhenti
+  ketahuan setelah 23 detik; kalau urutannya dibalik: 260 detik
+v3
+  sintaks         3 dtk  lolos
+  uji unit       20 dtk  lolos
+  uji browser   240 dtk  lolos
+  canary 5%: galat 6.0% -> mundur ke v1
+yang dilihat pengguna: v1
+
+@startuml
+class Barang { harga; nama }
+class Gudang { isi; terima(); nilai() }
+class GudangDingin { terima() }
+Gudang ..> Barang : membuat
+Gudang <|-- GudangDingin
+@enduml`,
+  proyek: [
+    {
+      nama: 'Lima pemeriksaan sebelum situs ini tayang (situs catatan kuliah)',
+      isi: `Situs yang sedang kamu baca punya lima skrip pemeriksa: kelengkapan isi setiap topik, tampilan setiap halaman, mesin pencari, kontras warna, dan tombol Jalankan. Semuanya harus bersih sebelum perubahan dikirim. Setelah dikirim, GitHub Pages memasangnya sendiri dalam waktu sekitar satu menit.
+
+Jadi bagian **CD** sudah otomatis, tetapi bagian **CI** masih mengandalkan orang untuk menjalankannya. Kalau suatu hari terlewat, versi rusak tetap akan tayang. Langkah berikutnya jelas: panggil kelima skrip itu dari GitHub Actions.`
+    },
+    {
+      nama: 'Langkah npm run build yang harus diingat (KopiKita, kelompok Pemweb II)',
+      isi: 'Laporan proyek toko kopi kelompokku mencatat bahwa setiap anggota harus menjalankan `npm run build` setelah mengambil kode, karena hasil build tidak ikut disimpan di repo. Keputusan itu benar, tetapi langkah yang **harus diingat manusia** adalah calon pertama untuk dipindahkan ke pipeline.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Tetap memasang walaupun ada uji yang gagal, karena "memang biasanya gagal".',
+      kenapa: 'Setelah beberapa minggu tidak ada yang percaya pada warna merah, termasuk saat kegagalannya sungguhan.',
+      benar: 'Perbaiki atau hapus uji yang tidak stabil. Merah harus selalu berarti berhenti.'
+    },
+    {
+      salah: 'Menaruh kata sandi di berkas pipeline.',
+      kenapa: 'Berkas itu ikut tersimpan di riwayat Git, dan menghapusnya di commit berikutnya tidak menghilangkannya.',
+      benar: 'Pakai penyimpanan rahasia milik layanan CI.'
+    },
+    {
+      salah: 'Menulis ulang sistem lama dari nol tanpa memahaminya.',
+      kenapa: 'Baris yang terlihat aneh sering merupakan perbaikan untuk kasus nyata, dan kasus itu akan muncul lagi.',
+      benar: 'Lakukan rekayasa balik, tulis uji untuk perilaku yang ada sekarang, baru ganti sedikit demi sedikit.'
+    },
+    {
+      salah: 'Menghapus kolom basis data di rilis yang sama dengan perubahan kodenya.',
+      kenapa: 'Kalau harus mundur, kode lama mencari kolom yang sudah tidak ada.',
+      benar: 'Pisahkan menjadi dua rilis: tambah dulu, hapus belakangan.'
+    }
+  ],
+  analogi: `**CI/CD** seperti bandara. Setiap koper lewat pemeriksaan yang sama, tidak peduli siapa pemiliknya. Pemeriksaan tiket ditaruh di depan karena cepat, dan pemindaian bagasi di belakang karena lama. Kalau tiketnya salah, kamu tahu dalam sepuluh detik, bukan setelah antre satu jam.
+
+**Canary** berasal dari burung kenari yang dibawa penambang ke dalam tambang. Kalau burungnya pingsan karena gas beracun, penambangnya segera keluar.
+
+**Rekayasa balik** seperti arkeolog. Ia tidak mengubah candinya. Ia mengukur, menggambar, dan mencoba memahami kenapa ada pintu di tempat yang aneh itu, sebelum siapa pun boleh merenovasi.`,
+  latihan: [
+    'Tulis urutan pipeline untuk aplikasi Laravel, lalu beri perkiraan waktu tiap tahapnya.',
+    'Buat skrip pemeriksa untuk proyekmu yang mengembalikan kode keluar yang benar.',
+    'Kembangkan contoh kode supaya membaca semua berkas .py di sebuah folder.',
+    'Rancang perubahan nama kolom telp menjadi telepon tanpa menghentikan layanan.',
+    'Kapan continuous deployment bukan ide yang baik? Beri dua contoh.'
   ]
 });

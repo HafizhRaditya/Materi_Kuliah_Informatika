@@ -19,6 +19,10 @@
    Tiga topik tambahan (relasi fuzzy & komposisi, Fuzzy C-Means,
    variabel linguistik & bilangan fuzzy) disusun dari REFERENSI
    LUAR -- keterangan lengkapnya ada di kepala bagian tambahan.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - fuzzy-tahani
    ============================================================ */
 
 TOPICS.push({
@@ -3245,5 +3249,232 @@ Untuk teman itu, kopinya panas dengan derajat, katakanlah, 0,7. "Sangat panas" m
     'Hitung (−1, 0, 1) × (2, 3, 4) lewat α-cut, dan jelaskan kenapa keempat hasil kali ujung harus diperiksa.',
     'Hitung A + A dan 2 × A untuk A = (4, 5, 6) lewat α-cut, lalu bandingkan hasilnya.',
     'Rencanakan tiga tugas proyek kelompokmu dengan durasi fuzzy segitiga, lalu hitung durasi totalnya dan jelaskan ketidakpastiannya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'fuzzy-tahani',
+  judul: 'Basis Data Fuzzy Model Tahani',
+  kategori: 'fuzzy',
+  tag: [
+    'Tahani',
+    'basis data fuzzy',
+    'fire strength',
+    'kueri fuzzy',
+    'SQL'
+  ],
+  ringkas: 'Mencari data dengan kata seperti "muda" dan "murah", lalu mengurutkannya menurut seberapa cocok.',
+  fungsi: `**Membuat pencarian yang mengerti kata-kata manusia.**
+
+Kueri biasa bertanya "umur di bawah 30?" Orang berumur 30 lebih sehari langsung hilang dari hasil. Model Tahani tetap memakai basis data biasa, tetapi syaratnya fuzzy. Hasilnya bukan ya atau tidak, melainkan **urutan kecocokan**.
+
+Terpakai di:
+
+- **Pencarian rumah, kos, atau ponsel** — "murah dan dekat"
+- **Seleksi** — calon yang hampir memenuhi syarat tetap terlihat
+- **Tugas akhir** — salah satu penerapan fuzzy yang paling sering dipilih`,
+  feynman: {
+    inti: `Kamu bilang ke makelar, "Cari kos yang murah dan dekat."
+
+Makelar **kaku** menulis: maksimal Rp800.000, maksimal 500 meter. Kos Rp805.000 yang persis di depan kampus tidak pernah disebutkan.
+
+Makelar **Tahani** memberi nilai setiap kos: "murahnya 0,49, dekatnya 1". Lalu ia menyebutkan dari yang paling cocok. Kamu yang memutuskan.
+
+Untuk kata **dan**, ia memakai nilai yang paling kecil: kos yang sangat murah tetapi jauh tetap bernilai rendah. Untuk **atau**, ia memakai yang paling besar.`,
+    istilah: [
+      {
+        awam: '"murahnya 0,49"',
+        teknis: 'derajat keanggotaan'
+      },
+      {
+        awam: 'nilai akhir setiap kos',
+        teknis: 'fire strength'
+      },
+      {
+        awam: '"dan" memakai yang paling kecil',
+        teknis: 'operator min'
+      },
+      {
+        awam: '"atau" memakai yang paling besar',
+        teknis: 'operator max'
+      },
+      {
+        awam: 'data biasa dengan pertanyaan fuzzy',
+        teknis: 'model Tahani'
+      }
+    ],
+    uji: [
+      'Apa yang fuzzy di model Tahani: datanya atau kuerinya?',
+      'Kenapa "dan" memakai nilai terkecil, bukan rata-rata?',
+      'Apa arti fire strength nol?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat pencarian fuzzy di atas tabel biasa, dengan Python maupun langsung di SQL.',
+    alat: [
+      'Python 3',
+      'MySQL atau SQLite'
+    ],
+    langkah: [
+      {
+        judul: 'Pilih kolom yang masuk akal dibuat fuzzy',
+        isi: 'Harga dan jarak cocok. Golongan darah tidak.'
+      },
+      {
+        judul: 'Gambar himpunannya',
+        isi: 'Untuk setiap kolom, tentukan dua atau tiga kata beserta batasnya. Himpunan yang bersebelahan harus bertumpuk.'
+      },
+      {
+        judul: 'Hitung derajat setiap baris',
+        isi: 'Buat tabel baru: satu kolom per kata.'
+      },
+      {
+        judul: 'Terapkan operatornya',
+        isi: 'Dan: min. Atau: max. Tidak: 1 dikurangi derajatnya.'
+      },
+      {
+        judul: 'Urutkan dari yang terbesar',
+        isi: 'Buang yang bernilai 0.'
+      },
+      {
+        judul: 'Bandingkan dengan kueri tegas',
+        isi: 'Cari baris yang hilang di kueri tegas tetapi bernilai tinggi di sini. Itulah alasan metode ini dipakai.'
+      }
+    ],
+    cek: [
+      'Tidak ada nilai di luar 0 sampai 1',
+      'Hasil Python dan SQL sama',
+      'Kamu menemukan minimal satu data yang "nyaris lolos"'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Yang fuzzy hanya pertanyaannya**
+
+Tabelnya tetap biasa dan nilainya tetap angka tegas. Karena itu model Tahani bisa ditambahkan ke basis data mana pun tanpa mengubah strukturnya. Model lain, misalnya **Umano**, menyimpan nilai fuzzy di dalam datanya.
+
+**Langkahnya**
+
+- Tentukan himpunan fuzzy per kolom
+- Hitung derajat keanggotaan setiap baris
+- Gabungkan dengan operator Zadeh menjadi **fire strength**
+- Tampilkan yang nilainya di atas 0, urut menurun
+
+**Operator Zadeh**
+
+| Kata | Rumus |
+|---|---|
+| A dan B | min(μA, μB) |
+| A atau B | max(μA, μB) |
+| tidak A | 1 − μA |
+
+**Bedanya dengan metode lain**
+
+| | Mamdani, Sugeno | SAW, TOPSIS | Tahani |
+|---|---|---|---|
+| Keluaran | satu angka keputusan | peringkat | peringkat |
+| Aturan JIKA-MAKA | ya | tidak | tidak |
+| Kelemahan bisa ditutupi | tergantung aturan | ya | tidak, karena min |
+
+Tahani tidak punya bobot. Kalau harga jauh lebih penting daripada jarak, pakai metode SPK, atau ubah batas himpunannya.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `SELECT nama, harga,
+  CASE WHEN harga <= 600 THEN 1
+       WHEN harga >= 1000 THEN 0
+       ELSE (1000 - harga) / 400 END AS murah
+FROM (SELECT 'Mawar' AS nama, 550 AS harga
+      UNION ALL SELECT 'Melati', 805
+      UNION ALL SELECT 'Kenanga', 1200) AS kos;`,
+      penjelasan: `Himpunan bahu ditulis sebagai \`CASE\` dengan tiga cabang: penuh, nol, dan miring. Tidak butuh pustaka fuzzy apa pun.
+
+Penyebut 400 adalah lebar bagian yang miring, yaitu 1000 − 600. Kalau lupa mengubahnya saat menggeser batas, derajatnya bisa melompat mendadak di tengah.
+
+Setelah semua derajat ada, "dan" menjadi fungsi \`LEAST(murah, dekat)\` di MySQL.`
+    }
+  ],
+  kode: {
+    python: String.raw`def turun(x, a, b):
+    return 1.0 if x <= a else 0.0 if x >= b else (b - x) / (b - a)
+
+def naik(x, a, b):
+    return 1 - turun(x, a, b)
+
+# nama, harga (ribu), jarak ke kampus (m), luas kamar (m2)
+kos = [("Mawar", 550, 1500, 9), ("Melati", 805, 100, 12), ("Kenanga", 1200, 200, 16),
+       ("Anggrek", 750, 450, 8), ("Dahlia", 780, 520, 15)]
+
+mu = {n: {"murah": turun(h, 600, 1000), "dekat": turun(j, 300, 1000), "luas": naik(l, 8, 14)}
+      for n, h, j, l in kos}
+print("nama      murah dekat  luas")
+for n, d in mu.items():
+    print(n.ljust(9), " ".join(("%.2f" % v).rjust(5) for v in d.values()))
+
+def cari(judul, f):
+    hasil = sorted(((round(f(d), 2), n) for n, d in mu.items() if f(d) > 0), reverse=True)
+    print("\n" + judul)
+    for nilai, n in hasil:
+        print("  %-9s %.2f" % (n, nilai))
+
+print("\nKueri tegas (harga <= 800 dan jarak <= 500):",
+      [n for n, h, j, _ in kos if h <= 800 and j <= 500])
+cari("murah DAN dekat", lambda d: min(d["murah"], d["dekat"]))
+cari("murah DAN dekat DAN luas", lambda d: min(d["murah"], d["dekat"], d["luas"]))
+cari("dekat DAN TIDAK murah", lambda d: min(d["dekat"], 1 - d["murah"]))`
+  },
+  output: `nama      murah dekat  luas
+Mawar      1.00  0.00  0.17
+Melati     0.49  1.00  0.67
+Kenanga    0.00  1.00  1.00
+Anggrek    0.62  0.79  0.00
+Dahlia     0.55  0.69  1.00
+
+Kueri tegas (harga <= 800 dan jarak <= 500): ['Anggrek']
+
+murah DAN dekat
+  Anggrek   0.62
+  Dahlia    0.55
+  Melati    0.49
+
+murah DAN dekat DAN luas
+  Dahlia    0.55
+  Melati    0.49
+
+dekat DAN TIDAK murah
+  Kenanga   1.00
+  Melati    0.51
+  Dahlia    0.45
+  Anggrek   0.38`,
+  proyek: [
+    {
+      nama: 'Himpunan dari lampu lalu lintas, dipakai untuk mencari (artikel Fuzzy kelompok)',
+      isi: 'Artikel kelompokku memakai himpunan Sepi, Sedang, dan Padat untuk **mengatur** lampu. Himpunan yang sama bisa dipakai untuk **bertanya** kepada catatan lalu lintasnya: "tampilkan jam ketika jalur utama padat dan simpangnya sepi". Tidak ada aturan dan tidak ada defuzzifikasi. Fungsi keanggotaannya sama persis. Yang berubah hanya apa yang dilakukan dengan derajatnya.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai rata-rata untuk kata "dan".',
+      kenapa: 'Kos gratis yang jaraknya 20 km bisa tetap bernilai 0,5.',
+      benar: 'Pakai min. Kalau memang ingin saling menutupi, pakai metode SPK berbobot.'
+    },
+    {
+      salah: 'Membuat batas himpunan tanpa alasan.',
+      kenapa: 'Seluruh peringkat bergantung pada batas itu, dan penguji pasti menanyakannya.',
+      benar: 'Ambil dari data, misalnya kuartil, atau dari pendapat orang yang paham.'
+    },
+    {
+      salah: 'Menghitung derajat untuk jutaan baris setiap kali mencari.',
+      kenapa: 'Indeks tidak terpakai karena setiap baris harus dihitung.',
+      benar: 'Saring dulu dengan WHERE pada batas terluar, baru hitung derajatnya.'
+    }
+  ],
+  analogi: `Bayangkan juri lomba masak yang hanya boleh bilang "lolos" atau "tidak lolos". Masakan yang kurang garam sedikit dibuang bersama masakan yang gosong.
+
+Juri Tahani memberi nilai. Tetapi ia tegas: rasa 1,0 dan kebersihan 0,2 berarti nilainya **0,2**. Rasa yang enak tidak menebus dapur yang kotor.`,
+  latihan: [
+    'Buat himpunan muda, parobaya, dan tua, lalu cari "muda dan gajinya tinggi" pada data karanganmu.',
+    'Tulis kueri "murah dan dekat" sepenuhnya di SQL dengan LEAST.',
+    'Ubah batas murah menjadi 500 sampai 900. Peringkat mana yang berubah?',
+    'Kapan model Tahani lebih tepat daripada TOPSIS? Beri satu contoh nyata.'
   ]
 });

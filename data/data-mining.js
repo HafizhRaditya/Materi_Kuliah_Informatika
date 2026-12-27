@@ -30,6 +30,10 @@
    ULANG sendiri dan diperiksa dengan kode.
 
    Topik di sini memakai `judulLogicSyntax` menjadi "Bedah Rumus".
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - dm-klaster-lanjut
    ============================================================ */
 
 TOPICS.push({
@@ -2065,5 +2069,340 @@ Dan ia **tidak pernah menyelamatkan satu nyawa pun.**`,
     'Jelaskan tiga hal yang harus disadari saat memakai K-Means, dan bagaimana metode Elbow membantu salah satunya.',
     'Untuk 1000 email dengan 20 spam, sebuah model menebak 15 email sebagai spam dan 12 di antaranya benar. Hitung akurasi, precision, recall, dan F1.',
     'Tentukan mana yang lebih penting, precision atau recall, untuk: deteksi kanker, filter spam, dan rekomendasi film. Jelaskan alasannya masing-masing.'
+  ]
+});
+
+TOPICS.push({
+  id: 'dm-klaster-lanjut',
+  judul: 'DBSCAN, Klaster Hierarki & Silhouette',
+  kategori: 'data-mining',
+  tag: [
+    'DBSCAN',
+    'hierarchical clustering',
+    'dendrogram',
+    'silhouette',
+    'eps',
+    'minPts',
+    'linkage',
+    'noise'
+  ],
+  ringkas: 'Mengelompokkan data tanpa harus menebak jumlah kelompoknya, dan mengukur apakah hasilnya masuk akal.',
+  fungsi: `**Menutup tiga kelemahan K-Means.**
+
+K-Means meminta jumlah kelompok di awal, menganggap kelompok berbentuk bulat, dan memaksa setiap data masuk ke suatu kelompok. Data nyata sering melanggar ketiganya.
+
+Terpakai di:
+
+- **Peta kejadian** — menemukan titik rawan kecelakaan yang bentuknya memanjang mengikuti jalan
+- **Deteksi keanehan** — transaksi yang tidak mirip dengan siapa pun ditandai sebagai derau
+- **Biologi** — pohon kekerabatan
+- **Segmentasi pelanggan** — melihat kelompok besar dan anak kelompoknya sekaligus`,
+  feynman: {
+    inti: `Lihat kerumunan orang di lapangan dari atas.
+
+**DBSCAN**: berdirilah di satu orang. Kalau di sekitarnya ada cukup banyak orang dalam jarak satu lengan, itu kerumunan. Lanjutkan ke tetangganya, lalu tetangganya lagi. Orang yang berdiri sendirian di pinggir bukan anggota kerumunan mana pun. Bentuk kerumunannya bebas.
+
+**Hierarki**: mulai dengan semua orang sendirian. Gandengkan dua yang paling dekat, terus begitu sampai semuanya bergandengan. Urutan bergandengannya dicatat menjadi **pohon keluarga**.
+
+**Silhouette**: tanya setiap orang, "Kamu lebih dekat dengan temanmu, atau dengan kelompok sebelah?"`,
+    istilah: [
+      {
+        awam: 'sejauh satu lengan',
+        teknis: 'eps'
+      },
+      {
+        awam: 'cukup banyak orang',
+        teknis: 'minPts'
+      },
+      {
+        awam: 'orang di tengah kerumunan',
+        teknis: 'core point'
+      },
+      {
+        awam: 'orang yang berdiri sendirian',
+        teknis: 'noise'
+      },
+      {
+        awam: 'pohon urutan bergandengan',
+        teknis: 'dendrogram'
+      },
+      {
+        awam: '"betah di kelompokmu?"',
+        teknis: 'silhouette'
+      }
+    ],
+    uji: [
+      'Kenapa DBSCAN tidak membutuhkan nilai k?',
+      'Apa arti silhouette yang mendekati −1?',
+      'Kapan K-Means tetap lebih baik daripada DBSCAN?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memilih metode pengelompokan yang cocok dengan bentuk data, dan membela pilihanmu dengan angka.',
+    alat: [
+      'Python 3, tanpa pustaka tambahan',
+      'scikit-learn untuk data besar (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar datanya dulu',
+        isi: 'Kalau datanya dua kolom, gambar titik-titiknya. Bentuk kelompok sering langsung terlihat, dan itu menentukan metodenya.'
+      },
+      {
+        judul: 'Samakan skalanya',
+        isi: 'Semua metode di sini memakai jarak. Kolom gaji dalam jutaan akan menenggelamkan kolom umur.'
+      },
+      {
+        judul: 'Tentukan minPts dan eps',
+        isi: 'Pegangan awal minPts: dua kali jumlah kolom. Untuk eps, urutkan jarak tiap titik ke tetangga ke-minPts, lalu cari tekukannya.'
+      },
+      {
+        judul: 'Jalankan DBSCAN',
+        isi: 'Lihat jumlah kelompok **dan** jumlah derau. Derau di atas separuh berarti eps terlalu kecil.'
+      },
+      {
+        judul: 'Bandingkan dengan hierarki',
+        isi: 'Gabungkan dengan single linkage, lalu lihat jarak penggabungannya. Lompatan besar menandai tempat memotong pohon.'
+      },
+      {
+        judul: 'Ukur dengan silhouette',
+        isi: 'Hitung untuk beberapa pilihan. Lalu tanyakan: apakah kelompoknya masuk akal bagi orang yang paham datanya?'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan pilihan eps dengan alasan, bukan coba-coba',
+      'Titik terpencil ditandai sebagai derau',
+      'Kamu tahu kapan nilai silhouette tinggi justru menyesatkan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**DBSCAN**
+
+Dua pengaturan: **eps** (radius) dan **minPts** (jumlah minimal, termasuk dirinya sendiri).
+
+| Jenis titik | Syarat |
+|---|---|
+| Core | punya minimal minPts titik dalam radius eps |
+| Border | bukan core, tetapi berada di radius sebuah core |
+| Noise | bukan keduanya |
+
+Kelompok tumbuh dari satu core ke core lain yang bisa dijangkau. Kelemahannya: satu nilai eps dipakai untuk semua. Kalau ada kelompok yang rapat dan ada yang renggang, salah satunya akan rusak. **HDBSCAN** dibuat untuk mengatasi itu.
+
+**Klaster hierarki (agglomerative)**
+
+Mulai dari setiap titik sendirian, lalu gabungkan dua kelompok terdekat berulang kali. "Terdekat" bisa diartikan berbeda:
+
+| Linkage | Jarak antarkelompok | Sifat |
+|---|---|---|
+| Single | dua titik terdekat | mengikuti bentuk panjang, mudah merantai |
+| Complete | dua titik terjauh | kelompok padat dan bulat |
+| Average | rata-rata semua pasangan | jalan tengah |
+| Ward | kenaikan keragaman paling kecil | mirip K-Means |
+
+Hasilnya **dendrogram**. Kamu memotongnya di ketinggian tertentu untuk mendapat jumlah kelompok. Biayanya besar: memori O(n²), jadi berat di atas puluhan ribu data.
+
+**Silhouette**
+
+Untuk satu titik: \`a\` adalah rata-rata jarak ke teman sekelompok, \`b\` rata-rata jarak ke kelompok lain terdekat.
+
+\`s = (b − a) / max(a, b)\`
+
+- mendekati **1**: sangat betah
+- sekitar **0**: di perbatasan
+- **negatif**: mungkin salah kelompok
+
+Silhouette menyukai kelompok yang bulat dan padat. Untuk bentuk cincin atau bulan sabit, jawaban yang **benar** bisa mendapat nilai lebih **rendah**. Contoh kode di bawah memperlihatkannya.
+
+**Memilih metode**
+
+| Keadaan | Pilihan |
+|---|---|
+| Data besar, bentuk bulat, k diketahui | K-Means |
+| Bentuk bebas, ada pencilan | DBSCAN |
+| Data kecil, ingin melihat tingkatannya | Hierarki |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `if len(tetangga) >= min_pts:      # hanya titik CORE yang meneruskan
+    antre.extend(tetangga)`,
+      penjelasan: `Inilah inti DBSCAN. Titik pinggir **ikut masuk** kelompok, tetapi tidak meneruskan pertumbuhan.
+
+Tanpa syarat ini, satu titik derau yang kebetulan berada di antara dua kelompok akan menjadi jembatan, dan keduanya menyatu.
+
+Bandingkan dengan single linkage pada klaster hierarki, yang tidak punya syarat seperti ini. Karena itu ia terkenal suka **merantai**.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def silhouette(a, b):
+    return round((b - a) / max(a, b), 2)
+
+print("di tengah kelompok:", silhouette(1.0, 9.0))
+print("di perbatasan     :", silhouette(5.0, 5.2))
+print("salah kelompok    :", silhouette(8.0, 2.0))`,
+      penjelasan: `Pembagian dengan \`max(a, b)\` membuat nilainya selalu di antara −1 dan 1, apa pun satuan datanya. Jarak dalam meter atau kilometer menghasilkan angka yang sama.
+
+Nilai seluruh pengelompokan adalah rata-rata semua titik. Tetapi jangan berhenti di rata-rata: kelompok kecil yang buruk bisa tersembunyi di balik kelompok besar yang bagus. Lihat juga nilai per kelompok.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+
+random.seed(7)
+def cincin(jari, n, goyang):
+    return [((jari + random.uniform(-goyang, goyang)) * math.cos(2 * math.pi * i / n),
+             (jari + random.uniform(-goyang, goyang)) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+# Gumpalan di tengah, cincin mengelilinginya, dan dua titik nyasar
+data = cincin(0.6, 20, 0.4) + cincin(5, 60, 0.2) + [(9, 9), (-9, 8)]
+asli = [0] * 20 + [1] * 60 + [-1, -1]
+jarak = lambda p, q: math.dist(p, q)
+
+def dbscan(data, eps, min_pts):
+    label, k = [None] * len(data), -1
+    dekat = lambda i: [j for j in range(len(data)) if jarak(data[i], data[j]) <= eps]
+    for i in range(len(data)):
+        if label[i] is not None:
+            continue
+        t = dekat(i)
+        if len(t) < min_pts:
+            label[i] = -1                     # sementara dianggap derau
+            continue
+        k += 1
+        label[i], antre = k, list(t)
+        while antre:
+            j = antre.pop()
+            if label[j] == -1:
+                label[j] = k                  # ternyata titik pinggir
+            if label[j] is not None:
+                continue
+            label[j] = k
+            tj = dekat(j)
+            if len(tj) >= min_pts:            # hanya core yang meneruskan
+                antre.extend(tj)
+    return label
+
+def kmeans(data, k):
+    pusat = [data[0], data[40]][:k]
+    for _ in range(50):
+        label = [min(range(k), key=lambda c: jarak(p, pusat[c])) for p in data]
+        for c in range(k):
+            a = [p for p, l in zip(data, label) if l == c]
+            pusat[c] = (sum(p[0] for p in a) / len(a), sum(p[1] for p in a) / len(a))
+    return label
+
+def hierarki(data, k):
+    """Single linkage; kembalikan label dan jarak tiap penggabungan."""
+    kel, langkah = [[i] for i in range(len(data))], []
+    d = [[jarak(p, q) for q in data] for p in data]
+    while len(kel) > k:
+        x, y, m = min(((x, y, min(d[i][j] for i in kel[x] for j in kel[y]))
+                       for x in range(len(kel)) for y in range(x)), key=lambda t: t[2])
+        kel[y] += kel.pop(x)
+        langkah.append(m)
+    label = [0] * len(data)
+    for c, anggota in enumerate(sorted(kel, key=min)):
+        for i in anggota:
+            label[i] = c
+    return label, langkah
+
+def silhouette(data, label):
+    nilai = []
+    for i, p in enumerate(data):
+        if label[i] == -1:
+            continue
+        rata = {}
+        for c in set(label) - {-1}:
+            a = [jarak(p, q) for j, q in enumerate(data) if label[j] == c and j != i]
+            if a:
+                rata[c] = sum(a) / len(a)
+        if label[i] not in rata or len(rata) < 2:
+            nilai.append(0)
+            continue
+        a, b = rata.pop(label[i]), min(rata.values())
+        nilai.append((b - a) / max(a, b))
+    return sum(nilai) / len(nilai)
+
+def cocok(label):
+    """Persentase pasangan titik yang sama nasibnya dengan kelompok asli (Rand index)."""
+    n = len(label)
+    s = sum((label[i] == label[j]) == (asli[i] == asli[j]) for i in range(n) for j in range(i))
+    return 100 * s / (n * (n - 1) / 2)
+
+def isi(label):
+    return {("derau" if c == -1 else c): label.count(c) for c in sorted(set(label))}
+
+print("metode      isi kelompok                cocok  silhouette")
+db = dbscan(data, 1.4, 4)
+km = kmeans(data, 2)
+hi, langkah = hierarki(data, 4)
+for nama, l in (("K-Means k=2", km), ("DBSCAN", db), ("Hierarki", hi)):
+    print(nama.ljust(11), str(isi(l)).ljust(27), ("%.0f%%" % cocok(l)).rjust(5), ("%.2f" % silhouette(data, l)).rjust(10))
+
+print("\nPengaruh eps pada DBSCAN (minPts 4)")
+for eps in (0.3, 1.4, 6.0):
+    print(" eps", eps, "->", isi(dbscan(data, eps, 4)))
+
+_, semua = hierarki(data, 1)
+print("\nLima jarak penggabungan terakhir:", [round(x, 2) for x in semua[-5:]])`
+  },
+  output: `metode      isi kelompok                cocok  silhouette
+K-Means k=2 {0: 55, 1: 27}                51%       0.35
+DBSCAN      {'derau': 2, 0: 20, 1: 60}   100%       0.04
+Hierarki    {0: 20, 1: 60, 2: 1, 3: 1}   100%       0.04
+
+Pengaruh eps pada DBSCAN (minPts 4)
+ eps 0.3 -> {'derau': 70, 0: 8, 1: 4}
+ eps 1.4 -> {'derau': 2, 0: 20, 1: 60}
+ eps 6.0 -> {'derau': 2, 0: 80}
+
+Lima jarak penggabungan terakhir: [0.7, 0.71, 3.89, 7.0, 7.77]`,
+  proyek: [
+    {
+      nama: 'Pemain kasual dan kolektor (artikel Data Mining kelompok)',
+      isi: `Artikel FP-Growth kelompokku mencatat jumlah judul per pengguna Steam bervariasi dari **1 sampai 1.075**. Aku menyebutnya segmen kasual dan segmen kolektor, tetapi batasnya hanya diamati, belum dihitung.
+
+Dari halaman ini terlihat pilihan metodenya penting. Data seperti itu sangat miring: ribuan orang punya sedikit gim, dan segelintir punya ratusan. K-Means akan tertarik oleh pengguna 1.075 judul dan memberinya kelompok sendiri. DBSCAN menandainya sebagai derau, dan itu lebih jujur. Dalam kedua kasus, jumlah judulnya sebaiknya diubah dulu ke skala logaritma.`
+    },
+    {
+      nama: 'Iris, data yang terlalu ramah (Praktikum KB, pertemuan 7)',
+      isi: 'Di praktikum KB, dataset iris dipakai untuk **klasifikasi**, jadi labelnya diketahui. Kalau labelnya disembunyikan, iris menjadi latihan yang bagus untuk halaman ini. Satu spesies terpisah jelas, sedangkan dua lainnya saling menempel. Metode berbasis kepadatan cenderung menyatukan yang dua itu, dan silhouette pun menyukai jawaban dua kelompok. Padahal spesiesnya tiga. Angka yang bagus belum tentu berarti jawaban yang benar.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memilih hasil dengan silhouette tertinggi tanpa melihat gambarnya.',
+      kenapa: 'Silhouette menyukai kelompok bulat. Untuk bentuk cincin, jawaban yang benar bisa mendapat nilai rendah.',
+      benar: 'Gambar datanya, dan pakai silhouette untuk membandingkan metode yang bentuk kelompoknya serupa.'
+    },
+    {
+      salah: 'Menjalankan DBSCAN tanpa menyamakan skala.',
+      kenapa: 'Satu nilai eps dipakai untuk semua kolom, jadi kolom berangka besar menentukan segalanya.',
+      benar: 'Standarkan dulu setiap kolom.'
+    },
+    {
+      salah: 'Menganggap derau sebagai kegagalan.',
+      kenapa: 'Titik yang tidak mirip siapa pun memang ada, dan sering justru itu yang dicari.',
+      benar: 'Periksa deraunya satu per satu. Bisa jadi salah ketik, bisa jadi penipuan.'
+    },
+    {
+      salah: 'Memakai klaster hierarki untuk ratusan ribu data.',
+      kenapa: 'Jarak semua pasangan harus disimpan, sehingga memorinya habis.',
+      benar: 'Ambil sampel, atau kelompokkan kasar dengan K-Means dulu baru hierarki pada pusatnya.'
+    }
+  ],
+  analogi: `Bayangkan memotret kota di malam hari dari pesawat.
+
+**K-Means** menancapkan sejumlah tiang di peta lalu berkata, "Semua lampu ikut tiang terdekat." Kota yang memanjang di tepi pantai terpotong dua.
+
+**DBSCAN** mengikuti cahaya: dari satu lampu ke lampu berikutnya selama masih rapat. Kota yang berkelok pun utuh, dan satu rumah di tengah hutan tetap dicatat sebagai rumah sendirian.
+
+**Hierarki** menggabungkan rumah menjadi RT, RT menjadi desa, desa menjadi kota. Kamu bebas memilih mau melihat di tingkat mana.`,
+  latihan: [
+    'Kerjakan DBSCAN di kertas untuk titik satu dimensi 1, 2, 3, 10, 11, 12, 25 dengan eps 1,5 dan minPts 2.',
+    'Gambar dendrogram single linkage untuk titik 1, 3, 4, 9, 10.',
+    'Hitung silhouette titik 3 pada kelompok {1, 3} dan {8, 9}.',
+    'Jalankan contoh kode dengan complete linkage. Apa yang terjadi pada cincinnya?',
+    'Data pelangganmu berisi 2 juta baris dan k belum diketahui. Susun langkah yang masuk akal.'
   ]
 });

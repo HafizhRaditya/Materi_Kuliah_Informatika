@@ -22,6 +22,10 @@
    Tiga topik tambahan (AHP, Profile Matching, analisis
    sensitivitas & rank reversal) disusun dari REFERENSI LUAR --
    keterangan lengkapnya ada di kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - spk-outranking
    ============================================================ */
 
 TOPICS.push({
@@ -2857,5 +2861,295 @@ Cara penilaian yang membandingkan setiap kos dengan "kos terbaik di setiap krite
     'Jelaskan kenapa menggeser bobot secara sebanding mempertahankan perbandingan di antara kriteria lain.',
     'Tulis satu paragraf kesimpulan laporan untuk kasus pemasok yang menyebut pemenang beserta batas kekokohannya.',
     'Terapkan analisis bobot kritis ke tugas atau projek SPK kelompokmu sendiri, lalu tentukan apakah pemenangnya kokoh.'
+  ]
+});
+
+TOPICS.push({
+  id: 'spk-outranking',
+  judul: 'ELECTRE, PROMETHEE & MOORA',
+  kategori: 'spk',
+  tag: [
+    'ELECTRE',
+    'PROMETHEE',
+    'MOORA',
+    'outranking',
+    'concordance',
+    'discordance',
+    'net flow'
+  ],
+  ringkas: 'Tiga metode yang membandingkan alternatif berpasangan, atau menjumlahkan untung lalu mengurangi rugi.',
+  fungsi: `**Melengkapi SAW, WP, TOPSIS, dan AHP dengan cara berpikir yang berbeda.**
+
+SAW dan kawan-kawannya mengizinkan nilai buruk **ditutupi** nilai bagus. Laptop yang baterainya hanya tahan satu jam bisa tetap menang karena harganya murah. **ELECTRE** mempertanyakan hal itu. **PROMETHEE** mempertanyakan hal lain: apakah selisih yang sangat kecil pantas dihitung sebagai kemenangan?
+
+Terpakai di:
+
+- **Lokasi dan lingkungan** — satu dampak yang sangat buruk tidak boleh ditebus oleh harga murah
+- **Pemilihan pemasok** — menyaring dulu, baru memberi peringkat
+- **Tugas SPK** — MOORA termasuk yang paling singkat dihitung dengan tangan`,
+  feynman: {
+    inti: `Bayangkan memilih ketua kelas.
+
+**MOORA**: jumlahkan semua kelebihan, kurangi semua kekurangan. Selesai.
+
+**ELECTRE**: adu dua calon. "Berapa banyak pemilih yang setuju A tidak kalah dari B?" Lalu "adakah satu hal di mana A **kalah telak**?" Kalau banyak yang setuju dan tidak ada yang kalah telak, A mengungguli B. Kalau tidak, keduanya dibiarkan **tidak bisa dibandingkan**.
+
+**PROMETHEE**: setiap calon diadu dengan semua calon lain, seperti liga. Hitung rata-rata menang dan rata-rata kalah. Peringkatnya adalah selisihnya.`,
+    istilah: [
+      {
+        awam: '"berapa banyak yang setuju"',
+        teknis: 'concordance'
+      },
+      {
+        awam: '"ada yang kalah telak"',
+        teknis: 'discordance'
+      },
+      {
+        awam: 'mengungguli',
+        teknis: 'outranking'
+      },
+      {
+        awam: 'tidak bisa dibandingkan',
+        teknis: 'incomparable'
+      },
+      {
+        awam: 'rata-rata menang',
+        teknis: 'leaving flow'
+      },
+      {
+        awam: 'rata-rata kalah',
+        teknis: 'entering flow'
+      }
+    ],
+    uji: [
+      'Kenapa ELECTRE bisa tidak menghasilkan peringkat lengkap?',
+      'Apa yang membuat kriteria biaya diperlakukan berbeda di MOORA?',
+      'Apa fungsi ambang q dan p di PROMETHEE?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung ketiganya untuk data yang sama, dan menjelaskan kenapa hasilnya bisa berbeda.',
+    alat: [
+      'Kertas dan kalkulator untuk MOORA',
+      'Python 3 untuk ELECTRE dan PROMETHEE'
+    ],
+    langkah: [
+      {
+        judul: 'Susun matriks keputusannya',
+        isi: 'Baris untuk alternatif, kolom untuk kriteria. Tandai mana benefit dan mana cost. Pastikan jumlah bobotnya 1.'
+      },
+      {
+        judul: 'Kerjakan MOORA lebih dulu',
+        isi: 'Bagi setiap nilai dengan akar jumlah kuadrat kolomnya. Kalikan bobot. Jumlahkan benefit, kurangi cost.'
+      },
+      {
+        judul: 'Adu satu pasangan dengan ELECTRE',
+        isi: 'Ambil dua alternatif. Jumlahkan bobot kriteria yang dimenangkan atau seri. Itulah concordance.'
+      },
+      {
+        judul: 'Cari kekalahan paling telak',
+        isi: 'Dari kriteria yang kalah, ambil selisih terbesar lalu bagi dengan selisih terbesar dari semua kriteria. Itulah discordance.'
+      },
+      {
+        judul: 'Buat liga dengan PROMETHEE',
+        isi: 'Hitung tingkat kesukaan tiap pasangan, lalu rata-ratakan menang dan kalahnya.'
+      },
+      {
+        judul: 'Bandingkan peringkatnya',
+        isi: 'Kalau berbeda, cari penyebabnya. Biasanya ada satu alternatif dengan satu nilai yang sangat buruk.'
+      }
+    ],
+    cek: [
+      'Jumlah seluruh net flow PROMETHEE adalah nol',
+      'Tidak ada kriteria biaya yang dijumlahkan sebagai kelebihan',
+      'Kamu bisa menunjuk nilai mana yang membuat peringkatnya berbeda'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**MOORA** (*Multi-Objective Optimization on the basis of Ratio Analysis*)
+
+- Normalisasi: \`x / akar(jumlah kuadrat kolom)\`
+- Nilai: jumlah (bobot × benefit) − jumlah (bobot × cost)
+- Peringkat dari yang terbesar. Nilai negatif itu wajar.
+
+Normalisasinya sama dengan TOPSIS. Bedanya, TOPSIS mengukur jarak ke solusi ideal, sedangkan MOORA langsung menjumlah dan mengurangi.
+
+**ELECTRE I**
+
+Untuk setiap pasangan (a, b):
+
+- **Concordance** \`c(a,b)\`: jumlah bobot kriteria di mana a **tidak kalah** dari b.
+- **Discordance** \`d(a,b)\`: kekalahan terbesar a, dibagi selisih terbesar di antara semua kriteria.
+- a mengungguli b kalau c ≥ ambang c **dan** d ≤ ambang d. Ambangnya sering diambil dari rata-rata.
+
+Hasilnya bukan peringkat, melainkan **himpunan inti** (*kernel*): alternatif yang layak dibahas lebih lanjut. Keluarga ELECTRE punya versi lain: II dan III untuk peringkat, TRI untuk pengelompokan.
+
+**PROMETHEE**
+
+- Selisih nilai diubah menjadi tingkat kesukaan 0 sampai 1.
+- Selisih di bawah **q** dianggap tidak berarti. Selisih di atas **p** dianggap mutlak. Di antaranya naik perlahan.
+- **Leaving flow**: rata-rata a disukai dibanding yang lain.
+- **Entering flow**: rata-rata yang lain disukai dibanding a.
+- PROMETHEE I memakai keduanya dan bisa menyatakan "tidak bisa dibandingkan". PROMETHEE II memakai selisihnya (**net flow**), jadi peringkatnya lengkap.
+
+**Membaca contoh kodenya**
+
+A1 murah, tetapi baterainya hanya 1,5 jam. SAW dan MOORA menaruhnya di peringkat dua. ELECTRE menolak menyatakannya unggul atas siapa pun, karena discordance-nya terlalu besar. PROMETHEE justru menaruhnya di peringkat **satu**: selisih baterai di atas 4 jam dianggap sama saja, jadi kekalahan telaknya tidak dihitung penuh. Datanya sama, tetapi arti "baik" di tiap metode berbeda.
+
+**Memilih metode**
+
+| Kebutuhan | Pilihan |
+|---|---|
+| Hitungan singkat dan mudah dijelaskan | MOORA, SAW |
+| Kelemahan besar tidak boleh ditutupi | ELECTRE |
+| Selisih kecil tidak ingin dianggap menang | PROMETHEE |
+| Bobot belum ada | AHP untuk mencari bobotnya |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import math
+
+harga, ram = [6, 8, 12], [8, 16, 32]              # harga = cost, ram = benefit
+norma = lambda k: math.sqrt(sum(v * v for v in k))
+for i in range(3):
+    print("A%d" % (i + 1), round(0.5 * ram[i] / norma(ram) - 0.5 * harga[i] / norma(harga), 3))`,
+      penjelasan: `Seluruh MOORA ada di satu baris itu.
+
+Pembagian dengan \`norma\` menghilangkan satuannya. Tanpa itu, harga dalam jutaan akan mengalahkan RAM dalam gigabita hanya karena angkanya lebih besar.
+
+Tanda **minus** di depan harga adalah satu-satunya perlakuan khusus untuk kriteria biaya. SAW membalik angkanya dengan \`min / x\`, sedangkan MOORA cukup mengurangkannya. Lebih sederhana, dan lebih sulit salah.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def suka(selisih, q=1, p=3):
+    if selisih <= q:
+        return 0
+    return min(1, (selisih - q) / (p - q))
+
+print([suka(s) for s in (-2, 0.5, 1, 2, 3, 9)])`,
+      penjelasan: `Baterai 7,5 jam dibanding 7 jam: bedanya setengah jam. Apakah itu alasan yang cukup untuk memilih? Dengan \`q = 1\`, jawabannya tidak.
+
+Baterai 9 jam lebih lama tidak dianggap tiga kali lebih baik daripada 3 jam lebih lama. Keduanya sama-sama "jelas lebih suka", yaitu 1.
+
+Begitulah manusia menilai, dan karena itu PROMETHEE terasa masuk akal. Bayarannya: ada dua angka lagi per kriteria yang harus kamu pertanggungjawabkan.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+
+nama = ["A1", "A2", "A3", "A4"]
+#        harga(jt) RAM  baterai(jam) berat(kg)
+X = [[5.0, 16, 1.5, 1.6],         # murah, tetapi baterainya payah
+     [7.5, 16, 8.0, 1.4],
+     [9.0, 16, 9.0, 1.3],
+     [7.0,  8, 7.0, 1.8]]
+jenis = ["cost", "benefit", "benefit", "cost"]
+bobot = [0.45, 0.20, 0.20, 0.15]
+n, m = len(X), len(bobot)
+
+def urut(nilai):
+    return " > ".join(nama[i] for i in sorted(range(n), key=lambda i: -nilai[i]))
+
+# ---------- SAW sebagai pembanding ----------
+kolom = list(zip(*X))
+saw = [sum(bobot[j] * (X[i][j] / max(kolom[j]) if jenis[j] == "benefit" else min(kolom[j]) / X[i][j])
+           for j in range(m)) for i in range(n)]
+print("SAW      ", [round(v, 3) for v in saw], urut(saw))
+
+# ---------- MOORA ----------
+norma = [math.sqrt(sum(v * v for v in k)) for k in kolom]
+V = [[bobot[j] * X[i][j] / norma[j] for j in range(m)] for i in range(n)]
+moora = [sum(V[i][j] if jenis[j] == "benefit" else -V[i][j] for j in range(m)) for i in range(n)]
+print("MOORA    ", [round(v, 3) for v in moora], urut(moora))
+
+# ---------- ELECTRE I ----------
+arah = [1 if t == "benefit" else -1 for t in jenis]
+def menang(a, b, j):
+    return arah[j] * (V[a][j] - V[b][j])
+
+C = {(a, b): sum(bobot[j] for j in range(m) if menang(a, b, j) >= 0)
+     for a in range(n) for b in range(n) if a != b}
+D = {(a, b): max(0, max(-menang(a, b, j) for j in range(m))) / max(abs(menang(a, b, j)) for j in range(m))
+     for a, b in C}
+batas_c, batas_d = sum(C.values()) / len(C), sum(D.values()) / len(D)
+print("\nELECTRE   ambang c = %.2f, ambang d = %.2f" % (batas_c, batas_d))
+unggul = [(a, b) for a, b in C if C[a, b] >= batas_c and D[a, b] <= batas_d]
+for a, b in unggul:
+    print("  %s mengungguli %s (c=%.2f d=%.2f)" % (nama[a], nama[b], C[a, b], D[a, b]))
+print("  A1 lawan A2: c=%.2f d=%.2f" % (C[0, 1], D[0, 1]))
+print("  tidak diungguli siapa pun:", [nama[i] for i in range(n) if i not in {b for _, b in unggul}])
+
+# ---------- PROMETHEE II ----------
+q = [0.5, 0, 1, 0.1]
+p = [3.0, 8, 4, 0.4]
+def suka(a, b, j):
+    s = arah[j] * (X[a][j] - X[b][j])
+    return 0 if s <= q[j] else min(1, (s - q[j]) / (p[j] - q[j]))
+
+pi = lambda a, b: sum(bobot[j] * suka(a, b, j) for j in range(m))
+keluar = [sum(pi(a, b) for b in range(n) if b != a) / (n - 1) for a in range(n)]
+masuk = [sum(pi(b, a) for b in range(n) if b != a) / (n - 1) for a in range(n)]
+bersih = [k - s for k, s in zip(keluar, masuk)]
+print("\nPROMETHEE", [round(v, 3) for v in bersih], urut(bersih))
+print("jumlah net flow:", abs(round(sum(bersih), 6)))`
+  },
+  output: `SAW       [0.805, 0.817, 0.8, 0.685] A2 > A1 > A3 > A4
+MOORA     [-0.101, -0.075, -0.103, -0.149] A2 > A1 > A3 > A4
+
+ELECTRE   ambang c = 0.55, ambang d = 0.83
+  A2 mengungguli A3 (c=0.65 d=0.31)
+  A2 mengungguli A4 (c=0.55 d=0.28)
+  A1 lawan A2: c=0.65 d=1.00
+  tidak diungguli siapa pun: ['A1', 'A2']
+
+PROMETHEE [0.193, 0.14, -0.061, -0.272] A1 > A2 > A3 > A4
+jumlah net flow: 0.0`,
+  proyek: [
+    {
+      nama: 'Empat kriteria biaya sekaligus (Studi Kasus SPK, lokasi hub logistik)',
+      isi: `Di tugas pemilihan lokasi hub, keempat kriterianya bertipe **cost**: harga tanah, jarak ke tol, risiko banjir, dan UMR. Kalau dikerjakan dengan MOORA, tidak ada satu pun yang dijumlahkan, jadi semua nilainya **negatif**. Itu bukan kesalahan. Peringkat pertama adalah yang paling dekat ke nol.
+
+Risiko banjir adalah contoh bagus untuk ELECTRE. Dengan SAW, kota yang sering banjir bisa ditolong oleh tanah yang murah. Dengan discordance, satu kekalahan telak cukup untuk membuatnya tidak dinyatakan unggul.`
+    },
+    {
+      nama: 'Tujuh kandidat admin media sosial (proyek SPK kelompok)',
+      isi: 'Proyek kelompokku memakai Profile Matching: kandidat dinilai dari kedekatannya dengan profil ideal, bukan dari nilai tertinggi. Ketiga metode di halaman ini tidak bisa langsung menggantikannya, karena mereka menganggap makin besar makin baik. Supaya bisa dipakai, kolomnya harus diubah dulu menjadi **jarak dari profil ideal** dan ditandai sebagai cost. Memilih metode berarti juga memilih arti dari kata "baik".'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menjumlahkan kriteria biaya di MOORA.',
+      kenapa: 'Alternatif termahal malah mendapat nilai tambahan.',
+      benar: 'Kurangkan semua kriteria cost.'
+    },
+    {
+      salah: 'Memaksa ELECTRE I menghasilkan peringkat 1 sampai terakhir.',
+      kenapa: 'Metode ini memang boleh menjawab "tidak bisa dibandingkan". Memaksanya berarti menambah aturan sendiri.',
+      benar: 'Laporkan himpunan intinya, atau pakai ELECTRE II, III, atau PROMETHEE II.'
+    },
+    {
+      salah: 'Memakai ambang q dan p yang sama untuk semua kriteria.',
+      kenapa: 'Selisih 1 pada harga dalam jutaan dan selisih 1 pada berat dalam kilogram artinya jauh berbeda.',
+      benar: 'Tentukan q dan p per kriteria, sesuai satuannya.'
+    },
+    {
+      salah: 'Mencoba banyak metode lalu melaporkan yang hasilnya disukai.',
+      kenapa: 'Keputusannya sudah dibuat lebih dulu, dan metodenya hanya hiasan.',
+      benar: 'Pilih metode dengan alasan sebelum menghitung. Pakai metode lain untuk menguji kestabilannya.'
+    }
+  ],
+  analogi: `Bayangkan memilih kos.
+
+**MOORA**: tulis semua kelebihan dan kekurangan, jumlahkan, kurangi. Cepat.
+
+**ELECTRE**: temanmu yang cerewet. "Oke, kos ini murah, dekat, dan luas. Tapi **airnya mati setiap hari**." Satu hal itu membuatnya menolak mengatakan kos ini lebih baik, sebanyak apa pun kelebihannya.
+
+**PROMETHEE**: turnamen. Setiap kos bertanding dengan semua kos lain. Selisih harga sepuluh ribu dianggap seri, karena siapa yang peduli dengan sepuluh ribu?`,
+  latihan: [
+    'Hitung MOORA dengan tangan untuk tiga ponsel dengan kriteria harga, kamera, dan baterai.',
+    'Ubah baterai A1 di contoh kode menjadi 7 jam. Apa yang berubah di setiap metode?',
+    'Buktikan kenapa jumlah net flow PROMETHEE selalu nol.',
+    'Kapan kamu ingin sistem menjawab "tidak bisa dibandingkan" daripada memaksakan peringkat?',
+    'Tentukan q dan p yang masuk akal untuk jarak kos ke kampus, lalu jelaskan alasannya.'
   ]
 });

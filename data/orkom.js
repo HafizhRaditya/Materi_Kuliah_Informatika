@@ -22,6 +22,11 @@
    Contoh kode dipakai hanya bila ia benar-benar memperjelas —
    misalnya menirukan siklus fetch-execute atau menghitung
    pemetaan cache — bukan sebagai tempelan.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - orkom-bilangan
+     - orkom-gerbang-logika
    ============================================================ */
 
 TOPICS.push({
@@ -2895,3 +2900,573 @@ Dari sini batas 4 GB jadi jelas: kalau nomor rumah cuma sampai 4 miliar, membang
   ]
 });
 
+TOPICS.push({
+  id: 'orkom-bilangan',
+  judul: 'Sistem Bilangan, Komplemen Dua & Floating Point',
+  kategori: 'orkom',
+  tag: [
+    'biner',
+    'heksadesimal',
+    'komplemen dua',
+    'overflow',
+    'floating point',
+    'IEEE 754'
+  ],
+  ringkas: 'Bagaimana angka positif, negatif, dan pecahan disimpan hanya dengan 0 dan 1, dan kenapa 0,1 + 0,2 bukan 0,3.',
+  fungsi: `**Menjelaskan tingkah aneh angka di komputer, yang sebenarnya tidak aneh.**
+
+Komputer hanya punya sejumlah bit yang terbatas untuk tiap angka. Dari keterbatasan itu lahir semua kejutan: angka yang tiba-tiba negatif, pecahan yang meleset sedikit, dan warna yang ditulis \`#0b7558\`.
+
+Terpakai di:
+
+- **Memilih tipe data** — kapan \`int\` cukup, kapan harus \`long\`
+- **Uang** — kenapa harga tidak boleh disimpan sebagai \`float\`
+- **Jaringan** — subnet mask dan alamat IP dihitung dalam biner
+- **Keamanan** — overflow bilangan bulat adalah celah yang nyata
+- **Debugging** — alamat memori, warna, dan isi berkas ditampilkan dalam heksadesimal`,
+  feynman: {
+    inti: `Bayangkan **penghitung kilometer** di motor lama dengan empat angka. Setelah 9999, ia kembali ke 0000. Komputer juga begitu: tempatnya terbatas, jadi hitungannya **berputar**.
+
+Sekarang putar mundur dari 0000. Yang muncul 9999. Kalau kita sepakat "9999 berarti minus satu", kita punya bilangan negatif tanpa menambah apa pun. Itulah **komplemen dua**.
+
+Untuk pecahan, komputer mirip orang yang hanya boleh membayar dengan setengah, seperempat, seperdelapan, dan seterusnya. Membayar 0,75 bisa pas. Membayar **0,1 tidak akan pernah pas**, hanya bisa sangat dekat.`,
+    istilah: [
+      {
+        awam: 'penghitung kilometer yang kembali ke nol',
+        teknis: 'overflow'
+      },
+      {
+        awam: 'putar mundur dari nol',
+        teknis: 'komplemen dua'
+      },
+      {
+        awam: 'angka paling kiri penanda minus',
+        teknis: 'bit tanda'
+      },
+      {
+        awam: 'empat bit ditulis satu huruf',
+        teknis: 'heksadesimal'
+      },
+      {
+        awam: 'angka penting dan pangkatnya',
+        teknis: 'mantissa dan eksponen'
+      }
+    ],
+    uji: [
+      'Kenapa 8 bit bertanda bisa sampai −128 tetapi hanya sampai +127?',
+      'Bagaimana cara mengubah 5 menjadi −5 dalam komplemen dua?',
+      'Kenapa uang lebih aman disimpan sebagai bilangan bulat?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengubah bilangan antarbasis di kertas, menghitung komplemen dua, dan meramal kapan angka akan meluap.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Ubah 45 ke biner dengan membagi dua',
+        isi: '45 ÷ 2 = 22 sisa **1**, 22 ÷ 2 = 11 sisa **0**, 11 → sisa **1**, 5 → **1**, 2 → **0**, 1 → **1**. Baca sisa dari bawah ke atas: `101101`.'
+      },
+      {
+        judul: 'Kelompokkan empat bit menjadi heksadesimal',
+        isi: '`0010 1101` menjadi `2` dan `D`, jadi `0x2D`. Selalu kelompokkan dari **kanan**, dan tambahkan nol di kiri kalau kurang.'
+      },
+      {
+        judul: 'Buat bilangan negatif',
+        isi: 'Untuk −45 dalam 8 bit: tulis 45 sebagai `00101101`, balik semua bit menjadi `11010010`, lalu tambah 1 menjadi `11010011`.'
+      },
+      {
+        judul: 'Buktikan dengan menjumlahkan',
+        isi: '`00101101 + 11010011 = 1 00000000`. Bit kesembilan dibuang karena tempatnya hanya delapan. Hasilnya nol, jadi benar.'
+      },
+      {
+        judul: 'Pancing overflow',
+        isi: 'Hitung 100 + 50 dalam 8 bit bertanda. Hasilnya −106. Jelaskan kenapa sebelum menjalankan kodenya.'
+      },
+      {
+        judul: 'Bedah 0,1 di Python',
+        isi: 'Ketik `from decimal import Decimal; Decimal(0.1)`. Yang muncul adalah nilai yang sebenarnya disimpan, bukan 0,1.'
+      }
+    ],
+    cek: [
+      'Kamu bisa mengubah satu bita ke heksadesimal tanpa kalkulator',
+      'Kamu bisa menyebut rentang bilangan bertanda untuk n bit',
+      'Kamu bisa menjelaskan kenapa `0.1 + 0.2 == 0.3` bernilai False'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Basis bilangan**
+
+Nilai sebuah angka ditentukan oleh tempatnya. Di desimal tempatnya bernilai 1, 10, 100. Di biner 1, 2, 4, 8, 16.
+
+| Desimal | Biner | Heksadesimal |
+|---|---|---|
+| 5 | 0101 | 5 |
+| 10 | 1010 | A |
+| 15 | 1111 | F |
+| 45 | 0010 1101 | 2D |
+| 255 | 1111 1111 | FF |
+
+Heksadesimal populer karena **satu angkanya tepat empat bit**, jadi satu bita selalu dua angka.
+
+**Bilangan bertanda: komplemen dua**
+
+Cara mengubah tanda: **balik semua bit, lalu tambah satu**.
+
+- Rentang n bit: dari \`−2^(n−1)\` sampai \`2^(n−1) − 1\`. Untuk 8 bit: −128 sampai 127.
+- Untuk 32 bit: −2.147.483.648 sampai 2.147.483.647.
+- Bit paling kiri bernilai 1 berarti negatif.
+
+Kenapa tidak memakai satu bit khusus untuk tanda saja? Karena akan ada dua nol (+0 dan −0), dan rangkaian penjumlahnya harus berbeda untuk negatif. Dengan komplemen dua, **pengurangan cukup memakai penjumlah yang sama**.
+
+**Overflow**
+
+Terjadi saat hasil tidak muat. Tandanya mudah: dua bilangan **positif** dijumlahkan hasilnya **negatif**, atau sebaliknya. Dua bilangan yang berbeda tanda tidak mungkin meluap saat dijumlahkan.
+
+**Pecahan: IEEE 754**
+
+Bentuknya seperti notasi ilmiah, yaitu tanda × 1,mantissa × 2^eksponen.
+
+| Bagian | float (32 bit) | double (64 bit) |
+|---|---|---|
+| Tanda | 1 | 1 |
+| Eksponen | 8 | 11 |
+| Mantissa | 23 | 52 |
+| Ketelitian | sekitar 7 angka | sekitar 15–16 angka |
+
+Contoh: −6,5 = −110,1 biner = −1,101 × 2². Eksponen disimpan sebagai 2 + 127 = 129.
+
+Ada juga nilai khusus: tak hingga, dan **NaN** (bukan angka), yang tidak sama dengan apa pun termasuk dirinya sendiri.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def komplemen_dua(n, bit=8):
+    return format(n & (2**bit - 1), "0" + str(bit) + "b")
+
+print(komplemen_dua(45))
+print(komplemen_dua(-45))`,
+      penjelasan: `Python tidak membatasi ukuran bilangan bulat, jadi kita harus memaksanya ke 8 bit dengan \`& 255\`.
+
+Operasi \`&\` dengan \`11111111\` hanya mempertahankan delapan bit terakhir. Untuk bilangan negatif, Python bersikap seolah-olah ada bit 1 tak terhingga di sebelah kiri, sehingga delapan bit terakhirnya persis komplemen dua.
+
+Di C atau Java kamu tidak perlu melakukan ini, karena ukuran \`int\` memang sudah tetap. Di sana pemotongan terjadi sendiri, dan itulah asal overflow yang diam-diam.`
+    },
+    {
+      bahasa: 'python',
+      kode: `print(0.1 + 0.2)
+print(0.1 + 0.2 == 0.3)
+print(abs((0.1 + 0.2) - 0.3) < 1e-9)
+print(10 + 20 == 30)          # rupiah atau sen: selalu bulat`,
+      penjelasan: `0,1 dalam biner adalah \`0,000110011001100...\` yang berulang selamanya, seperti 1/3 di desimal. Karena tempatnya 52 bit, sisanya dibulatkan.
+
+Dua cara yang benar:
+
+- **Bandingkan selisihnya**, bukan kesamaannya. Tanyakan "apakah cukup dekat?"
+- **Untuk uang, pakai bilangan bulat** (rupiah atau sen), atau \`DECIMAL\` di basis data.
+
+Ini bukan kesalahan Python. JavaScript, Java, C, dan Excel memakai standar IEEE 754 yang sama.`
+    }
+  ],
+  kode: {
+    python: String.raw`import struct
+from decimal import Decimal
+
+def ke_biner(n):
+    """Bagi dua berulang, kumpulkan sisanya dari bawah."""
+    if n == 0:
+        return "0"
+    hasil = ""
+    while n > 0:
+        hasil = str(n % 2) + hasil
+        n = n // 2
+    return hasil
+
+def bit8(n):
+    return format(n & 0xFF, "08b")
+
+def baca_bertanda(teks):
+    """Bit paling kiri bernilai NEGATIF, sisanya positif."""
+    nilai = -int(teks[0]) * 2 ** (len(teks) - 1)
+    for i, b in enumerate(teks[1:], start=2):
+        nilai += int(b) * 2 ** (len(teks) - i)
+    return nilai
+
+print("== Ubah basis ==")
+for n in (45, 255):
+    print(n, "->", ke_biner(n), "->", hex(n))
+
+print("\n== Komplemen dua 8 bit ==")
+for n in (45, -45, 127, -128, -1):
+    print(str(n).rjust(5), bit8(n), "dibaca lagi:", baca_bertanda(bit8(n)))
+
+print("\n== Penjumlahan yang meluap ==")
+for a, b in ((100, 27), (100, 50), (-100, -50)):
+    hasil = baca_bertanda(bit8(a + b))
+    print(a, "+", b, "=", hasil, "(seharusnya", str(a + b) + ")",
+          "OVERFLOW" if hasil != a + b else "aman")
+
+print("\n== Isi float 32 bit ==")
+for x in (-6.5, 0.1):
+    b = format(struct.unpack(">I", struct.pack(">f", x))[0], "032b")
+    eks = int(b[1:9], 2)
+    print(x, "tanda", b[0], "eksponen", eks, "- 127 =", eks - 127, "mantissa", b[9:])
+
+print("\n== Nilai 0.1 yang benar-benar disimpan ==")
+print(Decimal(0.1))`
+  },
+  output: `== Ubah basis ==
+45 -> 101101 -> 0x2d
+255 -> 11111111 -> 0xff
+
+== Komplemen dua 8 bit ==
+   45 00101101 dibaca lagi: 45
+  -45 11010011 dibaca lagi: -45
+  127 01111111 dibaca lagi: 127
+ -128 10000000 dibaca lagi: -128
+   -1 11111111 dibaca lagi: -1
+
+== Penjumlahan yang meluap ==
+100 + 27 = 127 (seharusnya 127) aman
+100 + 50 = -106 (seharusnya 150) OVERFLOW
+-100 + -50 = 106 (seharusnya -150) OVERFLOW
+
+== Isi float 32 bit ==
+-6.5 tanda 1 eksponen 129 - 127 = 2 mantissa 10100000000000000000000
+0.1 tanda 0 eksponen 123 - 127 = -4 mantissa 10011001100110011001101
+
+== Nilai 0.1 yang benar-benar disimpan ==
+0.1000000000000000055511151231257827021181583404541015625`,
+  proyek: [
+    {
+      nama: 'Suhu 36,6 dan harga Rp14 (Praktikum Alpro, pertemuan 1)',
+      isi: `Di praktikum pertamaku, angka sudah menimbulkan dua kejutan: \`suhu = 36,6\` menjadi dua angka karena koma, dan harga beras tampil Rp14 per kilogram. Keduanya bukan soal biner, tetapi pertanyaan di baliknya sama: **bagaimana komputer menyimpan angka yang kumaksud?**
+
+Untuk catatan ini aku memeriksa 36,6 lebih dalam. Bahkan setelah komanya diganti titik, nilai yang tersimpan bukan 36,6 tepat, melainkan 36,60000000000000142... Untuk suhu, selisih itu tidak berarti apa-apa. Untuk saldo yang dijumlahkan ribuan kali, selisih kecil bisa menjadi satu rupiah yang tidak bisa dijelaskan.`
+    },
+    {
+      nama: 'Subnet mask adalah deretan bit (Praktikum Jarkom)',
+      isi: 'LAN kelompokku memakai 192.168.30.0/24. Angka 24 itu jumlah bit bernilai 1 di depan: `11111111.11111111.11111111.00000000`, atau 255.255.255.0. Setelah paham bahwa 255 hanyalah delapan bit yang semuanya menyala, subnetting berhenti terasa seperti hafalan.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyimpan uang sebagai float atau double.',
+      kenapa: 'Pecahan seperti 0,1 tidak bisa disimpan tepat, sehingga jumlahan banyak transaksi meleset sedikit demi sedikit.',
+      benar: 'Simpan dalam satuan terkecil sebagai bilangan bulat, atau pakai DECIMAL di basis data.'
+    },
+    {
+      salah: 'Membandingkan dua pecahan dengan tanda sama dengan.',
+      kenapa: 'Dua jalan hitung yang secara matematika sama bisa menghasilkan pembulatan berbeda di bit terakhir.',
+      benar: 'Periksa apakah selisihnya lebih kecil dari batas yang masuk akal.'
+    },
+    {
+      salah: 'Mengira komplemen dua hanya membalik bit.',
+      kenapa: 'Membalik saja menghasilkan komplemen satu, yang nilainya meleset satu dan masih punya dua nol.',
+      benar: 'Balik semua bit, lalu tambah satu.'
+    },
+    {
+      salah: 'Mengira bilangan yang meluap akan memunculkan galat.',
+      kenapa: 'Di C dan Java penjumlahan int yang meluap berjalan tanpa peringatan. Di C bahkan perilakunya untuk bilangan bertanda tidak didefinisikan standar.',
+      benar: 'Periksa batasnya sebelum menghitung, atau pakai tipe yang lebih lebar.'
+    }
+  ],
+  analogi: `Bayangkan jam dinding dengan 12 angka. Kalau sekarang pukul 10 dan kamu menambah 5 jam, jarumnya menunjuk 3, bukan 15. Tidak ada yang rusak, tempatnya memang hanya dua belas. Itulah **overflow**.
+
+Mundur 1 jam di jam dinding sama dengan maju 11 jam. Jadi pengurangan bisa dilakukan dengan penjumlahan. Itulah inti **komplemen dua**.
+
+Sedangkan **floating point** seperti menulis jarak di kartu kecil: hanya muat beberapa angka penting dan satu pangkat. "1,496 × 10⁸ km" bagus untuk jarak bumi ke matahari, tetapi kartu yang sama tidak bisa mencatat selisih satu sentimeter di sana.`,
+  latihan: [
+    'Ubah 156 ke biner dan heksadesimal di kertas, lalu periksa dengan Python.',
+    'Tulis −20 dalam komplemen dua 8 bit. Jumlahkan dengan +20 dan tunjukkan hasilnya nol.',
+    'Tentukan rentang bilangan bertanda dan tidak bertanda untuk 16 bit.',
+    'Tanpa menjalankan kode, ramalkan hasil 120 + 10 dalam 8 bit bertanda.',
+    'Ubah 0,625 menjadi pecahan biner. Kenapa yang ini bisa tepat sedangkan 0,1 tidak?'
+  ]
+});
+
+TOPICS.push({
+  id: 'orkom-gerbang-logika',
+  judul: 'Gerbang Logika & Rangkaian Penjumlah',
+  kategori: 'orkom',
+  tag: [
+    'gerbang logika',
+    'AND',
+    'OR',
+    'XOR',
+    'NAND',
+    'half adder',
+    'full adder',
+    'flip-flop',
+    'multiplexer'
+  ],
+  ringkas: 'Dari sakelar sederhana sampai rangkaian yang bisa menjumlah dan mengingat.',
+  fungsi: `**Menjawab pertanyaan paling dasar: bagaimana benda mati bisa berhitung?**
+
+Prosesor berisi miliaran sakelar. Beberapa sakelar membentuk satu gerbang, beberapa gerbang membentuk penjumlah, dan penjumlah menjadi inti ALU. Halaman ini menelusuri tangga itu dari bawah.
+
+Terpakai di:
+
+- **ALU** — semua operasi hitung prosesor dibangun dari gerbang
+- **Memori** — satu bit register disimpan oleh flip-flop
+- **Pemrograman tingkat rendah** — operator \`&\`, \`|\`, \`^\`, dan \`<<\`
+- **Mikrokontroler** — membaca sensor dan menyalakan perangkat lewat bit
+- **Pemulihan data** — RAID dan paritas memakai XOR`,
+  feynman: {
+    inti: `**AND** seperti pintu dengan dua kunci: kedua kunci harus diputar. **OR** seperti bel rumah dengan dua tombol: salah satu ditekan, bunyi. **NOT** membalik: menyala jadi mati.
+
+**XOR** seperti lampu tangga dengan dua sakelar, di atas dan di bawah. Lampu menyala kalau posisi keduanya **berbeda**.
+
+Sekarang keajaibannya. Menjumlah 1 + 1 dalam biner hasilnya \`10\`: tulis 0, simpan 1. Angka yang ditulis persis XOR, dan angka yang disimpan persis AND. Jadi dua gerbang sudah cukup untuk menjumlah.`,
+    istilah: [
+      {
+        awam: 'pintu dengan dua kunci',
+        teknis: 'gerbang AND'
+      },
+      {
+        awam: 'lampu tangga dua sakelar',
+        teknis: 'gerbang XOR'
+      },
+      {
+        awam: 'angka yang ditulis',
+        teknis: 'sum'
+      },
+      {
+        awam: 'angka yang disimpan',
+        teknis: 'carry'
+      },
+      {
+        awam: 'tempat menitip satu bit',
+        teknis: 'flip-flop'
+      },
+      {
+        awam: 'pemilih saluran',
+        teknis: 'multiplexer'
+      }
+    ],
+    uji: [
+      'Kenapa half adder tidak cukup untuk menjumlah bilangan delapan bit?',
+      'Bagaimana rangkaian penjumlah dipakai untuk mengurang?',
+      'Apa beda rangkaian kombinasional dan sekuensial?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun penjumlah 4 bit dari gerbang dasar, dan membuktikannya untuk semua masukan.',
+    alat: [
+      'Python 3',
+      'Logisim Evolution (gratis) kalau ingin menggambar rangkaiannya'
+    ],
+    langkah: [
+      {
+        judul: 'Hafalkan empat tabel kebenaran',
+        isi: 'AND, OR, XOR, dan NOT. Tidak lebih dari sepuluh baris seluruhnya.'
+      },
+      {
+        judul: 'Turunkan half adder dari tabel',
+        isi: 'Tulis semua penjumlahan dua bit: 0+0, 0+1, 1+0, 1+1. Lihat kolom hasil dan kolom simpanan. Yang satu cocok dengan XOR, yang lain dengan AND.'
+      },
+      {
+        judul: 'Tambahkan simpanan dari kolom sebelumnya',
+        isi: 'Full adder menerima **tiga** masukan. Susun dari dua half adder dan satu OR.'
+      },
+      {
+        judul: 'Rangkai empat full adder',
+        isi: 'Simpanan dari bit ke-0 masuk ke bit ke-1, dan seterusnya. Persis seperti menyimpan saat menjumlah bersusun.'
+      },
+      {
+        judul: 'Uji semua kemungkinan',
+        isi: 'Untuk 4 bit hanya ada 16 × 16 = 256 pasangan. Uji semuanya dengan perulangan. Ini bukan contoh, ini **bukti**.'
+      },
+      {
+        judul: 'Jadikan pengurang',
+        isi: 'Balik semua bit B dengan XOR, dan beri simpanan awal 1. Itu komplemen dua, jadi A + (−B).'
+      }
+    ],
+    cek: [
+      'Penjumlahmu benar untuk semua 256 pasangan',
+      'Rangkaian yang sama bisa mengurang hanya dengan satu bit kendali',
+      'Kamu bisa menggambar half adder tanpa melihat catatan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Rangkaian — kenapa begitu',
+  konsep: `**Gerbang dasar**
+
+| A | B | AND | OR | XOR | NAND | NOR |
+|---|---|---|---|---|---|---|
+| 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| 0 | 1 | 0 | 1 | 1 | 1 | 0 |
+| 1 | 0 | 0 | 1 | 1 | 1 | 0 |
+| 1 | 1 | 1 | 1 | 0 | 0 | 0 |
+
+**NAND bersifat universal.** Semua gerbang lain bisa dibuat hanya dari NAND. Pabrik menyukainya karena cukup membuat satu jenis dengan sangat baik.
+
+**Rangkaian kombinasional** — keluarannya hanya bergantung pada masukan saat ini.
+
+- **Half adder**: sum = A XOR B, carry = A AND B
+- **Full adder**: menerima carry dari kolom sebelumnya. sum = A XOR B XOR Cin, dan carry keluar bernilai 1 kalau minimal dua masukan bernilai 1.
+- **Multiplexer**: memilih satu dari beberapa masukan memakai bit pemilih. ALU memakainya untuk memilih hasil operasi mana yang dikeluarkan.
+- **Decoder**: mengubah nomor menjadi satu saluran yang menyala. Dipakai untuk memilih alamat memori.
+
+**Rangkaian sekuensial** — keluarannya juga bergantung pada **keadaan sebelumnya**, jadi bisa mengingat.
+
+- **Latch SR**: dua gerbang NOR yang saling memberi masukan. Satu masukan menyalakan, satu mematikan, dan saat keduanya nol ia **mengingat**.
+- **D flip-flop**: menyalin masukannya hanya saat detak clock naik. Delapan flip-flop menjadi register 8 bit.
+
+**Masalah penjumlah berantai**
+
+Di *ripple carry adder*, bit terakhir harus menunggu simpanan merambat dari bit pertama. Untuk 64 bit, rambatannya panjang. Prosesor sungguhan memakai *carry lookahead*, yaitu menghitung simpanan lebih awal dengan gerbang tambahan. Ini tukar-menukar klasik: lebih banyak komponen demi lebih cepat.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def nand(a, b): return 1 - (a & b)
+
+def not_(a):    return nand(a, a)
+def and_(a, b): return not_(nand(a, b))
+def or_(a, b):  return nand(not_(a), not_(b))
+def xor(a, b):
+    n = nand(a, b)
+    return nand(nand(a, n), nand(b, n))
+
+for a in (0, 1):
+    for b in (0, 1):
+        print(a, b, "AND", and_(a, b), "OR", or_(a, b), "XOR", xor(a, b))`,
+      penjelasan: `Seluruh gerbang di atas hanya memakai satu fungsi: \`nand\`.
+
+- **NOT**: beri masukan yang sama ke kedua kaki NAND.
+- **AND**: NAND lalu dibalik.
+- **OR**: hukum De Morgan. "A atau B" sama dengan "bukan (bukan A dan bukan B)". Ini hukum yang sama dengan di Logika Informatika, sekarang berwujud kabel.
+- **XOR**: butuh empat NAND.
+
+Karena semuanya bisa dari NAND, dan penjumlah bisa dari XOR, AND, serta OR, maka **seluruh ALU bisa dibangun dari satu jenis gerbang**.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def latch_sr(s, r, q, qb):
+    for _ in range(4):               # biarkan sinyalnya tenang
+        q, qb = 1 - (r | qb), 1 - (s | q)
+    return q, qb
+
+q, qb = 0, 1
+for s, r, arti in ((1, 0, "set"), (0, 0, "ingat"), (0, 1, "reset"), (0, 0, "ingat")):
+    q, qb = latch_sr(s, r, q, qb)
+    print("S =", s, "R =", r, "->", q, arti)`,
+      penjelasan: `Perhatikan baris "ingat". Masukannya sama-sama 0 dan 0, tetapi keluarannya **berbeda**: pertama 1, lalu 0. Artinya rangkaian ini menyimpan sejarah.
+
+Rahasianya umpan balik: keluaran gerbang yang satu menjadi masukan gerbang yang lain. Selama listriknya ada, keduanya saling mempertahankan.
+
+Masukan S = 1 dan R = 1 bersamaan dilarang, karena keduanya memaksa keluaran nol dan keadaan setelahnya tidak bisa diramal. D flip-flop menghindari masalah ini dengan hanya menerima satu masukan data.
+
+Ini juga sebabnya RAM dan register kehilangan isi saat listrik padam.`
+    }
+  ],
+  kode: {
+    python: String.raw`def half_adder(a, b):
+    return a ^ b, a & b                    # (sum, carry)
+
+def full_adder(a, b, cin):
+    s1, c1 = half_adder(a, b)
+    s2, c2 = half_adder(s1, cin)
+    return s2, c1 | c2
+
+def ke_bit(n, lebar):
+    return [(n >> i) & 1 for i in range(lebar)]     # indeks 0 = bit terkecil
+
+def ke_angka(bit):
+    return sum(b << i for i, b in enumerate(bit))
+
+def tambah_kurang(a, b, kurang=0, lebar=4):
+    """kurang=1 -> balik B dengan XOR dan mulai dengan carry 1."""
+    carry = kurang
+    hasil = []
+    for x, y in zip(ke_bit(a, lebar), ke_bit(b, lebar)):
+        s, carry = full_adder(x, y ^ kurang, carry)
+        hasil.append(s)
+    return ke_angka(hasil), carry
+
+print("Half adder")
+for a in (0, 1):
+    for b in (0, 1):
+        s, c = half_adder(a, b)
+        print("  " + str(a), "+", b, "= simpan", c, "tulis", s)
+
+print("\n0110 + 0111, langkah demi langkah")
+carry = 0
+for i, (x, y) in enumerate(zip(ke_bit(6, 4), ke_bit(7, 4))):
+    masuk = carry
+    s, carry = full_adder(x, y, carry)
+    print("  bit", i, ":", x, "+", y, "+ carry", masuk, "-> tulis", s, "simpan", carry)
+
+salah = 0
+for a in range(16):
+    for b in range(16):
+        if tambah_kurang(a, b)[0] != (a + b) % 16: salah += 1
+        if tambah_kurang(a, b, 1)[0] != (a - b) % 16: salah += 1
+print("\nDiuji 512 perhitungan, salah:", salah)
+print("6 + 7 =", tambah_kurang(6, 7)[0], "| 9 - 4 =", tambah_kurang(9, 4, 1)[0])
+print("9 + 9 =", tambah_kurang(9, 9), "<- carry 1: tidak muat di 4 bit")`
+  },
+  output: `Half adder
+  0 + 0 = simpan 0 tulis 0
+  0 + 1 = simpan 0 tulis 1
+  1 + 0 = simpan 0 tulis 1
+  1 + 1 = simpan 1 tulis 0
+
+0110 + 0111, langkah demi langkah
+  bit 0 : 0 + 1 + carry 0 -> tulis 1 simpan 0
+  bit 1 : 1 + 1 + carry 0 -> tulis 0 simpan 1
+  bit 2 : 1 + 1 + carry 1 -> tulis 1 simpan 1
+  bit 3 : 0 + 0 + carry 1 -> tulis 1 simpan 0
+
+Diuji 512 perhitungan, salah: 0
+6 + 7 = 13 | 9 - 4 = 5
+9 + 9 = (2, 1) <- carry 1: tidak muat di 4 bit`,
+  proyek: [
+    {
+      nama: 'Satu gerbang yang tidak bisa dipelajari satu neuron (Praktikum Kecerdasan Buatan)',
+      isi: `Di praktikum KB, perceptron tunggal berhasil mempelajari **OR**. Untuk **XOR**, praktikumnya pindah ke jaringan dengan lapisan tersembunyi.
+
+Alasannya terlihat dari tabel di atas. Hasil OR bisa dipisahkan dengan satu garis lurus, sedangkan hasil XOR yang bernilai 1 letaknya bersilangan. Di rangkaian pun begitu: AND, OR, dan NAND masing-masing satu gerbang sederhana, sementara XOR harus disusun dari beberapa. Dua mata kuliah, batasan yang sama.`
+    },
+    {
+      nama: 'Memulihkan cakram yang hilang (Tugas Orkom)',
+      isi: 'Tugas RAID-ku bertumpu pada satu sifat XOR: kalau P = A XOR B XOR C, maka B = P XOR A XOR C. Aku mengujinya dengan tiga data 8 bit, membuang yang kedua, dan mendapatkannya kembali persis. Gerbang yang sama dengan yang menulis angka di half adder ternyata juga menjaga data di peladen.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap OR sama dengan XOR.',
+      kenapa: 'Dalam bahasa sehari-hari "teh atau kopi" biasanya berarti pilih satu. Di logika, OR tetap bernilai 1 saat keduanya 1.',
+      benar: 'OR: minimal satu. XOR: tepat berbeda. Bedanya hanya di baris 1 dan 1, dan baris itu yang menentukan penjumlahan.'
+    },
+    {
+      salah: 'Memakai half adder untuk semua kolom.',
+      kenapa: 'Mulai kolom kedua ada simpanan dari kolom sebelumnya, jadi masukannya tiga. Half adder hanya punya dua kaki.',
+      benar: 'Half adder hanya cukup untuk bit paling kanan. Sisanya full adder.'
+    },
+    {
+      salah: 'Tertukar antara && dan & di kode.',
+      kenapa: '&& bekerja pada nilai benar atau salah, sedangkan & bekerja pada tiap bit. 6 && 1 bernilai benar, tetapi 6 & 1 bernilai 0.',
+      benar: 'Pakai && untuk syarat, dan & untuk mengolah bit.'
+    },
+    {
+      salah: 'Mengira semua rangkaian bisa mengingat.',
+      kenapa: 'Rangkaian kombinasional seperti penjumlah langsung berubah begitu masukannya berubah.',
+      benar: 'Untuk mengingat dibutuhkan umpan balik, yaitu latch atau flip-flop.'
+    }
+  ],
+  analogi: `Bayangkan sekelompok anak menjumlah bersusun di papan, satu anak per kolom.
+
+Anak paling kanan hanya melihat dua angka. Dia menulis hasilnya dan berteriak "simpan satu!" ke anak di sebelah kirinya. Anak berikutnya melihat dua angka **ditambah** teriakan tadi. Begitu seterusnya sampai ujung kiri.
+
+Setiap anak tidak perlu pintar. Dia hanya hafal delapan kemungkinan. Tetapi bersama-sama mereka bisa menjumlah angka sebesar apa pun.
+
+Kelemahannya juga terlihat: anak paling kiri harus menunggu semua teriakan. Prosesor cepat menempatkan satu pengawas yang bisa melihat semua kolom sekaligus dan memberi tahu simpanannya lebih dulu.`,
+  latihan: [
+    'Buat tabel kebenaran full adder lengkap dengan delapan baris.',
+    'Tunjukkan bahwa NOR juga universal dengan membuat NOT, OR, dan AND hanya dari NOR.',
+    'Rancang multiplexer 2 ke 1: keluarannya A kalau pemilih 0, dan B kalau pemilih 1. Tulis rumusnya.',
+    'Bagaimana cara mendeteksi overflow bertanda dari dua carry terakhir?',
+    'Hitung berapa gerbang NAND yang dibutuhkan untuk satu full adder.'
+  ]
+});

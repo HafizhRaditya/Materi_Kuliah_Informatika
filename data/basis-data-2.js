@@ -22,6 +22,10 @@
    mengikuti kebiasaan berkas basis-data.js.
 
    JANGAN memakai backtick di blok kode.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - bd2-trigger-package
    ============================================================ */
 
 TOPICS.push({
@@ -1987,3 +1991,344 @@ Karena function **menjawab**, ia bisa disisipkan ke dalam pertanyaan yang lebih 
   ]
 });
 
+TOPICS.push({
+  id: 'bd2-trigger-package',
+  judul: 'Trigger PL/SQL, Package & Sequence',
+  kategori: 'basis-data-2',
+  tag: [
+    'trigger',
+    'package',
+    'sequence',
+    'NEXTVAL',
+    ':NEW',
+    ':OLD',
+    'mutating table',
+    'PL/SQL',
+    'Oracle'
+  ],
+  ringkas: 'Kode yang berjalan sendiri saat data berubah, cara mengelompokkannya, dan mesin pembuat nomor urut.',
+  fungsi: `**Tiga alat untuk menaruh aturan di dalam basis data, bukan di setiap aplikasi.**
+
+- **Trigger** berjalan otomatis setiap kali data berubah. Tidak ada aplikasi yang bisa lupa memanggilnya.
+- **Package** mengelompokkan procedure dan function yang berkaitan, seperti folder dengan daftar isi.
+- **Sequence** membagikan nomor unik, bahkan saat ratusan orang memintanya bersamaan.
+
+Terpakai di:
+
+- **Audit** — mencatat siapa mengubah gaji, dari berapa menjadi berapa
+- **Nomor otomatis** — nomor pesanan dan nomor anggota
+- **Aturan yang tidak boleh dilewati** — stok tidak boleh negatif, dari aplikasi mana pun
+- **Sistem besar** — Oracle sendiri menyediakan fiturnya sebagai package, misalnya \`DBMS_OUTPUT\``,
+  feynman: {
+    inti: `**Trigger** itu lampu kulkas. Kamu tidak pernah menekan sakelarnya. Pintu dibuka, lampu menyala. Kejadiannya yang memicu, bukan orangnya.
+
+**Sequence** itu mesin nomor antrean di bank. Tekan, keluar 41. Orang berikutnya dapat 42. Kalau pemegang 41 pulang, nomornya **tidak dipakai ulang**. Jadi nomornya pasti unik, tetapi boleh bolong.
+
+**Package** itu kotak perkakas dengan label di luar. Orang lain cukup membaca labelnya, tidak perlu tahu susunan di dalam.`,
+    istilah: [
+      {
+        awam: 'lampu kulkas yang menyala sendiri',
+        teknis: 'trigger'
+      },
+      {
+        awam: 'isi sebelum dan sesudah diubah',
+        teknis: ':OLD dan :NEW'
+      },
+      {
+        awam: 'mesin nomor antrean',
+        teknis: 'sequence'
+      },
+      {
+        awam: 'label di luar kotak',
+        teknis: 'package specification'
+      },
+      {
+        awam: 'isi kotaknya',
+        teknis: 'package body'
+      },
+      {
+        awam: 'menghitung isi kotak yang sedang diaduk',
+        teknis: 'mutating table'
+      }
+    ],
+    uji: [
+      'Kapan memakai BEFORE, dan kapan AFTER?',
+      'Kenapa nomor dari sequence bisa bolong, dan kenapa itu tidak apa-apa?',
+      'Apa bedanya specification dan body?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat trigger yang memvalidasi dan mencatat perubahan, dan menerjemahkannya antara MySQL dan Oracle.',
+    alat: [
+      'Oracle APEX untuk versi PL/SQL',
+      'MySQL atau MariaDB untuk versi yang bisa langsung dicoba di laptop'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan waktunya',
+        isi: 'Mau **mengubah atau menolak** nilai sebelum tersimpan? BEFORE. Mau **mencatat** yang sudah terjadi? AFTER.'
+      },
+      {
+        judul: 'Buat tabel dan trigger validasi',
+        isi: 'Mulai dari satu aturan sederhana: stok tidak boleh negatif. Uji dengan nilai yang benar dan yang salah.'
+      },
+      {
+        judul: 'Tambahkan catatan perubahan',
+        isi: 'Buat tabel log berisi nilai lama, nilai baru, dan waktu. Isi dari trigger AFTER UPDATE.'
+      },
+      {
+        judul: 'Uji perubahan yang tidak mengubah apa-apa',
+        isi: 'Jalankan UPDATE dengan nilai yang sama. Apakah log tetap bertambah? Tambahkan syarat supaya tidak.'
+      },
+      {
+        judul: 'Buat sequence dan lihat lubangnya',
+        isi: 'Ambil beberapa nomor, lalu ROLLBACK. Nomor berikutnya tidak mundur.'
+      },
+      {
+        judul: 'Pindahkan ke package',
+        isi: 'Kumpulkan procedure yang berkaitan ke satu package. Tulis specification-nya lebih dulu: itulah janji ke pemakainya.'
+      }
+    ],
+    cek: [
+      'Data yang melanggar aturan ditolak, dari mana pun asalnya',
+      'Log hanya bertambah kalau nilainya benar-benar berubah',
+      'Kamu bisa menyebut tiga perbedaan sintaks trigger Oracle dan MySQL'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `Contoh bersintaks Oracle di halaman ini ditulis menurut dokumentasi resminya dan **tidak dijalankan**, karena Oracle tidak terpasang di laptop ini. Bagian Contoh Kode memakai MySQL dan benar-benar dijalankan.
+
+**Pilihan trigger**
+
+| Pilihan | Artinya |
+|---|---|
+| BEFORE | sebelum tersimpan; \`:NEW\` masih bisa diubah |
+| AFTER | setelah tersimpan; cocok untuk mencatat |
+| FOR EACH ROW | sekali untuk **tiap baris** |
+| tanpa FOR EACH ROW | sekali untuk **satu perintah** (hanya Oracle) |
+| INSTEAD OF | menggantikan perintah pada view (Oracle) |
+
+**Isi :OLD dan :NEW**
+
+| Kejadian | :OLD | :NEW |
+|---|---|---|
+| INSERT | kosong | nilai baru |
+| UPDATE | nilai lama | nilai baru |
+| DELETE | nilai lama | kosong |
+
+**Oracle dan MySQL**
+
+| Hal | Oracle | MySQL |
+|---|---|---|
+| Rujukan nilai | \`:NEW.harga\` | \`NEW.harga\` |
+| Memberi nilai | \`:NEW.harga := 0;\` | \`SET NEW.harga = 0;\` |
+| Menolak | \`RAISE_APPLICATION_ERROR(-20001, '...')\` | \`SIGNAL SQLSTATE '45000'\` |
+| Beberapa kejadian sekaligus | \`INSERT OR UPDATE\` | satu trigger satu kejadian |
+| Nomor otomatis | sequence atau IDENTITY | AUTO_INCREMENT |
+
+**Mutating table (ORA-04091)**
+
+Trigger per baris di Oracle tidak boleh membaca tabel yang sedang diubah oleh perintah yang sama. Alasannya masuk akal: hasil hitungannya tergantung pada baris mana yang kebetulan sudah diproses. Solusinya memakai trigger tingkat perintah atau *compound trigger*.
+
+**Package**
+
+- **Specification**: daftar yang boleh dipanggil dari luar.
+- **Body**: isinya. Procedure yang hanya ada di body bersifat pribadi.
+
+Keuntungannya: isi body bisa diperbaiki tanpa mengganggu kode lain yang memakainya, selama specification-nya tetap.
+
+**Sequence**
+
+- \`NEXTVAL\` mengambil nomor berikutnya. \`CURRVAL\` membaca nomor terakhir yang kamu ambil **di sesi ini**, dan gagal kalau NEXTVAL belum pernah dipanggil.
+- Tidak ikut ROLLBACK, jadi bisa bolong.
+- \`CACHE\` menyimpan beberapa nomor di memori supaya cepat. Kalau peladen mati, sisa yang belum terpakai hilang.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `-- Oracle
+CREATE SEQUENCE seq_anggota START WITH 1001 INCREMENT BY 1;
+
+CREATE OR REPLACE TRIGGER trg_anggota
+BEFORE INSERT OR UPDATE ON anggota
+FOR EACH ROW
+BEGIN
+  IF INSERTING AND :NEW.id IS NULL THEN
+    :NEW.id := seq_anggota.NEXTVAL;
+  END IF;
+
+  IF :NEW.usia < 17 THEN
+    RAISE_APPLICATION_ERROR(-20001, 'Usia minimal 17 tahun');
+  END IF;
+END;
+/`,
+      penjelasan: `Tiga hal yang khas Oracle:
+
+- **\`:NEW\` dengan titik dua.** Titik dua menandai nilai yang datang dari luar blok PL/SQL.
+- **\`INSERTING\`** memberi tahu kejadian mana yang sedang berlangsung, sehingga satu trigger bisa melayani INSERT dan UPDATE. Pasangannya \`UPDATING\` dan \`DELETING\`.
+- **Nomor −20001.** Oracle menyediakan −20000 sampai −20999 untuk pesan buatanmu sendiri.
+
+Perhatikan \`:NEW.usia < 17\`. Kalau usia NULL, hasilnya "tidak tahu", jadi **lolos**. Kalau usia wajib ada, tambahkan \`NOT NULL\` di tabelnya. Trigger bukan pengganti constraint. Kalau aturan bisa ditulis sebagai CHECK atau NOT NULL, pakai itu.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `-- Oracle
+CREATE OR REPLACE PACKAGE pkg_anggota AS
+  PROCEDURE daftar(p_nama IN VARCHAR2, p_usia IN NUMBER);
+  FUNCTION  jumlah RETURN NUMBER;
+END pkg_anggota;
+/
+
+CREATE OR REPLACE PACKAGE BODY pkg_anggota AS
+  -- pribadi: tidak ada di specification
+  PROCEDURE catat(p_pesan IN VARCHAR2) IS
+  BEGIN
+    INSERT INTO log_anggota (pesan, waktu) VALUES (p_pesan, SYSDATE);
+  END;
+
+  PROCEDURE daftar(p_nama IN VARCHAR2, p_usia IN NUMBER) IS
+  BEGIN
+    INSERT INTO anggota (nama, usia) VALUES (p_nama, p_usia);
+    catat('daftar: ' || p_nama);
+  END;
+
+  FUNCTION jumlah RETURN NUMBER IS
+    v_n NUMBER;
+  BEGIN
+    SELECT COUNT(*) INTO v_n FROM anggota;
+    RETURN v_n;
+  END;
+END pkg_anggota;
+/
+
+BEGIN
+  pkg_anggota.daftar('Rina', 19);
+END;
+/`,
+      penjelasan: `Dari luar, hanya \`daftar\` dan \`jumlah\` yang terlihat. Memanggil \`pkg_anggota.catat\` akan ditolak. Ini **enkapsulasi**, sama dengan \`public\` dan \`private\` di pemrograman berorientasi objek.
+
+Procedure pribadi ditulis **sebelum** yang memanggilnya, karena PL/SQL membaca dari atas ke bawah.
+
+MySQL tidak punya package. Orang biasanya meniru dengan awalan nama, misalnya \`anggota_daftar\` dan \`anggota_jumlah\`.`
+    }
+  ],
+  kode: {
+    sql: `-- Versi MySQL, benar-benar dijalankan
+CREATE TABLE buku (id INT AUTO_INCREMENT PRIMARY KEY, nama VARCHAR(30), stok INT);
+CREATE TABLE log_buku (id INT AUTO_INCREMENT PRIMARY KEY, buku_id INT,
+                       stok_lama INT, stok_baru INT);
+
+DELIMITER //
+CREATE TRIGGER cek_stok BEFORE UPDATE ON buku
+FOR EACH ROW
+BEGIN
+  IF NEW.stok < 0 THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Stok tidak boleh negatif';
+  END IF;
+END//
+
+CREATE TRIGGER catat_stok AFTER UPDATE ON buku
+FOR EACH ROW
+BEGIN
+  IF NOT (NEW.stok <=> OLD.stok) THEN          -- <=> aman terhadap NULL
+    INSERT INTO log_buku (buku_id, stok_lama, stok_baru)
+    VALUES (NEW.id, OLD.stok, NEW.stok);
+  END IF;
+END//
+DELIMITER ;
+
+INSERT INTO buku (nama, stok) VALUES ('Belajar SQL', 5), ('Database Lanjut', 2);
+
+UPDATE buku SET stok = stok - 1 WHERE id = 1;   -- tercatat
+UPDATE buku SET stok = stok WHERE id = 1;       -- tidak berubah, tidak dicatat
+UPDATE buku SET stok = stok - 9 WHERE id = 2;   -- ditolak (ERROR 1644)
+
+SELECT * FROM buku;
+SELECT * FROM log_buku;
+
+-- Satu perintah, banyak baris: trigger berjalan untuk TIAP baris
+UPDATE buku SET stok = stok + 10;
+SELECT COUNT(*) AS isi_log FROM log_buku;
+
+-- Nomor otomatis tidak ikut mundur saat ROLLBACK
+START TRANSACTION;
+INSERT INTO buku (nama, stok) VALUES ('Batal Terbit', 1);
+ROLLBACK;
+INSERT INTO buku (nama, stok) VALUES ('Terbit Betulan', 1);
+SELECT id, nama FROM buku ORDER BY id;`
+  },
+  output: `+----+-----------------+------+
+| id | nama            | stok |
++----+-----------------+------+
+|  1 | Belajar SQL     |    4 |
+|  2 | Database Lanjut |    2 |
++----+-----------------+------+
++----+---------+-----------+-----------+
+| id | buku_id | stok_lama | stok_baru |
++----+---------+-----------+-----------+
+|  1 |       1 |         5 |         4 |
++----+---------+-----------+-----------+
++---------+
+| isi_log |
++---------+
+|       3 |
++---------+
++----+-----------------+
+| id | nama            |
++----+-----------------+
+|  1 | Belajar SQL     |
+|  2 | Database Lanjut |
+|  4 | Terbit Betulan  |
++----+-----------------+`,
+  proyek: [
+    {
+      nama: 'Nilai 75 yang menjadi 80 (UTS Basis Data II)',
+      isi: `Soal UTS memintaku membetulkan trigger \`UpdateNilaiBuku\`. Isinya: kalau nilai baru lebih besar dari nilai lama, tambahkan 5. Buku bernilai 70 di-UPDATE menjadi 75, dan yang tersimpan **80**.
+
+Jawabanku menjelaskan kenapa skripnya "tidak menampilkan output": trigger bekerja di belakang layar, jadi harus ada SELECT untuk melihat hasilnya. Itu benar.
+
+Yang sekarang kusadari: contoh itu juga menunjukkan **bahaya** trigger. Orang yang mengetik \`SET nilai = 75\` lalu melihat 80 akan mencari kesalahannya berjam-jam di aplikasi. Trigger yang diam-diam mengubah nilai harus didokumentasikan. Trigger yang menolak atau mencatat jauh lebih mudah dipahami.`
+    },
+    {
+      nama: 'Trigger yang tidak pernah terbukti (Praktikum Basis Data, pertemuan 8)',
+      isi: 'Trigger `hapus_vendor` di praktikumku mencatat pemasok yang dihapus. Catatan ujinya mengajarkan satu hal penting: tidak adanya galat **bukan** bukti trigger berjalan. Buktinya adalah isi tabel log setelah perubahan yang tepat.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai trigger untuk aturan yang bisa ditulis sebagai constraint.',
+      kenapa: 'Trigger lebih lambat, tersembunyi, dan mudah keliru menangani NULL.',
+      benar: 'Dahulukan NOT NULL, UNIQUE, CHECK, dan FOREIGN KEY. Pakai trigger untuk yang tidak bisa mereka lakukan.'
+    },
+    {
+      salah: 'Mengandalkan nomor sequence supaya berurutan tanpa lubang.',
+      kenapa: 'ROLLBACK, cache, dan kegagalan INSERT semuanya membuang nomor.',
+      benar: 'Pakai sequence hanya untuk keunikan. Nomor faktur tanpa lubang butuh tabel penghitung yang dikunci.'
+    },
+    {
+      salah: 'Membaca tabel yang sama di dalam trigger per baris di Oracle.',
+      kenapa: 'Oracle menolaknya dengan ORA-04091, table is mutating.',
+      benar: 'Kumpulkan datanya lalu periksa di trigger tingkat perintah, atau pakai compound trigger.'
+    },
+    {
+      salah: 'Menulis COMMIT di dalam trigger.',
+      kenapa: 'Trigger adalah bagian dari transaksi pemanggilnya, jadi tidak berhak memutuskan kapan transaksi selesai. Oracle menolaknya saat berjalan.',
+      benar: 'Biarkan pemanggil yang melakukan COMMIT.'
+    }
+  ],
+  analogi: `Bayangkan pintu gerbang gudang.
+
+**BEFORE trigger** adalah satpam yang memeriksa barang **sebelum** masuk. Ia bisa membetulkan label, atau menolak truknya.
+
+**AFTER trigger** adalah juru catat yang menulis di buku besar **setelah** barang masuk. Ia tidak bisa mengubah isinya, hanya mencatat.
+
+**FOR EACH ROW** berarti satpam memeriksa setiap dus, bukan setiap truk. Kalau truknya membawa sejuta dus, antreannya panjang. Itulah kenapa trigger berat membuat pengisian data massal menjadi sangat lambat.
+
+**Sequence** adalah gulungan karcis bernomor di pos jaga. Karcis yang sudah disobek tidak pernah ditempel kembali.`,
+  latihan: [
+    'Ubah kedua trigger di Contoh Kode ke sintaks Oracle.',
+    'Buat trigger yang mencatat penghapusan buku lengkap dengan waktu dan penggunanya.',
+    'UPDATE satu perintah mengenai 500 baris. Berapa kali trigger FOR EACH ROW berjalan, dan berapa kali trigger tingkat perintah?',
+    'Rancang package specification untuk peminjaman buku: pinjam, kembalikan, dan hitung denda. Mana yang sebaiknya pribadi?',
+    'Jelaskan ke temanmu kenapa nomor pesanan melompat dari 1041 ke 1043 tanpa ada pesanan yang hilang.'
+  ]
+});

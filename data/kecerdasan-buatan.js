@@ -24,6 +24,10 @@
    Dua topik tambahan (backpropagation, CNN) disusun dari berkas
    Praktikum KB semester 4 yang sebelumnya terlewat --
    keterangannya ada di kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - kb-pencarian
    ============================================================ */
 
 TOPICS.push({
@@ -3049,5 +3053,344 @@ Folder dataset praktikum juga berisi salinan kedua di subfolder \`Rock-Paper-Sci
     'Tambahkan augmentasi rotation_range dan horizontal_flip hanya untuk data latih, lalu bandingkan grafik akurasi latih dan validasi.',
     'Ganti Flatten dengan GlobalAveragePooling2D, latih ulang, dan bandingkan jumlah parameter, waktu per epoch, serta akurasi validasi.',
     'Evaluasi model pada folder test dengan generator shuffle=False, lalu buat confusion matrix untuk ketiga kelas.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kb-pencarian',
+  judul: 'Pencarian: BFS, DFS, A* & Minimax',
+  kategori: 'kecerdasan-buatan',
+  tag: [
+    'pencarian',
+    'A*',
+    'heuristik',
+    'greedy',
+    'minimax',
+    'alpha-beta',
+    'ruang keadaan',
+    'agen cerdas',
+    'PEAS'
+  ],
+  ringkas: 'Cara mesin berpikir beberapa langkah ke depan, dari mencari jalan di peta sampai mengalahkan lawan.',
+  fungsi: `**Dasar dari kecerdasan buatan sebelum ada jaringan syaraf, dan masih dipakai di mana-mana.**
+
+Banyak persoalan bisa ditulis sebagai: mulai dari keadaan ini, ingin sampai ke keadaan itu, boleh melakukan gerakan ini. Mesin tinggal mencari urutan gerakannya. Pertanyaannya hanya satu: **cabang mana yang diperiksa lebih dulu?**
+
+Terpakai di:
+
+- **Peta dan navigasi** — turunan A* mencari rute
+- **Game** — musuh yang mengejar pemain, lawan catur
+- **Robot gudang** — menghindari rak dan robot lain
+- **Teka-teki dan penjadwalan** — puzzle geser, sudoku, jadwal kuliah`,
+  feynman: {
+    inti: `Kamu tersesat di labirin.
+
+- **BFS**: meminta teman menyebar ke semua arah, selangkah demi selangkah. Pasti menemukan jalan terpendek, tetapi butuh banyak sekali teman.
+- **DFS**: berjalan terus sampai buntu, lalu mundur. Hemat, tetapi bisa berputar jauh.
+- **A***: kamu melihat menara di atas pintu keluar. Setiap di persimpangan kamu menghitung "langkah yang sudah kuambil" ditambah "perkiraan jarak ke menara", dan memilih yang jumlahnya paling kecil.
+
+Kalau ada **lawan**, seperti catur, kamu berpikir "kalau aku ke sini, dia akan memilih yang terburuk untukku". Itulah **minimax**.`,
+    istilah: [
+      {
+        awam: 'persimpangan yang bisa dikunjungi',
+        teknis: 'ruang keadaan'
+      },
+      {
+        awam: 'langkah yang sudah diambil',
+        teknis: 'g(n)'
+      },
+      {
+        awam: 'perkiraan jarak ke menara',
+        teknis: 'heuristik h(n)'
+      },
+      {
+        awam: 'jumlah keduanya',
+        teknis: 'f(n)'
+      },
+      {
+        awam: '"dia pasti memilih yang terburuk untukku"',
+        teknis: 'minimax'
+      },
+      {
+        awam: '"cabang ini tidak perlu dilihat lagi"',
+        teknis: 'pemangkasan alpha-beta'
+      }
+    ],
+    uji: [
+      'Kapan A* berperilaku persis seperti Dijkstra?',
+      'Kenapa heuristik tidak boleh melebih-lebihkan jarak?',
+      'Kenapa alpha-beta tidak pernah mengubah jawaban minimax?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengubah sebuah persoalan menjadi ruang keadaan, memilih algoritmanya, dan membuktikan bedanya dengan menghitung simpul yang diperiksa.',
+    alat: [
+      'Python 3',
+      'Kertas berpetak'
+    ],
+    langkah: [
+      {
+        judul: 'Rumuskan persoalannya',
+        isi: 'Tulis empat hal: keadaan awal, tujuan, gerakan yang boleh, dan biaya tiap gerakan. Kalau keempatnya jelas, algoritmanya tinggal dipilih.'
+      },
+      {
+        judul: 'Kerjakan BFS di kertas',
+        isi: 'Gambar labirin kecil. Beri angka pada petak sesuai urutan dikunjungi. Lihat bagaimana ia menyebar seperti air.'
+      },
+      {
+        judul: 'Hitung heuristik Manhattan',
+        isi: 'Untuk gerakan atas, bawah, kiri, dan kanan: selisih baris ditambah selisih kolom. Tulis di tiap petak.'
+      },
+      {
+        judul: 'Kerjakan A* di petak yang sama',
+        isi: 'Selalu pilih f terkecil. Bandingkan berapa petak yang tidak pernah disentuh.'
+      },
+      {
+        judul: 'Tambahkan lawan',
+        isi: 'Buat pohon permainan dua tingkat dengan nilai di daunnya. Kerjakan minimax dari bawah ke atas.'
+      },
+      {
+        judul: 'Pangkas',
+        isi: 'Tandai cabang yang tidak perlu dilihat. Jalankan kodenya dan bandingkan jumlahnya.'
+      }
+    ],
+    cek: [
+      'BFS dan A* menghasilkan panjang jalan yang sama',
+      'A* memeriksa lebih sedikit petak',
+      'Minimax dengan dan tanpa alpha-beta memberi nilai yang sama'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Agen dan lingkungannya**
+
+Kecerdasan buatan klasik merumuskan persoalan dengan **PEAS**: ukuran keberhasilan (*Performance*), lingkungan (*Environment*), penggerak (*Actuators*), dan sensor. Untuk robot penyedot debu: lantai bersih, ruangan, roda dan penyedot, sensor kotoran.
+
+**Pencarian tanpa informasi**
+
+| | Struktur | Jalan terpendek? | Memori |
+|---|---|---|---|
+| BFS | antrean | ya, kalau semua biaya sama | besar |
+| DFS | tumpukan | tidak dijamin | kecil |
+| Uniform cost (Dijkstra) | antrean prioritas menurut g | ya | besar |
+| Iterative deepening | DFS dengan batas yang dinaikkan | ya, kalau biaya sama | kecil |
+
+**Pencarian dengan informasi**
+
+| | Memilih menurut | Sifat |
+|---|---|---|
+| Greedy | h saja | cepat, bisa salah |
+| A* | g + h | terpendek, kalau h memenuhi syarat |
+
+**Syarat heuristik**
+
+- **Admissible**: tidak pernah melebihi jarak sebenarnya. Ini menjamin jalannya terpendek.
+- **Consistent**: tidak turun lebih banyak daripada biaya satu langkah. Ini membuat tiap simpul cukup diproses sekali.
+
+Kalau h selalu nol, A* berubah menjadi Dijkstra. Makin h mendekati kenyataan tanpa melebihinya, makin sedikit yang diperiksa.
+
+**Permainan dua pemain: minimax**
+
+Pemain MAX memilih nilai terbesar, pemain MIN memilih yang terkecil. Nilai dihitung dari ujung pohon lalu naik. Kalau pohonnya terlalu dalam, pencarian dihentikan di kedalaman tertentu dan posisinya dinilai dengan **fungsi evaluasi**.
+
+**Pemangkasan alpha-beta**
+
+- **alpha**: nilai terbaik yang sudah dijamin MAX
+- **beta**: nilai terbaik yang sudah dijamin MIN
+- Kalau alpha ≥ beta, sisa cabang tidak mungkin dipilih, jadi dilewati.
+
+Hasilnya sama persis dengan minimax. Kalau urutan gerakannya bagus, mesin bisa melihat kira-kira dua kali lebih dalam dengan waktu yang sama.
+
+**Pencarian lokal** cocok kalau jalannya tidak penting dan yang dicari hanya keadaan akhirnya. *Hill climbing* selalu melangkah ke tetangga yang lebih baik, tetapi bisa terjebak di puncak kecil. *Simulated annealing* kadang menerima langkah yang lebih buruk supaya bisa keluar.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `f = g[kini] + 1 + h(tetangga)
+heapq.heappush(antre, (f, tetangga))`,
+      penjelasan: `Seluruh perbedaan empat algoritma ada di satu nilai ini:
+
+- **f = g** menjadi Dijkstra
+- **f = h** menjadi greedy
+- **f = g + h** menjadi A*
+- antrean biasa tanpa f menjadi BFS
+
+\`g\` mencegah A* tertipu oleh jalan yang kelihatan dekat dengan tujuan tetapi sudah terlalu panjang. \`h\` mencegahnya menyebar ke arah yang salah. Keduanya saling mengimbangi.`
+    },
+    {
+      bahasa: 'python',
+      kode: `if alpha >= beta:
+    break`,
+      penjelasan: `Dua baris ini membuat mesin catur masuk akal.
+
+Bayangkan kamu MAX dan sudah punya gerakan bernilai 5. Kamu memeriksa gerakan lain, dan lawan ternyata punya balasan yang membuatnya bernilai 2. Masih ada sepuluh balasan lagi yang belum diperiksa. Perlu dilihat?
+
+Tidak. Lawan akan memilih yang 2 **atau lebih buruk lagi**. Kamu sudah punya 5. Jadi cabang ini pasti tidak akan dipilih, apa pun isi sisanya.`
+    }
+  ],
+  kode: {
+    python: String.raw`import heapq
+from collections import deque
+
+PETA = ["..............",
+        "...###......G.",
+        "..............",
+        ".S.......###..",
+        "..............",
+        "..............",
+        "..........##.."]
+T, L = len(PETA), len(PETA[0])
+cari = lambda c: next((b, k) for b in range(T) for k in range(L) if PETA[b][k] == c)
+MULAI, TUJUAN = cari("S"), cari("G")
+
+def tetangga(p):
+    for db, dk in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        b, k = p[0] + db, p[1] + dk
+        if 0 <= b < T and 0 <= k < L and PETA[b][k] != "#":
+            yield (b, k)
+
+def manhattan(p):
+    return abs(p[0] - TUJUAN[0]) + abs(p[1] - TUJUAN[1])
+
+def panjang(asal):
+    n, p = 0, TUJUAN
+    while p != MULAI:
+        p = asal[p]
+        n += 1
+    return n
+
+def bfs_dfs(tumpukan):
+    antre, asal, diperiksa = deque([MULAI]), {MULAI: None}, 0
+    while antre:
+        kini = antre.pop() if tumpukan else antre.popleft()
+        diperiksa += 1
+        if kini == TUJUAN:
+            return panjang(asal), diperiksa
+        for t in tetangga(kini):
+            if t not in asal:
+                asal[t] = kini
+                antre.append(t)
+
+def terbaik(pakai_g, pakai_h):
+    g, asal, selesai = {MULAI: 0}, {MULAI: None}, set()
+    antre = [(0, MULAI)]
+    while antre:
+        _, kini = heapq.heappop(antre)
+        if kini in selesai:
+            continue
+        selesai.add(kini)
+        if kini == TUJUAN:
+            return panjang(asal), len(selesai)
+        for t in tetangga(kini):
+            baru = g[kini] + 1
+            if baru < g.get(t, 10**9):
+                g[t], asal[t] = baru, kini
+                f = (baru if pakai_g else 0) + (manhattan(t) if pakai_h else 0)
+                heapq.heappush(antre, (f, t))
+
+print("algoritma   panjang  petak diperiksa")
+for nama, hasil in (("BFS", bfs_dfs(False)), ("DFS", bfs_dfs(True)),
+                    ("Dijkstra", terbaik(True, False)), ("Greedy", terbaik(False, True)),
+                    ("A*", terbaik(True, True))):
+    print(nama.ljust(12), str(hasil[0]).rjust(5), str(hasil[1]).rjust(12))
+
+# ---------- Tic-tac-toe sempurna ----------
+GARIS = [(0,1,2),(3,4,5),(6,7,8),(0,3,6),(1,4,7),(2,5,8),(0,4,8),(2,4,6)]
+hitung = 0
+
+def menang(p):
+    for a, b, c in GARIS:
+        if p[a] != " " and p[a] == p[b] == p[c]:
+            return p[a]
+    return None
+
+def minimax(p, giliran, alpha, beta, pangkas):
+    global hitung
+    hitung += 1
+    m = menang(p)
+    if m:
+        return 1 if m == "X" else -1
+    if " " not in p:
+        return 0
+    nilai = -2 if giliran == "X" else 2
+    for i in range(9):
+        if p[i] != " ":
+            continue
+        q = p[:i] + giliran + p[i + 1:]
+        if giliran == "X":
+            nilai = max(nilai, minimax(q, "O", alpha, beta, pangkas))
+            alpha = max(alpha, nilai)
+        else:
+            nilai = min(nilai, minimax(q, "X", alpha, beta, pangkas))
+            beta = min(beta, nilai)
+        if pangkas and alpha >= beta:
+            break
+    return nilai
+
+print("\nTic-tac-toe dari papan kosong")
+for pangkas in (False, True):
+    hitung = 0
+    n = minimax(" " * 9, "X", -2, 2, pangkas)
+    print("alpha-beta" if pangkas else "minimax   ", "nilai", n, "posisi diperiksa", format(hitung, ","))`
+  },
+  output: `algoritma   panjang  petak diperiksa
+BFS             13           82
+DFS             37           44
+Dijkstra        13           79
+Greedy          15           16
+A*              13           16
+
+Tic-tac-toe dari papan kosong
+minimax    nilai 0 posisi diperiksa 549,946
+alpha-beta nilai 0 posisi diperiksa 18,297`,
+  proyek: [
+    {
+      nama: '32 kombinasi yang bisa disisir (Praktikum KB, pertemuan 10)',
+      isi: `Praktikumku menyelesaikan knapsack lima barang dengan algoritma genetika. Karena kombinasinya hanya 2⁵ = 32, semuanya bisa disisir, dan nilai terbaiknya 125.
+
+Dilihat dari halaman ini, menyisir semua kombinasi adalah **pencarian tanpa informasi**, sedangkan algoritma genetika adalah **pencarian lokal**. Untuk 5 barang, menyisir jelas lebih baik: pasti benar dan sekejap. Untuk 50 barang, kombinasinya lebih dari satu kuadriliun, dan barulah cara yang "cukup baik" menjadi masuk akal.`
+    },
+    {
+      nama: 'Permainan ular yang bisa bermain sendiri (proyek PBO)',
+      isi: `Game ular Java Swing di proyek PBO kelompokku digerakkan pemain. Halaman ini memberi ide pengembangannya: petak adalah keadaan, badan ular adalah dinding, dan apel adalah tujuan. A* langsung bisa dipakai.
+
+Ada satu jebakan menarik: jalan terpendek ke apel kadang membuat ular **mengurung dirinya sendiri**. Jadi tujuannya bukan cuma "sampai ke apel", tetapi "sampai dan masih punya jalan keluar". Merumuskan tujuan dengan benar lebih sulit daripada menulis algoritmanya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai heuristik yang melebihi jarak sebenarnya.',
+      kenapa: 'A* bisa menyingkirkan jalan terbaik karena dikira terlalu jauh, lalu mengembalikan jalan yang lebih panjang.',
+      benar: 'Pakai Manhattan untuk gerakan empat arah, dan jarak garis lurus untuk gerakan bebas.'
+    },
+    {
+      salah: 'Memakai DFS untuk mencari jalan terpendek.',
+      kenapa: 'DFS mengembalikan jalan pertama yang ditemukan. Jalan itu bisa kebetulan pendek di contoh kecil, lalu buruk di peta lain.',
+      benar: 'Pakai BFS kalau biaya sama, atau Dijkstra dan A* kalau berbeda.'
+    },
+    {
+      salah: 'Lupa mencatat simpul yang sudah dikunjungi.',
+      kenapa: 'Program berputar di antara dua petak selamanya.',
+      benar: 'Simpan himpunan simpul yang selesai, dan lewati kalau muncul lagi.'
+    },
+    {
+      salah: 'Membalik urutan MAX dan MIN di minimax.',
+      kenapa: 'Mesin menganggap lawan akan membantunya, sehingga langkahnya terlihat bodoh.',
+      benar: 'Ganti giliran di setiap tingkat, dan uji pada posisi yang jawabannya kamu ketahui.'
+    }
+  ],
+  analogi: `Bayangkan mencari kunci yang hilang.
+
+**BFS**: periksa semua tempat dalam jarak satu meter, lalu dua meter, lalu tiga. Teliti, tetapi kamu memeriksa kolong meja yang tidak pernah kamu dekati.
+
+**Greedy**: langsung ke tempat yang paling kamu curigai. Sering berhasil. Kadang kamu berputar-putar di satu ruangan karena "rasanya pasti di sini".
+
+**A***: menimbang dua hal, seberapa jauh kamu sudah berjalan dan seberapa mungkin kuncinya ada di sana.
+
+**Minimax** untuk main catur dengan kakak yang jahil: jangan berharap dia lengah. Anggap dia selalu memilih yang paling menyusahkanmu, lalu pilih langkah yang akibat terburuknya paling ringan.`,
+  latihan: [
+    'Rumuskan puzzle geser 8 angka sebagai ruang keadaan. Usulkan dua heuristik, dan tentukan mana yang lebih baik.',
+    'Di peta contoh, greedy menempuh 15 langkah sedangkan A* 13. Gambar kedua jalannya, lalu tunjukkan di mana greedy salah pilih.',
+    'Tulis PEAS untuk ojek otonom.',
+    'Pohon permainan dua tingkat: MIN pertama berisi 3, 12, 8; kedua 2, 4, 6; ketiga 14, 5, 2. Tentukan nilai akarnya dan cabang yang terpangkas.',
+    'Kenapa catur tidak bisa diselesaikan seperti tic-tac-toe?'
   ]
 });

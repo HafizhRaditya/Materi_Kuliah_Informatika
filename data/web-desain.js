@@ -19,6 +19,10 @@
 
    Topik di sini memakai `judulLogicSyntax` menjadi
    "Bedah Markup" atau "Bedah Kode" sesuai isinya.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - web-grid-animasi
    ============================================================ */
 
 TOPICS.push({
@@ -2183,5 +2187,321 @@ Dan **\`target\` lawan \`currentTarget\`**: kalau seseorang datang ke pintu samb
     'Tuliskan kode yang menampilkan keterangan mata kuliah saat item diklik, memakai atribut data-* dan classList, bukan style langsung.',
     'Jelaskan apa itu event delegation, kenapa ia diperlukan untuk elemen yang ditambahkan belakangan, dan bagaimana closest() membantu ketika tombol berisi elemen lain.',
     'Jelaskan perbedaan event.target dan event.currentTarget dengan satu contoh HTML yang membuat keduanya menunjuk elemen berbeda.'
+  ]
+});
+
+TOPICS.push({
+  id: 'web-grid-animasi',
+  judul: 'CSS Grid, Animasi & Wireframe',
+  kategori: 'web-desain',
+  tag: [
+    'CSS Grid',
+    'grid-template-areas',
+    'fr',
+    'auto-fit',
+    'minmax',
+    'transition',
+    'keyframes',
+    'wireframe',
+    'prefers-reduced-motion'
+  ],
+  ringkas: 'Menata halaman dua arah sekaligus, memberi gerakan yang berguna, dan merancangnya di kertas lebih dulu.',
+  fungsi: `**Dari sketsa di kertas menjadi halaman yang rapi di semua ukuran layar.**
+
+- **Wireframe** menentukan apa saja yang ada di halaman, sebelum memikirkan warna.
+- **Grid** mengubah sketsa itu menjadi susunan baris dan kolom.
+- **Animasi** memberi tahu pengguna bahwa sesuatu baru saja terjadi.
+
+Terpakai di:
+
+- **Dasbor dan galeri** — kartu yang jumlah kolomnya mengikuti lebar layar
+- **Kerangka halaman** — kepala, menu samping, isi, dan kaki
+- **Umpan balik** — tombol yang bereaksi, panel yang membuka
+- **Situs catatan ini** — barisan kartu mata kuliahnya memakai Grid`,
+  feynman: {
+    inti: `**Flexbox** itu menyusun buku di **satu rak**: berjajar, dan jaraknya bisa diatur. **Grid** itu **seluruh lemarinya**: kamu menentukan baris dan kolomnya dulu, baru menaruh barang di kotaknya.
+
+**Wireframe** itu menggambar lemari di kertas dengan kotak kosong. Belum ada warna, karena yang ditanyakan baru "apakah semua barang muat?"
+
+**Animasi** itu pintu yang menutup perlahan. Matamu mengerti pintunya tertutup, bukan menghilang.`,
+    istilah: [
+      {
+        awam: 'satu rak',
+        teknis: 'flexbox'
+      },
+      {
+        awam: 'seluruh lemari',
+        teknis: 'grid'
+      },
+      {
+        awam: 'bagian sisa ruang',
+        teknis: 'satuan fr'
+      },
+      {
+        awam: '"muat berapa pun, minimal segini"',
+        teknis: 'repeat(auto-fit, minmax())'
+      },
+      {
+        awam: 'berubah perlahan saat disentuh',
+        teknis: 'transition'
+      },
+      {
+        awam: 'gerakan dengan beberapa adegan',
+        teknis: 'keyframes'
+      }
+    ],
+    uji: [
+      'Kapan memakai Flexbox, dan kapan memakai Grid?',
+      'Apa arti repeat(auto-fit, minmax(200px, 1fr))?',
+      'Kenapa menganimasikan transform lebih halus daripada menganimasikan width?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengubah wireframe menjadi tata letak Grid yang menyesuaikan diri, dengan gerakan yang tidak mengganggu.',
+    alat: [
+      'Kertas dan pensil',
+      'Browser dengan DevTools'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar wireframe untuk HP dulu',
+        isi: 'Satu kolom. Tulis isi tiap kotak, bukan "teks di sini". Urutkan dari yang paling penting.'
+      },
+      {
+        judul: 'Gambar versi lebarnya',
+        isi: 'Kotak yang sama, disusun ulang menjadi dua atau tiga kolom. Tidak ada kotak baru.'
+      },
+      {
+        judul: 'Beri nama setiap kotak',
+        isi: '`kepala`, `menu`, `isi`, `kaki`. Nama itu langsung dipakai di `grid-template-areas`.'
+      },
+      {
+        judul: 'Tulis Grid-nya',
+        isi: 'Mulai dari versi HP, lalu tambahkan `@media` untuk layar lebar. Tekan "Lihat hasil" di contoh kode.'
+      },
+      {
+        judul: 'Tambahkan satu gerakan',
+        isi: 'Beri `transition` pada kartu. Cukup satu, dan lebih pendek dari 0,3 detik.'
+      },
+      {
+        judul: 'Hormati yang tidak nyaman dengan gerakan',
+        isi: 'Tambahkan `@media (prefers-reduced-motion: reduce)`. Di DevTools, buka tab Rendering untuk mencobanya.'
+      }
+    ],
+    cek: [
+      'Halaman tidak bergeser ke samping di lebar 360 piksel',
+      'Jumlah kolom berubah sendiri tanpa menambah media query',
+      'Gerakan berhenti saat pengaturan "kurangi gerakan" aktif'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Flexbox atau Grid?**
+
+| | Flexbox | Grid |
+|---|---|---|
+| Arah | satu | dua: baris dan kolom |
+| Yang menentukan ukuran | isinya | wadahnya |
+| Cocok untuk | menu, baris tombol | kerangka halaman, galeri kartu |
+
+Keduanya sering dipakai bersama: Grid untuk halamannya, Flexbox di dalam kartunya.
+
+**Properti Grid yang paling sering dipakai**
+
+| Properti | Kegunaan |
+|---|---|
+| \`grid-template-columns\` | jumlah dan lebar kolom |
+| \`gap\` | jarak antarkotak |
+| \`grid-column: 1 / -1\` | membentang dari kolom pertama sampai terakhir |
+| \`grid-template-areas\` | menata dengan nama |
+| \`place-items: center\` | menengahkan dua arah sekaligus |
+
+**fr** adalah bagian dari ruang yang tersisa. \`200px 1fr\` berarti kolom pertama tetap, kolom kedua mengambil sisanya. \`1fr 2fr\` membagi sisa ruang satu banding dua.
+
+**Transition dan keyframes**
+
+- **transition** berjalan saat sebuah nilai berubah, misalnya ketika kursor menyentuh kartu.
+- **@keyframes** punya beberapa adegan dan bisa berjalan sendiri atau berulang.
+
+**Yang murah dan yang mahal**
+
+Browser bekerja dalam tiga tahap: menghitung tata letak, mewarnai, lalu menyusun lapisan.
+
+- \`transform\` dan \`opacity\` biasanya cukup di tahap terakhir, jadi halus.
+- \`width\`, \`height\`, \`top\`, dan \`margin\` memaksa tata letak dihitung ulang **di setiap frame**.
+
+**Durasi**: 0,1 sampai 0,3 detik untuk umpan balik. Lebih lama dari 0,5 detik mulai terasa lambat.
+
+**Wireframe**
+
+| Tingkat | Isi | Kapan |
+|---|---|---|
+| Lo-fi | kotak abu-abu, tanpa warna | menentukan isi dan alur |
+| Mockup | warna, huruf, dan gambar | menentukan tampilan |
+| Prototipe | bisa diklik | menguji ke pengguna |
+
+Makin awal, makin murah diubah. Orang juga lebih berani mengkritik sketsa pensil daripada desain yang kelihatan sudah jadi.`,
+  logicSyntax: [
+    {
+      bahasa: 'css',
+      kode: `.kartu-kartu {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+}`,
+      penjelasan: `Satu baris ini menggantikan tiga media query. Bacanya dari dalam:
+
+- \`minmax(220px, 1fr)\` — setiap kolom minimal 220 piksel, dan boleh melebar berbagi sisa ruang
+- \`auto-fit\` — buat kolom **sebanyak yang muat**
+- \`repeat\` — ulangi
+
+Di layar 1000 piksel muncul empat kolom. Di 500 piksel menjadi dua. Di HP menjadi satu.
+
+Satu jebakan: kalau wadahnya lebih sempit dari 220 piksel, kotaknya meluber. Bentuk yang aman: \`minmax(min(220px, 100%), 1fr)\`.`
+    },
+    {
+      bahasa: 'css',
+      kode: `.kartu { transition: transform .2s ease; }
+.kartu:hover { transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kartu { transition: none; }
+  .kartu:hover { transform: none; }
+}`,
+      penjelasan: `\`transition\` ditulis di \`.kartu\`, **bukan** di \`.kartu:hover\`. Kalau ditulis di hover, kartunya naik perlahan tetapi turunnya menyentak, karena saat kursor pergi aturannya ikut hilang.
+
+\`translateY\` menggeser gambarnya saja. Kartu lain tidak ikut bergeser, karena tempatnya di tata letak tidak berubah.
+
+Bagian \`prefers-reduced-motion\` penting bagi orang yang pusing atau mual melihat gerakan. Pengaturan ini dipasang di sistem operasinya, dan tugas kita hanya menghormatinya.`
+    }
+  ],
+  kode: {
+    html: `<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; color: #243037; }
+
+  /* HP dulu: satu kolom, urutannya sesuai wireframe */
+  .halaman {
+    display: grid;
+    gap: 12px;
+    padding: 12px;
+    grid-template-areas:
+      "kepala"
+      "isi"
+      "menu"
+      "kaki";
+  }
+  header { grid-area: kepala; background: #0b7558; color: #fff; }
+  nav    { grid-area: menu;   background: #e6f3ee; }
+  main   { grid-area: isi; }
+  footer { grid-area: kaki;   background: #eceff1; }
+  header, nav, footer { padding: 12px; border-radius: 8px; }
+
+  /* Layar lebar: kotak yang sama, denah yang berbeda */
+  @media (min-width: 600px) {
+    .halaman {
+      grid-template-columns: 150px 1fr;
+      grid-template-areas:
+        "kepala kepala"
+        "menu   isi"
+        "kaki   kaki";
+    }
+  }
+
+  .kartu-kartu {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(130px, 100%), 1fr));
+    gap: 12px;
+  }
+  .kartu {
+    padding: 14px;
+    border: 1px solid #cfd8dc;
+    border-radius: 8px;
+    animation: muncul .4s ease both;
+    transition: transform .2s ease;
+  }
+  .kartu:hover { transform: translateY(-4px); }
+  .lebar { grid-column: 1 / -1; background: #fff8e1; }
+
+  @keyframes muncul {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kartu { animation: none; transition: none; }
+  }
+</style>
+
+<div class="halaman">
+  <header>Kepala</header>
+  <nav>Menu</nav>
+  <main class="kartu-kartu">
+    <div class="kartu lebar">Membentang penuh</div>
+    <div class="kartu">Satu</div>
+    <div class="kartu">Dua</div>
+    <div class="kartu">Tiga</div>
+    <div class="kartu">Empat</div>
+  </main>
+  <footer>Kaki</footer>
+</div>`
+  },
+  output: `Diukur di browser:
+
+lebar layar   kolom halaman   urutan dari atas             kolom kartu
+   360 px           1         kepala, isi, menu, kaki           2
+   500 px           1         kepala, isi, menu, kaki           3
+   700 px           2         kepala, menu + isi, kaki          3
+  1000 px           2         kepala, menu + isi, kaki          5
+
+Kartu "Membentang penuh" selalu selebar seluruh kolom.
+Tidak ada geseran ke samping di keempat ukuran.`,
+  proyek: [
+    {
+      nama: 'Enam kartu dalam satu wadah (proyek Web Desain)',
+      isi: `Proyek kelompokku memakai 38 \`display: flex\` dan hanya satu \`display: grid\`. Barisan kartu mata kuliahnya dibagi tiga-tiga di HTML, jadi jumlah kolomnya terkunci. Dengan pola \`auto-fit\` di halaman ini, keenam kartu cukup berada di satu wadah.
+
+Berkas gayanya juga penuh gerakan: aturan \`transition: transform 0.3s ease\` ditulis berulang **20 kali**. Pilihannya bagus, karena \`transform\` termasuk yang murah dan 0,3 detik masih nyaman. Yang bisa dirapikan hanyalah pengulangannya, misalnya dengan satu kelas bersama atau variabel CSS.`
+    },
+    {
+      nama: 'Wireframe abu-abu sebelum warna (proyek IMK kelompok)',
+      isi: 'Di proyek IMK, kelompokku membuat lima halaman wireframe lo-fi abu-abu lebih dulu, baru prototipe hi-fi berwarna di Figma. Laporannya menulis alasannya: menjaga fokus pada struktur dan alur, bukan estetika. Urutan itu persis yang disarankan di sini.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai Grid untuk semuanya.',
+      kenapa: 'Menu satu baris malah butuh lebih banyak aturan daripada dengan Flexbox.',
+      benar: 'Satu arah pakai Flexbox, dua arah pakai Grid.'
+    },
+    {
+      salah: 'Menganimasikan width, height, atau top.',
+      kenapa: 'Tata letak dihitung ulang di setiap frame, sehingga gerakannya tersendat di HP murah.',
+      benar: 'Pakai transform dan opacity.'
+    },
+    {
+      salah: 'Menaruh transition hanya di :hover.',
+      kenapa: 'Saat kursor pergi aturannya ikut hilang, sehingga elemen kembali secara mendadak.',
+      benar: 'Taruh transition di aturan dasarnya.'
+    },
+    {
+      salah: 'Mengubah urutan tampilan dengan Grid tanpa memikirkan urutan HTML.',
+      kenapa: 'Pembaca layar dan tombol Tab mengikuti urutan HTML, jadi pengguna keyboard melompat-lompat.',
+      benar: 'Susun HTML sesuai urutan bacanya, lalu pakai Grid hanya untuk penempatan.'
+    }
+  ],
+  analogi: `Bayangkan menata meja makan.
+
+**Wireframe**: kamu menaruh kertas kosong untuk menandai "piring di sini, gelas di sana". Memindahkannya gratis.
+
+**Grid**: taplak meja bermotif kotak-kotak. Kotaknya sudah ada, tinggal menaruh barang. Satu nampan besar boleh menempati empat kotak.
+
+**auto-fit**: kalau mejanya diganti yang lebih kecil, tamunya otomatis duduk dalam lebih banyak baris.
+
+**Animasi**: pelayan menaruh piring perlahan sehingga kamu sadar makanannya datang. Kalau dia berputar-putar dulu sambil menari, makanannya keburu dingin.`,
+  latihan: [
+    'Buat galeri foto yang berubah dari satu sampai empat kolom tanpa media query.',
+    'Gambar wireframe halaman detail produk untuk HP dan laptop dengan kotak yang sama.',
+    'Jelaskan bedanya auto-fit dan auto-fill dengan dua kartu di layar lebar.',
+    'Buat indikator memuat dengan @keyframes, dan matikan untuk pengguna yang meminta gerakan dikurangi.',
+    'Ubah susunan float atau tabel lama menjadi grid-template-areas.'
   ]
 });

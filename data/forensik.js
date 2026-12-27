@@ -33,6 +33,10 @@
    laporan) disusun dari REFERENSI LUAR -- pokok bahasan RPS
    Forensik Digital kampus lain. Keterangan lengkapnya ada di
    kepala bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - forensik-memori-ponsel
    ============================================================ */
 
 TOPICS.push({
@@ -3913,5 +3917,263 @@ Yang lebih buruk, percobaan masuk juga tidak dibatasi. Jadi penebak sandi bisa m
     'Tulis ringkasan lima kalimat dari garis waktu di Bagian 1 untuk seorang pimpinan.',
     'Berapa hari log harus disimpan supaya 95% kasus masih terlacak?',
     'Susun daftar kontak dan langkah pertama untuk satu server yang kamu kelola.'
+  ]
+});
+
+TOPICS.push({
+  id: 'forensik-memori-ponsel',
+  judul: 'Forensik Memori, Registry & Ponsel',
+  kategori: 'forensik',
+  tag: [
+    'memori volatil',
+    'urutan volatilitas',
+    'registry',
+    'forensik ponsel',
+    'anti-forensik',
+    'ISO/IEC 27037'
+  ],
+  ringkas: 'Bukti yang hilang saat listrik dicabut, jejak di dalam Windows, dan kenapa ponsel ditangani berbeda.',
+  fungsi: `**Melengkapi forensik disk dengan tiga tempat lain yang menyimpan bukti.**
+
+- **Memori** menyimpan proses yang berjalan, koneksi jaringan, dan kunci enkripsi. Semuanya lenyap saat komputer dimatikan.
+- **Registry** Windows mencatat program yang dijalankan dan USB yang pernah ditancapkan.
+- **Ponsel** menyimpan percakapan dan lokasi, tetapi terkunci dan bisa dihapus dari jauh.
+
+Terpakai di:
+
+- **Tanggap insiden** — malware modern sering tidak menulis apa pun ke disk
+- **Sengketa kerja** — apakah data dibawa keluar lewat USB?
+- **Perkara pidana** — ponsel sering menjadi bukti utama`,
+  feynman: {
+    inti: `Bayangkan datang ke rumah yang baru saja ditinggalkan orang.
+
+Kopi di meja masih hangat, dan sebentar lagi dingin. Itu **memori**. Surat di laci bisa ditunggu sampai besok. Itu **disk**. Maka urutannya: **catat yang cepat hilang lebih dulu**.
+
+**Registry** seperti buku tamu yang diisi rumah itu sendiri. Penghuninya sering lupa buku itu ada.
+
+**Ponsel** seperti brankas yang pemiliknya masih memegang tombol "hancurkan isi" dari jauh. Hal pertama yang dilakukan bukan membukanya, tetapi memutus sinyalnya.`,
+    istilah: [
+      {
+        awam: 'kopi yang masih hangat',
+        teknis: 'data volatil'
+      },
+      {
+        awam: 'catat yang cepat hilang dulu',
+        teknis: 'urutan volatilitas'
+      },
+      {
+        awam: 'buku tamu yang diisi rumah',
+        teknis: 'registry'
+      },
+      {
+        awam: 'memutus sinyal dari jauh',
+        teknis: 'isolasi jaringan'
+      },
+      {
+        awam: 'sengaja menghapus jejak',
+        teknis: 'anti-forensik'
+      }
+    ],
+    uji: [
+      'Kenapa mencabut kabel listrik kadang justru menghilangkan bukti terpenting?',
+      'Apa yang dilakukan pertama kali saat menemukan ponsel menyala?',
+      'Kenapa anti-forensik sendiri sering meninggalkan jejak?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun urutan pengambilan bukti yang benar, dan menjelaskan apa yang bisa ditemukan di setiap sumber.',
+    alat: [
+      'Komputermu sendiri',
+      'Python 3',
+      'Volatility 3 dan citra memori latihan (opsional)'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis urutan volatilitas',
+        isi: 'Urutkan: isi RAM, koneksi jaringan, berkas sementara, disk, cadangan. Yang paling cepat hilang di atas.'
+      },
+      {
+        judul: 'Lihat jejak di komputermu sendiri',
+        isi: `Buka \`regedit\`, lalu lihat \`HKLM\\SYSTEM\\CurrentControlSet\\Enum\\USBSTOR\`. Di sana ada daftar penyimpanan USB yang pernah dipasang. Lihat saja, jangan diubah.`
+      },
+      {
+        judul: 'Catat waktu dan perbedaannya',
+        isi: 'Bandingkan jam komputer dengan jam yang benar. Selisihnya ikut ditulis di laporan.'
+      },
+      {
+        judul: 'Rancang penanganan ponsel',
+        isi: 'Tulis tiga keadaan: menyala dan terbuka, menyala dan terkunci, mati. Tindakannya berbeda.'
+      },
+      {
+        judul: 'Latihan dengan citra resmi',
+        isi: 'Pakai citra memori yang memang disediakan untuk belajar. Jangan memeriksa perangkat orang lain tanpa izin tertulis.'
+      }
+    ],
+    cek: [
+      'Memori diambil sebelum disk',
+      'Setiap tindakan pada perangkat hidup tercatat beserta alasannya',
+      'Kamu bisa menyebut batas hukum dari pemeriksaanmu'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Urutan volatilitas** (mengikuti gagasan RFC 3227)
+
+| Urutan | Sumber | Bertahan |
+|---|---|---|
+| 1 | register dan cache | nanodetik |
+| 2 | RAM, proses, koneksi jaringan | sampai dimatikan |
+| 3 | berkas sementara dan swap | menit sampai hari |
+| 4 | disk | lama |
+| 5 | log di peladen lain | sesuai aturan simpan |
+| 6 | cadangan dan arsip | paling lama |
+
+Mengambil RAM **mengubah** sebagian kecil RAM itu sendiri, karena alatnya butuh tempat. Itu tidak bisa dihindari. Karena itu alat, waktu, dan alasannya dicatat.
+
+**Isi RAM yang dicari**
+
+- Proses, termasuk yang menyembunyikan diri
+- Koneksi jaringan yang sedang terbuka
+- Perintah yang baru diketik
+- Kunci enkripsi disk. Tanpa ini, disk terenkripsi bisa tidak terbaca selamanya.
+
+**Jejak di registry Windows**
+
+| Tempat | Menyimpan |
+|---|---|
+| \`USBSTOR\` | penyimpanan USB yang pernah dipasang |
+| \`UserAssist\` | program yang dijalankan lewat antarmuka |
+| \`Run\`, \`RunOnce\` | program yang jalan saat masuk, tempat kesukaan malware |
+| \`RecentDocs\` | dokumen yang baru dibuka |
+
+**Forensik ponsel**
+
+| Cara | Yang didapat |
+|---|---|
+| Manual | yang terlihat di layar, difoto |
+| Logis | data yang diberikan sistem operasi |
+| Sistem berkas | berkas aplikasi, termasuk basis data SQLite |
+| Fisik | seluruh isi penyimpanan, makin sulit karena enkripsi |
+
+Tindakan pertama: **isolasi**, dengan mode pesawat atau kantong Faraday. Ponsel yang mencari sinyal di dalam kantong boros baterai, jadi beri daya.
+
+**Anti-forensik**: penghapusan aman, mengubah waktu berkas, enkripsi, steganografi. Alatnya sendiri sering terlihat, misalnya program pembersih yang tercatat pernah dijalankan satu jam sebelum penyitaan.
+
+**ISO/IEC 27037** membagi penanganan awal menjadi empat: identifikasi, pengumpulan, akuisisi, dan preservasi.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `bukti = [("disk", 4, "tidak"), ("RAM", 2, "ya"), ("log peladen", 5, "tidak"), ("koneksi jaringan", 2, "ya")]
+for nama, _, hilang in sorted(bukti, key=lambda b: b[1]):
+    print(nama.ljust(17), "hilang saat dimatikan:", hilang)`,
+      penjelasan: `Program sekecil ini mewakili keputusan terbesar di menit pertama: **dimatikan atau dibiarkan menyala?**
+
+Dulu jawabannya selalu "cabut kabelnya", supaya disk tidak berubah. Sekarang, dengan disk terenkripsi dan malware yang hanya hidup di RAM, mencabut kabel bisa menghilangkan semuanya.
+
+Pengecualiannya: kalau data sedang **dihapus** di depan matamu, mencabut listrik justru benar.`
+    }
+  ],
+  kode: {
+    python: String.raw`import codecs
+import struct
+from datetime import datetime, timedelta
+
+# ---------- 1. Potongan "RAM" buatan: cari teks dan alamat di dalam data mentah ----------
+ram = (b"\x00\x13svchost.exe\x00\x00\xff\x90" + b"\x00" * 6 +
+       b"GET /unggah.php HTTP/1.1\r\nHost: contoh.test\x00\x81\x02" +
+       b"ab\x00powershell -enc SQBFAFgA\x00" + bytes(range(1, 9)))
+
+def strings(data, minimal=6):
+    hasil, kini, mulai = [], b"", 0
+    for i, b in enumerate(data + b"\x00"):
+        if 32 <= b < 127:
+            if not kini:
+                mulai = i
+            kini += bytes([b])
+        else:
+            if len(kini) >= minimal:
+                hasil.append((mulai, kini.decode()))
+            kini = b""
+    return hasil
+
+print("== Teks di dalam memori ==")
+for posisi, teks in strings(ram):
+    tanda = "  <- periksa" if "-enc" in teks else ""
+    print("0x%04x  %s%s" % (posisi, teks, tanda))
+print("isi perintah tersembunyi:", codecs.decode(b"SQBFAFgA", "base64").decode("utf-16-le"))
+
+# ---------- 2. UserAssist: nama program disamarkan dengan ROT13, waktunya FILETIME ----------
+print("\n== UserAssist ==")
+def filetime(n):
+    return datetime(1601, 1, 1) + timedelta(microseconds=n // 10)
+
+nama = codecs.encode("C:\\Alat\\pembersih.exe", "rot13")
+waktu = int((datetime(2026, 11, 3, 14, 5) - datetime(1601, 1, 1)).total_seconds()) * 10**7
+isi = struct.pack("<IQ", 7, waktu)                    # jumlah dijalankan, terakhir dijalankan (disederhanakan)
+jumlah, ft = struct.unpack("<IQ", isi)
+print("di registry:", nama)
+print("artinya    :", codecs.decode(nama, "rot13"), "| dijalankan", jumlah, "kali | terakhir", filetime(ft), "UTC")
+
+# ---------- 3. Ponsel: tindakan menurut keadaannya ----------
+print("\n== Ponsel ditemukan ==")
+def tindakan(menyala, terbuka):
+    langkah = ["foto layar dan letaknya"]
+    if menyala:
+        langkah += ["putus jaringan", "beri daya"]
+        langkah += ["jaga layar tetap terbuka", "ambil data sekarang"] if terbuka else ["jangan menebak PIN"]
+    else:
+        langkah += ["jangan dinyalakan"]
+    return langkah
+for k in ((True, True), (True, False), (False, False)):
+    print("menyala" if k[0] else "mati   ", "terbuka " if k[1] else "terkunci", "->", ", ".join(tindakan(*k)))`
+  },
+  output: String.raw`== Teks di dalam memori ==
+0x0002  svchost.exe
+0x0017  GET /unggah.php HTTP/1.1
+0x0031  Host: contoh.test
+0x0048  powershell -enc SQBFAFgA  <- periksa
+isi perintah tersembunyi: IEX
+
+== UserAssist ==
+di registry: P:\Nyng\crzorefvu.rkr
+artinya    : C:\Alat\pembersih.exe | dijalankan 7 kali | terakhir 2026-11-03 14:05:00 UTC
+
+== Ponsel ditemukan ==
+menyala terbuka  -> foto layar dan letaknya, putus jaringan, beri daya, jaga layar tetap terbuka, ambil data sekarang
+menyala terkunci -> foto layar dan letaknya, putus jaringan, beri daya, jangan menebak PIN
+mati    terkunci -> foto layar dan letaknya, jangan dinyalakan`,
+  proyek: [
+    {
+      nama: 'Pertanyaan yang tidak bisa dijawab oleh log (proyek Manajemen Proyek)',
+      isi: 'Di topik lain aku memeriksa apa yang bisa dijawab aplikasi laundry kelompokku kalau diserang, hanya dari datanya. Halaman ini menambah satu sumber lagi: **peladennya sendiri**. Kalau prosesnya masih berjalan, koneksi aktif dan perintah terakhir ada di RAM. Kalau pengelolanya panik dan langsung memulai ulang peladen, bagian itu hilang selamanya. Jadi kalimat pertama di panduan insiden seharusnya: "jangan nyalakan ulang dulu".'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Langsung mematikan komputer yang dicurigai.',
+      kenapa: 'Isi RAM hilang, termasuk kunci enkripsi yang mungkin satu-satunya jalan membuka disknya.',
+      benar: 'Nilai dulu keadaannya, ambil memori, baru disk. Cabut listrik hanya kalau data sedang dihapus.'
+    },
+    {
+      salah: 'Membuka-buka aplikasi di ponsel barang bukti untuk melihat isinya.',
+      kenapa: 'Pesan menjadi terbaca, waktu akses berubah, dan isinya bisa dipersoalkan.',
+      benar: 'Isolasi jaringannya, dokumentasikan, lalu serahkan ke proses akuisisi.'
+    },
+    {
+      salah: 'Menganggap alat pembersih menghapus segalanya.',
+      kenapa: 'Alatnya sendiri meninggalkan jejak pemasangan dan waktu pemakaian.',
+      benar: 'Cari jejak alatnya, lalu cocokkan dengan garis waktu.'
+    }
+  ],
+  analogi: `Bayangkan tim yang datang ke bekas perkemahan.
+
+Yang pertama diraba adalah **abu api unggun**: masih hangat atau tidak? Satu jam lagi, informasi itu hilang. Jejak sepatu di lumpur masih aman sampai hujan. Botol plastik bisa ditemukan minggu depan.
+
+Orang yang datang lalu langsung menyapu perkemahan "supaya rapi" adalah orang yang memulai ulang peladennya.`,
+  latihan: [
+    'Susun urutan pengambilan bukti untuk laptop menyala dengan disk terenkripsi.',
+    'Kenapa ponsel di kantong Faraday tetap perlu diberi daya?',
+    'Tulis tiga jejak yang mungkin ditinggalkan program penghapus aman.',
+    'Seorang karyawan diduga menyalin data ke USB. Bukti apa yang kamu cari, dan di mana?',
+    'Jelaskan empat tahap ISO/IEC 27037 dengan contoh satu ponsel.'
   ]
 });

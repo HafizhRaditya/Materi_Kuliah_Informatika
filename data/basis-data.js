@@ -16,6 +16,11 @@
    - JANGAN memakai backtick untuk nama tabel/kolom di blok kode.
      MySQL memang mengizinkannya, tetapi backtick akan menutup
      String.raw lebih awal dan merusak berkas ini.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - basdat-subquery
+     - basdat-indeks-transaksi
    ============================================================ */
 
 TOPICS.push({
@@ -4028,3 +4033,599 @@ Bagian **\`@'localhost'\`** adalah keterangan **dari pintu mana** kunci itu berl
   ]
 });
 
+TOPICS.push({
+  id: 'basdat-subquery',
+  judul: 'Subquery, UNION & CTE',
+  kategori: 'basis-data',
+  tag: [
+    'subquery',
+    'UNION',
+    'CTE',
+    'WITH',
+    'EXISTS',
+    'IN',
+    'kueri bersarang'
+  ],
+  ringkas: 'Memakai hasil satu kueri sebagai bahan kueri lain, dan menumpuk dua hasil menjadi satu.',
+  fungsi: `**Menjawab pertanyaan yang butuh dua langkah berpikir, dalam satu perintah.**
+
+"Produk mana yang harganya di atas rata-rata?" tidak bisa dijawab sekali jalan. Rata-ratanya harus diketahui dulu. Subquery menghitung rata-rata itu, lalu kueri luar memakainya.
+
+Terpakai di:
+
+- **Laporan** — pelanggan yang belum pernah belanja, produk di atas rata-rata, penjualan tertinggi per kategori
+- **Penggabungan riwayat** — transaksi masuk dan keluar ditampilkan dalam satu daftar memakai \`UNION ALL\`
+- **Laporan bertahap** — CTE (\`WITH\`) memberi nama pada tiap langkah supaya kuerinya terbaca
+- **Audit data** — mencari baris yang menunjuk ke data yang sudah tidak ada`,
+  feynman: {
+    inti: `Kamu bertanya ke kasir: "Barang apa yang lebih mahal dari rata-rata?" Kasir tidak bisa langsung menjawab. Dia **menghitung rata-ratanya dulu di kertas kecil**, baru membandingkan barang satu per satu.
+
+Kertas kecil itu **subquery**: pertanyaan kecil yang dijawab lebih dulu supaya pertanyaan besar bisa dijawab.
+
+**UNION** berbeda. Itu seperti menumpuk dua daftar hadir menjadi satu lembar: baris ditambah **ke bawah**. JOIN menambah **ke samping**.`,
+    istilah: [
+      {
+        awam: 'kertas hitungan kecil',
+        teknis: 'subquery'
+      },
+      {
+        awam: 'hitungan yang harus diulang untuk tiap barang',
+        teknis: 'subquery berkorelasi'
+      },
+      {
+        awam: 'menumpuk dua daftar ke bawah',
+        teknis: 'UNION'
+      },
+      {
+        awam: 'kertas hitungan yang diberi judul',
+        teknis: 'CTE (WITH)'
+      },
+      {
+        awam: '"ada atau tidak?" tanpa peduli isinya',
+        teknis: 'EXISTS'
+      }
+    ],
+    uji: [
+      'Kapan subquery dihitung sekali, dan kapan dihitung ulang untuk tiap baris?',
+      'Apa beda UNION dan UNION ALL, dan mana yang lebih ringan?',
+      'Kenapa satu nilai NULL bisa membuat NOT IN tidak mengembalikan apa-apa?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memecah pertanyaan dua langkah menjadi subquery, menulis ulang memakai CTE, dan mengenali jebakan NOT IN.',
+    alat: [
+      'MySQL atau MariaDB (XAMPP atau Laragon)',
+      'Skrip di bagian Contoh Kode'
+    ],
+    langkah: [
+      {
+        judul: 'Siapkan data kecil yang bisa dihitung di kepala',
+        isi: 'Buat tabel pelanggan, produk, dan pesanan dengan lima sampai tujuh baris saja. Data kecil penting: kamu harus bisa memeriksa jawaban kueri dengan mata.'
+      },
+      {
+        judul: 'Jalankan subquery-nya sendirian dulu',
+        isi: 'Tulis `SELECT AVG(harga) FROM produk;` dan catat angkanya. **Selalu uji bagian dalam lebih dulu.** Kalau bagian dalamnya salah, bagian luar pasti ikut salah.'
+      },
+      {
+        judul: 'Bungkus menjadi satu perintah',
+        isi: 'Masukkan kueri tadi ke dalam kurung: `WHERE harga > (SELECT AVG(harga) FROM produk)`. Hasilnya harus sama dengan kalau angkanya kamu ketik manual.'
+      },
+      {
+        judul: 'Tulis ulang memakai CTE',
+        isi: 'Pindahkan subquery ke atas dengan `WITH rata AS (...)`. Bandingkan mana yang lebih enak dibaca setelah satu minggu tidak dibuka.'
+      },
+      {
+        judul: 'Pancing jebakan NULL',
+        isi: 'Tambahkan satu pesanan dengan `pelanggan_id` NULL, lalu jalankan `NOT IN`. Hasilnya kosong. Ganti dengan `NOT EXISTS`, dan jawabannya kembali benar.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan hasil subquery tanpa melihat kueri luarnya',
+      'NOT IN dan NOT EXISTS sudah kamu lihat berbeda hasil pada data yang sama',
+      'Kamu bisa memilih antara UNION dan UNION ALL beserta alasannya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kueri — kenapa ditulis begitu',
+  konsep: `**Tiga tempat meletakkan subquery**
+
+| Tempat | Contoh | Hasil yang diharapkan |
+|---|---|---|
+| Di \`WHERE\` | \`harga > (SELECT AVG(harga) ...)\` | satu nilai, atau satu kolom untuk \`IN\` |
+| Di \`FROM\` | \`FROM (SELECT ...) AS t\` | sebuah tabel sementara, **wajib diberi nama** |
+| Di \`SELECT\` | \`(SELECT COUNT(*) ...) AS jumlah\` | tepat satu nilai per baris |
+
+Kalau subquery setelah tanda \`=\` atau \`>\` menghasilkan lebih dari satu baris, basis data menolak dengan galat *Subquery returns more than 1 row*.
+
+**Biasa dan berkorelasi**
+
+- **Subquery biasa** tidak menyebut tabel luar. Cukup dihitung sekali.
+- **Subquery berkorelasi** menyebut kolom tabel luar, misalnya \`WHERE p2.kategori = p.kategori\`. Secara logika ia dihitung ulang untuk tiap baris luar, jadi bisa lambat pada tabel besar.
+
+**IN, EXISTS, dan NULL**
+
+- \`IN\` bertanya "apakah nilaiku ada di daftar ini?"
+- \`EXISTS\` bertanya "apakah ada minimal satu baris?" Pencariannya boleh berhenti begitu ketemu.
+- \`NOT IN\` berbahaya kalau daftarnya memuat **NULL**. Perbandingan dengan NULL hasilnya "tidak tahu", bukan "salah". Akibatnya tidak ada baris yang lolos.
+
+**UNION**
+
+- Jumlah kolom kedua kueri harus sama, dan tipenya cocok.
+- \`UNION\` **membuang baris kembar**, jadi ada kerja tambahan.
+- \`UNION ALL\` menumpuk apa adanya. Pakai ini kalau kamu tahu tidak ada kembaran, atau kembarannya memang harus dihitung.
+- \`ORDER BY\` ditulis sekali di paling akhir dan berlaku untuk hasil gabungan.
+
+**CTE (WITH)**
+
+CTE adalah subquery yang diberi nama di depan. Hasilnya sama, tetapi dibaca dari atas ke bawah seperti langkah resep. CTE juga bisa **rekursif**, misalnya untuk menelusuri atasan dari atasan. MySQL mendukungnya mulai versi 8.0.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `-- Produk termahal di TIAP kategori
+SELECT p.kategori, p.nama, p.harga
+FROM   produk p
+WHERE  p.harga = (SELECT MAX(p2.harga)
+                  FROM   produk p2
+                  WHERE  p2.kategori = p.kategori);`,
+      penjelasan: `Perhatikan \`p2.kategori = p.kategori\`. Di situlah subquery melihat ke luar, sehingga ia **berkorelasi**.
+
+Bacanya begini: ambil satu produk, lalu tanya "berapa harga tertinggi di kategorimu?" Kalau harganya sendiri sama dengan jawaban itu, produk tersebut lolos.
+
+Kenapa tidak cukup \`GROUP BY kategori\` dengan \`MAX(harga)\`? Karena itu hanya memberi **harganya**, bukan **nama produknya**. Menambahkan \`nama\` ke SELECT tanpa mengelompokkannya akan ditolak MySQL pada mode bawaannya.
+
+Kalau dua produk sama-sama termahal, keduanya muncul. Biasanya itu memang yang diinginkan.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `-- Jebakan: hasilnya KOSONG kalau ada pelanggan_id yang NULL
+SELECT nama FROM pelanggan
+WHERE  id NOT IN (SELECT pelanggan_id FROM pesanan);
+
+-- Aman
+SELECT nama FROM pelanggan c
+WHERE  NOT EXISTS (SELECT 1 FROM pesanan o
+                   WHERE  o.pelanggan_id = c.id);`,
+      penjelasan: `\`id NOT IN (1, 2, NULL)\` sebenarnya berarti \`id <> 1 AND id <> 2 AND id <> NULL\`.
+
+Bagian terakhir tidak pernah bernilai benar. Membandingkan apa pun dengan NULL menghasilkan **UNKNOWN**, dan \`benar AND tidak tahu\` tetap "tidak tahu". Jadi tidak ada satu baris pun yang lolos, **tanpa pesan galat**.
+
+\`NOT EXISTS\` tidak kena masalah ini karena ia hanya menghitung ada atau tidaknya baris yang cocok. Baris dengan NULL tidak cocok dengan siapa pun, jadi diabaikan.
+
+\`SELECT 1\` di dalam EXISTS hanya kebiasaan. Isi kolomnya tidak pernah dibaca.`
+    }
+  ],
+  kode: {
+    sql: `CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20));
+CREATE TABLE produk (id INT PRIMARY KEY, nama VARCHAR(20), kategori VARCHAR(20), harga INT);
+CREATE TABLE pesanan (id INT PRIMARY KEY, pelanggan_id INT, produk_id INT, jumlah INT);
+
+INSERT INTO pelanggan VALUES (1,'Rina'),(2,'Budi'),(3,'Sari'),(4,'Tono');
+INSERT INTO produk VALUES
+  (1,'Buku tulis','Alat tulis',5000), (2,'Pulpen gel','Alat tulis',8000),
+  (3,'Kopi susu','Minuman',18000),    (4,'Teh manis','Minuman',6000);
+INSERT INTO pesanan VALUES (1,1,3,2),(2,1,1,5),(3,2,4,1),(4,NULL,2,3);
+
+-- 1) Di atas rata-rata (rata-ratanya 9250)
+SELECT nama, harga FROM produk
+WHERE  harga > (SELECT AVG(harga) FROM produk);
+
+-- 2) Termahal di tiap kategori (subquery berkorelasi)
+SELECT p.kategori, p.nama, p.harga FROM produk p
+WHERE  p.harga = (SELECT MAX(p2.harga) FROM produk p2
+                  WHERE  p2.kategori = p.kategori);
+
+-- 3) Pelanggan yang belum pernah belanja: NOT IN terjebak NULL
+SELECT COUNT(*) AS not_in FROM pelanggan
+WHERE  id NOT IN (SELECT pelanggan_id FROM pesanan);
+
+SELECT nama AS not_exists FROM pelanggan c
+WHERE  NOT EXISTS (SELECT 1 FROM pesanan o WHERE o.pelanggan_id = c.id);
+
+-- 4) UNION membuang kembaran, UNION ALL tidak
+SELECT COUNT(*) AS dengan_union FROM
+  (SELECT kategori FROM produk UNION SELECT kategori FROM produk) AS a;
+SELECT COUNT(*) AS dengan_union_all FROM
+  (SELECT kategori FROM produk UNION ALL SELECT kategori FROM produk) AS b;
+
+-- 5) CTE: dua langkah yang diberi nama
+WITH belanja AS (
+  SELECT o.pelanggan_id, SUM(o.jumlah * p.harga) AS total
+  FROM   pesanan o JOIN produk p ON p.id = o.produk_id
+  GROUP  BY o.pelanggan_id
+)
+SELECT c.nama, COALESCE(b.total, 0) AS total
+FROM   pelanggan c LEFT JOIN belanja b ON b.pelanggan_id = c.id
+ORDER  BY total DESC, c.nama;`
+  },
+  output: `+-----------+-------+
+| nama      | harga |
++-----------+-------+
+| Kopi susu | 18000 |
++-----------+-------+
++------------+------------+-------+
+| kategori   | nama       | harga |
++------------+------------+-------+
+| Alat tulis | Pulpen gel |  8000 |
+| Minuman    | Kopi susu  | 18000 |
++------------+------------+-------+
++--------+
+| not_in |
++--------+
+|      0 |
++--------+
++------------+
+| not_exists |
++------------+
+| Sari       |
+| Tono       |
++------------+
++--------------+
+| dengan_union |
++--------------+
+|            2 |
++--------------+
++------------------+
+| dengan_union_all |
++------------------+
+|                8 |
++------------------+
++------+-------+
+| nama | total |
++------+-------+
+| Rina | 61000 |
+| Budi |  6000 |
+| Sari |     0 |
+| Tono |     0 |
++------+-------+`,
+  proyek: [
+    {
+      nama: 'Rata-rata yang tertipu tipe data (Responsi 1 Basis Data)',
+      isi: `Di responsi, kolom \`harga\` dan \`stok\` kubuat sebagai \`VARCHAR(50)\`. Aku menyusun ulang tabelnya di MySQL 8.4 untuk catatan ini, lalu bertanya: stok mana yang di atas rata-rata?
+
+\`stok > (SELECT AVG(stok) FROM company)\` ternyata tetap benar, karena AVG menghasilkan angka sehingga teksnya ikut diubah menjadi angka. Tetapi \`stok = (SELECT MAX(stok) ...)\` **salah**. Dari stok 65, 23, 7, 127, dan 16, \`MAX\` menjawab **7**, karena teks dibandingkan huruf demi huruf dan "7" lebih besar dari "1".
+
+Pelajarannya: subquery hanya sebaik tipe kolomnya. Jalankan bagian dalamnya sendirian, dan jawaban aneh seperti ini langsung kelihatan.`
+    },
+    {
+      nama: 'Mencari pesanan yatim (Praktikum Basis Data, pertemuan 8)',
+      isi: 'Di praktikum, tabel `orderitems`-ku punya 11 baris, tetapi setelah JOIN hanya tersisa 6. Pertanyaan yang tepat bukan "kenapa hilang?" melainkan "baris mana yang tidak punya pasangan?" Itu persis bentuk `NOT EXISTS`: tampilkan item yang tidak punya produk dengan nomor yang sama. Satu kueri seperti ini lebih cepat daripada membandingkan dua tabel dengan mata.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai NOT IN pada kolom yang boleh NULL.',
+      kenapa: 'Satu NULL di dalam daftar membuat setiap perbandingan menjadi "tidak tahu", sehingga hasilnya selalu kosong tanpa galat.',
+      benar: 'Pakai NOT EXISTS, atau tambahkan WHERE kolom IS NOT NULL di dalam subquery.'
+    },
+    {
+      salah: 'Memakai tanda sama dengan untuk subquery yang bisa mengembalikan banyak baris.',
+      kenapa: 'Tanda = hanya menerima satu nilai. Selama datanya sedikit kuerinya jalan, lalu suatu hari gagal dengan galat "Subquery returns more than 1 row".',
+      benar: 'Pakai IN kalau hasilnya memang bisa banyak, atau pastikan satu baris dengan fungsi agregat.'
+    },
+    {
+      salah: 'Memakai UNION padahal cukup UNION ALL.',
+      kenapa: 'UNION mencari dan membuang baris kembar. Selain lebih berat, transaksi yang kebetulan sama persis ikut hilang dan totalnya menjadi salah.',
+      benar: 'Pakai UNION ALL sebagai pilihan awal. Ganti ke UNION hanya kalau kembaran memang harus dibuang.'
+    },
+    {
+      salah: 'Lupa memberi nama subquery di FROM.',
+      kenapa: 'Tabel sementara butuh nama supaya kolomnya bisa dirujuk. MySQL menolak dengan galat "Every derived table must have its own alias".',
+      benar: 'Tutup kurungnya lalu beri nama, misalnya ) AS t.'
+    }
+  ],
+  analogi: `Bayangkan guru yang ingin memberi hadiah kepada murid dengan nilai di atas rata-rata.
+
+**Subquery biasa**: guru menghitung rata-rata kelas **sekali**, menulisnya di papan, lalu memeriksa semua murid.
+
+**Subquery berkorelasi**: hadiahnya untuk yang tertinggi di **kelompoknya**. Untuk tiap murid, guru harus melihat dulu kelompok murid itu. Lebih banyak bolak-balik.
+
+**UNION ALL**: menempel daftar kelas A di atas daftar kelas B. **UNION**: menempel, lalu mencoret nama yang muncul dua kali. Kalau ada dua murid yang kebetulan bernama sama, salah satunya ikut tercoret. Itulah bahayanya.`,
+  latihan: [
+    'Tampilkan produk yang harganya di bawah rata-rata kategorinya sendiri, bukan rata-rata keseluruhan.',
+    'Tulis kueri "produk yang belum pernah dipesan" dengan tiga cara: NOT IN, NOT EXISTS, dan LEFT JOIN. Bandingkan hasilnya saat ada NULL.',
+    'Gabungkan tabel kas_masuk dan kas_keluar menjadi satu daftar berurutan tanggal, dengan kolom jenis berisi "masuk" atau "keluar".',
+    'Ubah kueri nomor 5 di contoh menjadi subquery tanpa CTE. Mana yang lebih mudah kamu jelaskan ke teman?',
+    'Jelaskan kenapa subquery di dalam SELECT harus menghasilkan tepat satu nilai.'
+  ]
+});
+
+TOPICS.push({
+  id: 'basdat-indeks-transaksi',
+  judul: 'Indeks & Transaksi (ACID)',
+  kategori: 'basis-data',
+  tag: [
+    'indeks',
+    'query lambat',
+    'CREATE INDEX',
+    'EXPLAIN',
+    'transaksi',
+    'ACID',
+    'COMMIT',
+    'ROLLBACK',
+    'isolasi'
+  ],
+  ringkas: 'Membuat pencarian cepat tanpa membaca seluruh tabel, dan memastikan perubahan berpasangan tidak pernah setengah jadi.',
+  fungsi: `**Dua hal yang membedakan basis data dari sekadar berkas Excel: cepat saat datanya banyak, dan aman saat terjadi kegagalan.**
+
+- **Indeks** membuat pencarian di jutaan baris selesai tanpa membaca semuanya.
+- **Transaksi** membungkus beberapa perintah menjadi satu: berhasil semua, atau dianggap tidak pernah terjadi.
+
+Terpakai di:
+
+- **Transfer saldo** — mengurangi satu rekening dan menambah rekening lain harus terjadi bersama
+- **Toko daring** — membuat pesanan sekaligus mengurangi stok
+- **Halaman pencarian dan login** — kolom email diberi indeks supaya tetap cepat
+- **Laporan** — angka tidak berubah di tengah pembacaan`,
+  feynman: {
+    inti: `**Indeks** itu daftar kata di halaman belakang buku. Mau mencari "Hamming"? Kamu tidak membaca 400 halaman. Kamu buka daftar kata yang sudah urut, lihat nomor halamannya, lalu langsung ke sana. Harganya: setiap ada halaman baru, daftar katanya ikut diperbarui.
+
+**Transaksi** itu serah terima uang dan barang. Uang berpindah **dan** barang berpindah. Kalau di tengah jalan ada yang batal, keduanya kembali ke pemilik semula. Tidak ada keadaan "uang sudah hilang, barang belum datang".`,
+    istilah: [
+      {
+        awam: 'daftar kata di belakang buku',
+        teknis: 'indeks'
+      },
+      {
+        awam: 'membaca buku dari halaman pertama',
+        teknis: 'full table scan'
+      },
+      {
+        awam: 'serah terima yang utuh atau batal',
+        teknis: 'transaksi'
+      },
+      {
+        awam: '"jadi!"',
+        teknis: 'COMMIT'
+      },
+      {
+        awam: '"batal, kembalikan semua"',
+        teknis: 'ROLLBACK'
+      },
+      {
+        awam: 'struk yang tetap ada walau listrik mati',
+        teknis: 'durability'
+      }
+    ],
+    uji: [
+      'Kenapa tidak semua kolom diberi indeks saja?',
+      'Huruf mana di ACID yang dilanggar kalau uang berkurang tetapi tidak sampai?',
+      'Kenapa indeks (nama, kota) tidak menolong pencarian berdasarkan kota saja?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca EXPLAIN untuk melihat apakah indeks dipakai, dan membuktikan ROLLBACK benar-benar mengembalikan data.',
+    alat: [
+      'MySQL 8 (Laragon atau XAMPP)',
+      'Dua jendela terminal MySQL untuk percobaan isolasi'
+    ],
+    langkah: [
+      {
+        judul: 'Buat tabel yang cukup besar',
+        isi: 'Isi 10.000 baris memakai CTE rekursif seperti di contoh kode. Dengan sepuluh baris, indeks tidak akan terlihat gunanya.'
+      },
+      {
+        judul: 'Tanyakan rencananya sebelum ada indeks',
+        isi: 'Jalankan `EXPLAIN SELECT ...`. Lihat kolom `type` dan `rows`. Nilai `ALL` berarti seluruh tabel dibaca.'
+      },
+      {
+        judul: 'Buat indeks lalu bandingkan',
+        isi: 'Jalankan `CREATE INDEX`, ulangi EXPLAIN yang sama. `type` berubah menjadi `ref`, dan perkiraan `rows` turun jauh.'
+      },
+      {
+        judul: 'Rusak indeksnya dengan fungsi',
+        isi: `Tulis \`WHERE UPPER(email) = '...'\`. Indeks tidak lagi dipakai, karena yang urut di indeks adalah email asli, bukan hasil UPPER.`
+      },
+      {
+        judul: 'Uji transaksi yang gagal',
+        isi: 'Buka `START TRANSACTION`, kurangi saldo, lalu `ROLLBACK`. Periksa saldonya: harus kembali seperti semula.'
+      },
+      {
+        judul: 'Lihat isolasi dari dua jendela',
+        isi: 'Di jendela pertama ubah saldo tanpa COMMIT. Di jendela kedua baca saldonya: yang terlihat masih nilai lama. Setelah COMMIT, transaksi baru di jendela kedua melihat nilai baru.'
+      }
+    ],
+    cek: [
+      'EXPLAIN menunjukkan key berisi nama indeksmu',
+      'Setelah ROLLBACK, jumlah total saldo sama persis dengan sebelum percobaan',
+      'Kamu bisa menyebut satu kerugian indeks'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Cara kerja indeks**
+
+Tanpa indeks, basis data membaca tabel dari awal sampai akhir. Dengan indeks, nilai kolom disimpan **terurut** di struktur **B-tree** beserta penunjuk ke barisnya. Pohon ini sangat lebar, jadi jutaan baris biasanya cukup ditempuh dalam tiga atau empat tingkat.
+
+| Jenis | Kegunaan |
+|---|---|
+| Primary key | otomatis berindeks; di InnoDB datanya sendiri disusun menurut kunci ini |
+| UNIQUE | berindeks sekaligus menolak nilai kembar |
+| INDEX biasa | mempercepat pencarian, pengurutan, dan JOIN |
+| Indeks gabungan | beberapa kolom sekaligus, **urutannya penting** |
+
+**Aturan awalan kiri.** Indeks \`(kota, nama)\` menolong pencarian \`kota\` saja, atau \`kota\` dan \`nama\`. Ia tidak menolong pencarian \`nama\` saja. Sama seperti buku telepon yang urut kota lalu nama.
+
+**Harga indeks**
+
+- Setiap INSERT, UPDATE, dan DELETE harus memperbarui indeksnya juga.
+- Memakan ruang penyimpanan.
+- Kurang berguna pada kolom yang nilainya sedikit, misalnya jenis kelamin.
+
+**ACID**
+
+| Huruf | Arti | Janjinya |
+|---|---|---|
+| A | Atomicity | semua berhasil atau semua batal |
+| C | Consistency | aturan data (kunci, CHECK) tetap terpenuhi |
+| I | Isolation | transaksi yang bersamaan tidak saling mengacaukan |
+| D | Durability | yang sudah COMMIT tidak hilang walau listrik mati |
+
+**Tingkat isolasi**
+
+| Tingkat | Masih mungkin terjadi |
+|---|---|
+| READ UNCOMMITTED | membaca data yang belum COMMIT (*dirty read*) |
+| READ COMMITTED | dibaca dua kali, hasilnya berbeda |
+| REPEATABLE READ | bawaan InnoDB; baris hantu sebagian besar dicegah |
+| SERIALIZABLE | paling aman, paling banyak menunggu |
+
+Mesin **InnoDB** mendukung transaksi. Mesin **MyISAM** tidak: ROLLBACK di sana tidak mengembalikan apa-apa.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `EXPLAIN SELECT * FROM akun WHERE email = 'user7777@contoh.id';
+
+CREATE INDEX idx_email ON akun (email);
+
+EXPLAIN SELECT * FROM akun WHERE email = 'user7777@contoh.id';`,
+      penjelasan: `\`EXPLAIN\` tidak menjalankan kuerinya. Ia menampilkan **rencananya**, jadi aman dipakai pada kueri yang berat.
+
+Tiga kolom yang dibaca lebih dulu:
+
+- \`type\` — \`ALL\` berarti membaca semua baris. \`ref\`, \`range\`, atau \`const\` berarti memakai indeks.
+- \`key\` — nama indeks yang dipilih. NULL berarti tidak ada yang dipakai.
+- \`rows\` — **perkiraan** jumlah baris yang diperiksa, bukan jumlah hasilnya.
+
+Kalau setelah membuat indeks nilai \`type\` masih \`ALL\`, biasanya kolomnya dibungkus fungsi, atau dicari dengan \`LIKE '%kata'\` yang awalannya tidak diketahui.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `START TRANSACTION;
+UPDATE rekening SET saldo = saldo - 50000 WHERE id = 1;
+UPDATE rekening SET saldo = saldo + 50000 WHERE id = 2;
+COMMIT;`,
+      penjelasan: `Dua UPDATE ini **tidak boleh** hanya jalan separuh. Tanpa transaksi, peladen yang mati tepat di antara keduanya membuat Rp50.000 lenyap.
+
+Secara bawaan MySQL memakai *autocommit*: setiap perintah langsung disimpan sendiri-sendiri. \`START TRANSACTION\` menunda penyimpanan sampai \`COMMIT\`.
+
+Perhatikan juga \`saldo = saldo - 50000\`. Perhitungannya terjadi di dalam basis data. Kalau aplikasi membaca saldo dulu, menghitung sendiri, lalu menulis hasilnya, dua transaksi bersamaan bisa saling menimpa. Untuk alur seperti itu, baca dengan \`SELECT ... FOR UPDATE\` supaya barisnya terkunci.
+
+Satu jebakan: perintah DDL seperti \`CREATE TABLE\` di MySQL **otomatis meng-COMMIT** transaksi yang sedang berjalan.`
+    }
+  ],
+  kode: {
+    sql: `SET SESSION cte_max_recursion_depth = 20000;
+CREATE TABLE akun (id INT PRIMARY KEY, email VARCHAR(40));
+INSERT INTO akun
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i+1 FROM n WHERE i < 10000)
+SELECT i, CONCAT('user', i, '@contoh.id') FROM n;
+ANALYZE TABLE akun;
+
+-- Berapa baris yang harus DIPERIKSA untuk menemukan satu email?
+FLUSH STATUS;
+SELECT id FROM akun WHERE email = 'user7777@contoh.id';
+SHOW SESSION STATUS LIKE 'Handler_read_rnd_next';
+
+CREATE INDEX idx_email ON akun (email);
+FLUSH STATUS;
+SELECT id FROM akun WHERE email = 'user7777@contoh.id';
+SHOW SESSION STATUS WHERE Variable_name IN ('Handler_read_rnd_next','Handler_read_key');
+
+-- Transaksi
+CREATE TABLE rekening (id INT PRIMARY KEY, nama VARCHAR(10),
+                       saldo INT, CHECK (saldo >= 0));
+INSERT INTO rekening VALUES (1,'Rina',100000),(2,'Budi',20000);
+
+START TRANSACTION;
+UPDATE rekening SET saldo = saldo + 150000 WHERE id = 2;
+UPDATE rekening SET saldo = saldo - 150000 WHERE id = 1;   -- ditolak CHECK
+SELECT nama, saldo AS di_tengah_transaksi FROM rekening;
+ROLLBACK;
+SELECT nama, saldo AS setelah_rollback FROM rekening;
+
+START TRANSACTION;
+UPDATE rekening SET saldo = saldo + 50000 WHERE id = 2;
+UPDATE rekening SET saldo = saldo - 50000 WHERE id = 1;
+COMMIT;
+SELECT nama, saldo AS setelah_commit FROM rekening;`
+  },
+  output: `+----------+---------+----------+----------+
+| Table    | Op      | Msg_type | Msg_text |
++----------+---------+----------+----------+
+| uji.akun | analyze | status   | OK       |
++----------+---------+----------+----------+
++------+
+| id   |
++------+
+| 7777 |
++------+
++-----------------------+-------+
+| Variable_name         | Value |
++-----------------------+-------+
+| Handler_read_rnd_next | 10001 |
++-----------------------+-------+
++------+
+| id   |
++------+
+| 7777 |
++------+
++-----------------------+-------+
+| Variable_name         | Value |
++-----------------------+-------+
+| Handler_read_key      | 1     |
+| Handler_read_rnd_next | 0     |
++-----------------------+-------+
++------+---------------------+
+| nama | di_tengah_transaksi |
++------+---------------------+
+| Rina |              100000 |
+| Budi |              170000 |
++------+---------------------+
++------+------------------+
+| nama | setelah_rollback |
++------+------------------+
+| Rina |           100000 |
+| Budi |            20000 |
++------+------------------+
++------+----------------+
+| nama | setelah_commit |
++------+----------------+
+| Rina |          50000 |
+| Budi |          70000 |
++------+----------------+`,
+  proyek: [
+    {
+      nama: 'Sepuluh ribu baris atau satu (percobaan untuk catatan ini)',
+      isi: `Aku mengisi tabel dengan 10.000 email di MySQL 8.4 lalu mencari satu alamat. MySQL menyimpan penghitung berapa kali ia berpindah ke baris berikutnya:
+
+- **Tanpa indeks**: 10.001 kali. Seluruh tabel dibaca, walaupun emailnya sudah ketemu di baris 7.777, karena MySQL tidak tahu apakah masih ada yang sama.
+- **Dengan indeks**: 0 kali. Cukup satu pencarian lewat kunci.
+
+Angka ini lebih jujur daripada waktu. Dengan 10.000 baris, keduanya sama-sama terasa sekejap. Bedanya baru terasa saat tabelnya berisi jutaan.`
+    },
+    {
+      nama: 'Replica set dua anggota dan huruf D (UAS Sistem Operasi)',
+      isi: 'Di UAS Sistem Operasi, kelompokku memasang MongoDB dengan satu primary dan satu secondary. Di situ aku melihat sisi lain dari **durability**: data yang sudah tertulis di satu mesin belum tentu selamat kalau mesin itu yang rusak. Basis data relasional menjaga huruf D dengan mencatat perubahan ke log di disk sebelum menjawab "COMMIT berhasil". Replikasi menambah lapisan kedua, yaitu salinan di mesin lain.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memberi indeks ke semua kolom supaya cepat.',
+      kenapa: 'Setiap penulisan harus memperbarui semua indeks, sehingga INSERT dan UPDATE melambat dan ruang disk membengkak. Banyak indeks juga tidak pernah dipilih.',
+      benar: 'Beri indeks pada kolom yang sering ada di WHERE, JOIN, dan ORDER BY, lalu buktikan dengan EXPLAIN.'
+    },
+    {
+      salah: 'Membungkus kolom berindeks dengan fungsi, misalnya WHERE YEAR(tanggal) = 2026.',
+      kenapa: 'Yang urut di indeks adalah tanggal aslinya. Hasil YEAR harus dihitung untuk tiap baris, jadi seluruh tabel dibaca.',
+      benar: `Tulis sebagai rentang: tanggal >= '2026-01-01' AND tanggal < '2027-01-01'.`
+    },
+    {
+      salah: 'Mengira galat di tengah transaksi otomatis membatalkan semuanya.',
+      kenapa: 'Di MySQL, perintah yang gagal hanya dibatalkan sendiri. Perintah sebelumnya masih menunggu, dan COMMIT akan menyimpan separuhnya.',
+      benar: 'Tangkap galatnya di aplikasi lalu panggil ROLLBACK secara eksplisit.'
+    },
+    {
+      salah: 'Membiarkan transaksi terbuka sambil menunggu masukan pengguna.',
+      kenapa: 'Baris yang terkunci membuat pengguna lain ikut menunggu, bahkan sampai gagal karena batas waktu.',
+      benar: 'Kumpulkan semua masukan dulu, baru buka transaksi yang singkat.'
+    }
+  ],
+  analogi: `**Indeks** itu seperti label di rak perpustakaan. Tanpa label, petugas memeriksa buku satu per satu. Dengan label, dia langsung berjalan ke rak yang tepat. Tetapi setiap buku baru datang, labelnya harus dirapikan. Kalau ada dua puluh macam label untuk tiap buku, petugas lebih sibuk mengurus label daripada melayani.
+
+**Transaksi** itu seperti pindahan rumah dengan truk. Kamu baru menyerahkan kunci rumah lama setelah semua barang sampai. Kalau truknya mogok, semua barang kembali dan kamu masih punya rumah. Yang tidak boleh terjadi: kunci lama sudah diserahkan, barang masih di jalan.`,
+  latihan: [
+    'Buat indeks gabungan (kota, nama), lalu periksa dengan EXPLAIN tiga pencarian: kota saja, nama saja, dan keduanya. Jelaskan hasilnya.',
+    `Kueri WHERE nama LIKE '%adi' tidak memakai indeks, sedangkan LIKE 'adi%' memakainya. Kenapa?`,
+    'Rancang transaksi untuk pesanan toko: buat pesanan, isi rinciannya, kurangi stok. Di titik mana ROLLBACK harus dipanggil?',
+    'Sebutkan contoh nyata pelanggaran untuk masing-masing huruf ACID.',
+    'Dua kasir menjual barang terakhir pada detik yang sama. Jelaskan apa yang terjadi tanpa penguncian, dan perbaikannya.'
+  ]
+});

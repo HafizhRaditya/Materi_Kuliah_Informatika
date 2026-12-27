@@ -1,6 +1,10 @@
 /* ============================================================
    kwu.js — materi Kewirausahaan (Semester 5)
 
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - kwu-model-bisnis
    ============================================================
    CATATAN KEJUJURAN — HARAP DIBACA
    ============================================================
@@ -2670,5 +2674,272 @@ Itu bukan kebaikan hati. **Itu kepala yang kosong untuk memikirkan hal lain** �
     'Jelaskan kenapa cerita buruk menyebar lebih cepat daripada cerita baik, dan apa akibatnya bagi satu keputusan curang.',
     'Sebutkan empat pertanyaan uji etika, lalu terapkan pada satu keputusan nyata yang pernah kamu ragukan.',
     'Sebutkan empat persoalan etika yang khusus dihadapi orang Informatika, dan jelaskan kenapa menyanggupi jadwal yang mustahil termasuk di dalamnya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'kwu-model-bisnis',
+  judul: 'Business Model Canvas, SWOT, MVP & Pitch',
+  kategori: 'kwu',
+  tag: [
+    'business model canvas',
+    'BMC',
+    'SWOT',
+    'design thinking',
+    'MVP',
+    'pitch',
+    'lean startup',
+    'legalitas usaha'
+  ],
+  ringkas: 'Memetakan usaha di satu halaman, menguji gagasannya dengan murah, dan menyampaikannya dalam beberapa menit.',
+  fungsi: `**Mengubah gagasan menjadi sesuatu yang bisa diuji, bukan hanya diceritakan.**
+
+Rencana bisnis 40 halaman terasa meyakinkan, tetapi isinya tebakan. Alat di halaman ini memaksa tebakan itu terlihat, lalu mengujinya sebelum uangnya habis.
+
+Terpakai di:
+
+- **Lomba dan program kewirausahaan** — BMC hampir selalu diminta
+- **Memulai usaha** — menguji minat sebelum menyewa tempat
+- **Usaha yang sudah jalan** — SWOT untuk menentukan langkah berikutnya
+- **Mencari dana** — pitch`,
+  feynman: {
+    inti: `**BMC** itu denah usaha di satu kertas. Kanan: siapa pelanggannya dan bagaimana uang masuk. Kiri: apa yang harus dikerjakan dan bagaimana uang keluar. Tengah: **kenapa orang mau membeli**.
+
+**MVP** itu mencicipi kuah sebelum memasak satu panci. Bukan masakan yang gagal, tetapi satu sendok yang cukup untuk menjawab "asin atau tidak?"
+
+**SWOT** itu bercermin (kuat dan lemah), lalu melihat ke luar jendela (peluang dan ancaman).
+
+**Pitch** itu bercerita di lift. Orangnya turun di lantai lima.`,
+    istilah: [
+      {
+        awam: 'denah usaha di satu kertas',
+        teknis: 'Business Model Canvas'
+      },
+      {
+        awam: 'kenapa orang mau membeli',
+        teknis: 'proposisi nilai'
+      },
+      {
+        awam: 'satu sendok kuah',
+        teknis: 'MVP'
+      },
+      {
+        awam: 'mengubah arah setelah mencicipi',
+        teknis: 'pivot'
+      },
+      {
+        awam: 'bercermin lalu melihat ke luar jendela',
+        teknis: 'SWOT'
+      }
+    ],
+    uji: [
+      'Kotak mana di BMC yang harus diisi lebih dulu?',
+      'Apa beda MVP dan produk setengah jadi?',
+      'Kenapa "banyak pesaing" tidak otomatis menjadi ancaman?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengisi BMC untuk satu gagasan, menemukan asumsi yang paling berbahaya, dan mengujinya dalam seminggu.',
+    alat: [
+      'Kertas besar dan kertas tempel',
+      'Lima calon pelanggan yang mau diajak bicara',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Dengarkan dulu',
+        isi: 'Tanya lima orang tentang **masalahnya**, bukan tentang gagasanmu. "Kapan terakhir kali itu terjadi? Apa yang kamu lakukan?"'
+      },
+      {
+        judul: 'Isi kotak pelanggan dan nilai',
+        isi: 'Satu kertas tempel, satu gagasan. Jangan menulis "semua orang".'
+      },
+      {
+        judul: 'Isi tujuh kotak sisanya',
+        isi: 'Saluran, hubungan, pendapatan, sumber daya, kegiatan, mitra, dan biaya.'
+      },
+      {
+        judul: 'Tandai asumsi yang paling berbahaya',
+        isi: 'Yang kalau salah membuat seluruh usahanya runtuh. Biasanya: apakah mereka mau **membayar**?'
+      },
+      {
+        judul: 'Rancang uji termurah',
+        isi: 'Halaman pendaftaran, sepuluh porsi pertama, atau jasa yang dikerjakan manual dulu.'
+      },
+      {
+        judul: 'Tentukan angka lulusnya sebelum mulai',
+        isi: '"Minimal 4 dari 20 orang membayar uang muka." Tulis sekarang, supaya hasilnya tidak ditafsirkan sesuka hati.'
+      }
+    ],
+    cek: [
+      'Setiap kotak BMC berisi hal konkret',
+      'Asumsi terbesar punya uji dan angka lulus',
+      'Kamu bisa menjelaskan usahanya dalam 60 detik'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Sembilan kotak Business Model Canvas** (Osterwalder dan Pigneur)
+
+| Kotak | Pertanyaannya |
+|---|---|
+| Segmen pelanggan | untuk siapa? |
+| Proposisi nilai | kenapa mereka mau? |
+| Saluran | bagaimana sampai ke mereka? |
+| Hubungan pelanggan | bagaimana mereka bertahan? |
+| Arus pendapatan | bagaimana dibayar? |
+| Sumber daya utama | apa yang harus dimiliki? |
+| Kegiatan utama | apa yang harus dikerjakan? |
+| Mitra utama | siapa yang membantu? |
+| Struktur biaya | uangnya habis untuk apa? |
+
+**Lean Canvas** adalah turunannya untuk usaha rintisan. Beberapa kotaknya diganti menjadi masalah, solusi, metrik kunci, dan keunggulan yang sulit ditiru.
+
+**Design thinking**: empati, rumuskan masalah, cari ide, buat prototipe, uji. Urutannya boleh berputar balik.
+
+**MVP dan lingkaran belajar**
+
+Buat, ukur, pelajari. MVP adalah versi **terkecil yang bisa menjawab satu pertanyaan**. Bentuknya tidak harus aplikasi. Setelah itu ada dua pilihan: **lanjut** atau **pivot**.
+
+**SWOT dan TOWS**
+
+SWOT saja hanya daftar. Yang berguna adalah menyilangkannya:
+
+| | Peluang | Ancaman |
+|---|---|---|
+| Kekuatan | pakai kekuatan untuk mengambil peluang | pakai kekuatan untuk menahan ancaman |
+| Kelemahan | perbaiki supaya peluang bisa diambil | kurangi dan hindari |
+
+Kekuatan dan kelemahan berasal dari **dalam**. Peluang dan ancaman dari **luar**.
+
+**Pitch yang ringkas**: masalah, solusi, bukti bahwa orang mau, pasar, cara mendapat uang, tim, dan apa yang diminta.
+
+**Legalitas dasar di Indonesia**
+
+- **NIB** (Nomor Induk Berusaha) diurus daring lewat sistem **OSS**. Untuk usaha berisiko rendah, NIB sekaligus menjadi izinnya.
+- Izin tambahan mengikuti jenis usahanya, misalnya **PIRT** untuk pangan olahan rumahan dan **sertifikat halal**.
+- Usaha mikro dan kecil bisa mendirikan **perseroan perorangan**.
+- Merek didaftarkan ke DJKI. Yang mendaftar lebih dulu yang dilindungi.
+
+Aturannya sering diperbarui, jadi periksa situs resminya sebelum mengurus.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `asumsi = [("pelanggan mau membayar", 5, 5), ("bahan mudah didapat", 4, 1), ("warna logonya disukai", 1, 4)]
+for apa, dampak, ragu in sorted(asumsi, key=lambda a: -a[1] * a[2]):
+    print(dampak * ragu, apa)`,
+      penjelasan: `Setiap asumsi diberi dua angka: seberapa parah akibatnya kalau salah, dan seberapa ragu kamu. **Hasil kalinya** menentukan urutan pengujian.
+
+Asumsi yang sangat penting tetapi sudah pasti tidak perlu diuji. Asumsi yang meragukan tetapi tidak penting juga tidak.
+
+Logo sering dikerjakan pertama karena menyenangkan dan tidak bisa gagal. Angka di sini menunjukkan ia seharusnya terakhir.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+
+# ---------- 1. BMC: periksa yang kosong dan yang terlalu umum ----------
+bmc = {"segmen pelanggan": ["mahasiswa kos tanpa mesin cuci"],
+       "proposisi nilai": ["ambil dan antar, selesai 24 jam"],
+       "saluran": ["grup WhatsApp kos"], "hubungan pelanggan": ["kartu 10 kali cuci"],
+       "arus pendapatan": ["Rp7.000 per kg"], "sumber daya utama": ["2 mesin", "1 motor"],
+       "kegiatan utama": ["mencuci", "antar jemput"], "mitra utama": [],
+       "struktur biaya": ["sewa", "listrik", "semua orang butuh"]}
+UMUM = ("semua orang", "berkualitas", "terbaik", "murah meriah")
+print("== Pemeriksaan BMC ==")
+for kotak, isi in bmc.items():
+    if not isi:
+        print("-", kotak, ": masih kosong")
+    for x in isi:
+        if any(u in x for u in UMUM):
+            print("-", kotak, ": '%s' terlalu umum" % x)
+
+# ---------- 2. Apakah model ini bisa hidup? ----------
+print("\n== Hitungan sederhana ==")
+harga, variabel, tetap = 7000, 3200, 3_800_000
+impas = math.ceil(tetap / (harga - variabel))
+print("impas:", format(impas, ","), "kg per bulan =", math.ceil(impas / 4 / 4), "pelanggan, kalau tiap orang 4 kg seminggu")
+
+# ---------- 3. Hasil MVP: 20 orang ditawari ----------
+print("\n== Uji MVP: ambang ditulis SEBELUM mulai ==")
+def wilson(k, n, z=1.96):
+    p = k / n
+    t = p + z * z / (2 * n)
+    s = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))
+    return (t - s) / (1 + z * z / n), (t + s) / (1 + z * z / n)
+
+ambang, n = 4, 20
+for apa, k in (("bilang 'menarik'", 17), ("mendaftar", 9), ("membayar uang muka", 3)):
+    a, b = wilson(k, n)
+    print("%-20s %2d dari %d (perkiraan %.0f%% sampai %.0f%%)" % (apa, k, n, a * 100, b * 100))
+print("ambang", ambang, "pembayar ->", "lanjut" if 3 >= ambang else "belum lulus: ubah tawarannya, uji lagi")
+
+# ---------- 4. SWOT -> TOWS ----------
+print("\n== TOWS ==")
+kuat, lemah = "selesai 24 jam", "hanya 2 mesin"
+peluang, ancaman = "300 kamar kos baru", "gerai koin buka di sebelah"
+print("kuat  x peluang :", kuat, "+", peluang, "-> tawarkan paket per kos")
+print("lemah x peluang :", lemah, "+", peluang, "-> batasi area dulu")
+print("kuat  x ancaman :", kuat, "+", ancaman, "-> jual antar jemputnya, bukan cucinya")`
+  },
+  output: `== Pemeriksaan BMC ==
+- mitra utama : masih kosong
+- struktur biaya : 'semua orang butuh' terlalu umum
+
+== Hitungan sederhana ==
+impas: 1,000 kg per bulan = 63 pelanggan, kalau tiap orang 4 kg seminggu
+
+== Uji MVP: ambang ditulis SEBELUM mulai ==
+bilang 'menarik'     17 dari 20 (perkiraan 64% sampai 95%)
+mendaftar             9 dari 20 (perkiraan 26% sampai 66%)
+membayar uang muka    3 dari 20 (perkiraan 5% sampai 36%)
+ambang 4 pembayar -> belum lulus: ubah tawarannya, uji lagi
+
+== TOWS ==
+kuat  x peluang : selesai 24 jam + 300 kamar kos baru -> tawarkan paket per kos
+lemah x peluang : hanya 2 mesin + 300 kamar kos baru -> batasi area dulu
+kuat  x ancaman : selesai 24 jam + gerai koin buka di sebelah -> jual antar jemputnya, bukan cucinya`,
+  proyek: [
+    {
+      nama: 'Sisa susu yang menjadi usaha (proyek KWU kelompok)',
+      isi: `Usaha susu sapi yang diwawancarai kelompokku tidak pernah menulis BMC, tetapi modelnya bisa dibaca dengan jelas. Peternak biasanya menyetor ke koperasi, dan banyak susu tidak tertampung. Keluarga itu menjual sisanya **langsung ke konsumen**.
+
+Di BMC, yang berubah hanya dua kotak: segmen pelanggan dan saluran. Produk, sapi, dan kegiatannya sama. Dari sini terlihat bahwa model bisnis baru tidak selalu butuh produk baru. Menjual sisa yang memang sudah ada juga MVP yang hampir tanpa risiko.`
+    },
+    {
+      nama: 'Omzet Rp240 juta yang ternyata Rp130 juta (proposal jasa pemasaran digital)',
+      isi: 'Proposalku mengalikan omzet bulan terbaik dengan dua belas, padahal kliennya baru lengkap di akhir tahun. Kalau disusun dengan cara halaman ini, asumsi paling berbahayanya akan muncul di urutan pertama: **secepat apa klien bertambah?** Ujinya murah, yaitu menawarkan jasa ke sepuluh usaha dalam dua minggu lalu menghitung yang membayar, sebelum menulis satu pun angka tahunan.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengisi segmen pelanggan dengan "semua orang".',
+      kenapa: 'Kalau pelanggannya semua orang, tidak ada saluran, harga, atau kalimat promosi yang tepat.',
+      benar: 'Mulai dari satu kelompok yang bisa kamu temui minggu ini.'
+    },
+    {
+      salah: 'Menganggap pujian sebagai bukti.',
+      kenapa: 'Orang memuji supaya sopan. Tidak ada biaya untuk berkata "menarik".',
+      benar: 'Ukur tindakan yang ada harganya: waktu, data kontak, atau uang.'
+    },
+    {
+      salah: 'Membuat MVP selama enam bulan.',
+      kenapa: 'Itu sudah produk lengkap yang belum pernah diuji.',
+      benar: 'Tanyakan apa yang bisa menjawab pertanyaannya minggu ini.'
+    },
+    {
+      salah: 'Menulis SWOT lalu berhenti.',
+      kenapa: 'Daftarnya tidak menghasilkan keputusan apa pun.',
+      benar: 'Silangkan menjadi TOWS, lalu pilih satu tindakan.'
+    }
+  ],
+  analogi: `Bayangkan ingin membuka warung bakso.
+
+**Design thinking**: duduk di warung orang dan perhatikan apa yang dikeluhkan. **BMC**: satu lembar kertas berisi siapa yang makan, kenapa di sini, dan uangnya ke mana. **MVP**: jual 30 mangkuk di depan rumah hari Minggu, bukan menyewa ruko setahun. **Pivot**: ternyata yang laris es tehnya. **SWOT**: kuahmu enak, tempatmu sempit, ada kos baru, dan ada waralaba yang akan datang. **Pitch**: apa yang kamu katakan ke pamanmu yang punya modal, sebelum ia selesai minum kopi.`,
+  latihan: [
+    'Isi BMC untuk usaha yang kamu lewati setiap hari. Kotak mana yang paling sulit ditebak?',
+    'Tulis tiga asumsi gagasanmu, beri nilai dampak dan keraguan, lalu rancang uji untuk yang tertinggi.',
+    'Buat MVP tanpa menulis kode untuk aplikasi titip makan di kampus.',
+    'Ubah SWOT sebuah usaha menjadi empat strategi TOWS.',
+    'Tulis pitch 60 detik, rekam, lalu hapus semua kata sifatnya. Apa yang tersisa?'
   ]
 });

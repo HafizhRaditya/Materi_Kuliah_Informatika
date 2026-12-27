@@ -1,6 +1,10 @@
 /* ============================================================
    metpen.js — materi Metode Penelitian Informatika (Semester 6)
 
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - metpen-kualitatif-dsr
    ============================================================
    CATATAN KEJUJURAN — HARAP DIBACA
    ============================================================
@@ -2275,5 +2279,269 @@ Parafrase yang sah adalah **membuat papan sendiri** dengan kata-katamu, sambil t
     'Sebutkan empat bentuk plagiarisme yang sering terjadi tanpa disadari mahasiswa.',
     'Sebutkan empat ciri jurnal predator, dan jelaskan cara memeriksa peringkat jurnal Indonesia.',
     'Tulis abstrak 150 kata untuk penelitian fiktif "perbandingan IndoBERT dan SVM untuk ulasan aplikasi", dengan hasil utama dalam angka.'
+  ]
+});
+
+TOPICS.push({
+  id: 'metpen-kualitatif-dsr',
+  judul: 'Penelitian Kualitatif, Campuran & Design Science',
+  kategori: 'metpen',
+  tag: [
+    'kualitatif',
+    'wawancara',
+    'analisis tematik',
+    'triangulasi',
+    'mixed methods',
+    'design science research',
+    'R&D',
+    'kejenuhan data'
+  ],
+  ringkas: 'Meneliti "kenapa" dan "bagaimana", serta menjadikan pembuatan aplikasi sebagai penelitian yang sah.',
+  fungsi: `**Untuk pertanyaan yang tidak bisa dijawab dengan angka, dan untuk skripsi yang menghasilkan aplikasi.**
+
+Eksperimen menjawab "seberapa cepat". Kuesioner menjawab "berapa banyak". Keduanya tidak bisa menjawab "**kenapa** petugas tetap memakai buku tulis padahal aplikasinya sudah ada".
+
+Terpakai di:
+
+- **Skripsi membangun sistem** — design science memberi kerangka supaya bukan sekadar laporan pembuatan
+- **Mencari kebutuhan pengguna** — wawancara dan pengamatan
+- **Menjelaskan hasil yang aneh** — angkanya turun, tetapi kenapa?`,
+  feynman: {
+    inti: `**Kuantitatif** menimbang apel. **Kualitatif** bertanya kenapa apelnya tidak dimakan.
+
+Di penelitian kualitatif kamu tidak butuh seribu orang. Kamu butuh orang yang **tepat**, dan berhenti saat jawaban mulai berulang. Seperti bertanya jalan: setelah lima orang menunjuk arah yang sama, orang keenam jarang menambah apa-apa.
+
+**Design science** itu penelitian tukang. Kamu membuat alat untuk masalah nyata, mencobanya, lalu menuliskan **apa yang dipelajari** sehingga tukang lain bisa memakainya. Alatnya saja belum menjadi penelitian. Pelajarannya yang menjadi penelitian.`,
+    istilah: [
+      {
+        awam: 'jawaban mulai berulang',
+        teknis: 'kejenuhan data'
+      },
+      {
+        awam: 'memberi label pada kalimat',
+        teknis: 'pengodean (coding)'
+      },
+      {
+        awam: 'label yang digabung menjadi gagasan',
+        teknis: 'tema'
+      },
+      {
+        awam: 'memeriksa dari sumber lain',
+        teknis: 'triangulasi'
+      },
+      {
+        awam: 'alat yang dibuat untuk diteliti',
+        teknis: 'artefak'
+      }
+    ],
+    uji: [
+      'Kenapa sampel kualitatif tidak dihitung dengan rumus Slovin?',
+      'Apa yang membedakan design science dari sekadar membuat aplikasi?',
+      'Bagaimana cara meyakinkan pembaca bahwa temanya bukan karanganmu?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengodekan wawancara, mengukur kesepakatan dua pengode, dan menyusun kerangka design science untuk skripsimu.',
+    alat: [
+      'Transkrip wawancara yang sudah disamarkan',
+      'Python 3',
+      'Satu teman untuk menjadi pengode kedua'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis pertanyaan "bagaimana" atau "kenapa"',
+        isi: 'Kalau jawabannya angka, metodenya bukan ini.'
+      },
+      {
+        judul: 'Pilih narasumber dengan alasan',
+        isi: 'Yang sering memakai, yang jarang, dan yang menolak. Yang menolak biasanya paling banyak memberi pelajaran.'
+      },
+      {
+        judul: 'Buat panduan, bukan naskah',
+        isi: 'Enam sampai sepuluh pertanyaan terbuka. Minta izin merekam, dan jelaskan datanya dipakai untuk apa.'
+      },
+      {
+        judul: 'Beri kode setiap kalimat',
+        isi: 'Label pendek, sedekat mungkin dengan kata narasumber.'
+      },
+      {
+        judul: 'Minta teman mengode sebagian',
+        isi: `Hitung kesepakatannya dengan Cohen's kappa. Yang berbeda dibicarakan, lalu definisi kodenya diperjelas.`
+      },
+      {
+        judul: 'Gabungkan menjadi tema',
+        isi: 'Tiga sampai lima tema. Setiap tema harus didukung beberapa orang, dan cari juga yang **menentangnya**.'
+      }
+    ],
+    cek: [
+      'Setiap tema punya kutipan dari lebih dari satu orang',
+      'Ada kasus yang tidak cocok, dan kamu membahasnya',
+      'Tidak ada narasumber yang bisa dikenali'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Kuantitatif dan kualitatif**
+
+| | Kuantitatif | Kualitatif |
+|---|---|---|
+| Pertanyaan | berapa, seberapa besar | kenapa, bagaimana |
+| Sampel | banyak, sebisa mungkin acak | sedikit, dipilih dengan sengaja |
+| Data | angka | kata, tindakan, dokumen |
+| Hasil | bisa digeneralisasi ke populasi | pemahaman mendalam |
+| Ukuran mutu | validitas, reliabilitas | kredibilitas, keterlacakan |
+
+**Pendekatan kualitatif**: studi kasus, etnografi, fenomenologi, dan *grounded theory*. Untuk skripsi informatika, **studi kasus** paling sering cocok.
+
+**Analisis tematik** (Braun dan Clarke), enam tahap: mengenali data, membuat kode awal, mencari tema, meninjau tema, memberi nama, lalu menulis laporan.
+
+**Menjaga mutu**
+
+- **Triangulasi**: membandingkan wawancara, pengamatan, dan dokumen
+- **Pengecekan narasumber**: ringkasannya ditunjukkan kembali
+- **Jejak audit**: dari kutipan ke kode ke tema bisa ditelusuri
+- **Refleksivitas**: menulis posisi dan prasangka penelitinya sendiri
+
+**Metode campuran**
+
+| Rancangan | Urutannya |
+|---|---|
+| Eksplanatori | angka dulu, lalu wawancara untuk menjelaskannya |
+| Eksploratori | wawancara dulu, lalu kuesioner untuk mengukurnya |
+| Konvergen | bersamaan, lalu dibandingkan |
+
+**Design Science Research** (Peffers dan rekan), enam kegiatan
+
+- Kenali masalah dan alasannya
+- Tentukan tujuan solusinya
+- Rancang dan buat artefaknya
+- Tunjukkan bahwa ia bekerja
+- **Evaluasi** terhadap tujuannya
+- Sampaikan
+
+Yang sering kurang di skripsi adalah nomor lima. "Semua tombol berfungsi" menjawab apakah programnya jalan. Evaluasi menjawab apakah **masalahnya berkurang**.
+
+**R&D** (misalnya model Borg dan Gall, atau ADDIE di pendidikan) mirip, tetapi tekanannya pada produk yang layak pakai.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def kappa(a, b):
+    n = len(a)
+    sama = sum(x == y for x, y in zip(a, b)) / n
+    kebetulan = sum(a.count(k) / n * b.count(k) / n for k in set(a) | set(b))
+    return round((sama - kebetulan) / (1 - kebetulan), 2)
+
+a = ["ribet", "ribet", "takut", "ribet", "biaya", "takut", "ribet", "biaya"]
+b = ["ribet", "ribet", "takut", "takut", "biaya", "takut", "ribet", "ribet"]
+print("sepakat", sum(x == y for x, y in zip(a, b)), "dari 8, kappa", kappa(a, b))`,
+      penjelasan: `Dua orang yang menebak asal pun akan sepakat beberapa kali. **Kappa** mengurangi bagian yang kebetulan itu.
+
+Pegangan yang sering dipakai: di atas 0,6 cukup kuat, di atas 0,8 sangat kuat. Batas ini kebiasaan, bukan hukum alam.
+
+Kappa rendah bukan kegagalan. Biasanya artinya definisi kodenya belum jelas. "Ribet" itu langkahnya banyak, atau tombolnya membingungkan? Bicarakan, tulis definisinya, lalu kodekan ulang.`
+    }
+  ],
+  kode: {
+    python: String.raw`# Data karangan: 7 petugas ditanya kenapa masih memakai buku tulis
+wawancara = [
+    ("N1", [("Kalau listrik mati, bukunya tetap bisa dibaca.", "takut hilang"), ("Masuknya harus tiga kali klik.", "langkah banyak")]),
+    ("N2", [("Saya pernah kehilangan data sehari.", "takut hilang"), ("Nulis di buku lebih cepat.", "langkah banyak")]),
+    ("N3", [("Antrean panjang, saya tidak sempat mengetik.", "langkah banyak")]),
+    ("N4", [("Tidak ada yang mengajari.", "kurang latihan"), ("Takut salah pencet.", "takut hilang")]),
+    ("N5", [("Atasan tetap minta bukunya.", "aturan ganda")]),
+    ("N6", [("Bukunya diperiksa tiap bulan.", "aturan ganda"), ("Klik-nya banyak.", "langkah banyak")]),
+    ("N7", [("Saya malah lebih suka aplikasi.", "KASUS LAWAN")]),
+]
+
+print("== Kejenuhan: kode baru per narasumber ==")
+kenal = set()
+for siapa, isi in wawancara:
+    baru = [k for _, k in isi if k not in kenal]
+    kenal |= set(baru)
+    print(siapa, "kode baru:", len(baru), "| total", len(kenal), baru or "")
+
+TEMA = {"Aplikasi memperlambat saat ramai": {"langkah banyak"},
+        "Aplikasi belum dipercaya": {"takut hilang", "kurang latihan"},
+        "Organisasi masih meminta buku": {"aturan ganda"}}
+print("\n== Tema ==")
+for tema, kode in TEMA.items():
+    orang = [s for s, isi in wawancara if any(k in kode for _, k in isi)]
+    kutip = next(t for _, isi in wawancara for t, k in isi if k in kode)
+    print("%-34s %d orang %s\n   \"%s\"" % (tema, len(orang), ",".join(orang), kutip))
+print("Kasus lawan:", [s for s, isi in wawancara if any(k == "KASUS LAWAN" for _, k in isi)], "-> wajib dibahas")
+
+print("\n== Design science: tujuan lawan evaluasi ==")
+tujuan = [("catat satu peminjaman (detik)", 95, 60, 48, "turun"), ("data hilang per bulan", 6, 0, 1, "turun"),
+          ("petugas yang memakai (%)", 40, 80, 85, "naik")]
+for apa, awal, target, hasil, arah in tujuan:
+    capai = hasil <= target if arah == "turun" else hasil >= target
+    print("%-31s awal %3d, target %3d, hasil %3d -> %s" % (apa, awal, target, hasil, "tercapai" if capai else "BELUM, tulis kenapa"))`
+  },
+  output: `== Kejenuhan: kode baru per narasumber ==
+N1 kode baru: 2 | total 2 ['takut hilang', 'langkah banyak']
+N2 kode baru: 0 | total 2 
+N3 kode baru: 0 | total 2 
+N4 kode baru: 1 | total 3 ['kurang latihan']
+N5 kode baru: 1 | total 4 ['aturan ganda']
+N6 kode baru: 0 | total 4 
+N7 kode baru: 1 | total 5 ['KASUS LAWAN']
+
+== Tema ==
+Aplikasi memperlambat saat ramai   4 orang N1,N2,N3,N6
+   "Masuknya harus tiga kali klik."
+Aplikasi belum dipercaya           3 orang N1,N2,N4
+   "Kalau listrik mati, bukunya tetap bisa dibaca."
+Organisasi masih meminta buku      2 orang N5,N6
+   "Atasan tetap minta bukunya."
+Kasus lawan: ['N7'] -> wajib dibahas
+
+== Design science: tujuan lawan evaluasi ==
+catat satu peminjaman (detik)   awal  95, target  60, hasil  48 -> tercapai
+data hilang per bulan           awal   6, target   0, hasil   1 -> BELUM, tulis kenapa
+petugas yang memakai (%)        awal  40, target  80, hasil  85 -> tercapai`,
+  proyek: [
+    {
+      nama: 'Tiga puluh tiga menit yang bisa dianalisis (proyek KWU kelompok)',
+      isi: 'Kelompok KWU-ku mewawancarai pemilik usaha susu selama sekitar 33 menit, lalu menulis hasilnya sebagai cerita. Itu data kualitatif yang bagus dan belum dikodekan. Dengan satu narasumber, temanya tidak bisa disebut pola. Tetapi sebagai **studi kasus tunggal** ia sah, asalkan ditambah sumber lain: pengamatan saat kunjungan dan catatan penjualan. Itulah triangulasi dalam ukuran kecil.'
+    },
+    {
+      nama: 'Aplikasi tugas kuliah yang hampir menjadi penelitian (situs catatan kuliah)',
+      isi: 'Banyak proyek di situs ini berhenti di "aplikasinya berjalan". Menurut kerangka design science, tinggal dua bagian yang kurang: tujuan yang terukur **sebelum** membuat, dan evaluasi terhadap tujuan itu. Proyek IMK kelompokku paling dekat, karena punya kebutuhan, prototipe, dan pengujian dengan 17 responden. Yang belum ada adalah angka pembanding dari sistem lamanya.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memakai rumus Slovin untuk menentukan jumlah narasumber wawancara.',
+      kenapa: 'Rumus itu untuk memperkirakan proporsi dari sampel acak, bukan untuk kedalaman.',
+      benar: 'Pilih dengan sengaja, dan berhenti saat tidak ada kode baru.'
+    },
+    {
+      salah: 'Menghitung persen dari enam narasumber.',
+      kenapa: '"67% petugas mengeluh" terdengar seperti survei, padahal hanya empat orang yang tidak dipilih acak.',
+      benar: 'Tulis "empat dari enam narasumber", lalu jelaskan isinya.'
+    },
+    {
+      salah: 'Hanya menampilkan kutipan yang mendukung.',
+      kenapa: 'Pembaca tidak bisa menilai apakah temanya dipaksakan.',
+      benar: 'Cari kasus yang menentang, dan jelaskan apa yang membuatnya berbeda.'
+    },
+    {
+      salah: 'Menyebut pembuatan aplikasi sebagai penelitian tanpa evaluasi.',
+      kenapa: 'Tidak ada pengetahuan baru yang bisa dipakai orang lain.',
+      benar: 'Tetapkan tujuan terukur di awal, lalu nilai artefaknya terhadap tujuan itu.'
+    }
+  ],
+  analogi: `Bayangkan dokter hewan dan seekor kucing yang tidak mau makan.
+
+**Kuantitatif**: menimbang makanannya setiap hari. Turun 40%. Angkanya jelas, sebabnya tidak.
+
+**Kualitatif**: duduk di lantai dan memperhatikan. Ternyata mangkuknya dipindah ke sebelah mesin cuci.
+
+**Design science**: membuat mangkuk yang lebih tinggi, mencobanya dua minggu, menimbang lagi, lalu menulis **kenapa** tinggi mangkuk berpengaruh, supaya pemilik kucing lain bisa memakainya.`,
+  latihan: [
+    'Ubah "apakah aplikasi ini efektif?" menjadi satu pertanyaan kualitatif dan satu pertanyaan kuantitatif.',
+    'Wawancarai dua teman tentang kenapa mereka menunda tugas. Kodekan, lalu bandingkan dengan kode temanmu.',
+    'Susun enam kegiatan design science untuk aplikasi yang pernah kamu buat.',
+    'Pilih rancangan metode campuran untuk menjelaskan kenapa skor SUS turun setelah pembaruan.',
+    'Tulis paragraf persetujuan narasumber dengan bahasa yang mudah.'
   ]
 });

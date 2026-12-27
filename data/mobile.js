@@ -1,6 +1,10 @@
 /* ============================================================
    mobile.js — materi Pemrograman Mobile (Semester 5)
 
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - mobile-perangkat-izin
    ============================================================
    CATATAN KEJUJURAN — HARAP DIBACA
    ============================================================
@@ -5946,5 +5950,304 @@ Latihan yang bagus juga harus bisa **gagal**: kalau regu yang lambat tetap dinya
     'Tulis satu uji testWidgets untuk form CPMK04 yang memeriksa pesan "Judul minimal 3 karakter" tampil.',
     'Kenapa uji migrasi Room harus di androidTest, bukan di test?',
     'Jalankan ./gradlew testDebugUnitTest di WaktuKu dan catat waktu yang dibutuhkan.'
+  ]
+});
+
+TOPICS.push({
+  id: 'mobile-perangkat-izin',
+  judul: 'Izin, Sensor, Lokasi, Kamera & Notifikasi',
+  kategori: 'mobile',
+  tag: [
+    'permission',
+    'runtime permission',
+    'sensor',
+    'akselerometer',
+    'GPS',
+    'kamera',
+    'notifikasi',
+    'FCM',
+    'Intent'
+  ],
+  ringkas: 'Memakai kemampuan ponsel yang tidak dimiliki web biasa, dengan izin yang diminta secara sopan.',
+  fungsi: `**Memakai hal-hal yang membuat ponsel berbeda dari laptop.**
+
+Ponsel tahu di mana ia berada, sedang digoyang atau tidak, dan selalu ada di saku. Semuanya data pribadi. Karena itu setiap kemampuan dijaga izin, dan pengguna berhak menolak.
+
+Terpakai di:
+
+- **Absensi dan pengiriman** — lokasi
+- **Olahraga** — menghitung langkah dari sensor
+- **Belanja dan bank** — memindai QR, notifikasi transaksi
+- **Hampir semua aplikasi** — membuka peta, berbagi teks, mengambil foto`,
+  feynman: {
+    inti: `Bertamu ke rumah orang.
+
+Kamu tidak masuk lalu langsung membuka semua lemari. Kamu minta izin **saat butuh**: "Boleh pinjam kamar mandi?" Kalau ditolak, kamu tetap sopan dan tetap bisa mengobrol. Kalau sudah dua kali ditolak, tuan rumah **berhenti menjawab**, dan pertanyaan berikutnya percuma.
+
+**Intent** itu menitipkan pekerjaan: "Tolong fotokan ini." Kamu tidak perlu punya kamera sendiri. Aplikasi kamera yang mengerjakan, dan hasilnya diberikan kepadamu. Sering kali kamu bahkan tidak perlu izin.`,
+    istilah: [
+      {
+        awam: '"boleh pinjam kamar mandi?"',
+        teknis: 'runtime permission'
+      },
+      {
+        awam: 'menjelaskan alasannya dulu',
+        teknis: 'rationale'
+      },
+      {
+        awam: 'tuan rumah berhenti menjawab',
+        teknis: 'ditolak permanen'
+      },
+      {
+        awam: 'menitipkan pekerjaan ke aplikasi lain',
+        teknis: 'Intent'
+      },
+      {
+        awam: 'mengetuk pintu dari jauh',
+        teknis: 'push notification'
+      }
+    ],
+    uji: [
+      'Kapan waktu terbaik meminta izin lokasi?',
+      'Kenapa mengambil foto lewat aplikasi kamera sering tidak butuh izin kamera?',
+      'Apa beda notifikasi lokal dan notifikasi dorong?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa merancang alur izin yang tetap berfungsi saat ditolak, dan mengolah data sensor yang berderau.',
+    alat: [
+      'Android Studio atau Flutter',
+      'Ponsel sungguhan, karena sensor di emulator hanya tiruan',
+      'Python 3 untuk mencoba logikanya'
+    ],
+    langkah: [
+      {
+        judul: 'Daftar kemampuan yang benar-benar perlu',
+        isi: 'Untuk setiap izin, tulis satu kalimat manfaat bagi **pengguna**. Kalau tidak bisa, hapus izinnya.'
+      },
+      {
+        judul: 'Tentukan jalan saat ditolak',
+        isi: 'Lokasi ditolak? Sediakan pilihan kota secara manual.'
+      },
+      {
+        judul: 'Tulis izinnya di manifest',
+        isi: 'Di Android ada di `AndroidManifest.xml`. Di iOS alasannya ditulis di `Info.plist`.'
+      },
+      {
+        judul: 'Minta tepat saat dipakai',
+        isi: 'Bukan di layar pembuka. Minta setelah pengguna menekan "Cari toko terdekat".'
+      },
+      {
+        judul: 'Haluskan data sensornya',
+        isi: 'Jalankan contoh kode dan bandingkan jumlah langkah sebelum dan sesudah penyaringan.'
+      },
+      {
+        judul: 'Matikan saat tidak dipakai',
+        isi: 'Lepaskan sensor dan lokasi ketika layar ditinggalkan. Baterai pengguna akan berterima kasih.'
+      }
+    ],
+    cek: [
+      'Aplikasi tetap berguna tanpa satu pun izin',
+      'Tidak ada izin yang diminta di layar pembuka',
+      'Sensor berhenti saat aplikasi di latar belakang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Jenis izin di Android**
+
+| Jenis | Contoh | Ditanyakan? |
+|---|---|---|
+| Normal | internet, getar | tidak, cukup di manifest |
+| Berbahaya | lokasi, kamera, mikrofon, kontak | ya, saat aplikasi berjalan |
+| Khusus | tampil di atas aplikasi lain | lewat pengaturan sistem |
+
+Yang perlu diketahui:
+
+- Pengguna bisa memberi **lokasi kira-kira** saja, atau izin **sekali ini**.
+- Sejak Android 13, **notifikasi** juga harus diminta.
+- Lokasi di latar belakang diminta terpisah dan ditinjau ketat di Play Store.
+- Kalau ditolak berulang, dialognya tidak muncul lagi. Arahkan ke pengaturan, jangan meminta terus.
+
+**Lokasi**
+
+| Sumber | Ketelitian kasar | Baterai |
+|---|---|---|
+| GPS | beberapa meter, di luar ruangan | boros |
+| Wi-Fi | puluhan meter | sedang |
+| Menara seluler | ratusan meter atau lebih | hemat |
+
+Pakai penyedia gabungan (*fused*), dan minta ketelitian secukupnya.
+
+**Sensor**: akselerometer mengukur percepatan termasuk gravitasi, jadi ponsel yang diam terbaca sekitar 9,8. Giroskop mengukur putaran. Datanya selalu berderau, jadi harus disaring.
+
+**Intent**
+
+- **Eksplisit**: membuka layar tertentu di aplikasimu
+- **Implisit**: "siapa pun yang bisa membuka peta, tolong"
+
+Untuk memilih foto, pakai **Photo Picker**. Pengguna memilih satu foto, dan aplikasimu tidak pernah melihat sisanya. Tidak perlu izin.
+
+**Notifikasi**
+
+- **Lokal**: dibuat aplikasinya sendiri, misalnya pengingat
+- **Dorong**: peladen mengirim ke FCM (Android) atau APNs (Apple), lalu diteruskan ke ponsel. Token perangkat bisa berubah, jadi simpan yang terbaru.
+- Isi notifikasi bisa terlihat di layar terkunci. Jangan menaruh saldo atau kode rahasia di sana.`,
+  logicSyntax: [
+    {
+      bahasa: 'kotlin',
+      kode: `val minta = rememberLauncherForActivityResult(RequestPermission()) { diberi ->
+    if (diberi) viewModel.cariTerdekat() else viewModel.pakaiKotaManual()
+}
+
+Button(onClick = { minta.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }) {
+    Text("Cari toko terdekat")
+}`,
+      penjelasan: `Tiga keputusan yang baik di potongan pendek ini:
+
+- Izin diminta **di dalam \`onClick\`**. Pengguna baru saja meminta sesuatu, jadi ia tahu alasannya.
+- Yang diminta \`COARSE\`, bukan \`FINE\`. Mencari toko terdekat tidak butuh ketelitian tiga meter.
+- Cabang \`else\` punya **jalan lain**, bukan pesan "izin wajib diberikan".
+
+Potongan ini memakai API Compose resmi, tetapi tidak dijalankan di sini karena butuh Android SDK.`
+    },
+    {
+      bahasa: 'dart',
+      kode: `@override
+void initState() {
+  super.initState();
+  _langganan = accelerometerEventStream().listen(_olah);
+}
+
+@override
+void dispose() {
+  _langganan.cancel();
+  super.dispose();
+}`,
+      penjelasan: `Bagian terpenting adalah \`dispose\`. Tanpa \`cancel()\`, sensor terus menyala setelah layarnya ditutup. Baterai habis, dan \`setState\` dipanggil pada layar yang sudah tidak ada.
+
+Aturan umumnya: setiap \`listen\` punya pasangan \`cancel\`, dan keduanya ditulis bersamaan.
+
+Potongan ini memakai paket \`sensors_plus\` dan ditampilkan sebagai contoh, tidak dijalankan di sini.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math
+import random
+
+# ---------- 1. Alur izin sebagai mesin keadaan ----------
+class Izin:
+    def __init__(self):
+        self.status, self.ditolak = "belum", 0
+
+    def minta(self, jawaban):
+        if self.status == "diberi":
+            return "langsung dipakai"
+        if self.ditolak >= 2:
+            return "dialog tidak muncul lagi -> tawarkan pengaturan, pakai kota manual"
+        if jawaban:
+            self.status = "diberi"
+            return "diberi -> pakai lokasi"
+        self.ditolak += 1
+        return "ditolak -> pakai kota manual" + (", jelaskan alasannya lain kali" if self.ditolak == 1 else "")
+
+print("== Izin lokasi ==")
+i = Izin()
+for ke, jawaban in enumerate([False, False, True], 1):
+    print("permintaan", ke, ":", i.minta(jawaban))
+
+# ---------- 2. Menghitung langkah dari akselerometer ----------
+random.seed(3)
+HZ, LANGKAH = 50, 20                                  # 10 detik, 2 langkah per detik
+data = [9.8 + 2.5 * math.sin(2 * math.pi * 2 * t / HZ) + random.gauss(0, 1.2) for t in range(HZ * 10)]
+
+def saring(x, alfa=0.2):
+    hasil = [x[0]]
+    for v in x[1:]:
+        hasil.append(alfa * v + (1 - alfa) * hasil[-1])
+    return hasil
+
+def hitung(x, batas=10.5, jeda=0):
+    n, atas, terakhir = 0, False, -10**9
+    for t, v in enumerate(x):
+        if v > batas and not atas and t - terakhir >= jeda:
+            n, terakhir = n + 1, t
+        atas = v > batas
+    return n
+
+print("\n== Penghitung langkah (sebenarnya %d) ==" % LANGKAH)
+print("data mentah            :", hitung(data))
+print("disaring               :", hitung(saring(data)))
+print("disaring + jeda 0,3 dtk:", hitung(saring(data), jeda=int(0.3 * HZ)))
+
+# ---------- 3. Jarak dari dua koordinat ----------
+def haversine(a, b):
+    (la, lo), (lb, lp) = [tuple(map(math.radians, p)) for p in (a, b)]
+    h = math.sin((lb - la) / 2) ** 2 + math.cos(la) * math.cos(lb) * math.sin((lp - lo) / 2) ** 2
+    return 6371000 * 2 * math.asin(math.sqrt(h))
+
+print("\n== Absen dalam radius 100 m ==")
+kantor = (0.0, 100.0)                                 # titik karangan di khatulistiwa
+for nama, titik, teliti in (("Rina", (0.0004, 100.0003), 10), ("Budi", (0.0008, 100.0), 60), ("Sari", (0.005, 100.0), 10)):
+    j = haversine(kantor, titik)
+    hasil = "diterima" if j + teliti <= 100 else "ditolak" if j - teliti > 100 else "ragu, minta coba lagi"
+    print("%-5s jarak %4.0f m, ketelitian %2d m -> %s" % (nama, j, teliti, hasil))`
+  },
+  output: `== Izin lokasi ==
+permintaan 1 : ditolak -> pakai kota manual, jelaskan alasannya lain kali
+permintaan 2 : ditolak -> pakai kota manual
+permintaan 3 : dialog tidak muncul lagi -> tawarkan pengaturan, pakai kota manual
+
+== Penghitung langkah (sebenarnya 20) ==
+data mentah            : 50
+disaring               : 22
+disaring + jeda 0,3 dtk: 20
+
+== Absen dalam radius 100 m ==
+Rina  jarak   56 m, ketelitian 10 m -> diterima
+Budi  jarak   89 m, ketelitian 60 m -> ragu, minta coba lagi
+Sari  jarak  556 m, ketelitian 10 m -> ditolak`,
+  proyek: [
+    {
+      nama: 'Timer yang tidak bergantung pada notifikasi (WaktuKu, proyek Compose kelompok)',
+      isi: 'WaktuKu adalah aplikasi tugas dan Pomodoro. Notifikasi adalah pasangan alaminya: sesi selesai, ponsel bergetar. Dari halaman ini, urutannya sebaiknya begini: izin diminta saat pengguna **pertama kali memulai timer**, bukan saat aplikasi dibuka. Kalau ditolak, timer tetap berjalan dan hasilnya tetap terlihat di layar. Notifikasi menambah kenyamanan, bukan syarat.'
+    },
+    {
+      nama: 'Satu foto tanpa izin galeri (praktikum Flutter)',
+      isi: 'Aplikasi daftar produk dari praktikumku belum punya foto. Kalau ditambahkan, godaan pertamanya adalah meminta akses ke seluruh galeri. Dengan pemilih foto bawaan sistem, pengguna memilih satu gambar dan aplikasinya hanya menerima gambar itu. Lebih sedikit kode, dan tidak ada dialog izin yang bisa ditolak.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Meminta semua izin di layar pembuka.',
+      kenapa: 'Pengguna belum tahu gunanya, jadi menolak. Setelah dua kali, dialognya tidak muncul lagi.',
+      benar: 'Minta satu per satu, tepat saat fiturnya dipakai.'
+    },
+    {
+      salah: 'Menganggap izin yang sudah diberikan berlaku selamanya.',
+      kenapa: 'Pengguna bisa mencabutnya di pengaturan, dan Android bisa mencabutnya dari aplikasi yang lama tidak dibuka.',
+      benar: 'Periksa izin setiap kali sebelum memakai fiturnya.'
+    },
+    {
+      salah: 'Percaya penuh pada lokasi yang dikirim ponsel.',
+      kenapa: 'Lokasi bisa dipalsukan dengan aplikasi mock location.',
+      benar: 'Periksa di peladen, tandai lompatan yang mustahil, dan padukan dengan bukti lain.'
+    },
+    {
+      salah: 'Mengabaikan nilai ketelitian lokasi.',
+      kenapa: 'Di dalam gedung, titiknya bisa meleset puluhan meter, dan orang yang jujur ditolak.',
+      benar: 'Ikutkan ketelitiannya dalam keputusan, dan sediakan keadaan "ragu".'
+    }
+  ],
+  analogi: `Bayangkan meminjam barang ke tetangga.
+
+Orang yang baru pindah lalu langsung meminta kunci rumah, kunci motor, dan nomor PIN akan ditolak, dan tetangganya mulai menghindar. Orang yang datang saat atapnya bocor lalu meminjam tangga akan dibantu.
+
+**Intent** adalah meminta tetangga yang ahli untuk mengerjakannya. **Notifikasi dorong** adalah tukang pos. Kalau ia mengetuk pintu dua puluh kali sehari untuk urusan sepele, belnya akan dicabut.`,
+  latihan: [
+    'Tulis alasan permintaan izin untuk aplikasi parkir: lokasi, kamera, notifikasi. Masing-masing satu kalimat.',
+    'Ubah nilai alfa di contoh kode menjadi 0,05 dan 0,8. Jelaskan yang terjadi.',
+    'Rancang fitur absen yang sulit dipalsukan tanpa melacak pegawai sepanjang hari.',
+    'Apa yang harus dilakukan aplikasi kalau izin dicabut saat sedang berjalan?',
+    'Buat daftar lima notifikasi yang kamu terima hari ini. Mana yang layak dikirim?'
   ]
 });

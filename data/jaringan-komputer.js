@@ -19,6 +19,11 @@
    disusun dari laporan Praktikum Jaringan Komputer semester 4
    yang sebelumnya terlewat -- keterangannya ada di kepala
    bagian tambahan di bawah.
+
+   Ditambahkan 27 Des 2026 untuk menutup celah silabus, dari buku ajar
+   dan standar yang umum dipakai; kodenya dijalankan sungguhan:
+     - jarkom-routing
+     - jarkom-vlan-ipv6-wifi
    ============================================================ */
 
 TOPICS.push({
@@ -2275,5 +2280,614 @@ Filter rules dibaca berurutan, jadi biayanya sebanding dengan posisi aturan yang
     'Pasang aturan pemblokir ping tanpa accept established, lalu buktikan ping dari terminal router ke 8.8.8.8 gagal.',
     'Ubah action pemblokir HTTP dari drop menjadi reject, lalu bandingkan yang terlihat di peramban laptop.',
     'Aktifkan log=yes dengan log-prefix pada satu aturan, picu aturan itu, lalu cari catatannya di menu Log.'
+  ]
+});
+
+TOPICS.push({
+  id: 'jarkom-routing',
+  judul: 'Routing Statis & Dinamis: RIP, OSPF, BGP',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'routing',
+    'tabel routing',
+    'longest prefix match',
+    'default route',
+    'RIP',
+    'OSPF',
+    'BGP',
+    'distance vector',
+    'link state'
+  ],
+  ringkas: 'Bagaimana paket menemukan jalan melewati puluhan router yang masing-masing hanya tahu langkah berikutnya.',
+  fungsi: `**Menjelaskan perjalanan paket dari laptopmu ke peladen di benua lain.**
+
+Tidak ada satu pun router yang tahu seluruh jalan. Masing-masing hanya punya tabel berisi "untuk tujuan itu, lempar ke sana". Halaman ini membahas bagaimana tabel itu dibaca, dan bagaimana ia terisi.
+
+Terpakai di:
+
+- **Mengatur router** — kantor cabang, kampus, warnet
+- **Mencari masalah** — \`traceroute\` menunjukkan di router mana paket berhenti
+- **Awan** — jaringan virtual di AWS dan sejenisnya juga punya tabel routing
+- **Internet** — satu salah umumkan rute BGP pernah membuat layanan besar hilang dari internet`,
+  feynman: {
+    inti: `Bayangkan bertanya arah di kota asing. Orang pertama bilang, "Alun-alun? Lurus sampai pom bensin, tanya lagi di sana." Kamu tidak pernah mendapat peta lengkap. Kamu hanya mendapat **langkah berikutnya**. Router bekerja persis begitu.
+
+Dari mana orang-orang itu tahu arahnya?
+
+- **Statis**: pak RT memasang papan petunjuk dengan tangan. Kalau jalannya ditutup, papannya tetap menunjuk ke sana.
+- **RIP**: warga saling bertanya, "Dari rumahmu ke alun-alun berapa belokan?" lalu menambah satu.
+- **OSPF**: setiap warga membagikan keadaan jalan di depan rumahnya. Semua orang menyusun **peta yang sama**, lalu menghitung sendiri jalan tercepat.`,
+    istilah: [
+      {
+        awam: 'papan petunjuk di persimpangan',
+        teknis: 'tabel routing'
+      },
+      {
+        awam: '"tanya lagi di sana"',
+        teknis: 'next hop'
+      },
+      {
+        awam: '"kalau tidak tahu, ke arah sana saja"',
+        teknis: 'default route'
+      },
+      {
+        awam: 'alamat yang paling rinci yang dituruti',
+        teknis: 'longest prefix match'
+      },
+      {
+        awam: 'kabar dari tetangga',
+        teknis: 'distance vector'
+      },
+      {
+        awam: 'peta lengkap yang disusun bersama',
+        teknis: 'link state'
+      }
+    ],
+    uji: [
+      'Kalau dua baris tabel sama-sama cocok, baris mana yang dipakai?',
+      'Kenapa RIP bisa memilih jalan yang lebih lambat?',
+      'Apa yang terjadi pada rute statis saat kabelnya putus?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca tabel routing dengan benar, dan menghitung jalur OSPF di kertas.',
+    alat: [
+      'Python 3',
+      'Cisco Packet Tracer atau GNS3 kalau ingin mencoba router'
+    ],
+    langkah: [
+      {
+        judul: 'Lihat tabel di laptopmu',
+        isi: 'Di Windows jalankan `route print`, di Linux `ip route`. Cari baris `0.0.0.0`. Itu jalan keluar ke internet.'
+      },
+      {
+        judul: 'Lacak perjalanan paket',
+        isi: 'Jalankan `tracert 8.8.8.8` di Windows atau `traceroute 8.8.8.8` di Linux. Setiap baris adalah satu router.'
+      },
+      {
+        judul: 'Latih longest prefix match',
+        isi: 'Buat tabel dengan 10.0.0.0/8, 10.1.0.0/16, dan 0.0.0.0/0. Tentukan jalur untuk 10.1.2.3, 10.9.9.9, dan 8.8.8.8.'
+      },
+      {
+        judul: 'Gambar jaringan empat router',
+        isi: 'Beri setiap kabel sebuah biaya. Kerjakan Dijkstra di kertas dari satu router.'
+      },
+      {
+        judul: 'Bandingkan dengan jumlah lompatan',
+        isi: 'Hitung juga jalur dengan lompatan tersedikit. Kalau berbeda, kamu sudah melihat bedanya RIP dan OSPF.'
+      },
+      {
+        judul: 'Putuskan satu kabel',
+        isi: 'Hitung ulang. Protokol dinamis melakukan ini sendiri dalam hitungan detik.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan kenapa 10.1.2.3 memilih /16, bukan /8',
+      'Jalur OSPF hasil hitunganmu sama dengan keluaran kode',
+      'Kamu bisa menyebut kapan rute statis justru pilihan yang tepat'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**Membaca tabel routing**
+
+Setiap baris berisi jaringan tujuan, *next hop* atau pintu keluar, dan biaya. Aturan memilihnya:
+
+- **Awalan terpanjang menang.** /24 mengalahkan /16, dan /16 mengalahkan /0. Yang lebih rinci selalu didahulukan.
+- Kalau awalannya sama dan sumbernya berbeda, dipilih sumber yang **lebih dipercaya** (*administrative distance*).
+- Kalau sumbernya sama, dipilih **biaya** terkecil.
+- Kalau tidak ada yang cocok dan tidak ada default route, paketnya dibuang.
+
+**Statis dan dinamis**
+
+| | Statis | Dinamis |
+|---|---|---|
+| Diisi oleh | manusia | protokol |
+| Saat kabel putus | tetap menunjuk ke sana | mencari jalan lain |
+| Beban router | tidak ada | ada |
+| Cocok untuk | jaringan kecil, satu jalan keluar | jaringan bercabang |
+
+**Tiga protokol yang wajib dikenal**
+
+| | RIP | OSPF | BGP |
+|---|---|---|---|
+| Jenis | distance vector | link state | path vector |
+| Ukuran | jumlah lompatan | biaya dari kecepatan | kebijakan |
+| Batas | 15 lompatan | ribuan rute, dibagi area | seluruh internet |
+| Dipakai | nyaris hanya di kelas | dalam satu organisasi | antarorganisasi |
+
+**RIP** membagikan seluruh tabelnya ke tetangga setiap 30 detik. Kabar buruk menyebar lambat dan bisa berputar (*count to infinity*). Karena itu 16 dianggap tak terhingga.
+
+**OSPF** hanya mengirim perubahan. Setiap router punya peta yang sama lalu menjalankan **Dijkstra**. Di perangkat Cisco, biayanya 100 Mbps dibagi kecepatan. Akibatnya 100 Mbps dan 1 Gbps sama-sama bernilai 1 kalau patokannya tidak dinaikkan.
+
+**BGP** menghubungkan *autonomous system*, yaitu jaringan milik ISP dan perusahaan besar. Pilihannya lebih sering soal kesepakatan bisnis daripada kecepatan.
+
+**TTL** mencegah paket berputar selamanya. Setiap router menguranginya satu. Kalau nol, paket dibuang dan pengirimnya diberi tahu. \`traceroute\` memanfaatkan ini dengan sengaja mengirim TTL 1, 2, 3, dan seterusnya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import ipaddress
+
+tabel = [("0.0.0.0/0", "ISP"), ("10.0.0.0/8", "Router-B"), ("10.1.0.0/16", "Router-C")]
+
+def cari(tujuan):
+    ip = ipaddress.ip_address(tujuan)
+    cocok = [(ipaddress.ip_network(j), lewat) for j, lewat in tabel
+             if ip in ipaddress.ip_network(j)]
+    return max(cocok, key=lambda b: b[0].prefixlen)
+
+for t in ("10.1.2.3", "10.9.9.9", "8.8.8.8"):
+    jaringan, lewat = cari(t)
+    print(t, "->", lewat, "lewat baris", jaringan)`,
+      penjelasan: `Alamat 10.1.2.3 cocok dengan **ketiga** baris. \`max(... prefixlen)\` memilih yang paling rinci.
+
+\`0.0.0.0/0\` cocok dengan alamat apa pun karena tidak ada bit yang harus sama. Panjang awalannya nol, jadi ia selalu kalah dari baris lain. Itulah kenapa ia bisa menjadi "pilihan terakhir" tanpa aturan khusus.
+
+Urutan baris di tabel **tidak** berpengaruh. Ini berbeda dengan firewall, yang membaca dari atas dan berhenti di aturan pertama yang cocok. Keduanya sering tertukar.`
+    },
+    {
+      bahasa: 'python',
+      kode: `rute = {"A": 0}
+tetangga = {"B": {"A": 1, "D": 1}, "C": {"A": 1, "D": 2}}   # kabar dari B dan C
+
+for siapa, kabar in tetangga.items():
+    for tujuan, jarak in kabar.items():
+        if jarak + 1 < rute.get(tujuan, 16):
+            rute[tujuan] = jarak + 1
+            print("ke", tujuan, "lewat", siapa, "jarak", jarak + 1)
+print(rute)`,
+      penjelasan: `Inilah seluruh isi RIP: "tetanggaku bilang jaraknya 1, berarti dariku 2".
+
+Kelemahannya terlihat dari yang **tidak** ada di sana. Router ini tidak tahu lewat mana B menuju D. Ia hanya percaya. Kalau jalan B ke D ternyata melewati router ini sendiri, keduanya bisa saling melempar paket.
+
+Nilai 16 di \`rute.get(tujuan, 16)\` adalah "tak terhingga" versi RIP.`
+    }
+  ],
+  kode: {
+    python: String.raw`import heapq
+import ipaddress
+
+# Biaya OSPF = 1000 Mbps / kecepatan kabel (patokan sudah dinaikkan)
+kabel = [("A", "B", 10), ("B", "D", 10), ("A", "C", 1000), ("C", "E", 1000), ("E", "D", 1000)]
+
+def bangun(kabel):
+    g = {}
+    for x, y, mbps in kabel:
+        biaya = max(1, 1000 // mbps)
+        g.setdefault(x, {})[y] = biaya
+        g.setdefault(y, {})[x] = biaya
+    return g
+
+def jalur(g, asal, tujuan, pakai_biaya=True):
+    """Dijkstra. pakai_biaya=False -> setiap kabel dihitung 1 lompatan (gaya RIP)."""
+    antre, selesai = [(0, asal, [asal])], set()
+    while antre:
+        jarak, simpul, lewat = heapq.heappop(antre)
+        if simpul == tujuan:
+            return jarak, lewat
+        if simpul in selesai:
+            continue
+        selesai.add(simpul)
+        for t, b in g[simpul].items():
+            if t not in selesai:
+                heapq.heappush(antre, (jarak + (b if pakai_biaya else 1), t, lewat + [t]))
+    return None, []
+
+g = bangun(kabel)
+print("== A ke D ==")
+n, l = jalur(g, "A", "D", pakai_biaya=False)
+print("RIP  (lompatan):", n, "lewat", " > ".join(l), "- padahal kabelnya 10 Mbps")
+n, l = jalur(g, "A", "D")
+print("OSPF (biaya)   :", n, "lewat", " > ".join(l), "- semuanya 1000 Mbps")
+
+print("\n== Kabel C-E putus ==")
+g2 = bangun([k for k in kabel if k[:2] != ("C", "E")])
+n, l = jalur(g2, "A", "D")
+print("OSPF hitung ulang:", n, "lewat", " > ".join(l))
+print("Rute statis lewat C: tetap ke C, dan paketnya tidak sampai")
+
+print("\n== Tabel routing A dari hasil OSPF ==")
+milik = {"B": "192.168.2.0/24", "C": "192.168.3.0/24", "D": "192.168.4.0/24", "E": "192.168.5.0/24"}
+tabel = [("0.0.0.0/0", "B")]
+for r, jaringan in milik.items():
+    n, l = jalur(g, "A", r)
+    tabel.append((jaringan, l[1]))
+    print(jaringan.ljust(16), "next hop", l[1], "biaya", n)
+
+def lempar(ip):
+    a = ipaddress.ip_address(ip)
+    return max((b for b in tabel if a in ipaddress.ip_network(b[0])),
+               key=lambda b: ipaddress.ip_network(b[0]).prefixlen)
+
+print("\n== Paket datang ==")
+for ip in ("192.168.4.20", "8.8.8.8"):
+    print(ip.ljust(14), "cocok", lempar(ip)[0].ljust(16), "-> lempar ke", lempar(ip)[1])`
+  },
+  output: `== A ke D ==
+RIP  (lompatan): 2 lewat A > B > D - padahal kabelnya 10 Mbps
+OSPF (biaya)   : 3 lewat A > C > E > D - semuanya 1000 Mbps
+
+== Kabel C-E putus ==
+OSPF hitung ulang: 200 lewat A > B > D
+Rute statis lewat C: tetap ke C, dan paketnya tidak sampai
+
+== Tabel routing A dari hasil OSPF ==
+192.168.2.0/24   next hop B biaya 100
+192.168.3.0/24   next hop C biaya 1
+192.168.4.0/24   next hop C biaya 3
+192.168.5.0/24   next hop C biaya 2
+
+== Paket datang ==
+192.168.4.20   cocok 192.168.4.0/24   -> lempar ke C
+8.8.8.8        cocok 0.0.0.0/0        -> lempar ke B`,
+  proyek: [
+    {
+      nama: 'Tiga rute menjadi satu (Quiz Jaringan Komputer)',
+      isi: `Di kuis, aku menulis bahwa penggabungan rute (*summarization*) mengecilkan tabel routing, menghemat memori, dan mempercepat pencarian. Aku juga menyebut VLSM butuh protokol *classless* seperti OSPF, EIGRP, BGP, dan RIPv2.
+
+Halaman ini menjelaskan bagian yang waktu itu belum kutulis: **kenapa penggabungan itu aman**. Kalau satu bagian kecil dari blok tersebut pindah ke tempat lain, cukup umumkan rute yang lebih rinci untuknya. Longest prefix match otomatis memilih yang rinci, sementara sisanya tetap memakai rute gabungan.`
+    },
+    {
+      nama: 'Default route di router praktikum (Praktikum Jarkom)',
+      isi: 'Port ether1 di router kelompokku meminta alamat lewat DHCP dari jaringan lab. Bersama alamat itu datang juga **default route**. Karena itu setelah NAT dipasang, laptop kami bisa ke internet tanpa seorang pun mengetik rute. Seluruh jaringan kecil dengan satu jalan keluar cukup hidup dengan satu baris: "selain jaringanku sendiri, lempar ke atas".'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira baris paling atas di tabel routing yang dipakai.',
+      kenapa: 'Kebiasaan itu terbawa dari firewall, yang memang membaca dari atas.',
+      benar: 'Yang dipakai adalah awalan terpanjang yang cocok, di baris mana pun ia berada.'
+    },
+    {
+      salah: 'Mengonfigurasi rute pergi tanpa rute pulang.',
+      kenapa: 'Paket sampai ke tujuan, tetapi balasannya tidak tahu jalan kembali. Gejalanya sama dengan tidak terhubung sama sekali.',
+      benar: 'Periksa tabel di kedua ujung. Ping butuh perjalanan dua arah.'
+    },
+    {
+      salah: 'Menganggap lompatan tersedikit pasti tercepat.',
+      kenapa: 'RIP tidak tahu beda kabel 10 Mbps dan 1 Gbps.',
+      benar: 'Pakai protokol yang menghitung biaya dari kecepatan, misalnya OSPF.'
+    },
+    {
+      salah: 'Membiarkan patokan biaya OSPF 100 Mbps di jaringan modern.',
+      kenapa: 'Kabel 100 Mbps, 1 Gbps, dan 10 Gbps semuanya bernilai 1, sehingga OSPF tidak bisa membedakannya.',
+      benar: 'Naikkan auto-cost reference-bandwidth, dan samakan di semua router.'
+    }
+  ],
+  analogi: `Bayangkan sistem kurir paket.
+
+Petugas di Jakarta tidak tahu nama jalan di Merauke. Dia hanya melihat "Papua" lalu memasukkannya ke pesawat arah timur. Petugas di Jayapura melihat lebih rinci. Kurir terakhir baru membaca nomor rumah. Setiap orang membaca **secukupnya**.
+
+Longest prefix match adalah papan sortir: ada kotak "Papua" dan ada kotak khusus "Papua, Merauke". Paket ke Merauke masuk ke kotak yang lebih khusus. Paket tanpa kotak masuk ke "Lain-lain", dan itulah default route.`,
+  latihan: [
+    'Tabel berisi 172.16.0.0/12, 172.16.5.0/24, dan 0.0.0.0/0. Tentukan baris yang dipakai untuk 172.16.5.9, 172.20.1.1, dan 172.40.1.1.',
+    'Gambar lima router dengan biaya berbeda, lalu hitung jalur OSPF dari satu router ke semua yang lain.',
+    'Jelaskan count to infinity dengan tiga router berjajar saat kabel paling ujung putus.',
+    'Kantormu punya dua ISP. Bagaimana memakai rute statis supaya yang kedua hanya terpakai saat yang pertama mati?',
+    'Kenapa traceroute kadang menampilkan tanda bintang, padahal situsnya bisa dibuka?'
+  ]
+});
+
+TOPICS.push({
+  id: 'jarkom-vlan-ipv6-wifi',
+  judul: 'VLAN, IPv6 & Wi-Fi',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'VLAN',
+    'trunk',
+    '802.1Q',
+    'IPv6',
+    'SLAAC',
+    'Wi-Fi',
+    '802.11',
+    'WPA3',
+    'kanal',
+    'CSMA/CA'
+  ],
+  ringkas: 'Memecah satu switch menjadi beberapa jaringan, alamat yang tidak akan habis, dan jaringan tanpa kabel.',
+  fungsi: `**Tiga hal yang ada di hampir setiap jaringan modern, tetapi sering tidak dijelaskan bersama.**
+
+- **VLAN** memisahkan tamu dari komputer keuangan tanpa membeli switch baru.
+- **IPv6** mengganti alamat IPv4 yang jumlahnya sudah tidak cukup.
+- **Wi-Fi** membawa jaringan lewat udara, dengan masalah yang tidak pernah dialami kabel.
+
+Terpakai di:
+
+- **Kantor dan kampus** — jaringan dosen, mahasiswa, tamu, dan kamera dipisah dengan VLAN
+- **Jaringan seluler** — banyak operator memakai IPv6
+- **Rumah** — memilih kanal dan pita Wi-Fi supaya tidak bertabrakan dengan tetangga
+- **Peladen** — aplikasi yang hanya mendengarkan IPv4 bisa tidak terjangkau dari sebagian pengguna`,
+  feynman: {
+    inti: `**VLAN**: satu gedung, tetapi lift-nya memakai kartu berwarna. Kartu merah hanya bisa berhenti di lantai merah. Gedungnya satu, penghuninya merasa tinggal di gedung berbeda.
+
+**IPv6**: nomor telepon yang terlalu pendek sudah habis dipakai. Solusinya nomor yang jauh lebih panjang, begitu panjang sampai setiap butir pasir pun bisa punya nomor sendiri.
+
+**Wi-Fi**: satu ruang rapat, dan hanya **satu orang yang boleh bicara** pada satu waktu. Kalau dua orang bicara bersamaan, tidak ada yang terdengar. Makin ramai ruangannya, makin lama menunggu giliran.`,
+    istilah: [
+      {
+        awam: 'kartu lift berwarna',
+        teknis: 'VLAN ID'
+      },
+      {
+        awam: 'lift barang yang mengangkut semua warna',
+        teknis: 'port trunk'
+      },
+      {
+        awam: 'stempel warna di tiap paket',
+        teknis: 'tag 802.1Q'
+      },
+      {
+        awam: 'nomor telepon super panjang',
+        teknis: 'alamat IPv6'
+      },
+      {
+        awam: 'menunggu ruangan sepi sebelum bicara',
+        teknis: 'CSMA/CA'
+      },
+      {
+        awam: 'ruang rapat yang berbeda',
+        teknis: 'kanal'
+      }
+    ],
+    uji: [
+      'Kenapa dua VLAN di switch yang sama tidak bisa saling ping?',
+      'Kenapa IPv6 tidak membutuhkan NAT?',
+      'Kenapa hanya kanal 1, 6, dan 11 yang disarankan di 2,4 GHz?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa merancang pembagian VLAN, menyingkat alamat IPv6 dengan benar, dan memilih kanal Wi-Fi berdasarkan alasan.',
+    alat: [
+      'Python 3',
+      'Cisco Packet Tracer untuk VLAN',
+      'Aplikasi pemindai Wi-Fi di ponsel'
+    ],
+    langkah: [
+      {
+        judul: 'Rancang VLAN di kertas',
+        isi: 'Tulis tiga kelompok pengguna. Beri setiap kelompok nomor VLAN dan satu subnet. Aturan praktisnya: **satu VLAN, satu subnet**.'
+      },
+      {
+        judul: 'Tandai setiap port',
+        isi: 'Port ke komputer adalah *access* dan milik satu VLAN. Port ke switch lain atau router adalah *trunk* dan membawa banyak VLAN.'
+      },
+      {
+        judul: 'Tentukan siapa yang boleh menyeberang',
+        isi: 'Antar-VLAN harus melewati router atau switch layer 3. Di situlah aturan firewall dipasang.'
+      },
+      {
+        judul: 'Singkat alamat IPv6',
+        isi: 'Ambil `2001:0db8:0000:0000:0000:ff00:0042:8329`. Buang nol di depan tiap kelompok, lalu ganti **satu** deretan nol dengan `::`.'
+      },
+      {
+        judul: 'Lihat IPv6 milikmu',
+        isi: 'Jalankan `ipconfig` atau `ip -6 addr`. Alamat yang diawali `fe80` selalu ada, bahkan tanpa internet.'
+      },
+      {
+        judul: 'Pindai Wi-Fi sekitarmu',
+        isi: 'Catat kanal yang dipakai tetangga. Hitung berapa yang bertumpuk dengan milikmu.'
+      }
+    ],
+    cek: [
+      'Setiap VLAN di rancanganmu punya subnet dan gateway sendiri',
+      'Singkatan IPv6-mu cocok dengan keluaran Python',
+      'Kamu bisa menjelaskan kenapa Wi-Fi kencang di brosur tetapi pelan di kelas penuh'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Konsep — kenapa begitu',
+  konsep: `**VLAN**
+
+Tanpa VLAN, siaran (*broadcast*) dari satu komputer didengar semua komputer di switch. VLAN memecah satu switch menjadi beberapa wilayah siaran.
+
+| Port | Membawa | Dipasang ke |
+|---|---|---|
+| Access | satu VLAN, tanpa tag | komputer, printer |
+| Trunk | banyak VLAN, dengan tag | switch lain, router, access point |
+
+Tag **802.1Q** berukuran 4 bita dan disisipkan ke frame. Nomornya 12 bit, jadi yang bisa dipakai 1 sampai 4094.
+
+Supaya dua VLAN bisa berbicara dibutuhkan router. Cara murahnya *router on a stick*: satu kabel trunk ke router dengan satu antarmuka virtual per VLAN.
+
+**IPv6**
+
+Panjangnya 128 bit, ditulis dalam delapan kelompok heksadesimal.
+
+Aturan menyingkat:
+
+- Nol di depan setiap kelompok dibuang.
+- **Satu** deretan kelompok nol diganti \`::\`. Hanya satu, supaya panjang aslinya masih bisa dihitung.
+
+| Awalan | Arti |
+|---|---|
+| \`fe80::/10\` | link-local, hanya di satu jaringan |
+| \`2000::/3\` | alamat global di internet |
+| \`fc00::/7\` | jaringan pribadi |
+| \`ff00::/8\` | multicast |
+| \`::1\` | diri sendiri, seperti 127.0.0.1 |
+
+Yang berubah dari IPv4:
+
+- **Tidak ada broadcast**, diganti multicast.
+- **ARP diganti Neighbor Discovery** lewat ICMPv6. Karena itu memblokir seluruh ICMPv6 akan merusak jaringan.
+- **SLAAC**: perangkat bisa membuat alamatnya sendiri dari awalan yang diumumkan router.
+- NAT tidak lagi dibutuhkan untuk menghemat alamat. Perlindungannya harus datang dari **firewall**, bukan dari NAT.
+
+**Wi-Fi**
+
+| Generasi | Standar | Pita |
+|---|---|---|
+| Wi-Fi 4 | 802.11n | 2,4 dan 5 GHz |
+| Wi-Fi 5 | 802.11ac | 5 GHz |
+| Wi-Fi 6 dan 6E | 802.11ax | 2,4, 5, dan 6 GHz (6E) |
+| Wi-Fi 7 | 802.11be | 2,4, 5, dan 6 GHz |
+
+- **2,4 GHz** lebih jauh dan lebih tembus dinding, tetapi sempit dan ramai. Hanya tiga kanal yang tidak bertumpuk: 1, 6, dan 11.
+- **5 GHz** lebih cepat dan lebih lega, tetapi lebih pendek jangkauannya.
+
+Wi-Fi bersifat **setengah dupleks**: satu waktu satu pembicara. Perangkat tidak bisa mendengar tabrakan saat sedang mengirim, jadi ia **menghindari** tabrakan dengan menunggu acak lalu meminta konfirmasi. Itulah CSMA/**CA**. Ethernet lama memakai CSMA/**CD**, yaitu mendeteksi tabrakan.
+
+**Keamanan**: WEP dan WPA sudah rusak. Pakai **WPA2-AES** minimal, dan **WPA3** kalau semua perangkat mendukung.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import ipaddress
+
+panjang = "2001:0db8:0000:0000:0000:ff00:0042:8329"
+a = ipaddress.ip_address(panjang)
+print(a.compressed)
+print(ipaddress.ip_address("::1").exploded)
+print(ipaddress.ip_address("fe80::1").is_link_local)`,
+      penjelasan: `\`::\` hanya boleh muncul sekali. Bayangkan \`2001::5::1\`. Ada enam kelompok nol yang harus dibagi ke dua tempat, dan tidak ada yang tahu pembagiannya.
+
+Kalau ada dua deretan nol, yang disingkat adalah yang terpanjang. Python mengikuti aturan baku ini, jadi hasilnya bisa dipakai untuk memeriksa pekerjaanmu.
+
+Di browser, alamat IPv6 harus ditulis dalam kurung siku, misalnya \`http://[2001:db8::1]:8080/\`, supaya titik duanya tidak tertukar dengan nomor port.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def tumpang_tindih(a, b, lebar=22):
+    """Kanal 2,4 GHz berjarak 5 MHz, sedangkan lebarnya sekitar 22 MHz."""
+    return abs(a - b) * 5 < lebar
+
+for a, b in ((1, 2), (1, 5), (1, 6), (6, 11)):
+    print("kanal", a, "dan", b, "bertumpuk" if tumpang_tindih(a, b) else "bersih")`,
+      penjelasan: `Jarak antarkanal hanya 5 MHz, tetapi satu sinyal selebar kira-kira 22 MHz. Jadi kanal 1 menutupi wilayah kanal 2, 3, 4, dan 5.
+
+Yang mengejutkan: berbagi kanal yang **sama persis** dengan tetangga sering lebih baik daripada memilih kanal di sebelahnya. Di kanal yang sama, kedua jaringan bisa saling mendengar dan bergiliran. Di kanal yang bertumpuk sebagian, sinyal tetangga hanya menjadi **derau**.`
+    }
+  ],
+  kode: {
+    python: String.raw`import ipaddress
+
+# ---------- 1. Switch dengan VLAN ----------
+port = {1: ("PC-Dosen", 10), 2: ("Laptop-Mhs", 20), 3: ("PC-Dosen2", 10),
+        4: ("HP-Tamu", 30), 5: ("Laptop-Mhs2", 20)}
+
+def siaran(asal):
+    vlan = port[asal][1]
+    return [nama for p, (nama, v) in port.items() if v == vlan and p != asal]
+
+print("== Siapa yang mendengar siaran? ==")
+for p in (1, 2, 4):
+    print("dari", port[p][0].ljust(10), "VLAN", port[p][1], "->", siaran(p) or "tidak ada")
+print("tanpa VLAN, setiap siaran didengar", len(port) - 1, "perangkat")
+
+# ---------- 2. Tag 802.1Q: nomor VLAN di dalam 16 bit ----------
+print("\n== Isi tag 802.1Q ==")
+prioritas, vlan = 5, 20
+tci = (prioritas << 13) | vlan
+print("prioritas", prioritas, "VLAN", vlan, "->", format(tci, "016b"), "=", hex(tci))
+print("dibaca lagi: VLAN", tci & 0x0FFF, "prioritas", tci >> 13)
+print("nomor VLAN terbesar yang muat:", 2 ** 12 - 1, "(4095 dicadangkan)")
+
+# ---------- 3. IPv6 ----------
+print("\n== IPv6 ==")
+def eui64(awalan, mac):
+    """SLAAC cara lama: alamat dibentuk dari MAC."""
+    b = [int(x, 16) for x in mac.split(":")]
+    b[0] ^= 0x02                           # balik bit ketujuh
+    b[3:3] = [0xFF, 0xFE]                  # sisipkan di tengah
+    akhir = int("".join(format(x, "02x") for x in b), 16)
+    return ipaddress.ip_network(awalan)[akhir]
+
+print("SLAAC dari MAC:", eui64("2001:db8:1:20::/64", "00:1a:2b:3c:4d:5e"))
+jaringan = ipaddress.ip_network("2001:db8:1::/48")
+print("satu /48 berisi", len(list(jaringan.subnets(new_prefix=64))), "jaringan /64")
+print("satu /64 berisi", format(ipaddress.ip_network("2001:db8::/64").num_addresses, ","), "alamat")
+print("seluruh IPv4  :", format(2 ** 32, ","), "alamat")
+
+# ---------- 4. Wi-Fi: udara dipakai bergantian ----------
+print("\n== Kecepatan per orang (hitungan kasar) ==")
+nyata = 600 * 0.5                          # sekitar separuh habis untuk antre dan konfirmasi
+for orang in (1, 10, 40):
+    print(str(orang).rjust(3), "perangkat aktif:", round(nyata / orang, 1), "Mbps per perangkat")`
+  },
+  output: `== Siapa yang mendengar siaran? ==
+dari PC-Dosen   VLAN 10 -> ['PC-Dosen2']
+dari Laptop-Mhs VLAN 20 -> ['Laptop-Mhs2']
+dari HP-Tamu    VLAN 30 -> tidak ada
+tanpa VLAN, setiap siaran didengar 4 perangkat
+
+== Isi tag 802.1Q ==
+prioritas 5 VLAN 20 -> 1010000000010100 = 0xa014
+dibaca lagi: VLAN 20 prioritas 5
+nomor VLAN terbesar yang muat: 4095 (4095 dicadangkan)
+
+== IPv6 ==
+SLAAC dari MAC: 2001:db8:1:20:21a:2bff:fe3c:4d5e
+satu /48 berisi 65536 jaringan /64
+satu /64 berisi 18,446,744,073,709,551,616 alamat
+seluruh IPv4  : 4,294,967,296 alamat
+
+== Kecepatan per orang (hitungan kasar) ==
+  1 perangkat aktif: 300.0 Mbps per perangkat
+ 10 perangkat aktif: 30.0 Mbps per perangkat
+ 40 perangkat aktif: 7.5 Mbps per perangkat`,
+  proyek: [
+    {
+      nama: 'Satu router, satu wilayah (Praktikum Jarkom, pertemuan 5 dan 6)',
+      isi: `Di praktikum, LAN kelompokku ada di port ether3 dengan alamat 192.168.30.0/24. Setiap kelompok mendapat router sendiri, jadi pemisahannya **fisik**.
+
+Kalau semua kelompok harus berbagi satu switch, rancangannya menjadi VLAN: satu nomor per kelompok, subnet yang sama seperti sekarang, dan satu trunk ke router. Alamat dan aturan NAT-nya tidak berubah sama sekali. Yang hilang hanya tumpukan perangkatnya.`
+    },
+    {
+      nama: 'Frame yang bisa membawa IPv6 (tugas Wireshark)',
+      isi: 'Di tugas Wireshark aku menulis bahwa kalau kode jenis di frame Ethernet berbeda, misalnya ARP atau IPv6, cara memprosesnya juga berbeda. Kode itu bernama **EtherType**: `0x0800` untuk IPv4, `0x0806` untuk ARP, `0x86DD` untuk IPv6, dan **`0x8100`** untuk frame yang membawa tag VLAN. Jadi keempat hal itu dibedakan oleh dua bita yang sama yang sudah kubedah waktu itu.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menaruh dua VLAN di subnet yang sama.',
+      kenapa: 'Komputer mengira lawannya satu jaringan lalu memanggil langsung lewat ARP. Siarannya tidak pernah menyeberang VLAN, jadi tidak ada jawaban.',
+      benar: 'Satu VLAN satu subnet, lalu hubungkan lewat router.'
+    },
+    {
+      salah: 'Lupa memasukkan VLAN ke daftar yang diizinkan di trunk.',
+      kenapa: 'Kedua ujungnya terlihat benar, tetapi frame dibuang di tengah jalan.',
+      benar: 'Periksa daftar VLAN di kedua sisi trunk, termasuk native VLAN-nya.'
+    },
+    {
+      salah: 'Memakai dua kali tanda :: dalam satu alamat.',
+      kenapa: 'Panjang tiap deretan nol tidak bisa ditentukan lagi.',
+      benar: 'Singkat deretan terpanjang saja, dan tulis yang lain sebagai 0.'
+    },
+    {
+      salah: 'Memilih kanal 3 karena kelihatannya kosong.',
+      kenapa: 'Kanal 3 bertumpuk dengan 1 dan 6 sekaligus, jadi menerima derau dari keduanya.',
+      benar: 'Pilih 1, 6, atau 11 yang paling sepi, atau pindah ke 5 GHz.'
+    }
+  ],
+  analogi: `Bayangkan sebuah kos tiga lantai.
+
+**VLAN** adalah pintu tangga yang dikunci per lantai. Bangunannya satu, tetapi teriakan di lantai satu tidak terdengar di lantai tiga. Kalau ingin mengirim barang ke lantai lain, kamu harus lewat **penjaga** di lobi (router), dan penjaga berhak menolak.
+
+**IPv6** adalah memberi nomor rumah permanen kepada setiap penghuni. Sekarang, dengan IPv4 dan NAT, seluruh kos berbagi satu alamat dan penjaga harus mengingat surat siapa yang mana.
+
+**Wi-Fi** adalah dapur bersama. Kompornya cepat, tetapi hanya satu orang yang bisa memakainya pada satu waktu. Menambah penghuni tidak menambah kompor. Menambah **dapur di lantai lain** (access point di kanal berbeda) baru menolong.`,
+  latihan: [
+    'Rancang VLAN untuk sekolah dengan guru, siswa, tamu, dan kamera. Tulis nomor, subnet, dan siapa yang boleh mengakses siapa.',
+    'Singkat fe80:0000:0000:0000:0202:b3ff:fe1e:8329 dan panjangkan 2001:db8::5.',
+    'Jelaskan kenapa switch layer 2 tidak bisa menghubungkan dua VLAN.',
+    'Kelas berisi 40 laptop memakai satu access point. Beri tiga perbaikan dan urutkan dari yang termurah.',
+    'Kenapa mematikan seluruh ICMP demi keamanan justru merusak jaringan IPv6?'
   ]
 });
