@@ -354,6 +354,79 @@ Dan **garis miring** di akhir blok? Itu seperti **menekan tombol kirim**. Kamu b
     'Sebutkan empat bagian struktur blok PL/SQL, dan tandai mana yang wajib dan mana yang opsional.',
     'Jelaskan kenapa memberi awalan v_ pada variabel bukan sekadar soal kerapian. Beri satu contoh kueri yang memberi hasil salah diam-diam tanpa awalan itu.',
     'Jelaskan perbedaan %TYPE dan %ROWTYPE, lalu jelaskan keuntungan memakainya dibanding menuliskan tipe data secara langsung.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu menyebut hasil yang diinginkan, yang lain menulis langkah-langkahnya.',
+      jawab: `**SQL deklaratif**: \`UPDATE mahasiswa SET jurusan = 'Informatika' WHERE usia > 17\` hanya menyebut hasilnya. Cara mengerjakannya dipilih sendiri oleh database.
+
+**PL/SQL prosedural**: kamu mengatur urutannya sendiri, dengan variabel, percabangan, perulangan, dan penanganan kesalahan.
+
+Dua alasan menaruh logika di basis data:
+
+- **Aturannya berlaku untuk semua jalur**: web, aplikasi ponsel, dan perintah langsung semuanya melewati procedure yang sama
+- **Lebih sedikit bolak-balik jaringan**: sepuluh langkah cukup satu pemanggilan
+
+Imbangannya, logika di basis data lebih sulit diuji, sulit dipindah ke DBMS lain, dan membebani server yang paling mahal ditambah.`
+    },
+    {
+      petunjuk: 'Bagian apa yang harus ada kalau blokmu punya variabel?',
+      bahasa: 'sql',
+      kode: `SET SERVEROUTPUT ON
+
+DECLARE
+  v_a     NUMBER := 12;
+  v_b     NUMBER := 30;
+  v_hasil NUMBER;
+BEGIN
+  v_hasil := v_a + v_b;
+  DBMS_OUTPUT.PUT_LINE('Hasil: ' || v_hasil);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Yang tercetak adalah \`Hasil: 42\`. Kalau tidak muncul apa-apa, biasanya \`SET SERVEROUTPUT ON\` terlewat. Penugasan memakai \`:=\`, bukan \`=\`.`
+    },
+    {
+      petunjuk: 'Coba tulis blok terpendek yang masih sah.',
+      jawab: `| Bagian | Isinya | Sifat |
+|---|---|---|
+| \`DECLARE\` | variabel, konstanta, cursor | opsional |
+| \`BEGIN\` | perintah yang dijalankan | **wajib**, minimal satu perintah |
+| \`EXCEPTION\` | penanganan kesalahan | opsional |
+| \`END;\` | penutup | **wajib** |
+
+Blok terpendek: \`BEGIN NULL; END;\`. \`BEGIN END;\` tanpa isi ditolak.`
+    },
+    {
+      petunjuk: 'Kalau nama variabel sama dengan nama kolom, siapa yang menang di dalam kueri?',
+      jawab: 'Di dalam perintah SQL, Oracle mendahulukan **nama kolom**.',
+      bahasa: 'sql',
+      kode: `DECLARE
+  nim VARCHAR2(10) := 'A1B024001';
+BEGIN
+  DELETE FROM mahasiswa WHERE nim = nim;      -- kolom = kolom
+  DBMS_OUTPUT.PUT_LINE('terhapus: ' || SQL%ROWCOUNT);
+  ROLLBACK;
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Syaratnya menjadi "kolom nim sama dengan dirinya sendiri", dan itu benar untuk setiap baris yang nim-nya terisi. **Semua mahasiswa terhapus**, tanpa error. Dengan \`v_nim\`, syaratnya menjadi \`nim = v_nim\` dan hanya satu baris yang terhapus.`
+    },
+    {
+      petunjuk: 'Yang satu mengikuti satu kolom, yang lain satu baris penuh.',
+      bahasa: 'sql',
+      kode: `DECLARE
+  v_nama mahasiswa.nama%TYPE;       -- satu nilai, tipenya mengikuti kolom nama
+  r_mhs  mahasiswa%ROWTYPE;         -- satu baris, dipakai sebagai r_mhs.nama, r_mhs.usia
+BEGIN
+  SELECT nama INTO v_nama FROM mahasiswa WHERE nim = 'A1B025067';
+  SELECT *    INTO r_mhs  FROM mahasiswa WHERE nim = 'A1B025067';
+  DBMS_OUTPUT.PUT_LINE(v_nama || ', ' || r_mhs.usia);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Keuntungannya: kalau kolom \`nama\` diperpanjang dari 50 menjadi 100 karakter, kodenya ikut menyesuaikan. Dengan \`VARCHAR2(50)\` yang ditulis langsung, nama panjang memunculkan ORA-06502 di tempat yang tidak ada hubungannya dengan perubahan itu.`
+    }
   ]
 });
 
@@ -742,6 +815,109 @@ Dan **notasi nama**? Itu seperti menempeli tiap barang dengan label tujuannya, a
     'Jelaskan kenapa parameter OUT selalu bernilai NULL di dalam procedure, dan tuliskan satu kasus di mana kamu wajib memakai IN OUT.',
     'Modifikasi procedure kalkulator supaya operasi pembagian nol tidak sekadar menampilkan pesan, melainkan mengembalikan penanda kesalahan lewat parameter OUT tambahan.',
     'Tuliskan pemanggilan procedure kalkulator memakai notasi nama dengan urutan parameter yang sengaja diacak. Jelaskan kenapa cara ini lebih aman untuk procedure berparameter banyak.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Hasilnya tidak dikembalikan dengan \`RETURN\`, tetapi ditaruh di parameter \`OUT\`.`,
+      bahasa: 'sql',
+      kode: `CREATE OR REPLACE PROCEDURE luas_persegi (
+  p_panjang IN  NUMBER,
+  p_lebar   IN  NUMBER,
+  p_luas    OUT NUMBER
+) AS
+BEGIN
+  p_luas := p_panjang * p_lebar;
+END;
+/
+
+DECLARE
+  v_luas NUMBER;
+BEGIN
+  luas_persegi(8, 5, v_luas);
+  DBMS_OUTPUT.PUT_LINE('Luas: ' || v_luas);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Yang diberikan untuk \`OUT\` harus **variabel**. \`luas_persegi(8, 5, 40)\` ditolak, karena angka tidak bisa diisi.`
+    },
+    {
+      petunjuk: 'Siapa yang mengisi, dan siapa yang membaca?',
+      jawab: `| Mode | Arah | Padanan di Alpro |
+|---|---|---|
+| \`IN\` | masuk saja, tidak boleh diubah di dalam | mirip pass by value (seperti \`const\`) |
+| \`OUT\` | keluar saja, mulai dari NULL | mirip pass by reference yang hanya ditulis |
+| \`IN OUT\` | masuk, lalu keluar lagi | mirip pass by reference |
+
+Yang disamakan adalah **perilakunya**. Di balik layar, Oracle secara bawaan mengirim \`IN\` sebagai rujukan, sedangkan \`OUT\` dan \`IN OUT\` disalin masuk dan keluar. Akibatnya, kalau procedure gagal dengan exception, nilai lama variabel pemanggil tidak berubah.`
+    },
+    {
+      petunjuk: 'Apakah pemanggil memang bermaksud memberi nilai awal?',
+      jawab: `\`OUT\` berarti "akan diisi oleh procedure". Supaya tidak ada yang tanpa sengaja bergantung pada sisa nilai lama, Oracle mengosongkannya menjadi NULL di awal.
+
+\`IN OUT\` wajib kalau nilai barunya **dihitung dari nilai lama**, misalnya menambah total berjalan:`,
+      bahasa: 'sql',
+      kode: `CREATE OR REPLACE PROCEDURE tambah_total (
+  p_total  IN OUT NUMBER,
+  p_jumlah IN     NUMBER
+) AS
+BEGIN
+  p_total := p_total + p_jumlah;
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Kalau \`p_total\` dijadikan \`OUT\`, hitungannya menjadi NULL + jumlah, dan hasilnya selalu NULL.`
+    },
+    {
+      petunjuk: 'Pesan di layar tidak bisa dibaca oleh program pemanggil. Nilai bisa.',
+      bahasa: 'sql',
+      kode: `CREATE OR REPLACE PROCEDURE kalkulator (
+  p1      IN  NUMBER,
+  p2      IN  NUMBER,
+  operasi IN  CHAR,
+  hasil   OUT NUMBER,
+  p_kode  OUT NUMBER          -- 0 berhasil, 1 bagi nol, 2 operasi tidak dikenal
+) AS
+BEGIN
+  hasil  := NULL;
+  p_kode := 0;
+  IF    operasi = '+' THEN hasil := p1 + p2;
+  ELSIF operasi = '-' THEN hasil := p1 - p2;
+  ELSIF operasi = '*' THEN hasil := p1 * p2;
+  ELSIF operasi = '/' THEN
+    IF p2 = 0 THEN p_kode := 1; ELSE hasil := p1 / p2; END IF;
+  ELSE p_kode := 2;
+  END IF;
+END;
+/
+
+DECLARE
+  v_hasil NUMBER;
+  v_kode  NUMBER;
+BEGIN
+  kalkulator(20, 0, '/', v_hasil, v_kode);
+  IF v_kode = 0 THEN DBMS_OUTPUT.PUT_LINE('hasil ' || v_hasil);
+  ELSE DBMS_OUTPUT.PUT_LINE('gagal, kode ' || v_kode);
+  END IF;
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Kelemahan kode penanda: pemanggil bisa lupa memeriksanya. Kalau kesalahannya tidak boleh diabaikan, \`RAISE_APPLICATION_ERROR\` lebih aman.`
+    },
+    {
+      petunjuk: `Tulis \`nama_parameter => nilai\`.`,
+      bahasa: 'sql',
+      kode: `DECLARE
+  hsl NUMBER;
+BEGIN
+  kalkulator(hasil => hsl, operasi => '/', p2 => 4, p1 => 20);
+  DBMS_OUTPUT.PUT_LINE('20 / 4 = ' || hsl);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Ini memakai kalkulator di contoh kode, yang berparameter empat. Hasilnya tetap 5 walaupun urutannya diacak.
+
+Lebih aman karena \`kalkulator(4, 20, '/', hsl)\` **tidak error**: tipenya cocok, tetapi hasilnya 0,2. Pada procedure berisi sepuluh parameter, tertukar seperti itu sulit terlihat. Penambahan parameter baru yang punya nilai bawaan juga tidak merusak pemanggil lama.`
+    }
   ]
 });
 
@@ -1158,6 +1334,112 @@ Kalimat kedua itulah SQL. **Perjalanan bolak-baliknya yang mahal, bukan pekerjaa
     'Jelaskan kenapa FOR i IN REVERSE 10..1 tidak menjalankan apa pun, dan kenapa kesalahan ini sulit terdeteksi.',
     'Diberikan tugas menandai semua mahasiswa berusia di atas 17 sebagai dewasa. Tuliskan versi loop dan versi satu perintah UPDATE, lalu jelaskan kenapa yang kedua jauh lebih cepat.',
     'Jelaskan apa yang terjadi pada rantai IF dan ELSIF ketika nilai yang dibandingkan bernilai NULL, dan bagaimana cara menanganinya secara tegas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari batas tertinggi, supaya cukup satu pembanding di setiap cabang.',
+      bahasa: 'sql',
+      kode: `DECLARE
+  v_nilai NUMBER := 73;
+  v_huruf CHAR(1);
+BEGIN
+  IF    v_nilai >= 80 THEN v_huruf := 'A';
+  ELSIF v_nilai >= 70 THEN v_huruf := 'B';
+  ELSIF v_nilai >= 60 THEN v_huruf := 'C';
+  ELSIF v_nilai >= 50 THEN v_huruf := 'D';
+  ELSE  v_huruf := 'E';
+  END IF;
+  DBMS_OUTPUT.PUT_LINE('IF   : ' || v_huruf);
+
+  v_huruf := CASE
+    WHEN v_nilai >= 80 THEN 'A'
+    WHEN v_nilai >= 70 THEN 'B'
+    WHEN v_nilai >= 60 THEN 'C'
+    WHEN v_nilai >= 50 THEN 'D'
+    ELSE 'E'
+  END;
+  DBMS_OUTPUT.PUT_LINE('CASE : ' || v_huruf);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: 'Keduanya mencetak B. Batas nilainya contoh, jadi sesuaikan dengan aturan kampusmu. Kalau urutannya dibalik dari 50 ke atas, nilai 90 akan berhenti di D.'
+    },
+    {
+      petunjuk: `Hitung berapa \`END IF\` yang dibutuhkan.`,
+      jawab: `\`ELSIF\` adalah cabang lain dari \`IF\` yang **sama**. \`ELSE IF\` membuka \`IF\` **baru** di dalam \`ELSE\`, dan \`IF\` baru itu butuh \`END IF\` sendiri.
+
+Untuk lima cabang A sampai E dengan \`ELSE IF\`, ada empat \`IF\` bersarang, jadi empat \`END IF;\`. Kurang satu saja, bloknya gagal dikompilasi dan pesan salahnya menunjuk ke baris akhir, jauh dari penyebabnya. Dengan \`ELSIF\`, cukup satu.`
+    },
+    {
+      petunjuk: 'Pada LOOP dasar, kamu sendiri yang harus menulis syarat keluarnya.',
+      bahasa: 'sql',
+      kode: `DECLARE
+  i NUMBER := 1;
+BEGIN
+  LOOP
+    DBMS_OUTPUT.PUT_LINE(i);
+    i := i + 1;
+    EXIT WHEN i > 5;
+  END LOOP;
+
+  i := 1;
+  WHILE i <= 5 LOOP
+    DBMS_OUTPUT.PUT_LINE(i);
+    i := i + 1;
+  END LOOP;
+
+  FOR j IN 1..5 LOOP
+    DBMS_OUTPUT.PUT_LINE(j);
+  END LOOP;
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `LOOP dasar selalu berjalan minimal sekali. WHILE bisa tidak berjalan sama sekali. FOR mengurus sendiri pencacahnya, jadi \`j\` tidak perlu dideklarasikan dan tidak bisa diubah di dalam.`
+    },
+    {
+      petunjuk: 'Rentang selalu ditulis dari kecil ke besar.',
+      jawab: `\`10..1\` berarti "mulai 10 sampai 1". Karena batas bawahnya lebih besar daripada batas atasnya, rentangnya dianggap **kosong**. \`REVERSE\` hanya mengubah arah jalannya, bukan cara menulis rentangnya. Yang benar: \`FOR i IN REVERSE 1..10 LOOP\`.
+
+Sulit terdeteksi karena rentang kosong itu sah. Tidak ada error dan tidak ada peringatan, isi loop-nya saja yang tidak pernah jalan. Kebiasaan yang membantu: cetak satu baris sesudah loop yang menyebut berapa kali ia berjalan.`
+    },
+    {
+      petunjuk: 'Berapa kali perintah SQL dijalankan pada masing-masing versi?',
+      bahasa: 'sql',
+      kode: `-- Versi loop
+BEGIN
+  FOR r IN (SELECT nim FROM mahasiswa WHERE usia > 17) LOOP
+    UPDATE mahasiswa SET keterangan = 'dewasa' WHERE nim = r.nim;
+  END LOOP;
+END;
+/
+
+-- Versi satu perintah
+UPDATE mahasiswa SET keterangan = 'dewasa' WHERE usia > 17;`,
+      belumDijalankan: true,
+      catatan: `Contoh ini menganggap tabelnya punya kolom \`keterangan\`.
+
+Untuk 10.000 mahasiswa, versi loop menjalankan 10.000 \`UPDATE\`. Setiap kali, PL/SQL menyerahkan perintah ke mesin SQL dan menunggu jawabannya (*context switch*), lalu mencari barisnya lagi. Versi kedua cukup satu kali menyerahkan dan satu kali menelusuri. Kalau logikanya memang rumit sehingga perlu PL/SQL, pakai \`BULK COLLECT\` dan \`FORALL\`.`
+    },
+    {
+      petunjuk: 'NULL > 80 hasilnya bukan benar, dan bukan pula salah.',
+      jawab: `Setiap pembandingan dengan NULL bernilai **tidak diketahui**. \`IF\` hanya masuk kalau hasilnya benar, jadi semua \`ELSIF\` terlewati dan jatuh ke \`ELSE\`. Mahasiswa yang **belum dinilai** mendapat E.
+
+Tangani paling awal:`,
+      bahasa: 'sql',
+      kode: `DECLARE
+  v_nilai NUMBER := NULL;
+  v_ket   VARCHAR2(20);
+BEGIN
+  IF    v_nilai IS NULL THEN v_ket := 'belum dinilai';
+  ELSIF v_nilai >= 80   THEN v_ket := 'A';
+  ELSE  v_ket := 'di bawah A';
+  END IF;
+  DBMS_OUTPUT.PUT_LINE(v_ket);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Urutannya penting: pemeriksaan \`IS NULL\` harus sebelum \`ELSE\` sempat menangkapnya. \`v_nilai = NULL\` tidak pernah benar, jadi harus \`IS NULL\`.`
+    }
   ]
 });
 
@@ -1579,6 +1861,119 @@ Dan **\`RAISE;\`** setelah mencatat adalah petugas yang bilang: *"saya catat mas
     'Jelaskan perbedaan exception bernama dan RAISE_APPLICATION_ERROR, lalu sebutkan kapan masing-masing lebih tepat dipakai.',
     'Jelaskan kenapa validasi tetap perlu ada di basis data meskipun aplikasi web sudah memvalidasinya. Sebutkan tiga jalur yang bisa melewati validasi aplikasi.',
     'Jelaskan perilaku Oracle terhadap string kosong, dan kenapa asumsi ini berbahaya kalau dibawa ke PostgreSQL atau MySQL.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Nomor kesalahan buatan sendiri harus antara −20000 dan −20999.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE dosen (nip VARCHAR2(18) PRIMARY KEY, nama VARCHAR2(60), gaji NUMBER);
+
+CREATE OR REPLACE PROCEDURE insert_dosen (
+  p_nip  IN VARCHAR2,
+  p_nama IN VARCHAR2,
+  p_gaji IN NUMBER
+) AS
+BEGIN
+  IF p_nip IS NULL THEN
+    RAISE_APPLICATION_ERROR(-20001, 'NIP wajib diisi.');
+  END IF;
+  IF p_gaji < 0 THEN
+    RAISE_APPLICATION_ERROR(-20002, 'Gaji tidak boleh negatif.');
+  END IF;
+  INSERT INTO dosen (nip, nama, gaji) VALUES (p_nip, p_nama, p_gaji);
+END;
+/
+
+-- diterima
+EXEC insert_dosen('D001', 'Dosen A', 5000000);
+-- ditolak dengan ORA-20001
+EXEC insert_dosen('', 'Dosen B', 5000000);
+-- ditolak dengan ORA-20002
+EXEC insert_dosen('D003', 'Dosen C', -1);`,
+      belumDijalankan: true,
+      catatan: `Gaji NULL **lolos**, karena \`NULL < 0\` tidak bernilai benar. Kalau gaji wajib ada, tambahkan \`p_gaji IS NULL OR\`.`
+    },
+    {
+      petunjuk: 'Variabel hanya muat satu nilai. Apa yang terjadi kalau barisnya nol, atau dua?',
+      jawab: `\`SELECT INTO\` menuntut **tepat satu** baris:
+
+- nol baris → \`NO_DATA_FOUND\`
+- dua baris atau lebih → \`TOO_MANY_ROWS\``,
+      bahasa: 'sql',
+      kode: `DECLARE
+  v_nim mahasiswa.nim%TYPE;
+BEGIN
+  SELECT nim INTO v_nim FROM mahasiswa WHERE nama = 'Rina';
+  DBMS_OUTPUT.PUT_LINE('NIM: ' || v_nim);
+EXCEPTION
+  WHEN NO_DATA_FOUND THEN
+    DBMS_OUTPUT.PUT_LINE('Tidak ada mahasiswa bernama itu.');
+  WHEN TOO_MANY_ROWS THEN
+    DBMS_OUTPUT.PUT_LINE('Lebih dari satu orang, cari dengan NIM.');
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Pengecualiannya, \`SELECT COUNT(*) INTO\` selalu menghasilkan satu baris, jadi tidak pernah melempar \`NO_DATA_FOUND\`.`
+    },
+    {
+      petunjuk: 'Bayangkan alarm kebakaran yang dimatikan supaya tidak berisik.',
+      jawab: `\`WHEN OTHERS THEN NULL;\` menelan **semua** kesalahan, termasuk yang tidak kamu duga: tabel penuh, kunci kembar, salah tipe. Programnya tampak berhasil, dan datanya tidak ada.
+
+Kalau perlu mencatat, catat lalu **lemparkan lagi**:`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE log_error (waktu TIMESTAMP, kode NUMBER, pesan VARCHAR2(4000), jejak VARCHAR2(4000));
+
+CREATE OR REPLACE PROCEDURE catat_error (p_kode NUMBER, p_pesan VARCHAR2, p_jejak VARCHAR2) AS
+  PRAGMA AUTONOMOUS_TRANSACTION;
+BEGIN
+  INSERT INTO log_error VALUES (SYSTIMESTAMP, p_kode, p_pesan, p_jejak);
+  COMMIT;
+END;
+/
+
+BEGIN
+  INSERT INTO mahasiswa (nim, nama) VALUES ('A1B025067', 'Kembar');
+EXCEPTION
+  WHEN OTHERS THEN
+    catat_error(SQLCODE, SQLERRM, DBMS_UTILITY.FORMAT_ERROR_BACKTRACE);
+    RAISE;
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `\`RAISE\` tanpa nama melemparkan kesalahan yang sama. \`AUTONOMOUS_TRANSACTION\` membuat catatannya tetap tersimpan walaupun pekerjaan utamanya di-\`ROLLBACK\`.`
+    },
+    {
+      petunjuk: 'Siapa yang akan menangkapnya: blok PL/SQL lain, atau aplikasi di luar?',
+      jawab: `| | Exception bernama | \`RAISE_APPLICATION_ERROR\` |
+|---|---|---|
+| Cara membuat | \`e_stok EXCEPTION;\` lalu \`RAISE e_stok;\` | satu perintah dengan nomor dan pesan |
+| Yang terlihat di luar | hanya ORA-06510, tanpa penjelasan | nomor dan pesan buatanmu |
+| Cocok untuk | alur di dalam blok atau package yang sama | memberi tahu aplikasi atau pengguna |
+
+Bisa digabung: \`PRAGMA EXCEPTION_INIT(e_stok, -20001);\` memberi nama pada nomor itu, sehingga pemanggil di PL/SQL bisa menulis \`WHEN e_stok\`. Exception bawaan seperti \`NO_DATA_FOUND\` sudah punya nama dan nomor sejak awal.`
+    },
+    {
+      petunjuk: 'Siapa saja yang bisa menulis ke tabel tanpa membuka halaman web?',
+      jawab: `Tiga jalur yang melewati aplikasi:
+
+- **Perintah langsung**: admin membuka SQL*Plus atau alat sejenis dan mengetik \`INSERT\`
+- **Aplikasi lain** yang memakai basis data yang sama, misalnya aplikasi ponsel atau sistem laporan
+- **Impor massal**: unggahan CSV, migrasi, atau skrip malam hari
+
+Ditambah satu lagi: bug di aplikasi itu sendiri, atau pemeriksaan yang hanya ada di JavaScript dan bisa dilewati siapa saja. Validasi di aplikasi memberi pesan yang ramah, validasi di basis data memberi **jaminan**. Keduanya diperlukan. Kalau aturannya sederhana, \`NOT NULL\`, \`CHECK\`, dan \`UNIQUE\` lebih kuat daripada procedure, karena tidak ada jalan memutarinya.`
+    },
+    {
+      petunjuk: `Coba \`WHERE nama = ''\` di Oracle. Berapa baris yang muncul?`,
+      jawab: `Di Oracle, string kosong pada \`VARCHAR2\` **dianggap NULL**. Jadi \`'' IS NULL\` benar, dan \`nama = ''\` tidak pernah menemukan apa pun.
+
+Di MySQL dan PostgreSQL, \`''\` adalah nilai biasa yang panjangnya nol, berbeda dari NULL. Akibatnya kalau kode Oracle dipindahkan:
+
+- \`IF p_jurusan IS NULL\` tidak lagi menangkap isian kosong, sehingga jurusan kosong masuk ke tabel
+- kolom \`NOT NULL\` yang tadinya menolak \`''\` sekarang menerimanya
+- penggabungan berubah: di Oracle \`'a' || NULL\` tetap \`'a'\`, di PostgreSQL hasilnya NULL
+
+Pemeriksaan yang aman di MySQL dan PostgreSQL: \`NULLIF(TRIM(p_jurusan), '') IS NULL\`.`
+    }
   ]
 });
 
@@ -1988,6 +2383,100 @@ Karena function **menjawab**, ia bisa disisipkan ke dalam pertanyaan yang lebih 
     'Buat function hitung_ipk yang menerima NIM dan mengembalikan IPK. Panggil dari blok PL/SQL, lalu panggil lagi dari dalam sebuah SELECT.',
     'Sebutkan empat perbedaan procedure dan function, lalu tentukan mana yang lebih tepat untuk: mencatat transaksi, menghitung diskon, dan mengirim laporan.',
     'Jelaskan kenapa function di dalam SELECT bisa memperlambat kueri pada tabel besar, dan kapan sebaiknya logikanya ditulis langsung sebagai ekspresi SQL.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Empat langkah: buka, ambil, periksa, tutup. Urutan ambil dan periksa tidak boleh tertukar.',
+      bahasa: 'sql',
+      kode: `DECLARE
+  CURSOR c_mhs IS SELECT nim, nama FROM mahasiswa ORDER BY nim;
+  r c_mhs%ROWTYPE;
+BEGIN
+  OPEN c_mhs;
+  LOOP
+    FETCH c_mhs INTO r;
+    EXIT WHEN c_mhs%NOTFOUND;
+    DBMS_OUTPUT.PUT_LINE(r.nim || ' - ' || r.nama);
+  END LOOP;
+  CLOSE c_mhs;
+END;
+/`,
+      belumDijalankan: true
+    },
+    {
+      petunjuk: 'Cari baris yang hilang ketika kedua versi diletakkan berdampingan.',
+      bahasa: 'sql',
+      kode: `BEGIN
+  FOR r IN (SELECT nim, nama FROM mahasiswa ORDER BY nim) LOOP
+    DBMS_OUTPUT.PUT_LINE(r.nim || ' - ' || r.nama);
+  END LOOP;
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `Yang dikerjakan otomatis:
+
+1. mendeklarasikan variabel baris \`r\` dengan tipe yang tepat
+2. membuka cursor
+3. mengambil baris satu per satu dan berhenti ketika habis
+4. menutup cursor, **termasuk** ketika terjadi exception atau keluar lebih awal
+
+Pakai cursor eksplisit hanya kalau butuh kendali lebih, misalnya \`BULK COLLECT ... LIMIT\`.`
+    },
+    {
+      petunjuk: `Ketika baris habis, \`FETCH\` tidak mengubah isi variabel.`,
+      jawab: `Baris **terakhir diproses dua kali**. Urutannya: \`FETCH\` terakhir gagal, \`%NOTFOUND\` menjadi benar, tetapi badan loop terlanjur berjalan memakai isi lama variabel, baru kemudian keluar.
+
+Gejalanya: nama terakhir tercetak dua kali. Kalau tabelnya kosong, tetap tercetak satu baris berisi kosong. Tidak ada pesan error, jadi pada hitungan total, yang terlihat hanya angkanya kelebihan sedikit.`
+    },
+    {
+      petunjuk: 'IPK adalah rata-rata berbobot SKS, bukan rata-rata biasa.',
+      jawab: `Contoh ini menganggap tabel \`krs(nim, kode_mk, bobot)\` dengan bobot 0 sampai 4, dan \`mata_kuliah(kode_mk, sks)\`.`,
+      bahasa: 'sql',
+      kode: `CREATE OR REPLACE FUNCTION hitung_ipk (p_nim IN VARCHAR2) RETURN NUMBER AS
+  v_ipk NUMBER;
+BEGIN
+  SELECT ROUND(SUM(k.bobot * m.sks) / NULLIF(SUM(m.sks), 0), 2)
+  INTO   v_ipk
+  FROM   krs k JOIN mata_kuliah m ON m.kode_mk = k.kode_mk
+  WHERE  k.nim = p_nim AND k.bobot IS NOT NULL;
+  RETURN v_ipk;                       -- NULL kalau belum ada nilai
+END;
+/
+
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('IPK: ' || hitung_ipk('A1B025067'));
+END;
+/
+
+SELECT nim, nama, hitung_ipk(nim) AS ipk FROM mahasiswa ORDER BY ipk DESC NULLS LAST;`,
+      belumDijalankan: true,
+      catatan: `\`NULLIF\` mencegah pembagian nol. Mata kuliah yang belum dinilai disaring supaya SKS-nya tidak ikut membagi.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah aku butuh sebuah nilai, atau sebuah kejadian?',
+      jawab: `| | Procedure | Function |
+|---|---|---|
+| Mengembalikan | tidak wajib, lewat \`OUT\` | **wajib** satu nilai lewat \`RETURN\` |
+| Dipanggil sebagai | perintah sendiri | bagian dari ekspresi |
+| Di dalam \`SELECT\` | tidak bisa | bisa |
+| Tujuan | melakukan sesuatu | menghitung sesuatu |
+
+- **Mencatat transaksi**: procedure, karena mengubah data
+- **Menghitung diskon**: function, karena hasilnya satu angka
+- **Mengirim laporan**: procedure, karena yang penting kejadiannya`
+    },
+    {
+      petunjuk: 'Berapa kali function itu dipanggil kalau tabelnya sejuta baris?',
+      jawab: `Function dipanggil sekali untuk **setiap baris**. Sejuta baris berarti sejuta perpindahan dari mesin SQL ke PL/SQL. Kalau di dalamnya ada \`SELECT\` lagi, seperti \`hitung_ipk\`, artinya sejuta kueri tambahan. Di dalam \`WHERE\`, function pada kolom juga membuat indeks biasa tidak terpakai.
+
+Tulis langsung sebagai SQL kalau:
+
+- rumusnya sederhana, misalnya \`CASE WHEN usia >= 18 THEN ...\`
+- hitungannya bisa dijadikan \`JOIN\` dan \`GROUP BY\` satu kali untuk semua baris
+- kuerinya menelusuri banyak baris
+
+Function tetap baik untuk memanggil satu atau beberapa baris, atau aturan rumit yang harus sama di banyak tempat. Menambahkan \`DETERMINISTIC\` atau \`RESULT_CACHE\` bisa mengurangi pemanggilan berulang.`
+    }
   ]
 });
 
@@ -2330,5 +2819,84 @@ Yang sekarang kusadari: contoh itu juga menunjukkan **bahaya** trigger. Orang ya
     'UPDATE satu perintah mengenai 500 baris. Berapa kali trigger FOR EACH ROW berjalan, dan berapa kali trigger tingkat perintah?',
     'Rancang package specification untuk peminjaman buku: pinjam, kembalikan, dan hitung denda. Mana yang sebaiknya pribadi?',
     'Jelaskan ke temanmu kenapa nomor pesanan melompat dari 1041 ke 1043 tanpa ada pesanan yang hilang.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tiga hal berubah: \`NEW\` menjadi \`:NEW\`, \`SIGNAL\` menjadi \`RAISE_APPLICATION_ERROR\`, dan \`<=>\` tidak ada.`,
+      bahasa: 'sql',
+      kode: `CREATE SEQUENCE seq_log_buku;
+
+CREATE OR REPLACE TRIGGER cek_stok
+BEFORE UPDATE ON buku
+FOR EACH ROW
+WHEN (NEW.stok < 0)                    -- di dalam WHEN tanpa titik dua
+BEGIN
+  RAISE_APPLICATION_ERROR(-20001, 'Stok tidak boleh negatif');
+END;
+/
+
+CREATE OR REPLACE TRIGGER catat_stok
+AFTER UPDATE ON buku
+FOR EACH ROW
+WHEN (DECODE(OLD.stok, NEW.stok, 0, 1) = 1)     -- DECODE menganggap NULL sama dengan NULL
+BEGIN
+  INSERT INTO log_buku (id, buku_id, stok_lama, stok_baru)
+  VALUES (seq_log_buku.NEXTVAL, :NEW.id, :OLD.stok, :NEW.stok);
+END;
+/`,
+      belumDijalankan: true,
+      catatan: `\`DELIMITER\` tidak ada di Oracle. Penutupnya adalah \`/\` di baris sendiri.`
+    },
+    {
+      petunjuk: `Pada \`DELETE\`, baris mana yang tersedia: \`OLD\` atau \`NEW\`?`,
+      jawab: 'Versi MySQL, dan benar-benar dijalankan:',
+      bahasa: 'sql',
+      kode: `CREATE TABLE buku (id INT AUTO_INCREMENT PRIMARY KEY, nama VARCHAR(30), stok INT);
+CREATE TABLE log_hapus (id INT AUTO_INCREMENT PRIMARY KEY, buku_id INT, nama VARCHAR(30), stok INT, waktu DATETIME, pengguna VARCHAR(100));
+CREATE TRIGGER catat_hapus AFTER DELETE ON buku FOR EACH ROW
+  INSERT INTO log_hapus (buku_id, nama, stok, waktu, pengguna) VALUES (OLD.id, OLD.nama, OLD.stok, NOW(), USER());
+INSERT INTO buku (nama, stok) VALUES ('Belajar SQL', 5), ('Database Lanjut', 2);
+DELETE FROM buku WHERE id = 1;
+SELECT buku_id, nama, stok, waktu IS NOT NULL AS ada_waktu, pengguna <> '' AS ada_pengguna FROM log_hapus;`,
+      keluaran: `+---------+-------------+------+-----------+--------------+
+| buku_id | nama        | stok | ada_waktu | ada_pengguna |
++---------+-------------+------+-----------+--------------+
+|       1 | Belajar SQL |    5 |         1 |            1 |
++---------+-------------+------+-----------+--------------+`,
+      catatan: `Di Oracle, pakai \`:OLD.id\`, \`SYSTIMESTAMP\`, dan \`SYS_CONTEXT('USERENV', 'SESSION_USER')\`.
+
+Dua hal yang perlu diketahui. Yang tercatat adalah pengguna **basis data**, jadi kalau semua orang masuk lewat satu akun aplikasi, namanya sama semua. Dan di MySQL, \`TRUNCATE\` serta penghapusan lewat \`ON DELETE CASCADE\` **tidak** menjalankan trigger ini.`
+    },
+    {
+      petunjuk: 'Yang satu per baris, yang lain per perintah.',
+      jawab: `\`FOR EACH ROW\` berjalan **500 kali**, sekali untuk setiap baris. Trigger tingkat perintah berjalan **satu kali**, berapa pun barisnya. Bahkan kalau tidak ada baris yang kena, ia tetap berjalan sekali.
+
+Jadi mengirim email di dalam \`FOR EACH ROW\` berarti 500 email. MySQL hanya punya jenis per baris. Oracle punya keduanya, ditambah *compound trigger* yang bisa mengumpulkan dulu lalu memproses sekaligus di akhir.`
+    },
+    {
+      petunjuk: 'Yang ditaruh di specification adalah janji kepada pemanggil. Sisanya cukup di body.',
+      bahasa: 'sql',
+      kode: `CREATE OR REPLACE PACKAGE pkg_peminjaman AS
+  e_stok_habis EXCEPTION;
+  PRAGMA EXCEPTION_INIT(e_stok_habis, -20010);
+
+  PROCEDURE pinjam (p_anggota IN NUMBER, p_buku IN NUMBER, p_id OUT NUMBER);
+  PROCEDURE kembalikan (p_id IN NUMBER);
+  FUNCTION  hitung_denda (p_id IN NUMBER, p_tanggal IN DATE DEFAULT SYSDATE) RETURN NUMBER;
+END pkg_peminjaman;
+/`,
+      belumDijalankan: true,
+      catatan: `Yang sebaiknya **pribadi** (hanya ditulis di \`PACKAGE BODY\`): \`ubah_stok\`, \`cek_batas_pinjam\`, dan tarif denda per hari. Kalau \`ubah_stok\` terbuka, siapa pun bisa mengubah stok tanpa ada peminjaman.
+
+\`hitung_denda\` boleh publik karena halaman "lihat dendamu" perlu memanggilnya tanpa mengembalikan buku. Kalau tidak ada halaman seperti itu, jadikan pribadi juga.`
+    },
+    {
+      petunjuk: 'Nomor diambil **sebelum** diketahui apakah pesanannya jadi.',
+      jawab: `Contoh penjelasan: "Bayangkan mesin nomor antrean di bank. Kamu mengambil nomor 1042, lalu pulang karena lupa membawa kartu. Orang berikutnya mendapat 1043, bukan 1042. Tidak ada yang hilang, nomor itu saja yang tidak jadi dipakai."
+
+Di basis data, pesanan 1042 sempat mengambil nomor, lalu transaksinya di-\`ROLLBACK\`, misalnya karena stok habis. Nomornya tidak dikembalikan, karena kalau harus menunggu kepastian, semua pesanan lain terpaksa mengantre. Pada Oracle, nomor juga bisa melompat karena *sequence* menyimpan cadangan nomor di memori (\`CACHE\`) yang hilang saat server dimulai ulang.
+
+Kalau aturan mewajibkan nomor tanpa celah, seperti nomor faktur, buat penomoran tersendiri yang diberikan saat pesanannya sudah pasti.`
+    }
   ]
 });

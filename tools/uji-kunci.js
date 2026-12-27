@@ -1,0 +1,46 @@
+/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++) dan
+   membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
+   ditulis dan tidak diulang di sini karena butuh server MySQL.
+   Jalankan: node tools/uji-kunci.js */
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execFile } = require('child_process');
+const { TOPICS } = require('./berkas-data.js').semua();
+
+const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-kunci-'));
+const tugas = [];
+let dilewati = 0;
+TOPICS.forEach(t => (t.kunci || []).forEach((k, i) => {
+  if (!k.kode) return;
+  if (['python', 'c', 'cpp'].includes(k.bahasa)) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
+  else dilewati++;
+}));
+
+const jalan = (cmd, arg) => new Promise(r => execFile(cmd, arg, { timeout: 60000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
+  (e, out, err) => r({ gagal: e || err ? String(err || e.message) : '', out: out.replace(/\r/g, '').trimEnd() })));
+
+async function uji({ nama, k, berkas }) {
+  let h;
+  if (k.bahasa === 'python') {
+    fs.writeFileSync(berkas + '.py', k.kode);
+    h = await jalan('python', ['-I', berkas + '.py']);
+  } else {
+    fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
+    h = await jalan(k.bahasa === 'c' ? 'gcc' : 'g++', ['-Wall', '-Wextra', '-O1', berkas + '.' + k.bahasa, '-o', berkas + '.exe']);
+    if (!h.gagal) h = await jalan(berkas + '.exe', []);
+  }
+  if (h.gagal) return nama + ': ' + h.gagal.slice(0, 300);
+  if (h.out !== k.keluaran.trimEnd()) return nama + ': keluaran berbeda\n' + h.out;
+}
+
+(async function () {
+  const salah = [];
+  const antre = tugas.slice();
+  await Promise.all([1, 2, 3, 4].map(async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
+  fs.rmSync(dir, { recursive: true, force: true });
+  salah.forEach(s => console.log('! ' + s));
+  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' kode SQL dilewati.');
+  console.log(salah.length ? 'GAGAL: ' + salah.length : 'BERSIH');
+  process.exit(salah.length ? 1 : 0);
+})();

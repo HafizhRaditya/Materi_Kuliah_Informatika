@@ -324,7 +324,7 @@
 
   /** Perkiraan lama baca: teks tanpa blok kode, 200 kata per menit. */
   function lamaBaca(html) {
-    const kata = html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).length;
+    const kata = html.replace(/<pre[\s\S]*?<\/pre>/g, ' ').replace(/<details class="bantu[\s\S]*?<\/details>/g, ' ').replace(/<[^>]+>/g, ' ').split(/\s+/).length;
     return Math.max(1, Math.round(kata / 200));
   }
 
@@ -349,6 +349,18 @@
   function isiKode(t, bahasa) {
     return blokKode(t.kode[bahasa], bahasa, Jalankan.cara(t.kode, bahasa)) + (t.output
       ? '<div class="out-block"><div class="out-label">Contoh keluaran</div><pre class="out">' + esc(t.output) + '</pre></div>' : '');
+  }
+
+  /** Petunjuk dan kunci jawaban satu soal latihan; tertutup sampai diklik. */
+  function bantuan(k) {
+    if (!k) return '';
+    const lipat = function (judul, isi) { return '<details class="bantu"><summary>' + judul + '</summary><div class="bantu-isi">' + isi + '</div></details>'; };
+    const p = function (s) { return s ? '<div class="prose">' + fmt(s) + '</div>' : ''; };
+    return lipat('Petunjuk', p(k.petunjuk)) + lipat('Kunci jawaban', p(k.jawab) +
+      (k.kode ? blokKode(k.kode, k.bahasa) : '') +
+      (k.keluaran ? '<div class="out-block"><div class="out-label">Keluaran</div><pre class="out">' + esc(k.keluaran) + '</pre></div>' : '') +
+      (k.belumDijalankan ? '<p class="bantu-ket">Sintaks Oracle. Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
+      p(k.catatan));
   }
 
   function areaKode(t) {
@@ -502,10 +514,14 @@
     if (t.latihan && t.latihan.length) {
       const beres = latihan[t.id] || [];
       h += seksi('Latihan', '<p class="drill-info">Klik nomornya kalau sudah dikerjakan. <span id="majuLatihan" role="status">' +
-        teksLatihan(beres.length, t.latihan.length) + '</span></p><ol class="drill">' +
+        teksLatihan(beres.length, t.latihan.length) + '</span>' +
+        (t.kunci ? ' Coba kerjakan dulu, baru buka petunjuk atau kunci jawabannya.' : '') + '</p>' +
+        (t.kunciData ? '<details class="bantu bantu-data"><summary>Data contoh untuk kunci jawaban</summary><div class="bantu-isi">' + blokKode(t.kunciData, 'sql') + '</div></details>' : '') +
+        '<ol class="drill">' +
         t.latihan.map(function (l, n) {
           return '<li><button type="button" class="drill-no" data-latihan="' + n + '" aria-pressed="' + (beres.indexOf(n) !== -1) +
-            '" aria-label="Latihan ' + (n + 1) + ' selesai"><span>' + (n + 1) + '</span></button><div class="prose">' + fmt(l) + '</div></li>';
+            '" aria-label="Latihan ' + (n + 1) + ' selesai"><span>' + (n + 1) + '</span></button><div class="prose">' + fmt(l) + '</div>' +
+            bantuan(t.kunci && t.kunci[n]) + '</li>';
         }).join('') + '</ol>');
     }
 

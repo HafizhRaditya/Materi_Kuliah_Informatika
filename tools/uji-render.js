@@ -81,6 +81,7 @@ for (const t of TOPICS) {
     }));
   }
   (t.proyek || []).forEach((p, i) => prosa(p.isi, id + '.proyek[' + i + '].isi'));
+  (t.kunci || []).forEach((k, i) => ['petunjuk', 'jawab', 'catatan'].forEach(f => prosa(k[f], id + '.kunci[' + i + '].' + f)));
 
   (t.logicSyntax || []).forEach((l, i) => {
     prosa(l.penjelasan, id + '.logicSyntax[' + i + '].penjelasan');

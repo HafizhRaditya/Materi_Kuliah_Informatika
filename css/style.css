@@ -359,6 +359,17 @@ td .big-o { font-family: var(--mono); font-size: 14px; color: var(--accent); }
 .prak-langkah > li::before { content: counter(n); }
 .drill > li { padding-bottom: 14px; }
 .drill-info { margin: 0 0 14px; color: var(--muted); font-size: 15.5px; }
+
+/* petunjuk & kunci jawaban: tertutup sampai diklik */
+.bantu { margin: 8px 0 0; border: 1px solid var(--border); border-radius: 8px; }
+.bantu > summary { display: flex; align-items: center; min-height: 44px; padding: 0 14px; font-size: 15.5px; font-weight: 600; color: var(--accent); cursor: pointer; list-style: none; }
+.bantu > summary::-webkit-details-marker { display: none; }
+.bantu > summary::before { content: ""; flex: none; width: 7px; height: 7px; margin: 0 12px 0 2px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .18s; }
+.bantu[open] > summary::before { transform: rotate(45deg); }
+.bantu-isi { padding: 2px 14px 14px; }
+.bantu-isi > :last-child { margin-bottom: 0; }
+.bantu-ket { margin: 10px 0; color: var(--muted); font-size: 15px; }
+.bantu-data { margin: 0 0 18px; }
 .drill-no { padding: 0; border: 0; background: var(--accent-sf); color: var(--accent); font-family: var(--sans); cursor: pointer; }
 .drill-no:hover { box-shadow: 0 0 0 2px var(--accent); }
 .drill-no:focus-visible { border-radius: 50%; }
@@ -696,6 +707,7 @@ pre.out { background: var(--surface-2); border-radius: var(--radius); white-spac
 }
 
 @media (max-width: 720px) {
+  .drill .bantu { margin-left: -44px; }
   body { font-size: 16.5px; }
   h1 { font-size: 26px; }
   .topbar { gap: 10px; padding: 0 14px; }

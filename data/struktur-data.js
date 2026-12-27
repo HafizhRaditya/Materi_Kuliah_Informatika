@@ -932,6 +932,164 @@ Lalu minta satu orang baru menyelip di tengah barisan. Yang perlu diubah cuma **
     'Ubah single linked list menjadi **double linked list** dengan menambahkan pointer `prev`. Buat fungsi cetak yang menampilkan isinya dari belakang ke depan.',
     'Buat program yang mengukur waktu: sisipkan 100.000 elemen di **depan** memakai array dan memakai linked list, lalu bandingkan. Setelah itu ukur waktu **mengakses** elemen ke-50.000 pada keduanya.',
     'Uji pemahaman: rancang peragaan 5 menit dengan mahasiswa berdiri memegang kertas alamat untuk menjelaskan linked list. Targetnya, kamu bisa menyimpulkan sendiri kenapa akses itu O(n) tetapi menyisipkan itu O(1).'
+  ],
+  kunci: [
+    {
+      petunjuk: `Fungsi yang mengubah \`head\` harus menerima alamatnya (\`Node **head\`). Untuk menghapus, kamu butuh simpul **sebelum** yang dihapus.`,
+      jawab: `Kuncinya ada di keadaan kosong. Dengan \`Node **p\`, simpul pertama dan simpul lainnya diperlakukan sama, jadi tidak perlu \`if\` khusus untuk \`head\`.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+typedef struct Node { int data; struct Node *next; } Node;
+
+Node *buat(int x) { Node *n = malloc(sizeof *n); n->data = x; n->next = NULL; return n; }
+void sisipDepan(Node **head, int x) { Node *n = buat(x); n->next = *head; *head = n; }
+void sisipBelakang(Node **head, int x) {
+    Node **p = head;
+    while (*p) p = &(*p)->next;      /* berhenti di tautan yang masih kosong */
+    *p = buat(x);
+}
+int hapus(Node **head, int x) {
+    Node **p = head;
+    while (*p && (*p)->data != x) p = &(*p)->next;
+    if (!*p) return 0;
+    Node *buang = *p; *p = buang->next; free(buang);
+    return 1;
+}
+int cari(Node *h, int x) { for (int i = 0; h; h = h->next, i++) if (h->data == x) return i; return -1; }
+void cetak(Node *h) { for (; h; h = h->next) printf("%d -> ", h->data); printf("NULL\\n"); }
+
+int main(void) {
+    Node *h = NULL;
+    cetak(h); printf("hapus dari daftar kosong: %d\\n", hapus(&h, 9));
+    sisipDepan(&h, 20); cetak(h); hapus(&h, 20); cetak(h);
+    sisipBelakang(&h, 10); sisipBelakang(&h, 30); sisipDepan(&h, 5); cetak(h);
+    printf("30 ada di posisi %d, 99 di %d\\n", cari(h, 30), cari(h, 99));
+    hapus(&h, 5); hapus(&h, 30); cetak(h);
+    hapus(&h, 10);
+    return 0;
+}`,
+      keluaran: `NULL
+hapus dari daftar kosong: 0
+20 -> NULL
+NULL
+5 -> 10 -> 30 -> NULL
+30 ada di posisi 2, 99 di -1
+10 -> NULL`
+    },
+    {
+      petunjuk: 'Tidak ada yang mencatat jumlahnya, jadi harus dilewati satu per satu.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+typedef struct Node { int data; struct Node *next; } Node;
+int hitung(Node *head) {
+    int n = 0;
+    for (; head; head = head->next) n++;
+    return n;
+}
+int main(void) {
+    Node c = {3, NULL}, b = {2, &c}, a = {1, &b};
+    printf("%d %d\\n", hitung(&a), hitung(NULL));
+    return 0;
+}`,
+      keluaran: '3 0',
+      catatan: `\`v.size()\` pada vector O(1) karena vector menyimpan jumlahnya dan memperbaruinya setiap ada perubahan. Linked list buatan kita tidak menyimpan apa pun, jadi harus berjalan sampai ujung. Kalau sering dibutuhkan, simpan juga \`jumlah\` di struct daftarnya.`
+    },
+    {
+      petunjuk: `Simpan dulu simpul berikutnya sebelum mengubah \`next\`, supaya sisa daftarnya tidak hilang.`,
+      jawab: `Tiap putaran: simpan \`setelah\`, balik arah \`kini->next\` ke \`sebelum\`, lalu geser keduanya. Di akhir, \`sebelum\` adalah kepala yang baru. Waktunya O(n), memori tambahannya O(1).`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+typedef struct Node { int data; struct Node *next; } Node;
+Node *balik(Node *kini) {
+    Node *sebelum = NULL;
+    while (kini) {
+        Node *setelah = kini->next;
+        kini->next = sebelum;
+        sebelum = kini;
+        kini = setelah;
+    }
+    return sebelum;
+}
+int main(void) {
+    Node c = {3, NULL}, b = {2, &c}, a = {1, &b};
+    for (Node *p = balik(&a); p; p = p->next) printf("%d ", p->data);
+    printf("\\n");
+    return 0;
+}`,
+      keluaran: '3 2 1'
+    },
+    {
+      petunjuk: `Setelah \`head = baru\`, ke mana \`head\` menunjuk saat baris kedua dijalankan?`,
+      jawab: `Fungsi cetaknya **tidak pernah berhenti**, terus mengulang angka yang sama. Setelah \`head = baru\`, \`head\` dan \`baru\` adalah simpul yang sama, jadi \`baru->next = head\` membuat simpul itu menunjuk **dirinya sendiri**.
+
+Daftar yang lama juga hilang, karena alamat kepala yang lama sudah tertimpa. Urutan yang benar: sambungkan dulu, baru pindahkan kepala.`
+    },
+    {
+      petunjuk: 'Setiap kali menyambung, ada dua arah yang harus diisi.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+typedef struct Node { int data; struct Node *prev, *next; } Node;
+void sisipBelakang(Node **head, Node **tail, int x) {
+    Node *n = malloc(sizeof *n);
+    n->data = x; n->next = NULL; n->prev = *tail;
+    if (*tail) (*tail)->next = n; else *head = n;
+    *tail = n;
+}
+int main(void) {
+    Node *head = NULL, *tail = NULL;
+    for (int i = 1; i <= 4; i++) sisipBelakang(&head, &tail, i * 10);
+    printf("maju  : "); for (Node *p = head; p; p = p->next) printf("%d ", p->data);
+    printf("\\nmundur: "); for (Node *p = tail; p; p = p->prev) printf("%d ", p->data);
+    printf("\\n");
+    while (head) { Node *n = head->next; free(head); head = n; }
+    return 0;
+}`,
+      keluaran: `maju  : 10 20 30 40 
+mundur: 40 30 20 10`,
+      catatan: `Pointer \`tail\` membuat cetak mundur dan sisip belakang langsung mulai dari ujung, tanpa berjalan dulu.`
+    },
+    {
+      petunjuk: 'Ukur dua hal berbeda. Yang satu dimenangkan linked list, yang lain dimenangkan array.',
+      bahasa: 'python',
+      kode: `import time
+N = 100_000
+def ukur(f):
+    a = time.perf_counter(); h = f(); return time.perf_counter() - a, h
+
+def array_depan():
+    a = []
+    for i in range(N): a.insert(0, i)
+    return a
+def tautan_depan():
+    h = None
+    for i in range(N): h = [i, h]             # [data, berikutnya]
+    return h
+def ambil(h, k):
+    for _ in range(k): h = h[1]
+    return h[0]
+
+ta, a = ukur(array_depan)
+tt, h = ukur(tautan_depan)
+print("sisip depan lebih cepat  :", "linked list" if tt < ta else "array")
+xa = min(ukur(lambda: a[50_000])[0] for _ in range(5))
+xt = min(ukur(lambda: ambil(h, 50_000))[0] for _ in range(5))
+print("akses ke-50.000 lebih cepat:", "linked list" if xt < xa else "array")
+print("isinya sama:", a[50_000] == ambil(h, 50_000))`,
+      keluaran: `sisip depan lebih cepat  : linked list
+akses ke-50.000 lebih cepat: array
+isinya sama: True`,
+      catatan: `Sisip depan di array menggeser semua elemen, jadi totalnya O(n²). Akses di linked list berjalan dari kepala, jadi O(n). Cetak juga \`ta\`, \`tt\`, \`xa\`, dan \`xt\` untuk melihat angka di komputermu.`
+    },
+    {
+      petunjuk: 'Beri setiap orang satu kertas berisi alamat orang berikutnya, dan larang mereka menunjuk langsung.',
+      jawab: `Yang harus terlihat dari peragaannya:
+
+- **Mencari orang ke-5**: kamu wajib bertanya dari orang pertama. Tidak ada jalan pintas, jadi O(n).
+- **Menyisipkan orang baru**: hanya dua kertas yang ditulis ulang, dan tidak ada yang pindah tempat. Itu O(1), **asalkan** kamu sudah berdiri di posisinya.
+- **Pembanding**: suruh kelompok lain duduk di kursi bernomor. Orang ke-5 langsung ketemu, tetapi menyisipkan di depan membuat semua orang bergeser.`
+    }
   ]
 });
 
@@ -1535,6 +1693,79 @@ Terakhir, tekankan bahwa **\`pop\` hanya menggeser penanda, bukan menghapus data
     'Buat program pemeriksa pasangan kurung untuk `()`, `[]`, dan `{}`. Uji dengan `"{[()]}"` (seimbang) dan `"{[(])}"` (tidak seimbang). Pertanyaan lanjutan: kenapa mengecek **jumlah** kurung buka dan tutup saja tidak cukup?',
     'Ubah bilangan desimal menjadi biner memakai stack: bagi terus dengan 2, push sisanya, lalu pop semuanya. Jelaskan kenapa hasilnya otomatis berurutan terbalik dengan benar.',
     'Uji pemahaman: jelaskan dalam 3 menit kenapa `push` itu O(1) tetapi mencari sebuah nilai di dalam stack itu O(n) — pakai analogi tumpukan piring, tanpa menyebut rumus apa pun.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Periksa keadaannya **sebelum** mengubah \`top\`, bukan sesudahnya.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#define MAKS 3
+int isi[MAKS], top = -1;
+int isEmpty(void) { return top == -1; }
+int push(int x) { if (top == MAKS - 1) { printf("penuh, %d ditolak\\n", x); return 0; } isi[++top] = x; return 1; }
+int pop(int *x) { if (isEmpty()) { printf("kosong, tidak ada yang diambil\\n"); return 0; } *x = isi[top--]; return 1; }
+int peek(int *x) { if (isEmpty()) return 0; *x = isi[top]; return 1; }
+int main(void) {
+    int x;
+    pop(&x);
+    for (int i = 1; i <= 4; i++) push(i * 10);
+    peek(&x); printf("teratas %d\\n", x);
+    while (!isEmpty()) { pop(&x); printf("keluar %d\\n", x); }
+    return 0;
+}`,
+      keluaran: `kosong, tidak ada yang diambil
+penuh, 40 ditolak
+teratas 30
+keluar 30
+keluar 20
+keluar 10`,
+      catatan: `\`pop\` mengembalikan berhasil atau tidak lewat nilai balik, dan datanya lewat pointer. Dengan begitu -1 tetap boleh menjadi data biasa.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi pada urutan kalau yang terakhir masuk keluar lebih dulu?',
+      bahasa: 'python',
+      kode: `def balik(s):
+    tumpukan = list(s)                       # push semua huruf
+    return "".join(tumpukan.pop() for _ in range(len(s)))
+print(balik("asprak"))`,
+      keluaran: 'karpsa',
+      catatan: 'Stack bersifat LIFO: huruf terakhir keluar pertama, jadi urutannya terbalik dengan sendirinya. Queue bersifat FIFO, sehingga urutannya keluar sama persis seperti masuknya.'
+    },
+    {
+      petunjuk: 'Saat bertemu kurung tutup, yang harus cocok adalah kurung buka **terakhir**.',
+      bahasa: 'python',
+      kode: `def seimbang(s):
+    pasangan = {")": "(", "]": "[", "}": "{"}
+    tumpukan = []
+    for c in s:
+        if c in "([{": tumpukan.append(c)
+        elif c in pasangan and (not tumpukan or tumpukan.pop() != pasangan[c]): return False
+    return not tumpukan                      # yang tersisa berarti belum ditutup
+for s in ("{[()]}", "{[(])}", "((", "())"): print(s.ljust(7), seimbang(s))`,
+      keluaran: `{[()]}  True
+{[(])}  False
+((      False
+())     False`,
+      catatan: `Menghitung jumlah saja tidak cukup, karena \`{[(])}\` punya jumlah yang pas di setiap jenis, tetapi **urutan bersarangnya** salah. Contoh lain: \`)(\`.`
+    },
+    {
+      petunjuk: 'Sisa pertama yang kamu dapat adalah bit yang mana, paling kiri atau paling kanan?',
+      bahasa: 'python',
+      kode: `def biner(n):
+    if n == 0: return "0"
+    t = []
+    while n: t.append(n % 2); n //= 2
+    return "".join(str(t.pop()) for _ in range(len(t)))
+print(biner(13), biner(8), biner(0))`,
+      keluaran: '1101 1000 0',
+      catatan: 'Pembagian pertama menghasilkan bit **paling kanan** (satuan), sedangkan kita menulis dari kiri. Jadi sisa yang terakhir didapat harus ditulis lebih dulu, dan itulah urutan keluar dari stack. Jangan lupa kasus 0.'
+    },
+    {
+      petunjuk: 'Bandingkan berapa piring yang kamu sentuh.',
+      jawab: `Menaruh piring hanya menyentuh bagian **paling atas**, berapa pun tinggi tumpukannya. Itu O(1).
+
+Mencari piring bermotif bunga berarti mengangkat piring dari atas satu per satu. Kalau letaknya paling bawah, semua piring terangkat. Tumpukan dua kali lebih tinggi berarti kerja dua kali lebih banyak, dan itu O(n).`
+    }
   ]
 });
 
@@ -2335,6 +2566,135 @@ Untuk **priority queue**, analogi paling kuat adalah **IGD rumah sakit**. Tanya:
     'Buat simulasi antrean kasir: pelanggan masuk dengan nomor urut, lalu dilayani satu per satu. Tampilkan siapa yang sedang dilayani dan berapa yang masih menunggu.',
     'Buat priority queue sederhana untuk antrean IGD memakai pasangan (tingkat kegawatan, nama). Uji dengan memasukkan pasien tidak berurutan, lalu pastikan yang paling gawat keluar duluan.',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri tentang kenapa circular queue butuh modulo. Mulai dengan memperagakan pemborosan pada queue biasa di kertas, baru perkenalkan `%` sebagai solusinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Simpan \`jumlah\` terpisah supaya keadaan penuh dan kosong tidak tertukar.`,
+      bahasa: 'python',
+      kode: `class Antrean:
+    def __init__(s, n): s.a, s.depan, s.jumlah = [None] * n, 0, 0
+    def isEmpty(s): return s.jumlah == 0
+    def isFull(s): return s.jumlah == len(s.a)
+    def enqueue(s, x):
+        if s.isFull(): raise OverflowError("penuh")
+        s.a[(s.depan + s.jumlah) % len(s.a)] = x; s.jumlah += 1
+    def dequeue(s):
+        if s.isEmpty(): raise IndexError("kosong")
+        x, s.a[s.depan] = s.a[s.depan], None
+        s.depan = (s.depan + 1) % len(s.a); s.jumlah -= 1
+        return x
+    def front(s): return s.a[s.depan]
+q = Antrean(4)
+for x in "ABCD": q.enqueue(x)
+print(q.a, "penuh:", q.isFull())
+q.dequeue(); q.dequeue(); print(q.a)
+q.enqueue("E"); q.enqueue("F"); print(q.a, "paling depan:", q.front())`,
+      keluaran: `['A', 'B', 'C', 'D'] penuh: True
+[None, None, 'C', 'D']
+['E', 'F', 'C', 'D'] paling depan: C`,
+      catatan: 'E dan F menempati slot 0 dan 1 yang tadi dikosongkan A dan B. Itulah sifat berputarnya.'
+    },
+    {
+      petunjuk: `Perhatikan \`rear\`: apakah ia pernah turun lagi setelah data diambil?`,
+      bahasa: 'python',
+      kode: `UKURAN = 4
+a, depan, belakang = [None] * UKURAN, 0, 0
+for x in "ABCD": a[belakang] = x; belakang += 1
+for _ in range(3): a[depan] = None; depan += 1
+print(a, "| kosong", a.count(None), "slot, tetapi belakang =", belakang)
+print("tanpa modulo:", "ditolak, dikira penuh" if belakang == UKURAN else "masuk")
+a[belakang % UKURAN] = "E"; belakang += 1
+print("dengan modulo:", a)`,
+      keluaran: `[None, None, None, 'D'] | kosong 3 slot, tetapi belakang = 4
+tanpa modulo: ditolak, dikira penuh
+dengan modulo: ['E', None, None, 'D']`,
+      catatan: `Itulah *false full*: tiga slot kosong, tetapi antrean mengaku penuh. Modulo membuat indeks 4 kembali menjadi 0. Setelah memakai modulo, keadaan penuh harus diperiksa dengan \`belakang - depan == UKURAN\`, bukan dengan melihat \`belakang\` saja.`
+    },
+    {
+      petunjuk: `\`rear\` dipakai untuk menambah, \`front\` untuk mengambil. Satu kasus mudah terlupa: saat antrean menjadi kosong.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+typedef struct Node { int data; struct Node *next; } Node;
+Node *front = NULL, *rear = NULL;
+void enqueue(int x) {
+    Node *n = malloc(sizeof *n); n->data = x; n->next = NULL;
+    if (rear) rear->next = n; else front = n;
+    rear = n;
+}
+int dequeue(int *x) {
+    if (!front) return 0;
+    Node *n = front; *x = n->data; front = n->next;
+    if (!front) rear = NULL;          /* sering terlupa */
+    free(n); return 1;
+}
+int main(void) {
+    int x;
+    enqueue(1); enqueue(2);
+    while (dequeue(&x)) printf("%d ", x);
+    enqueue(3); dequeue(&x); printf("%d\\n", x);
+    return 0;
+}`,
+      keluaran: '1 2 3',
+      catatan: `Tanpa \`rear = NULL\`, \`rear\` menunjuk memori yang sudah dibebaskan, dan \`enqueue\` berikutnya merusak program.`
+    },
+    {
+      petunjuk: `Setiap \`pop(0)\` menggeser semua elemen yang tersisa.`,
+      bahasa: 'python',
+      kode: `import time
+from collections import deque
+def kuras(q, ambil):
+    a = time.perf_counter()
+    while q: ambil(q)
+    return time.perf_counter() - a
+t1 = kuras(list(range(50_000)), lambda q: q.pop(0))
+t2 = kuras(deque(range(50_000)), lambda q: q.popleft())
+print("deque lebih cepat:", t2 < t1, "| lebih dari 5 kali:", t1 / t2 > 5)`,
+      keluaran: 'deque lebih cepat: True | lebih dari 5 kali: True',
+      catatan: `Cetak \`t1\` dan \`t2\` untuk angka di komputermu. \`pop(0)\` O(n) per pengambilan sehingga totalnya O(n²), sedangkan \`popleft()\` O(1) sehingga totalnya O(n). Selisihnya makin besar kalau datanya makin banyak.`
+    },
+    {
+      petunjuk: 'Setiap langkah, tampilkan siapa yang diambil dan panjang antrean yang tersisa.',
+      bahasa: 'python',
+      kode: `from collections import deque
+antrean = deque(range(1, 5))
+while antrean:
+    kini = antrean.popleft()
+    print("melayani nomor", kini, "| menunggu", len(antrean))
+    if kini == 2: antrean.append(5); print("  pelanggan nomor 5 datang")`,
+      keluaran: `melayani nomor 1 | menunggu 3
+melayani nomor 2 | menunggu 2
+  pelanggan nomor 5 datang
+melayani nomor 3 | menunggu 2
+melayani nomor 4 | menunggu 1
+melayani nomor 5 | menunggu 0`,
+      catatan: 'Pelanggan 5 yang datang di tengah tetap dilayani terakhir. Itu yang dijamin FIFO.'
+    },
+    {
+      petunjuk: 'Pasangan dibandingkan dari bagian pertama. Lalu apa yang menentukan kalau tingkat kegawatannya sama?',
+      bahasa: 'python',
+      kode: `import heapq
+igd = []
+datang = [(3, "Rina"), (1, "Budi"), (2, "Sari"), (1, "Andi")]      # 1 = paling gawat
+for urutan, (gawat, nama) in enumerate(datang): heapq.heappush(igd, (gawat, urutan, nama))
+while igd:
+    gawat, _, nama = heapq.heappop(igd); print(gawat, nama)`,
+      keluaran: `1 Budi
+1 Andi
+2 Sari
+3 Rina`,
+      catatan: 'Nomor urutan kedatangan ditaruh di tengah. Tanpa itu, dua pasien setingkat akan diurutkan menurut **abjad nama**, dan Andi mendahului Budi yang datang lebih dulu.'
+    },
+    {
+      petunjuk: 'Gambar lima kotak, isi, ambil dari depan, lalu tunjuk kotak yang terbuang.',
+      jawab: `Jawaban yang baik menyentuh tiga hal:
+
+- Di antrean biasa, kotak di depan yang sudah kosong **tidak pernah dipakai lagi**
+- Menggeser semua isi ke depan bisa, tetapi mahal: O(n) setiap kali
+- \`%\` membuat kotak terakhir bersambung ke kotak pertama. Seperti jam: setelah angka 12 kembali ke 1.
+
+Uji pemahamannya: \`(4 + 1) % 5\` hasilnya berapa, dan kotak mana itu? Jawabannya 0, kotak pertama.`
+    }
   ]
 });
 
@@ -3122,6 +3482,140 @@ Untuk menegaskan **beda dengan array biasa**, pakai perbandingan singkat: array 
     'Di C++, tulis kode yang membuktikan bahwa `m["kunci"]` diam-diam menambah entri baru. Tampilkan `m.size()` sebelum dan sesudah membaca kunci yang belum ada.',
     'Buat program yang mendeteksi apakah sebuah array mengandung nilai kembar, memakai hash table. Kenapa cara ini O(n), sementara memeriksa dengan dua perulangan bersarang itu O(n²)?',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri tentang collision memakai analogi loker berlabel huruf. Targetnya, kamu bisa menyimpulkan sendiri kenapa hash function yang buruk membuat pencarian kembali menjadi O(n).'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setiap slot berisi daftar. Load factor adalah banyak data dibagi banyak slot.',
+      bahasa: 'python',
+      kode: `class Tabel:
+    def __init__(s, n=5): s.slot = [[] for _ in range(n)]; s.isi = 0
+    def _ember(s, k): return s.slot[sum(ord(c) * 31 ** i for i, c in enumerate(k)) % len(s.slot)]
+    def simpan(s, k, v):
+        for p in s._ember(k):
+            if p[0] == k: p[1] = v; return             # kunci lama: timpa
+        s._ember(k).append([k, v]); s.isi += 1
+    def ambil(s, k): return next((v for x, v in s._ember(k) if x == k), None)
+    def hapus(s, k):
+        e = s._ember(k)
+        for i, p in enumerate(e):
+            if p[0] == k: e.pop(i); s.isi -= 1; return True
+        return False
+    def cetak(s):
+        for i, e in enumerate(s.slot): print(i, e)
+        print("load factor %.2f" % (s.isi / len(s.slot)))
+t = Tabel()
+for n, v in (("Rina", 80), ("Budi", 75), ("Sari", 90), ("Tono", 60)): t.simpan(n, v)
+t.simpan("Budi", 88); t.cetak()
+print(t.ambil("Budi"), t.ambil("Joko"), t.hapus("Rina"), t.ambil("Rina"))`,
+      keluaran: `0 []
+1 [['Tono', 60]]
+2 []
+3 [['Budi', 88]]
+4 [['Rina', 80], ['Sari', 90]]
+load factor 0.80
+88 None True None`,
+      catatan: 'Yang sering terlupa: menyimpan kunci yang sudah ada harus **menimpa**, bukan menambah pasangan kedua.'
+    },
+    {
+      petunjuk: `Kalau semua nama panjangnya 4, berapa macam hasil \`strlen(kunci) % UKURAN\`?`,
+      bahasa: 'python',
+      kode: `nama = ["Rina", "Budi", "Sari", "Tono", "Joko", "Dewi", "Andi", "Lina", "Yuni", "Hadi"]
+UKURAN = 7
+def panjang(k): return len(k) % UKURAN
+def lebih_baik(k):
+    h = 0
+    for c in k: h = h * 31 + ord(c)
+    return h % UKURAN
+for f in (panjang, lebih_baik):
+    slot = [0] * UKURAN
+    for n in nama: slot[f(n)] += 1
+    print(f.__name__.ljust(11), slot, "terpanjang", max(slot))`,
+      keluaran: `panjang     [0, 0, 0, 0, 10, 0, 0] terpanjang 10
+lebih_baik  [1, 2, 2, 0, 0, 2, 3] terpanjang 3`,
+      catatan: 'Semua nama jatuh ke slot 4, jadi satu slot berisi rantai sepuluh simpul dan slot lainnya kosong. Mencari berarti menelusuri rantai itu satu per satu, persis linked list: O(n).'
+    },
+    {
+      petunjuk: 'Di C kamu butuh pemotong kata, fungsi hash, dan rantainya. Di Python semuanya sudah ada.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#define UKURAN 101
+typedef struct Kata { char teks[32]; int n; struct Kata *next; } Kata;
+Kata *tabel[UKURAN];
+unsigned hash(const char *s) { unsigned h = 0; while (*s) h = h * 31 + (unsigned char)*s++; return h % UKURAN; }
+void catat(const char *s) {
+    unsigned i = hash(s);
+    for (Kata *k = tabel[i]; k; k = k->next) if (!strcmp(k->teks, s)) { k->n++; return; }
+    Kata *k = malloc(sizeof *k);
+    snprintf(k->teks, sizeof k->teks, "%s", s); k->n = 1; k->next = tabel[i]; tabel[i] = k;
+}
+int main(void) {
+    char kalimat[] = "makan nasi lalu makan roti lalu makan lagi";
+    for (char *p = strtok(kalimat, " "); p; p = strtok(NULL, " ")) catat(p);
+    for (int i = 0; i < UKURAN; i++) for (Kata *k = tabel[i]; k; k = k->next) if (k->n > 1) printf("%s %d\\n", k->teks, k->n);
+    return 0;
+}`,
+      keluaran: `makan 3
+lalu 2`,
+      catatan: `Versi Python-nya tiga baris: \`n = {}\`, lalu \`for k in kalimat.split(): n[k] = n.get(k, 0) + 1\`. Pekerjaannya sama. Bedanya, di Python hash, rantai, dan pembesaran tabelnya sudah ditulis orang lain.`
+    },
+    {
+      petunjuk: 'Cari elemen yang **tidak ada** supaya yang terukur adalah keadaan terburuk.',
+      bahasa: 'python',
+      kode: `import time
+data = list(range(200_000)); himpunan = set(data)
+def ukur(wadah):
+    a = time.perf_counter()
+    for _ in range(100): -1 in wadah
+    return time.perf_counter() - a
+l, s = ukur(data), ukur(himpunan)
+print("set lebih cepat lebih dari 100 kali:", l / s > 100)`,
+      keluaran: 'set lebih cepat lebih dari 100 kali: True',
+      catatan: `Cetak \`l\` dan \`s\` untuk angkanya. List memeriksa 200.000 elemen setiap kali. Set menghitung satu hash, lalu melihat satu tempat.`
+    },
+    {
+      petunjuk: `Cetak \`size()\`, baca kunci yang belum ada, cetak lagi.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <map>
+#include <string>
+int main() {
+    std::map<std::string, int> m{{"apel", 3}};
+    std::cout << m.size() << "\\n";
+    int x = m["mangga"];                    // hanya bermaksud membaca
+    std::cout << x << " " << m.size() << "\\n";
+    std::cout << m.count("jeruk") << " " << m.size() << "\\n";
+}`,
+      keluaran: `1
+0 2
+0 2`,
+      catatan: `\`operator[]\` harus mengembalikan referensi, jadi kalau kuncinya belum ada, ia membuatnya dengan nilai 0. Untuk memeriksa saja, pakai \`count\`, \`find\`, atau \`contains\` (C++20).`
+    },
+    {
+      petunjuk: 'Untuk tiap elemen, tanyakan: "sudah pernah lihat?"',
+      bahasa: 'python',
+      kode: `def ada_kembar(a):
+    terlihat = set()
+    for x in a:
+        if x in terlihat: return True
+        terlihat.add(x)
+    return False
+print(ada_kembar([3, 1, 4, 1, 5]), ada_kembar([3, 1, 4]), ada_kembar([]))`,
+      keluaran: 'True False False',
+      catatan: 'Tiap elemen hanya diperiksa sekali dan pertanyaannya rata-rata O(1), jadi totalnya O(n). Dua perulangan bersarang membandingkan setiap pasangan: n(n − 1)/2 kali, yaitu O(n²). Bayarannya, cara hash memakai memori tambahan O(n).'
+    },
+    {
+      petunjuk: 'Mulai dari loker berlabel huruf pertama nama, lalu masukkan banyak orang berawalan sama.',
+      jawab: `Rangkaian yang membawa ke kesimpulannya:
+
+- Tas Andi di loker A, tas Budi di loker B. Mengambilnya sekali jalan: O(1).
+- Ani datang, dan loker A sudah terisi. Itu **collision**. Tasnya digantung di loker yang sama.
+- Bagaimana kalau semua orang bernama awalan A? Dua puluh lima loker kosong, dan satu loker berisi semua tas.
+- Mencari satu tas berarti memeriksa semuanya. Kembali ke O(n).
+
+Jadi yang menjamin kecepatan bukan lokernya, tetapi **cara membagi** yang merata.`
+    }
   ]
 });
 
@@ -4158,6 +4652,130 @@ Untuk **kasus hapus dengan dua anak**, pakai analogi **struktur organisasi**: se
     'Implementasikan penghapusan simpul untuk ketiga kasusnya. Uji dengan menghapus daun, simpul beranak satu, dan simpul beranak dua. Setiap kali, pastikan inorder-nya masih terurut.',
     'Buat fungsi yang mencari nilai terkecil dan terbesar dalam BST **tanpa** rekursi. Kenapa cukup terus ke satu arah saja?',
     'Uji pemahaman: jelaskan ulang dalam 5 menit dengan kata-katamu sendiri tentang kenapa BST bisa O(log n) tapi merosot jadi O(n). Peragakan dengan menggambar dua pohon berdampingan — satu dari data acak, satu dari data terurut.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang lebih kecil ke kiri, yang lebih besar ke kanan. Inorder: kiri, simpul, kanan.',
+      bahasa: 'python',
+      kode: `class Simpul:
+    def __init__(s, x): s.x, s.kiri, s.kanan = x, None, None
+def sisip(p, x):
+    if p is None: return Simpul(x)
+    if x < p.x: p.kiri = sisip(p.kiri, x)
+    elif x > p.x: p.kanan = sisip(p.kanan, x)
+    return p                                       # nilai kembar diabaikan
+def cari(p, x):
+    while p and p.x != x: p = p.kiri if x < p.x else p.kanan
+    return p is not None
+def inorder(p): return inorder(p.kiri) + [p.x] + inorder(p.kanan) if p else []
+akar = None
+for x in (50, 30, 70, 20, 40): akar = sisip(akar, x)
+print(inorder(akar), cari(akar, 40), cari(akar, 60))`,
+      keluaran: '[20, 30, 40, 50, 70] True False'
+    },
+    {
+      petunjuk: 'Base case-nya pohon kosong. Untuk daun, ada satu base case tambahan.',
+      bahasa: 'python',
+      kode: `class S:
+    def __init__(s, x, kiri=None, kanan=None): s.x, s.kiri, s.kanan = x, kiri, kanan
+def tinggi(p): return 0 if p is None else 1 + max(tinggi(p.kiri), tinggi(p.kanan))
+def jumlahSimpul(p): return 0 if p is None else 1 + jumlahSimpul(p.kiri) + jumlahSimpul(p.kanan)
+def jumlahDaun(p):
+    if p is None: return 0
+    if p.kiri is None and p.kanan is None: return 1
+    return jumlahDaun(p.kiri) + jumlahDaun(p.kanan)
+p = S(50, S(30, S(20), S(40)), S(70))
+print(tinggi(p), jumlahSimpul(p), jumlahDaun(p))`,
+      keluaran: '3 5 3',
+      catatan: 'Di sini tinggi dihitung dalam **simpul**: satu simpul bertinggi 1. Sebagian buku menghitung sisi, sehingga pohon kosong bernilai −1 dan satu simpul bernilai 0. Pastikan dulu yang dipakai dosenmu.'
+    },
+    {
+      petunjuk: 'Setiap angka baru selalu lebih besar dari semua yang sudah ada. Ke mana ia pergi?',
+      bahasa: 'python',
+      kode: `def tinggi_bst(data):
+    akar, tinggi = None, 0
+    for x in data:
+        if akar is None: akar = [x, None, None]; tinggi = 1; continue
+        p, dalam = akar, 1
+        while True:
+            sisi = 1 if x < p[0] else 2
+            dalam += 1
+            if p[sisi] is None: p[sisi] = [x, None, None]; break
+            p = p[sisi]
+        tinggi = max(tinggi, dalam)
+    return tinggi
+print("terurut:", tinggi_bst([10, 20, 30, 40, 50]))
+print("acak   :", tinggi_bst([30, 10, 40, 20, 50]))`,
+      keluaran: `terurut: 5
+acak   : 3`,
+      catatan: 'Data terurut selalu masuk ke kanan, jadi pohonnya menjadi garis lurus setinggi n. Data acak membagi dua sisi, sehingga tingginya mendekati log₂ n. Untuk 1.000.000 data, bedanya sejuta langkah melawan puluhan.'
+    },
+    {
+      petunjuk: 'Simpul 60 di bawah kiri 50 bisa saja lebih besar dari induknya sendiri. Batas mana yang ia langgar?',
+      bahasa: 'python',
+      kode: `class S:
+    def __init__(s, x, kiri=None, kanan=None): s.x, s.kiri, s.kanan = x, kiri, kanan
+def sah(p, bawah=float("-inf"), atas=float("inf")):
+    if p is None: return True
+    return bawah < p.x < atas and sah(p.kiri, bawah, p.x) and sah(p.kanan, p.x, atas)
+print(sah(S(50, S(30, S(20), S(40)), S(70))))
+print(sah(S(50, S(30, S(20), S(60)), S(70))))`,
+      keluaran: `True
+False`,
+      catatan: 'Pohon kedua lolos kalau hanya membandingkan induk dan anak (60 > 30), padahal 60 ada di sisi **kiri** 50. Batas yang dibawa turun menangkapnya: di situ nilainya wajib antara 30 dan 50.'
+    },
+    {
+      petunjuk: 'Beranak dua: ganti isinya dengan nilai terkecil di sisi kanan, lalu hapus nilai itu dari sana.',
+      bahasa: 'python',
+      kode: `class S:
+    def __init__(s, x): s.x, s.kiri, s.kanan = x, None, None
+def sisip(p, x):
+    if p is None: return S(x)
+    if x < p.x: p.kiri = sisip(p.kiri, x)
+    elif x > p.x: p.kanan = sisip(p.kanan, x)
+    return p
+def hapus(p, x):
+    if p is None: return None
+    if x < p.x: p.kiri = hapus(p.kiri, x)
+    elif x > p.x: p.kanan = hapus(p.kanan, x)
+    elif p.kiri is None: return p.kanan              # daun atau satu anak
+    elif p.kanan is None: return p.kiri
+    else:
+        q = p.kanan
+        while q.kiri: q = q.kiri                     # penerus inorder
+        p.x = q.x; p.kanan = hapus(p.kanan, q.x)
+    return p
+def inorder(p): return inorder(p.kiri) + [p.x] + inorder(p.kanan) if p else []
+akar = None
+for x in (50, 30, 70, 20, 40, 60, 80, 65): akar = sisip(akar, x)
+for x, ket in ((20, "daun"), (60, "anak satu"), (50, "anak dua")):
+    akar = hapus(akar, x); print("hapus", x, ket.ljust(9), inorder(akar), "akar", akar.x)`,
+      keluaran: `hapus 20 daun      [30, 40, 50, 60, 65, 70, 80] akar 50
+hapus 60 anak satu [30, 40, 50, 65, 70, 80] akar 50
+hapus 50 anak dua  [30, 40, 65, 70, 80] akar 65`,
+      catatan: 'Penerus inorder pasti tidak punya anak kiri, jadi menghapusnya selalu jatuh ke kasus yang mudah.'
+    },
+    {
+      petunjuk: 'Nilai yang lebih kecil dari suatu simpul selalu ada di sebelah mana?',
+      bahasa: 'python',
+      kode: `def ujung(p, sisi):
+    while p[sisi]: p = p[sisi]
+    return p[0]
+pohon = [50, [30, [20, None, None], [40, None, None]], [70, None, None]]      # [nilai, kiri, kanan]
+print("terkecil", ujung(pohon, 1), "| terbesar", ujung(pohon, 2))`,
+      keluaran: 'terkecil 20 | terbesar 70',
+      catatan: 'Semua yang lebih kecil dari sebuah simpul ada di kirinya. Kalau tidak ada anak kiri lagi, tidak ada yang lebih kecil. Sisi kanan tidak perlu dilihat. Biayanya setinggi pohon, dan pastikan pohonnya tidak kosong.'
+    },
+    {
+      petunjuk: 'Gambar pohon dari 4, 2, 6, 1, 3, 5, 7 dan dari 1, 2, 3, 4, 5, 6, 7.',
+      jawab: `Hitung langkah mencari 7 di keduanya: pohon pertama **3 langkah**, pohon kedua **7 langkah**. Isinya sama, bentuknya beda.
+
+Yang perlu tersampaikan:
+
+- Setiap langkah di pohon yang rimbun **membuang separuh** sisa data. Itulah log n.
+- Di pohon yang miring, setiap langkah hanya membuang satu. Itulah n.
+- Jadi O(log n) bukan sifat BST, melainkan sifat BST yang **seimbang**. Karena itu ada AVL dan red-black.`
+    }
   ]
 });
 
@@ -5156,6 +5774,134 @@ Cara menghafal yang paling ringkas untuk ujian: **lihat di mana root muncul di h
     'Buat fungsi inorder **tanpa rekursi** memakai stack manual. Bandingkan hasilnya dengan versi rekursif — kenapa keduanya bisa sama persis?',
     'Buat fungsi yang menampilkan pohon secara visual (miring 90 derajat) memakai traversal terbalik: kanan, induk, kiri, dengan indentasi sesuai kedalaman.',
     'Uji pemahaman: rancang peragaan 5 menit dengan menggambar garis mengelilingi pohon di kertas. Targetnya, kamu bisa menyimpulkan sendiri bahwa ketiga traversal cuma berbeda pada perjumpaan ke berapa simpul itu dicatat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Preorder mencatat sebelum turun, postorder sesudah kembali. Level order memakai antrean.',
+      bahasa: 'python',
+      kode: `from collections import deque
+class S:
+    def __init__(s, x): s.x, s.kiri, s.kanan = x, None, None
+def sisip(p, x):
+    if p is None: return S(x)
+    if x < p.x: p.kiri = sisip(p.kiri, x)
+    else: p.kanan = sisip(p.kanan, x)
+    return p
+def pre(p): return [p.x] + pre(p.kiri) + pre(p.kanan) if p else []
+def ino(p): return ino(p.kiri) + [p.x] + ino(p.kanan) if p else []
+def post(p): return post(p.kiri) + post(p.kanan) + [p.x] if p else []
+def level(p):
+    q, h = deque([p]), []
+    while q:
+        s = q.popleft(); h.append(s.x)
+        q.extend(a for a in (s.kiri, s.kanan) if a)
+    return h
+akar = None
+for x in (50, 30, 70, 20, 40, 60, 80): akar = sisip(akar, x)
+for f in (pre, ino, post, level): print(f.__name__.ljust(5), f(akar))`,
+      keluaran: `pre   [50, 30, 20, 40, 70, 60, 80]
+ino   [20, 30, 40, 50, 60, 70, 80]
+post  [20, 40, 30, 60, 80, 70, 50]
+level [50, 30, 70, 20, 40, 60, 80]`
+    },
+    {
+      petunjuk: 'Tentukan dulu tempat cucu: 1 dan 6 di bawah 3, 14 di bawah 10.',
+      bahasa: 'python',
+      kode: `pohon = (8, (3, (1, None, None), (6, None, None)), (10, None, (14, None, None)))
+def jalan(p, urut):
+    if not p: return []
+    b = {"N": [p[0]], "L": jalan(p[1], urut), "R": jalan(p[2], urut)}
+    return b[urut[0]] + b[urut[1]] + b[urut[2]]
+print("preorder ", jalan(pohon, "NLR"))
+print("inorder  ", jalan(pohon, "LNR"))
+print("postorder", jalan(pohon, "LRN"))`,
+      keluaran: `preorder  [8, 3, 1, 6, 10, 14]
+inorder   [1, 3, 6, 8, 10, 14]
+postorder [1, 6, 3, 14, 10, 8]`,
+      catatan: 'Pemeriksaan cepat: akar selalu **pertama** di preorder dan **terakhir** di postorder. Inorder BST harus terurut.'
+    },
+    {
+      petunjuk: 'Panjang antrean di awal putaran adalah banyaknya simpul di tingkat itu.',
+      bahasa: 'python',
+      kode: `from collections import deque
+pohon = (50, (30, (20, None, None), (40, None, None)), (70, None, (80, None, None)))
+q = deque([pohon])
+while q:
+    n = len(q)                        # dicatat SEBELUM antreannya bertambah
+    baris = []
+    for _ in range(n):
+        x, kiri, kanan = q.popleft(); baris.append(x)
+        q.extend(a for a in (kiri, kanan) if a)
+    print(baris)`,
+      keluaran: `[50]
+[30, 70]
+[20, 40, 80]`,
+      catatan: `Kalau \`len(q)\` dibaca terus di dalam perulangan, anak-anak yang baru masuk ikut terhitung dan semua tingkat tercampur.`
+    },
+    {
+      petunjuk: 'Setelah induknya dibebaskan, dari mana kamu tahu alamat anaknya?',
+      jawab: `Versi preorder memanggil \`free(p)\`, lalu membaca \`p->kiri\` dan \`p->kanan\`. Itu **membaca memori yang sudah dibebaskan** (*use after free*). Hasilnya tidak bisa ditebak: kadang tampak berhasil, kadang crash, kadang membebaskan alamat yang salah. Justru karena kadang berhasil, bug ini berbahaya. Kompilasi dengan \`-fsanitize=address\` supaya pasti terlihat.
+
+Perbaikannya hanya urutan. Bebaskan kedua anak dulu, baru induknya:`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+typedef struct S { int x; struct S *kiri, *kanan; } S;
+S *buat(int x, S *a, S *b) { S *p = malloc(sizeof *p); p->x = x; p->kiri = a; p->kanan = b; return p; }
+void hapus(S *p) {
+    if (!p) return;
+    hapus(p->kiri); hapus(p->kanan);
+    printf("bebas %d\\n", p->x);
+    free(p);
+}
+int main(void) { hapus(buat(50, buat(30, NULL, NULL), buat(70, NULL, NULL))); return 0; }`,
+      keluaran: `bebas 30
+bebas 70
+bebas 50`
+    },
+    {
+      petunjuk: 'Turun ke kiri sambil menumpuk. Kalau mentok, ambil satu, catat, lalu ke kanan.',
+      bahasa: 'python',
+      kode: `pohon = (50, (30, (20, None, None), (40, None, None)), (70, (60, None, None), (80, None, None)))
+def rekursif(p): return rekursif(p[1]) + [p[0]] + rekursif(p[2]) if p else []
+def tanpa_rekursi(p):
+    tumpukan, hasil = [], []
+    while p or tumpukan:
+        while p: tumpukan.append(p); p = p[1]
+        p = tumpukan.pop(); hasil.append(p[0]); p = p[2]
+    return hasil
+print(tanpa_rekursi(pohon), tanpa_rekursi(pohon) == rekursif(pohon))`,
+      keluaran: '[20, 30, 40, 50, 60, 70, 80] True',
+      catatan: 'Keduanya sama karena rekursi sebenarnya juga memakai stack, yaitu *call stack* milik program. Di sini kita hanya memegang stack-nya sendiri.'
+    },
+    {
+      petunjuk: 'Kepala dimiringkan ke kiri: yang kanan ada di atas.',
+      bahasa: 'python',
+      kode: `pohon = (50, (30, (20, None, None), (40, None, None)), (70, (60, None, None), (80, None, None)))
+def gambar(p, dalam=0):
+    if not p: return
+    gambar(p[2], dalam + 1)
+    print("    " * dalam + str(p[0]))
+    gambar(p[1], dalam + 1)
+gambar(pohon)`,
+      keluaran: `        80
+    70
+        60
+50
+        40
+    30
+        20`
+    },
+    {
+      petunjuk: 'Garisnya melewati setiap simpul tiga kali: dari kiri, dari bawah, dan dari kanan.',
+      jawab: `Gambar garis yang mulai di sebelah kiri akar, lalu mengelilingi pohon berlawanan arah jarum jam sambil menempel di setiap simpul. Setiap simpul dijumpai **tiga kali**:
+
+- Dicatat di perjumpaan pertama (sisi kiri simpul) → **preorder**
+- Dicatat di perjumpaan kedua (di bawah simpul) → **inorder**
+- Dicatat di perjumpaan ketiga (sisi kanan simpul) → **postorder**
+
+Jalannya sama persis. Yang berbeda hanya kapan kamu menulis angkanya. Di kode pun begitu: ketiganya hanya beda letak satu baris \`print\`.`
+    }
   ]
 });
 
@@ -6023,6 +6769,105 @@ Peragaan yang efektif di kelas: buat max-heap dari 5 angka di papan tulis, lalu 
     'Buat program yang mencari **10 nilai terbesar** dari 500.000 data acak dengan dua cara: mengurutkan semuanya, dan memakai heap berukuran tetap 10. Bandingkan waktunya.',
     'Buat simulasi antrean IGD memakai priority queue dengan pasangan (tingkat kegawatan, nama pasien). Masukkan pasien tidak berurutan, lalu pastikan yang paling gawat keluar duluan.',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri tentang beda heap dan BST. Peragakan dengan menggambar keduanya berdampingan dari data yang sama, lalu tunjukkan bahwa inorder BST terurut sedangkan array heap tidak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Anak dari indeks i ada di 2i + 1 dan 2i + 2. Induknya di (i − 1) / 2 dibulatkan ke bawah.',
+      bahasa: 'python',
+      kode: `class MinHeap:
+    def __init__(s): s.a = []
+    def lihatTerkecil(s): return s.a[0]
+    def sisip(s, x):
+        s.a.append(x); i = len(s.a) - 1
+        while i and s.a[i] < s.a[(i - 1) // 2]:                    # naik
+            j = (i - 1) // 2; s.a[i], s.a[j] = s.a[j], s.a[i]; i = j
+    def ambilTerkecil(s):
+        kecil, akhir = s.a[0], s.a.pop()
+        if s.a:
+            s.a[0] = akhir; i = 0
+            while True:                                            # turun
+                j = min((k for k in (2*i + 1, 2*i + 2) if k < len(s.a)), key=lambda k: s.a[k], default=None)
+                if j is None or s.a[i] <= s.a[j]: break
+                s.a[i], s.a[j] = s.a[j], s.a[i]; i = j
+        return kecil
+h = MinHeap()
+for x in (40, 10, 30, 50, 20): h.sisip(x)
+print(h.a, "terurut:", h.a == sorted(h.a))
+print([h.ambilTerkecil() for _ in range(5)])`,
+      keluaran: `[10, 20, 30, 50, 40] terurut: False
+[10, 20, 30, 40, 50]`,
+      catatan: 'Isi arraynya tidak terurut. Yang dijamin hanya setiap induk tidak lebih besar dari anaknya, sehingga yang terkecil pasti di indeks 0.'
+    },
+    {
+      petunjuk: 'Cari semua tempat yang membandingkan dua elemen.',
+      jawab: `Cukup balik **pembandingnya**: \`<\` menjadi \`>\` saat naik, dan memilih anak yang **terbesar** saat turun. Rumus indeks, cara menyisip, dan cara mengambil tidak berubah, karena semuanya hanya bergantung pada bentuk pohon, bukan pada arah urutannya.
+
+Jalan pintas di Python: simpan nilai negatifnya di min-heap, lalu negatifkan lagi saat diambil.`,
+      bahasa: 'python',
+      kode: `import heapq
+h = []
+for x in (40, 10, 30, 50, 20): heapq.heappush(h, -x)
+print([-heapq.heappop(h) for _ in range(5)])`,
+      keluaran: '[50, 40, 30, 20, 10]'
+    },
+    {
+      petunjuk: 'Berhenti di mana? Simpul mana yang tidak punya anak?',
+      bahasa: 'python',
+      kode: `def min_heap(a):
+    return all(a[i] <= a[j] for i in range(len(a)) for j in (2*i + 1, 2*i + 2) if j < len(a))
+print(min_heap([10, 20, 30, 50, 40]), min_heap([10, 20, 30, 15, 40]), min_heap([]))`,
+      keluaran: 'True False True',
+      catatan: 'Array kedua gagal di indeks 3: nilainya 15, padahal induknya 20. Cukup memeriksa induk dengan anak, karena kalau setiap pasangan benar, seluruh jalur ke bawah ikut benar.'
+    },
+    {
+      petunjuk: 'Yang keluar pertama selalu yang terkecil dari **semua** yang tersisa.',
+      bahasa: 'python',
+      kode: `import heapq
+def heap_sort(data):
+    h = []
+    for x in data: heapq.heappush(h, x)
+    return [heapq.heappop(h) for _ in range(len(h))]
+print(heap_sort([40, 10, 30, 50, 20, 10]))`,
+      keluaran: '[10, 10, 20, 30, 40, 50]',
+      catatan: 'Terurut otomatis karena setiap pengambilan memberi yang terkecil dari sisanya. Ada n penyisipan dan n pengambilan, masing-masing paling banyak setinggi heap yaitu log₂ n, jadi totalnya O(n log n). Berbeda dari quicksort, kasus terburuknya tetap sama.'
+    },
+    {
+      petunjuk: 'Simpan sepuluh terbesar di **min**-heap. Yang terkecil dari sepuluh itu ada di puncak dan paling mudah disingkirkan.',
+      bahasa: 'python',
+      kode: `import heapq, random, time
+random.seed(1)
+data = [random.random() for _ in range(500_000)]
+a = time.perf_counter(); cara1 = sorted(data, reverse=True)[:10]; t1 = time.perf_counter() - a
+a = time.perf_counter()
+h = data[:10]; heapq.heapify(h)
+for x in data[10:]:
+    if x > h[0]: heapq.heapreplace(h, x)
+cara2 = sorted(h, reverse=True); t2 = time.perf_counter() - a
+print("hasil sama:", cara1 == cara2, "| heap lebih cepat:", t2 < t1)`,
+      keluaran: 'hasil sama: True | heap lebih cepat: True',
+      catatan: `Mengurutkan semuanya O(n log n). Heap berukuran k = 10 hanya O(n log k), dan memorinya cuma sepuluh angka, jadi bisa dipakai untuk data yang mengalir tanpa henti. Cetak \`t1\` dan \`t2\` untuk selisihnya.`
+    },
+    {
+      petunjuk: 'Sama seperti di topik queue: siapkan pemutus untuk kegawatan yang sama.',
+      bahasa: 'python',
+      kode: `import heapq
+h = []
+for i, (g, nama) in enumerate([(4, "Tono"), (2, "Rina"), (1, "Budi"), (2, "Joko")]): heapq.heappush(h, (g, i, nama))
+print([(g, n) for g, _, n in (heapq.heappop(h) for _ in range(4))])`,
+      keluaran: `[(1, 'Budi'), (2, 'Rina'), (2, 'Joko'), (4, 'Tono')]`,
+      catatan: 'Rina mendahului Joko karena datang lebih dulu, walaupun kegawatannya sama. Heap sendiri **tidak menjamin** urutan untuk nilai yang sama, jadi nomor kedatangannya harus ikut disimpan.'
+    },
+    {
+      petunjuk: 'Pakai data 40, 10, 30, 50, 20 untuk keduanya.',
+      jawab: `| | BST | Min-heap |
+|---|---|---|
+| Aturan | kiri < induk < kanan | induk ≤ kedua anak |
+| Dibaca berurutan | inorder: 10 20 30 40 50 | array: 10 20 30 50 40 |
+| Paling cepat untuk | mencari nilai apa pun | mengambil yang terkecil |
+| Bentuk | bisa miring | selalu rapat, muat di array |
+
+Kalimat kuncinya: BST mengatur **kiri dan kanan**, heap hanya mengatur **atas dan bawah**. Jadi di heap, mencari angka 40 tetap harus memeriksa semuanya.`
+    }
   ]
 });
 
@@ -7151,6 +7996,140 @@ Terakhir, tunjukkan bahwa **BFS dan DFS cuma berbeda satu baris**: queue diganti
     'Buat fungsi yang menghitung berapa **komponen terhubung** yang ada dalam sebuah graph. Petunjuk: jalankan DFS dari setiap vertex yang belum dikunjungi, lalu hitung berapa kali DFS dipanggil.',
     'Sengaja catat edge hanya satu arah pada graph undirected, lalu jalankan BFS. Vertex mana yang jadi terlewat, dan kenapa? Setelah itu perbaiki.',
     'Uji pemahaman: rancang peragaan 5 menit memakai peta pertemanan kelas untuk menjelaskan BFS dan DFS. Targetnya, kamu bisa menyimpulkan sendiri kenapa BFS memberi jalur terpendek sedangkan DFS tidak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu-satunya beda BFS dan DFS adalah wadahnya: antrean atau tumpukan.',
+      bahasa: 'python',
+      kode: `from collections import deque
+sisi = [(0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)]
+M = [[0] * 6 for _ in range(6)]
+for a, b in sisi: M[a][b] = M[b][a] = 1
+def bfs(s):
+    lihat, q, urut = {s}, deque([s]), []
+    while q:
+        v = q.popleft(); urut.append(v)
+        for t in range(6):
+            if M[v][t] and t not in lihat: lihat.add(t); q.append(t)
+    return urut
+def dfs(v, lihat=None):
+    lihat = lihat if lihat is not None else []
+    lihat.append(v)
+    for t in range(6):
+        if M[v][t] and t not in lihat: dfs(t, lihat)
+    return lihat
+print("BFS", bfs(0)); print("DFS", dfs(0))`,
+      keluaran: `BFS [0, 1, 2, 3, 4, 5]
+DFS [0, 1, 3, 5, 4, 2]`,
+      catatan: 'BFS menghabiskan semua tetangga berjarak 1 dulu (1 dan 2), baru jarak 2. DFS masuk sedalam mungkin lewat 1 dan 3 sampai 5, sehingga 2 baru dikunjungi paling akhir.'
+    },
+    {
+      petunjuk: 'Matriks menyimpan semua kemungkinan pasangan. Berapa kotaknya untuk 1.000 vertex?',
+      bahasa: 'python',
+      kode: `from collections import defaultdict
+sisi = [(0, 1), (0, 2), (1, 3), (2, 4), (3, 5), (4, 5)]
+tetangga = defaultdict(list)
+for a, b in sisi: tetangga[a].append(b); tetangga[b].append(a)
+print(dict(tetangga))
+V, E = 1000, 20
+print("matriks:", V * V, "kotak | list:", V, "kepala +", 2 * E, "catatan")`,
+      keluaran: `{0: [1, 2], 1: [0, 3], 2: [0, 4], 3: [1, 5], 4: [2, 5], 5: [3, 4]}
+matriks: 1000000 kotak | list: 1000 kepala + 40 catatan`,
+      catatan: 'Matriks menyediakan sejuta kotak, dan hanya 40 yang berisi 1. Adjacency list menyimpan yang ada saja: O(V + E). Matriks baru layak kalau graph-nya padat, atau kalau kamu sangat sering bertanya "apakah a dan b terhubung?".'
+    },
+    {
+      petunjuk: 'Ikuti lingkaran tiga vertex dengan tangan. Kapan antreannya kosong?',
+      jawab: 'Programnya **tidak pernah selesai**. Vertex 0 memasukkan 1, lalu 1 memasukkan 0 lagi, dan seterusnya. Antreannya terus memanjang sampai memori habis.',
+      bahasa: 'python',
+      kode: `from collections import deque
+G = {0: [1, 2], 1: [0, 2], 2: [0, 1]}
+q, langkah = deque([0]), 0
+while q and langkah < 12:                 # pengaman, tanpa ini tidak berhenti
+    q.extend(G[q.popleft()]); langkah += 1
+print("setelah", langkah, "langkah, panjang antrean", len(q))`,
+      keluaran: 'setelah 12 langkah, panjang antrean 13',
+      catatan: `Di pohon, \`visited\` tidak wajib kalau kamu hanya turun dari induk ke anak. Di graph wajib, karena bisa ada jalan kembali. Tandai vertex saat **dimasukkan** ke antrean, bukan saat dikeluarkan, supaya tidak masuk dua kali.`
+    },
+    {
+      petunjuk: 'Jarak tetangga adalah jarak vertex ini ditambah 1.',
+      bahasa: 'python',
+      kode: `from collections import deque
+G = {0: [1, 2], 1: [0, 3], 2: [0], 3: [1, 4], 4: [3], 5: []}
+jarak, q = {0: 0}, deque([0])
+while q:
+    v = q.popleft()
+    for t in G[v]:
+        if t not in jarak: jarak[t] = jarak[v] + 1; q.append(t)
+for v in G: print(v, jarak.get(v, "tidak terhubung"))`,
+      keluaran: `0 0
+1 1
+2 1
+3 2
+4 3
+5 tidak terhubung`,
+      catatan: `Kamus \`jarak\` sekaligus berperan sebagai \`visited\`. Cara ini hanya benar kalau semua edge dianggap sama panjang. Kalau berbobot, pakai Dijkstra.`
+    },
+    {
+      petunjuk: 'Ganti jarak dengan "aku datang dari mana".',
+      bahasa: 'python',
+      kode: `from collections import deque
+def jalur(G, awal, tujuan):
+    asal, q = {awal: None}, deque([awal])
+    while q:
+        v = q.popleft()
+        if v == tujuan: break
+        for t in G[v]:
+            if t not in asal: asal[t] = v; q.append(t)
+    if tujuan not in asal: return None
+    h = [tujuan]
+    while asal[h[-1]] is not None: h.append(asal[h[-1]])
+    return h[::-1]
+G = {0: [1, 2], 1: [0, 3], 2: [0, 4], 3: [1, 5], 4: [2, 5], 5: [3, 4], 6: []}
+print(jalur(G, 0, 5), jalur(G, 0, 0), jalur(G, 0, 6))`,
+      keluaran: '[0, 1, 3, 5] [0] None',
+      catatan: 'Ada dua jalur terpendek dari 0 ke 5. Yang ditemukan bergantung pada urutan tetangganya, dan keduanya sama-sama benar.'
+    },
+    {
+      petunjuk: 'Satu kali DFS menghabiskan satu kelompok yang saling terhubung.',
+      bahasa: 'python',
+      kode: `G = {0: [1], 1: [0], 2: [3, 4], 3: [2], 4: [2], 5: []}
+lihat, kelompok = set(), []
+def dfs(v, k):
+    lihat.add(v); k.append(v)
+    for t in G[v]:
+        if t not in lihat: dfs(t, k)
+for v in G:
+    if v not in lihat: kelompok.append([]); dfs(v, kelompok[-1])
+print(len(kelompok), "komponen:", kelompok)`,
+      keluaran: '3 komponen: [[0, 1], [2, 3, 4], [5]]',
+      catatan: 'Vertex 5 yang sendirian tetap dihitung satu komponen.'
+    },
+    {
+      petunjuk: 'Vertex mana yang hanya bisa dicapai lewat arah yang tidak tercatat?',
+      bahasa: 'python',
+      kode: `from collections import deque
+def bfs(G, s):
+    l, q = [s], deque([s])
+    while q:
+        for t in G[q.popleft()]:
+            if t not in l: l.append(t); q.append(t)
+    return l
+sisi = [(0, 1), (2, 1), (2, 3)]
+satu, dua = {v: [] for v in range(4)}, {v: [] for v in range(4)}
+for a, b in sisi: satu[a].append(b); dua[a].append(b); dua[b].append(a)
+print("satu arah:", bfs(satu, 0)); print("dua arah :", bfs(dua, 0))`,
+      keluaran: `satu arah: [0, 1]
+dua arah : [0, 1, 2, 3]`,
+      catatan: 'Vertex 2 dan 3 terlewat. Edge (2, 1) hanya tercatat di daftar milik 2, jadi dari 1 tidak ada jalan ke 2. Bug ini licik karena **kadang** hasilnya benar, tergantung urutan menulis edge. Di matriks, tandanya mudah dilihat: matriksnya tidak simetris.'
+    },
+    {
+      petunjuk: 'Minta satu orang menyebarkan kabar dengan dua cara.',
+      jawab: `**BFS**: kabar dari kamu ke semua temanmu, lalu ke teman mereka. Setiap putaran, kabarnya menjauh tepat satu langkah. Jadi saat seseorang **pertama kali** mendengar, itulah jarak terdekatnya.
+
+**DFS**: kamu memberi tahu satu teman, ia memberi tahu satu temannya, dan terus begitu sampai mentok, baru kembali. Seseorang yang sebenarnya temanmu langsung bisa saja mendengarnya lewat lima orang.
+
+Kesimpulannya: BFS menjamin jalur terpendek karena ia tidak pernah memeriksa jarak 3 sebelum semua jarak 2 habis. DFS tidak punya jaminan itu. Dan jaminan BFS hanya berlaku kalau semua langkah dianggap sama jauhnya.`
+    }
   ]
 });
 
@@ -7656,5 +8635,70 @@ Aku memasukkan 1 sampai 10 ke kedua pohon untuk catatan ini. BST biasa setinggi 
     'Berapa tinggi maksimum pohon AVL dengan 7 simpul? Gambarkan yang paling miring tetapi masih sah.',
     'B-tree dengan 200 anak per simpul: berapa tingkat untuk menampung 8 juta kunci?',
     'Aplikasimu 95% membaca dan 5% menulis di memori. Pilih AVL atau red-black, dan beri alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setelah tiap penyisipan, hitung tinggi kiri dikurangi tinggi kanan dari bawah ke atas. Cari yang menjadi 2.',
+      jawab: `Rotasi terjadi satu kali, saat menyisipkan **5**. Sebelumnya pohonnya 50 dengan anak 25 dan 75, lalu 25 punya anak 10 dan 30.
+
+Setelah 5 masuk di bawah 10:
+
+- simpul 10: faktor 1, masih sah
+- simpul 25: tinggi kiri 2, kanan 1, faktor 1, masih sah
+- simpul 50: tinggi kiri **3**, kanan **1**, faktor **2**, melanggar
+
+Beratnya di kiri dari anak kiri, jadi ini kasus **LL**, dan cukup satu rotasi ke kanan pada 50. Akar baru: 25, dengan anak kiri 10 (beranak 5) dan anak kanan 50 (beranak 30 dan 75). Angka 30 pindah dari 25 ke 50, dan itu sah karena 25 < 30 < 50.`
+    },
+    {
+      petunjuk: 'Tulis inorder sebelum dan sesudah rotasi dengan tiga subpohon A, B, C.',
+      jawab: `Rotasi ke kanan pada y yang anak kirinya x:
+
+- Sebelum: y punya kiri x (dengan A dan B) dan kanan C. Inorder: **A x B y C**
+- Sesudah: x punya kiri A dan kanan y (dengan B dan C). Inorder: **A x B y C**
+
+Urutannya sama persis, jadi kalau tadinya terurut, sekarang tetap terurut. Yang pindah induk hanya B, dan isinya memang di antara x dan y.`,
+      bahasa: 'python',
+      kode: `def inorder(p): return inorder(p[1]) + [p[0]] + inorder(p[2]) if p else []
+def putar_kanan(y): x = y[1]; return (x[0], x[1], (y[0], x[2], y[2]))
+s = lambda n: (n, None, None)
+p = (50, (25, (10, s(5), None), s(30)), s(75))
+print(inorder(p)); print(inorder(putar_kanan(p)), "akar", putar_kanan(p)[0])`,
+      keluaran: `[5, 10, 25, 30, 50, 75]
+[5, 10, 25, 30, 50, 75] akar 25`
+    },
+    {
+      petunjuk: 'Balik pertanyaannya: paling sedikit berapa simpul untuk AVL setinggi h?',
+      jawab: `Jawabannya **4 tingkat** (dihitung dalam simpul), atau 3 kalau dihitung dalam sisi.
+
+Simpul paling sedikit untuk tinggi h mengikuti N(h) = 1 + N(h − 1) + N(h − 2), karena kedua sisi hanya boleh beda satu: N(1) = 1, N(2) = 2, N(3) = 4, **N(4) = 7**, N(5) = 12. Jadi 7 simpul cukup untuk tinggi 4 dan belum cukup untuk tinggi 5.
+
+Contoh paling miring yang sah: akar 5; kiri 3 (kiri 2 dengan anak 1, kanan 4); kanan 6 (dengan anak kanan 7).`,
+      bahasa: 'python',
+      kode: `def tinggi(p): return 1 + max(tinggi(p[1]), tinggi(p[2])) if p else 0
+def avl(p): return not p or abs(tinggi(p[1]) - tinggi(p[2])) < 2 and avl(p[1]) and avl(p[2])
+def inorder(p): return inorder(p[1]) + [p[0]] + inorder(p[2]) if p else []
+s = lambda n: (n, None, None)
+p = (5, (3, (2, s(1), None), s(4)), (6, None, s(7)))
+print(inorder(p), "tinggi", tinggi(p), "AVL:", avl(p))`,
+      keluaran: '[1, 2, 3, 4, 5, 6, 7] tinggi 4 AVL: True'
+    },
+    {
+      petunjuk: 'Setiap tingkat mengalikan jumlah cabangnya dengan 200.',
+      jawab: `Simpul dengan 200 anak menyimpan 199 kunci. Kalau semua simpul penuh, h tingkat memuat 200^h − 1 kunci:
+
+- 2 tingkat: 39.999
+- 3 tingkat: **7.999.999**
+- 4 tingkat: sekitar 1,6 miliar
+
+Jadi 3 tingkat hampir pas: kurang **satu** kunci dari 8 juta. Jawaban yang ketat adalah **4 tingkat**, dan jawaban kira-kira "tiga" juga masuk akal. Dalam praktik, simpulnya tidak pernah penuh semua, jadi 4 memang lebih realistis. Tingkat atas biasanya sudah ada di memori, sehingga yang dibaca dari disk hanya satu atau dua.`
+    },
+    {
+      petunjuk: 'Bandingkan tinggi pohon dan banyaknya rotasi.',
+      jawab: `Pilih **AVL**. Aturan seimbangnya lebih ketat, tingginya paling banyak sekitar 1,44 log₂ n, sedangkan red-black sampai 2 log₂ n. Jadi pencariannya sedikit lebih pendek, dan 95% pekerjaanmu adalah mencari.
+
+Harganya, AVL lebih sering merapikan diri saat menulis, tetapi tulisannya hanya 5%.
+
+Jawaban red-black juga bisa diterima kalau alasannya jelas: ia sudah tersedia di pustaka (\`std::map\`, \`TreeMap\`), dan selisihnya di memori sering kecil. Kalau tidak butuh data terurut, hash table lebih cepat daripada keduanya.`
+    }
   ]
 });

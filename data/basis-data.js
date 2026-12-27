@@ -280,6 +280,54 @@ Kalau tanpa pustakawan, dua orang bisa mengambil buku terakhir yang sama secara 
     'Buat basis data bernama latihan_toko, pilih basis data tersebut, lalu buktikan bahwa kamu sudah berada di dalamnya dengan SELECT DATABASE().',
     'Jalankan SHOW DATABASES; lalu catat basis data bawaan yang muncul. Cari tahu fungsi information_schema, dan jelaskan kenapa ia tidak boleh dihapus.',
     'Sebuah berkas Excel penjualan memuat kolom: nama_pelanggan, alamat, nama_barang, harga. Tunjukkan satu contoh nyata anomali penyisipan dan satu contoh anomali penghapusan yang bisa terjadi pada berkas itu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu adalah datanya, yang lain adalah programnya.',
+      jawab: `**Basis data** adalah kumpulan data yang saling berhubungan dan disimpan teratur. Contohnya data mahasiswa, mata kuliah, dan nilai di satu kampus.
+
+**DBMS** adalah perangkat lunak yang mengelolanya: menyimpan, mencari, mengamankan, dan mengatur akses bersama. Contohnya MySQL, PostgreSQL, dan Oracle.
+
+Perumpamaannya: basis data adalah isi perpustakaan, DBMS adalah pustakawannya.`
+    },
+    {
+      petunjuk: 'Tanyakan apa yang terjadi di spreadsheet kalau alamat satu pelanggan muncul di 50 baris.',
+      jawab: `- **Redundansi**: di DBMS alamat pelanggan disimpan sekali di tabelnya sendiri, dan tabel lain cukup menunjuk kodenya. Di spreadsheet, alamatnya disalin di setiap baris penjualan.
+- **Inkonsistensi**: karena hanya ada satu salinan, alamat tidak mungkin berbeda antarbaris. Aturan seperti \`UNIQUE\` dan \`CHECK\` juga ditegakkan oleh DBMS, bukan oleh ketelitian orang.
+- **Anomali**: tabel yang terpisah membuat pelanggan bisa didaftarkan sebelum membeli, dan pesanannya bisa dihapus tanpa menghilangkan pelanggannya. \`FOREIGN KEY\` menolak pesanan untuk pelanggan yang tidak ada.
+
+DBMS tidak otomatis menghapus ketiga masalah itu. Tabel yang dirancang buruk tetap bisa mengalaminya.`
+    },
+    {
+      petunjuk: `Tiga perintah, dan jangan lewatkan \`USE\`.`,
+      bahasa: 'sql',
+      kode: `CREATE DATABASE latihan_toko;
+USE latihan_toko;
+SELECT DATABASE();
+DROP DATABASE latihan_toko;`,
+      keluaran: `+--------------+
+| DATABASE()   |
++--------------+
+| latihan_toko |
++--------------+`,
+      catatan: `Sebelum \`USE\`, \`SELECT DATABASE()\` menghasilkan \`NULL\`. Baris terakhir hanya membersihkan percobaannya.`
+    },
+    {
+      petunjuk: `Bacalah isinya: \`SELECT table_name FROM information_schema.tables LIMIT 5;\``,
+      jawab: `Bawaan MySQL ada empat: \`information_schema\`, \`mysql\`, \`performance_schema\`, dan \`sys\`.
+
+\`information_schema\` berisi **data tentang data**: daftar tabel, kolom, tipe, kunci, dan hak akses. Isinya hanya bisa dibaca dan dibuat langsung oleh server saat ditanya, jadi server menolak kalau kamu mencoba menghapusnya. Banyak alat, termasuk phpMyAdmin, membacanya untuk menampilkan struktur tabelmu.
+
+Yang benar-benar berbahaya kalau diubah sembarangan adalah basis data \`mysql\`, karena akun dan hak aksesnya ada di sana.`
+    },
+    {
+      petunjuk: 'Coba masukkan barang yang belum pernah terjual. Lalu hapus satu-satunya penjualan seorang pelanggan.',
+      jawab: `**Anomali penyisipan**: toko mendapat barang baru "Lampu meja, 85.000" yang belum laku. Tidak ada barisnya kecuali kolom pelanggan dikosongkan atau diisi nama palsu.
+
+**Anomali penghapusan**: Sari hanya pernah membeli satu kali. Begitu baris penjualannya dihapus, nama dan alamat Sari ikut hilang, begitu juga harga barangnya kalau hanya ia yang pernah membelinya.
+
+Penyebabnya sama: satu baris menyimpan fakta tentang tiga hal sekaligus, yaitu pelanggan, barang, dan penjualan.`
+    }
   ]
 });
 
@@ -591,6 +639,80 @@ Cara cepat menguji kunci: bayangkan **baris kedua** yang wajar, lalu tanyakan ap
     'Jelaskan kenapa PRIMARY KEY (nim, kode_mk) pada tabel KRS lebih tepat daripada menambahkan kolom id tersendiri. Apa yang dicegah oleh kunci gabungan itu?',
     'Sebuah tabel nilai memuat 10 baris, 3 di antaranya kolom nilai-nya NULL. Berapa hasil COUNT(*), COUNT(nilai), dan bagaimana AVG(nilai) menghitung pembaginya? Jelaskan selisihnya.',
     'Rancang tabel buku dan peminjaman untuk perpustakaan, tentukan primary key dan foreign key-nya, lalu tuliskan satu contoh baris yang akan ditolak DBMS beserta alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Candidate key tidak boleh punya kolom yang bisa dibuang.',
+      jawab: `- **Super key yang bukan candidate key**: (NIM, Nama). Ia unik, tetapi Nama bisa dibuang dan sisanya tetap unik.
+- **Dua candidate key**: NIM, dan Email kalau setiap mahasiswa wajib punya email yang berbeda.
+- **Primary key**: NIM. Ia selalu ada, tidak berubah, dan pendek. Email bisa diganti pemiliknya, dan setiap perubahan harus menjalar ke semua tabel yang menunjuknya.
+
+Email yang tidak dipilih menjadi *alternate key*, dan diberi \`UNIQUE\`.`
+    },
+    {
+      petunjuk: 'Buat tabel induknya lebih dulu, lalu sisipkan kode dosen yang tidak ada.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE dosen (nip CHAR(5) PRIMARY KEY, nama VARCHAR(50) NOT NULL);
+CREATE TABLE mata_kuliah (
+  kode_mk CHAR(6) PRIMARY KEY,
+  nama_mk VARCHAR(50) NOT NULL,
+  nip     CHAR(5) NOT NULL,
+  FOREIGN KEY (nip) REFERENCES dosen(nip)
+);
+INSERT INTO dosen VALUES ('D001', 'Dosen A');
+INSERT INTO mata_kuliah VALUES ('MK001', 'Basis Data', 'D001');
+INSERT INTO mata_kuliah VALUES ('MK002', 'Algoritma', 'D999');
+SELECT * FROM mata_kuliah;`,
+      keluaran: `ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (\`latihan\`.\`mata_kuliah\`, CONSTRAINT \`mata_kuliah_ibfk_1\` FOREIGN KEY (\`nip\`) REFERENCES \`dosen\` (\`nip\`))
++---------+------------+------+
+| kode_mk | nama_mk    | nip  |
++---------+------------+------+
+| MK001   | Basis Data | D001 |
++---------+------------+------+`,
+      catatan: 'Error 1452 berarti baris anak menunjuk induk yang tidak ada. Hanya MK001 yang tersimpan.'
+    },
+    {
+      petunjuk: 'Tanpa kunci gabungan, apa yang terjadi kalau tombol simpan tertekan dua kali?',
+      jawab: `Yang membuat satu baris KRS unik memang **pasangannya**: mahasiswa siapa, mata kuliah apa. Kunci gabungan mencegah satu mahasiswa tercatat dua kali di mata kuliah yang sama.
+
+Kalau diganti kolom \`id\` saja, baris kembar akan diterima dengan id berbeda, dan SKS-nya terhitung dua kali. Kolom \`id\` tetap boleh dipakai, misalnya karena framework memintanya, **asalkan** ditambah \`UNIQUE (nim, kode_mk)\`.
+
+Kalau mahasiswa boleh mengulang mata kuliah, tambahkan semester ke dalam kuncinya.`
+    },
+    {
+      petunjuk: `Hanya \`COUNT(*)\` yang menghitung baris. Yang lain menghitung nilai.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE nilai (id INT PRIMARY KEY, nilai INT NULL);
+INSERT INTO nilai VALUES (1,80),(2,70),(3,NULL),(4,90),(5,60),(6,NULL),(7,75),(8,85),(9,NULL),(10,100);
+SELECT COUNT(*), COUNT(nilai), AVG(nilai), SUM(nilai)/COUNT(*) AS null_jadi_nol FROM nilai;`,
+      keluaran: `+----------+--------------+------------+---------------+
+| COUNT(*) | COUNT(nilai) | AVG(nilai) | null_jadi_nol |
++----------+--------------+------------+---------------+
+|       10 |            7 |    80.0000 |       56.0000 |
++----------+--------------+------------+---------------+`,
+      catatan: `\`COUNT(*)\` = 10 dan \`COUNT(nilai)\` = 7. \`AVG(nilai)\` membagi dengan **7**, bukan 10, karena NULL dilewati sepenuhnya. Kalau yang kosong seharusnya dianggap nol, tulis \`AVG(COALESCE(nilai, 0))\`.`
+    },
+    {
+      petunjuk: 'Satu buku dipinjam berkali-kali, jadi kuncinya tidak cukup kode buku.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE buku (kode CHAR(5) PRIMARY KEY, judul VARCHAR(80) NOT NULL);
+CREATE TABLE peminjaman (
+  id          INT AUTO_INCREMENT PRIMARY KEY,
+  kode_buku   CHAR(5) NOT NULL,
+  peminjam    VARCHAR(50) NOT NULL,
+  tgl_pinjam  DATE NOT NULL,
+  tgl_kembali DATE NULL,
+  FOREIGN KEY (kode_buku) REFERENCES buku(kode),
+  CHECK (tgl_kembali IS NULL OR tgl_kembali >= tgl_pinjam)
+);
+INSERT INTO buku VALUES ('B001', 'Dasar SQL');
+INSERT INTO peminjaman (kode_buku, peminjam, tgl_pinjam) VALUES ('B001', 'Rina', '2026-01-10');
+INSERT INTO peminjaman (kode_buku, peminjam, tgl_pinjam) VALUES ('B777', 'Budi', '2026-01-11');
+INSERT INTO peminjaman (kode_buku, peminjam, tgl_pinjam, tgl_kembali) VALUES ('B001', 'Sari', '2026-01-12', '2026-01-01');`,
+      keluaran: `ERROR 1452 (23000): Cannot add or update a child row: a foreign key constraint fails (\`latihan\`.\`peminjaman\`, CONSTRAINT \`peminjaman_ibfk_1\` FOREIGN KEY (\`kode_buku\`) REFERENCES \`buku\` (\`kode\`))
+ERROR 3819 (HY000): Check constraint 'peminjaman_chk_1' is violated.`,
+      catatan: `Baris Budi ditolak karena buku B777 tidak terdaftar. Baris Sari ditolak \`CHECK\` karena kembali sebelum meminjam.`
+    }
   ]
 });
 
@@ -915,6 +1037,105 @@ Satu jawaban "banyak" dan satu "satu" berarti **1:N**. Kalau kedua jawabannya "b
     'Perpustakaan: satu anggota boleh meminjam banyak buku, satu judul buku boleh dipinjam banyak anggota pada waktu berbeda, dan tiap peminjaman punya tanggal pinjam serta tanggal kembali. Rancang tabelnya dan jelaskan kenapa tanggal pinjam harus berada di tabel penghubung.',
     'Diberikan tabel karyawan(nip, nama, no_telp) yang kolom no_telp-nya berisi "0812xxx, 0813xxx". Jelaskan tiga kerugian nyata dari bentuk ini, lalu perbaiki rancangannya.',
     'Kapan relasi 1:1 sebaiknya tetap dipisah menjadi dua tabel, dan kapan sebaiknya digabung jadi satu tabel? Beri satu contoh untuk masing-masing keadaan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Relasi satu ke banyak: kunci tamunya ada di sisi banyak.',
+      jawab: `Entitasnya **departemen** (kode, nama) dan **karyawan** (nip, nama, tanggal masuk). Relasinya *memiliki*, dengan kardinalitas 1 di departemen dan N di karyawan.
+
+\`Departemen ---1---< memiliki >---N--- Karyawan\``,
+      bahasa: 'sql',
+      kode: `CREATE TABLE departemen (
+  kode_dept CHAR(4) PRIMARY KEY,
+  nama      VARCHAR(50) NOT NULL
+);
+CREATE TABLE karyawan (
+  nip       CHAR(8) PRIMARY KEY,
+  nama      VARCHAR(50) NOT NULL,
+  tgl_masuk DATE NULL,
+  kode_dept CHAR(4) NOT NULL,
+  FOREIGN KEY (kode_dept) REFERENCES departemen(kode_dept)
+);
+SHOW TABLES;`,
+      keluaran: `+-------------------+
+| Tables_in_latihan |
++-------------------+
+| departemen        |
+| karyawan          |
++-------------------+`,
+      catatan: `\`NOT NULL\` pada \`kode_dept\` menyatakan bahwa setiap karyawan **wajib** punya departemen.`
+    },
+    {
+      petunjuk: 'Untuk tiap pasangan tanyakan: satu A punya berapa B? Satu B punya berapa A?',
+      jawab: `| Pasangan | Dari kiri | Dari kanan | Hasil |
+|---|---|---|---|
+| Penulis – Buku | satu penulis, banyak buku | satu buku, bisa banyak penulis | M:N |
+| Pasien – RekamMedis | satu pasien, satu berkas | satu berkas, satu pasien | 1:1 |
+| Kelas – Siswa | satu kelas, banyak siswa | satu siswa, satu kelas | 1:N |
+| Pesanan – Produk | satu pesanan, banyak produk | satu produk, banyak pesanan | M:N |
+
+Jawabannya bergantung aturan tempatnya. Kalau RekamMedis berarti satu catatan per **kunjungan**, relasinya menjadi 1:N. Karena itu tulis anggapanmu di samping ERD.`
+    },
+    {
+      petunjuk: 'Tanggal pinjam milik siapa: anggotanya, bukunya, atau pertemuan keduanya?',
+      bahasa: 'sql',
+      kode: `CREATE TABLE anggota (id_anggota INT PRIMARY KEY, nama VARCHAR(50) NOT NULL);
+CREATE TABLE buku (kode_buku CHAR(5) PRIMARY KEY, judul VARCHAR(80) NOT NULL);
+CREATE TABLE peminjaman (
+  id_anggota  INT NOT NULL,
+  kode_buku   CHAR(5) NOT NULL,
+  tgl_pinjam  DATE NOT NULL,
+  tgl_kembali DATE NULL,
+  PRIMARY KEY (id_anggota, kode_buku, tgl_pinjam),
+  FOREIGN KEY (id_anggota) REFERENCES anggota(id_anggota),
+  FOREIGN KEY (kode_buku)  REFERENCES buku(kode_buku)
+);
+INSERT INTO anggota VALUES (1, 'Rina');
+INSERT INTO buku VALUES ('B001', 'Dasar SQL');
+INSERT INTO peminjaman VALUES (1, 'B001', '2026-01-10', '2026-01-17'), (1, 'B001', '2026-03-02', NULL);
+SELECT * FROM peminjaman;`,
+      keluaran: `+------------+-----------+------------+-------------+
+| id_anggota | kode_buku | tgl_pinjam | tgl_kembali |
++------------+-----------+------------+-------------+
+|          1 | B001      | 2026-01-10 | 2026-01-17  |
+|          1 | B001      | 2026-03-02 | NULL        |
++------------+-----------+------------+-------------+`,
+      catatan: `Kalau \`tgl_pinjam\` ditaruh di tabel anggota, seorang anggota hanya punya satu tanggal untuk semua bukunya. Kalau ditaruh di tabel buku, buku itu hanya bisa punya satu peminjaman. Tanggal itu ada karena **pertemuan** keduanya, jadi tempatnya di tabel penghubung. Ia juga ikut menjadi kunci supaya orang yang sama boleh meminjam buku yang sama lagi.`
+    },
+    {
+      petunjuk: 'Coba tulis kueri "siapa pemilik nomor 0813xxx?" pada bentuk itu.',
+      jawab: `Kerugiannya:
+
+- **Mencari** harus memakai \`LIKE '%0813%'\`, yang lambat dan bisa salah tangkap
+- **Mengubah atau menghapus satu nomor** berarti membongkar teksnya di program
+- **Tidak bisa dijaga**: \`UNIQUE\`, panjang, dan format nomor tidak bisa diperiksa per nomor
+
+Perbaikannya, satu nomor satu baris:`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE karyawan (nip CHAR(5) PRIMARY KEY, nama VARCHAR(50) NOT NULL);
+CREATE TABLE telepon_karyawan (
+  nip     CHAR(5) NOT NULL,
+  no_telp VARCHAR(15) NOT NULL,
+  PRIMARY KEY (nip, no_telp),
+  FOREIGN KEY (nip) REFERENCES karyawan(nip) ON DELETE CASCADE
+);
+INSERT INTO karyawan VALUES ('K01', 'Rina');
+INSERT INTO telepon_karyawan VALUES ('K01', '0812000111'), ('K01', '0813000222');
+SELECT k.nama FROM karyawan k JOIN telepon_karyawan t ON t.nip = k.nip WHERE t.no_telp = '0813000222';`,
+      keluaran: `+------+
+| nama |
++------+
+| Rina |
++------+`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah bagian keduanya selalu ada, dan apakah semua orang boleh melihatnya?',
+      jawab: `**Dipisah** kalau bagiannya jarang terisi, besar, atau rahasia. Contoh: \`karyawan\` dan \`data_medis_karyawan\`. Hanya sebagian yang terisi, dan aksesnya bisa dibatasi per tabel.
+
+**Digabung** kalau keduanya selalu ada dan selalu dibaca bersama. Contoh: \`warga\` dan \`nik\`. Memisahkannya hanya menambah JOIN tanpa untung apa pun.
+
+Kalau dipisah, jadikan kunci tamunya \`UNIQUE\` (atau sekaligus primary key). Tanpa itu, relasinya diam-diam menjadi 1:N.`
+    }
   ]
 });
 
@@ -1255,6 +1476,66 @@ Tapi jangan kebablasan. Kalau kamu bikin buku terpisah untuk nama jalan, buku la
     'Diberikan pesanan(no_pesanan, kode_produk, jumlah, harga_satuan, nama_produk, total). Tentukan kolom mana yang melanggar 2NF, mana yang melanggar 3NF, dan mana yang sebenarnya tidak boleh disimpan sama sekali.',
     'Buat satu contoh nyata di mana denormalisasi justru menguntungkan, lalu jelaskan risiko yang kamu terima sebagai gantinya.',
     'Tabel karyawan(nip, nama, kode_dept, nama_dept, kota_dept) berada di 2NF. Buktikan ia melanggar 3NF dengan menunjukkan rantai ketergantungannya, lalu perbaiki.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa yang menentukan alamat suplier: kode barangnya, atau nama supliernya?',
+      jawab: `Ketergantungannya:
+
+- kode_barang → nama_barang, kategori, nama_suplier
+- nama_suplier → alamat_suplier
+
+**1NF**: sudah terpenuhi, karena setiap sel berisi satu nilai.
+
+**2NF**: sudah terpenuhi, karena kuncinya hanya satu kolom.
+
+**3NF**: belum. Ada rantai kode_barang → nama_suplier → alamat_suplier. Pecah menjadi:
+
+- suplier(**kode_suplier**, nama_suplier, alamat_suplier)
+- barang(**kode_barang**, nama_barang, kategori, *kode_suplier*)
+
+\`kode_suplier\` ditambahkan karena nama tidak cocok menjadi kunci: bisa kembar dan bisa berubah.`
+    },
+    {
+      petunjuk: 'Parsial artinya bergantung pada **sebagian** kunci.',
+      jawab: `2NF dilanggar kalau ada kolom bukan kunci yang bergantung pada *sebagian* primary key. Kalau kuncinya hanya satu kolom, tidak ada "sebagian": pilihannya cuma bergantung pada seluruh kunci, atau tidak sama sekali. Jadi ketergantungan parsial tidak mungkin terjadi, dan tabelnya otomatis 2NF.
+
+Lebih teliti lagi, syaratnya berlaku untuk **semua** candidate key. Kalau tabel itu juga punya candidate key gabungan, periksa juga yang itu.`
+    },
+    {
+      petunjuk: 'Kuncinya (no_pesanan, kode_produk). Tanyai setiap kolom: kamu butuh kedua kunci, atau cukup satu?',
+      jawab: `- **Melanggar 2NF**: \`nama_produk\`, karena cukup ditentukan oleh \`kode_produk\`. Pindahkan ke tabel produk.
+- **Melanggar 3NF, dan tidak perlu disimpan**: \`total\`, karena selalu bisa dihitung dari \`jumlah × harga_satuan\`. Ia bergantung pada kolom bukan kunci. Kalau disimpan, suatu saat tidak cocok dengan hitungannya.
+- **\`jumlah\`** benar di tempatnya, karena butuh kedua kunci.
+- **\`harga_satuan\`** tergantung artinya. Kalau berarti harga katalog, ia milik tabel produk (melanggar 2NF). Kalau berarti harga **saat dipesan**, ia memang harus tetap di sini, supaya nota lama tidak berubah ketika harga naik.`
+    },
+    {
+      petunjuk: 'Cari angka yang dibaca ribuan kali tetapi jarang berubah.',
+      jawab: `Contoh: jumlah komentar di setiap artikel. Menghitungnya dengan \`COUNT(*)\` setiap halaman dibuka itu mahal kalau pembacanya banyak, jadi disimpan kolom \`jumlah_komentar\` di tabel artikel.
+
+Risiko yang diterima: angkanya bisa **meleset** dari kenyataan kalau ada jalur yang lupa memperbaruinya. Tulisannya juga lebih berat, karena setiap komentar mengubah dua tabel. Cara menahannya: perbarui dalam transaksi yang sama atau lewat trigger, dan hitung ulang secara berkala.
+
+Lakukan ini setelah terukur lambat, bukan sejak awal.`
+    },
+    {
+      petunjuk: 'Kota itu keterangan tentang karyawan, atau tentang departemen?',
+      jawab: `Rantainya: nip → kode_dept → nama_dept, dan nip → kode_dept → kota_dept. \`nama_dept\` dan \`kota_dept\` bergantung pada \`kode_dept\`, padahal \`kode_dept\` bukan kunci. Itu ketergantungan **transitif**, jadi melanggar 3NF.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE departemen (kode_dept CHAR(4) PRIMARY KEY, nama_dept VARCHAR(40) NOT NULL, kota_dept VARCHAR(40) NOT NULL);
+CREATE TABLE karyawan (nip CHAR(5) PRIMARY KEY, nama VARCHAR(50) NOT NULL, kode_dept CHAR(4) NOT NULL,
+  FOREIGN KEY (kode_dept) REFERENCES departemen(kode_dept));
+INSERT INTO departemen VALUES ('D01', 'Gudang', 'Solo');
+INSERT INTO karyawan VALUES ('K01', 'Rina', 'D01'), ('K02', 'Budi', 'D01');
+UPDATE departemen SET kota_dept = 'Semarang' WHERE kode_dept = 'D01';
+SELECT k.nama, d.nama_dept, d.kota_dept FROM karyawan k JOIN departemen d USING (kode_dept);`,
+      keluaran: `+------+-----------+-----------+
+| nama | nama_dept | kota_dept |
++------+-----------+-----------+
+| Rina | Gudang    | Semarang  |
+| Budi | Gudang    | Semarang  |
++------+-----------+-----------+`,
+      catatan: 'Buktinya: departemen pindah kota cukup diubah di **satu** baris, dan semua karyawannya ikut benar.'
+    }
   ]
 });
 
@@ -1594,6 +1875,92 @@ Kenapa memilih tipe data itu penting? Karena mengganti bentuk kotak setelah seri
     'Jelaskan kenapa kode pos sebaiknya CHAR(5) sementara nama kota sebaiknya VARCHAR(50). Hitung berapa byte terbuang per baris kalau nama kota disimpan sebagai CHAR(50) dan isinya rata-rata 8 karakter.',
     'Sebutkan tiga perbedaan antara PRIMARY KEY dan UNIQUE, lalu beri satu contoh kolom yang lebih pantas UNIQUE daripada PRIMARY KEY.',
     'Rancang tabel transaksi yang memuat kolom uang. Jelaskan kenapa DECIMAL(10,2) lebih tepat daripada FLOAT, dan tunjukkan satu kasus perhitungan yang akan meleset kalau memakai FLOAT.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'NIP isinya angka, tetapi apakah pernah dijumlahkan?',
+      bahasa: 'sql',
+      kode: `CREATE TABLE Dosen (
+  NIP    CHAR(18)     NOT NULL,
+  Nama   VARCHAR(60)  NOT NULL,
+  Alamat VARCHAR(100) NULL,
+  PRIMARY KEY (NIP)
+);
+DESC Dosen;`,
+      keluaran: `+--------+--------------+------+-----+---------+-------+
+| Field  | Type         | Null | Key | Default | Extra |
++--------+--------------+------+-----+---------+-------+
+| NIP    | char(18)     | NO   | PRI | NULL    |       |
+| Nama   | varchar(60)  | NO   |     | NULL    |       |
+| Alamat | varchar(100) | YES  |     | NULL    |       |
++--------+--------------+------+-----+---------+-------+`,
+      catatan: `- **NIP \`CHAR(18)\`**: panjangnya selalu sama. Bukan angka, karena tidak pernah dihitung dan nol di depan akan hilang.
+- **Nama \`VARCHAR(60)\`**: panjangnya berbeda-beda, dan wajib ada.
+- **Alamat \`VARCHAR(100) NULL\`**: boleh belum diketahui.`
+    },
+    {
+      petunjuk: 'Tabel Departemen harus sudah ada lebih dulu.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE Departemen (ID_Departemen INT PRIMARY KEY, Nama_Departemen VARCHAR(50) NOT NULL);
+CREATE TABLE Karyawan (
+  ID_Karyawan   INT PRIMARY KEY,
+  Nama          VARCHAR(50) NOT NULL,
+  Alamat        VARCHAR(100),
+  ID_Departemen INT,
+  FOREIGN KEY (ID_Departemen) REFERENCES Departemen(ID_Departemen)
+);
+DESC Karyawan;`,
+      keluaran: `+---------------+--------------+------+-----+---------+-------+
+| Field         | Type         | Null | Key | Default | Extra |
++---------------+--------------+------+-----+---------+-------+
+| ID_Karyawan   | int          | NO   | PRI | NULL    |       |
+| Nama          | varchar(50)  | NO   |     | NULL    |       |
+| Alamat        | varchar(100) | YES  |     | NULL    |       |
+| ID_Departemen | int          | YES  | MUL | NULL    |       |
++---------------+--------------+------+-----+---------+-------+`,
+      catatan: `Tipe kunci tamu harus sama dengan kunci yang ditunjuknya. Kalau \`INT\` menunjuk \`BIGINT\`, MySQL menolak membuat tabelnya.`
+    },
+    {
+      petunjuk: `\`CHAR\` selalu memesan tempat penuh, \`VARCHAR\` sesuai isinya ditambah catatan panjang.`,
+      jawab: `Kode pos selalu lima karakter, jadi \`CHAR(5)\` tidak menyisakan ruang. Tipe angka tidak cocok, karena kode pos tidak dihitung dan di negara lain bisa berawalan nol.
+
+Nama kota berubah-ubah panjangnya. Dengan rata-rata 8 karakter:
+
+- \`CHAR(50)\`: 50 karakter, terbuang sekitar 50 − 8 = **42 byte** per baris
+- \`VARCHAR(50)\`: 8 + 1 byte catatan panjang = 9 byte
+
+Selisih bersihnya sekitar 41 byte per baris, atau kira-kira 41 MB untuk sejuta baris. Hitungan ini untuk huruf satu byte. Dengan \`utf8mb4\`, InnoDB menyimpan \`CHAR\` secara lebih hemat, jadi bedanya bisa mengecil.`
+    },
+    {
+      petunjuk: 'Berapa kali masing-masing boleh muncul dalam satu tabel?',
+      jawab: `| | PRIMARY KEY | UNIQUE |
+|---|---|---|
+| Banyaknya per tabel | satu | boleh beberapa |
+| NULL | tidak boleh | boleh (di MySQL bahkan berkali-kali) |
+| Peran | identitas baris, rujukan utama tabel lain | menjaga nilai tidak kembar |
+
+Di InnoDB ada beda keempat: data tabel disusun menurut primary key.
+
+Contoh kolom untuk \`UNIQUE\`: **email** pengguna. Tidak boleh kembar, tetapi bisa diganti, jadi tidak cocok sebagai identitas.`
+    },
+    {
+      petunjuk: 'Coba jumlahkan 0.1 sebanyak sepuluh kali.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE transaksi (
+  id     INT AUTO_INCREMENT PRIMARY KEY,
+  waktu  DATETIME NOT NULL,
+  jumlah DECIMAL(10,2) NOT NULL
+);
+CREATE TABLE uji (f FLOAT, d DECIMAL(10,2));
+INSERT INTO uji VALUES (0.1,0.1),(0.1,0.1),(0.1,0.1);
+SELECT SUM(f) AS dengan_float, SUM(d) AS dengan_decimal, SUM(f) = 0.3 AS float_sama, SUM(d) = 0.3 AS decimal_sama FROM uji;`,
+      keluaran: `+---------------------+----------------+------------+--------------+
+| dengan_float        | dengan_decimal | float_sama | decimal_sama |
++---------------------+----------------+------------+--------------+
+| 0.30000000447034836 |           0.30 |          0 |            1 |
++---------------------+----------------+------------+--------------+`,
+      catatan: `\`FLOAT\` menyimpan hampiran biner, dan 0,1 tidak punya bentuk biner yang tepat. Selisihnya kecil, tetapi cukup untuk membuat pembukuan tidak cocok. \`DECIMAL(10,2)\` menyimpan angkanya persis, sampai 99.999.999,99. Kalau transaksimu bisa lebih besar, pakai \`DECIMAL(15,2)\`.`
+    }
   ]
 });
 
@@ -1920,6 +2287,124 @@ Dan soal urutan: kamu tidak bisa membuang lemari induk selama masih ada map di l
     'Buat tabel berisi lima baris dengan kolom AUTO_INCREMENT. Jalankan DELETE FROM, sisipkan satu baris, dan catat nomornya. Ulangi percobaan dengan TRUNCATE, lalu jelaskan kenapa hasilnya berbeda.',
     'Kamu punya tabel pesanan berisi satu juta baris dan ingin mengosongkannya secepat mungkin, tetapi ada tabel detail_pesanan yang menunjuk padanya. Perintah mana yang bisa dipakai, mana yang akan ditolak, dan kenapa?',
     'Sebuah tabel karyawan sudah berisi 500 baris. Kamu ingin menambahkan kolom status yang wajib diisi. Jelaskan kenapa ALTER TABLE karyawan ADD status VARCHAR(10) NOT NULL; bermasalah, lalu tuliskan urutan perintah yang aman.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga perintah: buat, tambah, buang.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE Dosen (NIP CHAR(18) PRIMARY KEY, Nama VARCHAR(60) NOT NULL, Alamat VARCHAR(100));
+ALTER TABLE Dosen ADD Telepon VARCHAR(15) NULL;
+SHOW COLUMNS FROM Dosen;
+ALTER TABLE Dosen DROP COLUMN Telepon;
+SHOW COLUMNS FROM Dosen;`,
+      keluaran: `+---------+--------------+------+-----+---------+-------+
+| Field   | Type         | Null | Key | Default | Extra |
++---------+--------------+------+-----+---------+-------+
+| NIP     | char(18)     | NO   | PRI | NULL    |       |
+| Nama    | varchar(60)  | NO   |     | NULL    |       |
+| Alamat  | varchar(100) | YES  |     | NULL    |       |
+| Telepon | varchar(15)  | YES  |     | NULL    |       |
++---------+--------------+------+-----+---------+-------+
++--------+--------------+------+-----+---------+-------+
+| Field  | Type         | Null | Key | Default | Extra |
++--------+--------------+------+-----+---------+-------+
+| NIP    | char(18)     | NO   | PRI | NULL    |       |
+| Nama   | varchar(60)  | NO   |     | NULL    |       |
+| Alamat | varchar(100) | YES  |     | NULL    |       |
++--------+--------------+------+-----+---------+-------+`,
+      catatan: `\`DROP COLUMN\` ikut membuang isinya, dan tidak bisa dibatalkan dengan \`ROLLBACK\`.`
+    },
+    {
+      petunjuk: 'Salah satunya meminta nama kolom dua kali.',
+      jawab: `\`MODIFY\` mengubah tipe atau aturan kolom, namanya tetap. \`CHANGE\` bisa mengubah **nama** sekaligus tipenya, jadi nama lama dan nama baru wajib ditulis.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE customers (cust_id CHAR(13) NOT NULL PRIMARY KEY, cust_name VARCHAR(30));
+ALTER TABLE customers CHANGE cust_id cust_ktp CHAR(15) NOT NULL;
+DESC customers;`,
+      keluaran: `+-----------+-------------+------+-----+---------+-------+
+| Field     | Type        | Null | Key | Default | Extra |
++-----------+-------------+------+-----+---------+-------+
+| cust_ktp  | char(15)    | NO   | PRI | NULL    |       |
+| cust_name | varchar(30) | YES  |     | NULL    |       |
++-----------+-------------+------+-----+---------+-------+`,
+      catatan: `Tulis ulang \`NOT NULL\`-nya. Aturan yang tidak ditulis ulang akan hilang (untuk kolom kunci utama, MySQL tetap memaksanya).`
+    },
+    {
+      petunjuk: `\`DELETE\` menghapus isi. \`TRUNCATE\` membuat tabelnya seperti baru.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE t (id INT AUTO_INCREMENT PRIMARY KEY, x CHAR(1));
+INSERT INTO t (x) VALUES ('a'),('b'),('c'),('d'),('e');
+DELETE FROM t;
+INSERT INTO t (x) VALUES ('f');
+SELECT id AS setelah_delete FROM t;
+TRUNCATE TABLE t;
+INSERT INTO t (x) VALUES ('g');
+SELECT id AS setelah_truncate FROM t;`,
+      keluaran: `+----------------+
+| setelah_delete |
++----------------+
+|              6 |
++----------------+
++------------------+
+| setelah_truncate |
++------------------+
+|                1 |
++------------------+`,
+      catatan: `\`DELETE\` menghapus baris satu per satu dan penghitung nomornya dibiarkan, jadi lanjut ke 6. \`TRUNCATE\` membuang lalu membuat ulang tabelnya, sehingga penghitungnya kembali ke 1.`
+    },
+    {
+      petunjuk: 'Yang cepat ditolak justru karena ada yang menunjuk.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE pesanan (id INT PRIMARY KEY);
+CREATE TABLE detail_pesanan (id INT PRIMARY KEY, pesanan_id INT, FOREIGN KEY (pesanan_id) REFERENCES pesanan(id));
+INSERT INTO pesanan VALUES (1),(2);
+INSERT INTO detail_pesanan VALUES (1,1);
+TRUNCATE TABLE pesanan;
+DELETE FROM pesanan;
+TRUNCATE TABLE detail_pesanan;
+DELETE FROM pesanan;
+SELECT COUNT(*) FROM pesanan;`,
+      keluaran: `ERROR 1701 (42000): Cannot truncate a table referenced in a foreign key constraint (\`latihan\`.\`detail_pesanan\`, CONSTRAINT \`detail_pesanan_ibfk_1\`)
+ERROR 1451 (23000): Cannot delete or update a parent row: a foreign key constraint fails (\`latihan\`.\`detail_pesanan\`, CONSTRAINT \`detail_pesanan_ibfk_1\` FOREIGN KEY (\`pesanan_id\`) REFERENCES \`pesanan\` (\`id\`))
++----------+
+| COUNT(*) |
++----------+
+|        0 |
++----------+`,
+      catatan: `- \`TRUNCATE pesanan\` ditolak (1701) selama ada tabel yang menunjuknya, **walaupun** tabel anak itu kosong.
+- \`DELETE FROM pesanan\` ditolak (1451) selama ada rincian yang menunjuk.
+- Yang bisa: kosongkan \`detail_pesanan\` dengan \`TRUNCATE\`, lalu \`DELETE FROM pesanan\`. Untuk sejuta baris, hapus bertahap dengan \`LIMIT\`.
+
+Mematikan \`FOREIGN_KEY_CHECKS\` memang membuat \`TRUNCATE\` jalan, tetapi rinciannya bisa menjadi yatim kalau lupa dikosongkan.`
+    },
+    {
+      petunjuk: 'Apa isi kolom baru itu untuk 500 baris yang sudah ada?',
+      bahasa: 'sql',
+      kode: `CREATE TABLE karyawan (id INT PRIMARY KEY, nama VARCHAR(30));
+INSERT INTO karyawan VALUES (1,'Rina'),(2,'Budi');
+ALTER TABLE karyawan ADD status VARCHAR(10) NOT NULL;
+SELECT id, nama, status, status = '' AS kosong FROM karyawan;
+ALTER TABLE karyawan DROP COLUMN status;
+ALTER TABLE karyawan ADD status VARCHAR(10) NULL;
+UPDATE karyawan SET status = 'aktif' WHERE status IS NULL;
+ALTER TABLE karyawan MODIFY status VARCHAR(10) NOT NULL;
+SELECT * FROM karyawan;`,
+      keluaran: `+----+------+--------+--------+
+| id | nama | status | kosong |
++----+------+--------+--------+
+|  1 | Rina |        |      1 |
+|  2 | Budi |        |      1 |
++----+------+--------+--------+
++----+------+--------+
+| id | nama | status |
++----+------+--------+
+|  1 | Rina | aktif  |
+|  2 | Budi | aktif  |
++----+------+--------+`,
+      catatan: `MySQL menerimanya, tetapi mengisi baris lama dengan **teks kosong** tanpa memberi tahu. Kolomnya "wajib diisi", padahal isinya tidak berarti. DBMS lain, misalnya PostgreSQL, langsung menolaknya.
+
+Urutan yang aman: tambahkan sebagai \`NULL\`, isi nilainya, baru kunci dengan \`NOT NULL\`. Jalan pintasnya \`NOT NULL DEFAULT 'aktif'\`, kalau satu nilai memang benar untuk semua.`
+    }
   ]
 });
 
@@ -2261,6 +2746,94 @@ Yang perlu diingat: kertas buram ini tidak berlaku untuk pekerjaan tukang. Kalau
     'Jalankan SELECT COUNT(*) dengan syarat tertentu, lalu jalankan DELETE dengan syarat yang sama. Bandingkan angka dari COUNT dengan laporan "rows affected". Kenapa langkah ini layak dibiasakan?',
     'Di dalam transaksi, hapus semua pesanan sebelum tahun 2005, periksa jumlah baris yang tersisa, lalu batalkan dengan ROLLBACK. Buktikan datanya kembali utuh.',
     'Jelaskan keempat sifat ACID dengan contoh transfer uang antarrekening. Sifat mana yang mencegah uang lenyap ketika server mati di tengah proses?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sebutkan kolomnya, supaya tetap benar walau urutan tabel berubah.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE data (data_id INT PRIMARY KEY, nama VARCHAR(30) NOT NULL, alamat VARCHAR(50));
+INSERT INTO data (data_id, nama, alamat) VALUES (1, 'Rina', 'Solo'), (2, 'Budi', 'Tegal'), (3, 'Sari', NULL);
+SELECT * FROM data;`,
+      keluaran: `+---------+------+--------+
+| data_id | nama | alamat |
++---------+------+--------+
+|       1 | Rina | Solo   |
+|       2 | Budi | Tegal  |
+|       3 | Sari | NULL   |
++---------+------+--------+`
+    },
+    {
+      petunjuk: `\`AND\` menghasilkan satu nilai benar atau salah.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE pelanggan (id INT PRIMARY KEY, alamat VARCHAR(30), kota VARCHAR(20), wilayah VARCHAR(20));
+INSERT INTO pelanggan VALUES (1, 'Jl. Lama', 'Tegal', 'Barat'), (2, 'Jl. Lama', 'Tegal', 'Barat');
+UPDATE pelanggan SET alamat = 'Jl. Melati 12', kota = 'Solo', wilayah = 'Timur' WHERE id = 1;
+UPDATE pelanggan SET wilayah = 'Timur' AND kota = 'Solo' WHERE id = 2;
+SET SESSION sql_mode = '';                 -- meniru server dengan aturan longgar
+UPDATE pelanggan SET wilayah = 'Timur' AND kota = 'Solo' WHERE id = 2;
+SELECT * FROM pelanggan;`,
+      keluaran: `ERROR 1292 (22007): Truncated incorrect DOUBLE value: 'Timur'
++----+---------------+-------+---------+
+| id | alamat        | kota  | wilayah |
++----+---------------+-------+---------+
+|  1 | Jl. Melati 12 | Solo  | Timur   |
+|  2 | Jl. Lama      | Tegal | 0       |
++----+---------------+-------+---------+`,
+      catatan: `Koma memisahkan beberapa penugasan. Dengan \`AND\`, MySQL membaca \`wilayah = ('Timur' AND kota = 'Solo')\`, yaitu **satu** penugasan berisi hasil logika.
+
+Pada aturan bawaan yang ketat, perintah itu ditolak karena 'Timur' bukan angka. Pada server yang longgar, ia diterima: baris 2 tetap di Tegal, dan \`wilayah\`-nya berubah menjadi 0. Kesalahan yang ditolak masih lebih baik daripada yang diam-diam merusak data.`
+    },
+    {
+      petunjuk: 'Syarat yang sama harus menghasilkan angka yang sama.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE pesanan (id INT PRIMARY KEY, tgl DATE, status VARCHAR(10));
+INSERT INTO pesanan VALUES (1,'2025-01-02','batal'),(2,'2025-02-03','selesai'),(3,'2025-03-04','batal');
+SELECT COUNT(*) AS akan_dihapus FROM pesanan WHERE status = 'batal';
+DELETE FROM pesanan WHERE status = 'batal';
+SELECT ROW_COUNT() AS terhapus;`,
+      keluaran: `+--------------+
+| akan_dihapus |
++--------------+
+|            2 |
++--------------+
++----------+
+| terhapus |
++----------+
+|        2 |
++----------+`,
+      catatan: `Kalau \`COUNT\` menjawab 2 padahal kamu mengira 2.000, atau sebaliknya, syaratmu salah dan **belum ada yang hilang**. Biasakan ini, karena \`DELETE\` tidak bertanya "yakin?".`
+    },
+    {
+      petunjuk: `\`START TRANSACTION\`, hapus, periksa, \`ROLLBACK\`, periksa lagi.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE pesanan (id INT PRIMARY KEY, tgl DATE);
+INSERT INTO pesanan VALUES (1,'2003-05-01'),(2,'2004-12-31'),(3,'2005-01-01'),(4,'2006-07-07');
+START TRANSACTION;
+DELETE FROM pesanan WHERE tgl < '2005-01-01';
+SELECT COUNT(*) AS sisa FROM pesanan;
+ROLLBACK;
+SELECT COUNT(*) AS setelah_rollback FROM pesanan;`,
+      keluaran: `+------+
+| sisa |
++------+
+|    2 |
++------+
++------------------+
+| setelah_rollback |
++------------------+
+|                4 |
++------------------+`,
+      catatan: `Ini hanya berlaku untuk tabel InnoDB. Perintah DDL seperti \`TRUNCATE\` dan \`DROP\` tidak bisa dibatalkan di MySQL, dan malah mengunci perubahan sebelumnya.`
+    },
+    {
+      petunjuk: `Transfer 50.000 dari Rina ke Budi adalah dua \`UPDATE\`.`,
+      jawab: `- **Atomicity**: pengurangan dan penambahan terjadi dua-duanya, atau tidak sama sekali
+- **Consistency**: aturan tetap terpenuhi, misalnya saldo tidak negatif dan jumlah uang keseluruhan tetap
+- **Isolation**: orang lain yang membaca di tengah proses tidak melihat uang yang "menghilang" sementara
+- **Durability**: setelah dinyatakan berhasil, hasilnya tetap ada walaupun listrik padam
+
+Yang mencegah uang lenyap ketika server mati **di tengah** proses adalah **atomicity**: saat menyala lagi, transaksi yang belum \`COMMIT\` dibatalkan. Durability menjaga yang **sudah** \`COMMIT\`.`
+    }
   ]
 });
 
@@ -2606,6 +3179,107 @@ Dan soal \`AND\` dengan \`OR\`: kalau kamu bilang *"ambilkan buku sejarah atau b
     'Tuliskan kueri untuk mencari pelanggan dari Solo atau Semarang yang emailnya sudah terisi. Kerjakan dua versi: satu dengan OR dan tanda kurung, satu dengan IN. Jelaskan mana yang lebih aman.',
     'Jelaskan kenapa SELECT harga * 1.11 AS harga_ppn FROM produk WHERE harga_ppn > 100; menghasilkan error, lalu tuliskan dua cara memperbaikinya.',
     'Tampilkan halaman ketiga dari daftar produk kalau setiap halaman memuat 10 baris. Jelaskan arti kedua angka pada LIMIT yang kamu tulis, dan kenapa ORDER BY wajib ada.'
+  ],
+  kunciData: `CREATE TABLE produk (id INT PRIMARY KEY, nama VARCHAR(20), harga DECIMAL(8,2));
+INSERT INTO produk VALUES (1,'Paku',3.00),(2,'Kuas',5.00),(3,'Lem',7.50),(4,'Cat',20.00),(5,'Palu',12.00),(6,'Gergaji',25.00),(7,'Obeng',9.00),(8,'Tang',15.00),(9,'Bor',150.00);
+CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20), kota VARCHAR(20), email VARCHAR(30));
+INSERT INTO pelanggan VALUES (1,'Andi','Solo','andi@contoh.id'),(2,'Rina','Semarang',NULL),(3,'Hasan','Tegal','hasan@contoh.id'),(4,'Budi','Solo',NULL),(5,'Intan','Semarang','intan@contoh.id');`,
+  kunci: [
+    {
+      petunjuk: `\`BETWEEN\` menyertakan kedua ujungnya.`,
+      bahasa: 'sql',
+      kode: `SELECT nama, harga FROM produk
+WHERE harga BETWEEN 5 AND 20
+ORDER BY harga DESC
+LIMIT 5;`,
+      keluaran: `+-------+-------+
+| nama  | harga |
++-------+-------+
+| Cat   | 20.00 |
+| Tang  | 15.00 |
+| Palu  | 12.00 |
+| Obeng |  9.00 |
+| Lem   |  7.50 |
++-------+-------+`,
+      catatan: 'Cat yang harganya tepat 20 ikut. Kuas yang harganya 5 juga memenuhi syarat, tetapi tersisih karena hanya lima teratas yang diambil.'
+    },
+    {
+      petunjuk: 'Indeks itu seperti kamus. Bisakah kamu mencari kata yang **mengandung** "an" di kamus?',
+      bahasa: 'sql',
+      kode: `SELECT nama FROM pelanggan WHERE nama LIKE '%an%';`,
+      keluaran: `+-------+
+| nama  |
++-------+
+| Andi  |
+| Hasan |
+| Intan |
++-------+`,
+      catatan: `Indeks disusun menurut huruf pertama. Karena syaratnya diawali \`%\`, huruf pertamanya tidak diketahui, sehingga semua baris harus diperiksa satu per satu. Pada sejuta baris, itu sejuta pemeriksaan setiap kali.
+
+Gantinya: \`LIKE 'an%'\` kalau memang mencari awalan, indeks \`FULLTEXT\` untuk mencari kata, atau mesin pencari khusus kalau kebutuhannya besar.`
+    },
+    {
+      petunjuk: `\`AND\` dikerjakan lebih dulu daripada \`OR\`.`,
+      bahasa: 'sql',
+      kode: `SELECT nama, kota FROM pelanggan WHERE (kota = 'Solo' OR kota = 'Semarang') AND email IS NOT NULL;
+SELECT nama, kota FROM pelanggan WHERE kota IN ('Solo', 'Semarang') AND email IS NOT NULL;
+SELECT nama, kota FROM pelanggan WHERE kota = 'Solo' OR kota = 'Semarang' AND email IS NOT NULL;`,
+      keluaran: `+-------+----------+
+| nama  | kota     |
++-------+----------+
+| Andi  | Solo     |
+| Intan | Semarang |
++-------+----------+
++-------+----------+
+| nama  | kota     |
++-------+----------+
+| Andi  | Solo     |
+| Intan | Semarang |
++-------+----------+
++-------+----------+
+| nama  | kota     |
++-------+----------+
+| Andi  | Solo     |
+| Budi  | Solo     |
+| Intan | Semarang |
++-------+----------+`,
+      catatan: `Dua yang pertama benar. Yang ketiga lupa tanda kurung, sehingga Budi ikut walaupun emailnya kosong. \`IN\` lebih aman, karena tidak ada \`OR\` yang bisa salah berpasangan.`
+    },
+    {
+      petunjuk: `\`WHERE\` dikerjakan sebelum \`SELECT\`.`,
+      bahasa: 'sql',
+      kode: `SELECT harga * 1.11 AS harga_ppn FROM produk WHERE harga_ppn > 100;
+SELECT nama, harga * 1.11 AS harga_ppn FROM produk WHERE harga * 1.11 > 100;
+SELECT * FROM (SELECT nama, harga * 1.11 AS harga_ppn FROM produk) AS p WHERE harga_ppn > 100;`,
+      keluaran: `ERROR 1054 (42S22): Unknown column 'harga_ppn' in 'where clause'
++------+-----------+
+| nama | harga_ppn |
++------+-----------+
+| Bor  |  166.5000 |
++------+-----------+
++------+-----------+
+| nama | harga_ppn |
++------+-----------+
+| Bor  |  166.5000 |
++------+-----------+`,
+      catatan: `Saat \`WHERE\` berjalan, alias itu belum ada. Cara pertama mengulang rumusnya, cara kedua membungkusnya dalam subquery. Untuk indeks, bentuk \`harga > 100 / 1.11\` lebih baik, karena kolomnya dibiarkan sendirian.`
+    },
+    {
+      petunjuk: 'Halaman ketiga berarti melewati dua halaman.',
+      bahasa: 'sql',
+      kode: `SELECT id, nama FROM produk ORDER BY id LIMIT 10 OFFSET 20;
+SELECT id, nama FROM produk ORDER BY id LIMIT 3 OFFSET 6;`,
+      keluaran: `+----+-------+
+| id | nama  |
++----+-------+
+|  7 | Obeng |
+|  8 | Tang  |
+|  9 | Bor   |
++----+-------+`,
+      catatan: `\`LIMIT 10 OFFSET 20\`: ambil 10 baris setelah melewati 20. Bentuk pendeknya \`LIMIT 20, 10\`, dan urutannya **terbalik**: lewati dulu, baru banyaknya. Kueri pertama tidak menampilkan apa pun karena data contohnya hanya sembilan. Kueri kedua adalah halaman ketiga dengan tiga baris per halaman.
+
+\`ORDER BY\` wajib, karena tanpa itu urutan baris tidak dijamin. Baris yang sama bisa muncul di dua halaman, dan yang lain tidak pernah muncul. Urutkan dengan kolom yang unik.`
+    }
   ]
 });
 
@@ -2959,6 +3633,86 @@ Dan soal \`AVG\` dengan NULL: lembar yang **kosong tak dikerjakan** disisihkan d
     'Tampilkan jumlah pelanggan per kota, hanya untuk kota yang punya lebih dari dua pelanggan, diurutkan dari yang terbanyak.',
     'Jelaskan kenapa kueri SELECT vend_id, prod_name, COUNT(*) FROM products GROUP BY vend_id; ditolak MySQL modern. Tuliskan dua cara memperbaikinya sesuai maksud yang berbeda.',
     'Sebuah kueri memakai HAVING cust_city = \'Solo\' padahal syarat itu tidak memuat agregat. Jelaskan kenapa hasilnya tetap benar tetapi kuerinya boros, lalu tuliskan versi yang lebih efisien.'
+  ],
+  kunciData: `CREATE TABLE produk (id INT PRIMARY KEY, nama VARCHAR(20), harga INT);
+INSERT INTO produk VALUES (1,'Paku',3000),(2,'Kuas',5000),(3,'Lem',7500),(4,'Cat',20000);
+CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20), kota VARCHAR(20));
+INSERT INTO pelanggan VALUES (1,'Andi','Solo'),(2,'Rina','Solo'),(3,'Budi','Solo'),(4,'Sari','Solo'),(5,'Tono','Tegal'),(6,'Joko','Tegal'),(7,'Dewi','Tegal'),(8,'Lina','Kudus');
+CREATE TABLE products (prod_id INT PRIMARY KEY, vend_id INT, prod_name VARCHAR(20));
+INSERT INTO products VALUES (1,1001,'Paku'),(2,1001,'Mur'),(3,1002,'Cat');`,
+  kunci: [
+    {
+      petunjuk: `Empat fungsi dalam satu \`SELECT\`.`,
+      bahasa: 'sql',
+      kode: 'SELECT COUNT(*) AS jumlah, MAX(harga) AS tertinggi, MIN(harga) AS terendah, AVG(harga) AS rata_rata FROM produk;',
+      keluaran: `+--------+-----------+----------+-----------+
+| jumlah | tertinggi | terendah | rata_rata |
++--------+-----------+----------+-----------+
+|      4 |     20000 |     3000 | 8875.0000 |
++--------+-----------+----------+-----------+`
+    },
+    {
+      petunjuk: 'NULL dilewati, bukan dianggap nol.',
+      jawab: `\`COUNT(*)\` = **10**, karena menghitung baris. \`COUNT(nilai)\` = **7**, karena menghitung yang terisi saja. \`AVG(nilai)\` membagi jumlahnya dengan **7**.
+
+Kalau tiga orang itu belum ujian, 7 memang benar. Kalau mereka tidak mengumpulkan dan nilainya nol, pakai \`AVG(COALESCE(nilai, 0))\`, dan pembaginya menjadi 10. Yang menentukan adalah arti kosongnya, bukan SQL-nya.`
+    },
+    {
+      petunjuk: `Syarat pada hasil hitungan ditulis di \`HAVING\`.`,
+      bahasa: 'sql',
+      kode: `SELECT kota, COUNT(*) AS jumlah FROM pelanggan
+GROUP BY kota HAVING COUNT(*) > 2
+ORDER BY jumlah DESC;`,
+      keluaran: `+-------+--------+
+| kota  | jumlah |
++-------+--------+
+| Solo  |      4 |
+| Tegal |      3 |
++-------+--------+`,
+      catatan: 'Kudus gugur karena hanya satu orang.'
+    },
+    {
+      petunjuk: 'Satu suplier punya beberapa nama produk. Yang mana yang harus ditampilkan?',
+      bahasa: 'sql',
+      kode: `SELECT vend_id, prod_name, COUNT(*) FROM products GROUP BY vend_id;
+SELECT vend_id, COUNT(*) AS jumlah, GROUP_CONCAT(prod_name ORDER BY prod_name) AS daftar FROM products GROUP BY vend_id;
+SELECT vend_id, prod_name, COUNT(*) AS jumlah FROM products GROUP BY vend_id, prod_name;`,
+      keluaran: `ERROR 1055 (42000): Expression #2 of SELECT list is not in GROUP BY clause and contains nonaggregated column 'latihan.products.prod_name' which is not functionally dependent on columns in GROUP BY clause; this is incompatible with sql_mode=only_full_group_by
++---------+--------+----------+
+| vend_id | jumlah | daftar   |
++---------+--------+----------+
+|    1001 |      2 | Mur,Paku |
+|    1002 |      1 | Cat      |
++---------+--------+----------+
++---------+-----------+--------+
+| vend_id | prod_name | jumlah |
++---------+-----------+--------+
+|    1001 | Paku      |      1 |
+|    1001 | Mur       |      1 |
+|    1002 | Cat       |      1 |
++---------+-----------+--------+`,
+      catatan: `Satu kelompok hanya menghasilkan satu baris, padahal nama produknya bisa beberapa. MySQL (mode \`ONLY_FULL_GROUP_BY\`) menolak menebak.
+
+- Mau **jumlah per suplier**: buang \`prod_name\`, atau gabungkan dengan \`GROUP_CONCAT\`
+- Mau **jumlah per suplier dan produk**: masukkan \`prod_name\` ke \`GROUP BY\``
+    },
+    {
+      petunjuk: `\`WHERE\` menyaring sebelum dikelompokkan, \`HAVING\` sesudahnya.`,
+      bahasa: 'sql',
+      kode: `SELECT kota, COUNT(*) AS jumlah FROM pelanggan GROUP BY kota HAVING kota = 'Solo';
+SELECT kota, COUNT(*) AS jumlah FROM pelanggan WHERE kota = 'Solo' GROUP BY kota;`,
+      keluaran: `+------+--------+
+| kota | jumlah |
++------+--------+
+| Solo |      4 |
++------+--------+
++------+--------+
+| kota | jumlah |
++------+--------+
+| Solo |      4 |
++------+--------+`,
+      catatan: `Hasilnya sama karena \`kota\` adalah kolom pengelompoknya: membuang kelompok Tegal sesudah dihitung sama saja dengan membuang baris Tegal sejak awal. Bedanya di pekerjaannya. Versi \`HAVING\` menghitung semua kota dulu, lalu membuang hampir semuanya. Versi \`WHERE\` hanya menyentuh baris Solo dan bisa memakai indeks.`
+    }
   ]
 });
 
@@ -3314,6 +4068,108 @@ Dan **cartesian product** adalah kalau kamu lupa mencocokkan sama sekali: setiap
     'Tuliskan kueri untuk mencari pelanggan yang belum pernah memesan sama sekali. Jelaskan kenapa INNER JOIN tidak bisa menjawab pertanyaan ini.',
     'Diberikan kueri LEFT JOIN yang syarat tabel kanannya berada di WHERE. Jelaskan kenapa hasilnya sama dengan INNER JOIN, lalu perbaiki agar sifat LEFT-nya kembali.',
     'Jelaskan keempat jenis JOIN dengan menggambar dua lingkaran bertumpuk, dan tandai bagian mana yang diambil masing-masing. Sebutkan juga jenis mana yang tidak didukung MySQL dan bagaimana menirunya.'
+  ],
+  kunciData: `CREATE TABLE mahasiswa (nim CHAR(4) PRIMARY KEY, nama VARCHAR(20));
+CREATE TABLE mata_kuliah (kode_mk CHAR(5) PRIMARY KEY, nama_mk VARCHAR(30));
+CREATE TABLE krs (nim CHAR(4), kode_mk CHAR(5), nilai CHAR(1), PRIMARY KEY (nim, kode_mk));
+INSERT INTO mahasiswa VALUES ('M001','Rina'),('M002','Budi'),('M003','Sari');
+INSERT INTO mata_kuliah VALUES ('MK001','Basis Data'),('MK002','Algoritma');
+INSERT INTO krs VALUES ('M001','MK001','A'),('M001','MK002','B'),('M002','MK001','B');
+CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20));
+CREATE TABLE pesanan (id INT PRIMARY KEY, pelanggan_id INT);
+INSERT INTO pelanggan VALUES (1,'Andi'),(2,'Dewi'),(3,'Tono');
+INSERT INTO pesanan VALUES (10,1),(11,1),(12,3);`,
+  kunci: [
+    {
+      petunjuk: 'KRS ada di tengah, jadi ada dua JOIN.',
+      bahasa: 'sql',
+      kode: `SELECT m.nama, mk.nama_mk
+FROM krs k
+JOIN mahasiswa m    ON m.nim = k.nim
+JOIN mata_kuliah mk ON mk.kode_mk = k.kode_mk
+ORDER BY m.nama, mk.nama_mk;`,
+      keluaran: `+------+------------+
+| nama | nama_mk    |
++------+------------+
+| Budi | Basis Data |
+| Rina | Algoritma  |
+| Rina | Basis Data |
++------+------------+`,
+      catatan: 'Sari tidak muncul, karena ia belum mengambil apa pun.'
+    },
+    {
+      petunjuk: `Apa isi baris Sari di sisi KRS setelah \`LEFT JOIN\`?`,
+      bahasa: 'sql',
+      kode: `SELECT m.nama, COUNT(k.kode_mk) AS benar, COUNT(*) AS keliru
+FROM mahasiswa m LEFT JOIN krs k ON k.nim = m.nim
+GROUP BY m.nim, m.nama;`,
+      keluaran: `+------+-------+--------+
+| nama | benar | keliru |
++------+-------+--------+
+| Rina |     2 |      2 |
+| Budi |     1 |      1 |
+| Sari |     0 |      1 |
++------+-------+--------+`,
+      catatan: `\`LEFT JOIN\` tetap membuat **satu baris** untuk Sari, dengan kolom KRS berisi NULL. \`COUNT(*)\` menghitung baris itu, jadi hasilnya 1. \`COUNT(k.kode_mk)\` melewati NULL, jadi hasilnya 0.`
+    },
+    {
+      petunjuk: 'Cari yang pasangannya kosong.',
+      bahasa: 'sql',
+      kode: `SELECT p.nama FROM pelanggan p
+LEFT JOIN pesanan o ON o.pelanggan_id = p.id
+WHERE o.id IS NULL;`,
+      keluaran: `+------+
+| nama |
++------+
+| Dewi |
++------+`,
+      catatan: `\`INNER JOIN\` hanya mengembalikan yang **punya** pasangan, sehingga Dewi sudah terbuang sebelum sempat dicari. Bentuk \`NOT EXISTS\` sama benarnya.`
+    },
+    {
+      petunjuk: `NULL = 'A' hasilnya apa?`,
+      bahasa: 'sql',
+      kode: `SELECT m.nama, k.nilai FROM mahasiswa m LEFT JOIN krs k ON k.nim = m.nim WHERE k.nilai = 'A';
+SELECT m.nama, k.nilai FROM mahasiswa m LEFT JOIN krs k ON k.nim = m.nim AND k.nilai = 'A';`,
+      keluaran: `+------+-------+
+| nama | nilai |
++------+-------+
+| Rina | A     |
++------+-------+
++------+-------+
+| nama | nilai |
++------+-------+
+| Rina | A     |
+| Budi | NULL  |
+| Sari | NULL  |
++------+-------+`,
+      catatan: `Mahasiswa tanpa pasangan punya \`k.nilai\` NULL. Perbandingan \`NULL = 'A'\` tidak bernilai benar, jadi \`WHERE\` membuang mereka, dan yang tersisa sama dengan \`INNER JOIN\`. Pindahkan syaratnya ke \`ON\`: sekarang syarat itu menentukan **pasangannya**, bukan nasib barisnya.`
+    },
+    {
+      petunjuk: 'Arsir irisannya, lalu tambahkan bagian yang tidak punya pasangan.',
+      jawab: `| Jenis | Yang diarsir |
+|---|---|
+| INNER JOIN | irisan saja |
+| LEFT JOIN | seluruh lingkaran kiri |
+| RIGHT JOIN | seluruh lingkaran kanan |
+| FULL OUTER JOIN | kedua lingkaran penuh |
+
+MySQL tidak punya **FULL OUTER JOIN**. Menirunya:`,
+      bahasa: 'sql',
+      kode: `INSERT INTO pesanan VALUES (13, 99);
+SELECT p.nama, o.id AS pesanan FROM pelanggan p LEFT JOIN pesanan o ON o.pelanggan_id = p.id
+UNION ALL
+SELECT p.nama, o.id FROM pelanggan p RIGHT JOIN pesanan o ON o.pelanggan_id = p.id WHERE p.id IS NULL;`,
+      keluaran: `+------+---------+
+| nama | pesanan |
++------+---------+
+| Andi |      11 |
+| Andi |      10 |
+| Dewi |    NULL |
+| Tono |      12 |
+| NULL |      13 |
++------+---------+`,
+      catatan: `Bagian kedua hanya mengambil yang tidak punya pasangan di kiri, supaya irisannya tidak muncul dua kali. Dengan begitu \`UNION ALL\` cukup, dan baris yang kebetulan sama tidak ikut hilang.`
+    }
   ]
 });
 
@@ -3665,6 +4521,108 @@ Kegunaannya jelas: tidak ada yang bisa lupa. Tetapi bahayanya juga jelas. Kalau 
     'Jelaskan fungsi DELIMITER saat membuat trigger, dan tuliskan apa yang terjadi kalau perintah itu dilewatkan.',
     'Buat trigger BEFORE INSERT yang menolak penyisipan mata kuliah dengan SKS kurang dari satu, memakai SIGNAL. Uji dengan data yang sah dan yang tidak sah.',
     'Buat trigger AFTER UPDATE pada tabel KRS yang mencatat perubahan nilai ke tabel log, lengkap dengan nilai lama dan baru. Jelaskan kenapa OLD dan NEW keduanya tersedia di sini tetapi tidak pada trigger INSERT.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'View menyimpan **kuerinya**, bukan hasilnya.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE mahasiswa (nim CHAR(4) PRIMARY KEY, nama VARCHAR(20));
+CREATE TABLE mata_kuliah (kode_mk CHAR(5) PRIMARY KEY, nama_mk VARCHAR(30));
+CREATE TABLE krs (nim CHAR(4), kode_mk CHAR(5), nilai CHAR(1), PRIMARY KEY (nim, kode_mk));
+INSERT INTO mahasiswa VALUES ('M001','Rina'),('M002','Budi');
+INSERT INTO mata_kuliah VALUES ('MK001','Basis Data');
+INSERT INTO krs VALUES ('M001','MK001','A'),('M002','MK001','B');
+CREATE VIEW v_nilai AS
+  SELECT m.nama, mk.nama_mk, k.nilai FROM krs k JOIN mahasiswa m USING (nim) JOIN mata_kuliah mk USING (kode_mk);
+SELECT * FROM v_nilai WHERE nilai = 'A';
+UPDATE krs SET nilai = 'A' WHERE nim = 'M002';
+SELECT * FROM v_nilai WHERE nilai = 'A';`,
+      keluaran: `+------+------------+-------+
+| nama | nama_mk    | nilai |
++------+------------+-------+
+| Rina | Basis Data | A     |
++------+------------+-------+
++------+------------+-------+
+| nama | nama_mk    | nilai |
++------+------------+-------+
+| Rina | Basis Data | A     |
+| Budi | Basis Data | A     |
++------+------------+-------+`,
+      catatan: 'Setiap kali dipanggil, kuerinya dijalankan ulang terhadap tabel aslinya. Karena itu nilai Budi yang baru diubah langsung terlihat.'
+    },
+    {
+      petunjuk: 'Beri hak pada view-nya, bukan pada tabelnya.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE karyawan (nip CHAR(4) PRIMARY KEY, nama VARCHAR(20), jabatan VARCHAR(20), gaji INT);
+INSERT INTO karyawan VALUES ('K01','Rina','Kasir',4000000);
+CREATE VIEW v_karyawan AS SELECT nip, nama, jabatan FROM karyawan;
+SELECT * FROM v_karyawan;`,
+      keluaran: `+-----+------+---------+
+| nip | nama | jabatan |
++-----+------+---------+
+| K01 | Rina | Kasir   |
++-----+------+---------+`,
+      catatan: `Lalu jalankan \`GRANT SELECT ON hrd.v_karyawan TO 'staf'@'localhost';\` dan **jangan** beri hak apa pun pada tabel \`karyawan\`. Staf bisa membaca view, karena view berjalan dengan hak pembuatnya, tetapi \`SELECT gaji FROM karyawan\` ditolak.`
+    },
+    {
+      petunjuk: 'Apa tanda yang dipakai klien untuk mengetahui bahwa sebuah perintah selesai?',
+      jawab: `Klien \`mysql\` mengirim perintah setiap bertemu \`;\`. Isi trigger memuat banyak \`;\`. \`DELIMITER $$\` memberi tahu **klien**: "anggap selesai kalau bertemu \`$$\`". Setelah trigger dibuat, kembalikan dengan \`DELIMITER ;\`.
+
+Kalau dilewatkan, klien memotong di \`;\` pertama. Server menerima potongan \`CREATE TRIGGER ... BEGIN ...;\` tanpa \`END\`, lalu menjawab error 1064. Sisa barisnya dikirim sebagai perintah lain dan ikut error.
+
+\`DELIMITER\` bukan bagian dari SQL. Lewat PHP atau program lain, ia tidak diperlukan dan malah menimbulkan error.`
+    },
+    {
+      petunjuk: `\`NEW\` adalah baris yang hendak masuk.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE mata_kuliah (kode CHAR(5) PRIMARY KEY, nama VARCHAR(30), sks INT);
+DELIMITER $$
+CREATE TRIGGER cek_sks BEFORE INSERT ON mata_kuliah FOR EACH ROW
+BEGIN
+  IF NEW.sks < 1 OR NEW.sks IS NULL THEN
+    SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'SKS minimal 1';
+  END IF;
+END$$
+DELIMITER ;
+INSERT INTO mata_kuliah VALUES ('MK001', 'Basis Data', 3);
+INSERT INTO mata_kuliah VALUES ('MK002', 'Seminar', 0);
+INSERT INTO mata_kuliah VALUES ('MK003', 'Kosong', NULL);
+SELECT * FROM mata_kuliah;`,
+      keluaran: `ERROR 1644 (45000): SKS minimal 1
+ERROR 1644 (45000): SKS minimal 1
++-------+------------+------+
+| kode  | nama       | sks  |
++-------+------------+------+
+| MK001 | Basis Data |    3 |
++-------+------------+------+`,
+      catatan: `Pemeriksaan \`IS NULL\` perlu ditulis sendiri, karena \`NULL < 1\` tidak bernilai benar. Trigger ini hanya menjaga \`INSERT\`; tambahkan \`BEFORE UPDATE\` untuk perubahan. Untuk aturan sesederhana ini, \`CHECK (sks >= 1)\` dan \`NOT NULL\` lebih ringkas.`
+    },
+    {
+      petunjuk: `Bandingkan nilai lama dan baru dengan \`<=>\` supaya NULL tidak lolos.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE krs (nim CHAR(4), kode_mk CHAR(5), nilai CHAR(1), PRIMARY KEY (nim, kode_mk));
+CREATE TABLE log_nilai (id INT AUTO_INCREMENT PRIMARY KEY, nim CHAR(4), kode_mk CHAR(5), lama CHAR(1), baru CHAR(1), waktu DATETIME DEFAULT CURRENT_TIMESTAMP);
+DELIMITER $$
+CREATE TRIGGER catat_nilai AFTER UPDATE ON krs FOR EACH ROW
+BEGIN
+  IF NOT (OLD.nilai <=> NEW.nilai) THEN
+    INSERT INTO log_nilai (nim, kode_mk, lama, baru) VALUES (NEW.nim, NEW.kode_mk, OLD.nilai, NEW.nilai);
+  END IF;
+END$$
+DELIMITER ;
+INSERT INTO krs VALUES ('M001', 'MK001', NULL);
+UPDATE krs SET nilai = 'B' WHERE nim = 'M001';
+UPDATE krs SET nilai = 'B' WHERE nim = 'M001';
+UPDATE krs SET nilai = 'A' WHERE nim = 'M001';
+SELECT id, nim, kode_mk, lama, baru FROM log_nilai;`,
+      keluaran: `+----+------+---------+------+------+
+| id | nim  | kode_mk | lama | baru |
++----+------+---------+------+------+
+|  1 | M001 | MK001   | NULL | B    |
+|  2 | M001 | MK001   | B    | A    |
++----+------+---------+------+------+`,
+      catatan: `\`UPDATE\` punya dua keadaan: baris sebelum (\`OLD\`) dan sesudah (\`NEW\`). Pada \`INSERT\` belum ada baris lama, jadi hanya \`NEW\`. Pada \`DELETE\` tidak ada baris baru, jadi hanya \`OLD\`.`
+    }
   ]
 });
 
@@ -4030,6 +4988,68 @@ Bagian **\`@'localhost'\`** adalah keterangan **dari pintu mana** kunci itu berl
     'Tuliskan perintah untuk memberi seorang staf hak membaca kolom nip, nama, dan jabatan saja dari tabel karyawan, tanpa bisa melihat kolom gaji.',
     'Sebuah aplikasi web punya celah SQL injection. Jelaskan perbedaan kerusakan yang mungkin terjadi kalau aplikasi itu memakai akun root dibandingkan akun dengan hak SELECT saja.',
     'Jelaskan perbedaan REVOKE ALL PRIVILEGES dan DROP USER. Dalam keadaan apa kamu memilih yang pertama?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hak minimal: satu akun, satu perintah, satu tabel.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE produk (id INT PRIMARY KEY, nama VARCHAR(20));
+CREATE USER 'app_baca'@'localhost' IDENTIFIED BY 'ganti-dengan-sandi-sendiri';
+GRANT SELECT ON produk TO 'app_baca'@'localhost';
+SHOW GRANTS FOR 'app_baca'@'localhost';
+DROP USER 'app_baca'@'localhost';`,
+      keluaran: `+--------------------------------------------------------------+
+| Grants for app_baca@localhost                                |
++--------------------------------------------------------------+
+| GRANT USAGE ON *.* TO \`app_baca\`@\`localhost\`                 |
+| GRANT SELECT ON \`latihan\`.\`produk\` TO \`app_baca\`@\`localhost\` |
++--------------------------------------------------------------+`,
+      catatan: `Masuk sebagai akun itu (\`mysql -u app_baca -p toko\`), lalu coba \`DELETE FROM produk;\`. Jawabannya:
+
+\`ERROR 1142 (42000): DELETE command denied to user 'app_baca'@'localhost' for table 'produk'\`
+
+\`USAGE\` di daftar haknya berarti "boleh masuk, tanpa hak apa pun".`
+    },
+    {
+      petunjuk: `\`*\` mencakup tabel yang belum dibuat.`,
+      jawab: `\`toko.*\` memberi hak membaca **semua** tabel di basis data toko, termasuk yang baru dibuat bulan depan. \`toko.produk\` hanya satu tabel itu.
+
+MySQL menyimpan hak di tingkat tempat ia diberikan. Kalau diberikan pada \`toko.*\`, tidak ada catatan khusus untuk \`toko.produk\`, sehingga \`REVOKE SELECT ON toko.produk\` gagal dengan error 1147 (*There is no such grant defined*). Cabut di tingkat yang sama: \`REVOKE SELECT ON toko.*\`. Kalau ingin "semua kecuali satu", beri hak per tabel sejak awal.`
+    },
+    {
+      petunjuk: 'Nama kolom ditulis dalam kurung setelah nama haknya.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE karyawan (nip CHAR(4) PRIMARY KEY, nama VARCHAR(20), jabatan VARCHAR(20), gaji INT);
+CREATE USER 'staf'@'localhost' IDENTIFIED BY 'ganti-dengan-sandi-sendiri';
+GRANT SELECT (nip, nama, jabatan) ON karyawan TO 'staf'@'localhost';
+SHOW GRANTS FOR 'staf'@'localhost';
+DROP USER 'staf'@'localhost';`,
+      keluaran: `+---------------------------------------------------------------------------------------+
+| Grants for staf@localhost                                                             |
++---------------------------------------------------------------------------------------+
+| GRANT USAGE ON *.* TO \`staf\`@\`localhost\`                                              |
+| GRANT SELECT (\`jabatan\`, \`nama\`, \`nip\`) ON \`latihan\`.\`karyawan\` TO \`staf\`@\`localhost\` |
++---------------------------------------------------------------------------------------+`,
+      catatan: `Akibat yang sering mengejutkan: \`SELECT * FROM karyawan\` ikut ditolak, karena \`*\` mencakup \`gaji\`. Staf harus menyebut kolomnya satu per satu.`
+    },
+    {
+      petunjuk: 'Perintah yang disusupkan berjalan dengan hak akun aplikasinya.',
+      jawab: `Dengan akun **root**, penyerang bisa membaca semua basis data di server itu, mengubah nilai, menghapus tabel, dan membuat akun baru untuk kembali lagi. Di pengaturan yang longgar, ia bahkan bisa membaca dan menulis berkas di server.
+
+Dengan akun **SELECT saja** pada tabel yang diperlukan, data di tabel itu tetap bisa bocor, tetapi tidak ada yang bisa diubah atau dihapus, dan tabel lain tetap aman.
+
+Jadi hak minimal **memperkecil kerusakan**, bukan menutup celahnya. Yang menutup celah adalah *prepared statement*.`
+    },
+    {
+      petunjuk: 'Yang satu mengosongkan kantong, yang lain menghapus orangnya.',
+      jawab: `\`REVOKE ALL PRIVILEGES\` mencabut haknya, tetapi akunnya tetap ada dan masih bisa masuk. \`DROP USER\` menghapus akun beserta semua haknya.
+
+Pilih yang pertama kalau akunnya masih akan dipakai:
+
+- pegawai pindah bagian dan akan diberi hak yang berbeda
+- akses dibekukan sementara selama pemeriksaan (tambahkan \`ALTER USER ... ACCOUNT LOCK\` supaya tidak bisa masuk)
+- akun itu tercatat sebagai pembuat view atau procedure, yang bisa rusak kalau akunnya hilang`
+    }
   ]
 });
 
@@ -4325,6 +5345,112 @@ Pelajarannya: subquery hanya sebaik tipe kolomnya. Jalankan bagian dalamnya send
     'Gabungkan tabel kas_masuk dan kas_keluar menjadi satu daftar berurutan tanggal, dengan kolom jenis berisi "masuk" atau "keluar".',
     'Ubah kueri nomor 5 di contoh menjadi subquery tanpa CTE. Mana yang lebih mudah kamu jelaskan ke teman?',
     'Jelaskan kenapa subquery di dalam SELECT harus menghasilkan tepat satu nilai.'
+  ],
+  kunciData: `CREATE TABLE produk (id INT PRIMARY KEY, nama VARCHAR(20), kategori VARCHAR(20), harga INT);
+INSERT INTO produk VALUES (1,'Buku tulis','Alat tulis',5000),(2,'Pulpen gel','Alat tulis',8000),(3,'Kopi susu','Minuman',18000),(4,'Teh manis','Minuman',6000);
+CREATE TABLE pesanan (id INT PRIMARY KEY, pelanggan_id INT, produk_id INT, jumlah INT);
+INSERT INTO pesanan VALUES (1,1,3,2),(2,1,1,5),(3,2,NULL,1);
+CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20));
+INSERT INTO pelanggan VALUES (1,'Rina'),(2,'Budi'),(3,'Sari');`,
+  kunci: [
+    {
+      petunjuk: 'Rata-ratanya harus dihitung ulang untuk kategori baris yang sedang diperiksa.',
+      bahasa: 'sql',
+      kode: `SELECT p.nama, p.kategori, p.harga FROM produk p
+WHERE p.harga < (SELECT AVG(x.harga) FROM produk x WHERE x.kategori = p.kategori);`,
+      keluaran: `+------------+------------+-------+
+| nama       | kategori   | harga |
++------------+------------+-------+
+| Buku tulis | Alat tulis |  5000 |
+| Teh manis  | Minuman    |  6000 |
++------------+------------+-------+`,
+      catatan: `Rata-rata Alat tulis 6.500 dan Minuman 12.000. Syarat \`x.kategori = p.kategori\` yang membuatnya berbeda dari rata-rata keseluruhan.`
+    },
+    {
+      petunjuk: 'Satu NULL di daftar bisa mengosongkan seluruh jawaban.',
+      bahasa: 'sql',
+      kode: `SELECT nama AS not_in FROM produk WHERE id NOT IN (SELECT produk_id FROM pesanan);
+SELECT COUNT(*) AS hasil_not_in FROM produk WHERE id NOT IN (SELECT produk_id FROM pesanan);
+SELECT nama AS not_exists FROM produk p WHERE NOT EXISTS (SELECT 1 FROM pesanan o WHERE o.produk_id = p.id);
+SELECT p.nama AS left_join FROM produk p LEFT JOIN pesanan o ON o.produk_id = p.id WHERE o.id IS NULL;`,
+      keluaran: `+--------------+
+| hasil_not_in |
++--------------+
+|            0 |
++--------------+
++------------+
+| not_exists |
++------------+
+| Pulpen gel |
+| Teh manis  |
++------------+
++------------+
+| left_join  |
++------------+
+| Pulpen gel |
+| Teh manis  |
++------------+`,
+      catatan: `\`NOT IN\` mengembalikan **nol** baris. \`2 NOT IN (3, 1, NULL)\` berarti "2 bukan 3, bukan 1, dan bukan sesuatu yang tidak diketahui". Bagian terakhir tidak pernah bisa dipastikan, jadi tidak ada yang lolos. Dua cara lainnya benar. Biasakan \`NOT EXISTS\`.`
+    },
+    {
+      petunjuk: `\`UNION ALL\`, bukan \`UNION\`: dua transaksi yang persis sama tetap dua transaksi.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE kas_masuk (tgl DATE, jumlah INT);
+CREATE TABLE kas_keluar (tgl DATE, jumlah INT);
+INSERT INTO kas_masuk VALUES ('2026-01-05',50000),('2026-01-02',20000),('2026-01-02',20000);
+INSERT INTO kas_keluar VALUES ('2026-01-03',15000);
+SELECT tgl, 'masuk' AS jenis, jumlah FROM kas_masuk
+UNION ALL
+SELECT tgl, 'keluar', jumlah FROM kas_keluar
+ORDER BY tgl;`,
+      keluaran: `+------------+--------+--------+
+| tgl        | jenis  | jumlah |
++------------+--------+--------+
+| 2026-01-02 | masuk  |  20000 |
+| 2026-01-02 | masuk  |  20000 |
+| 2026-01-03 | keluar |  15000 |
+| 2026-01-05 | masuk  |  50000 |
++------------+--------+--------+`,
+      catatan: `\`ORDER BY\` di akhir berlaku untuk gabungannya. Dengan \`UNION\`, satu dari dua pemasukan 20.000 pada tanggal 2 akan hilang, dan saldonya salah.`
+    },
+    {
+      petunjuk: `Setiap nama di \`WITH\` menjadi \`( ... ) AS nama\` di dalam \`FROM\`.`,
+      jawab: 'Ambil isi CTE, bungkus dengan kurung, taruh di tempat namanya dipakai, lalu beri alias yang sama.',
+      bahasa: 'sql',
+      kode: `SELECT c.nama, COALESCE(b.total, 0) AS total
+FROM   pelanggan c
+LEFT JOIN (
+  SELECT o.pelanggan_id, SUM(o.jumlah * p.harga) AS total
+  FROM   pesanan o JOIN produk p ON p.id = o.produk_id
+  GROUP  BY o.pelanggan_id
+) AS b ON b.pelanggan_id = c.id
+ORDER BY total DESC, c.nama;`,
+      keluaran: `+------+-------+
+| nama | total |
++------+-------+
+| Rina | 61000 |
+| Budi |     0 |
+| Sari |     0 |
++------+-------+`,
+      catatan: 'Hasilnya sama dengan versi CTE. CTE biasanya lebih mudah dijelaskan, karena dibaca dari atas ke bawah: "pertama hitung ini, lalu pakai". Subquery dibaca dari dalam ke luar. Kalau langkahnya cuma satu dan pendek, subquery tidak masalah.'
+    },
+    {
+      petunjuk: 'Satu sel di tabel hasil hanya bisa memuat satu nilai.',
+      jawab: `Subquery di dalam \`SELECT\` mengisi **satu kolom untuk satu baris**. Kalau ia mengembalikan dua baris, server tidak tahu mana yang harus ditulis di sel itu:`,
+      bahasa: 'sql',
+      kode: `SELECT p.nama, (SELECT x.nama FROM produk x WHERE x.kategori = p.kategori) AS teman FROM produk p;
+SELECT p.nama, (SELECT COUNT(*) FROM pesanan o WHERE o.produk_id = p.id) AS dipesan FROM produk p;`,
+      keluaran: `ERROR 1242 (21000): Subquery returns more than 1 row
++------------+---------+
+| nama       | dipesan |
++------------+---------+
+| Buku tulis |       1 |
+| Pulpen gel |       0 |
+| Kopi susu  |       1 |
+| Teh manis  |       0 |
++------------+---------+`,
+      catatan: `Yang pertama ditolak dengan error 1242. Yang kedua aman, karena fungsi agregat tanpa \`GROUP BY\` selalu menghasilkan tepat satu baris. Kalau subquery tidak menemukan apa pun, hasilnya NULL dan bukan error.`
+    }
   ]
 });
 
@@ -4627,5 +5753,135 @@ Angka ini lebih jujur daripada waktu. Dengan 10.000 baris, keduanya sama-sama te
     'Rancang transaksi untuk pesanan toko: buat pesanan, isi rinciannya, kurangi stok. Di titik mana ROLLBACK harus dipanggil?',
     'Sebutkan contoh nyata pelanggaran untuk masing-masing huruf ACID.',
     'Dua kasir menjual barang terakhir pada detik yang sama. Jelaskan apa yang terjadi tanpa penguncian, dan perbaikannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Indeks (kota, nama) seperti buku telepon yang diurutkan per kota, lalu per nama.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE orang (id INT AUTO_INCREMENT PRIMARY KEY, kota VARCHAR(20), nama VARCHAR(20), umur INT);
+INSERT INTO orang (kota, nama, umur)
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i + 1 FROM n WHERE i < 1000)
+SELECT CONCAT('kota', i % 20), CONCAT('nama', i), i % 60 FROM n;
+CREATE INDEX idx_kota_nama ON orang (kota, nama);
+ANALYZE TABLE orang;
+EXPLAIN FORMAT=TREE SELECT * FROM orang WHERE kota = 'kota5';
+EXPLAIN FORMAT=TREE SELECT * FROM orang WHERE nama = 'nama5';
+EXPLAIN FORMAT=TREE SELECT * FROM orang WHERE kota = 'kota5' AND nama = 'nama5';`,
+      keluaran: `+---------------+---------+----------+----------+
+| Table         | Op      | Msg_type | Msg_text |
++---------------+---------+----------+----------+
+| latihan.orang | analyze | status   | OK       |
++---------------+---------+----------+----------+
++-----------------------------------------------------------------------------------+
+| EXPLAIN                                                                           |
++-----------------------------------------------------------------------------------+
+| -> Index lookup on orang using idx_kota_nama (kota='kota5')  (cost=8.75 rows=50)
+ |
++-----------------------------------------------------------------------------------+
++----------------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                                  |
++----------------------------------------------------------------------------------------------------------+
+| -> Filter: (orang.nama = 'nama5')  (cost=101 rows=100)
+    -> Table scan on orang  (cost=101 rows=1000)
+ |
++----------------------------------------------------------------------------------------------------------+
++------------------------------------------------------------------------------------------------+
+| EXPLAIN                                                                                        |
++------------------------------------------------------------------------------------------------+
+| -> Index lookup on orang using idx_kota_nama (kota='kota5', nama='nama5')  (cost=0.35 rows=1)
+ |
++------------------------------------------------------------------------------------------------+`,
+      catatan: `- **Kota saja**: memakai indeks. Semua orang Solo berkumpul di satu tempat.
+- **Nama saja**: tidak bisa. Nama "Rina" tersebar di setiap kota, jadi seluruh tabel dibaca.
+- **Keduanya**: memakai indeks penuh, langsung ke satu tempat.
+
+Aturannya disebut *leftmost prefix*. Kalau sering mencari nama saja, buat indeks tersendiri untuk nama. Catatan: MySQL kadang tetap bisa memakai indeks ini lewat *skip scan* atau membaca indeksnya saja, terutama kalau kolom yang diminta sedikit.`
+    },
+    {
+      petunjuk: 'Buka kamus dan cari semua kata yang **berakhir** dengan "adi".',
+      jawab: `Indeks diurutkan dari huruf pertama. \`LIKE 'adi%'\` punya awalan yang jelas, sehingga server langsung ke bagian "adi" dan berhenti setelah lewat.
+
+\`LIKE '%adi'\` tidak memberi tahu huruf pertamanya. Kata "Budiadi" dan "Suryadi" ada di tempat yang berjauhan, jadi semua harus diperiksa.
+
+Kalau memang sering mencari akhiran, simpan kolom terbalik (\`REVERSE(nama)\`), beri indeks, lalu cari \`LIKE 'ida%'\`.`
+    },
+    {
+      petunjuk: 'Setiap langkah yang gagal harus membatalkan langkah sebelumnya.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE produk (id INT PRIMARY KEY, stok INT NOT NULL, CHECK (stok >= 0));
+CREATE TABLE pesanan (id INT AUTO_INCREMENT PRIMARY KEY, tgl DATE);
+CREATE TABLE rincian (pesanan_id INT, produk_id INT, jumlah INT, FOREIGN KEY (pesanan_id) REFERENCES pesanan(id));
+INSERT INTO produk VALUES (1, 5);
+DELIMITER $$
+CREATE PROCEDURE pesan(IN p_produk INT, IN p_jumlah INT)
+BEGIN
+  DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; SELECT 'dibatalkan' AS hasil; END;
+  START TRANSACTION;
+  INSERT INTO pesanan (tgl) VALUES ('2026-01-01');
+  INSERT INTO rincian VALUES (LAST_INSERT_ID(), p_produk, p_jumlah);
+  UPDATE produk SET stok = stok - p_jumlah WHERE id = p_produk;
+  COMMIT;
+  SELECT 'berhasil' AS hasil;
+END$$
+DELIMITER ;
+CALL pesan(1, 3);
+CALL pesan(1, 4);
+SELECT (SELECT stok FROM produk) AS stok, (SELECT COUNT(*) FROM pesanan) AS pesanan, (SELECT COUNT(*) FROM rincian) AS rincian;`,
+      keluaran: `+----------+
+| hasil    |
++----------+
+| berhasil |
++----------+
++------------+
+| hasil      |
++------------+
+| dibatalkan |
++------------+
++------+---------+---------+
+| stok | pesanan | rincian |
++------+---------+---------+
+|    2 |       1 |       1 |
++------+---------+---------+`,
+      catatan: `\`ROLLBACK\` dipanggil di titik mana pun yang gagal: pesanan, rincian, atau stok. Pesanan kedua sudah sempat tertulis saat stoknya ketahuan kurang, dan \`ROLLBACK\` menghapusnya lagi. Di aplikasi, polanya \`try { ... commit } catch { rollback }\`.
+
+Satu lubang: kalau \`p_produk\` tidak ada, \`UPDATE\` mengenai nol baris dan tidak dianggap error. Tambahkan kunci tamu ke tabel produk, atau periksa \`ROW_COUNT()\`.`
+    },
+    {
+      petunjuk: 'Cari kejadian yang membuat orang rugi.',
+      jawab: `- **A**tomicity: saldo pengirim berkurang, listrik padam, saldo penerima tidak bertambah
+- **C**onsistency: stok menjadi −2 karena tidak ada aturan yang menolaknya
+- **I**solation: dua orang memesan kursi 12A pada detik yang sama, dan keduanya mendapat tiket
+- **D**urability: aplikasi menampilkan "pembayaran berhasil", server mati, dan setelah menyala pembayarannya tidak ada`
+    },
+    {
+      petunjuk: 'Keduanya membaca "stok: 1" sebelum salah satunya menulis.',
+      jawab: `Tanpa penguncian: kasir A membaca 1, kasir B membaca 1, A menulis 0, B menulis 0. Dua barang terjual, padahal hanya ada satu. Ini disebut *lost update*.
+
+Perbaikan paling sederhana, jadikan pemeriksaan dan pengurangan **satu** perintah:`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE produk (id INT PRIMARY KEY, stok INT);
+INSERT INTO produk VALUES (1, 1);
+UPDATE produk SET stok = stok - 1 WHERE id = 1 AND stok >= 1;
+SELECT ROW_COUNT() AS kasir_a;
+UPDATE produk SET stok = stok - 1 WHERE id = 1 AND stok >= 1;
+SELECT ROW_COUNT() AS kasir_b;
+SELECT stok FROM produk;`,
+      keluaran: `+---------+
+| kasir_a |
++---------+
+|       1 |
++---------+
++---------+
+| kasir_b |
++---------+
+|       0 |
++---------+
++------+
+| stok |
++------+
+|    0 |
++------+`,
+      catatan: `Database mengunci barisnya selama \`UPDATE\`, jadi kasir B menunggu, lalu mendapat 0 baris. Artinya barang habis. Kalau perlu membaca dulu sebelum memutuskan, pakai \`SELECT ... FOR UPDATE\` di dalam transaksi.`
+    }
   ]
 });
