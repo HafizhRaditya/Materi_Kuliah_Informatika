@@ -181,7 +181,7 @@
     strip.querySelector('.strip-isi').innerHTML = daftarKelompok().map(function (g) {
       const s = slugKelompok(g.nama);
       return tautan('#/s/' + s, namaPendek(g.nama), s === aktif);
-    }).join('') + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium');
+    }).join('') + tautan('#/peta', 'Peta', location.hash.indexOf('#/peta') === 0) + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium');
     // Di HP stripnya digulir ke samping; pastikan yang aktif kelihatan.
     const isi = strip.querySelector('.strip-isi');
     const a = isi.querySelector('.active');
@@ -210,7 +210,7 @@
       '<p>Catatan belajar Informatika yang bisa dibuka tanpa internet.</p></div>' +
       '<nav aria-label="Tautan kaki halaman">' + daftarKelompok().map(function (g) {
         return '<a href="#/s/' + slugKelompok(g.nama) + '">' + esc(namaPendek(g.nama)) + '</a>';
-      }).join('') + '<a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a></nav></div>';
+      }).join('') + '<a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a></nav></div>';
   }
 
   /* ---------- Sidebar ---------- */
@@ -552,6 +552,7 @@
           '<button type="button" data-ukuran="-1" aria-label="Perkecil teks">A−</button>' +
           '<button type="button" data-ukuran="1" aria-label="Perbesar teks">A+</button></div></div>' +
       (t.ringkas ? '<p class="ringkas">' + esc(t.ringkas) + '</p>' : '') +
+      (Visual.untukTopik(t.id) ? '<p><a class="btn" href="' + Visual.untukTopik(t.id) + '">Lihat animasi langkahnya</a></p>' : '') +
       '<details class="isi-ringkas"><summary>Di halaman ini</summary>' + butirIsi + '</details></header>';
 
     const kaki = '<footer class="topic-foot">' +
@@ -612,6 +613,7 @@
           '<a class="btn" href="#/s/semester-1">Buka Semester 1</a>'
         : '<a class="btn btn-utama" href="#/s/semester-1">Mulai dari Semester 1</a>') +
         '<a class="btn" href="' + (perluUlang ? '#/kuis/ulang">Ulang ' + perluUlang + ' soal kuis' : '#/kuis">Uji ingatanmu') + '</a>' +
+        '<a class="btn" href="#/peta">Lihat peta belajar</a>' +
         '<button type="button" class="btn" data-acak>Buka topik acak</button>' +
       '</div></div></section>' +
       '<div class="lebar">' + (topikSimpanan.length
@@ -646,7 +648,7 @@
       '<h2 class="judul-bagian">Daftar topik</h2><ol class="topik">' + m.semua.map(function (t) {
         return '<li><a href="#/t/' + esc(t.id) + '"><span class="label">' + esc(t.judul) + '</span>' +
           (sudahDibaca(t.id) ? '<span class="nav-cek">✓ Dibaca</span>' : '') + '</a></li>';
-      }).join('') + '</ol></div>';
+      }).join('') + '</ol>' + Peta.bagianMk(k.id) + '</div>';
   }
 
   /* ---------- Halaman: glosarium ---------- */
@@ -702,6 +704,7 @@
   function render() {
     let judulTab = '';
     const h = location.hash || '#/';
+    Visual.berhenti();
     if (h.indexOf('#/t/') === 0) {
       const id = h.slice(4);
       const t = TOPICS.find(function (x) { return x.id === id; });
@@ -723,6 +726,16 @@
       const q = Kuis.halaman(h);
       judulTab = q ? q.judul : 'Kuis tidak ditemukan';
       if (!Kuis.lanjutkan(h)) elMain.innerHTML = q ? q.html : tidakAda(judulTab);
+    } else if (h === '#/peta' || h.indexOf('#/peta/') === 0) {
+      const p = Peta.halaman(h);
+      judulTab = p ? p.judul : 'Mata kuliah tidak ditemukan';
+      elMain.innerHTML = p ? p.html : tidakAda(judulTab);
+      Peta.gambar();
+    } else if (h === '#/visual' || h.indexOf('#/visual/') === 0) {
+      const v = Visual.halaman(h);
+      judulTab = v ? v.judul : 'Animasi tidak ditemukan';
+      elMain.innerHTML = v ? v.html : tidakAda(judulTab);
+      Visual.mulai();
     } else if (h === '#/glosarium') {
       judulTab = 'Glosarium';
       if (!GLOSARIUM.length) tungguIsi(judulTab, Muat.glosarium(), h);
@@ -1197,6 +1210,11 @@
         return daftarKelompok().map(function (g) { return { nama: g.nama, slug: slugKelompok(g.nama), isi: g.isi }; });
       }
     });
+    Peta.pasang({
+      main: elMain, remah: remah, bolehGerak: bolehGerak, kelompok: daftarKelompok,
+      tamat: function (id) { const m = kemajuan({ id: id }); return m.semua.length > 0 && m.sudah === m.semua.length; }
+    });
+    Visual.pasang({ main: elMain, remah: remah, topik: function (id) { return TOPICS.find(function (t) { return t.id === id; }); } });
     renderKaki();
     render();
   }

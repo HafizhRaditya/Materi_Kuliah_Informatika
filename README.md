@@ -84,6 +84,8 @@ Aprak Alpro/
 │  ├─ cari.js              <- pencarian berperingkat (BM25, tahan salah ketik)
 │  ├─ muat.js              <- mengambil isi materi seperlunya
 │  ├─ jalankan.js          <- menjalankan contoh kode di halaman
+│  ├─ peta.js              <- prasyarat antar mata kuliah & peta belajar
+│  ├─ visual.js            <- animasi langkah demi langkah: pengurutan, pohon, graf
 │  ├─ kuis.js              <- mode kuis dengan ulangan berjarak
 │  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
@@ -287,6 +289,18 @@ Gunakan `private` supaya aman.        <- SALAH, berkas jadi rusak
 
 Pengecualiannya: kolom yang ditulis dengan **kutip tunggal** — seperti `salah`,
 `kenapa`, `benar`, dan isi `latihan` — tidak perlu di-escape.
+
+**Prasyarat dan animasi.** Hubungan antar mata kuliah ada di `js/peta.js`: `RESMI`
+untuk aturan kurikulum, `SARAN` untuk anjuran beserta alasannya. Animasi langkah
+demi langkah ada di `js/visual.js`; tiap algoritma mengembalikan daftar bingkai.
+Setelah mengubahnya, jalankan `node tools/uji-peta.js` atau `node tools/uji-visual.js`.
+
+**Kunci jawaban latihan** ditulis di field opsional `kunci`, satu butir per soal
+dengan urutan yang sama: `{ petunjuk, jawab, bahasa, kode, keluaran, catatan }`.
+Yang wajib hanya `petunjuk` dan salah satu dari `jawab` atau `kode`. Keluaran harus
+hasil menjalankan kodenya; kode yang belum dijalankan diberi `belumDijalankan: true`.
+Data contoh untuk kunci SQL ditaruh di `kunciData`. `node tools/uji-kunci.js`
+menjalankan ulang kunci berbahasa Python, C, dan C++.
 
 > **Cara cepat memastikan tidak ada yang salah:** jalankan
 > `node --check data/namaberkas.js`. Kalau ada backtick yang keliru, perintah
