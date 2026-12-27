@@ -181,7 +181,7 @@
     strip.querySelector('.strip-isi').innerHTML = daftarKelompok().map(function (g) {
       const s = slugKelompok(g.nama);
       return tautan('#/s/' + s, namaPendek(g.nama), s === aktif);
-    }).join('') + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium');
+    }).join('') + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium');
     // Di HP stripnya digulir ke samping; pastikan yang aktif kelihatan.
     const isi = strip.querySelector('.strip-isi');
     const a = isi.querySelector('.active');
@@ -210,7 +210,7 @@
       '<p>Catatan belajar Informatika yang bisa dibuka tanpa internet.</p></div>' +
       '<nav aria-label="Tautan kaki halaman">' + daftarKelompok().map(function (g) {
         return '<a href="#/s/' + slugKelompok(g.nama) + '">' + esc(namaPendek(g.nama)) + '</a>';
-      }).join('') + '<a href="#/glosarium">Glosarium</a></nav></div>';
+      }).join('') + '<a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a></nav></div>';
   }
 
   /* ---------- Sidebar ---------- */
@@ -545,6 +545,7 @@
       '<button class="read-btn' + (sudah ? ' on' : '') + '" type="button" data-baca="' + esc(t.id) + '" aria-pressed="' + sudah + '">' +
         '<span class="box" aria-hidden="true">' + (sudah ? '✓' : '') + '</span>' +
         '<span>' + (sudah ? 'Sudah dibaca' : 'Tandai sudah dibaca') + '</span></button>' +
+      '<a class="btn" href="#/kuis/t/' + esc(t.id) + '">Kuis topik ini</a>' +
       '<nav class="pager" aria-label="Topik sebelum dan sesudahnya">' +
         (sblm ? '<a href="#/t/' + esc(sblm.id) + '"><span>← Sebelumnya</span>' + esc(sblm.judul) + asalLain(sblm) + '</a>' : '') +
         (stlh ? '<a class="lanjut" href="#/t/' + esc(stlh.id) + '"><span>Berikutnya →</span>' + esc(stlh.judul) + asalLain(stlh) + '</a>' : '') +
@@ -575,6 +576,7 @@
 
   function halamanBeranda() {
     const kelompok = daftarKelompok();
+    const perluUlang = Kuis.jatuhTempo();
     const terakhir = TOPICS.find(function (t) { return t.id === ambil(KEY.terakhir, ''); });
     const topikSimpanan = simpanan.map(function (id) {
       return TOPICS.find(function (t) { return t.id === id; });
@@ -593,7 +595,7 @@
         ? '<a class="btn btn-utama" href="#/t/' + esc(terakhir.id) + '">Lanjutkan: ' + esc(terakhir.judul) + '</a>' +
           '<a class="btn" href="#/s/semester-1">Buka Semester 1</a>'
         : '<a class="btn btn-utama" href="#/s/semester-1">Mulai dari Semester 1</a>') +
-        '<a class="btn" href="#/s/pilihan">Lihat mata kuliah pilihan</a>' +
+        '<a class="btn" href="' + (perluUlang ? '#/kuis/ulang">Ulang ' + perluUlang + ' soal kuis' : '#/kuis">Uji ingatanmu') + '</a>' +
         '<button type="button" class="btn" data-acak>Buka topik acak</button>' +
       '</div></div></section>' +
       '<div class="lebar">' + (topikSimpanan.length
@@ -609,7 +611,8 @@
   /* ---------- Halaman: satu semester / kelompok ---------- */
   function halamanKelompok(g) {
     return '<div class="lebar"><header class="topic-head">' + remah([[g.nama]]) +
-      '<h1>' + esc(g.nama) + '</h1><p class="ringkas">' + g.isi.length + ' mata kuliah, ' + banyakTopik(g) + ' topik.</p></header>' +
+      '<h1>' + esc(g.nama) + '</h1><p class="ringkas">' + g.isi.length + ' mata kuliah, ' + banyakTopik(g) + ' topik.</p>' +
+      '<div class="mk-aksi"><a class="btn" href="#/kuis/s/' + slugKelompok(g.nama) + '">Kuis ' + esc(g.nama) + '</a></div></header>' +
       '<div class="cards">' + g.isi.map(kartuKategori).join('') + '</div></div>';
   }
 
@@ -622,6 +625,7 @@
     return '<div class="wrap"><header class="topic-head">' + remah([[g, '#/s/' + slugKelompok(g)], [k.nama]]) +
       '<h1>' + esc(k.nama) + '</h1><p class="ringkas">' + esc(ketKategori(k)) + '</p>' +
       '<div class="mk-aksi"><a class="btn btn-utama" href="#/t/' + esc(lanjut.id) + '">' + ajakan + '</a>' +
+      '<a class="btn" href="#/kuis/m/' + esc(k.id) + '">Kuis</a>' +
       '<div class="mk-maju"><span>' + m.sudah + ' dari ' + m.semua.length + ' topik sudah dibaca</span>' + batang(m) + '</div></div></header>' +
       '<h2 class="judul-bagian">Daftar topik</h2><ol class="topik">' + m.semua.map(function (t) {
         return '<li><a href="#/t/' + esc(t.id) + '"><span class="label">' + esc(t.judul) + '</span>' +
@@ -699,6 +703,10 @@
       const g = daftarKelompok().find(function (x) { return '#/s/' + slugKelompok(x.nama) === h; });
       judulTab = g ? g.nama : 'Halaman tidak ditemukan';
       elMain.innerHTML = g ? halamanKelompok(g) : tidakAda(judulTab);
+    } else if (h === '#/kuis' || h.indexOf('#/kuis/') === 0) {
+      const q = Kuis.halaman(h);
+      judulTab = q ? q.judul : 'Kuis tidak ditemukan';
+      if (!Kuis.lanjutkan(h)) elMain.innerHTML = q ? q.html : tidakAda(judulTab);
     } else if (h === '#/glosarium') {
       judulTab = 'Glosarium';
       if (!GLOSARIUM.length) tungguIsi(judulTab, Muat.glosarium(), h);
@@ -1166,6 +1174,13 @@
     TOPICS.forEach(function (t) { INDEKS[t.id] = t.judul.toLowerCase(); });
     pasangUkuran();
     pasangEvent();
+    Kuis.pasang({
+      main: elMain, simpan: simpan, ambil: ambil, remah: remah, topikKategori: topikKategori,
+      sudahDibaca: sudahDibaca, bolehGerak: bolehGerak, butirTopik: butirHasil,
+      kelompok: function () {
+        return daftarKelompok().map(function (g) { return { nama: g.nama, slug: slugKelompok(g.nama), isi: g.isi }; });
+      }
+    });
     renderKaki();
     render();
   }

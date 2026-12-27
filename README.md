@@ -84,6 +84,7 @@ Aprak Alpro/
 │  ├─ cari.js              <- pencarian berperingkat (BM25, tahan salah ketik)
 │  ├─ muat.js              <- mengambil isi materi seperlunya
 │  ├─ jalankan.js          <- menjalankan contoh kode di halaman
+│  ├─ kuis.js              <- mode kuis dengan ulangan berjarak
 │  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
 └─ data/                   <- SEMUA MATERI ADA DI SINI

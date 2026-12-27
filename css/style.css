@@ -624,6 +624,50 @@ pre.out { background: var(--surface-2); border-radius: var(--radius); white-spac
 @keyframes letup { 0% { transform: scale(.3); } 65% { transform: scale(1.25); } }
 @keyframes kilap { from { background-position: 100% 0; } to { background-position: 0 0; } }
 
+/* ---------- Kuis ---------- */
+.kuis-kini { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px 24px; padding: 20px 22px; background: var(--accent-sf); border-radius: var(--radius); }
+.kuis-kini ~ section { margin-top: 36px; }
+.kuis-kini h2 { margin: 0; font-size: 21px; }
+.kuis-kini p { margin: 4px 0 0; }
+.kuis-kini .kuis-aksi { margin: 0; }
+.kuis-aksi { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.kuis-mk { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.kuis-mk a { display: flex; align-items: center; justify-content: space-between; gap: 10px; height: 100%; padding: 11px 16px; border: 1px solid var(--border); border-radius: var(--radius); color: var(--text); line-height: 1.4; }
+.kuis-mk a:hover { border-color: var(--accent); color: var(--accent); text-decoration: none; }
+.kuis-tempo { flex: none; padding: 1px 10px; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 13.5px; font-weight: 600; }
+.kuis-atur fieldset { margin: 0 0 22px; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+.kuis-atur legend { margin-bottom: 8px; font-weight: 700; }
+.kuis-atur label { display: inline-flex; align-items: center; gap: 9px; padding: 9px 16px; border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; }
+.kuis-atur label:hover { border-color: var(--accent); }
+.kuis-atur label:has(:checked) { border-color: var(--accent); background: var(--accent-sf); }
+.kuis-atur input { width: 17px; height: 17px; margin: 0; accent-color: var(--accent); }
+.kuis-galat { margin: 0 0 14px; color: var(--bad); }
+.kuis-galat:empty { display: none; }
+.kuis-atas { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 15px; color: var(--muted); }
+.kuis-akhiri { padding: 6px 10px; margin-right: -10px; border: 0; background: none; color: var(--accent); font: 600 15px var(--sans); cursor: pointer; }
+.kuis-akhiri:hover { text-decoration: underline; }
+.kuis-kartu { margin-top: 26px; }
+.kuis-kartu [tabindex="-1"] { outline: none; scroll-margin: calc(var(--atas-h) + 16px) 0 100px; }
+.kuis-tanya { margin: 18px 0 6px; color: var(--muted); }
+.kuis-depan { font-size: 1.3em; font-weight: 600; line-height: 1.45; overflow-wrap: anywhere; }
+.kuis-depan.prose > :last-child { margin-bottom: 0; }
+.kuis-opsi { display: grid; gap: 10px; margin-top: 22px; }
+.kuis-opsi-btn { padding: 12px 16px; text-align: left; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); color: var(--text); font: 500 1em/1.4 var(--sans); cursor: pointer; }
+.kuis-opsi-btn:not(:disabled):hover { border-color: var(--accent); }
+.kuis-opsi-btn.benar { border-color: var(--ok); background: var(--ok-sf); color: var(--ok); }
+.kuis-opsi-btn.salah { border-color: var(--bad); background: var(--bad-sf); color: var(--bad); }
+.kuis-jawab { margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--border); animation: muncul .2s ease-out; }
+.kuis-hasil { margin: 0 0 8px; font-weight: 600; }
+.kuis-kunci { margin: 0 0 14px; font-size: 1.3em; font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
+.kuis-ket { color: var(--muted); font-size: 15.5px; }
+.kuis-konsep summary { padding: 8px 0; color: var(--accent); font-weight: 600; cursor: pointer; }
+.kuis-baca { margin: 14px 0 0; }
+.kuis-nilai { position: sticky; bottom: 0; margin-top: 12px; padding: 14px 0; background: var(--bg); }
+.kuis-nilai .btn { flex: 1 1 130px; max-width: 220px; justify-content: center; text-align: center; }
+.kuis-nilai kbd { margin-left: 6px; font: 600 13px var(--mono); opacity: .8; }
+.topic-foot > .btn { margin-left: 10px; }
+@media (hover: none) { .kuis-nilai kbd { display: none; } }
+
 /* ---------- 9. Responsif ---------- */
 @media (min-width: 1240px) {
   .artikel { grid-template-columns: minmax(0, 780px) 220px; }
@@ -674,6 +718,7 @@ pre.out { background: var(--surface-2); border-radius: var(--radius); white-spac
   .kaki { padding: 24px 16px; }
   .ke-atas { right: 14px; bottom: 14px; }
   .pager a { padding: 11px 13px; font-size: 15.5px; }
+  .topic-foot > .btn { margin: 12px 0 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
