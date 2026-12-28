@@ -1,8 +1,9 @@
-/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript, PHP) dan
+/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript, PHP, Dart, Kotlin) dan
    membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
    ditulis dan tidak diulang di sini karena butuh server MySQL. Bash juga
    dilewati, begitu juga contoh HTML dan CSS yang tidak punya keluaran teks.
-   Kode PHP dilewati kalau php tidak ada di PATH.
+   Kode PHP, Dart, dan Kotlin dilewati kalau alatnya tidak ada di PATH. Widget Flutter
+   juga dilewati, karena butuh proyek dan flutter test.
    Program yang hasilnya memang berubah tiap dijalankan diberi field berubah:
    'urutan' (hanya urutan barisnya), atau regex untuk bagian yang berubah.
    Semua kode berjalan di folder sementara, jadi berkas yang ditulisnya tidak
@@ -15,12 +16,13 @@ const { execFile, spawnSync } = require('child_process');
 const { TOPICS } = require('./berkas-data.js').semua();
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-kunci-'));
-const BAHASA = ['python', 'c', 'cpp', 'java', 'js'].concat(spawnSync('php', ['-v']).status === 0 ? 'php' : []);
+const ada = (cmd, arg) => spawnSync(cmd, [arg], { shell: true }).status === 0;
+const BAHASA = ['python', 'c', 'cpp', 'java', 'js'].concat(ada('php', '-v') ? 'php' : [], ada('dart', '--version') ? 'dart' : [], ada('kotlinc', '-version') ? 'kotlin' : []);
 const tugas = [];
 let dilewati = 0;
 TOPICS.forEach(t => (t.kunci || []).forEach((k, i) => {
   if (!k.kode) return;
-  if (!k.belumDijalankan && BAHASA.includes(k.bahasa)) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
+  if (!k.belumDijalankan && BAHASA.includes(k.bahasa) && !k.kode.includes('package:flutter')) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
   else dilewati++;
 }));
 
@@ -31,7 +33,7 @@ function bentuk(teks, berubah) {
   return teks.trimEnd().replace(new RegExp(berubah, 'g'), '(berubah)');
 }
 
-const jalan = (cmd, arg) => new Promise(r => execFile(cmd, arg, { timeout: 60000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
+const jalan = (cmd, arg, shell) => new Promise(r => execFile(cmd, arg, { shell, timeout: 60000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
   (e, out, err) => r({ gagal: e || err ? String(err || e.message) : '', out: out.replace(/\r/g, '').trimEnd() })));
 
 async function uji({ nama, k, berkas }) {
@@ -43,6 +45,13 @@ async function uji({ nama, k, berkas }) {
     fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
     h = await jalan(k.bahasa === 'js' ? process.execPath : k.bahasa, [berkas + '.' + k.bahasa]);
     h.out = h.out.split(berkas + '.php').join('contoh.php');
+  } else if (k.bahasa === 'dart') {
+    fs.writeFileSync(berkas + '.dart', k.kode);
+    h = await jalan('dart', ['run', '"' + berkas + '.dart"'], true);
+  } else if (k.bahasa === 'kotlin') {
+    fs.writeFileSync(berkas + '.kt', k.kode);
+    h = await jalan('kotlinc', ['-nowarn', '"' + berkas + '.kt"', '-include-runtime', '-d', '"' + berkas + '.jar"'], true);
+    if (!h.gagal) h = await jalan('java', ['-Dstdout.encoding=UTF-8', '-jar', berkas + '.jar']);
   } else {
     fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
     h = await jalan(k.bahasa === 'c' ? 'gcc' : 'g++', ['-Wall', '-Wextra', '-O1', berkas + '.' + k.bahasa, '-o', berkas + '.exe']);
@@ -58,7 +67,7 @@ async function uji({ nama, k, berkas }) {
   await Promise.all(Array.from({ length: Math.max(2, Math.floor(os.cpus().length * 0.75)) }, async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   salah.forEach(s => console.log('! ' + s));
-  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, HTML, CSS, dan yang bertanda belum dijalankan).');
+  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, HTML, CSS, Flutter, dan yang bertanda belum dijalankan).');
   console.log(salah.length ? 'GAGAL: ' + salah.length : 'BERSIH');
   process.exit(salah.length ? 1 : 0);
 })();

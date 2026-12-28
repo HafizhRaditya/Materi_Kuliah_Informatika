@@ -253,8 +253,8 @@ Jadi aturan-aturan itu bukan pembatasan yang dibuat-buat. Semuanya **harga dari 
     kotlin: String.raw`// ============================================
 // Dasar Jetpack Compose
 //
-// CATATAN: Kotlin tidak terpasang di komputer ini,
-// jadi kode ini TIDAK dijalankan untuk membuktikan
+// CATATAN: Compose butuh proyek Android, jadi kode
+// ini TIDAK dijalankan untuk membuktikan
 // keluarannya. Blok Output di bawah berasal dari
 // versi Python di tab sebelah, yang memodelkan
 // mekanisme recomposition dan benar-benar dijalankan.
@@ -393,8 +393,8 @@ fun PratinjauKartu() {
     python: String.raw`# ============================================
 # MODEL mekanisme Compose, ditulis dengan Python
 #
-# Kotlin tidak terpasang di komputer ini, jadi kode
-# Compose di tab sebelah tidak bisa dijalankan.
+# Compose butuh proyek Android, jadi kode di tab
+# sebelah tidak dijalankan di sini.
 # Berkas ini MENIRUKAN cara kerjanya supaya
 # mekanismenya bisa dilihat dan dibuktikan.
 # ============================================
@@ -787,6 +787,114 @@ Dan yang kamu pasang **lebih dulu** berakhir berada **lebih dalam**.`,
     'Sebutkan tiga tata letak dasar Compose beserta cara menyusunnya masing-masing.',
     'Tulis composable bernama KartuBuku yang menampilkan judul, penulis, dan tahun terbit dalam sebuah Card.',
     'Jelaskan apa gunanya anotasi Preview dan kenapa ia menghemat waktu lebih banyak daripada yang terlihat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang bertanggung jawab menyamakan layar dengan data: kamu, atau kerangka kerjanya?',
+      jawab: `| | Imperatif | Deklaratif |
+|---|---|---|
+| Yang ditulis | "cari TextView ini, ganti teksnya" | "kalau datanya begini, tampilannya begini" |
+| Yang menjaga layar tetap sesuai | kamu, setiap kali data berubah | kerangka kerjanya |
+
+**Bug yang khas imperatif: layar tidak sesuai data.** Namanya diganti dari Haikal ke Nadia, dua TextView diperbarui, dan satu terlupa. Layar menampilkan dua nama sekaligus, padahal datanya benar dan tidak ada galat apa pun.
+
+Di Compose, bug itu tidak punya tempat, karena tidak ada langkah "memperbarui" yang bisa terlupa. Yang masih bisa salah adalah **sumber datanya**, misalnya menyimpan dua salinan keadaan yang sama.`
+    },
+    {
+      petunjuk: 'Tiga soal cara kerjanya, satu soal namanya. Lalu tanyakan: apa akibatnya kalau fungsinya dijalankan 10 kali?',
+      jawab: `1. **Tidak mengembalikan nilai.** Ia memancarkan UI.
+2. **Boleh dipanggil berkali-kali**, dan urutannya tidak dijamin.
+3. **Bebas efek samping.**
+4. **Namanya diawali huruf besar**, karena menggambarkan sesuatu.
+
+**Kenapa nomor 3 bukan soal gaya:** Compose bebas menjalankan ulang fungsimu kapan saja. Kalau di dalamnya ada permintaan jaringan, setiap huruf yang diketik mengirim permintaan baru. Di contoh kode, mengetik "Pekalongan" (10 huruf) menghasilkan 11 permintaan.
+
+Lebih buruk lagi, jumlahnya **tidak bisa diramalkan**. Bisa 11 di versi Compose sekarang dan 14 di versi berikutnya.
+
+Pekerjaan semacam itu ditaruh di ViewModel atau di dalam \`LaunchedEffect\`, yang hanya berjalan lagi kalau kuncinya berubah.`
+    },
+    {
+      petunjuk: 'Yang dijalankan ulang adalah composable yang **membaca** keadaan itu. Apa akibatnya kalau satu layar berupa satu fungsi besar?',
+      jawab: `**Recomposition** adalah menjalankan ulang composable yang membaca keadaan yang berubah, membandingkan hasilnya, lalu mengubah hanya bagian yang berbeda.
+
+**Kenapa dipecah menguntungkan:** satuan yang dijalankan ulang adalah **satu composable**.
+
+- **Satu fungsi besar** membaca nama, jumlah notifikasi, dan tema. Notifikasi bertambah satu, dan seluruh layar dijalankan ulang.
+- **Dipecah menjadi \`Judul\`, \`Lencana\`, dan \`TombolTema\`.** Notifikasi bertambah, dan hanya \`Lencana\` yang dijalankan ulang.
+
+Compose juga bisa **melewati** composable yang parameternya tidak berubah. Itu hanya mungkin kalau composable-nya ada sebagai satuan sendiri.
+
+Manfaat sampingannya: yang kecil lebih mudah dipratinjau dan dipakai ulang.`
+    },
+    {
+      petunjuk: 'Yang ditulis lebih dulu berada lebih luar.',
+      jawab: `Setiap modifier membungkus yang setelahnya, jadi urutannya menentukan mana yang di dalam mana.
+
+| Ditulis | Dari luar ke dalam | Tampilannya |
+|---|---|---|
+| \`padding(16.dp).background(Merah)\` | jarak, lalu warna | kotak merah **kecil** dikelilingi jarak tanpa warna |
+| \`background(Merah).padding(16.dp)\` | warna, lalu jarak | kotak merah **besar**, isinya menjorok ke dalam |
+
+**Cara mengingatnya dengan benda nyata:** yang pertama seperti foto berbingkai putih di dinding, dan yang kedua seperti kertas merah dengan tulisan yang tidak menyentuh tepi.
+
+Hal yang sama berlaku untuk \`clickable\`. \`clickable { }.padding(16.dp)\` membuat area jaraknya ikut bisa disentuh, sedangkan kebalikannya tidak.`
+    },
+    {
+      petunjuk: 'Ke bawah, ke samping, dan bertumpuk.',
+      jawab: `| Tata letak | Menyusun | Contoh |
+|---|---|---|
+| \`Column\` | dari atas ke bawah | nama di atas, NIM di bawahnya |
+| \`Row\` | dari kiri ke kanan | ikon, lalu judul, lalu tombol |
+| \`Box\` | saling menumpuk | lencana angka di pojok ikon |
+
+**Hampir semua layar adalah gabungan ketiganya.** Satu baris daftar belanja, misalnya, adalah \`Row\` berisi \`Box\` (gambar dengan lencana) dan \`Column\` (nama barang dan harganya).
+
+Di \`Row\`, \`verticalAlignment\` mengatur perataan atas-bawah. Di \`Column\`, \`horizontalAlignment\` mengatur kiri-kanan. Kalau tertukar, Android Studio langsung menolaknya.`
+    },
+    {
+      petunjuk: 'Semua data masuk lewat parameter. Jarak di dalam kartu diberikan ke Column, bukan ke Card.',
+      bahasa: 'kotlin',
+      kode: `@Composable
+fun KartuBuku(
+    judul: String,
+    penulis: String,
+    tahun: Int,
+    modifier: Modifier = Modifier
+) {
+    Card(modifier = modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(text = judul, style = MaterialTheme.typography.titleMedium)
+            Text(text = penulis, style = MaterialTheme.typography.bodyMedium)
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(text = "Terbit $tahun", style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun PratinjauKartuBuku() {
+    KartuBuku(judul = "Laut dan Langit", penulis = "Penulis Contoh", tahun = 2024)
+}`,
+      belumDijalankan: true,
+      catatan: `**Parameter \`modifier\` dengan nilai bawaan** adalah kebiasaan yang patut ditiru. Pemanggilnya bisa mengatur lebar atau jarak luar tanpa mengubah kartunya.
+
+Kartunya tidak menyimpan keadaan apa pun, jadi bisa dipakai di daftar, di halaman pencarian, dan di pratinjau.`
+    },
+    {
+      petunjuk: 'Hitung berapa kali sehari kamu mengubah satu jarak, lalu kalikan dengan waktu memasang ulang.',
+      jawab: `\`@Preview\` menampilkan composable langsung di Android Studio, tanpa memasang aplikasi ke perangkat.
+
+**Yang terlihat:** menghemat sekitar 30 detik per perubahan.
+
+**Yang tidak terlihat:**
+
+- **Tidak perlu berjalan ke layarnya.** Untuk memeriksa layar "pesanan gagal", biasanya harus masuk, memilih barang, lalu membuat pembayarannya gagal. Dengan pratinjau, cukup satu fungsi dengan data contoh.
+- **Beberapa keadaan sekaligus.** Kosong, berisi satu, berisi 100, dan nama yang sangat panjang bisa dilihat berdampingan.
+- **Mode gelap dan huruf besar** cukup ditambahkan sebagai parameter anotasinya.
+
+**Syaratnya**, composable-nya tidak bergantung pada ViewModel sungguhan. Kalau sulit dipratinjau, itu tanda keadaannya perlu dinaikkan.`
+    }
   ]
 });
 
@@ -1019,8 +1127,8 @@ Lebih rendah dari itu, ada yang tidak bisa mengaksesnya. Lebih tinggi dari itu, 
     kotlin: String.raw`// ============================================
 // State, hoisting, ViewModel, dan Lazy layouts
 //
-// CATATAN: Kotlin tidak terpasang di komputer ini,
-// jadi kode ini tidak dijalankan. Blok Output berasal
+// CATATAN: Compose butuh proyek Android, jadi kode
+// ini tidak dijalankan. Blok Output berasal
 // dari versi Python di tab sebelah, yang memodelkan
 // mekanismenya dan benar-benar dijalankan.
 // ============================================
@@ -1159,8 +1267,8 @@ class TugasViewModel(
     python: String.raw`# ============================================
 # MODEL mekanisme state Compose, dengan Python
 #
-# Kotlin tidak terpasang, jadi kode Compose di tab
-# sebelah tidak bisa dijalankan. Berkas ini menirukan
+# Compose butuh proyek Android, jadi kode di tab
+# sebelah tidak dijalankan. Berkas ini menirukan
 # mekanismenya supaya bisa dibuktikan.
 # ============================================
 
@@ -1609,6 +1717,131 @@ Dengan **key**, papannya bertuliskan **nama**. Siapa pun boleh duduk di mana saj
     'Jelaskan kenapa items pada LazyColumn perlu key yang stabil, dan sebutkan akibat yang lebih buruk daripada sekadar lambat.',
     'Jelaskan kenapa keadaan layar sebaiknya disimpan sebagai satu tipe tertutup, dan sebutkan berapa kombinasi mustahil yang muncul kalau dipakai tiga variabel terpisah.',
     'Jelaskan kenapa ViewModel tidak boleh menyimpan Context, dan sebutkan dua akibatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu menjawab "apakah nilainya masih ada?". Yang satu lagi menjawab "apakah layarnya tahu?".',
+      jawab: `- **\`remember\`** menyimpan nilai supaya tidak dibuat ulang saat composable dijalankan lagi.
+- **\`mutableStateOf\`** membungkus nilai supaya perubahannya memicu recomposition.
+
+| Yang dihilangkan | Yang terjadi |
+|---|---|
+| \`remember\` | tombol ditekan, composable dijalankan ulang, nilainya dibuat lagi dari 0. Angkanya tampak tidak pernah berubah |
+| \`mutableStateOf\` | nilainya berubah di memori, tetapi layar tidak pernah digambar ulang. Angkanya **juga** tampak tidak berubah |
+
+Gejalanya sama, sebabnya berbeda. Untuk membedakannya, cetak nilainya di \`onClick\`: kalau selalu 1, yang hilang \`remember\`. Kalau naik terus, yang hilang \`mutableStateOf\`.`
+    },
+    {
+      petunjuk: 'Putar layarnya.',
+      jawab: `| Kejadian | \`remember\` | \`rememberSaveable\` |
+|---|---|---|
+| Recomposition | bertahan | bertahan |
+| **Layar diputar** | **hilang** | bertahan |
+| Proses dimatikan sistem | hilang | bertahan |
+
+**Contoh yang membedakannya:** pengguna sudah mengetik setengah alamat, lalu ponselnya miring. Dengan \`remember\`, ketikannya hilang.
+
+**Kenapa tidak memakai \`rememberSaveable\` untuk semuanya:** isinya harus bisa disimpan ke Bundle, dan ukurannya terbatas. Teks, angka, dan ID cocok. Daftar 500 produk tidak.`
+    },
+    {
+      petunjuk: 'Nilai turun sebagai parameter, peristiwa naik sebagai fungsi.',
+      jawab: `**State hoisting** adalah memindahkan keadaan dari dalam composable ke pemanggilnya. Composable-nya menerima **nilai** dan **fungsi peristiwa**, dan tidak menyimpan apa pun.
+
+**Lima kemampuan yang didapat pemanggil:**
+
+1. Memberi nilai awal, misalnya kotak yang sudah tercentang
+2. Mengetahui nilainya sekarang, misalnya untuk menghitung berapa yang tercentang
+3. Mengubahnya dari luar, misalnya tombol "centang semua"
+4. Menyimpannya ke basis data
+5. Menguji dan mempratinjau setiap keadaan tanpa menjalankan aplikasinya
+
+Tombol "centang semua" adalah ujian yang bagus. Kalau setiap kotak menyimpan centangnya sendiri, tombol itu tidak mungkin dibuat.`
+    },
+    {
+      petunjuk: `Ganti \`var jumlah by remember\` menjadi parameter, dan \`jumlah++\` menjadi pemanggilan fungsi.`,
+      bahasa: 'kotlin',
+      kode: `@Composable
+fun Penghitung(jumlah: Int, onTambah: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier) {
+        Text(text = "Jumlah: $jumlah")
+        Button(onClick = onTambah) {
+            Text(text = "Tambah")
+        }
+    }
+}
+
+@Composable
+fun LayarPenghitung() {
+    var jumlah by rememberSaveable { mutableStateOf(0) }
+    Column {
+        Penghitung(jumlah = jumlah, onTambah = { jumlah++ })
+        TextButton(onClick = { jumlah = 0 }) {      // sebelumnya tidak mungkin
+            Text(text = "Ulang dari nol")
+        }
+    }
+}`,
+      belumDijalankan: true,
+      catatan: `**Yang mengirim peristiwa tidak tahu apa akibatnya.** \`Penghitung\` hanya berkata "tombolnya ditekan". Pemiliknya yang memutuskan: tambah satu, tambah lima, atau tolak karena sudah penuh.
+
+Tombol "Ulang dari nol" berada di luar \`Penghitung\`, dan tetap bisa mengubah angkanya.`
+    },
+    {
+      petunjuk: 'Cari composable terendah yang menjadi induk bersama dari semua yang membaca **atau** mengubah keadaan itu.',
+      jawab: `**Kaidahnya:** naikkan sampai **induk bersama terendah** dari semua composable yang membacanya, dan setidaknya setinggi tempat keadaan itu diubah. Kalau dua keadaan berubah bersama, naikkan bersama.
+
+| Letaknya | Akibatnya |
+|---|---|
+| **Terlalu rendah** | saudaranya tidak bisa membacanya. Jalan pintasnya biasanya membuat salinan, lalu keduanya berbeda |
+| **Terlalu tinggi** | melewati banyak composable yang tidak memakainya, dan perubahan kecil menjalankan ulang bagian yang luas |
+
+**Contoh:** kata kunci pencarian dibaca kolom pencarian dan daftar hasilnya. Induk bersamanya adalah layar itu, bukan seluruh aplikasi. Kalau nilainya juga harus bertahan atau dipakai logika, tempatnya ViewModel layar itu.`
+    },
+    {
+      petunjuk: 'Yang satu menyusun semuanya. Yang satu lagi hanya yang terlihat, ditambah sedikit cadangan.',
+      jawab: `**\`Column\`** menyusun semua anaknya sekaligus, termasuk yang di luar layar. **\`LazyColumn\`** hanya menyusun yang terlihat dan memakai ulang tempatnya saat digulir.
+
+Untuk 5.000 butir dengan 12 yang terlihat:
+
+- \`Column\`: **5.000** komponen
+- \`LazyColumn\`: sekitar **12**, ditambah beberapa butir cadangan di atas dan bawah. Dengan cadangan 4 seperti di contoh kode, jumlahnya **16**
+
+Hematnya 1 − 16/5.000 = **99,7%**.
+
+Untuk 8 butir yang semuanya muat di layar, \`Column\` lebih sederhana dan tidak lebih lambat. \`LazyColumn\` dipakai saat jumlahnya panjang atau tidak diketahui.`
+    },
+    {
+      petunjuk: 'Kalau butir dikenali dari posisinya, siapa pemilik centang di posisi 3 setelah ada yang disisipkan di depan?',
+      jawab: `Tanpa \`key\`, Compose mengenali butir dari **posisinya**. Dengan \`key\`, ia mengenalinya dari **identitasnya**.
+
+**Akibat yang lebih buruk daripada lambat: keadaan menempel pada butir yang salah.**
+
+Misalnya "Tugas SPK" di posisi 1 sudah dicentang, dan centangnya disimpan dengan \`remember\` di dalam barisnya. Kamu menambahkan tugas baru di posisi paling depan. Sekarang posisi 1 berisi "Baca bab 3", dan **itulah yang tercentang**.
+
+Tidak ada galat, dan aplikasinya cepat. Hanya saja datanya bohong.
+
+**Yang stabil** berarti ID dari basis data. \`key = { index }\` sama saja dengan tidak memakai key, dan \`key\` dari judul rusak begitu ada dua judul yang sama.`
+    },
+    {
+      petunjuk: 'Hitung semua kombinasi dari tiga variabel ya/tidak, lalu coret yang masuk akal.',
+      jawab: `Dengan tiga variabel terpisah (memuat, data, galat) ada 2 × 2 × 2 = **8** kombinasi. Yang berarti hanya **3**: sedang memuat, berhasil, dan gagal. Jadi **5** kombinasi mustahil.
+
+Contohnya "memuat, tetapi ada pesan galat" atau "ada data dan ada galat". Setiap kombinasi itu akan muncul suatu hari, karena tidak ada yang mencegahnya. Biasanya sebabnya satu baris yang lupa mengosongkan variabel lama.
+
+Dengan satu \`sealed interface\` berisi \`Memuat\`, \`Berhasil(daftar)\`, dan \`Gagal(pesan)\`, kelima kombinasi itu **tidak bisa ditulis**.
+
+Manfaat tambahannya: \`when\` memaksa semua kemungkinan ditangani. Kalau suatu hari ditambahkan \`Kosong\`, kompilatornya menunjukkan setiap tempat yang belum menanganinya.`
+    },
+    {
+      petunjuk: 'Context milik siapa, dan berapa lama ia hidup dibandingkan ViewModel?',
+      jawab: `**Karena umurnya berbeda.** \`Context\` dari Activity mati saat layar diputar, sedangkan ViewModel bertahan.
+
+**Akibatnya:**
+
+1. **Kebocoran memori.** ViewModel terus memegang Activity lama, sehingga seluruh tampilannya tidak bisa dibuang. Putar layar sepuluh kali, dan ada sepuluh Activity di memori.
+2. **Tidak bisa diuji tanpa perangkat.** Uji JVM biasa tidak punya \`Context\`, sehingga logika yang sederhana pun harus diuji di emulator.
+
+**Kalau butuh sesuatu dari Context**, misalnya berkas atau basis data, serahkan ke repository, dan berikan repository itu ke ViewModel. Untuk teks, kirimkan ID sumber dayanya dan biarkan UI yang menerjemahkannya.`
+    }
   ]
 });
 
@@ -1637,7 +1870,7 @@ Dan satu hal yang membingungkan orang dari Compose: **Widget dan State dipisah d
   feynman: {
     inti: `Bayangkan dua cara mendekorasi ruangan.
 
-Compose seperti **menata perabot asli** yang sudah disediakan Android. Flutter seperti **pelukis yang menggambar sendiri seluruh ruangan di kanvas**, termasuk kursi dan tombolnya. Hasilnya sama persis di Android maupun iOS, tetapi tidak otomatis ikut berubah bila Android mengganti gaya perabotnya.
+Compose seperti pelukis yang bekerja **di studio milik Android**, dengan cat dan aturan gaya dari sana. Flutter seperti pelukis yang **membawa studio dan catnya sendiri** ke mana pun, lalu menggambar seluruh ruangan, termasuk kursi dan tombolnya. Hasilnya sama persis di Android maupun iOS, tetapi tidak otomatis ikut berubah bila Android mengganti gaya perabotnya.
 
 Di Flutter, **semuanya bingkai**. Jarak, perataan, dan susunan pun berupa widget yang membungkus widget lain.
 
@@ -1722,9 +1955,9 @@ Tabel perbandingan ini bagus untuk laporan, dan membuat kamu benar-benar memaham
 
 Yang berbeda adalah **caranya sampai ke layar** — dan perbedaan itu punya akibat yang nyata.
 
-**Compose** memakai komponen **asli Android**. Aplikasinya terlihat seperti aplikasi Android karena **memang** memakai bahan Android.
+**Compose** adalah toolkit resmi Android. Ia tidak membungkus tombol lama (\`View\`), tetapi menggambar lewat **sistem gambar milik Android**, dan komponennya mengikuti Material Design. Karena itu hasilnya terasa seperti aplikasi Android.
 
-**Flutter** **menggambar sendiri setiap piksel** lewat mesin grafisnya. Ia tidak memakai tombol bawaan sistem; ia **melukis tombol** yang terlihat seperti tombol.
+**Flutter** membawa **mesin grafisnya sendiri** di dalam aplikasi dan melukis setiap piksel. Ia tidak memakai tombol bawaan sistem; ia **melukis tombol** yang terlihat seperti tombol.
 
 Akibatnya:
 
@@ -1828,8 +2061,8 @@ Kaidah praktisnya: **kalau kamu mengubah sesuatu yang memengaruhi tampilan, peru
     dart: String.raw`// ============================================
 // Dart & Flutter
 //
-// CATATAN: Dart tidak terpasang di komputer ini,
-// jadi kode ini tidak dijalankan. Blok Output berasal
+// CATATAN: widget butuh proyek Flutter, jadi kode
+// ini tidak dijalankan. Blok Output berasal
 // dari versi Python di tab sebelah, yang memodelkan
 // mekanismenya dan benar-benar dijalankan.
 // ============================================
@@ -1987,8 +2220,8 @@ class BarisRingkasan extends StatelessWidget {
     python: String.raw`# ============================================
 # MODEL mekanisme Flutter, dengan Python
 #
-# Dart tidak terpasang, jadi kode Flutter di tab
-# sebelah tidak bisa dijalankan. Berkas ini menirukan
+# Widget butuh proyek Flutter, jadi kode di tab
+# sebelah tidak dijalankan. Berkas ini menirukan
 # mekanismenya supaya bisa dibuktikan.
 # ============================================
 
@@ -2200,7 +2433,7 @@ print("")
 print("--- Compose vs Flutter ---")
 BANDING = [
     ("Bahasa",             "Kotlin",              "Dart"),
-    ("Cara menggambar",    "komponen asli Android","melukis tiap piksel"),
+    ("Cara menggambar",    "sistem gambar Android","mesin grafis sendiri"),
     ("Tampilan lintas OS", "mengikuti gaya OS",   "identik di mana pun"),
     ("Memicu gambar ulang","OTOMATIS (mutableStateOf)", "setState() manual"),
     ("Mengatur tampilan",  "rantai Modifier",     "widget pembungkus"),
@@ -2298,7 +2531,7 @@ print("  berurutan, bukan memilih salah satu.")`
 --- Compose vs Flutter ---
   hal                  Compose                     Flutter
   Bahasa               Kotlin                      Dart
-  Cara menggambar      komponen asli Android       melukis tiap piksel
+  Cara menggambar      sistem gambar Android       mesin grafis sendiri
   Tampilan lintas OS   mengikuti gaya OS           identik di mana pun
   Memicu gambar ulang  OTOMATIS (mutableStateOf)   setState() manual
   Mengatur tampilan    rantai Modifier             widget pembungkus
@@ -2407,6 +2640,203 @@ Dan inilah yang membuat kesalahannya begitu sering terjadi di Flutter: kalau kam
     'Ubah widget Penghitung pada materi ini agar punya tombol kurang, dan pastikan nilainya tidak bisa turun di bawah nol.',
     'Buat tabel perbandingan Compose dan Flutter untuk sedikitnya enam hal, dan tandai mana yang sama dan mana yang berbeda.',
     'Jelaskan kapan setState tidak lagi memadai, dan sebutkan padanan ViewModel di dunia Flutter.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang menggambar tombolnya?',
+      jawab: `**Compose** menggambar lewat sistem gambar milik Android dan mengikuti Material Design. **Flutter** membawa mesin grafisnya sendiri, lalu melukis setiap piksel tanpa memakai tombol bawaan sistem mana pun.
+
+**Dua akibatnya:**
+
+1. **Tampilan Flutter identik di mana pun.** Tombol yang sama terlihat sama di Android dan iOS. Itu menguntungkan untuk merek, dan bisa terasa asing bagi pengguna iPhone.
+2. **Flutter tidak otomatis mengikuti perubahan gaya sistem.** Kalau iOS mengubah bentuk tombolnya, aplikasi Flutter tetap menggambar bentuk lama sampai pustakanya diperbarui dan aplikasinya dirilis ulang.
+
+Karena mesinnya ikut dibawa, ukuran aplikasi Flutter yang paling kecil juga lebih besar daripada aplikasi Android biasa.`
+    },
+    {
+      petunjuk: 'Null safety, final dan const, async, serta parameter bernama.',
+      bahasa: 'dart',
+      kode: `Future<int> ambilStok(String kode) async {
+  await Future.delayed(const Duration(milliseconds: 5));
+  return kode == 'K01' ? 12 : 0;
+}
+String label({required String nama, String? catatan}) => catatan == null ? nama : '$nama ($catatan)';
+void main() async {
+  String? merek;                              // 1. boleh null; String biasa tidak boleh
+  print('1. \${merek ?? 'tanpa merek'}, panjang \${merek?.length}');
+  final sekarang = DateTime.now();            // 2. final: ditetapkan saat berjalan
+  const batas = 60 * 24;                      //    const: sudah diketahui saat kompilasi
+  print('2. final \${sekarang.year > 2000}, const $batas');
+  print('3. stok \${await ambilStok('K01')}'); // 3. async dan await
+  print('4. \${label(nama: 'Kopi', catatan: 'tanpa gula')}, \${label(nama: 'Teh')}');
+}`,
+      keluaran: `1. tanpa merek, panjang null
+2. final true, const 1440
+3. stok 12
+4. Kopi (tanpa gula), Teh`,
+      catatan: `\`merek!.length\` juga bisa ditulis, dan artinya "aku yakin ini tidak null". Kalau ternyata null, aplikasinya berhenti. Pakai \`?.\` dan \`??\` selama masih bisa.
+
+\`const\` pada widget bukan hiasan. Widget \`const\` tidak dibuat ulang saat \`build()\` dijalankan lagi.`
+    },
+    {
+      petunjuk: 'Bagaimana cara memberi jarak pada sebuah teks di Flutter?',
+      jawab: `**Yang bukan benda pun berupa widget.** Jarak adalah widget \`Padding\`, perataan adalah widget \`Center\`, dan ruang kosong adalah widget \`SizedBox\`. Di Compose, ketiganya diatur lewat \`Modifier\`.
+
+**Akibatnya pohonnya lebih dalam.** Setiap pengaturan menambah satu tingkat:
+
+- Compose: \`Text(..., Modifier.padding(8.dp))\` satu simpul
+- Flutter: \`Padding(padding: ..., child: Text(...))\` dua simpul
+
+**Baik dan buruknya:**
+
+- hanya ada satu gagasan yang dipelajari, dan apa pun bisa membungkus apa pun
+- kodenya menjorok jauh ke kanan
+
+Obatnya sama seperti di Compose: pecah menjadi widget kecil yang bernama. Kalau \`build()\`-mu lebih dari satu layar, itu saatnya.`
+    },
+    {
+      petunjuk: 'Mana yang dibuang setiap kali digambar, dan mana yang bertahan?',
+      jawab: `**Karena umurnya berbeda.** Objek widget dibuang dan dibuat ulang terus-menerus. Objek \`State\` bertahan selama widget itu masih ada di pohon.
+
+| Kelas | Isinya |
+|---|---|
+| \`Penghitung extends StatefulWidget\` | pengaturan dari luar, semuanya \`final\` |
+| \`_PenghitungState extends State\` | nilai yang berubah, dan \`build()\` |
+
+**Kalau keadaannya disimpan di kelas widget**, nilainya kembali ke awal setiap kali induknya digambar ulang. Di contoh kode, angkanya 3 lalu menjadi 0.
+
+Yang membuatnya membingungkan: kadang terlihat berjalan, selama induknya kebetulan tidak digambar ulang. Begitu kamu menambahkan sesuatu di layar induknya, angkanya mulai hilang.`
+    },
+    {
+      petunjuk: 'Ada dua hal: mengubah nilai, dan memberi tahu bahwa nilainya berubah.',
+      jawab: `\`setState\` menjalankan fungsi yang kamu berikan, lalu menandai widget itu perlu digambar ulang. \`build()\` dipanggil di bingkai berikutnya.
+
+**Kenapa sering terlupa:** \`jumlah++\` sudah benar menurut Dart. Nilainya berubah, tidak ada galat, dan tidak ada peringatan. Hanya layarnya yang diam.
+
+Orang lalu mencari kesalahan di tombolnya, padahal tombolnya bekerja.
+
+**Cara mengenalinya:** cetak nilainya di dalam fungsi itu. Kalau di konsol naik tetapi di layar tidak, yang kurang adalah \`setState\`.
+
+Di Compose hal ini tidak terjadi, karena \`mutableStateOf\` memberi tahu sendiri.`
+    },
+    {
+      petunjuk: `Parameter bernama dengan \`required\`, semua field \`final\`.`,
+      bahasa: 'dart',
+      kode: `import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class KartuBuku extends StatelessWidget {
+  final String judul, penulis;
+  final int tahun;
+  const KartuBuku({super.key, required this.judul, required this.penulis, required this.tahun});
+
+  @override
+  Widget build(BuildContext context) {
+    final gaya = Theme.of(context).textTheme;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(judul, style: gaya.titleMedium),
+            Text(penulis, style: gaya.bodyMedium),
+            const SizedBox(height: 8),
+            Text('Terbit $tahun', style: gaya.labelSmall),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void main() {
+  testWidgets('kartu menampilkan judul, penulis, dan tahun', (t) async {
+    await t.pumpWidget(const MaterialApp(home: KartuBuku(judul: 'Laut dan Langit', penulis: 'Penulis Contoh', tahun: 2024)));
+    for (final teks in ['Laut dan Langit', 'Penulis Contoh', 'Terbit 2024']) {
+      expect(find.text(teks), findsOneWidget);
+    }
+  });
+}`,
+      keluaran: 'lulus: kartu menampilkan judul, penulis, dan tahun',
+      catatan: `Bandingkan dengan versi Compose di halaman **UI Deklaratif dengan Compose**. Isinya sama, dan yang berbeda hanya \`Padding\` serta \`SizedBox\` yang di sini berupa widget.
+
+Kodenya dijalankan dengan \`flutter test\`, tanpa emulator.`
+    },
+    {
+      petunjuk: 'Cegah di dua tempat: tombolnya dimatikan saat nol, dan fungsinya juga menolak.',
+      bahasa: 'dart',
+      kode: `import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class Penghitung extends StatefulWidget {
+  const Penghitung({super.key});
+  @override
+  State<Penghitung> createState() => _PenghitungState();
+}
+
+class _PenghitungState extends State<Penghitung> {
+  int jumlah = 0;
+  void ubah(int selisih) => setState(() => jumlah = (jumlah + selisih).clamp(0, 999));
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        Text('Jumlah: $jumlah'),
+        ElevatedButton(onPressed: () => ubah(1), child: const Text('Tambah')),
+        ElevatedButton(onPressed: jumlah == 0 ? null : () => ubah(-1), child: const Text('Kurang')),
+      ]);
+}
+
+void main() {
+  testWidgets('tambah dua kali, kurang tiga kali, berhenti di nol', (t) async {
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: Penghitung())));
+    for (final tombol in ['Tambah', 'Tambah', 'Kurang', 'Kurang', 'Kurang']) {
+      await t.tap(find.text(tombol), warnIfMissed: false);
+      await t.pump();
+      debugPrint('$tombol -> \${t.widget<Text>(find.textContaining('Jumlah')).data}');
+    }
+    expect(find.text('Jumlah: 0'), findsOneWidget);
+  });
+}`,
+      keluaran: `Tambah -> Jumlah: 1
+Tambah -> Jumlah: 2
+Kurang -> Jumlah: 1
+Kurang -> Jumlah: 0
+Kurang -> Jumlah: 0
+lulus: tambah dua kali, kurang tiga kali, berhenti di nol`,
+      catatan: `**\`onPressed: null\` mematikan tombolnya** dan membuatnya tampak abu-abu. Itu lebih baik daripada tombol yang bisa ditekan tetapi tidak melakukan apa-apa.
+
+\`clamp\` tetap dipasang sebagai pengaman, karena besok mungkin ada jalan lain yang memanggil \`ubah\`, misalnya geser ke kiri.`
+    },
+    {
+      petunjuk: 'Bandingkan: gagasan, cara menggambar, pemicu, pengaturan, daftar panjang, keadaan bersama.',
+      jawab: `| Hal | Compose | Flutter | |
+|---|---|---|---|
+| Gagasan pokok | UI = fungsi dari keadaan | UI = fungsi dari keadaan | **sama** |
+| Satuan UI | fungsi \`@Composable\` | kelas widget | beda |
+| Yang menggambar | sistem gambar Android | mesin grafis Flutter | beda |
+| Pemicu gambar ulang | otomatis dari \`mutableStateOf\` | \`setState\` dipanggil sendiri | beda |
+| Jarak dan ukuran | \`Modifier\` | widget pembungkus | beda |
+| Daftar panjang | \`LazyColumn\` | \`ListView.builder\` | **sama**, beda nama |
+| Kunci daftar | \`key = { it.id }\` | \`ValueKey(id)\` | **sama** |
+| Keadaan layar | ViewModel | Provider, Riverpod, Bloc, GetX | **sama** perannya |
+| Sasaran | Android (dan lainnya lewat Compose Multiplatform) | Android, iOS, web, desktop | beda |
+
+**Yang sama adalah cara berpikirnya**, dan yang berbeda adalah tata tulisnya. Karena itu pindah dari satu ke yang lain lebih banyak soal mencari padanan nama daripada belajar ulang.`
+    },
+    {
+      petunjuk: 'Siapa saja yang membutuhkan keadaan itu?',
+      jawab: `\`setState\` cukup selama keadaannya **dimiliki satu widget**. Ia tidak lagi memadai kalau:
+
+- **dua layar** membutuhkannya, misalnya isi keranjang di beranda dan di halaman bayar
+- nilainya harus diteruskan melewati **tiga widget** yang tidak memakainya
+- logikanya mulai panjang dan perlu **diuji** tanpa menggambar apa pun
+- datanya harus bertahan saat halamannya ditutup
+
+**Padanan ViewModel:** \`ChangeNotifier\` dengan **Provider**, \`Notifier\` di **Riverpod**, \`Bloc\` atau \`Cubit\` di **Bloc**, dan \`GetxController\` di **GetX**. Semuanya memisahkan keadaan dari widget yang menampilkannya.
+
+\`setState\` tetap pilihan yang benar untuk hal kecil, misalnya apakah sebuah kartu sedang terbuka. Memindahkan itu ke pustaka hanya menambah berkas.`
+    }
   ]
 });
 
@@ -2418,9 +2848,11 @@ Dan inilah yang membuat kesalahannya begitu sering terjadi di Flutter: kalau kam
      - Networking (REST API) + strategi deployment
      - Kepemimpinan (pertemuan 7) & Etika Bisnis (pertemuan 8)
 
-   Kotlin dan Dart tidak terpasang di mesin ini, jadi kode
-   kedua bahasa itu TIDAK dieksekusi. Keluaran yang tertera
-   berasal dari model Python yang dijalankan sungguhan.
+   Kode Compose dan Flutter di halaman materi TIDAK
+   dieksekusi. Keluaran yang tertera berasal dari model
+   Python yang dijalankan sungguhan. Kunci jawaban berbahasa
+   Dart dan Kotlin yang punya keluaran memang dijalankan
+   (dart run, kotlinc, dan flutter test).
    ============================================================ */
 
 TOPICS.push({
@@ -2802,7 +3234,7 @@ for i in range(1, 4):
 print("  " + str(bs))
 print("  kedalaman: " + str(len(bs.tumpukan)))
 print("  Pengguna harus menekan Kembali "
-      + str(len(bs.tumpukan) - 1) + " kali untuk keluar,")
+      + str(len(bs.tumpukan)) + " kali untuk keluar,")
 print("  dan tiap 'daftar' di tumpukan adalah layar yang")
 print("  masih memegang memorinya.")
 
@@ -2909,7 +3341,7 @@ print("  repository -- satu sumber kebenaran tetap satu.")` },
 --- back stack tanpa popUpTo ---
   daftar > detail/1 > daftar > detail/2 > daftar > detail/3 > daftar
   kedalaman: 7
-  Pengguna harus menekan Kembali 6 kali untuk keluar,
+  Pengguna harus menekan Kembali 7 kali untuk keluar,
   dan tiap 'daftar' di tumpukan adalah layar yang
   masih memegang memorinya.
 
@@ -3013,6 +3445,177 @@ Papan menu bisa berubah kapan saja, dan nampan yang cuma membawa nomor **selalu 
     'Sebutkan tiga jenis layar yang sebaiknya dibuang dari back stack setelah selesai tugasnya, beserta alasannya.',
     'Jelaskan kenapa ViewModel tidak boleh memegang Context, dan sebutkan dua akibatnya.',
     'Sebutkan padanan Navigation Compose, ViewModel, dan StateFlow di Flutter, lalu jelaskan bagian mana yang gagasannya sama.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'UI, Domain, Data. Siapa yang boleh mengenal siapa?',
+      jawab: `| Lapis | Isi | Tugas |
+|---|---|---|
+| UI | composable, ViewModel | menampilkan keadaan, mengirim peristiwa |
+| Domain (boleh tidak ada) | use case | aturan yang dipakai beberapa layar |
+| Data | repository, sumber data | satu sumber kebenaran |
+
+**Arah ketergantungannya ke bawah.** UI mengenal Domain dan Data, dan Data tidak pernah mengenal UI.
+
+**Kalau dibalik**, misalnya repository memanggil \`layarDaftar.tampilkan(...)\`, ia hanya bisa dipakai layar itu. Layar kedua terpaksa membuat repository sendiri, dan sekarang ada dua sumber kebenaran.
+
+Domain boleh dilewati untuk aplikasi kecil. Kalau isinya hanya meneruskan panggilan ke repository, lapis itu belum dibutuhkan.`
+    },
+    {
+      petunjuk: 'Bayangkan dua layar menampilkan nama yang sama, dan salah satunya menyimpan salinannya.',
+      jawab: `- **Keadaan turun:** ViewModel memancarkan keadaan, dan UI menggambarnya.
+- **Peristiwa naik:** pengguna menekan tombol, UI memanggil fungsi di ViewModel. UI tidak mengubah apa pun sendiri.
+
+**Kenapa UI tidak boleh menyimpan salinan:** begitu ada dua salinan, tidak ada yang tahu mana yang benar.
+
+Contohnya layar ubah profil menyimpan \`namaLokal\`. Pengguna mengganti nama, dan penyimpanannya gagal karena jaringan. \`namaLokal\` sudah berubah, repository belum. Layar profil menampilkan nama baru, beranda menampilkan nama lama, dan penggunanya mengira namanya sudah tersimpan.
+
+**Pengecualiannya** adalah isi formulir yang belum disimpan. Itu memang keadaan milik layarnya, dan bukan salinan: ia rancangan yang belum menjadi data.`
+    },
+    {
+      petunjuk: 'Delapan baris. Untuk setiap baris, bayangkan apa yang akan terlihat di layar.',
+      bahasa: 'python',
+      kode: `from itertools import product
+ARTI = {(0, 0, 0): "belum apa-apa", (1, 0, 0): "sedang memuat", (0, 1, 0): "berhasil", (0, 0, 1): "gagal"}
+print("memuat  data  galat")
+for m, d, g in product((0, 1), repeat=3):
+    print(f"{m:^6}{d:^7}{g:^6}  {ARTI.get((m, d, g), 'TIDAK MASUK AKAL')}")`,
+      keluaran: `memuat  data  galat
+  0      0     0     belum apa-apa
+  0      0     1     gagal
+  0      1     0     berhasil
+  0      1     1     TIDAK MASUK AKAL
+  1      0     0     sedang memuat
+  1      0     1     TIDAK MASUK AKAL
+  1      1     0     TIDAK MASUK AKAL
+  1      1     1     TIDAK MASUK AKAL`,
+      catatan: `**Apa yang terlihat di keempat baris yang salah:**
+
+- data dan galat: nama lama beserta tulisan "tidak ditemukan"
+- memuat dan galat: lingkaran berputar di atas pesan gagal
+- memuat dan data: tidak jelas apakah datanya sudah bisa dipercaya
+- ketiganya: semuanya sekaligus
+
+Baris "memuat dan data" kadang memang diinginkan, misalnya saat menarik layar ke bawah untuk menyegarkan. Kalau begitu, jadikan keadaan **bernama**, misalnya \`Berhasil(data, sedangMenyegarkan = true)\`, supaya tidak muncul karena kebetulan.`
+    },
+    {
+      petunjuk: 'Setiap keadaan membawa hanya data yang memang ada di keadaan itu.',
+      bahasa: 'kotlin',
+      kode: `sealed interface KeadaanLayar {
+    data object Awal : KeadaanLayar
+    data object Memuat : KeadaanLayar
+    data class Berhasil(val nama: String) : KeadaanLayar
+    data class Gagal(val pesan: String) : KeadaanLayar
+}
+
+fun gambar(k: KeadaanLayar): String = when (k) {       // tanpa else: semua wajib ditangani
+    KeadaanLayar.Awal -> "(kosong)"
+    KeadaanLayar.Memuat -> "sedang memuat"
+    is KeadaanLayar.Berhasil -> "nama: \${k.nama}"
+    is KeadaanLayar.Gagal -> "gagal: \${k.pesan}, tombol coba lagi"
+}
+
+fun main() {
+    listOf(KeadaanLayar.Awal, KeadaanLayar.Memuat, KeadaanLayar.Berhasil("Haikal"),
+        KeadaanLayar.Memuat, KeadaanLayar.Gagal("tidak ditemukan")).forEach { println(gambar(it)) }
+}`,
+      keluaran: `(kosong)
+sedang memuat
+nama: Haikal
+sedang memuat
+gagal: tidak ditemukan, tombol coba lagi`,
+      catatan: `**Kenapa yang mustahil tidak bisa ditulis:** \`Gagal\` tidak punya tempat untuk data, dan \`Berhasil\` tidak punya tempat untuk pesan galat. Tidak ada cara menuliskan "gagal, tetapi masih ada data lama".
+
+\`when\` di atas tidak memakai \`else\`. Kalau nanti ditambahkan keadaan \`Kosong\`, programnya **tidak bisa dikompilasi** sampai keadaan itu ditangani.`
+    },
+    {
+      petunjuk: 'Tulis tumpukannya sebagai daftar. navigate menambah di belakang. popUpTo membuang dari belakang sampai rute yang disebut.',
+      bahasa: 'python',
+      kode: `def pindah(tumpukan, rute, pop=None, inklusif=False):
+    if pop in tumpukan:
+        i = tumpukan.index(pop)
+        tumpukan = tumpukan[:i if inklusif else i + 1]
+    return tumpukan + [rute]
+for nama, pop in (("tanpa popUpTo", None), ("popUpTo(daftar) inklusif", "daftar")):
+    t = ["daftar"]
+    print(nama)
+    for i in (1, 2, 3):
+        t = pindah(t, f"detail/{i}")
+        t = pindah(t, "daftar", pop, True)
+        print(f"  bolak-balik {i}: {' > '.join(t)}")
+    print(f"  tekan Kembali {len(t)} kali untuk keluar")`,
+      keluaran: `tanpa popUpTo
+  bolak-balik 1: daftar > detail/1 > daftar
+  bolak-balik 2: daftar > detail/1 > daftar > detail/2 > daftar
+  bolak-balik 3: daftar > detail/1 > daftar > detail/2 > daftar > detail/3 > daftar
+  tekan Kembali 7 kali untuk keluar
+popUpTo(daftar) inklusif
+  bolak-balik 1: daftar
+  bolak-balik 2: daftar
+  bolak-balik 3: daftar
+  tekan Kembali 1 kali untuk keluar`,
+      catatan: `Tanpa \`popUpTo\`, setiap bolak-balik menambah dua layar. Pengguna yang menekan Kembali melewati detail 3, daftar, detail 2, daftar, dan seterusnya.
+
+**Sebab sebenarnya biasanya lebih sederhana:** tombol "kembali ke daftar" di layar detail ditulis dengan \`navigate("daftar")\`. Yang benar \`popBackStack()\`, karena layar daftarnya memang sudah ada di bawahnya.`
+    },
+    {
+      petunjuk: 'Buang layar login **sekalian**, bukan hanya layar di atasnya.',
+      bahasa: 'kotlin',
+      kode: `navController.navigate("beranda") {
+    popUpTo("login") { inclusive = true }    // login ikut dibuang
+    launchSingleTop = true                   // ketukan ganda tidak membuat dua beranda
+}`,
+      belumDijalankan: true,
+      catatan: `**Tumpukannya:** dari \`login\` menjadi \`beranda\`. Menekan Kembali mengosongkan tumpukannya, dan aplikasinya keluar.
+
+**Kalau \`inclusive\` tidak ditulis**, tumpukannya menjadi \`login > beranda\`. Pengguna yang sudah masuk menekan Kembali dan melihat layar login lagi.
+
+Saat **logout**, lakukan kebalikannya, dan buang semuanya: \`popUpTo(0)\` atau \`popUpTo(navController.graph.id) { inclusive = true }\`. Kalau tidak, menekan Kembali setelah logout membuka lagi halaman yang seharusnya sudah tertutup.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau datanya berubah setelah dikirim? Dan apa yang terjadi kalau objeknya besar?',
+      jawab: `1. **Objeknya basi.** Layar daftar mengirim objek produk seharga Rp15.000. Di layar detail harganya diubah menjadi Rp18.000 dan tersimpan. Objek yang dikirim tetap Rp15.000, karena ia salinan.
+2. **Ukuran dan bentuknya terbatas.** Rute adalah teks, jadi objek harus diubah menjadi teks. Data yang besar bisa melampaui batas penyimpanan keadaan, dan aplikasinya berhenti justru saat dipindah ke latar belakang.
+
+**Dengan ID**, layar detail membaca sendiri dari repository. Datanya selalu yang terbaru, dan layar itu juga bisa dibuka dari notifikasi atau tautan, karena keduanya hanya perlu membawa \`detail/123\`.`
+    },
+    {
+      petunjuk: 'Layar mana yang tidak masuk akal untuk dilihat lagi setelah selesai?',
+      jawab: `| Layar | Kenapa dibuang |
+|---|---|
+| **Login dan pendaftaran** | pengguna sudah masuk. Kembali ke sana membuatnya mengira sesinya habis |
+| **Pembayaran atau formulir yang sudah terkirim** | menekan Kembali membuka formulirnya lagi, dan bisa **terkirim dua kali** |
+| **Perkenalan (onboarding) dan splash** | hanya ditampilkan sekali |
+
+Yang kedua paling mahal akibatnya. Setelah pembayaran berhasil, tumpukannya sebaiknya \`beranda > pesanan berhasil\`, dan bukan \`beranda > keranjang > bayar > pesanan berhasil\`.
+
+Membuang layarnya hanya mencegah ketidaksengajaan. Servernya tetap harus menolak pembayaran ganda.`
+    },
+    {
+      petunjuk: 'Bandingkan umur Activity dengan umur ViewModel saat layar diputar.',
+      jawab: `ViewModel **hidup lebih lama** daripada Activity. \`Context\` yang disimpannya menunjuk ke Activity yang sudah dihancurkan.
+
+1. **Kebocoran memori.** Activity lama beserta seluruh tampilannya tidak bisa dibuang selama ViewModel masih memegangnya.
+2. **Sulit diuji.** ViewModel tidak bisa dibuat di uji JVM biasa, sehingga setiap uji butuh emulator dan memakan menit, bukan milidetik.
+
+**Penggantinya:** masukkan yang dibutuhkan lewat konstruktor dalam bentuk interface, misalnya \`TaskRepository\` atau \`nowMillis: () -> Long\`. Di aplikasi diisi yang sungguhan, dan di uji diisi yang palsu.
+
+\`AndroidViewModel\` menyediakan \`Application\`, yang umurnya sama dengan aplikasinya, jadi tidak bocor. Masalah kedua tetap ada.`
+    },
+    {
+      petunjuk: 'Tumpukan layar, pemegang keadaan, dan aliran keadaan.',
+      jawab: `| Android | Flutter | Gagasan yang sama |
+|---|---|---|
+| \`NavHost\`, \`navigate\`, \`popBackStack\` | \`Navigator.push\` dan \`pop\`, atau \`go_router\` | layar adalah **tumpukan** |
+| rute \`detail/{id}\` | \`/detail/:id\` di \`go_router\` | kirim **ID**, bukan objek |
+| \`popUpTo\` inklusif | \`pushReplacement\`, \`pushAndRemoveUntil\`, atau \`context.go\` | layar yang selesai dibuang |
+| ViewModel | \`ChangeNotifier\`, \`Notifier\`, \`Cubit\`, \`GetxController\` | keadaan dipisah dari tampilan |
+| \`StateFlow\` | \`ValueNotifier\`, \`Stream\`, atau \`.obs\` di GetX | nilai terakhir dipancarkan ke pendengarnya |
+
+**Yang sama seluruhnya** adalah gagasannya: keadaan turun, peristiwa naik, dan satu sumber kebenaran.
+
+**Yang tidak punya padanan persis** adalah bertahannya ViewModel saat layar diputar. Di Flutter masalah itu tidak muncul, karena memutar layar hanya memanggil \`build()\` lagi dan \`State\`-nya tidak dihancurkan.`
+    }
   ]
 });
 
@@ -3603,6 +4206,148 @@ Ia menolong **kerumunan** — dan kerumunan adalah hal yang tidak pernah kamu li
     'Jelaskan beda versionCode dan versionName, dan apa yang terjadi kalau versionCode tidak dinaikkan saat mengunggah.',
     'Jelaskan kenapa keystore harus dicadangkan, dan apa akibatnya kalau hilang.',
     'Jelaskan kenapa versi rilis yang sudah diperkecil R8 harus diuji terpisah dari versi debug.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Selalu tersambung, cepat, stabil, gratis, selalu berhasil. Beri satu tempat nyata untuk masing-masing.',
+      jawab: `| Andaian | Contoh yang membantahnya |
+|---|---|
+| Selalu tersambung | di dalam lift, permintaan yang dikirim di lantai 1 hilang di lantai 3 |
+| Cepat | satu gambar 4 MB butuh setengah menit di jaringan 1 Mbps |
+| Stabil | keluar dari rumah, ponsel pindah dari Wi-Fi ke seluler di tengah unggahan |
+| Gratis | daftar yang memuat ulang semua gambar menghabiskan kuota harian |
+| Selalu berhasil | servernya sedang diperbarui, dan membalas 503 |
+
+**Cara memeriksanya di emulator:** nyalakan mode pesawat di tengah pemuatan, dan pilih jaringan lambat di pengaturan emulatornya. Dua langkah itu menemukan sebagian besar masalahnya dalam lima menit.`
+    },
+    {
+      petunjuk: 'Memuat, berhasil, gagal. Mana yang tidak pernah kamu lihat saat mengembangkan?',
+      jawab: `1. **Sedang memuat**: ada tanda bahwa sesuatu sedang berjalan
+2. **Berhasil**: datanya tampil. Jangan lupa bentuk "berhasil, tetapi kosong"
+3. **Gagal**: pesan yang jelas **dan** tombol coba lagi
+
+**Yang paling sering dilupakan adalah gagal**, karena di emulator dengan server lokal hampir tidak pernah terjadi. Akibatnya layar berputar selamanya, dan pengguna tidak tahu harus menunggu atau menutup aplikasinya.
+
+**Pesan yang baik** menyebut apa yang terjadi dan apa yang bisa dilakukan: "Tidak ada sambungan. Data terakhir dari pukul 09.12 tetap ditampilkan. Coba lagi". Bandingkan dengan "Error: SocketException".`
+    },
+    {
+      petunjuk: 'Jeda = dasar × 2 pangkat (percobaan − 1), tidak lebih dari batas. Dengan acakan: angka acak antara 0 dan jeda itu.',
+      bahasa: 'python',
+      kode: `import random
+DASAR, BATAS = 1, 32
+jeda = [min(DASAR * 2 ** (p - 1), BATAS) for p in range(1, 7)]
+r = random.Random(12)
+print("percobaan tanpa   dengan acakan")
+for p, j in enumerate(jeda, 1):
+    print(f"{p:>6} {j:>8} s {r.uniform(0, j):>10.1f} s")
+rata = sum(sum(r.uniform(0, j) for j in jeda) for _ in range(10_000)) / 10_000
+print(f"jumlah tanpa acakan {sum(jeda)} s; dengan acakan rata-rata {rata:.1f} s")`,
+      keluaran: `percobaan tanpa   dengan acakan
+     1        1 s        0.5 s
+     2        2 s        1.3 s
+     3        4 s        2.7 s
+     4        8 s        1.1 s
+     5       16 s        0.2 s
+     6       32 s       12.0 s
+jumlah tanpa acakan 63 s; dengan acakan rata-rata 31.4 s`,
+      catatan: `Tanpa acakan: 1, 2, 4, 8, 16, dan 32 detik, jumlahnya **63 detik**. Percobaan ketujuh juga 32 detik, karena sudah menyentuh batasnya.
+
+Dengan acakan, jumlahnya rata-rata sekitar **setengahnya**, karena nilai acak antara 0 dan j rata-ratanya j/2. Angka per barisnya tergantung keberuntungan.`
+    },
+    {
+      petunjuk: 'Apa bedanya bagi satu pengguna, menunggu 4 detik atau 2,7 detik? Dan bagi server yang menerima 10.000 permintaan?',
+      jawab: `**Bagi satu pengguna, hampir tidak ada bedanya.** Ia menunggu beberapa detik, dan kebetulan lebih cepat atau lebih lambat sedikit.
+
+**Bagi server, bedanya besar.** Server mati selama satu menit, dan 10.000 aplikasi gagal pada saat yang berdekatan. Tanpa acakan, semuanya mencoba lagi **pada detik yang sama**: 1 detik kemudian, 2, 4, dan seterusnya. Server yang baru hidup menerima 10.000 permintaan sekaligus, lalu mati lagi.
+
+Dengan acakan, permintaannya tersebar. Di contoh kode, puncaknya turun dari 10.000 menjadi 2.525 pada detik tersibuk.
+
+Acakan adalah contoh aturan yang baru berguna kalau **semua orang** mengikutinya. Karena itu ia ditulis di aplikasinya, dan tidak bisa diserahkan kepada penggunanya.`
+    },
+    {
+      petunjuk: 'Kalau permintaan yang sama persis dikirim lagi, mungkinkah hasilnya berbeda?',
+      jawab: `| Kode | Coba lagi? | Alasannya |
+|---|---|---|
+| 400 | tidak | permintaannya salah, dan akan tetap salah |
+| 401 | tidak | tokennya tidak sah. Perbarui token atau minta login, baru kirim lagi |
+| 404 | tidak | memang tidak ada |
+| 429 | ya | tunggu sesuai header \`Retry-After\` |
+| 500 | ya, dengan jeda | mungkin gangguan sesaat |
+| 503 | ya, dengan jeda | server sedang sibuk atau diperbarui |
+
+**Satu hal yang harus diperiksa sebelum mencoba lagi: jenis permintaannya.** \`GET\` aman diulang. \`POST\` yang membuat pesanan tidak: servernya mungkin sudah menyimpan pesanannya sebelum membalas 500. Kirim **kunci unik** bersama permintaannya, supaya server mengenali pengulangan.
+
+Batasi juga jumlahnya. Setelah lima atau enam kali, serahkan keputusannya kepada pengguna.`
+    },
+    {
+      petunjuk: 'Layar membaca dari mana? Dan siapa yang mengisi tempat itu?',
+      jawab: `**Offline-first:** layar **selalu** membaca dari penyimpanan lokal. Jaringan hanya mengisi penyimpanan itu.
+
+**Pemakaian pertama, jaringan hidup:**
+
+1. Layar membaca penyimpanan lokal: kosong, tampilkan pemuat
+2. Repository meminta data ke server
+3. Hasilnya ditulis ke penyimpanan lokal
+4. Layar yang mengamati penyimpanan itu otomatis berubah
+
+**Saat jaringan mati:**
+
+1. Layar membaca penyimpanan lokal: data kemarin **langsung tampil**
+2. Repository meminta data, dan gagal
+3. Layar tetap menampilkan data kemarin, ditambah keterangan "terakhir diperbarui kemarin 21.10"
+
+**Bagian yang sulit** adalah menulis saat luring. Perubahannya disimpan sebagai antrean, dikirim saat tersambung, dan harus ada aturan kalau datanya ternyata sudah diubah dari perangkat lain.`
+    },
+    {
+      petunjuk: 'Apa isi APK universal yang tidak dipakai ponselmu?',
+      jawab: `| | APK universal | AAB |
+|---|---|---|
+| Isi | semua ukuran gambar, semua arsitektur prosesor, semua bahasa | sama, tetapi **tidak diunduh** apa adanya |
+| Yang diunduh pengguna | semuanya | paket yang disusun Play Store untuk perangkatnya |
+| Contoh di halaman ini | 47,0 MB | 17,2 MB |
+| Bisa dipasang langsung | ya | tidak, harus lewat Play Store atau \`bundletool\` |
+
+**Kenapa ukurannya berpengaruh:** setiap megabita adalah waktu menunggu, kuota, dan ruang. Orang dengan sisa ruang 200 MB akan memilih aplikasi yang lebih kecil, dan sebagian membatalkan unduhan yang terlalu lama.
+
+APK tetap berguna untuk dikirim ke penguji, atau untuk toko lain di luar Play Store.`
+    },
+    {
+      petunjuk: 'Satu untuk mesin, satu untuk manusia.',
+      jawab: `| | \`versionCode\` | \`versionName\` |
+|---|---|---|
+| Untuk | sistem dan Play Store | pengguna |
+| Bentuk | bilangan bulat | teks bebas, misalnya "1.4.2" |
+| Aturan | harus lebih besar daripada sebelumnya | tidak ada |
+
+**Kalau \`versionCode\` tidak dinaikkan**, Play Store menolak unggahannya, walaupun \`versionName\` sudah berubah dari 1.1.0 menjadi 1.1.1. Nomor yang pernah dipakai tidak bisa dipakai lagi, bahkan kalau rilisnya dibatalkan.
+
+Di Flutter keduanya ditulis dalam satu baris di \`pubspec.yaml\`: \`version: 1.1.1+4\`. Yang di depan tanda tambah adalah \`versionName\`, dan yang di belakangnya \`versionCode\`.
+
+Cara yang aman: biarkan alat build menaikkannya otomatis.`
+    },
+    {
+      petunjuk: 'Bagaimana Android tahu bahwa pembaruan benar-benar dari pembuat yang sama?',
+      jawab: `**Tanda tangannya adalah bukti identitasmu.** Android hanya menerima pembaruan yang ditandatangani dengan kunci yang sama. Kalau tidak begitu, siapa pun bisa mengirim "pembaruan" untuk aplikasi orang lain.
+
+**Kalau hilang dan tidak memakai Play App Signing:** aplikasinya tidak bisa diperbarui lagi. Kamu harus menerbitkan aplikasi **baru** dengan nama paket baru, dan semua pengguna harus memasangnya dari awal. Ulasan dan jumlah pemasangannya ikut hilang.
+
+**Dengan Play App Signing**, Google menyimpan kunci rilisnya. Yang kamu pegang hanya kunci unggah, dan kunci itu bisa diatur ulang lewat permintaan.
+
+Simpan keystore dan kata sandinya di dua tempat terpisah, dan **jangan** di dalam repositori.`
+    },
+    {
+      petunjuk: 'Apa yang dilakukan R8 pada nama kelas dan kode yang kelihatannya tidak dipakai?',
+      jawab: `R8 melakukan tiga hal yang tidak terjadi di versi debug: **membuang** kode yang dianggap tidak dipakai, **mengganti nama** kelas dan fungsi, serta mengoptimalkan isinya.
+
+**Yang bisa rusak:**
+
+- **Pustaka yang mencari kelas lewat namanya**, misalnya pengubah JSON berbasis refleksi. Field \`namaBarang\` berubah menjadi \`a\`, dan hasilnya null
+- **Kode yang hanya dipanggil dari luar**, misalnya dari JavaScript di WebView, dianggap tidak dipakai lalu dibuang
+
+Di versi debug semuanya berjalan, karena R8 tidak aktif. Masalahnya baru muncul di tangan pengguna.
+
+**Yang dilakukan:** pasang versi rilis di perangkat sungguhan, lalu coba alur yang paling penting: masuk, memuat daftar, menyimpan. Kalau ada yang rusak, tambahkan aturan \`-keep\` untuk kelas itu. Simpan juga berkas \`mapping.txt\`, karena tanpa itu laporan macetnya tidak bisa dibaca.`
+    }
   ]
 });
 
@@ -3931,6 +4676,123 @@ Timer juga begitu: jangan menghitung "satu, dua, tiga". Lihat jam dinding, lalu 
     'Jalankan adb shell am kill pada proyek Compose-mu dan catat state apa saja yang hilang.',
     'Pindahkan waktu berakhir timer ke SavedStateHandle, lalu uji ulang dengan adb shell am kill.',
     'Jelaskan beda System.currentTimeMillis dan SystemClock.elapsedRealtime untuk timer yang harus bertahan saat process death.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apakah aplikasimu masih terlihat saat layar panggilan terbuka? Kalau tidak, callback mana yang ikut terpanggil?',
+      jawab: `**Telepon dijawab dan layar panggilan menutupi aplikasi:** \`onPause\` → \`onStop\`
+
+**Selesai menelepon, kembali ke aplikasi:** \`onRestart\` → \`onStart\` → \`onResume\`
+
+Urutannya sama dengan menekan Home lalu kembali, karena bagi Android keduanya sama: aplikasimu tidak terlihat lagi.
+
+**Di ponsel sekarang**, panggilan masuk biasanya muncul sebagai **pemberitahuan kecil** di atas layar. Selama belum dijawab, aplikasimu masih terlihat dan masih di depan, jadi tidak ada callback yang dipanggil. Kalau panggilannya ditolak, tidak terjadi apa-apa.
+
+Yang bisa terjadi di tengahnya: prosesnya dimatikan saat menelepon lama. Kalau begitu, saat kembali yang dipanggil \`onCreate\`, dan bukan \`onRestart\`.`
+    },
+    {
+      petunjuk: 'Siapa yang menunggu onPause-mu selesai?',
+      jawab: `**Karena \`onPause\` sangat singkat, dan yang berikutnya menunggu.** Activity yang akan tampil baru dilanjutkan setelah \`onPause\` yang lama selesai. Menulis ke basis data di sana membuat perpindahan layar terasa tersendat, dan pekerjaannya belum tentu sempat selesai.
+
+\`onStop\` dipanggil setelah aplikasinya tidak terlihat lagi, sehingga pekerjaan yang agak berat tidak dirasakan pengguna.
+
+**Alasan kedua:** \`onPause\` juga terjadi saat aplikasi **masih terlihat**, misalnya di layar terbagi dua ketika pengguna menyentuh aplikasi sebelahnya. Menyimpan setiap kali itu terjadi hanya memboroskan.
+
+**Yang lebih baik dari keduanya** adalah menyimpan draf sedikit demi sedikit selama pengguna mengetik. \`onStop\` lalu hanya menjadi jaring pengaman.`
+    },
+    {
+      petunjuk: 'Untuk setiap data: seberapa besar, dan apa ruginya kalau hilang saat proses mati?',
+      jawab: `| Data | Tempat | Alasannya |
+|---|---|---|
+| Teks pencarian | saved state | kecil, dan menyebalkan kalau harus diketik lagi |
+| Posisi gulir daftar | saved state | hanya angka. \`rememberLazyListState()\` sudah menyimpannya sendiri |
+| Draf catatan panjang | **persisten** (Room) | hasil kerja pengguna. Harus selamat walaupun aplikasinya ditutup, dan bisa terlalu besar untuk saved state |
+| Daftar 500 produk | **ViewModel**, dan sumbernya di Room | terlalu besar untuk saved state, dan bisa diambil lagi |
+
+**Dua pertanyaan yang menentukannya:**
+
+1. Bisakah dibuat ulang? Kalau bisa, cukup di ViewModel.
+2. Kalau tidak bisa, seberapa besar? Kalau kecil, saved state. Kalau besar atau berharga, penyimpanan persisten.`
+    },
+    {
+      petunjuk: '25 menit = 1.500 tick. Setiap tick terlambat 50 ms.',
+      jawab: '1.500 × 50 ms = 75.000 ms = 75 detik. Jadi sesinya selesai pada menit **26:15**.',
+      bahasa: 'python',
+      kode: `def selesai(terlambat):
+    jam = tick = 0
+    while tick < 25 * 60:
+        jam += 1000 + terlambat[tick % len(terlambat)]
+        tick += 1
+    return f"{jam // 60000:02d}:{jam // 1000 % 60:02d}"
+for t in ([12, 25, 8, 40, 15], [42, 55, 38, 70, 45], [150]):
+    print(f"rata-rata {sum(t) / len(t):5.1f} ms -> {selesai(t)}")`,
+      keluaran: `rata-rata  20.0 ms -> 25:30
+rata-rata  50.0 ms -> 26:15
+rata-rata 150.0 ms -> 28:45`,
+      catatan: `Kesalahannya sebanding dengan keterlambatan per tick, dan **menumpuk**. Setiap tick hanya terlambat seperdua puluh detik, yang tidak akan disadari siapa pun, tetapi jumlahnya lebih dari satu menit.
+
+Baris terakhir menunjukkan ponsel yang sedang sibuk. Selisihnya hampir empat menit.`
+    },
+    {
+      petunjuk: 'Apa yang disimpan aplikasi: "sudah berapa lama", atau "selesai jam berapa"?',
+      jawab: `**Karena yang disimpan adalah waktu berakhirnya**, misalnya pukul 10.25, dan bukan sisa waktunya.
+
+Saat aplikasi ditinggal 10 menit, tidak satu tick pun berjalan. Ketika kembali, aplikasinya bertanya "sekarang pukul berapa?", lalu menghitung 10.25 dikurangi waktu itu. Sisa waktunya benar, tanpa perlu tahu apa yang terjadi selama 10 menit tadi.
+
+**Jam sistem berjalan terus** walaupun aplikasimu tidak. Tick hanya dipakai untuk menggambar ulang layar.
+
+Sama seperti merebus telur. Kamu tidak menghitung detik di kepala, tetapi melihat jam dinding: "matang pukul 7.12". Kalau ada tamu datang di tengahnya, hitungannya tidak kacau.`
+    },
+    {
+      petunjuk: 'Tekan Home dulu, baru jalankan perintahnya, lalu buka lagi dari daftar aplikasi terbaru.',
+      jawab: `Perintahnya \`adb shell am kill nama.paket.aplikasimu\`, dengan nama paket yang tertulis di \`build.gradle.kts\` bagian \`applicationId\`.
+
+**Langkahnya:** isi semua yang bisa diisi, tekan Home, jalankan perintah itu, lalu buka aplikasinya dari **aplikasi terbaru**. \`am kill\` hanya mematikan proses yang ada di latar belakang, jadi langkah Home tidak boleh dilewati.
+
+**Yang biasanya ditemukan:**
+
+| State | Nasibnya |
+|---|---|
+| Teks di \`rememberSaveable\` | kembali |
+| Teks di \`remember\` | hilang |
+| Isi variabel ViewModel | hilang |
+| Halaman yang sedang dibuka | kembali, karena \`NavController\` menyimpan tumpukannya |
+| Data di Room | tetap ada |
+
+**Jangan memakai tombol "Paksa berhenti"** di pengaturan. Itu menghapus saved state juga, sehingga semuanya tampak hilang dan kesimpulanmu salah.`
+    },
+    {
+      petunjuk: 'Pakai SavedStateHandle dari konstruktor ViewModel. Yang disimpan waktu berakhirnya, bukan sisa detiknya.',
+      jawab: `Kode lengkapnya ada di contoh Kotlin halaman ini, di kelas \`TimerViewModel\`. Intinya satu properti yang membaca dan menulis langsung ke \`SavedStateHandle\`:`,
+      bahasa: 'kotlin',
+      kode: `private var berakhir: Long
+    get() = simpanan.get<Long>("berakhir") ?: 0L
+    set(nilai) { simpanan["berakhir"] = nilai }
+
+init {
+    if (berakhir > sekarang()) mulaiTicker()   // proses dihidupkan lagi di tengah sesi
+}`,
+      belumDijalankan: true,
+      catatan: `**Bagian \`init\` yang sering terlupa.** Setelah proses mati, ViewModel dibuat dari awal. Nilai \`berakhir\` kembali, tetapi perulangan yang menggambar ulang layarnya tidak. Tanpa \`init\`, angkanya benar sekali, lalu diam.
+
+**Ujinya:** mulai sesi, tekan Home, \`am kill\`, tunggu satu menit, lalu buka lagi. Sisa waktunya harus berkurang satu menit, dan **terus berjalan**.
+
+Kalau sesinya berakhir selama proses mati, pengguna tidak diberi tahu. Untuk itu dibutuhkan alarm atau notifikasi terjadwal.`
+    },
+    {
+      petunjuk: 'Jam dinding bisa diubah orang. Waktu sejak perangkat menyala tidak, tetapi kapan ia kembali ke nol?',
+      jawab: `| | \`currentTimeMillis\` | \`elapsedRealtime\` |
+|---|---|---|
+| Artinya | jam dinding | milidetik sejak perangkat menyala, termasuk saat tidur |
+| Bisa melompat | ya, kalau jamnya diubah atau disinkronkan | tidak pernah |
+| Setelah ponsel dinyalakan ulang | tetap berlaku | **mulai dari nol lagi** |
+
+**Untuk process death**, keduanya bisa dipakai, karena ponselnya tidak dinyalakan ulang. \`elapsedRealtime\` lebih tahan: pengguna tidak bisa menyelesaikan sesi dengan memajukan jam ponselnya.
+
+**Untuk timer yang harus bertahan saat ponsel dinyalakan ulang**, hanya \`currentTimeMillis\` yang masih punya arti.
+
+Pilihan yang masuk akal untuk Pomodoro 25 menit: \`elapsedRealtime\`. Untuk pengingat besok pagi: \`currentTimeMillis\`. Simpan jenisnya dengan jelas di nama variabelnya, karena kedua angka itu tidak bisa dicampur.`
+    }
   ]
 });
 
@@ -4341,6 +5203,177 @@ Di belakang, sistem rekam medis punya aturan sendiri: nomor pasien tidak boleh k
     'Tulis constraint CHECK untuk kolom NIM yang harus 10 karakter dan diawali huruf.',
     'Kirim data dengan nominal negatif langsung lewat SQL Editor Supabase ke proyekmu. Apa kode galatnya?',
     'Buat fungsi yang menerjemahkan kode galat 23505 dan 23514 menjadi pesan untuk pengguna.'
+  ],
+  kunciData: `CREATE TABLE mahasiswa (
+  nim VARCHAR(10) PRIMARY KEY,
+  nama VARCHAR(60) NOT NULL,
+  CONSTRAINT cek_nim CHECK (REGEXP_LIKE(nim, '^[A-Z][A-Z0-9]{9}$', 'c'))
+);`,
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap kolom: wajib atau tidak, bentuknya bagaimana, dan apa pesannya?',
+      bahasa: 'dart',
+      kode: `final aturan = <String, String? Function(String)>{
+  'nama': (v) => v.trim().length < 3 ? 'Nama minimal 3 huruf' : null,
+  'email': (v) => RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$').hasMatch(v.trim()) ? null : 'Contoh: nama@contoh.id',
+  'nim': (v) => RegExp(r'^[A-Z][A-Z0-9]{9}$').hasMatch(v.trim().toUpperCase()) ? null : 'NIM 10 karakter, diawali huruf',
+  'password': (v) => v.length < 12 ? 'Minimal 12 karakter, boleh berupa kalimat' : null,
+};
+void main() {
+  final isian = {'nama': ' Al ', 'email': 'rina@contoh', 'nim': 'a1b0000001', 'password': 'kopi susu pagi'};
+  isian.forEach((kolom, nilai) => print('\${kolom.padRight(9)} \${aturan[kolom]!(nilai) ?? 'ok'}'));
+}`,
+      keluaran: `nama      Nama minimal 3 huruf
+email     Contoh: nama@contoh.id
+nim       ok
+password  ok`,
+      catatan: `**Tiga keputusan di dalamnya:**
+
+- **Nama tidak dibatasi hurufnya.** Ada nama dengan tanda petik, titik, atau hanya satu kata.
+- **NIM diubah ke huruf besar dulu**, bukan ditolak. Komputer lebih pantas mengerjakan itu daripada pengguna.
+- **Password dinilai dari panjangnya**, dan spasi diperbolehkan. Aturan "harus ada simbol" menghasilkan \`Password1!\`.`
+    },
+    {
+      petunjuk: 'Jalankan polanya. Sebelum titik terakhir, apa saja yang boleh ada?',
+      bahasa: 'python',
+      kode: `import re
+POLA = re.compile(r"^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+for s in ("budi.@x.id", ".budi@x.id", "budi@x..id", "budi@x.id"):
+    print(f"{s:<12} {'lolos' if POLA.match(s) else 'tolak'}")`,
+      keluaran: `budi.@x.id   lolos
+.budi@x.id   lolos
+budi@x..id   lolos
+budi@x.id    lolos`,
+      catatan: `**Ya, diloloskan**, begitu juga dua contoh berikutnya. Padahal menurut aturan resmi penulisan alamat, titik tidak boleh berada di awal, di akhir, atau berurutan di bagian sebelum \`@\`.
+
+**Apakah polanya perlu diperketat?** Biasanya tidak. Pola yang makin rumit mulai menolak alamat yang sah, misalnya \`rina+belanja@contoh.id\`. Pola sederhana sudah menangkap kesalahan ketik yang umum.
+
+Yang membuktikan alamatnya ada hanya email verifikasi. \`budi.@x.id\` akan gagal di sana.`
+    },
+    {
+      petunjuk: 'Apa yang dilihat pengguna sebelum ia mengetik apa pun?',
+      jawab: `**Karena pengguna dimarahi sebelum sempat berbuat salah.** Formulir baru dibuka, dan semua kolomnya sudah merah dengan tulisan "wajib diisi".
+
+Saat mengetik pun begitu. Baru menulis \`Ma\`, sudah muncul "minimal 3 huruf", padahal ia sedang mengetik huruf ketiganya.
+
+**Akibatnya** pengguna belajar mengabaikan warna merah. Ketika ada kesalahan yang sungguhan, ia tidak melihatnya.
+
+**Urutan yang lebih enak:** diam sampai pengguna meninggalkan kolomnya (\`onUnfocus\`), lalu setelah kolom itu pernah salah, perbarui pesannya setiap ketikan (\`onUserInteractionIfError\`). Dengan begitu pesannya hilang tepat saat isinya sudah benar.`
+    },
+    {
+      petunjuk: 'Tambahkan kolom "fokus hilang" di setiap kejadian. onUnfocus hanya memeriksa pada saat itu, dan saat validate() dipanggil.',
+      bahasa: 'python',
+      kode: `def galat(v):
+    t = v.strip()
+    return "wajib diisi" if not t else "min. 3 huruf" if len(t) < 3 else "-"
+KEJADIAN = [("form dibuka", "", ""), ("ketik 'Ma'", "Ma", ""), ("pindah ke kolom lain", "Ma", "pindah"), ("kembali, ketik 'Makan'", "Makan", ""),
+            ("pindah ke kolom lain", "Makan", "pindah"), ("hapus semua", "", ""), ("tekan Simpan", "", "simpan")]
+unfocus = "-"
+print(f"{'kejadian':<24}{'onUserInteraction':<19}onUnfocus")
+for i, (nama, v, aksi) in enumerate(KEJADIAN):
+    if aksi:
+        unfocus = galat(v)
+    print(f"{nama:<24}{galat(v) if i else '-':<19}{unfocus}")`,
+      keluaran: `kejadian                onUserInteraction  onUnfocus
+form dibuka             -                  -
+ketik 'Ma'              min. 3 huruf       -
+pindah ke kolom lain    min. 3 huruf       min. 3 huruf
+kembali, ketik 'Makan'  -                  min. 3 huruf
+pindah ke kolom lain    -                  -
+hapus semua             wajib diisi        -
+tekan Simpan            wajib diisi        wajib diisi`,
+      catatan: `**Perbedaannya ada di baris kedua.** \`onUserInteraction\` menegur saat pengguna baru mengetik dua huruf. \`onUnfocus\` menunggu sampai ia selesai dan pindah.
+
+**Kelemahan \`onUnfocus\`** ada di baris keempat. Isinya sudah dibetulkan menjadi "Makan", tetapi pesannya masih "min. 3 huruf" sampai pengguna pindah lagi. Karena itu gabungan keduanya sering terasa paling enak.
+
+Ini model sederhana dari aturannya. Coba di proyekmu untuk melihat perilaku yang sebenarnya.`
+    },
+    {
+      petunjuk: 'Ubah pukul 10.00 WITA menjadi WIB. Apakah tanggalnya masih berbeda?',
+      jawab: '**Tidak, sekarang tersimpan.** Pukul 10.00 WITA sama dengan pukul 09.00 WIB **di hari yang sama**.',
+      bahasa: 'python',
+      kode: `from datetime import datetime, timedelta, timezone
+WIB, WITA = timezone(timedelta(hours=7)), timezone(timedelta(hours=8))
+for jam, menit in ((0, 30), (10, 0)):
+    hp = datetime(2026, 12, 22, jam, menit, tzinfo=WITA)
+    server = hp.astimezone(WIB)
+    print(f"HP {hp:%d %b %H.%M} WITA = server {server:%d %b %H.%M} WIB ->", "ditolak, dianggap besok" if hp.date() > server.date() else "tersimpan")`,
+      keluaran: `HP 22 Dec 00.30 WITA = server 21 Dec 23.30 WIB -> ditolak, dianggap besok
+HP 22 Dec 10.00 WITA = server 22 Dec 09.00 WIB -> tersimpan`,
+      catatan: `Kesalahannya hanya muncul antara pukul **00.00 dan 01.00 WITA**, satu jam sehari. Untuk WIT, dua jam sehari.
+
+Itulah yang membuatnya sulit ditemukan. Penggunanya melapor "kadang tidak bisa menyimpan", dan saat dicoba siang hari semuanya berjalan.
+
+**Perbaikannya:** tentukan satu zona waktu acuan, lalu pakai yang sama di aplikasi dan di basis data. Atau beri kelonggaran satu hari di constraint-nya.`
+    },
+    {
+      petunjuk: 'Pakai pola: satu huruf, lalu sembilan huruf atau angka. Uji juga huruf kecil.',
+      jawab: `Sintaks MySQL 8. Di PostgreSQL dan Supabase: \`check (nim ~ '^[A-Z][A-Z0-9]{9}$')\`.`,
+      bahasa: 'sql',
+      kode: `INSERT INTO mahasiswa VALUES ('A1B0000001', 'Rina');
+INSERT INTO mahasiswa VALUES ('1AB0000002', 'Budi');
+INSERT INTO mahasiswa VALUES ('A1B00003', 'Sari');
+INSERT INTO mahasiswa VALUES ('a1b0000004', 'Dewi');
+SELECT * FROM mahasiswa;`,
+      keluaran: `ERROR 3819 (HY000): Check constraint 'cek_nim' is violated.
+ERROR 3819 (HY000): Check constraint 'cek_nim' is violated.
+ERROR 3819 (HY000): Check constraint 'cek_nim' is violated.
++------------+------+
+| nim        | nama |
++------------+------+
+| A1B0000001 | Rina |
++------------+------+`,
+      catatan: `Tabelnya dibuat dengan \`CONSTRAINT cek_nim CHECK (REGEXP_LIKE(nim, '^[A-Z][A-Z0-9]{9}$', 'c'))\`. Yang berawalan angka, yang terlalu pendek, dan yang berhuruf kecil **ditolak**.
+
+Huruf \`'c'\` membuatnya membedakan huruf besar dan kecil. Tanpa itu, \`a1b0000004\` ikut lolos di MySQL.
+
+**Beri nama pada constraint-nya.** Nama itu muncul di pesan galat, sehingga aplikasinya bisa tahu kolom mana yang salah.`
+    },
+    {
+      petunjuk: 'Constraint mana yang dilanggar, dan termasuk kelas galat apa?',
+      bahasa: 'sql',
+      kode: `insert into transaksi (judul, nominal, jenis, tanggal)
+values ('Uji coba', -5000, 'keluar', current_date);`,
+      belumDijalankan: true,
+      catatan: `Kode galatnya **23514**, \`check_violation\`. Pesannya kira-kira: \`new row for relation "transaksi" violates check constraint "..."\`, disertai nama constraint-nya.
+
+**Kalau kodenya lain:**
+
+| Kode | Artinya |
+|---|---|
+| 23502 | ada kolom wajib yang belum diisi. Di SQL Editor biasanya \`user_id\`, karena \`auth.uid()\` bernilai null di sana |
+| 23514 | constraint \`CHECK\`, yang dicari |
+| tidak ada galat | constraint-nya **belum ada**. Datanya sekarang tersimpan, jadi hapus lagi |
+
+SQL Editor berjalan sebagai pemilik tabel, jadi RLS dilewati. Constraint **tidak** dilewati, dan itu yang sedang dibuktikan. Sesuaikan nama kolomnya dengan tabelmu.`
+    },
+    {
+      petunjuk: 'Kodenya memberi tahu jenisnya, dan nama constraint-nya memberi tahu kolomnya.',
+      bahasa: 'dart',
+      kode: `String pesanGalat(String? kode, [String rincian = '']) => switch (kode) {
+      '23505' => 'Data yang sama sudah tersimpan. Periksa lagi daftarnya.',
+      '23514' when rincian.contains('nominal') => 'Nominal harus lebih dari nol.',
+      '23514' when rincian.contains('tanggal') => 'Tanggal tidak boleh di masa depan.',
+      '23514' => 'Ada isian yang belum sesuai aturan.',
+      _ => 'Belum bisa menyimpan. Coba lagi sebentar lagi.',
+    };
+void main() {
+  for (final (k, r) in [('23505', ''), ('23514', 'cek_nominal_positif'), ('23514', 'cek_tanggal'), ('23514', ''), ('08006', ''), (null, '')]) {
+    print('\${(k ?? 'null').padRight(6)} \${r.padRight(20)} \${pesanGalat(k, r)}');
+  }
+}`,
+      keluaran: `23505                       Data yang sama sudah tersimpan. Periksa lagi daftarnya.
+23514  cek_nominal_positif  Nominal harus lebih dari nol.
+23514  cek_tanggal          Tanggal tidak boleh di masa depan.
+23514                       Ada isian yang belum sesuai aturan.
+08006                       Belum bisa menyimpan. Coba lagi sebentar lagi.
+null                        Belum bisa menyimpan. Coba lagi sebentar lagi.`,
+      catatan: `**Tiga aturannya:**
+
+- **Selalu ada cabang terakhir.** Kode yang belum dikenal tidak boleh menampilkan pesan teknis atau membuat aplikasinya berhenti.
+- **Pesannya menyebut apa yang bisa dilakukan**, bukan apa yang terjadi di basis data.
+- **Kode aslinya tetap dicatat** ke log, supaya kamu tahu apa yang sebenarnya terjadi.`
+    }
   ]
 });
 
@@ -4724,6 +5757,210 @@ Kalau pintu gerbangnya rusak dan terbuka terus, kartu akses jadi tidak berguna. 
     'Ubah pesan login di backend praktikum menjadi satu pesan seragam.',
     'Apa bedanya penjaga rute GetX dengan Row Level Security di Supabase?',
     'Rancang kolom tambahan di tabel member_token supaya token bisa kedaluwarsa dan dicabut.'
+  ],
+  kunciData: `CREATE TABLE member_token (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  member_id INT NOT NULL,
+  token_hash CHAR(64) NOT NULL UNIQUE,
+  perangkat VARCHAR(60),
+  dibuat DATETIME NOT NULL,
+  kedaluwarsa DATETIME NOT NULL,
+  dicabut DATETIME NULL
+);
+INSERT INTO member_token (member_id, token_hash, perangkat, dibuat, kedaluwarsa, dicabut) VALUES
+ (1, SHA2('token-hp', 256), 'HP', '2026-12-01 08:00:00', '2026-12-31 08:00:00', NULL),
+ (1, SHA2('token-tablet', 256), 'Tablet', '2026-12-05 09:00:00', '2027-01-04 09:00:00', '2026-12-20 10:00:00'),
+ (2, SHA2('token-lama', 256), 'HP', '2026-10-01 07:00:00', '2026-10-31 07:00:00', NULL);`,
+  kunci: [
+    {
+      petunjuk: 'Ada dua belas kejadian kira-kira. Untuk setiap kejadian, tanyakan: di mana ini berlangsung?',
+      jawab: `| Langkah | HP | Server |
+|---|---|---|
+| 1. Pengguna mengetik email dan password | ✓ | |
+| 2. Dikirim lewat HTTPS | ✓ | |
+| 3. Password dicocokkan dengan hash-nya | | ✓ |
+| 4. Token dibuat, dicatat, dan dikirim | | ✓ |
+| 5. Token disimpan di Keystore atau Keychain | ✓ | |
+| 6. Setiap permintaan membawa \`Authorization: Bearer …\` | ✓ | |
+| 7. Token diperiksa: tanda tangan, masa berlaku, tujuan | | ✓ |
+| 8. Data disaring menurut pemilik token | | ✓ |
+| 9. Balasan 401: hapus token, buka halaman login | ✓ | |
+| 10. Logout: minta server mencabut token | ✓ | |
+| 11. Token ditandai dicabut | | ✓ |
+| 12. Token di HP dihapus | ✓ | |
+
+**Perhatikan langkah 3, 7, 8, dan 11.** Semua yang menentukan boleh atau tidaknya terjadi di server. Kalau ada satu yang kamu taruh di kolom HP, di situlah celahnya.
+
+Langkah 10 dan 11 yang paling sering hilang. Tanpa keduanya, logout hanya membersihkan HP itu saja.`
+    },
+    {
+      petunjuk: 'Aturannya: ditolak kalau SEKARANG ≥ exp + kelonggaran.',
+      jawab: '**Diterima.** SEKARANG − 30 + 60 = SEKARANG + 30, dan itu masih di depan.',
+      bahasa: 'python',
+      kode: `SEKARANG = 1_800_000_000
+def kedaluwarsa(exp, kelonggaran=60):
+    return SEKARANG >= exp + kelonggaran
+for lewat in (-900, 30, 59, 60, 300):
+    print(f"exp {'lewat' if lewat > 0 else 'masih'} {abs(lewat):>3} detik ->", "tolak" if kedaluwarsa(SEKARANG - lewat) else "terima")`,
+      keluaran: `exp masih 900 detik -> terima
+exp lewat  30 detik -> terima
+exp lewat  59 detik -> terima
+exp lewat  60 detik -> tolak
+exp lewat 300 detik -> tolak`,
+      catatan: `Batasnya tepat di 60 detik: 59 diterima, dan 60 ditolak.
+
+**Gunanya** untuk selisih jam antarserver. Tanpa kelonggaran, token yang baru dibuat server A bisa ditolak server B yang jamnya lebih cepat.
+
+**Harganya** token yang dicuri bisa dipakai satu menit lebih lama. Karena itu kelonggarannya beberapa menit paling banyak, bukan satu jam.`
+    },
+    {
+      petunjuk: 'Dari apa tanda tangannya dihitung, dan apa yang dibutuhkan untuk menghitung yang baru?',
+      jawab: `Tanda tangan dihitung dari **kepala, badan, dan kunci rahasia server**. Kalau satu huruf di badannya berubah, hasil hitungannya berubah seluruhnya.
+
+Pengubahnya punya dua pilihan, dan keduanya gagal:
+
+- **Membiarkan tanda tangan lama.** Server menghitung ulang dari badan yang baru, dan hasilnya tidak cocok.
+- **Membuat tanda tangan baru.** Ia butuh kunci yang hanya ada di server.
+
+**Syarat supaya ini benar:**
+
+- Servernya **benar-benar memeriksa** tanda tangannya, dan bukan hanya membaca badannya.
+- Algoritmanya ditentukan server. Kalau server menuruti isi kepala token, orang bisa menulis \`alg: none\`.
+- Kuncinya panjang dan acak. Kunci seperti \`rahasia\` bisa ditebak dengan mencoba kamus.
+
+Yang dijamin hanya **keutuhannya**. Isinya tetap bisa dibaca siapa pun.`
+    },
+    {
+      petunjuk: 'Kirim permintaannya dari luar aplikasi, dan lihat dua hal: kode statusnya dan isinya.',
+      jawab: `Di terminal: \`curl.exe -i http://localhost:8080/produk\`. Sesuaikan alamat dan portnya dengan backend-mu.
+
+| Jawaban | Artinya |
+|---|---|
+| **200 beserta daftar produk** | rute itu tidak memeriksa token sama sekali. Siapa pun yang tahu alamatnya bisa membacanya |
+| **401** | pemeriksaannya ada. Lanjutkan dengan token asal-asalan: harus tetap 401 |
+| 500 | filternya ada, tetapi rusak saat header-nya tidak ada |
+
+Kalau mengikuti modul apa adanya, kemungkinan besar jawabannya **200**, karena filternya memang belum dibuat. Halaman login di aplikasinya tidak menolong, karena permintaan ini tidak melewati aplikasinya.
+
+Coba juga \`POST\` dan \`DELETE\`. Membaca daftar produk mungkin memang boleh untuk umum, tetapi menghapusnya pasti tidak.`
+    },
+    {
+      petunjuk: 'Ambil header, cocokkan dengan tabel, tolak dengan 401 kalau tidak ada. Lalu daftarkan dan pasang di rutenya.',
+      bahasa: 'php',
+      kode: `<?php
+// app/Filters/CekToken.php
+namespace App\\Filters;
+
+use CodeIgniter\\Filters\\FilterInterface;
+use CodeIgniter\\HTTP\\RequestInterface;
+use CodeIgniter\\HTTP\\ResponseInterface;
+
+class CekToken implements FilterInterface
+{
+    public function before(RequestInterface $request, $arguments = null)
+    {
+        $kepala = $request->getHeaderLine('Authorization');
+        if (! preg_match('/^Bearer\\s+(\\S+)$/', $kepala, $cocok)) {
+            return $this->tolak();
+        }
+        $baris = db_connect()->table('member_token')
+            ->where('auth_key', $cocok[1])->get()->getRow();
+
+        return $baris === null ? $this->tolak() : null;   // null: lanjutkan
+    }
+
+    public function after(RequestInterface $request, ResponseInterface $response, $arguments = null)
+    {
+    }
+
+    private function tolak(): ResponseInterface
+    {
+        return service('response')->setStatusCode(401)
+            ->setJSON(['status' => false, 'data' => 'Silakan masuk lagi.']);
+    }
+}`,
+      belumDijalankan: true,
+      catatan: `**Dua langkah supaya berjalan:**
+
+1. Daftarkan di \`app/Config/Filters.php\`, bagian \`$aliases\`: \`'token' => \\App\\Filters\\CekToken::class\`
+2. Pasang di \`app/Config/Routes.php\`: \`$routes->group('produk', ['filter' => 'token'], ...)\`
+
+Sesuaikan nama kolom \`auth_key\` dengan tabelmu. Yang lupa dikerjakan biasanya nomor 2: filternya ada, tetapi tidak dipasang di rute mana pun. Uji lagi dengan \`curl\`.`
+    },
+    {
+      petunjuk: 'Dua cabang yang berbeda harus menghasilkan jawaban yang sama, termasuk kode statusnya. Bagaimana dengan waktunya?',
+      bahasa: 'php',
+      kode: `<?php
+$akun = ['budi@contoh.id' => password_hash('kopi susu pagi', PASSWORD_BCRYPT, ['cost' => 8])];
+$palsu = password_hash('tidak-pernah-dipakai', PASSWORD_BCRYPT, ['cost' => 8]);
+function masuk(array $akun, string $palsu, string $email, string $sandi): array
+{
+    $hash = $akun[$email] ?? $palsu;                 // tetap menghitung untuk email yang tidak ada
+    $cocok = password_verify($sandi, $hash);
+    return $cocok && isset($akun[$email]) ? [200, 'Berhasil masuk'] : [401, 'Email atau password salah'];
+}
+foreach ([['budi@contoh.id', 'kopi susu pagi'], ['budi@contoh.id', 'salah'], ['sari@contoh.id', 'salah']] as [$e, $s]) {
+    [$kode, $pesan] = masuk($akun, $palsu, $e, $s);
+    echo str_pad($e, 16), $kode, ' ', $pesan, "\\n";
+}`,
+      keluaran: `budi@contoh.id  200 Berhasil masuk
+budi@contoh.id  401 Email atau password salah
+sari@contoh.id  401 Email atau password salah`,
+      catatan: `**Yang harus sama:** pesannya, kode statusnya, dan bentuk JSON-nya. Pesan yang seragam tidak berguna kalau yang satu 404 dan yang lain 401.
+
+**\`$palsu\` menyamakan waktunya.** Tanpa itu, email yang tidak terdaftar dijawab jauh lebih cepat karena tidak ada hash yang dihitung, dan selisihnya bisa diukur dari luar.
+
+Halaman pendaftaran dan lupa password punya kebocoran yang sama. Jawabannya cukup: "Kalau email itu terdaftar, kami sudah mengirim tautannya."`
+    },
+    {
+      petunjuk: 'Bayangkan seseorang tidak memakai aplikasimu sama sekali, dan langsung memanggil API-nya.',
+      jawab: `| | Penjaga rute GetX | Row Level Security |
+|---|---|---|
+| Berjalan di | HP pengguna | basis data |
+| Yang dijaga | **halaman** mana yang boleh dibuka | **baris** mana yang boleh dibaca dan diubah |
+| Bisa dilewati | ya, dengan memanggil API langsung | tidak |
+| Kalau dihapus | pengguna melihat halaman kosong atau galat | semua data terbuka |
+
+Penjaga rute adalah **kenyamanan**: pengguna yang belum masuk diarahkan ke halaman login, dan tidak melihat halaman yang rusak.
+
+RLS adalah **keamanan**. Aplikasi yang dibongkar, diubah, atau ditulis ulang tetap hanya mendapat baris milik pemegang token.
+
+Keduanya dibutuhkan, untuk alasan yang berbeda. Yang berbahaya adalah merasa cukup dengan yang pertama.`
+    },
+    {
+      petunjuk: 'Tiga pertanyaan: sampai kapan berlaku, apakah sudah dicabut, dan milik perangkat mana?',
+      jawab: `| Kolom | Gunanya |
+|---|---|
+| \`kedaluwarsa\` | token berhenti berlaku sendiri |
+| \`dicabut\` | NULL selama masih sah; diisi waktu pencabutannya saat logout |
+| \`perangkat\` | pengguna bisa memilih perangkat mana yang dikeluarkan |
+| \`token_hash\` | yang disimpan hash-nya, seperti password. Kalau tabelnya bocor, tokennya tidak bisa dipakai |`,
+      bahasa: 'sql',
+      kode: `SET @kini = '2026-12-29 12:00:00';
+SELECT t.nama AS token, m.perangkat,
+       CASE WHEN m.id IS NULL THEN 'tidak dikenal' WHEN m.dicabut IS NOT NULL THEN 'dicabut'
+            WHEN m.kedaluwarsa <= @kini THEN 'kedaluwarsa' ELSE 'sah' END AS hasil
+FROM (SELECT 'token-hp' AS nama UNION ALL SELECT 'token-tablet' UNION ALL SELECT 'token-lama' UNION ALL SELECT 'asal') t
+LEFT JOIN member_token m ON m.token_hash = SHA2(t.nama, 256);
+UPDATE member_token SET dicabut = @kini WHERE member_id = 1 AND dicabut IS NULL;   -- keluar dari semua perangkat
+SELECT COUNT(*) AS masih_sah FROM member_token WHERE dicabut IS NULL AND kedaluwarsa > @kini;`,
+      keluaran: `+--------------+-----------+---------------+
+| token        | perangkat | hasil         |
++--------------+-----------+---------------+
+| token-hp     | HP        | sah           |
+| token-tablet | Tablet    | dicabut       |
+| token-lama   | HP        | kedaluwarsa   |
+| asal         | NULL      | tidak dikenal |
++--------------+-----------+---------------+
++-----------+
+| masih_sah |
++-----------+
+|         0 |
++-----------+`,
+      catatan: `**Logout mengisi \`dicabut\`, bukan menghapus barisnya.** Dengan begitu masih bisa dilihat kapan dan dari perangkat mana. Baris yang sudah lama kedaluwarsa dihapus berkala.
+
+SHA-256 cukup untuk token, karena token sudah acak dan panjang. Untuk password tetap harus bcrypt atau Argon2.`
+    }
   ]
 });
 
@@ -5072,6 +6309,142 @@ Kurir boleh memasukkan surat, tetapi hanya ke kotak yang alamatnya sesuai; surat
     'Jelaskan beda revoke all from anon dengan policy to authenticated.',
     'Kenapa fungsi ringkasan sebaiknya security invoker, bukan security definer?',
     'Cari di dasbor Supabase daftar tabel yang belum memakai RLS di proyekmu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tambahkan C ke DATA dan ke PERAN. Lalu tebak dulu angkanya untuk setiap skenario.',
+      bahasa: 'python',
+      kode: `DATA = ["A", "A", "B", "B", "C"]                      # pemilik setiap baris
+PERAN = {"anon": (None, False), "A": ("A", False), "B": ("B", False), "C": ("C", False), "secret": (None, True)}
+def lihat(peran, rls, aturan, cabut=False):
+    uid, lewati = PERAN[peran]
+    if peran == "anon" and cabut:
+        return "42501"
+    if not rls or lewati:
+        return len(DATA)
+    return sum(aturan(uid, p) for p in DATA) if aturan and uid else 0
+SKENARIO = [("tanpa RLS", False, None), ("RLS, tanpa kebijakan", True, None), ("using (true)", True, lambda u, p: True), ("milik sendiri", True, lambda u, p: u == p), ("idem + revoke anon", True, lambda u, p: u == p, True)]
+print(" " * 22 + "".join(f"{p:>8}" for p in PERAN))
+for nama, *s in SKENARIO:
+    print(f"{nama:<22}" + "".join(f"{lihat(p, *s):>8}" for p in PERAN))`,
+      keluaran: `                          anon       A       B       C  secret
+tanpa RLS                    5       5       5       5       5
+RLS, tanpa kebijakan         0       0       0       0       5
+using (true)                 0       5       5       5       5
+milik sendiri                0       2       2       1       5
+idem + revoke anon       42501       2       2       1       5`,
+      catatan: `C melihat **5, 0, 5, 1, dan 1** baris.
+
+**Yang patut diperhatikan:** A dan B juga berubah di baris ketiga, dari 4 menjadi 5. Dengan \`using (true)\`, setiap pengguna baru langsung membuka datanya kepada semua orang, dan membaca data semua orang.`
+    },
+    {
+      petunjuk: 'Dua syarat digabung dengan "atau". Untuk siapa policy-nya berlaku?',
+      bahasa: 'sql',
+      kode: `alter table catatan add column publik boolean not null default false;
+
+create policy "baca milik sendiri atau publik"
+on catatan for select
+to authenticated
+using ( (select auth.uid()) = user_id or publik );`,
+      belumDijalankan: true,
+      catatan: `Bisa juga ditulis sebagai dua policy terpisah. Hasilnya sama, karena policy permissive digabung dengan **OR**.
+
+**Kalau pengunjung tanpa login juga boleh membaca yang publik**, tambahkan satu policy lagi:
+
+\`create policy "tamu baca publik" on catatan for select to anon using (publik);\`
+
+**\`not null default false\` penting.** Kolom yang bernilai null membuat syaratnya tidak jelas, dan bawaan \`true\` akan membuka semua catatan lama sekaligus.
+
+Yang sering terlupa: kolom \`publik\` bisa diubah pemiliknya, jadi policy update-nya tetap harus membatasi \`user_id\`.`
+    },
+    {
+      petunjuk: 'USING memeriksa baris yang sudah ada. Pada saat insert, baris mana yang sudah ada?',
+      jawab: `**Karena belum ada baris lama yang bisa diperiksa.** \`USING\` menyaring baris yang sudah ada di tabel. Pada \`insert\`, yang ada hanya baris **baru**, dan itu tugas \`WITH CHECK\`.
+
+PostgreSQL menolak penulisannya: \`only WITH CHECK expression allowed for INSERT\`.
+
+| Perintah | \`USING\` | \`WITH CHECK\` |
+|---|---|---|
+| SELECT | ya | tidak |
+| INSERT | **tidak** | ya |
+| UPDATE | ya, untuk baris lama | ya, untuk baris hasilnya |
+| DELETE | ya | tidak |
+
+Cara mengingatnya: \`USING\` bertanya "bolehkah kamu **menyentuh** baris ini?", dan \`WITH CHECK\` bertanya "bolehkah barisnya **menjadi** seperti ini?".`
+    },
+    {
+      petunjuk: 'Apa yang dilakukan PostgreSQL kalau WITH CHECK tidak ditulis pada policy UPDATE?',
+      jawab: `**Tidak bisa.** Kalau \`WITH CHECK\` tidak ditulis, PostgreSQL memakai ekspresi \`USING\` untuk keduanya.
+
+- Baris lama diperiksa: \`user_id\` milik A, lolos.
+- Baris hasilnya diperiksa dengan ekspresi yang sama: \`user_id\` sekarang B, dan \`auth.uid()\` masih A. **Ditolak** dengan galat 42501.
+
+**Kapan menulisnya terpisah menjadi penting:** kalau syarat untuk menyentuh berbeda dengan syarat hasilnya. Contohnya "hanya transaksi yang belum dikunci yang boleh diubah, dan hasilnya harus tetap milikku":
+
+- \`using ((select auth.uid()) = user_id and not terkunci)\`
+- \`with check ((select auth.uid()) = user_id)\`
+
+Tanpa \`with check\` di contoh itu, pengguna tidak bisa mengunci transaksinya sendiri, karena hasilnya melanggar \`not terkunci\`.
+
+Menulis keduanya selalu lebih jelas bagi pembaca berikutnya.`
+    },
+    {
+      petunjuk: 'Tambahkan .select() di akhir perintah hapusnya, supaya kamu melihat baris apa yang terkena.',
+      bahasa: 'dart',
+      kode: `final terhapus = await db.from('transaksi').delete().eq('id', idMilikAkunLain).select('id');
+print(terhapus);      // [] : tidak ada baris yang terhapus, dan tidak ada galat`,
+      belumDijalankan: true,
+      catatan: `**Yang dikembalikan:** daftar kosong, tanpa galat. Kebijakan \`USING\` menyaring barisnya, sehingga bagi basis data baris itu seperti tidak ada.
+
+**Kenapa ini berbahaya bagi tampilan:** tanpa \`.select()\`, aplikasinya tidak bisa membedakan "berhasil dihapus" dari "tidak ada yang dihapus". Barisnya hilang dari layar, lalu muncul lagi saat dimuat ulang.
+
+**Setelah percobaan**, masuk dengan akun yang satunya dan pastikan barisnya masih ada. Itulah bukti yang sebenarnya, dan bukan daftar kosongnya.
+
+Pakai dua akun uji milikmu sendiri untuk percobaan ini.`
+    },
+    {
+      petunjuk: 'Yang satu mencabut hak atas tabelnya. Yang satu lagi mengatur baris mana yang terlihat. Mana yang diperiksa lebih dulu?',
+      jawab: `| | \`revoke all … from anon\` | policy \`to authenticated\` |
+|---|---|---|
+| Tingkat | **tabel** | **baris** |
+| Diperiksa | lebih dulu | setelah hak tabelnya lolos |
+| Yang diterima anon | galat 42501, permission denied | 200 dengan **0 baris** |
+
+**Kenapa memakai keduanya:** kalau suatu hari ada yang menambahkan policy tanpa menulis \`to\`, policy itu berlaku juga untuk anon, dan barisnya terbuka. Dengan \`revoke\`, anon tetap ditolak di pintu depan.
+
+Galat 42501 juga lebih jujur saat mengembangkan. "0 baris" bisa berarti tidak berhak, dan bisa berarti datanya memang kosong.`
+    },
+    {
+      petunjuk: 'Fungsinya dijalankan dengan hak siapa? Dan apa yang terjadi dengan RLS kalau hak itu milik pemilik tabel?',
+      jawab: `- **\`security invoker\`**: berjalan dengan hak **pemanggilnya**. RLS berlaku, sehingga A hanya mendapat ringkasan miliknya.
+- **\`security definer\`**: berjalan dengan hak **pembuatnya**, yang biasanya pemilik tabel. RLS dilewati, dan fungsinya menjumlahkan transaksi **semua orang**.
+
+Fungsi ringkasan tidak butuh hak lebih dari pemanggilnya, jadi \`invoker\` cukup. Kalau memakai \`definer\`, kamu harus menulis sendiri \`where user_id = auth.uid()\`, dan satu kali lupa berarti kebocoran.
+
+**Kapan \`definer\` memang dibutuhkan:** saat fungsinya harus melakukan sesuatu yang tidak boleh dilakukan pemanggilnya secara langsung, misalnya mencatat ke tabel audit. Kalau begitu, tambahkan \`set search_path = ''\` dan cabut hak menjalankannya dari yang tidak perlu.`
+    },
+    {
+      petunjuk: 'Ada dua tempat: penasihat keamanannya, dan satu kueri ke katalog PostgreSQL.',
+      jawab: `**Di dasbor:** buka **Advisors**, bagian **Security Advisor**. Tabel tanpa RLS muncul sebagai peringatan "RLS Disabled in Public". Di Table Editor, tabel seperti itu juga diberi tanda.
+
+**Dengan kueri**, yang tidak bergantung pada letak menunya:`,
+      bahasa: 'sql',
+      kode: `select c.relname as tabel, c.relrowsecurity as rls,
+       (select count(*) from pg_policy p where p.polrelid = c.oid) as jumlah_kebijakan
+from pg_class c
+where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
+order by c.relrowsecurity, c.relname;`,
+      belumDijalankan: true,
+      catatan: `**Membaca hasilnya:**
+
+| \`rls\` | kebijakan | Artinya |
+|---|---|---|
+| false | berapa pun | **terbuka** bagi siapa pun yang punya kunci publishable |
+| true | 0 | tertutup rapat; aplikasinya hanya mendapat 0 baris |
+| true | 1 atau lebih | periksa isinya. \`using (true)\` tetap terbuka |
+
+Kolom kebijakan penting karena policy yang sudah ditulis **tidak berlaku** selama RLS-nya belum dinyalakan.`
+    }
   ]
 });
 
@@ -5488,6 +6861,217 @@ Pengelola gedung dan bagian listrik bekerja dari pagi sampai acara selesai (**pu
     'Cari di proyek CPMK04 semua tempat yang memanggil refresh(), assignAll, atau copyWith.',
     'Bandingkan pola GetX ini dengan ViewModel dan Hilt di Android.',
     'Tulis ulang satu halaman CPMK04 memakai setState saja. Bagian mana yang menjadi lebih rumit?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'put menjalankan pembuatannya saat baris itu dibaca. Kapan binding dijalankan?',
+      jawab: `**Saat rutenya dibuka**, sebelum halamannya digambar. Dengan \`lazyPut\`, ia baru dibuat saat halaman memanggil \`Get.find\`.`,
+      bahasa: 'dart',
+      kode: `import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+
+class FormController extends GetxController {
+  FormController() { print('  FormController dibuat'); }
+}
+
+void main() {
+  test('put membuat sekarang, lazyPut menunggu find', () {
+    print('put:');
+    Get.put(FormController());
+    print('  setelah baris put');
+    Get.find<FormController>();
+    Get.reset();
+    print('lazyPut:');
+    Get.lazyPut(() => FormController());
+    print('  setelah baris lazyPut');
+    Get.find<FormController>();
+  });
+}`,
+      keluaran: `put:
+  FormController dibuat
+  setelah baris put
+lazyPut:
+  setelah baris lazyPut
+  FormController dibuat
+lulus: put membuat sekarang, lazyPut menunggu find`,
+      catatan: `**Kapan bedanya terasa:** halaman dengan tiga tab, dan setiap tab punya controller yang memuat data. Dengan \`put\`, ketiganya langsung mengambil data dari server saat halaman dibuka. Dengan \`lazyPut\`, hanya tab yang dibuka.
+
+\`put\` cocok untuk yang pasti dipakai dan harus siap sejak awal, misalnya layanan login.`
+    },
+    {
+      petunjuk: 'Tanpa fenix, apa yang tersisa setelah controller-nya dihapus? Coba find sekali lagi.',
+      bahasa: 'dart',
+      kode: `import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+
+class FormController extends GetxController {
+  static int dibuat = 0;
+  FormController() { dibuat++; }
+}
+
+String cari() {
+  try {
+    Get.find<FormController>();
+    return 'ada, dibuat ke-\${FormController.dibuat}';
+  } catch (_) {
+    return 'TIDAK DITEMUKAN';
+  }
+}
+
+void main() {
+  for (final fenix in [false, true]) {
+    test('fenix: $fenix', () {
+      Get.reset();
+      FormController.dibuat = 0;
+      Get.lazyPut(() => FormController(), fenix: fenix);
+      print('fenix $fenix, pertama : \${cari()}');
+      Get.delete<FormController>();            // yang terjadi saat halaman ditutup
+      print('fenix $fenix, kedua   : \${cari()}');
+    });
+  }
+}`,
+      keluaran: `fenix false, pertama : ada, dibuat ke-1
+fenix false, kedua   : TIDAK DITEMUKAN
+lulus: fenix: false
+fenix true, pertama : ada, dibuat ke-1
+fenix true, kedua   : ada, dibuat ke-2
+lulus: fenix: true`,
+      catatan: `Tanpa \`fenix\`, yang dihapus bukan hanya objeknya, tetapi juga **resep pembuatannya**. Dengan \`fenix: true\`, resepnya disimpan, dan objeknya lahir lagi saat dicari.
+
+**Kalau /form dibuka dua kali lewat rutenya, bedanya tidak terlihat**, karena binding-nya dijalankan lagi setiap kali dibuka. Bedanya baru terasa kalau halaman **lain** mencari controller itu setelah /form ditutup.`
+    },
+    {
+      petunjuk: 'Apa yang dibandingkan sebelum memberi tahu pendengarnya?',
+      jawab: `**Karena nilai lama dan baru dibandingkan dengan \`==\`.** Kalau sama, tidak ada yang perlu digambar ulang, jadi tidak ada yang diberi tahu.`,
+      bahasa: 'dart',
+      kode: `import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+
+void main() {
+  test('nilai yang sama hanya memberi tahu sekali', () async {
+    final status = 'memuat'.obs;
+    var kabar = 0;
+    status.listen((_) => kabar++);
+    for (final baru in ['memuat', 'memuat', 'sukses', 'sukses']) {
+      final sebelum = kabar;
+      status.value = baru;
+      await Future.delayed(Duration.zero);
+      print("isi '$baru': \${kabar > sebelum ? 'memberi tahu' : 'diam'}");
+    }
+  });
+}`,
+      keluaran: `isi 'memuat': memberi tahu
+isi 'memuat': diam
+isi 'sukses': memberi tahu
+isi 'sukses': diam
+lulus: nilai yang sama hanya memberi tahu sekali`,
+      catatan: `**Pengecualian pertama** ada di kode sumbernya: selama nilainya belum pernah diisi sejak dibuat, perbandingan itu dilewati. Tujuannya supaya pendengar yang baru dipasang mendapat setidaknya satu kabar.
+
+**Akibatnya untuk objek:** \`==\` pada kelas buatanmu membandingkan identitasnya, bukan isinya. Mengubah isi objek yang sama tidak memicu apa pun. Karena itu dipakai \`copyWith\`, yang membuat objek baru.`
+    },
+    {
+      petunjuk: 'Kueri dikirim kalau jeda ke ketikan berikutnya sudah mencapai 100 ms. Lihat jarak antarketikannya: 120, 130, 150.',
+      bahasa: 'python',
+      kode: `KETIK = [(0, "k"), (120, "ko"), (250, "kop"), (400, "kopi")]
+for jeda in (100, 125, 140, 500):
+    q = [f"{teks}@{t + jeda}" for i, (t, teks) in enumerate(KETIK) if i + 1 == len(KETIK) or KETIK[i + 1][0] - t >= jeda]
+    print(f"debounce {jeda} ms: {len(q)} kueri  {', '.join(q)}")`,
+      keluaran: `debounce 100 ms: 4 kueri  k@100, ko@220, kop@350, kopi@500
+debounce 125 ms: 3 kueri  ko@245, kop@375, kopi@525
+debounce 140 ms: 2 kueri  kop@390, kopi@540
+debounce 500 ms: 1 kueri  kopi@900`,
+      catatan: `**Empat kueri**, sama dengan tanpa debounce, ditambah keterlambatan 100 ms. Itu yang terburuk dari keduanya.
+
+Debounce hanya berguna kalau jedanya **lebih panjang** daripada jarak antarketikan. Orang mengetik di ponsel dengan jarak sekitar 100 sampai 300 ms, jadi 300 sampai 500 ms adalah pilihan yang wajar.
+
+Terlalu panjang juga tidak baik. Di atas satu detik, pengguna mengira pencariannya tidak berjalan.`
+    },
+    {
+      petunjuk: 'Urutkan semua priority dari yang terkecil: −8, 0, 2, 4, 5.',
+      jawab: '**Urutan kedua**, setelah Auth.',
+      bahasa: 'python',
+      kode: `MIDDLEWARE = {"Auth": -8, "Langganan": 0, "Log": 2, "Fitur": 4, "Peran": 5}
+def buka(login, langganan):
+    jalan = []
+    for nama in sorted(MIDDLEWARE, key=MIDDLEWARE.get):
+        jalan.append(nama)
+        if nama == "Auth" and not login:
+            return jalan, "/login"
+        if nama == "Langganan" and not langganan:
+            return jalan, "/paket"
+    return jalan, "/beranda"
+for login, langganan in ((False, False), (True, False), (True, True)):
+    j, tujuan = buka(login, langganan)
+    print(f"login {login!s:<5} langganan {langganan!s:<5} {' > '.join(j):<44} -> {tujuan}")`,
+      keluaran: `login False langganan False Auth                                         -> /login
+login True  langganan False Auth > Langganan                             -> /paket
+login True  langganan True  Auth > Langganan > Log > Fitur > Peran       -> /beranda`,
+      catatan: `Nama "Langganan" lama di contoh kode diganti "Fitur" supaya tidak tertukar.
+
+**Kenapa harus setelah Auth:** langganan milik siapa kalau orangnya belum diketahui? Middleware ini membaca data pengguna yang sedang masuk.
+
+Hati-hati kalau \`AuthMiddleware\`-mu ber-\`priority\` 1, seperti di contoh Dart halaman ini. Dengan nilai 0, pemeriksaan langganan justru berjalan **lebih dulu** daripada pemeriksaan login.`
+    },
+    {
+      petunjuk: 'Cari ketiganya di folder controllers. Untuk setiap temuan, tanyakan: siapa yang diberi tahu?',
+      bahasa: 'bash',
+      kode: `mkdir -p lib/controllers && cat > lib/controllers/contoh.dart <<'ISI'
+      daftar.assignAll(await _repo.cari(kataKunci.value));
+      filter.value = filter.value.copyWith(kataKunci: kunci);
+      filter.refresh();
+      gaya: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12)
+ISI
+grep -rnE "refresh\\(\\)|assignAll|copyWith" lib/ --include=*.dart`,
+      keluaran: `lib/controllers/contoh.dart:1:      daftar.assignAll(await _repo.cari(kataKunci.value));
+lib/controllers/contoh.dart:2:      filter.value = filter.value.copyWith(kataKunci: kunci);
+lib/controllers/contoh.dart:3:      filter.refresh();
+lib/controllers/contoh.dart:4:      gaya: Theme.of(context).textTheme.bodyMedium?.copyWith(fontSize: 12)`,
+      catatan: `Ganti \`lib/\` contoh ini dengan folder proyekmu.
+
+| Yang ditemukan | Artinya |
+|---|---|
+| \`assignAll(data)\` | mengganti seluruh isi daftar \`.obs\`, lalu memberi tahu sekali |
+| \`filter.value = filter.value.copyWith(...)\` | membuat objek baru, sehingga \`==\` berbeda dan layarnya digambar ulang |
+| \`refresh()\` | memaksa pemberitahuan setelah isi objeknya diubah di tempat |
+| \`copyWith\` pada \`TextStyle\` | **tidak ada hubungannya** dengan GetX |
+
+Di CPMK04, daftar transaksi dan ringkasannya memakai \`assignAll\`, filternya memakai \`copyWith\`, dan **tidak ada satu pun \`refresh()\`**. Itu pertanda baik: tidak ada objek yang diubah diam-diam di tempat.
+
+Yang perlu dicari sebagai masalah adalah \`filter.value.sesuatu = ...\` tanpa \`refresh()\` setelahnya.`
+    },
+    {
+      petunjuk: 'Bandingkan enam peran: pemegang keadaan, pemancar, pembuat dependensi, umur, penjaga rute, dan cara mengujinya.',
+      jawab: `| Peran | GetX | Android |
+|---|---|---|
+| Pemegang keadaan | \`GetxController\` | \`ViewModel\` |
+| Nilai yang diamati | \`.obs\` dan \`Obx\` | \`StateFlow\` dan \`collectAsStateWithLifecycle\` |
+| Pemasok dependensi | \`Bindings\`, \`Get.find\` | Hilt, \`@Inject\` |
+| Kapan dibuang | saat rutenya ditutup | saat pemiliknya selesai |
+| Pekerjaan latar | \`ever\`, \`debounce\` | coroutine di \`viewModelScope\`, \`Flow.debounce\` |
+| Penjaga rute | \`GetMiddleware\` | diperiksa di \`NavHost\` |
+
+**Perbedaan terpentingnya: kapan kesalahan ketahuan.** Hilt memeriksa saat **kompilasi**. Lupa menyediakan \`TaskRepository\` membuat proyeknya tidak bisa dibangun. \`Get.find\` memeriksa saat **berjalan**, sehingga lupa mendaftarkannya baru ketahuan ketika halamannya dibuka.
+
+GetX lebih singkat ditulis dan lebih cepat dipelajari. Hilt lebih banyak upacaranya, dan membayarnya kembali di proyek besar.`
+    },
+    {
+      petunjuk: 'Pilih halaman yang punya pencarian dan daftar. Hitung berapa hal yang harus kamu urus sendiri.',
+      jawab: `**Yang menjadi lebih rumit:**
+
+| Bagian | Dengan GetX | Dengan \`setState\` |
+|---|---|---|
+| Jeda pencarian | \`debounce(kataKunci, …)\` | \`Timer\` sendiri, dan harus dibatalkan di \`dispose\` |
+| Memuat data | \`muat()\` di controller | periksa \`mounted\` setelah setiap \`await\` sebelum \`setState\` |
+| Bagian yang digambar ulang | hanya yang di dalam \`Obx\` | seluruh \`build()\` halaman itu |
+| Dipakai halaman lain | \`Get.find\` | diteruskan lewat konstruktor, dan hasilnya dikembalikan lewat \`pop\` |
+| Pengujian | controller diuji tanpa layar | harus lewat \`testWidgets\` |
+
+**Yang menjadi lebih sederhana:** tidak ada binding, tidak ada berkas controller, dan alurnya bisa dibaca dari atas ke bawah dalam satu berkas.
+
+**Kesimpulannya biasanya begini:** untuk formulir login, \`setState\` cukup. Untuk halaman daftar dengan pencarian, filter, dan pemuatan bertahap, controller terpisah lebih mudah dirawat.
+
+Lupa memeriksa \`mounted\` adalah kesalahan yang paling sering muncul: pengguna menutup halaman sebelum datanya datang, lalu \`setState\` dipanggil pada halaman yang sudah tidak ada.`
+    }
   ]
 });
 
@@ -5950,6 +7534,216 @@ Latihan yang bagus juga harus bisa **gagal**: kalau regu yang lambat tetap dinya
     'Tulis satu uji testWidgets untuk form CPMK04 yang memeriksa pesan "Judul minimal 3 karakter" tampil.',
     'Kenapa uji migrasi Room harus di androidTest, bukan di test?',
     'Jalankan ./gradlew testDebugUnitTest di WaktuKu dan catat waktu yang dibutuhkan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari perilaku yang bergantung pada jam, bukan pada jumlah tick. Apa yang terjadi kalau tick-nya terlalu banyak?',
+      bahasa: 'python',
+      kode: `class TimerTick:
+    def __init__(self, jam): self.sisa = 0
+    def mulai(self, menit): self.sisa = menit * 60
+    def tick(self): self.sisa -= 1
+    def sisa_detik(self): return self.sisa
+class TimerJam:
+    def __init__(self, jam): self.jam, self.berakhir = jam, 0
+    def mulai(self, menit): self.berakhir = self.jam() + menit * 60_000
+    def tick(self): pass
+    def sisa_detik(self): return max(0, (self.berakhir - self.jam()) // 1000)
+def uji_tick_ganda(Timer):
+    waktu = [0]
+    t = Timer(lambda: waktu[0])
+    t.mulai(25)
+    waktu[0] += 60_000                 # satu menit nyata
+    for _ in range(120):               # layar digambar ulang dua kali per detik
+        t.tick()
+    return t.sisa_detik()
+for T in (TimerTick, TimerJam):
+    s = uji_tick_ganda(T)
+    print(f"{T.__name__:<10} sisa {s} detik, harapan 1440 -> {'LULUS' if s == 24 * 60 else 'GAGAL'}")`,
+      keluaran: `TimerTick  sisa 1380 detik, harapan 1440 -> GAGAL
+TimerJam   sisa 1440 detik, harapan 1440 -> LULUS`,
+      catatan: `**Yang diperiksanya:** tick yang berlebihan tidak mempercepat waktu.
+
+Kejadiannya nyata. Kalau ticker-nya tidak sengaja dijalankan dua kali, misalnya karena tombol mulai ditekan dua kali, \`TimerTick\` menghabiskan 25 menit dalam 12 setengah menit. \`TimerJam\` tidak terpengaruh, karena tick baginya hanya tanda untuk menggambar ulang.`
+    },
+    {
+      petunjuk: 'Setelah lanjut(), waktu berakhirnya masih yang lama. Uji mana yang memakai jeda?',
+      bahasa: 'python',
+      kode: `class TimerJam:
+    def __init__(self, jam): self.jam, self.berakhir, self.disimpan = jam, 0, None
+    def mulai(self, menit): self.berakhir = self.jam() + menit * 60_000
+    def jeda(self): self.disimpan = self.sisa_detik()
+    def lanjut(self): self.disimpan = None                  # LUPA menghitung ulang berakhir
+    def sisa_detik(self):
+        return self.disimpan if self.disimpan is not None else max(0, (self.berakhir - self.jam()) // 1000)
+def jalankan(langkah):
+    w = [0]; t = TimerJam(lambda: w[0]); t.mulai(25)
+    for l in langkah:
+        if isinstance(l, int): w[0] += l * 60_000
+        else: getattr(t, l)()
+    return t.sisa_detik()
+for nama, langkah, harap in (("sisa 25:00 setelah mulai", [], 1500), ("jam maju 10 menit", [10], 900), ("jeda 30 menit", [5, "jeda", 30, "lanjut"], 1200), ("selesai di menit 25", [25], 0)):
+    s = jalankan(langkah)
+    print(f"{nama:<26}{s:>5} harapan {harap:>5}  {'LULUS' if s == harap else 'GAGAL'}")`,
+      keluaran: `sisa 25:00 setelah mulai   1500 harapan  1500  LULUS
+jam maju 10 menit           900 harapan   900  LULUS
+jeda 30 menit                 0 harapan  1200  GAGAL
+selesai di menit 25           0 harapan     0  LULUS`,
+      catatan: `Hanya **uji jeda** yang gagal: sisanya 0, padahal seharusnya 20 menit. Waktu 30 menit selama dijeda ikut memakan sesinya.
+
+**Yang menarik:** tiga uji lainnya tetap lulus. Kalau uji jeda tidak ditulis, laporannya "3 dari 3 lulus", dan bugnya terkirim ke pengguna.
+
+Uji yang baik ditulis untuk setiap **janji**, bukan untuk setiap fungsi. "Jeda tidak memakan waktu" adalah satu janji.`
+    },
+    {
+      petunjuk: `Baca baris \`.get(str(e), "Gagal")\` di fungsi simpan_form.`,
+      jawab: 'Pesannya **"Gagal"**, karena kode selain 23505 tidak ada di kamusnya.',
+      bahasa: 'python',
+      kode: `class RepoPalsu:
+    def __init__(self, galat=None): self.dipanggil, self.galat = 0, galat
+    def simpan(self, data):
+        self.dipanggil += 1
+        if self.galat: raise ValueError(self.galat)
+def simpan_form(repo, judul, nominal):
+    if len(judul.strip()) < 3 or nominal <= 0:
+        return "galat validasi"
+    try:
+        repo.simpan({"judul": judul, "nominal": nominal})
+    except ValueError as e:
+        return {"23505": "Data sudah ada"}.get(str(e), "Gagal")
+    return "tersimpan"
+for kode in ("23505", "23514", "PGRST301", "08006"):
+    repo = RepoPalsu(kode)
+    pesan = simpan_form(repo, "Makan", 25000)
+    print(f"{kode:<9} repo {repo.dipanggil}x  {pesan!r}")`,
+      keluaran: `23505     repo 1x  'Data sudah ada'
+23514     repo 1x  'Gagal'
+PGRST301  repo 1x  'Gagal'
+08006     repo 1x  'Gagal'`,
+      catatan: `**Ujinya menemukan sesuatu yang layak diperbaiki.** "Gagal" tidak menolong pengguna. Untuk 23514, pesannya seharusnya menyuruh memeriksa isian. Untuk PGRST301 (token kedaluwarsa), pengguna harus masuk lagi. Untuk masalah sambungan, coba lagi.
+
+Tulis dulu pesan yang **kamu inginkan** di uji, lihat ujinya gagal, lalu perbaiki kodenya.`
+    },
+    {
+      petunjuk: `Bandingkan INPUT dengan tanggal dijalankannya. Aturannya \`<=\`.`,
+      jawab: '**Keduanya LULUS.** Tanggal 20 tidak lebih besar daripada tanggal 20.',
+      bahasa: 'python',
+      kode: `from datetime import date
+INPUT, BEKU = date(2026, 12, 20), date(2026, 12, 20)
+print("dijalankan   pakai hari ini  dibekukan")
+for hari in (date(2026, 12, 19), date(2026, 12, 20), date(2026, 12, 21)):
+    print(f"{hari}   {'LULUS' if INPUT <= hari else 'GAGAL':<16}{'LULUS' if INPUT <= BEKU else 'GAGAL'}")`,
+      keluaran: `dijalankan   pakai hari ini  dibekukan
+2026-12-19   GAGAL           LULUS
+2026-12-20   LULUS           LULUS
+2026-12-21   LULUS           LULUS`,
+      catatan: `Uji yang memakai tanggal sungguhan **gagal sebelum tanggal 20**, dan lulus selamanya setelah itu.
+
+Itu membuatnya berbahaya dengan cara lain. Sejak tanggal 20 ia tidak lagi menguji apa pun: tanggal itu akan selalu di masa lalu, walaupun aturannya rusak.
+
+Tepat di hari yang sama adalah **batasnya**, dan batas selalu layak punya uji sendiri. Kalau seseorang menulis \`<\` alih-alih \`<=\`, hanya uji ini yang menangkapnya.`
+    },
+    {
+      petunjuk: 'Ubah DateTime.now() menjadi parameter yang punya nilai bawaan.',
+      bahasa: 'dart',
+      kode: `bool masaDepan(DateTime t, {DateTime Function() sekarang = DateTime.now}) {
+  final n = sekarang();
+  return DateTime(t.year, t.month, t.day).isAfter(DateTime(n.year, n.month, n.day));
+}
+void main() {
+  DateTime beku() => DateTime(2026, 12, 20, 23, 59);
+  for (final (nama, t) in [('kemarin', DateTime(2026, 12, 19)), ('hari ini', DateTime(2026, 12, 20, 8)), ('besok, semenit lagi', DateTime(2026, 12, 21))]) {
+    print('\${nama.padRight(20)} masa depan: \${masaDepan(t, sekarang: beku)}');
+  }
+}`,
+      keluaran: `kemarin              masa depan: false
+hari ini             masa depan: false
+besok, semenit lagi  masa depan: true`,
+      catatan: `**Pemanggil lama tidak perlu diubah.** \`masaDepan(tanggal)\` tetap memakai jam sungguhan, karena nilai bawaannya \`DateTime.now\`. Hanya ujinya yang mengisi jam palsu.
+
+Perhatikan yang dikirim adalah **fungsinya** (\`DateTime.now\`, tanpa kurung), bukan hasilnya. Kalau yang dikirim \`DateTime.now()\`, waktunya membeku saat aplikasi dibuka.
+
+Di CPMK04 pola ini sudah dipakai: controller-nya menerima \`hariIni\` dari luar, dan \`DateTime.now()\` hanya ada di satu berkas.`
+    },
+    {
+      petunjuk: 'Pasang form di dalam MaterialApp, isi kolomnya, tekan Simpan, pump, lalu cari teksnya.',
+      bahasa: 'dart',
+      kode: `import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+class FormTransaksi extends StatefulWidget {
+  const FormTransaksi({super.key});
+  @override
+  State<FormTransaksi> createState() => _FormTransaksiState();
+}
+
+class _FormTransaksiState extends State<FormTransaksi> {
+  final _kunci = GlobalKey<FormState>();
+  @override
+  Widget build(BuildContext context) => Form(
+        key: _kunci,
+        child: Column(children: [
+          TextFormField(
+            decoration: const InputDecoration(labelText: 'Judul'),
+            validator: (v) => (v ?? '').trim().length < 3 ? 'Judul minimal 3 karakter' : null,
+          ),
+          ElevatedButton(onPressed: () => _kunci.currentState!.validate(), child: const Text('Simpan')),
+        ]),
+      );
+}
+
+void main() {
+  const pesan = 'Judul minimal 3 karakter';
+  testWidgets('pesan tampil untuk judul pendek, hilang untuk judul yang benar', (t) async {
+    await t.pumpWidget(const MaterialApp(home: Scaffold(body: FormTransaksi())));
+    expect(find.text(pesan), findsNothing);                 // belum menegur saat baru dibuka
+    await t.enterText(find.byType(TextFormField), 'Ma');
+    await t.tap(find.text('Simpan'));
+    await t.pump();
+    expect(find.text(pesan), findsOneWidget);
+    await t.enterText(find.byType(TextFormField), 'Makan');
+    await t.tap(find.text('Simpan'));
+    await t.pump();
+    expect(find.text(pesan), findsNothing);
+  });
+}`,
+      keluaran: 'lulus: pesan tampil untuk judul pendek, hilang untuk judul yang benar',
+      catatan: `**\`await t.pump()\` wajib ada** setelah menekan tombol. Tanpa itu layarnya belum digambar ulang, dan pesannya belum bisa ditemukan.
+
+Untuk form CPMK04 yang sungguhan, daftarkan dulu controller-nya dengan repository palsu lewat \`Get.put\`, lalu pasang di dalam \`GetMaterialApp\`.
+
+Pemeriksaan pertama, bahwa pesannya **belum** muncul, menjaga supaya form tidak menegur pengguna yang baru membukanya.`
+    },
+    {
+      petunjuk: 'Apa yang dijalankan migrasi, dan di mana mesin itu berada?',
+      jawab: `**Karena migrasi adalah perintah SQL yang dijalankan SQLite milik Android.** Uji di folder \`test\` berjalan di JVM komputer, yang tidak punya SQLite Android itu.
+
+\`MigrationTestHelper\` membuat berkas basis data versi 1 yang **sungguhan**, menjalankan migrasinya, lalu mencocokkan bentuk tabelnya dengan skema versi 2. Semua itu butuh perangkat atau emulator.
+
+**Kenapa tidak memakai basis data palsu:** yang ingin dibuktikan justru perilaku yang asli. Versi SQLite di ponsel berbeda-beda, dan sebagian perintah \`ALTER TABLE\` tidak didukung di versi lama.
+
+**Kenapa ini uji yang paling layak dibayar mahal:** kalau migrasinya salah, aplikasi berhenti saat dibuka setelah pembaruan, dan data penggunanya bisa hilang. Itu tidak bisa diperbaiki dengan pembaruan berikutnya.
+
+Ada pustaka yang meniru lingkungan Android di JVM, misalnya Robolectric. Untuk migrasi, perangkat sungguhan tetap lebih meyakinkan.`
+    },
+    {
+      petunjuk: 'Jalankan tiga kali: yang pertama, yang kedua tanpa mengubah apa pun, dan yang ketiga dipaksa mengulang.',
+      jawab: `Di PowerShell, \`Measure-Command { ./gradlew testDebugUnitTest }\` menampilkan lamanya di baris \`TotalSeconds\`.
+
+**Yang dicatat:**
+
+| Percobaan | Yang diukur |
+|---|---|
+| Pertama | menyalakan Gradle, mengompilasi, dan menjalankan uji. Bisa beberapa menit |
+| Kedua, tanpa perubahan | hampir seketika, karena tugasnya dianggap \`UP-TO-DATE\`. **Ujinya tidak dijalankan** |
+| Ketiga, dengan \`--rerun-tasks\` atau setelah mengubah satu baris | yang paling mendekati keseharianmu |
+
+**Waktu ujinya sendiri** ada di laporan \`app/build/reports/tests/testDebugUnitTest/index.html\`. Biasanya hanya hitungan detik untuk 23 uji, sedangkan sisanya habis untuk Gradle.
+
+Kalau satu uji memakan lebih dari satu detik, curigai ada \`delay\` sungguhan atau jam sungguhan yang ikut terpakai.
+
+Bandingkan dengan \`connectedAndroidTest\`. Selisihnya menjelaskan kenapa logika sebaiknya tidak ditaruh di dalam composable.`
+    }
   ]
 });
 
@@ -6249,5 +8043,104 @@ Orang yang baru pindah lalu langsung meminta kunci rumah, kunci motor, dan nomor
     'Rancang fitur absen yang sulit dipalsukan tanpa melacak pegawai sepanjang hari.',
     'Apa yang harus dilakukan aplikasi kalau izin dicabut saat sedang berjalan?',
     'Buat daftar lima notifikasi yang kamu terima hari ini. Mana yang layak dikirim?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sebutkan manfaatnya bagi pengguna, bukan kebutuhan aplikasinya.',
+      jawab: `| Izin | Kalimatnya | Kapan diminta |
+|---|---|---|
+| Lokasi | "Untuk menunjukkan tempat parkir terdekat dan mengingat di mana kendaraanmu." | saat menekan "Cari parkir terdekat" |
+| Kamera | "Untuk memindai kode di pintu masuk, supaya kamu tidak perlu mengetik nomor karcis." | saat menekan "Pindai karcis" |
+| Notifikasi | "Untuk mengingatkanmu 15 menit sebelum waktu parkirmu habis." | setelah parkir pertama dimulai |
+
+**Bandingkan dengan yang buruk:** "Aplikasi ini membutuhkan akses lokasi agar berfungsi dengan baik." Kalimat itu tidak memberi tahu apa pun.
+
+**Setiap izin harus punya jalan lain kalau ditolak:** cari parkir dengan mengetik nama tempat, mengetik nomor karcis, dan sisa waktu yang tetap terlihat di layar.`
+    },
+    {
+      petunjuk: 'alfa adalah bobot data baru. Mendekati 0: lambat berubah. Mendekati 1: hampir tidak disaring.',
+      bahasa: 'python',
+      kode: `import math, random
+random.seed(3)
+HZ, LANGKAH = 50, 20
+data = [9.8 + 2.5 * math.sin(2 * math.pi * 2 * t / HZ) + random.gauss(0, 1.2) for t in range(HZ * 10)]
+def saring(x, alfa):
+    h = [x[0]]
+    for v in x[1:]:
+        h.append(alfa * v + (1 - alfa) * h[-1])
+    return h
+def hitung(x, batas=10.5, jeda=0):
+    n, atas, akhir = 0, False, -10**9
+    for t, v in enumerate(x):
+        if v > batas and not atas and t - akhir >= jeda:
+            n, akhir = n + 1, t
+        atas = v > batas
+    return n
+print(f"sebenarnya {LANGKAH} langkah")
+for alfa in (0.05, 0.2, 0.8):
+    h = saring(data, alfa)
+    print(f"alfa {alfa:<4} tertinggi {max(h[50:]):5.1f}  terhitung {hitung(h):>2}, dengan jeda 0,3 dtk {hitung(h, jeda=15):>2}")`,
+      keluaran: `sebenarnya 20 langkah
+alfa 0.05 tertinggi  10.7  terhitung  5, dengan jeda 0,3 dtk  5
+alfa 0.2  tertinggi  12.5  terhitung 22, dengan jeda 0,3 dtk 20
+alfa 0.8  tertinggi  14.8  terhitung 39, dengan jeda 0,3 dtk 20`,
+      catatan: `- **0,05: terlalu halus.** Goyangan langkahnya ikut diratakan, sehingga puncaknya jarang melewati batas 10,5. Tiga dari empat langkah hilang.
+- **0,8: hampir tidak menyaring.** Derau masih menembus batas berkali-kali dalam satu langkah, sehingga hitungannya terlalu banyak.
+- **0,2** membuang derau dan masih menyisakan goyangannya.
+
+Jeda minimum menolong alfa 0,8, karena langkah kedua dalam 0,3 detik diabaikan. Ia **tidak** menolong alfa 0,05: yang sudah hilang tidak bisa dikembalikan.`
+    },
+    {
+      petunjuk: 'Gabungkan beberapa bukti yang murah, dan ambil lokasinya hanya pada saat tombol absen ditekan.',
+      jawab: `**Yang dipakai:**
+
+1. **Lokasi satu kali**, saat tombol ditekan. Tidak ada pelacakan di latar belakang, dan yang disimpan hanya "di dalam radius" beserta ketelitiannya, bukan koordinatnya.
+2. **Kode yang berganti** di layar kantor setiap 30 detik, dipindai dengan kamera. Foto kode kemarin tidak berlaku.
+3. **Waktu dari server**, bukan dari ponsel, supaya memajukan jam tidak ada gunanya.
+4. **Satu akun satu perangkat terdaftar**, dengan jalan resmi untuk mengganti perangkat.
+5. **Yang meragukan masuk antrean pemeriksaan**, dan tidak langsung ditolak.
+
+**Kenapa bukan hanya GPS:** lokasi bisa dipalsukan dengan aplikasi, dan di dalam gedung ketelitiannya buruk. Kode yang berganti membuktikan orangnya benar-benar ada di depan layar itu.
+
+**Yang harus disampaikan kepada pegawai:** data apa yang diambil, kapan, berapa lama disimpan, dan siapa yang melihatnya. Sediakan juga cara lain bagi yang ponselnya rusak.
+
+Tidak ada yang tidak bisa dipalsukan. Tujuannya membuat pemalsuannya lebih merepotkan daripada datang.`
+    },
+    {
+      petunjuk: 'Apa yang dilakukan Android pada proses aplikasimu? Dan bagaimana dengan izin "sekali ini"?',
+      jawab: `**Yang terjadi:** kalau pengguna mencabut izin lewat pengaturan, Android biasanya **mematikan proses** aplikasimu. Saat dibuka lagi, ia dipulihkan seperti setelah process death, dan izinnya sudah tidak ada. Izin "sekali ini" juga berakhir sendiri beberapa saat setelah aplikasinya ditinggalkan.
+
+**Yang harus dilakukan aplikasi:**
+
+1. **Periksa izinnya setiap kali akan dipakai**, bukan sekali saat dibuka. Jangan menyimpan "sudah diizinkan" sebagai variabel.
+2. **Periksa lagi di \`onResume\`**, karena pengguna mungkin baru kembali dari pengaturan.
+3. **Hentikan** pembaruan lokasi atau kamera, dan tangkap \`SecurityException\`.
+4. **Pindah ke jalan lain**: pakai kota terakhir yang dipilih manual, lalu tampilkan keterangan kecil.
+5. **Jangan langsung meminta lagi.** Orang itu baru saja memutuskan. Tawarkan tombol, dan biarkan ia yang menekannya.
+
+Ujilah dengan mencabut izin saat aplikasinya terbuka di latar belakang. Ini satu uji tangan yang hampir tidak pernah dilakukan.`
+    },
+    {
+      petunjuk: 'Untuk setiap notifikasi: apakah kamu melakukan sesuatu karenanya, dan apakah harus saat itu juga?',
+      jawab: `**Contoh catatannya:**
+
+| Notifikasi | Layak? | Alasannya |
+|---|---|---|
+| "Kode masukmu …" | ya | ditunggu, dan hanya berlaku beberapa menit |
+| "Pesanan sedang diantar" | ya | aku harus membuka pintu |
+| "Tugas dikumpulkan besok pukul 23.59" | ya | masih bisa berbuat sesuatu |
+| "Kami merindukanmu! Yuk buka lagi" | **tidak** | hanya untuk kepentingan aplikasinya |
+| "5 orang menyukai kiriman temanmu" | **tidak** | tidak ada yang perlu kulakukan |
+
+**Tiga pertanyaan penyaringnya:**
+
+1. Apakah penerimanya akan **berbuat** sesuatu?
+2. Apakah harus **sekarang**, atau cukup terlihat saat aplikasinya dibuka?
+3. Apakah ini tentang **dia**, atau tentang aplikasinya?
+
+Kalau dua dari tiga jawabannya tidak, jangan dikirim. Biaya notifikasi yang tidak berguna bukan hanya diabaikan: pengguna mematikan **semuanya**, termasuk yang penting.
+
+Kelompokkan juga menurut saluran (*channel*), supaya pengguna bisa mematikan promosi tanpa kehilangan pengingat tugas.`
+    }
   ]
 });
