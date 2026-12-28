@@ -463,6 +463,91 @@ Dan menyeragamkannya bukan pekerjaan sepele — ia yang memakan waktu terbesar d
     'Sebutkan empat sifat data warehouse, lalu jelaskan kenapa sifat time-variant paling membedakannya dari basis data operasional.',
     'Jelaskan kenapa data warehouse justru sengaja didenormalisasi, padahal normalisasi diajarkan sebagai hal yang benar di Basis Data.',
     'Diberikan data penjualan dari kasir, aplikasi mobile, dan marketplace dengan format tanggal dan penulisan kota yang berbeda. Tuliskan langkah Transform yang diperlukan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bayangkan data yang setiap hari dikumpulkan tetapi tidak pernah ada yang membukanya lagi.',
+      jawab: `Maksudnya: datanya menumpuk setiap hari, tetapi tidak ada yang tahu **artinya**. Menyimpan data itu mudah dan murah. Yang sulit adalah mengubahnya menjadi sesuatu yang membantu mengambil keputusan.
+
+**Contoh di kampus:** gerbang parkir mencatat jam masuk dan keluar ribuan kendaraan setiap hari. Datanya ada bertahun-tahun, tetapi belum tentu ada yang bisa menjawab "jam berapa parkiran gedung mana yang selalu penuh, dan kelas mana penyebabnya?"
+
+Jawaban itulah **pengetahuannya**. Dengan itu, jadwal kuliah bisa digeser tanpa membangun parkiran baru.`
+    },
+    {
+      petunjuk: 'Seleksi, pembersihan, transformasi, mining, evaluasi. Yang mana paling banyak menghabiskan waktu?',
+      jawab: `1. **Seleksi**: memilih data yang relevan
+2. **Pre-processing**: membersihkan
+3. **Transformasi**: mengubah bentuknya supaya siap dihitung
+4. **Data mining**: menjalankan algoritmanya
+5. **Interpretasi dan evaluasi**: menilai apakah polanya bermakna
+
+**Kenapa algoritmanya bukan bagian terbesar:** algoritmanya sudah ada di pustaka dan bisa dijalankan dengan beberapa baris kode. Yang tidak bisa dibeli adalah keputusan tentang datamu: kolom mana yang dipakai, apa arti nilai kosong, dan kenapa ada umur 0 tahun.
+
+Langkah terakhir juga tidak bisa diserahkan ke program. Hanya orang yang mengenal bidangnya yang tahu apakah sebuah pola itu temuan atau hal yang sudah jelas.`
+    },
+    {
+      petunjuk: 'Yang satu untuk mencatat kejadian, yang lain untuk bertanya tentang ribuan kejadian sekaligus.',
+      jawab: `| | OLTP | OLAP |
+|---|---|---|
+| Tujuan | menjalankan pekerjaan sehari-hari | menganalisis |
+| Kueri khas | "simpan pesanan ini", "tampilkan pesanan nomor 812" | "penjualan per kota per bulan selama 3 tahun" |
+| Baris yang disentuh | sedikit | jutaan |
+| Operasi | baca dan tulis | hampir hanya baca |
+| Rancangan | **dinormalisasi**, supaya tidak ada data ganda | **didenormalisasi**, supaya sedikit JOIN |
+| Contoh | aplikasi kasir | laporan untuk pimpinan |
+
+Keduanya dipisah supaya laporan besar tidak membuat kasirnya menunggu.`
+    },
+    {
+      petunjuk: 'Berorientasi subjek, terintegrasi, dan dua lagi tentang waktu serta perubahan.',
+      jawab: `1. **Subject-oriented**: disusun menurut topik, misalnya penjualan, bukan menurut aplikasinya
+2. **Integrated**: data dari banyak sumber disamakan formatnya
+3. **Time-variant**: menyimpan keadaan **dari waktu ke waktu**
+4. **Non-volatile**: data yang sudah masuk tidak diubah atau dihapus
+
+**Kenapa time-variant paling membedakan:** basis data operasional menyimpan keadaan **sekarang**. Kalau pelanggan pindah dari Solo ke Bandung, alamat lamanya ditimpa.
+
+Data warehouse menyimpan keduanya, beserta tanggalnya. Hanya dengan itu pertanyaan "berapa penjualan ke pelanggan Solo **pada tahun itu**?" bisa dijawab dengan benar. Tanpa riwayat, penjualan lama akan ikut pindah ke Bandung.`
+    },
+    {
+      petunjuk: 'Normalisasi melindungi data saat diubah. Apa jadinya kalau datanya tidak pernah diubah?',
+      jawab: `Normalisasi dibuat untuk mencegah **anomali saat mengubah data**: kalau nama kota tertulis di seribu baris, mengubahnya di satu tempat saja membuat data saling bertentangan.
+
+Di data warehouse, data yang sudah masuk **tidak diubah lagi**. Bahaya itu hampir tidak ada, sehingga biaya normalisasi tidak lagi sepadan.
+
+Biaya itu nyata: setiap laporan harus menggabungkan banyak tabel untuk jutaan baris. Dengan skema bintang, satu tabel fakta cukup disambungkan ke beberapa tabel dimensi.
+
+Yang ditukar: ruang simpan lebih boros, tetapi kuerinya cepat dan mudah ditulis. Jadi tidak ada yang salah dengan pelajaran Basis Data. **Tujuannya** yang berbeda.`
+    },
+    {
+      petunjuk: 'Tulis aturan untuk setiap perbedaan, lalu tentukan apa yang dilakukan pada nilai yang tidak dikenal.',
+      bahasa: 'python',
+      kode: `from datetime import datetime
+
+FORMAT = {"kasir": "%d/%m/%Y", "mobile": "%Y-%m-%d", "marketplace": "%m-%d-%Y"}
+KOTA = {"jkt": "Jakarta", "jakarta": "Jakarta", "dki jakarta": "Jakarta", "sby": "Surabaya", "surabaya": "Surabaya"}
+
+def ubah(sumber, tanggal, kota, total):
+    kunci = kota.strip().lower().rstrip(".")
+    return {"tanggal": datetime.strptime(tanggal, FORMAT[sumber]).strftime("%Y-%m-%d"),
+            "kota": KOTA.get(kunci, "PERIKSA: " + kota), "total": int(total), "sumber": sumber}
+
+for baris in (("kasir", "05/03/2026", "JKT", "150000"), ("mobile", "2026-03-05", "jakarta ", "150000"),
+              ("marketplace", "03-05-2026", "Sby.", "90000"), ("kasir", "06/03/2026", "Jkarta", "20000")):
+    print(ubah(*baris))`,
+      keluaran: `{'tanggal': '2026-03-05', 'kota': 'Jakarta', 'total': 150000, 'sumber': 'kasir'}
+{'tanggal': '2026-03-05', 'kota': 'Jakarta', 'total': 150000, 'sumber': 'mobile'}
+{'tanggal': '2026-03-05', 'kota': 'Surabaya', 'total': 90000, 'sumber': 'marketplace'}
+{'tanggal': '2026-03-06', 'kota': 'PERIKSA: Jkarta', 'total': 20000, 'sumber': 'kasir'}`,
+      catatan: `Langkah lengkapnya:
+
+1. samakan format tanggal menurut **sumbernya**, karena "05/03" dan "03-05" di sini adalah hari yang sama
+2. samakan penulisan kota lewat tabel padanan
+3. samakan satuan uang dan jenis datanya
+4. tandai yang tidak dikenal, jangan ditebak diam-diam
+5. cari transaksi yang tercatat dua kali. Baris 1 dan 2 bisa jadi satu pembelian yang sama
+6. simpan kolom \`sumber\`, supaya kesalahan bisa dilacak balik`
+    }
   ]
 });
 
@@ -976,6 +1061,109 @@ Dan **encoding**: memberi nomor pada kota — Pekalongan 1, Semarang 2, Solo 3 �
     'Hitung Min-Max, Z-score, dan robust scaling untuk nilai 5.000.000 dari data yang memuat outlier 950.000.000. Cara mana yang tetap membedakan data normal, dan kenapa?',
     'Jelaskan kenapa label encoding berbahaya untuk kolom kota tetapi sah untuk kolom tingkat langganan. Tunjukkan urutan palsu yang tercipta.',
     'Jelaskan apa itu data bocor pada tahap normalisasi, kenapa ia sulit disadari, dan bagaimana cara yang benar.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kosong, salah, jauh sekali, kembar, tidak seragam, dan beda satuan.',
+      jawab: `| Masalah | Contoh |
+|---|---|
+| Nilai kosong | kolom penghasilan tidak diisi responden |
+| Noise | tinggi badan 17 cm, seharusnya 170 |
+| Outlier | satu pelanggan perusahaan membeli 500 kali lipat dari yang lain |
+| Duplikat | tombol kirim ditekan dua kali |
+| Tidak konsisten | "L", "Laki-laki", dan "laki" di kolom yang sama |
+| Skala berbeda | umur 17 sampai 60, penghasilan jutaan |
+
+Periksa keenamnya **sebelum** menjalankan algoritma apa pun. Algoritmanya tidak akan mengeluh. Ia tetap memberi hasil yang tampak meyakinkan.`
+    },
+    {
+      petunjuk: 'Hitung keduanya, lalu tanyakan: angka mana yang mirip dengan sebagian besar datanya?',
+      bahasa: 'python',
+      kode: `from statistics import mean, median
+
+data = [5, 6, 7, 8, 900]
+print("mean  ", mean(data))
+print("median", median(data))`,
+      keluaran: `mean   185.2
+median 7`,
+      catatan: `**Median (7) lebih mewakili.** Empat dari lima nilai berada di sekitar 7. Mean-nya 185,2, padahal tidak ada satu pun data yang dekat dengan angka itu.
+
+- Pakai **mean** kalau sebarannya kira-kira seimbang dan tidak ada nilai ekstrem, misalnya tinggi badan orang dewasa.
+- Pakai **median** kalau ada nilai ekstrem, misalnya penghasilan atau harga rumah.
+
+Kalau 900 ternyata salah ketik, perbaiki dulu. Setelah itu mean-nya menjadi wajar lagi.`
+    },
+    {
+      petunjuk: 'Noise adalah kesalahan mencatat. Outlier asli adalah kenyataan yang jarang.',
+      jawab: `**Noise** adalah nilai yang salah. **Outlier asli** adalah nilai yang benar tetapi jarang.
+
+| Nilai | Putusan | Alasan |
+|---|---|---|
+| Umur 250 tahun | **buang atau perbaiki** | tidak mungkin terjadi |
+| Transaksi 950 juta | **periksa, biasanya pertahankan** | mungkin pelanggan perusahaan |
+| Suhu tubuh 5 derajat | **buang atau perbaiki** | tidak mungkin untuk orang hidup, mungkin alatnya rusak |
+
+Cara membedakannya bukan dari seberapa jauh angkanya, tetapi dari pertanyaan: **mungkinkah ini terjadi?** Jawabannya datang dari pengetahuan tentang bidangnya, bukan dari rumus.
+
+Untuk deteksi penipuan, transaksi 950 juta itu justru yang dicari.`
+    },
+    {
+      petunjuk: 'Buat data kecil dengan satu nilai raksasa, lalu lihat berapa jarak antara nilai-nilai normalnya setelah diubah.',
+      bahasa: 'python',
+      kode: `from statistics import mean, median, pstdev, quantiles
+
+data = [3_000_000, 4_000_000, 5_000_000, 6_000_000, 8_000_000, 950_000_000]
+q1, _, q3 = quantiles(data, n=4, method="inclusive")
+cara = {"Min-Max": lambda x: (x - min(data)) / (max(data) - min(data)),
+        "Z-score": lambda x: (x - mean(data)) / pstdev(data),
+        "Robust": lambda x: (x - median(data)) / (q3 - q1)}
+print("nilai 5 juta, lalu jarak antara 3 juta dan 8 juta")
+for nama, f in cara.items():
+    print(f"{nama:<8} {f(5_000_000):8.4f}   {f(8_000_000) - f(3_000_000):.4f}")`,
+      keluaran: `nilai 5 juta, lalu jarak antara 3 juta dan 8 juta
+Min-Max    0.0021   0.0053
+Z-score   -0.4478   0.0142
+Robust    -0.1538   1.5385`,
+      catatan: `**Robust scaling** yang tetap membedakan data normal. Pada dua cara lain, 3 juta dan 8 juta hampir menjadi angka yang sama, padahal keduanya jauh berbeda.
+
+Sebabnya ada di pembaginya. Min-Max membagi dengan rentang, dan Z-score dengan simpangan baku. Keduanya ditarik oleh nilai 950 juta. Robust memakai median dan jarak antarkuartil, yang tidak peduli seberapa jauh nilai terjauhnya.
+
+Angka persisnya bergantung pada data lain di kolom itu, jadi hasilmu bisa berbeda.`
+    },
+    {
+      petunjuk: 'Kalau Jakarta = 0, Bandung = 1, Surabaya = 2, apa yang dikatakan angka itu tentang jaraknya?',
+      jawab: `**Label encoding** mengganti teks dengan nomor.
+
+Untuk **kota**: Jakarta 0, Bandung 1, Surabaya 2. Algoritma yang menghitung jarak akan percaya bahwa:
+
+- Surabaya **lebih besar** dari Jakarta
+- jarak Jakarta ke Surabaya **dua kali** jarak Jakarta ke Bandung
+- rata-rata Jakarta dan Surabaya adalah **Bandung**
+
+Semua itu palsu. Urutannya hanya kebetulan dari abjad atau urutan kemunculan.
+
+Untuk **tingkat langganan**: Gratis 0, Dasar 1, Premium 2. Urutannya memang ada, sehingga "Premium lebih tinggi dari Dasar" itu benar.
+
+Untuk kota, pakai **one-hot encoding**: satu kolom 0 atau 1 untuk setiap kota. Setiap dua kota lalu berjarak sama.
+
+Untuk pohon keputusan, bahayanya lebih kecil, karena ia hanya memotong dan tidak menghitung jarak.`
+    },
+    {
+      petunjuk: 'Dari data mana min, max, atau rata-ratanya dihitung?',
+      jawab: `**Data bocor** terjadi kalau keterangan dari data uji ikut dipakai saat melatih. Pada normalisasi: min dan max dihitung dari **seluruh** data, termasuk data uji.
+
+**Kenapa sulit disadari:** tidak ada galat, dan hasilnya malah terlihat **lebih bagus**. Tidak ada orang yang curiga pada akurasi yang naik. Masalahnya baru ketahuan saat modelnya bertemu data sungguhan.
+
+**Cara yang benar:**
+
+1. bagi dulu menjadi data latih dan data uji
+2. hitung min dan max dari **data latih saja**
+3. pakai angka itu untuk mengubah keduanya
+
+Data uji boleh menghasilkan nilai di luar 0 sampai 1. Itu bukan kesalahan. Data baru di dunia nyata juga begitu.
+
+Aturan yang sama berlaku untuk mengisi nilai kosong dan memilih kolom.`
+    }
   ]
 });
 
@@ -1463,6 +1651,78 @@ Dan **FP-Growth**? Alih-alih bolak-balik memeriksa tumpukan struk berkali-kali, 
     'Jelaskan prinsip Apriori, lalu tunjukkan berapa banyak kombinasi yang bisa dicoret kalau satu item dari sepuluh ternyata tidak sering muncul.',
     'Jelaskan arti lift kurang dari satu, dan beri satu contoh pasangan barang yang kemungkinan punya lift seperti itu.',
     'Bandingkan Apriori dan FP-Growth dari segi jumlah pemindaian basis data dan kebutuhan memori. Jelaskan kenapa projek Steam memilih FP-Growth.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Seberapa sering, seberapa pasti, dan seberapa berarti.',
+      jawab: `| Ukuran | Rumus | Menjawab |
+|---|---|---|
+| Support | transaksi memuat X dan Y / semua transaksi | seberapa **sering** keduanya muncul bersama? |
+| Confidence | support(X dan Y) / support(X) | kalau ada X, seberapa **pasti** ada Y? |
+| Lift | confidence / support(Y) | apakah X benar-benar **menaikkan** peluang Y? |
+
+Dibaca berurutan: support menyaring yang terlalu jarang, confidence mengukur kekuatannya, dan lift memeriksa apakah kekuatan itu bukan kebetulan.`
+    },
+    {
+      petunjuk: 'Support dari 45, confidence dibagi 60, lalu lift dibandingkan dengan 80 dari 200.',
+      jawab: `- **Support** = 45 / 200 = **0,225** (22,5%)
+- **Confidence** = 45 / 60 = **0,75**
+- **Lift** = 0,75 / (80 / 200) = 0,75 / 0,40 = **1,875**
+
+Artinya: 75 persen pembeli teh juga membeli gula, sedangkan di antara semua pembeli hanya 40 persen. Membeli teh menaikkan peluang membeli gula hampir **dua kali lipat**.
+
+Pemeriksaannya: kalau teh dan gula tidak berhubungan, yang diharapkan membeli keduanya hanya 200 × 0,3 × 0,4 = 24 transaksi. Kenyataannya 45, dan 45 / 24 = 1,875.`
+    },
+    {
+      petunjuk: 'Lift 1 berarti peluangnya sama saja, dengan atau tanpa X. Barang apa yang dibeli hampir semua orang?',
+      jawab: `Lift 1,0 berarti confidence-nya **sama dengan** support barang itu sendiri. Jadi 95 persen dari **semua** pembeli memang sudah membelinya. Mengetahui bahwa seseorang membeli X tidak menambah keterangan apa pun.
+
+**Contoh:** {roti} → {kantong plastik} di toko yang hampir semua pembelinya mengambil kantong.
+
+Kalau pemilik toko menaruh kantong di dekat roti karena aturan itu, penjualannya tidak berubah.
+
+Confidence saja membuat semua barang populer terlihat berhubungan dengan segalanya.`
+    },
+    {
+      petunjuk: 'Kombinasi yang memuat item itu semuanya gugur. Hitung berapa himpunan bagian yang memuat satu item tertentu.',
+      jawab: `**Prinsip Apriori:** kalau sebuah kombinasi jarang muncul, semua kombinasi yang memuatnya pasti lebih jarang atau sama.
+
+Alasannya: transaksi yang memuat {roti, susu} pasti juga memuat {roti}. Jadi jumlahnya tidak mungkin lebih banyak.`,
+      bahasa: 'python',
+      kode: `from itertools import combinations
+
+item = list("ABCDEFGHIJ")
+semua = [k for n in range(1, 11) for k in combinations(item, n)]
+gugur = [k for k in semua if "A" in k]
+print("semua kombinasi:", len(semua))
+print("memuat A       :", len(gugur), "->", len(gugur) - 1, "tidak perlu dihitung")`,
+      keluaran: `semua kombinasi: 1023
+memuat A       : 512 -> 511 tidak perlu dihitung`,
+      catatan: 'Semuanya 2¹⁰ − 1 = 1.023. Yang memuat satu item tertentu ada 2⁹ = 512. Satu di antaranya item itu sendiri, yang sudah dihitung. Jadi **511** kombinasi, separuh dari semuanya, dicoret sekaligus.'
+    },
+    {
+      petunjuk: 'Membeli yang satu membuat orang tidak membeli yang lain.',
+      jawab: `Lift kurang dari 1 berarti X **menurunkan** peluang Y. Keduanya cenderung saling menggantikan.
+
+**Contoh:** kopi bubuk merek A dan kopi bubuk merek B. Orang memilih salah satu. Misalnya 30 persen pembeli mengambil A dan 20 persen mengambil B. Kalau tidak berhubungan, 6 persen akan mengambil keduanya. Kalau kenyataannya hanya 1 persen, lift-nya 0,01 / 0,06 = **0,17**.
+
+**Gunanya:** jangan membuat paket berisi keduanya. Sebaliknya, kalau A habis, tawarkan B.`
+    },
+    {
+      petunjuk: 'Berapa kali datanya dibaca, dan apa yang disimpan di memori?',
+      jawab: `| | Apriori | FP-Growth |
+|---|---|---|
+| Pemindaian data | sekali untuk setiap ukuran kombinasi | **dua kali** saja |
+| Kandidat | dibuat dan dihitung satu per satu | tidak dibuat |
+| Memori | menyimpan daftar kandidat | menyimpan **FP-tree** |
+| Mudah dipahami | ya | lebih rumit |
+
+**Kenapa proyek Steam memilih FP-Growth:** datanya sekitar 12 ribu pengguna dan 5 ribu game. Pasangan yang mungkin saja lebih dari 13 juta. Apriori harus memeriksa kandidat sebanyak itu berulang kali.
+
+FP-tree memadatkan transaksi yang awalnya sama. Karena banyak pemain memiliki game populer yang sama, cabang pohonnya banyak yang berimpit.
+
+Kalau datanya kecil atau kombinasinya jarang berulang, perbedaannya hampir tidak terasa.`
+    }
   ]
 });
 
@@ -2094,6 +2354,86 @@ Dan ia **tidak pernah menyelamatkan satu nyawa pun.**`,
     'Jelaskan tiga hal yang harus disadari saat memakai K-Means, dan bagaimana metode Elbow membantu salah satunya.',
     'Untuk 1000 email dengan 20 spam, sebuah model menebak 15 email sebagai spam dan 12 di antaranya benar. Hitung akurasi, precision, recall, dan F1.',
     'Tentukan mana yang lebih penting, precision atau recall, untuk: deteksi kanker, filter spam, dan rekomendasi film. Jelaskan alasannya masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ada kunci jawabannya atau tidak?',
+      jawab: `**Klasifikasi** punya label: setiap data latih sudah tertulis jawabannya. **Clustering** tidak punya. Programnya mencari kelompok sendiri.
+
+**Akibatnya pada penilaian:**
+
+- Klasifikasi: bandingkan tebakan dengan jawaban yang benar. Hasilnya akurasi, precision, dan recall.
+- Clustering: tidak ada jawaban yang benar. Yang bisa diukur hanya bentuk kelompoknya, misalnya **silhouette**, atau penilaian orang: "apakah kelompok ini masuk akal dan bisa dipakai?"
+
+Karena itu dua orang bisa mendapat pengelompokan berbeda dari data yang sama, dan keduanya tidak salah.`
+    },
+    {
+      petunjuk: 'Naive berarti menganggap setiap fitur tidak saling memengaruhi.',
+      jawab: `**Naive** merujuk pada anggapan bahwa semua fitur **saling bebas** kalau kelasnya sudah diketahui.
+
+**Kenapa hampir selalu salah:** di email spam, kata "hadiah" dan "menang" sering muncul bersama. Menganggap keduanya bebas berarti menghitung bukti yang sama dua kali.
+
+**Kenapa tetap bekerja untuk teks:** yang dibutuhkan hanya **kelas mana yang lebih besar**, bukan peluangnya yang tepat. Bukti yang terhitung dua kali membuat peluang spam menjadi 0,9999 padahal seharusnya 0,95. Keputusannya tetap sama: spam.
+
+Selain itu, ia hanya menghitung kata satu per satu, sehingga data yang sedikit pun sudah cukup.
+
+Akibatnya: jangan percaya **angka peluangnya**. Percayai urutannya.`
+    },
+    {
+      petunjuk: 'Hitung entropy awal, lalu kurangi dengan rata-rata berbobot entropy kedua bagian.',
+      bahasa: 'python',
+      kode: `from math import log2
+
+def entropy(*jumlah):
+    n = sum(jumlah)
+    return sum(-j / n * log2(j / n) for j in jumlah if j)
+
+awal, kiri, kanan = entropy(6, 4), entropy(4, 0), entropy(2, 4)
+sesudah = 4 / 10 * kiri + 6 / 10 * kanan
+print(f"awal {awal:.4f}, kiri {kiri:.4f}, kanan {kanan:.4f}")
+print(f"sesudah {sesudah:.4f}, gain {awal - sesudah:.4f}")`,
+      keluaran: `awal 0.9710, kiri 0.0000, kanan 0.9183
+sesudah 0.5510, gain 0.4200`,
+      catatan: `Dengan tangan: −0,6 log₂ 0,6 − 0,4 log₂ 0,4 = 0,442 + 0,529 = **0,971**.
+
+Bagian kiri berisi satu kelas saja, jadi entropinya nol: tidak ada keraguan sama sekali. Bagian kanan masih tercampur.
+
+**Bobotnya jangan lupa.** Bagian kanan berisi 6 dari 10 data, jadi pengaruhnya 0,6.`
+    },
+    {
+      petunjuk: 'Satu tentang banyaknya kelompok, satu tentang titik awal, satu tentang bentuknya.',
+      jawab: `1. **k harus ditentukan lebih dulu.** Algoritmanya tidak tahu berapa kelompok yang wajar.
+2. **Hasilnya bergantung pada titik awal.** Jalankan beberapa kali, lalu ambil yang jumlah kuadrat jaraknya paling kecil.
+3. **Ia menyukai kelompok yang bulat dan berukuran mirip.** Bentuk panjang atau cincin akan terpotong. Karena menghitung jarak, skalanya juga harus disamakan dulu.
+
+**Metode Elbow** membantu yang pertama. Jalankan untuk k = 1, 2, 3, dan seterusnya, lalu gambar jumlah kuadrat jaraknya. Garisnya selalu turun. Cari titik di mana penurunannya tiba-tiba melandai, seperti siku.
+
+Kelemahannya: sikunya sering tidak jelas. Bandingkan dengan silhouette, dan dengan apa yang masuk akal untuk dipakai.`
+    },
+    {
+      petunjuk: 'Susun dulu keempat angkanya: spam yang tertangkap, yang terlewat, salah tuduh, dan sisanya.',
+      jawab: `| | Ditebak spam | Ditebak bukan |
+|---|---|---|
+| **Spam** (20) | 12 | 8 |
+| **Bukan** (980) | 3 | 977 |
+
+- **Akurasi** = (12 + 977) / 1000 = **98,9%**
+- **Precision** = 12 / 15 = **80%**
+- **Recall** = 12 / 20 = **60%**
+- **F1** = 2 × 0,8 × 0,6 / (0,8 + 0,6) = **68,6%**
+
+Akurasinya hampir sempurna, padahal 4 dari 10 spam lolos. Model yang selalu menjawab "bukan spam" pun mendapat akurasi 98 persen. Jadi untuk data yang timpang, lihat precision dan recall.`
+    },
+    {
+      petunjuk: 'Tanyakan: kesalahan mana yang lebih mahal, salah menuduh atau melewatkan?',
+      jawab: `| Kasus | Lebih penting | Alasan |
+|---|---|---|
+| Deteksi kanker | **recall** | melewatkan pasien sakit bisa berakibat kematian, sedangkan salah tuduh bisa diperiksa ulang |
+| Filter spam | **precision** | surat panggilan kerja yang masuk folder spam lebih merugikan daripada satu spam yang lolos |
+| Rekomendasi film | **precision** | hanya beberapa yang ditampilkan, jadi sebaiknya cocok semua. Film bagus yang terlewat tidak disadari siapa pun |
+
+Keduanya biasanya saling tarik. Menurunkan ambang menaikkan recall dan menurunkan precision. Jadi pilihannya ditentukan oleh **biaya kesalahannya**, bukan oleh algoritmanya.`
+    }
   ]
 });
 
@@ -2429,5 +2769,108 @@ Dari halaman ini terlihat pilihan metodenya penting. Data seperti itu sangat mir
     'Hitung silhouette titik 3 pada kelompok {1, 3} dan {8, 9}.',
     'Jalankan contoh kode dengan complete linkage. Apa yang terjadi pada cincinnya?',
     'Data pelangganmu berisi 2 juta baris dan k belum diketahui. Susun langkah yang masuk akal.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap titik, hitung berapa titik dalam jarak 1,5, termasuk dirinya sendiri.',
+      jawab: `| Titik | Tetangga dalam 1,5 | Banyak | Jenis |
+|---|---|---|---|
+| 1 | 1, 2 | 2 | core |
+| 2 | 1, 2, 3 | 3 | core |
+| 3 | 2, 3 | 2 | core |
+| 10 | 10, 11 | 2 | core |
+| 11 | 10, 11, 12 | 3 | core |
+| 12 | 11, 12 | 2 | core |
+| 25 | 25 | 1 | **noise** |
+
+**Hasil:** kelompok {1, 2, 3} dan {10, 11, 12}, dengan 25 sebagai noise.
+
+Banyaknya kelompok tidak pernah kita tentukan. Ia muncul dari datanya.
+
+Kalau minPts dinaikkan menjadi 3, hanya 2 dan 11 yang menjadi core. Titik 1, 3, 10, dan 12 berubah menjadi **border**, tetapi kelompoknya tetap sama.`
+    },
+    {
+      petunjuk: 'Gabungkan dua kelompok terdekat berulang kali, dan catat jaraknya sebagai tinggi garisnya.',
+      bahasa: 'python',
+      kode: `titik = [1, 3, 4, 9, 10]
+kel = [[t] for t in titik]
+while len(kel) > 1:
+    d, i, j = min((min(abs(a - b) for a in kel[i] for b in kel[j]), i, j)
+                  for i in range(len(kel)) for j in range(i + 1, len(kel)))
+    print(f"tinggi {d}: {kel[i]} + {kel[j]}")
+    kel[i] = sorted(kel[i] + kel.pop(j))`,
+      keluaran: `tinggi 1: [3] + [4]
+tinggi 1: [9] + [10]
+tinggi 2: [1] + [3, 4]
+tinggi 5: [1, 3, 4] + [9, 10]`,
+      catatan: `Gambarnya: garis mendatar di tinggi 1 menghubungkan 3 dan 4, satu lagi di tinggi 1 menghubungkan 9 dan 10. Titik 1 menyambung di tinggi 2, dan semuanya bertemu di tinggi 5.
+
+**Loncatan terbesar** ada di antara 2 dan 5. Memotong di sana memberi dua kelompok: {1, 3, 4} dan {9, 10}.
+
+Pada single linkage, jarak {1, 3, 4} ke {9, 10} adalah 5, yaitu dari 4 ke 9, bukan dari titik tengahnya.`
+    },
+    {
+      petunjuk: 'a adalah jarak ke teman sekelompok, b jarak rata-rata ke kelompok lain.',
+      jawab: `- **a** = jarak 3 ke 1 = **2**
+- **b** = rata-rata jarak 3 ke 8 dan 9 = (5 + 6) / 2 = **5,5**
+- **s** = (5,5 − 2) / 5,5 = **0,636**
+
+Nilainya positif dan cukup besar, jadi titik 3 betah di kelompoknya.
+
+Bandingkan dengan titik 1: a = 2, b = (7 + 8) / 2 = 7,5, dan s = 0,733. Ia lebih jauh dari kelompok tetangga, sehingga nilainya lebih tinggi.`
+    },
+    {
+      petunjuk: `Ganti \`min\` menjadi \`max\` saat menghitung jarak dua kelompok.`,
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(7)
+def cincin(jari, n, goyang):
+    return [((jari + random.uniform(-goyang, goyang)) * math.cos(2 * math.pi * i / n),
+             (jari + random.uniform(-goyang, goyang)) * math.sin(2 * math.pi * i / n)) for i in range(n)]
+
+data = cincin(0.6, 20, 0.4) + cincin(5, 60, 0.2) + [(9, 9), (-9, 8)]
+bagian = lambda i: "gumpalan" if i < 20 else "cincin" if i < 80 else "nyasar"
+
+def hierarki(gabung, k=4):
+    kel = [[i] for i in range(len(data))]
+    d = [[math.dist(p, q) for q in data] for p in data]
+    while len(kel) > k:
+        x, y = min(((x, y) for x in range(len(kel)) for y in range(x)),
+                   key=lambda t: gabung(d[i][j] for i in kel[t[0]] for j in kel[t[1]]))
+        kel[y] += kel.pop(x)
+    return sorted(kel, key=min)
+
+for nama, gabung in (("single", min), ("complete", max)):
+    print(nama)
+    for anggota in hierarki(gabung):
+        isi = [bagian(i) for i in anggota]
+        print("  ", {b: isi.count(b) for b in sorted(set(isi))})`,
+      keluaran: `single
+   {'gumpalan': 20}
+   {'cincin': 60}
+   {'nyasar': 1}
+   {'nyasar': 1}
+complete
+   {'cincin': 24, 'gumpalan': 20}
+   {'cincin': 27}
+   {'cincin': 9, 'nyasar': 1}
+   {'nyasar': 1}`,
+      catatan: `**Cincinnya terpotong** menjadi beberapa bagian, dan ada bagian yang tercampur dengan gumpalan di tengah.
+
+Complete linkage mengukur jarak dua titik **terjauh**. Dua ujung cincin yang berseberangan berjarak sekitar 10, sehingga menggabungkan cincin utuh terlihat sangat mahal. Single linkage hanya melihat titik terdekat, jadi ia bisa menyusuri cincinnya.`
+    },
+    {
+      petunjuk: 'Jangan mulai dari 2 juta baris. Mulai dari contoh kecil yang acak.',
+      jawab: `1. **Bersihkan dan samakan skalanya.** Tanpa ini, kolom rupiah akan menguasai jaraknya.
+2. **Ambil contoh acak**, misalnya 5.000 baris. Klaster hierarki butuh memori O(n²), jadi mustahil untuk 2 juta baris.
+3. **Lihat bentuknya.** Gambar dua atau tiga kolom, dan jalankan klaster hierarki pada contoh itu untuk melihat berapa kelompok yang masuk akal.
+4. **Coba beberapa k** dengan K-Means pada contoh, lalu bandingkan silhouette-nya.
+5. **Jalankan K-Means pada semua data** dengan k terpilih. Versi *mini-batch* jauh lebih cepat.
+6. **Periksa kestabilannya**: ulangi dengan contoh acak lain. Kalau kelompoknya berubah total, kelompok itu mungkin tidak benar-benar ada.
+7. **Beri nama setiap kelompok** bersama orang pemasaran. Kelompok yang tidak bisa diberi nama biasanya tidak bisa dipakai.
+
+Kalau di langkah 3 bentuknya tidak bulat, pertimbangkan HDBSCAN.`
+    }
   ]
 });

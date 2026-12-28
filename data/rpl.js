@@ -476,6 +476,83 @@ Di perangkat lunak, itu berarti: **tulis kode yang mudah dibaca orang berikutnya
     'Untuk tiap keadaan berikut, tentukan model proses yang paling cocok beserta alasannya: aplikasi yang kebutuhannya masih dicari, sistem perbankan berisiko tinggi, portal internal yang bisa dibangun bertahap.',
     'Jelaskan kenapa Agile bukan berarti tanpa rencana, dan sebutkan apa yang sebenarnya dibedakan Agile dari Waterfall.',
     'Jelaskan kenapa pemeliharaan memakan porsi biaya terbesar, dan apa akibatnya bagi cara kamu menulis kode hari ini.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Urutkan dari gagasan sampai sistem yang sudah dipakai bertahun-tahun.',
+      jawab: `| Tahap | Keluaran utama |
+|---|---|
+| Perencanaan | studi kelayakan, jadwal, dan anggaran |
+| Analisis kebutuhan | **SRS**, daftar kebutuhan yang disepakati |
+| Perancangan | rancangan arsitektur, ERD, dan antarmuka |
+| Implementasi | kode program |
+| Pengujian | laporan uji dan daftar cacat |
+| Penerapan | sistem yang terpasang, beserta panduan pemakaian |
+| Pemeliharaan | versi perbaikan dan catatan perubahan |
+
+Keluaran satu tahap menjadi **masukan** tahap berikutnya. Karena itu kesalahan di SRS ikut terbawa ke rancangan, lalu ke kode.`
+    },
+    {
+      petunjuk: 'Bagusnya: jelas dan terdokumentasi. Buruknya: kapan pengguna pertama kali melihat hasilnya?',
+      jawab: `**Kelebihan:** tahapnya jelas, mudah dijadwalkan, dokumennya lengkap, dan kemajuannya mudah dilaporkan.
+
+**Kekurangan:** sulit kembali ke tahap sebelumnya, pengguna baru melihat hasilnya di akhir, dan perubahan kebutuhan menjadi mahal.
+
+**Kenapa projek kuliah sering memilihnya:**
+
+- kebutuhannya sudah ditentukan di lembar tugas dan jarang berubah
+- waktunya satu semester, dengan tenggat per tahap
+- yang dinilai termasuk dokumen, dan Waterfall menghasilkan satu dokumen di setiap tahap
+
+Alasan jujur lainnya: di laporan, Waterfall paling mudah ditulis setelah programnya jadi. Kalau prosesmu sebenarnya bolak-balik, tulis apa adanya.`
+    },
+    {
+      petunjuk: 'Hitung berapa banyak hal yang ikut berubah kalau satu kebutuhan ternyata keliru.',
+      jawab: `Kesalahan di kebutuhan yang ditemukan **saat analisis** cukup diperbaiki dengan mengubah satu kalimat.
+
+Kalau baru ditemukan **setelah dipasang**, yang harus diubah adalah dokumen, rancangan, tabel basis data, kode, uji, data yang sudah masuk, dan kebiasaan penggunanya. Semua yang dibangun di atas kesalahan itu ikut dibongkar.
+
+**Kaitannya dengan Waterfall:** pengguna baru mencoba sistemnya di tahap akhir. Padahal kesalahan kebutuhan paling mudah ditemukan justru saat pengguna **mencoba**. Jadi jenis kesalahan yang paling mahal ditemukan paling lambat.
+
+Cara menguranginya: tunjukkan prototipe sejak tahap analisis.`
+    },
+    {
+      petunjuk: 'Tanyakan: apa ketidakpastian terbesarnya?',
+      jawab: `| Keadaan | Model | Alasan |
+|---|---|---|
+| Kebutuhannya masih dicari | **Prototyping** atau Agile | pengguna baru tahu keinginannya setelah melihat sesuatu |
+| Perbankan berisiko tinggi | **Spiral** | setiap putaran dimulai dengan menilai risiko, dan yang paling berbahaya dikerjakan dulu |
+| Portal internal bertahap | **Incremental** | bagian pertama bisa dipakai sambil bagian lain dibangun |
+
+Yang membedakan ketiganya adalah **apa yang belum pasti**: keinginan pengguna, bahaya kegagalannya, atau tidak ada yang tidak pasti sehingga tinggal dicicil.`
+    },
+    {
+      petunjuk: 'Agile membuat rencana lebih sering, bukan lebih sedikit. Bandingkan jarak rencananya.',
+      jawab: `Tim Agile merencanakan di awal setiap sprint, setiap hari, dan menyusun ulang backlog terus-menerus. Jumlah waktunya sering lebih banyak daripada Waterfall.
+
+**Yang sebenarnya berbeda** adalah kapan rencana dibuat dan boleh diubah:
+
+| | Waterfall | Agile |
+|---|---|---|
+| Rencana rinci | seluruh proyek, di awal | 1 sampai 4 minggu ke depan |
+| Perubahan | dianggap gangguan | dianggap wajar |
+| Yang tetap | cakupannya | waktu dan timnya |
+| Umpan balik | di akhir | setiap sprint |
+
+Jadi "kami Agile, makanya tidak ada dokumen dan jadwal" bukan Agile. Itu tanpa rencana.`
+    },
+    {
+      petunjuk: 'Berapa lama sebuah kode ditulis, dan berapa lama ia dipakai?',
+      jawab: `Sistem ditulis dalam hitungan bulan, lalu dipakai bertahun-tahun. Selama itu ada bug, aturan baru, perangkat baru, dan permintaan fitur. Banyak sumber menyebut porsinya lebih dari separuh biaya seumur hidup sistem, walaupun angkanya berbeda-beda.
+
+**Akibatnya hari ini:** orang yang paling sering membaca kodemu adalah orang yang harus mengubahnya, dan sering kali itu **kamu sendiri** enam bulan lagi.
+
+- beri nama yang menjelaskan maksudnya, \`hitung_denda\` bukan \`hd2\`
+- satu fungsi untuk satu tugas
+- tulis uji, supaya perubahan bisa diperiksa
+- jelaskan **kenapa**, bukan **apa**, di komentar
+- pilih cara yang mudah dibaca, walaupun kalah singkat`
+    }
   ]
 });
 
@@ -905,6 +982,144 @@ Kalau jawabannya *"cukup cabut satu soket"*, rancangannya bagus. Kalau jawabanny
     'Tulis ulang kelas PesananBuruk di materi ini supaya bergantung pada abstraksi. Jelaskan apa yang jadi lebih mudah sesudahnya.',
     'Sebutkan lima prinsip SOLID beserta artinya, lalu tunjukkan prinsip mana yang setara dengan high cohesion dan mana yang setara dengan low coupling.',
     'Jelaskan kenapa memecah sistem menjadi terlalu banyak modul kecil justru bisa menaikkan coupling.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu tentang hubungan antarmodul, yang lain tentang isi satu modul.',
+      jawab: `**Coupling** mengukur seberapa bergantung satu modul pada modul lain. Diinginkan **rendah**.
+
+**Cohesion** mengukur seberapa dekat hubungan isi di dalam satu modul. Diinginkan **tinggi**.
+
+**Kenapa sering bergerak bersama:** kalau fungsi yang berhubungan diletakkan terpisah, modul-modulnya harus terus saling memanggil. Cohesion rendah menyebabkan coupling tinggi. Kalau fungsi itu dikumpulkan, percakapannya terjadi di dalam, dan hubungan keluarnya berkurang.
+
+Seperti dapur: kalau pisau, talenan, dan kompor ada di ruang yang berbeda, kamu akan bolak-balik sepanjang waktu.
+
+Kata "sering" penting. Satu modul raksasa punya coupling nol, tetapi cohesion-nya buruk.`
+    },
+    {
+      petunjuk: 'Kelompokkan menurut alasan berubahnya, bukan menurut jenis fungsinya.',
+      jawab: `Misalkan \`Utils\` berisi \`hitung_ppn\`, \`kirim_email\`, \`format_tanggal\`, dan \`simpan_log\`.`,
+      bahasa: 'python',
+      kode: `from datetime import date
+
+class KalkulatorPajak:
+    TARIF = 0.11
+    def ppn(self, harga):
+        return round(harga * self.TARIF)
+
+class PengirimEmail:
+    def __init__(self, pengirim):
+        self.pengirim = pengirim
+    def kirim(self, tujuan, isi):
+        return f"dari {self.pengirim} ke {tujuan}: {isi}"
+
+class PenulisTanggal:
+    BULAN = "Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember".split()
+    def panjang(self, t):
+        return f"{t.day} {self.BULAN[t.month - 1]} {t.year}"
+
+class CatatanKejadian:
+    def __init__(self):
+        self.isi = []
+    def tulis(self, pesan):
+        self.isi.append(pesan)
+
+print(KalkulatorPajak().ppn(200_000))
+print(PenulisTanggal().panjang(date(2026, 3, 5)))
+print(PengirimEmail("toko@contoh.id").kirim("ani@contoh.id", "Pesanan diterima"))`,
+      keluaran: `22000
+5 Maret 2026
+dari toko@contoh.id ke ani@contoh.id: Pesanan diterima`,
+      catatan: `Sekarang setiap kelas punya **satu** alasan berubah, dan namanya menjelaskan isinya.
+
+Tarif 0,11 hanya contoh. Karena letaknya di satu tempat, mengubahnya cukup satu baris.
+
+Uji nama yang baik: kalau kamu butuh kata "dan" untuk menjelaskan kelasnya, ia masih bisa dipecah.`
+    },
+    {
+      petunjuk: 'Siapa saja yang bisa meminta perubahan pada kelas itu, dan untuk alasan apa?',
+      jawab: `**Tiga alasan:**
+
+1. **Sumber datanya berubah**: tabel diganti nama, atau datanya pindah ke API
+2. **Rumus ringkasannya berubah**: rata-rata diganti median, atau pajak ikut dihitung
+3. **Bentuk keluarannya berubah**: PDF diganti Excel, atau ada logo baru
+
+Ketiganya biasanya diminta oleh **orang yang berbeda**: administrator basis data, bagian keuangan, dan bagian hubungan masyarakat.
+
+Pecahannya: \`PengambilData\`, \`PenghitungRingkasan\`, dan \`PembuatPDF\`. Yang kedua bisa diuji tanpa basis data dan tanpa membuka PDF. Itu keuntungan terbesarnya, karena di situlah kesalahan hitung terjadi.`
+    },
+    {
+      petunjuk: 'Kirimkan benda yang dibutuhkan lewat konstruktor, lalu uji dengan benda pura-pura.',
+      bahasa: 'python',
+      kode: `from typing import Protocol
+
+class Penyimpan(Protocol):
+    def simpan(self, data): ...
+
+class PemberiTahu(Protocol):
+    def beri_tahu(self, tujuan, pesan): ...
+
+class Pesanan:
+    def __init__(self, penyimpan: Penyimpan, pemberi_tahu: PemberiTahu):
+        self.penyimpan, self.pemberi_tahu = penyimpan, pemberi_tahu
+
+    def proses(self, data):
+        if data["jumlah"] <= 0:
+            raise ValueError("jumlah harus lebih dari nol")
+        self.penyimpan.simpan(data)
+        self.pemberi_tahu.beri_tahu(data["email"], "Pesanan diterima")
+
+class PenyimpanPura:
+    def __init__(self): self.isi = []
+    def simpan(self, data): self.isi.append(data)
+
+class KotakPura:
+    def __init__(self): self.terkirim = []
+    def beri_tahu(self, tujuan, pesan): self.terkirim.append((tujuan, pesan))
+
+simpan, kotak = PenyimpanPura(), KotakPura()
+p = Pesanan(simpan, kotak)
+p.proses({"email": "ani@contoh.id", "jumlah": 2})
+print(len(simpan.isi), kotak.terkirim)
+try:
+    p.proses({"email": "budi@contoh.id", "jumlah": 0})
+except ValueError as e:
+    print("ditolak:", e, "| tersimpan tetap", len(simpan.isi), "| email tetap", len(kotak.terkirim))`,
+      keluaran: `1 [('ani@contoh.id', 'Pesanan diterima')]
+ditolak: jumlah harus lebih dari nol | tersimpan tetap 1 | email tetap 1`,
+      catatan: `**Yang menjadi lebih mudah:**
+
+- **menguji**: tidak perlu basis data, internet, atau email sungguhan
+- **mengganti**: dari email ke WhatsApp cukup membuat kelas baru
+- **bekerja bersama**: satu orang menulis \`Pesanan\`, orang lain menulis penyimpannya`
+    },
+    {
+      petunjuk: 'SRP, OCP, LSP, ISP, DIP. Yang mana bicara tentang isi, dan yang mana tentang hubungan?',
+      jawab: `| Huruf | Prinsip | Arti |
+|---|---|---|
+| S | Single Responsibility | satu kelas, satu alasan berubah |
+| O | Open/Closed | bisa diperluas tanpa mengubah kode lama |
+| L | Liskov Substitution | kelas anak bisa menggantikan induknya tanpa merusak |
+| I | Interface Segregation | jangan memaksa kelas memiliki method yang tidak ia butuhkan |
+| D | Dependency Inversion | bergantung pada abstraksi, bukan pada wujud nyatanya |
+
+- **High cohesion** ≈ **S**
+- **Low coupling** ≈ **D**, dibantu oleh **I**
+
+O adalah **hasilnya**: kalau S dan D dijalankan, menambah kemampuan baru biasanya cukup dengan menambah kelas.`
+    },
+    {
+      petunjuk: 'Fungsi yang tadinya bicara di dalam satu modul sekarang harus bicara lewat apa?',
+      jawab: `Memecah modul tidak menghilangkan hubungan di antara isinya. Ia hanya **memindahkannya keluar**.
+
+**Contoh:** \`Keranjang\` dipecah menjadi \`PenambahBarang\`, \`PenghapusBarang\`, \`PenghitungTotal\`, dan \`PenyimpanIsi\`. Keempatnya butuh daftar barang yang sama. Sekarang ada empat modul yang saling bergantung, dan mengubah bentuk daftar barang berarti mengubah keempatnya.
+
+Sebelumnya, perubahan itu cukup di satu berkas.
+
+**Tandanya sudah berlebihan:** satu perubahan kecil selalu menyentuh modul-modul yang sama secara bersamaan. Kalau begitu, gabungkan lagi.
+
+Yang dicari bukan modul yang kecil, tetapi modul yang isinya memang satu urusan.`
+    }
   ]
 });
 
@@ -1403,6 +1618,95 @@ Dan pada hari kebakaran sungguhan, alarm itu **tetap berbunyi** — dan tetap di
     'Jelaskan perbedaan black box dan white box, lalu sebutkan satu jenis cacat yang hanya bisa ditemukan masing-masing.',
     'Jelaskan kenapa statement coverage seratus persen belum tentu aman, dengan contoh sebuah if tanpa else.',
     'Jelaskan apa itu pengujian flaky, kenapa ia lebih berbahaya daripada tidak ada pengujian, dan sebutkan dua penyebab yang lazim.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu uji yang gagal membuktikan ada cacat. Apa yang dibuktikan seribu uji yang lulus?',
+      jawab: `Uji yang gagal **membuktikan** ada cacat. Seribu uji yang lulus hanya membuktikan bahwa seribu keadaan itu benar. Keadaan ke-1.001 belum diketahui.
+
+**Yang berubah:** tujuan menguji bukan "membuktikan programku benar", tetapi "**mencari** tempat yang salah".
+
+Bedanya terasa pada masukan yang dipilih:
+
+- orang yang ingin membuktikan benar mencoba umur 20 dan nama "Ani"
+- orang yang mencari cacat mencoba umur −1, umur kosong, dan nama sepanjang 300 huruf
+
+Uji yang tidak pernah menemukan apa-apa patut dicurigai: programnya bagus, atau ujinya terlalu lembut?`
+    },
+    {
+      petunjuk: 'Dari yang terkecil ke yang terbesar, dan yang terakhir dilakukan oleh siapa?',
+      jawab: `| Tingkat | Yang diuji | Contoh |
+|---|---|---|
+| **Unit** | satu fungsi atau kelas, sendirian | \`hitung_denda(3)\` menghasilkan 3000 |
+| **Integrasi** | beberapa modul bersama | simpan peminjaman, lalu cek stoknya berkurang di basis data |
+| **Sistem** | seluruh sistem terhadap kebutuhannya | dari login sampai buku dikembalikan |
+| **Penerimaan** | apakah sesuai dengan yang dibutuhkan **pengguna** | petugas perpustakaan mencobanya sendiri |
+
+Tiga yang pertama bertanya "apakah dibangun dengan benar?" Yang terakhir bertanya "apakah yang dibangun itu benar?"`
+    },
+    {
+      petunjuk: 'Uji tepat di batas dan satu di setiap sisinya, untuk kedua batas.',
+      jawab: `| Nilai | Seharusnya | Letak |
+|---|---|---|
+| 59 | tidak lulus | tepat di bawah batas bawah |
+| **60** | lulus | batas bawah |
+| 61 | lulus | tepat di atasnya |
+| 99 | lulus | tepat di bawah batas atas |
+| **100** | lulus | batas atas |
+| 101 | **ditolak** | tidak sah |
+
+Kalau nilainya boleh pecahan, tambahkan 59,99 dan 100,01.
+
+Ada satu pertanyaan yang belum dijawab syaratnya: apakah 59,5 dibulatkan menjadi 60? Boundary testing sering menemukan **kebutuhan yang belum jelas**, bukan hanya bug.
+
+Perhatikan juga bahwa 59 dan 101 gagal dengan alasan berbeda. Yang satu "tidak lulus", yang lain "masukan salah". Pesannya harus berbeda.`
+    },
+    {
+      petunjuk: 'Yang satu berangkat dari spesifikasi, yang lain dari kodenya. Apa yang tidak terlihat dari masing-masing?',
+      jawab: `| | Black box | White box |
+|---|---|---|
+| Berangkat dari | spesifikasi | kode |
+| Melihat kode | tidak | ya |
+| Teknik | partisi ekuivalen, nilai batas, tabel keputusan | cakupan baris, cabang, jalur |
+
+**Hanya ditemukan black box:** kebutuhan yang **lupa ditulis**. Spesifikasinya berkata "kirim email konfirmasi", tetapi tidak ada satu baris pun yang melakukannya. White box tidak bisa menguji kode yang tidak ada.
+
+**Hanya ditemukan white box:** cabang yang **tidak disebut** di spesifikasi. Misalnya \`if nama == "admin2": lewati_pemeriksaan()\` yang tertinggal dari masa percobaan. Dari luar, tidak ada yang tahu harus mencoba nama itu.`
+    },
+    {
+      petunjuk: 'Satu kasus uji bisa menjalankan semua baris, tanpa pernah mencoba kebalikannya.',
+      bahasa: 'python',
+      kode: `def harga_akhir(harga, anggota):
+    if anggota:
+        potongan = harga * 0.1
+    return harga - potongan
+
+print("anggota      :", harga_akhir(100_000, True))
+try:
+    print("bukan anggota:", harga_akhir(100_000, False))
+except UnboundLocalError as e:
+    print("bukan anggota: GALAT,", e)`,
+      keluaran: `anggota      : 90000.0
+bukan anggota: GALAT, cannot access local variable 'potongan' where it is not associated with a value`,
+      catatan: `Uji pertama menjalankan **setiap baris**, jadi statement coverage-nya 100 persen. Tetapi programnya rusak untuk semua orang yang bukan anggota.
+
+**Branch coverage** akan melaporkan 50 persen saja, karena cabang "bukan anggota" tidak pernah dicoba.
+
+Branch coverage 100 persen pun belum menjamin aman. Ia tidak memeriksa apakah **hasilnya** benar.`
+    },
+    {
+      petunjuk: 'Kadang lulus, kadang gagal, padahal kodenya sama. Apa yang dilakukan tim setelah sebulan?',
+      jawab: `**Uji flaky** adalah uji yang hasilnya berubah-ubah tanpa ada perubahan kode.
+
+**Kenapa lebih berbahaya daripada tidak ada:** tim belajar **mengabaikan** warna merah. "Jalankan lagi saja, nanti juga hijau." Suatu hari kegagalan yang sungguhan diperlakukan sama. Tanpa uji, setidaknya orang tahu bahwa mereka belum memeriksa.
+
+**Penyebab yang lazim:**
+
+1. **Waktu**: menunggu 1 detik dan berharap halamannya sudah siap. Perbaikannya, tunggu sampai **tandanya muncul**.
+2. **Data bersama**: uji A meninggalkan data yang mengganggu uji B, sehingga urutannya menentukan hasil. Perbaikannya, siapkan dan bersihkan data di setiap uji.
+
+Penyebab lain: tanggal hari ini, angka acak tanpa benih, dan layanan luar.`
+    }
   ]
 });
 
@@ -1922,6 +2226,253 @@ Tetapi bagaimana kalau kamu tidak menyimpan fotokopi asli? Kamu memegang dua nas
     'Tentukan nomor versi berikutnya dari 2.3.4 untuk tiga perubahan: perbaikan bug, menambah parameter opsional, dan menghapus sebuah fungsi.',
     'Tulis fungsi yang memeriksa syarat ~1.4.2 dan uji dengan lima versi.',
     'Periksa berkas dependensi projekmu (requirements.txt atau package.json) dan jelaskan arti setiap syarat versinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Simpan sebagai dua berkas, lalu jalankan \`git diff --no-index lama.py baru.py\`.`,
+      bahasa: 'python',
+      kode: `LAMA = ["def rata(x):", "    total = 0", "    for i in x:", "        total += i", "    return total / len(x)"]
+BARU = ["def rata(x):", "    if not x:", "        return 0", "    return sum(x) / len(x)"]
+
+def diff(a, b):
+    n, m = len(a), len(b)
+    T = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(n - 1, -1, -1):
+        for j in range(m - 1, -1, -1):
+            T[i][j] = T[i+1][j+1] + 1 if a[i] == b[j] else max(T[i+1][j], T[i][j+1])
+    i = j = 0
+    while i < n and j < m:
+        if a[i] == b[j]:
+            yield "  " + a[i]; i += 1; j += 1
+        elif T[i+1][j] >= T[i][j+1]:
+            yield "- " + a[i]; i += 1
+        else:
+            yield "+ " + b[j]; j += 1
+    yield from ("- " + x for x in a[i:])
+    yield from ("+ " + x for x in b[j:])
+
+print("\\n".join(diff(LAMA, BARU)))`,
+      keluaran: `  def rata(x):
+-     total = 0
+-     for i in x:
+-         total += i
+-     return total / len(x)
++     if not x:
++         return 0
++     return sum(x) / len(x)`,
+      catatan: `**Bedanya dengan git diff:**
+
+- git menambahkan kepala seperti \`@@ -1,5 +1,4 @@\`, yaitu nomor baris dan panjang bagiannya
+- git hanya menampilkan tiga baris di sekitar perubahan, bukan seluruh berkas
+- isi baris yang ditandai biasanya sama. Kadang berbeda, karena git memakai algoritma Myers, dan ada lebih dari satu cara memasangkan baris yang sama banyak
+
+Keduanya benar, selama menerapkan perubahannya menghasilkan versi baru.`
+    },
+    {
+      petunjuk: 'Kalau hurufnya sama, ambil angka diagonal ditambah satu. Kalau berbeda, ambil yang terbesar dari atas dan kiri.',
+      jawab: `| | – | B | D | C | A | B |
+|---|---|---|---|---|---|---|
+| **–** | 0 | 0 | 0 | 0 | 0 | 0 |
+| **A** | 0 | 0 | 0 | 0 | 1 | 1 |
+| **B** | 0 | 1 | 1 | 1 | 1 | 2 |
+| **C** | 0 | 1 | 1 | 2 | 2 | 2 |
+| **B** | 0 | 1 | 1 | 2 | 2 | 3 |
+| **D** | 0 | 1 | 2 | 2 | 2 | 3 |
+
+**Panjang LCS = 3**, yaitu **B C B**.`,
+      bahasa: 'python',
+      kode: `def lcs(a, b):
+    T = [[""] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
+            T[i][j] = T[i-1][j-1] + x if x == y else max(T[i-1][j], T[i][j-1], key=len)
+    return T
+
+T = lcs("ABCBD", "BDCAB")
+for baris in T:
+    print([len(s) for s in baris])
+print("LCS:", T[-1][-1])`,
+      keluaran: `[0, 0, 0, 0, 0, 0]
+[0, 0, 0, 0, 1, 1]
+[0, 1, 1, 1, 1, 2]
+[0, 1, 1, 2, 2, 2]
+[0, 1, 1, 2, 2, 3]
+[0, 1, 2, 2, 2, 3]
+LCS: BCB`,
+      catatan: 'Urutannya harus dipertahankan, tetapi hurufnya tidak perlu bersebelahan.'
+    },
+    {
+      petunjuk: 'Cabang pertama mengubah baris atas, cabang kedua mengubah baris bawah. Beri jarak beberapa baris.',
+      bahasa: 'bash',
+      kode: `git init -q -b main latihan && cd latihan
+git config core.autocrlf false && git config user.name "Latihan" && git config user.email "latihan@contoh.id"
+printf 'BATAS = 3\\n\\n# aturan denda\\n\\nDENDA = 1000\\n' > aturan.py
+git add . && git commit -qm "dasar"
+
+git switch -qc batas && sed -i 's/BATAS = 3/BATAS = 5/' aturan.py && git commit -qam "batas jadi 5"
+git switch -q main && git switch -qc denda && sed -i 's/DENDA = 1000/DENDA = 2000/' aturan.py && git commit -qam "denda jadi 2000"
+
+git switch -q main && git merge -q batas && git merge -q -m "gabung denda" denda
+cat aturan.py`,
+      keluaran: `Auto-merging aturan.py
+BATAS = 5
+
+# aturan denda
+
+DENDA = 2000`,
+      catatan: `Kedua perubahan ada, tanpa konflik.
+
+Merge pertama hanya memajukan \`main\` (*fast-forward*), karena \`main\` belum berubah sejak cabangnya dibuat. Merge kedua membuat commit gabungan.
+
+Kalau kedua baris yang diubah **bersebelahan**, git akan menganggapnya konflik walaupun barisnya berbeda.`
+    },
+    {
+      petunjuk: 'Tanyakan dulu apa maksud setiap perubahan, lalu tulis kode yang memenuhi keduanya.',
+      bahasa: 'bash',
+      kode: `git init -q -b main latihan && cd latihan
+git config core.autocrlf false && git config user.name "Latihan" && git config user.email "latihan@contoh.id"
+echo 'def denda(hari): return hari * 1000' > denda.py
+git add . && git commit -qm "dasar"
+git switch -qc naik && echo 'def denda(hari): return hari * 2000' > denda.py && git commit -qam "tarif naik"
+git switch -q main && git switch -qc negatif && echo 'def denda(hari): return max(0, hari) * 1000' > denda.py && git commit -qam "cegah negatif"
+git switch -q main && git merge -q naik
+git merge negatif || true
+echo "--- isi berkas saat konflik"
+cat denda.py
+echo 'def denda(hari): return max(0, hari) * 2000' > denda.py
+git add denda.py && git commit -qm "gabung: tarif 2000, tidak pernah negatif"
+echo "--- sesudah"
+cat denda.py`,
+      keluaran: `Auto-merging denda.py
+CONFLICT (content): Merge conflict in denda.py
+Automatic merge failed; fix conflicts and then commit the result.
+--- isi berkas saat konflik
+<<<<<<< HEAD
+def denda(hari): return hari * 2000
+=======
+def denda(hari): return max(0, hari) * 1000
+>>>>>>> negatif
+--- sesudah
+def denda(hari): return max(0, hari) * 2000`,
+      catatan: `Memilih salah satu sisi berarti membuang pekerjaan orang lain. Kedua perubahan di sini punya maksud yang berbeda, dan **bisa dipenuhi bersama**.
+
+Kalau maksudnya memang bertentangan (batas 5 lawan batas 7), jangan menebak. Tanyakan kepada orangnya.`
+    },
+    {
+      petunjuk: 'Buat cabang yang mengubah arti nilai kembali, dan cabang lain yang memakainya dengan arti lama.',
+      bahasa: 'bash',
+      kode: `git init -q -b main latihan && cd latihan
+git config core.autocrlf false && git config user.name "Latihan" && git config user.email "latihan@contoh.id"
+printf 'def diskon(total):\\n    return total * 0.1\\n\\n\\ndef ongkir(berat):\\n    return berat * 5000\\n' > toko.py
+git add . && git commit -qm "dasar"
+
+git switch -qc bayar
+printf '\\n\\ndef bayar(total, berat):\\n    return total - diskon(total) + ongkir(berat)\\n' >> toko.py
+printf 'from toko import bayar\\nharap, dapat = 190000, bayar(200000, 2)\\nprint("lulus" if dapat == harap else f"GAGAL: harap {harap}, dapat {dapat}")\\n' > uji.py
+git add . && git commit -qm "tambah bayar beserta ujinya"
+echo "di cabang bayar : $(python uji.py)"
+
+git switch -q main && git switch -qc persen && sed -i 's/return total \\* 0.1/return 0.1/' toko.py && git commit -qam "diskon jadi persentase"
+git switch -q main && git merge -q bayar && git merge -q -m "gabung persen" persen && echo "merge: tidak ada konflik"
+echo "sesudah merge   : $(python uji.py)"`,
+      keluaran: `di cabang bayar : lulus
+Auto-merging toko.py
+merge: tidak ada konflik
+sesudah merge   : GAGAL: harap 190000, dapat 209999.9`,
+      catatan: `Ujinya lulus di cabangnya sendiri, dan baru gagal **sesudah** digabung. Karena itu uji harus dijalankan pada hasil gabungan, bukan hanya pada setiap cabang.
+
+Itulah tugas pertama CI.`
+    },
+    {
+      petunjuk: 'Kamu melihat "3" di satu berkas dan "5" di berkas lain. Siapa yang mengubahnya?',
+      jawab: `Berkas Ani: \`BATAS = 5\`. Berkas Budi: \`BATAS = 3\`.
+
+**Tanpa versi dasar**, ada dua cerita yang sama masuk akalnya:
+
+- semula 3, dan Ani menaikkannya menjadi 5. Hasil yang benar: 5
+- semula 5, dan Budi menurunkannya menjadi 3. Hasil yang benar: 3
+
+Alatnya tidak bisa memilih, sehingga **setiap** perbedaan harus ditanyakan. Kalau Ani dan Budi masing-masing mengubah 20 baris berbeda, akan ada 40 pertanyaan.
+
+**Dengan versi dasar** \`BATAS = 3\`, jelas bahwa hanya Ani yang mengubah. Pertanyaannya hilang.
+
+Hal yang sama berlaku untuk baris yang hanya ada di satu berkas: baru ditambahkan, atau dihapus oleh yang lain?`
+    },
+    {
+      petunjuk: 'Ubah menjadi angka per bagian. Lalu, apakah versi beta lebih baru atau lebih lama dari rilisnya?',
+      bahasa: 'python',
+      kode: `def kunci(v):
+    inti, _, pra = v.partition("-")
+    return tuple(map(int, inti.split("."))), pra == "", pra
+
+versi = ["0.9.12", "0.10.0", "0.9.2", "1.0.0-beta", "1.0.0"]
+print("sebagai teks :", sorted(versi))
+print("sebagai versi:", sorted(versi, key=kunci))`,
+      keluaran: `sebagai teks : ['0.10.0', '0.9.12', '0.9.2', '1.0.0', '1.0.0-beta']
+sebagai versi: ['0.9.2', '0.9.12', '0.10.0', '1.0.0-beta', '1.0.0']`,
+      catatan: `**-beta** adalah penanda **pra-rilis**: versi percobaan sebelum rilis resminya. Menurut spesifikasi versi semantik, \`1.0.0-beta\` **lebih rendah** dari \`1.0.0\`.
+
+Pra-rilis juga boleh berubah tanpa pemberitahuan. Karena itu pengelola paket tidak memasangnya kecuali diminta.
+
+Fungsi di atas disederhanakan. Aturan lengkapnya membandingkan \`-beta.2\` dan \`-beta.11\` sebagai angka, dan mengabaikan tambahan setelah tanda \`+\`.`
+    },
+    {
+      petunjuk: 'Tanyakan untuk setiap perubahan: apakah kode pemakai yang lama masih berjalan?',
+      jawab: `| Perubahan | Versi baru | Alasan |
+|---|---|---|
+| Perbaikan bug | **2.3.5** | tidak ada yang perlu disesuaikan |
+| Menambah parameter opsional | **2.4.0** | kemampuan baru, panggilan lama tetap sah |
+| Menghapus sebuah fungsi | **3.0.0** | kode yang memanggilnya akan rusak |
+
+Setiap kali angka di kiri naik, semua angka di kanannya kembali ke **nol**.
+
+Kalau ketiganya dirilis bersama, pakai yang terbesar: 3.0.0.
+
+Kasus yang menjebak: memperbaiki bug yang sudah **diandalkan** orang. Secara teknis PATCH, tetapi bisa merusak pemakainya. Tulis jelas di catatan perubahan.`
+    },
+    {
+      petunjuk: 'Tilde lebih ketat dari caret: yang boleh naik hanya angka terakhir.',
+      bahasa: 'python',
+      kode: `def urai(v):
+    return tuple(int(x) for x in v.split("."))
+
+def tilde(v, syarat):
+    """~1.4.2: minimal 1.4.2, dengan MAYOR dan MINOR yang sama."""
+    a, s = urai(v), urai(syarat)
+    return a[:2] == s[:2] and a >= s
+
+def caret(v, syarat):
+    a, s = urai(v), urai(syarat)
+    return a[0] == s[0] and a >= s
+
+for v in ("1.4.1", "1.4.2", "1.4.10", "1.5.0", "2.4.2"):
+    print(f"{v:<7} ~1.4.2 {'boleh' if tilde(v, '1.4.2') else 'tidak'}   ^1.4.2 {'boleh' if caret(v, '1.4.2') else 'tidak'}")`,
+      keluaran: `1.4.1   ~1.4.2 tidak   ^1.4.2 tidak
+1.4.2   ~1.4.2 boleh   ^1.4.2 boleh
+1.4.10  ~1.4.2 boleh   ^1.4.2 boleh
+1.5.0   ~1.4.2 tidak   ^1.4.2 boleh
+2.4.2   ~1.4.2 tidak   ^1.4.2 tidak`,
+      catatan: `Bedanya terlihat di 1.5.0. Tilde hanya menerima **perbaikan bug**, caret juga menerima **fitur baru**.
+
+Untuk versi yang diawali 0, caret di npm lebih ketat: \`^0.4.2\` hanya menerima 0.4.x.`
+    },
+    {
+      petunjuk: `Cari tanda di depan setiap versi: tidak ada, \`==\`, \`>=\`, \`~=\`, \`^\`, atau \`~\`.`,
+      jawab: `| Tulisan | Arti |
+|---|---|
+| \`flask==3.0.2\` | tepat versi itu |
+| \`flask>=3.0\` | versi itu atau yang lebih baru, **termasuk 4.0** |
+| \`flask~=3.0.2\` | 3.0.2 ke atas, di bawah 3.1 |
+| \`flask\` | apa pun yang terbaru saat dipasang |
+| \`"vite": "^5.1.0"\` | 5.1.0 ke atas, di bawah 6 |
+| \`"vite": "~5.1.0"\` | 5.1.0 ke atas, di bawah 5.2 |
+
+**Yang perlu dicurigai:** baris tanpa versi dan baris dengan \`>=\`. Proyek yang berjalan hari ini bisa rusak tahun depan tanpa kamu mengubah apa pun.
+
+Untuk npm, \`package-lock.json\` menyimpan versi persis yang terpasang. Ikutkan berkas itu ke git, dan pakai \`npm ci\` di server.
+
+Untuk Python, \`pip freeze > requirements.txt\` menuliskan versi persisnya.`
+    }
   ]
 });
 
@@ -2391,6 +2942,278 @@ Bagaimana memastikannya? Kamu memasak setiap menu dengan resep lama dan resep ba
     'Jelaskan kenapa uji pembanding dengan 240 kasus bukan bukti matematis, dan bagaimana memilih masukan supaya keyakinannya tinggi.',
     'Tulis ulang fungsi proses supaya mencetak dilakukan oleh pemanggil, bukan oleh fungsi itu sendiri.',
     'Pasang radon atau pylint di projekmu dan bandingkan hasil pengukurannya dengan pengukur buatanmu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanyakan: memperbaiki yang salah, mengikuti lingkungan, menambah kemampuan, atau mencegah masalah?',
+      jawab: `| Permintaan | Jenis | Alasan |
+|---|---|---|
+| Ganti logo | **perfektif** | menyesuaikan keinginan, bukan kesalahan |
+| Perbaiki nilai negatif | **korektif** | ada perilaku yang salah |
+| Pindah ke Python 3.12 | **adaptif** | lingkungannya berubah, kemampuannya tetap |
+| Tambah ekspor Excel | **perfektif** | kemampuan baru |
+| Tambah uji modul login | **preventif** | tidak ada yang berubah bagi pengguna, tetapi perubahan berikutnya lebih aman |
+
+Logo kadang digolongkan adaptif, kalau alasannya lembaganya berganti nama. Jenisnya ditentukan oleh **alasannya**, bukan oleh pekerjaannya.`
+    },
+    {
+      petunjuk: `Baca berkasnya dengan \`ast.parse\`, lalu hitung panjang, parameter, dan sarang setiap fungsi.`,
+      jawab: `Ganti isi \`SUMBER\` dengan \`open("berkasmu.py", encoding="utf-8").read()\`.`,
+      bahasa: 'python',
+      kode: `import ast
+
+SUMBER = '''
+def simpan(nama, umur, alamat, telepon, email, kota):
+    if nama:
+        if umur > 0:
+            for x in (telepon, email):
+                if x:
+                    print(x)
+
+def halo():
+    return "hai"
+'''
+
+def sarang(node, d=0):
+    terdalam = d
+    for bidang, nilai in ast.iter_fields(node):
+        for c in nilai if isinstance(nilai, list) else [nilai]:
+            if isinstance(c, ast.AST):
+                elif_ = isinstance(node, ast.If) and bidang == "orelse" and len(node.orelse) == 1 and isinstance(c, ast.If)
+                naik = isinstance(c, (ast.If, ast.For, ast.While)) and not elif_
+                terdalam = max(terdalam, sarang(c, d + naik))
+    return terdalam
+
+for f in ast.walk(ast.parse(SUMBER)):
+    if isinstance(f, ast.FunctionDef):
+        baris, param, dalam = f.end_lineno - f.lineno + 1, len(f.args.args), sarang(f)
+        bau = [n for n, kena in (("panjang", baris > 25), ("parameter", param > 5), ("sarang", dalam > 3)) if kena]
+        print(f"{f.name:<8} baris {baris:>2}  parameter {param}  sarang {dalam}  {', '.join(bau) or '-'}")`,
+      keluaran: `simpan   baris  6  parameter 6  sarang 4  parameter, sarang
+halo     baris  2  parameter 0  sarang 0  -`,
+      catatan: 'Jangan memperbaiki semuanya. Mulai dari fungsi yang berbau **dan sering kamu ubah**. Fungsi jelek yang tidak pernah disentuh tidak merugikan siapa pun.'
+    },
+    {
+      petunjuk: `Di pohon sintaks, \`elif\` sebenarnya adalah \`if\` di dalam \`else\`. Apa akibatnya kalau dihitung apa adanya?`,
+      bahasa: 'python',
+      kode: `import ast
+
+SUMBER = '''
+def huruf(n):
+    if n >= 85: return "A"
+    elif n >= 70: return "B"
+    elif n >= 55: return "C"
+    elif n >= 40: return "D"
+    elif n >= 0: return "E"
+'''
+
+def sarang(node, tangani_elif, d=0):
+    terdalam = d
+    for bidang, nilai in ast.iter_fields(node):
+        for c in nilai if isinstance(nilai, list) else [nilai]:
+            if not isinstance(c, ast.AST):
+                continue
+            elif_ = tangani_elif and isinstance(node, ast.If) and bidang == "orelse" and len(node.orelse) == 1 and isinstance(c, ast.If)
+            naik = isinstance(c, (ast.If, ast.For, ast.While)) and not elif_
+            terdalam = max(terdalam, sarang(c, tangani_elif, d + naik))
+    return terdalam
+
+pohon = ast.parse(SUMBER)
+print("elif dihitung sebagai sarang:", sarang(pohon, False))
+print("elif ditangani khusus       :", sarang(pohon, True))`,
+      keluaran: `elif dihitung sebagai sarang: 5
+elif ditangani khusus       : 1`,
+      catatan: `Orang yang membacanya melihat satu tingkat, karena semua cabangnya sejajar. Angka 5 menyesatkan.
+
+Ada satu keadaan yang tetap keliru: \`else:\` yang di dalamnya hanya berisi satu \`if\` menghasilkan pohon yang **sama persis** dengan \`elif\`. Dari pohonnya saja, keduanya tidak bisa dibedakan.`
+    },
+    {
+      petunjuk: 'Cari blok yang kamu ubah di dua tempat setiap kali ada perbaikan.',
+      bahasa: 'python',
+      kode: `# sebelum: aturan yang sama ditulis dua kali
+def daftar_lama(d):
+    if not d["email"] or "@" not in d["email"]:
+        return "email salah"
+    return "terdaftar"
+
+def ubah_profil_lama(d):
+    if not d["email"] or "@" not in d["email"]:
+        return "email salah"
+    return "tersimpan"
+
+# sesudah: aturannya di satu tempat
+def email_sah(email):
+    return bool(email) and "@" in email
+
+def daftar(d):
+    return "terdaftar" if email_sah(d["email"]) else "email salah"
+
+def ubah_profil(d):
+    return "tersimpan" if email_sah(d["email"]) else "email salah"
+
+kasus = [{"email": e} for e in ("", "ani", "ani@contoh.id", None)]
+print(all(daftar_lama(k) == daftar(k) and ubah_profil_lama(k) == ubah_profil(k) for k in kasus))`,
+      keluaran: 'True',
+      catatan: 'Hati-hati dengan kembar yang **kebetulan**. Kalau dua blok terlihat sama tetapi berubah karena alasan yang berbeda, biarkan terpisah. Contohnya batas umur 17 untuk SIM dan 17 untuk KTP.'
+    },
+    {
+      petunjuk: 'Simpan hasil fungsi lama untuk banyak masukan, ubah kodenya, lalu bandingkan.',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+def ongkir_lama(berat, jarak, anggota):
+    if berat > 10:
+        if jarak > 100:
+            b = 50000
+        else:
+            b = 30000
+    else:
+        if jarak > 100:
+            b = 20000
+        else:
+            b = 10000
+    if anggota == True:
+        b = b - b * 0.1
+    return b
+
+TARIF = {(True, True): 50000, (True, False): 30000, (False, True): 20000, (False, False): 10000}
+
+def ongkir(berat, jarak, anggota):
+    b = TARIF[berat > 10, jarak > 100]
+    return b * 0.9 if anggota else b
+
+kasus = list(product([0, 5, 9.9, 10, 10.1, 50], [0, 99, 100, 101, 500], [True, False]))
+beda = [k for k in kasus if ongkir_lama(*k) != ongkir(*k)]
+print(len(kasus), "kasus, berbeda:", len(beda))`,
+      keluaran: '60 kasus, berbeda: 0',
+      catatan: `Perhatikan nilai yang dipilih: di kedua sisi setiap batas (9,9; 10; 10,1 dan 99; 100; 101). Kasus acak bisa saja tidak pernah menyentuh batasnya.
+
+Satu langkah kecil, jalankan ujinya, commit. Baru langkah berikutnya.`
+    },
+    {
+      petunjuk: `Telusuri fungsinya dan hitung simpul \`ast.Return\`. Apa yang harus dikecualikan?`,
+      bahasa: 'python',
+      kode: `import ast
+
+SUMBER = '''
+def proses(x):
+    if x < 0:
+        return "negatif"
+    def bantu(y):
+        return y * 2
+    if x == 0:
+        return "nol"
+    return bantu(x)
+'''
+
+def banyak_return(f):
+    n, tumpukan = 0, list(f.body)
+    while tumpukan:
+        s = tumpukan.pop()
+        if isinstance(s, (ast.FunctionDef, ast.Lambda, ast.ClassDef)):
+            continue                    # milik fungsi lain
+        n += isinstance(s, ast.Return)
+        tumpukan += ast.iter_child_nodes(s)
+    return n
+
+for f in ast.walk(ast.parse(SUMBER)):
+    if isinstance(f, ast.FunctionDef):
+        print(f.name, banyak_return(f))`,
+      keluaran: `proses 3
+bantu 1`,
+      catatan: `Kalau dihitung dengan \`ast.walk(f)\` begitu saja, \`proses\` akan mendapat 4, karena return milik \`bantu\` ikut terhitung.
+
+Banyak return **bukan selalu bau**. Keluar lebih awal di awal fungsi justru membuatnya lebih mudah dibaca. Yang perlu dicurigai adalah return yang tersebar di tengah perulangan bersarang.`
+    },
+    {
+      petunjuk: 'Tulis dulu aturannya dalam satu kalimat, jadikan uji yang gagal, baru ubah kodenya.',
+      jawab: 'Aturan yang kupilih: **tugas yang tidak dikumpulkan bernilai 0**. Kamu boleh memilih aturan lain, asalkan disetujui yang berwenang.',
+      bahasa: 'python',
+      kode: `def huruf_dari(akhir):
+    return next((h for b, h in ((85, "A"), (70, "B"), (55, "C")) if akhir >= b), "D")
+
+def proses(uts, uas, tugas, hadir):
+    if hadir < 12 or uts is None or uas is None:
+        return 0, "E"
+    akhir = 0.3 * uts + 0.4 * uas + 0.3 * (tugas or 0)
+    return round(akhir, 2), huruf_dari(akhir)
+
+def test_tugas_kosong_sama_dengan_nol():
+    assert proses(90, 90, None, 12) == proses(90, 90, 0, 12) == (63.0, "C")
+
+def test_yang_mengumpulkan_tidak_terpengaruh():
+    assert proses(90, 90, 100, 12) == (93.0, "A")
+    assert proses(80, 70, 75, 14) == (74.5, "B")
+
+for uji in (test_tugas_kosong_sama_dengan_nol, test_yang_mengumpulkan_tidak_terpengaruh):
+    uji()
+    print("lulus", uji.__name__)`,
+      keluaran: `lulus test_tugas_kosong_sama_dengan_nol
+lulus test_yang_mengumpulkan_tidak_terpengaruh`,
+      catatan: `Pesan commit-nya: \`Ubah aturan: tugas yang tidak dikumpulkan dihitung 0\`. Jangan "refactor nilai", karena hasilnya memang berubah.
+
+**Sebelum dirilis**, hitung berapa mahasiswa yang nilainya akan turun. Itu bukan keputusan pemrogram.`
+    },
+    {
+      petunjuk: 'Berapa banyak masukan yang mungkin, dan berapa yang dicoba?',
+      jawab: `UTS, UAS, dan tugas masing-masing bisa bernilai 0 sampai 100 atau kosong, dan kehadiran 0 sampai 14. Itu sudah 102 × 102 × 102 × 15, sekitar 16 juta kombinasi untuk bilangan bulat saja. Yang dicoba hanya 240.
+
+Bug yang hanya muncul di nilai 84,5 tidak akan terlihat.
+
+**Cara memilih masukan supaya yakin:**
+
+1. **nilai di kedua sisi setiap batas**: 84, 85, 69, 70, 54, 55, dan kehadiran 11, 12
+2. **nilai kosong** di setiap kolom, sendiri dan bersama
+3. **nilai ekstrem**: 0 dan 100
+4. **semua cabang** kode lama dan baru pernah dilalui
+5. tambahkan beberapa ribu masukan **acak** dengan benih tetap, untuk yang tidak terpikirkan
+
+Di sini masukannya terbatas, jadi mencoba **semua** 16 juta kombinasi pun mungkin dilakukan dalam beberapa menit. Kalau bisa, itu lebih kuat daripada memilih.`
+    },
+    {
+      petunjuk: 'Fungsinya cukup mengembalikan hasil. Siapa yang memutuskan ditampilkan ke mana?',
+      bahasa: 'python',
+      kode: `def proses(uts, uas, tugas, hadir):
+    if hadir < 12 or uts is None or uas is None:
+        return 0, "E"
+    akhir = 0.4 * uts + 0.6 * uas if tugas is None else 0.3 * uts + 0.4 * uas + 0.3 * tugas
+    return round(akhir, 2), next((h for b, h in ((85, "A"), (70, "B"), (55, "C")) if akhir >= b), "D")
+
+mahasiswa = [("Ani", 80, 90, 85, 14), ("Budi", 60, 55, 70, 13), ("Cici", 90, 90, 90, 9)]
+for nama, *nilai in mahasiswa:
+    akhir, huruf = proses(*nilai)
+    print(f"{nama:<5} {akhir:>5} {huruf}")`,
+      keluaran: `Ani    85.5 A
+Budi   61.0 C
+Cici      0 E`,
+      catatan: `Empat parameter hilang: \`nama\`, \`nim\`, \`semester\`, dan \`cetak\`. Tidak satu pun pernah dipakai untuk menghitung.
+
+**Keuntungannya:** fungsi yang sama bisa dipakai untuk layar, PDF, dan API. Ujinya cukup memeriksa nilai kembali, tanpa menangkap teks di layar.`
+    },
+    {
+      petunjuk: 'Pasang dengan pip, jalankan pada folder yang sama, lalu cari angka yang berbeda.',
+      bahasa: 'python',
+      kode: `# di terminal:
+#   pip install radon pylint
+#   radon cc proyekku -s -a      # kompleksitas siklomatik setiap fungsi
+#   radon mi proyekku            # indeks kemudahan pemeliharaan
+#   pylint proyekku`,
+      belumDijalankan: true,
+      catatan: `**Perbedaan yang akan kamu lihat:**
+
+| | Pengukur buatanmu | radon | pylint |
+|---|---|---|---|
+| Panjang fungsi | ya | per berkas, lewat \`radon raw\` | \`too-many-statements\`, batas 50 |
+| Parameter | batas 5 | tidak | \`too-many-arguments\`, batas 5 |
+| Sarang | ya | tidak | \`too-many-nested-blocks\`, batas 5 |
+| Kompleksitas | tidak | **ya**, A sampai F | \`too-many-branches\`, batas 12 |
+
+Alat yang berbeda mengukur **hal** yang berbeda. Fungsi bisa pendek tetapi rumit, atau panjang tetapi lurus.
+
+Yang paling layak diperbaiki adalah fungsi yang ditunjuk oleh ketiganya.
+
+Batas pylint bisa berubah antarversi. Periksa dengan \`pylint --generate-toml-config\`.`
+    }
   ]
 });
 
@@ -2839,6 +3662,267 @@ Ada satu ketergantungan yang tidak tertangkap tabel ini. \`getHistory30Days()\` 
     'Ubah metrik supaya menimbang banyaknya nama yang diimpor dari setiap modul, bukan hanya banyaknya modul.',
     'Bandingkan metrik modul projek semester lalu dengan projek sekarang, lalu jelaskan perbedaannya.',
     'Jelaskan hubungan antara prinsip ketergantungan stabil dan prinsip dependency inversion di SOLID.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baca setiap berkas, ambil modul yang diimpor, lalu buang yang bukan milik projekmu.',
+      bahasa: 'python',
+      kode: `import ast
+
+# ganti dengan: {p.stem: p.read_text("utf-8") for p in Path("projekmu").glob("*.py")}
+BERKAS = {"app": "import os\\nfrom layanan import pinjam\\nimport tampilan\\n",
+          "layanan": "from basisdata import simpan\\nfrom model import Buku\\n",
+          "tampilan": "from model import Buku\\n",
+          "basisdata": "import sqlite3\\nfrom model import Buku\\n",
+          "model": "from dataclasses import dataclass\\n"}
+
+impor = {}
+for nama, isi in BERKAS.items():
+    tujuan = set()
+    for n in ast.walk(ast.parse(isi)):
+        if isinstance(n, ast.Import):
+            tujuan |= {a.name.split(".")[0] for a in n.names}
+        elif isinstance(n, ast.ImportFrom) and n.module:
+            tujuan.add(n.module.split(".")[0])
+    impor[nama] = sorted(tujuan & set(BERKAS))          # hanya modul sendiri
+
+print("modul      fan-in  fan-out     I")
+for m in BERKAS:
+    ca, ce = sum(m in t for t in impor.values()), len(impor[m])
+    print(f"{m:<10} {ca:>6} {ce:>8} {ce / (ca + ce) if ca + ce else 0:>5.2f}")`,
+      keluaran: `modul      fan-in  fan-out     I
+app             0        2  1.00
+layanan         1        2  0.67
+tampilan        1        1  0.50
+basisdata       1        1  0.50
+model           3        0  0.00`,
+      catatan: `\`os\` dan \`sqlite3\` tidak dihitung, karena kamu tidak bisa mengubahnya.
+
+Untuk PHP dengan namespace, cari baris \`use App\\...;\` di setiap berkas.`
+    },
+    {
+      petunjuk: 'Cari fan-in tertinggi, lalu telusuri siapa saja yang terkena kalau modul itu berubah.',
+      bahasa: 'python',
+      kode: `IMPOR = {"app": ["layanan", "tampilan"], "layanan": ["basisdata", "model"], "tampilan": ["model"],
+         "basisdata": ["model"], "model": []}
+
+def terdampak(m):
+    kena, antre = set(), [m]
+    while antre:
+        x = antre.pop()
+        for y, t in IMPOR.items():
+            if x in t and y not in kena:
+                kena.add(y); antre.append(y)
+    return sorted(kena)
+
+for m in IMPOR:
+    print(f"{m:<10} langsung {sum(m in t for t in IMPOR.values())}, seluruhnya {len(terdampak(m))}: {', '.join(terdampak(m)) or '-'}")`,
+      keluaran: `app        langsung 0, seluruhnya 0: -
+layanan    langsung 1, seluruhnya 1: app
+tampilan   langsung 1, seluruhnya 1: app
+basisdata  langsung 1, seluruhnya 2: app, layanan
+model      langsung 3, seluruhnya 4: app, basisdata, layanan, tampilan`,
+      catatan: `Contoh kalimatnya: "Modul \`model\` paling mahal diubah. Tiga dari lima modul memakainya langsung, dan keempat modul lain terdampak kalau rantainya diikuti."
+
+Angka ini adalah batas **atas**. Menambah satu field baru di \`model\` biasanya tidak merusak apa pun, sedangkan mengganti nama field merusak semuanya.`
+    },
+    {
+      petunjuk: 'Bandingkan I kedua ujung setiap panah. Abaikan yang selisihnya kecil.',
+      bahasa: 'python',
+      kode: `IMPOR = {"app": ["layanan"], "layanan": ["basisdata", "model"], "basisdata": ["model"],
+         "model": ["format"], "format": ["pajak", "bahasa"], "pajak": [], "bahasa": []}
+
+ca = {m: sum(m in t for t in IMPOR.values()) for m in IMPOR}
+I = {m: len(t) / (len(t) + ca[m]) if t or ca[m] else 0 for m, t in IMPOR.items()}
+print({m: round(v, 2) for m, v in I.items()})
+for m, t in IMPOR.items():
+    for x in t:
+        if I[x] > I[m]:
+            print(f"{m} (I={I[m]:.2f}) -> {x} (I={I[x]:.2f}), selisih {I[x] - I[m]:.2f}")`,
+      keluaran: `{'app': 1.0, 'layanan': 0.67, 'basisdata': 0.5, 'model': 0.33, 'format': 0.67, 'pajak': 0.0, 'bahasa': 0.0}
+model (I=0.33) -> format (I=0.67), selisih 0.33`,
+      catatan: `**Yang layak diperbaiki:** \`model\` bergantung pada \`format\`. Modul yang dipakai banyak orang bergantung pada modul yang lebih mudah berubah. Kalau tampilan tanggal diganti, \`model\` ikut tersentuh, lalu semua pemakainya.
+
+Perbaikannya: pindahkan pemformatan ke lapisan tampilan. Model cukup menyimpan tanggalnya.
+
+**Pedoman memilih:** perbaiki yang selisihnya besar (misalnya di atas 0,3), dan yang tujuannya memang sering berubah menurut riwayat git.`
+    },
+    {
+      petunjuk: 'Tambahkan panah dari modul bawah ke modul atas. Jalur baliknya sudah ada.',
+      bahasa: 'python',
+      kode: `IMPOR = {"tampilan": ["pengendali", "format"], "pengendali": ["layanan", "validasi"],
+         "layanan": ["repositori", "model", "notifikasi"], "repositori": ["model", "koneksi"],
+         "notifikasi": ["model", "email"], "validasi": ["model"], "model": [],
+         "koneksi": ["konfigurasi"], "email": ["konfigurasi"], "format": [], "konfigurasi": []}
+
+def siklus(impor):
+    warna, jalur, hasil = {}, [], []
+    def dfs(m):
+        warna[m] = "abu"
+        jalur.append(m)
+        for t in impor[m]:
+            if warna.get(t) == "abu":
+                hasil.append(jalur[jalur.index(t):] + [t])
+            elif t not in warna:
+                dfs(t)
+        jalur.pop()
+        warna[m] = "hitam"
+    for m in impor:
+        if m not in warna:
+            dfs(m)
+    return hasil
+
+print("semula:", siklus(IMPOR))
+for dari, ke in (("model", "validasi"), ("email", "pengendali")):
+    for s in siklus({**IMPOR, dari: IMPOR[dari] + [ke]}):
+        print(f"{dari} -> {ke}:", " -> ".join(s))`,
+      keluaran: `semula: []
+model -> validasi: model -> validasi -> model
+email -> pengendali: pengendali -> layanan -> notifikasi -> email -> pengendali`,
+      catatan: `Yang pertama sering terjadi di dunia nyata: model ingin memeriksa dirinya sendiri, padahal pemeriksanya memakai model.
+
+DFS seperti ini menemukan **setidaknya satu** siklus kalau ada, tetapi tidak menjamin menyebut semuanya.`
+    },
+    {
+      petunjuk: 'Apa yang sebenarnya dibutuhkan konfigurasi dari layanan? Pindahkan hanya bagian itu ke modul yang tidak bergantung pada siapa pun.',
+      bahasa: 'python',
+      kode: `AWAL = {"layanan": ["repositori", "model"], "repositori": ["model", "koneksi"], "model": [],
+        "koneksi": ["konfigurasi"], "konfigurasi": ["layanan"]}
+BARU = {**AWAL, "konfigurasi": ["aturan"], "layanan": ["repositori", "model", "aturan"], "aturan": []}
+
+def ada_siklus(impor):
+    """Buang modul yang tidak bergantung pada siapa pun, berulang kali."""
+    sisa = {m: set(t) for m, t in impor.items()}
+    while bebas := [m for m, t in sisa.items() if not t]:
+        for m in bebas:
+            del sisa[m]
+        for t in sisa.values():
+            t.difference_update(bebas)
+    return sorted(sisa)
+
+print("sebelum:", ada_siklus(AWAL) or "tidak ada")
+print("sesudah:", ada_siklus(BARU) or "tidak ada siklus")`,
+      keluaran: `sebelum: ['koneksi', 'konfigurasi', 'layanan', 'repositori']
+sesudah: tidak ada siklus`,
+      catatan: `Misalnya yang dibutuhkan adalah \`BATAS_PINJAM = 3\` yang tertulis di layanan. Pindahkan ke \`aturan.py\`. Sekarang keduanya mengimpor \`aturan\`, dan \`aturan\` tidak mengimpor siapa pun.
+
+Ini cara yang paling sering dipakai. Cara lainnya: **kirimkan** nilainya sebagai parameter, sehingga import-nya tidak dibutuhkan sama sekali.`
+    },
+    {
+      petunjuk: 'Dua warna hanya tahu "pernah dikunjungi", bukan "sedang dikunjungi". Gambarkan bentuk belah ketupat.',
+      bahasa: 'python',
+      kode: `G = {"app": ["a", "b"], "a": ["model"], "b": ["model"], "model": []}
+
+def dua_warna(g):
+    lihat, lapor = set(), []
+    def dfs(m):
+        lihat.add(m)
+        for t in g[m]:
+            if t in lihat:
+                lapor.append((m, t))
+            else:
+                dfs(t)
+    dfs("app")
+    return lapor
+
+def tiga_warna(g):
+    aktif, selesai, lapor = set(), set(), []
+    def dfs(m):
+        aktif.add(m)
+        for t in g[m]:
+            if t in aktif:
+                lapor.append((m, t))
+            elif t not in selesai:
+                dfs(t)
+        aktif.remove(m); selesai.add(m)
+    dfs("app")
+    return lapor
+
+print("dua warna :", dua_warna(G))
+print("tiga warna:", tiga_warna(G))`,
+      keluaran: `dua warna : [('b', 'model')]
+tiga warna: []`,
+      catatan: `\`a\` dan \`b\` sama-sama memakai \`model\`. Saat DFS sampai di \`b\`, \`model\` memang sudah pernah dikunjungi, tetapi lewat \`a\`, dan kunjungan itu **sudah selesai**. Tidak ada jalan dari \`model\` kembali ke \`b\`.
+
+Siklus hanya terjadi kalau kita bertemu modul yang masih **berada di jalur sekarang**. Karena itu perlu tiga keadaan: belum, sedang, dan selesai.
+
+Graf dengan modul yang dipakai bersama itu wajar, bahkan diinginkan.`
+    },
+    {
+      petunjuk: 'A adalah bagian kelas yang abstrak. Berapa kelas abstrak yang perlu ditambah supaya D mengecil?',
+      jawab: `Misalkan \`model\` berisi 10 kelas, 1 di antaranya abstrak: A = 0,10. Dengan I = 0, D = |0,10 + 0 − 1| = **0,90**.
+
+Buat antarmuka untuk kelas yang dipakai modul lain: \`Peminjam\`, \`Barang\`, \`Jadwal\`, dan \`Aturan\`. Lalu pindahkan 6 kelas konkretnya ke modul baru \`model_sql\`.
+
+Sekarang \`model\` berisi 4 antarmuka baru, 1 kelas abstrak lama, dan 3 kelas konkret: A = 5/8 = **0,63**. D = |0,63 + 0 − 1| = **0,37**.
+
+\`model_sql\` bergantung pada \`model\`, dan dipakai hanya oleh satu tempat yang merakitnya.
+
+**Jangan mengejar D = 0.** Kelas data sederhana yang jarang berubah tidak butuh antarmuka. Pertanyaan yang benar: apakah ada **dua wujud** yang mungkin, atau perlukah dipalsukan saat menguji?`
+    },
+    {
+      petunjuk: 'Impor satu nama dan impor dua belas nama seharusnya tidak dihitung sama.',
+      bahasa: 'python',
+      kode: `import ast
+
+BERKAS = {"layanan": "from model import Buku, Anggota, Pinjam, Denda\\nfrom email_ import kirim\\n",
+          "tampilan": "from model import Buku\\n",
+          "model": "", "email_": "from model import Anggota\\n"}
+
+nama = {m: {} for m in BERKAS}
+for m, isi in BERKAS.items():
+    for n in ast.walk(ast.parse(isi)):
+        if isinstance(n, ast.ImportFrom) and n.module in BERKAS:
+            nama[m][n.module] = nama[m].get(n.module, 0) + len(n.names)
+
+print("modul     modul: Ca Ce    I | nama: Ca Ce    I")
+for m in BERKAS:
+    ca1, ce1 = sum(m in t for t in nama.values()), len(nama[m])
+    ca2, ce2 = sum(t.get(m, 0) for t in nama.values()), sum(nama[m].values())
+    i = lambda a, e: e / (a + e) if a + e else 0
+    print(f"{m:<10}       {ca1:>2} {ce1:>2} {i(ca1, ce1):>4.2f} |       {ca2:>2} {ce2:>2} {i(ca2, ce2):>4.2f}")`,
+      keluaran: `modul     modul: Ca Ce    I | nama: Ca Ce    I
+layanan           0  2 1.00 |        0  5 1.00
+tampilan          0  1 1.00 |        0  1 1.00
+model             3  0 0.00 |        6  0 0.00
+email_            1  1 0.50 |        1  1 0.50`,
+      catatan: `Dengan cara ini terlihat bahwa hubungan \`layanan\` dengan \`model\` jauh lebih kuat daripada dengan \`email_\`.
+
+**Kelemahannya:** \`import model\` lalu memakai \`model.Buku\` di mana-mana hanya terhitung satu. Untuk itu, hitung pemakaian \`model.sesuatu\` di seluruh berkas.`
+    },
+    {
+      petunjuk: 'Ambil lima angka dari setiap projek, lalu cari sebab dari yang berubah paling jauh.',
+      jawab: `Buat tabel seperti ini, dengan angkamu sendiri:
+
+| | Semester lalu | Sekarang |
+|---|---|---|
+| Banyaknya modul | 4 | 11 |
+| Fan-in tertinggi | 3 (\`koneksi.php\`) | 4 (\`model\`) |
+| Rata-rata fan-out | 2,5 | 1,3 |
+| Siklus | 1 | 0 |
+| Pelanggaran SDP besar | 2 | 0 |
+
+**Cara membacanya:**
+
+- Modul bertambah tetapi fan-out rata-rata turun: tugasnya terbagi, dan setiap modul lebih mandiri.
+- Fan-in tertinggi pindah dari **koneksi basis data** ke **model**: sekarang yang dijadikan pusat adalah konsepnya, bukan alatnya. Basis data jadi lebih mudah diganti.
+
+Jangan membandingkan angka mentahnya kalau ukuran kedua projek jauh berbeda. Projek lima berkas hampir selalu terlihat rapi.`
+    },
+    {
+      petunjuk: 'Yang satu menyebut arah panahnya. Yang lain memberi cara membalikkan panah itu.',
+      jawab: `**SDP** berkata: bergantunglah ke arah yang **lebih stabil**.
+
+**DIP** berkata: bergantunglah pada **abstraksi**, dan biarkan wujud nyatanya yang menyesuaikan.
+
+**Hubungannya:** SDP menunjukkan masalahnya, DIP memberi cara memperbaikinya.
+
+**Contoh:** \`layanan\` (dipakai banyak modul) bergantung pada \`email_smtp\` (sering diganti). Itu melanggar SDP.
+
+Dengan DIP, buat antarmuka \`Pengirim\` yang diletakkan **di sisi layanan**. Lalu \`email_smtp\` yang mengimpor \`Pengirim\` dan memenuhinya. Panahnya berbalik: yang labil bergantung pada yang stabil.
+
+Ini berjalan karena antarmuka jarang berubah. Itu juga alasan modul yang stabil sebaiknya abstrak.`
+    }
   ]
 });
 
@@ -3158,6 +4242,136 @@ Jadi bagian **CD** sudah otomatis, tetapi bagian **CI** masih mengandalkan orang
     'Kembangkan contoh kode supaya membaca semua berkas .py di sebuah folder.',
     'Rancang perubahan nama kolom telp menjadi telepon tanpa menghentikan layanan.',
     'Kapan continuous deployment bukan ide yang baik? Beri dua contoh.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang murah dan sering gagal diletakkan di depan. Yang lambat di belakang.',
+      jawab: `| Urutan | Tahap | Perkiraan |
+|---|---|---|
+| 1 | Ambil kode | 5 detik |
+| 2 | \`composer install\` dan \`npm ci\`, dengan cache | 40 detik |
+| 3 | Periksa gaya: \`vendor/bin/pint --test\` | 5 detik |
+| 4 | Analisis statis: PHPStan | 20 detik |
+| 5 | Uji unit: \`php artisan test --testsuite=Unit\` | 10 detik |
+| 6 | \`npm run build\` | 25 detik |
+| 7 | Uji fitur dengan basis data: \`--testsuite=Feature\` | 60 detik |
+| 8 | Pasang ke lingkungan uji, lalu \`php artisan migrate --force\` | 60 detik |
+| 9 | Uji browser (Dusk) | 3 menit |
+| 10 | Pasang ke produksi, setelah disetujui | 60 detik |
+
+Kira-kira 8 menit seluruhnya. Tetapi kesalahan yang paling umum, yaitu salah ketik dan uji unit yang gagal, sudah ketahuan dalam **satu setengah menit**.
+
+Waktunya hanya perkiraan. Ukur milikmu, lalu perbaiki yang paling lama. Tahap 3, 4, 5, dan 6 bisa dijalankan bersamaan.`
+    },
+    {
+      petunjuk: 'Layanan CI hanya melihat kode keluar: 0 berarti lolos, selain itu gagal.',
+      bahasa: 'python',
+      kode: `import ast, sys
+
+BERKAS = {"baik.py": "def tambah(a, b):\\n    return a + b\\n",
+          "rusak.py": "def kurang(a, b)\\n    return a - b\\n",
+          "sisa.py": "def kali(a, b):\\n    breakpoint()\\n    return a * b\\n"}
+
+def periksa(berkas):
+    masalah = []
+    for nama, isi in berkas.items():
+        try:
+            pohon = ast.parse(isi)
+        except SyntaxError as e:
+            masalah.append(f"{nama}:{e.lineno}: sintaks salah")
+            continue
+        for n in ast.walk(pohon):
+            if isinstance(n, ast.Call) and getattr(n.func, "id", "") == "breakpoint":
+                masalah.append(f"{nama}:{n.lineno}: breakpoint() tertinggal")
+    return masalah
+
+def main(berkas):
+    masalah = periksa(berkas)
+    print("\\n".join(masalah) or "bersih")
+    return 1 if masalah else 0
+
+print("kode keluar:", main(BERKAS))
+print("kode keluar:", main({"baik.py": BERKAS["baik.py"]}))
+# di skrip sungguhan, baris terakhirnya: sys.exit(main(...))`,
+      keluaran: `rusak.py:1: sintaks salah
+sisa.py:2: breakpoint() tertinggal
+kode keluar: 1
+bersih
+kode keluar: 0`,
+      catatan: `**Kesalahan yang sering:** mencetak "GAGAL" tetapi lupa \`sys.exit(1)\`. Orang yang membaca tahu ada masalah, tetapi CI menganggapnya lolos dan tetap memasang.
+
+Uji pemeriksamu dengan berkas yang sengaja rusak. Pemeriksa yang tidak pernah gagal tidak bisa dipercaya.`
+    },
+    {
+      petunjuk: `Pakai \`Path.rglob("*.py")\`, lalu gabungkan kelas dari semua berkas sebelum mencari hubungannya.`,
+      bahasa: 'python',
+      kode: `import ast, tempfile
+from pathlib import Path
+
+folder = Path(tempfile.mkdtemp())                    # ganti dengan Path("projekmu")
+(folder / "barang.py").write_text("class Barang:\\n    def __init__(self, nama):\\n        self.nama = nama\\n")
+(folder / "gudang.py").write_text("from barang import Barang\\n\\nclass Gudang:\\n    def terima(self, nama):\\n        self.isi = [Barang(nama)]\\n")
+(folder / "sub").mkdir()
+(folder / "sub" / "dingin.py").write_text("from gudang import Gudang\\n\\nclass GudangDingin(Gudang):\\n    suhu = 4\\n")
+
+kelas = {}
+for p in sorted(folder.rglob("*.py")):
+    if ".venv" in p.parts:
+        continue
+    for k in ast.walk(ast.parse(p.read_text("utf-8"))):
+        if isinstance(k, ast.ClassDef):
+            kelas[k.name] = (p.relative_to(folder).as_posix(), k)
+
+print("@startuml")
+for nama, (berkas, k) in kelas.items():
+    method = [f.name for f in k.body if isinstance(f, ast.FunctionDef) and f.name != "__init__"]
+    print(f"class {nama} {{ {'; '.join(m + '()' for m in method)} }}   ' {berkas}")
+for nama, (_, k) in kelas.items():
+    for b in k.bases:
+        if getattr(b, "id", "") in kelas:
+            print(b.id, "<|--", nama)
+    for t in sorted({n.func.id for n in ast.walk(k) if isinstance(n, ast.Call) and getattr(n.func, "id", "") in kelas}):
+        print(nama, "-->", t)
+print("@enduml")`,
+      keluaran: `@startuml
+class Barang {  }   ' barang.py
+class Gudang { terima() }   ' gudang.py
+class GudangDingin {  }   ' sub/dingin.py
+Gudang --> Barang
+Gudang <|-- GudangDingin
+@enduml`,
+      catatan: `Kelasnya harus dikumpulkan **dulu** dari semua berkas. Kalau hubungannya dicari sambil membaca, kelas yang ada di berkas berikutnya belum dikenal.
+
+Batasannya: dua kelas bernama sama di berkas berbeda akan saling menimpa.`
+    },
+    {
+      petunjuk: 'Pada satu saat, versi lama dan versi baru aplikasinya berjalan bersamaan. Keduanya harus bisa bekerja.',
+      jawab: `| Rilis | Basis data | Aplikasi |
+|---|---|---|
+| 1 | tambah kolom \`telepon\`, boleh kosong | menulis ke **keduanya**, membaca \`telp\` |
+| 2 | salin data lama ke \`telepon\`, sedikit demi sedikit | tetap menulis ke keduanya |
+| 3 | – | membaca \`telepon\`, tetap menulis ke keduanya |
+| 4 | – | hanya memakai \`telepon\` |
+| 5 | hapus kolom \`telp\` | – |
+
+**Kenapa tidak langsung** \`RENAME COLUMN\`: saat perintah itu selesai, aplikasi versi lama yang masih melayani pengguna langsung galat, karena mencari kolom yang sudah tidak ada. Kalau versi barunya bermasalah, kamu juga tidak bisa mundur.
+
+Dengan langkah di atas, setiap rilis bisa **dimundurkan satu langkah** tanpa kehilangan data.
+
+Rilis 5 ditunda beberapa hari sampai yakin, karena itu satu-satunya yang tidak bisa dibatalkan.
+
+Untuk aplikasi kecil yang boleh berhenti lima menit tengah malam, cara ini berlebihan. Ganti namanya langsung saja.`
+    },
+    {
+      petunjuk: 'Kapan sebuah kesalahan tidak bisa ditarik kembali, atau butuh izin orang lain sebelum dirilis?',
+      jawab: `**Contoh 1: perangkat lunak alat medis atau rem kendaraan.** Kesalahannya bisa mencelakai orang, dan versinya harus disetujui badan pengawas sebelum dipakai. Tidak ada gunanya memasang sepuluh kali sehari.
+
+**Contoh 2: aplikasi ponsel.** Setiap versi harus melewati peninjauan toko aplikasi, dan pengguna memasangnya kapan pun mereka mau. Versi yang sudah terpasang tidak bisa ditarik.
+
+**Contoh 3: tim yang ujinya masih sedikit.** Continuous deployment berarti ujilah yang menggantikan persetujuan manusia. Kalau ujinya lemah, yang otomatis adalah penyebaran bug.
+
+Di ketiga keadaan itu, continuous **delivery** tetap berguna: kodenya selalu siap dipasang, tetapi tombolnya ditekan manusia.`
+    }
   ]
 });
 
@@ -3387,5 +4601,89 @@ Kamu tidak tahu jamnya, tetapi tahu pos 3 kira-kira dua kali lebih berat dari po
     'Sisa backlog 75 poin, velocity 14, 18, dan 13. Berapa sprint lagi? Beri rentangnya.',
     'Hitung usaha dan waktu COCOMO dasar untuk proyek organik 32 KLOC.',
     'Pecah cerita "Sebagai penjual, saya ingin mengelola toko" menjadi empat cerita kecil.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa, apa, dan untuk apa. Lalu kriterianya harus bisa dijawab "ya" atau "tidak".',
+      jawab: `**1.** Sebagai anggota, saya ingin mencari buku menurut judul, supaya tahu apakah buku itu ada sebelum datang.
+
+- Dengan buku "Basis Data" yang tersedia 2, ketika saya mengetik "basis", maka buku itu muncul beserta tulisan "tersedia 2"
+- Dengan kata yang tidak cocok, ketika saya mencari, maka muncul "tidak ditemukan", bukan halaman kosong
+
+**2.** Sebagai anggota, saya ingin memperpanjang pinjaman dari ponsel, supaya tidak perlu datang hanya untuk itu.
+
+- Dengan pinjaman yang belum lewat tenggat, ketika saya menekan Perpanjang, maka tenggatnya mundur 7 hari
+- Dengan pinjaman yang sudah diperpanjang satu kali, ketika saya menekan Perpanjang, maka ditolak beserta alasannya
+
+**3.** Sebagai petugas, saya ingin melihat daftar pinjaman yang terlambat, supaya bisa menghubungi peminjamnya.
+
+- Dengan tiga pinjaman terlambat, ketika saya membuka halamannya, maka ketiganya tampil dari yang paling lama
+- Dengan pinjaman yang tenggatnya hari ini, ketika saya membuka halamannya, maka pinjaman itu **belum** muncul
+
+Kriteria yang paling berguna adalah yang menjawab "bagaimana kalau tidak?" Itulah yang biasanya terlupa.`
+    },
+    {
+      petunjuk: 'Bisakah kamu menulis uji untuk "cepat"? Bisakah kamu tahu kapan selesai?',
+      jawab: `| Huruf | Lolos? | Alasan |
+|---|---|---|
+| I | tidak | menyentuh seluruh aplikasi |
+| N | ya | |
+| V | sebagian | manfaatnya tidak ditulis |
+| E | **tidak** | tidak ada yang tahu berapa besar pekerjaannya |
+| S | **tidak** | tidak ada batasnya |
+| T | **tidak** | berapa detik itu "cepat"? |
+
+**Perbaikannya:** "Sebagai mahasiswa yang memakai paket data, saya ingin daftar tugas tampil dalam 2 detik, supaya bisa mengeceknya sambil berjalan."
+
+- Dengan 200 tugas dan jaringan 4G biasa, ketika saya membuka halaman, maka daftarnya tampil dalam **2 detik** di 95 dari 100 percobaan
+
+Kecepatan untuk **seluruh** aplikasi lebih cocok ditulis sebagai kebutuhan nonfungsional yang berlaku untuk semua cerita, bukan sebagai satu cerita.`
+    },
+    {
+      petunjuk: 'Bagi 75 dengan rata-ratanya, lalu ulangi dengan velocity terbaik dan terburuk. Bulatkan ke atas.',
+      jawab: `- Rata-rata: (14 + 18 + 13) / 3 = **15**, jadi 75 / 15 = **5 sprint**
+- Terbaik: 75 / 18 = 4,17, dibulatkan menjadi **5 sprint**
+- Terburuk: 75 / 13 = 5,77, dibulatkan menjadi **6 sprint**
+
+Jawabannya: **5 sampai 6 sprint**.
+
+Dibulatkan ke atas, karena sprint yang terisi seperlima pun tetap memakan satu sprint penuh.
+
+Yang disampaikan ke klien adalah rentangnya. Dan sebutkan andaiannya: tidak ada cerita baru. Pada kenyataannya backlog hampir selalu bertambah, jadi kalau setiap sprint bertambah 3 poin, hitunglah dengan 15 − 3 = 12 poin bersih, menjadi 7 sprint.`
+    },
+    {
+      petunjuk: 'Usaha = 2,4 × 32^1,05. Pakai hasilnya untuk menghitung waktu.',
+      bahasa: 'python',
+      kode: `kloc = 32
+usaha = 2.4 * kloc ** 1.05
+waktu = 2.5 * usaha ** 0.38
+print(f"usaha   {usaha:.1f} orang-bulan")
+print(f"waktu   {waktu:.1f} bulan")
+print(f"orang   {usaha / waktu:.1f}")
+print(f"produktivitas {kloc * 1000 / usaha:.0f} baris per orang-bulan")
+dua = 2.4 * (2 * kloc) ** 1.05
+print(f"kalau 64 KLOC: {dua:.1f} orang-bulan, {dua / usaha:.2f} kali lipat")`,
+      keluaran: `usaha   91.3 orang-bulan
+waktu   13.9 bulan
+orang   6.6
+produktivitas 350 baris per orang-bulan
+kalau 64 KLOC: 189.1 orang-bulan, 2.07 kali lipat`,
+      catatan: `Jadi sekitar 6 sampai 7 orang selama 14 bulan.
+
+Baris terakhir menunjukkan arti pangkat 1,05: ukurannya dua kali, usahanya **lebih** dari dua kali.
+
+Model ini dibuat dari proyek tahun 1970-an. Pakai sebagai pembanding kasar, bukan sebagai janji.`
+    },
+    {
+      petunjuk: '"Mengelola" menyembunyikan banyak pekerjaan. Apa yang dilakukan penjual pertama kali?',
+      jawab: `1. Sebagai penjual, saya ingin **menambah barang** beserta harga dan fotonya, supaya pembeli bisa melihatnya.
+2. Sebagai penjual, saya ingin **mengubah stok** sebuah barang, supaya tidak ada yang membeli barang yang habis.
+3. Sebagai penjual, saya ingin **melihat pesanan yang belum dikirim**, supaya tahu apa yang harus dikemas hari ini.
+4. Sebagai penjual, saya ingin **menandai pesanan sudah dikirim** beserta nomor resinya, supaya pembeli berhenti bertanya.
+
+Setiap cerita bisa dirilis **sendiri** dan langsung berguna. Dengan cerita pertama saja, tokonya sudah bisa dipamerkan.
+
+Hindari memotong mendatar: "buat tabelnya", "buat API-nya", "buat tampilannya". Tidak ada satu pun yang bisa dipakai sampai ketiganya selesai.`
+    }
   ]
 });

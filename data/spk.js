@@ -459,6 +459,91 @@ Itulah kenapa SPK **mendukung**, bukan menggantikan. Ia tidak tahu dompetmu seti
     'Golongkan kriteria berikut sebagai benefit atau cost beserta alasannya: biaya kuliah, akreditasi, jarak dari rumah, jumlah alumni bekerja, lama masa studi.',
     'Buat matriks keputusan untuk memilih laptop dengan empat alternatif dan empat kriteria. Tentukan jenis dan bobot tiap kriteria.',
     'Jelaskan apa yang terjadi kalau kriteria harga salah digolongkan sebagai benefit, dan kenapa kesalahan ini sulit terdeteksi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanyakan: apakah ada prosedur pasti yang bisa ditulis sebagai program?',
+      jawab: `| Jenis | Ciri | Contoh |
+|---|---|---|
+| **Terstruktur** | prosedurnya pasti, bisa dijalankan program | menghitung gaji, menentukan kelulusan dari nilai |
+| **Semi-terstruktur** | sebagian bisa dihitung, sebagian butuh penilaian | memilih pemasok, memilih penerima beasiswa |
+| **Tidak terstruktur** | hampir semuanya penilaian dan pengalaman | memilih logo, menentukan arah perusahaan |
+
+**Wilayah SPK adalah yang semi-terstruktur.** Yang terstruktur cukup diserahkan ke program biasa. Yang tidak terstruktur belum punya bagian yang bisa dihitung.
+
+Pada pemilihan pemasok, komputer menghitung skornya, dan manusia menentukan kriteria serta bobotnya.`
+    },
+    {
+      petunjuk: 'Komputer menghitung. Siapa yang menentukan apa yang dihitung, dan siapa yang bertanggung jawab?',
+      jawab: `SPK memberi **peringkat beserta alasannya**. Keputusannya tetap diambil orang.
+
+**Tanggung jawab manusia:**
+
+- memilih kriteria dan bobotnya
+- menentukan alternatif mana yang dipertimbangkan
+- memperhatikan hal yang tidak ada di datanya, misalnya pemasok yang sedang bersengketa
+- menerima atau menolak sarannya, dan menanggung akibatnya
+
+**Kenapa ini penting:** "komputernya yang memilih" sering dipakai untuk menghindari tanggung jawab. Padahal hasilnya mengikuti bobot yang ditulis oleh orang.`
+    },
+    {
+      petunjuk: 'Intelligence, design, choice, implementation. Di mana perhitungan matriksnya terjadi?',
+      jawab: `1. **Intelligence**: mengenali masalahnya dan mengumpulkan data
+2. **Design**: menyusun alternatif dan kriterianya
+3. **Choice**: memilih salah satu
+4. **Implementation**: menjalankan keputusannya
+
+**SPK paling banyak membantu di tahap choice**, karena di situlah SAW, WP, TOPSIS, atau AHP menghitung peringkat.
+
+Ia juga membantu di tahap design, misalnya untuk mencoba "bagaimana kalau bobot harganya dinaikkan?"
+
+Yang paling sering menentukan mutu keputusannya adalah tahap **pertama**. Kalau masalahnya keliru dipahami, peringkat yang dihitung dengan teliti pun tidak ada gunanya.`
+    },
+    {
+      petunjuk: 'Benefit: makin besar makin baik. Cost: makin kecil makin baik. Baik untuk siapa?',
+      jawab: `| Kriteria | Jenis | Alasan |
+|---|---|---|
+| Biaya kuliah | **cost** | makin murah makin baik |
+| Akreditasi | **benefit** | makin tinggi makin baik, setelah diubah ke angka, misalnya Unggul = 4 |
+| Jarak dari rumah | **cost**, biasanya | makin dekat makin hemat |
+| Jumlah alumni bekerja | **benefit** | menunjukkan peluang kerja |
+| Lama masa studi | **cost** | makin cepat lulus makin baik |
+
+Jarak bergantung pada **orangnya**. Seseorang yang ingin merantau bisa menganggapnya benefit. Karena itu jenis kriteria harus ditanyakan kepada pengambil keputusan, bukan ditebak pembuat sistemnya.
+
+Untuk alumni, pakai **persentase**, bukan jumlah. Kalau jumlah, kampus besar selalu menang.`
+    },
+    {
+      petunjuk: 'Empat baris, empat kolom, satu jenis dan satu bobot untuk setiap kolom.',
+      jawab: `| Alternatif | Harga (juta) | RAM (GB) | Baterai (jam) | Berat (kg) |
+|---|---|---|---|---|
+| Laptop A | 8 | 8 | 7 | 1,6 |
+| Laptop B | 12 | 16 | 9 | 1,3 |
+| Laptop C | 10 | 16 | 5 | 2,1 |
+| Laptop D | 7 | 8 | 5 | 1,8 |
+| **Jenis** | cost | benefit | benefit | cost |
+| **Bobot** | 0,40 | 0,25 | 0,20 | 0,15 |
+
+**Tiga pemeriksaan:**
+
+- bobotnya berjumlah 1
+- setiap kolom memakai satu satuan yang sama
+- tidak ada alternatif yang kalah di semua kriteria. Di sini D hampir begitu, tetapi masih menang di harga
+
+Bobot 0,40 untuk harga adalah pendapat. Orang lain dengan anggaran longgar bisa menulis 0,20.`
+    },
+    {
+      petunjuk: 'Alternatif mana yang akan mendapat nilai 1 di kolom harga?',
+      jawab: `Yang **paling mahal** mendapat nilai harga tertinggi, sehingga peringkatnya terdorong ke arah yang keliru. Kalau bobot harganya besar, pilihan yang disarankan adalah yang termahal.
+
+**Kenapa sulit terdeteksi:**
+
+- programnya tetap berjalan dan semua angkanya sah, antara 0 dan 1
+- yang mahal sering memang bagus di kriteria lain, sehingga hasilnya **masuk akal**
+- tidak ada pesan galat yang menunjuk ke situ
+
+**Cara memeriksanya:** buat dua alternatif yang sama persis kecuali harganya. Yang lebih murah harus menang. Lakukan hal yang sama untuk setiap kriteria.`
+    }
   ]
 });
 
@@ -484,7 +569,7 @@ Perbedaan pokoknya, dan ini menentukan pilihan:
 
 Jadi pilih SAW kalau kriteria boleh saling menutupi, dan WP kalau **setiap** kriteria harus terpenuhi.
 
-Contohnya nyata: untuk memilih pemasok, nilai 100 dan 12 lebih buruk daripada 60 dan 60 — dan hanya WP yang menangkap itu.`,
+Contohnya ada di program di bawah: pemasok bernilai 100 dan 30 mengalahkan pemasok bernilai 60 dan 60 kalau dihitung dengan SAW, dan sebaliknya kalau dihitung dengan WP.`,
 
   feynman: {
     inti: `Bayangkan memilih HP dengan rapor. Setiap HP diberi nilai untuk kamera, baterai, dan harga. Karena satuannya berbeda (megapiksel, mAh, rupiah), semua nilai diubah dulu menjadi **skala 0 sampai 1**: yang terbaik di kriteria itu mendapat 1. Untuk harga, yang **termurah** yang mendapat 1.
@@ -551,7 +636,9 @@ Kadang itu memang yang diinginkan. Kalau tidak, geser seluruh nilainya, misalnya
 
 Sebutkan penanganan ini di laporanmu.` },
       { judul: 'Bandingkan keduanya pada kasus timpang',
-        isi: `Buat dua alternatif: satu seimbang dengan nilai 60 dan 60, satu timpang dengan 100 dan 12.
+        isi: `Buat tiga alternatif: satu seimbang dengan nilai 60 dan 60, satu timpang dengan 100 dan 30, dan satu pesaing dengan 15 dan 100.
+
+Pesaingnya diperlukan. Kalau alternatifnya hanya dua dan bobotnya sama, SAW dan WP selalu memilih pemenang yang sama.
 
 SAW akan memilih yang timpang; WP akan memilih yang seimbang.
 
@@ -768,14 +855,16 @@ for i, (nama, v) in enumerate(sorted(hasil_wp, key=lambda x: -x[1]), 1):
 print("")
 print("--- SAW menutupi kelemahan, WP tidak ---")
 
-# Dua alternatif buatan:
-#   Seimbang : bagus merata
-#   Timpang  : sangat unggul di satu hal, SANGAT LEMAH di satu hal
-UJI_ALT = ["Seimbang", "Timpang"]
+# Tiga alternatif buatan:
+#   Seimbang : cukup merata
+#   Timpang  : sangat unggul di satu hal, LEMAH di hal lain
+#   Pesaing  : kebalikan Timpang, menentukan nilai maksimum K2
+UJI_ALT = ["Seimbang", "Timpang", "Pesaing"]
 UJI_KRI = [("K1", 0.5, "benefit"), ("K2", 0.5, "benefit")]
 UJI_MAT = [
     [60, 60],     # Seimbang
-    [100, 12],    # Timpang: unggul di K1, sangat lemah di K2
+    [100, 30],    # Timpang: unggul di K1, lemah di K2
+    [15, 100],    # Pesaing: unggul di K2, sangat lemah di K1
 ]
 
 def hitung_dua(matriks, kriteria, alternatif):
@@ -802,8 +891,8 @@ def hitung_dua(matriks, kriteria, alternatif):
 hitung_dua(UJI_MAT, UJI_KRI, UJI_ALT)
 
 print("")
-print("  SAW  : Timpang MENANG -- nilai 100 menutupi nilai 12")
-print("  WP   : Seimbang MENANG -- nilai 12 menyeret hasil turun")
+print("  SAW  : Timpang MENANG -- nilai 100 menutupi nilai 30")
+print("  WP   : Seimbang MENANG -- nilai 30 menyeret hasil turun")
 print("")
 print("  Perkalian menghukum kelemahan; penjumlahan memaafkannya.")
 print("  Pilih SAW kalau kriteria boleh saling menutupi.")
@@ -860,11 +949,12 @@ print("  (misalnya tambah 1), atau pakai SAW.")`
 
 --- SAW menutupi kelemahan, WP tidak ---
   alternatif nilai               SAW         WP
-  Seimbang   [60, 60]         0.8000     0.6340
-  Timpang    [100, 12]        0.6000     0.3660
+  Seimbang   [60, 60]         0.6000     0.3909
+  Timpang    [100, 30]        0.6500     0.3568
+  Pesaing    [15, 100]        0.5750     0.2523
 
-  SAW  : Timpang MENANG -- nilai 100 menutupi nilai 12
-  WP   : Seimbang MENANG -- nilai 12 menyeret hasil turun
+  SAW  : Timpang MENANG -- nilai 100 menutupi nilai 30
+  WP   : Seimbang MENANG -- nilai 30 menyeret hasil turun
 
   Perkalian menghukum kelemahan; penjumlahan memaafkannya.
   Pilih SAW kalau kriteria boleh saling menutupi.
@@ -946,9 +1036,106 @@ Itu bukan kesalahan; itu sifat bentuk pecahannya. Tetapi kamu perlu tahu, supaya
     'Tuliskan rumus normalisasi SAW untuk benefit dan cost, lalu jelaskan kenapa posisi min dan max dibalik pada cost.',
     'Hitung matriks ternormalisasi SAW untuk kolom harga bernilai 20, 25, 28, dan 30 juta. Jelaskan kenapa jaraknya menyempit di ujung mahal.',
     'Tuliskan tiga langkah metode WP, dan jelaskan kenapa kriteria cost diberi pangkat negatif alih-alih dibalik nilainya.',
-    'Untuk dua alternatif bernilai [60, 60] dan [100, 12] dengan bobot sama, hitung skor SAW dan WP-nya. Jelaskan kenapa pemenangnya berbeda.',
+    'Untuk tiga alternatif bernilai [60, 60], [100, 30], dan [15, 100] dengan bobot sama, hitung skor SAW dan WP-nya. Jelaskan kenapa pemenangnya berbeda.',
     'Jelaskan apa yang terjadi kalau salah satu kriteria bernilai nol pada WP, dan sebutkan dua cara menanganinya.',
     'Kerjakan kasus pemilihan pemasok di materi ini, lalu geser bobot harga dari 0,35 menjadi 0,50 dan periksa apakah pemenangnya berubah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Nilai terbaik harus menjadi 1. Untuk cost, yang terbaik adalah yang terkecil.',
+      jawab: `- **Benefit**: r = x / max
+- **Cost**: r = min / x
+
+**Kenapa dibalik:** setelah dinormalisasi, 1 harus berarti "terbaik" di **semua** kolom, supaya bisa dijumlahkan.
+
+Untuk harga 20, 25, dan 40: kalau dipakai x / max, yang 40 mendapat 1. Yang termahal malah dianggap terbaik. Dengan min / x, yang 20 mendapat 1 dan yang 40 mendapat 0,5.`
+    },
+    {
+      petunjuk: 'Bagi 20 dengan setiap harga.',
+      jawab: `| Harga | r = 20 / x | Selisih dari sebelumnya |
+|---|---|---|
+| 20 | 1,0000 | |
+| 25 | 0,8000 | 0,2000 untuk selisih 5 juta |
+| 28 | 0,7143 | 0,0857 untuk selisih 3 juta |
+| 30 | 0,6667 | 0,0476 untuk selisih 2 juta |
+
+Per satu juta, penurunannya 0,040, lalu 0,029, lalu 0,024.
+
+**Kenapa menyempit:** min / x berbentuk lengkungan, bukan garis lurus. Tambahan satu juta pada barang 20 juta adalah 5 persen, sedangkan pada barang 100 juta hanya 1 persen.
+
+Kalau kamu ingin setiap juta dihitung sama, pakai rumus lain: (max − x) / (max − min). Sebutkan di laporan rumus mana yang dipakai, karena hasilnya bisa berbeda.`
+    },
+    {
+      petunjuk: 'Perbaiki bobot, hitung S, hitung V.',
+      jawab: `1. **Perbaiki bobot** supaya berjumlah 1: w = w / Σw
+2. **Hitung S**: kalikan semua nilai yang dipangkatkan bobotnya, S = Π x^w, dengan w negatif untuk cost
+3. **Hitung V**: V = S / ΣS
+
+**Kenapa pangkat negatif:** x⁻ʷ sama dengan 1 / xʷ, jadi pembaliknya terjadi sendiri. Harga 25 dengan bobot 0,35 menjadi 25^−0,35 = 0,324, sedangkan harga 20 menjadi 0,350. Yang murah mendapat faktor lebih besar.
+
+Keuntungannya, tidak perlu mencari nilai min atau max. WP bisa memakai nilai aslinya, walaupun satuannya berbeda-beda.`
+    },
+    {
+      petunjuk: 'Untuk SAW, bagi setiap kolom dengan 100. Untuk WP, akar dari hasil kalinya.',
+      jawab: `| Alternatif | SAW | S pada WP | V |
+|---|---|---|---|
+| Seimbang [60, 60] | 0,5 × 0,60 + 0,5 × 0,60 = 0,600 | √3600 = 60,0 | **0,391** |
+| Timpang [100, 30] | 0,5 × 1,00 + 0,5 × 0,30 = **0,650** | √3000 = 54,8 | 0,357 |
+| Pesaing [15, 100] | 0,5 × 0,15 + 0,5 × 1,00 = 0,575 | √1500 = 38,7 | 0,252 |
+
+SAW memilih **Timpang**, WP memilih **Seimbang**.
+
+**Kenapa berbeda:** pada penjumlahan, kelebihan 40 di K1 menutupi kekurangan 30 di K2. Pada perkalian, yang dihitung adalah **perbandingannya**. Turun dari 60 ke 30 berarti tinggal separuh, sedangkan naik dari 60 ke 100 hanya 1,67 kali.
+
+**Catatan yang menarik:** kalau hanya ada Seimbang dan Timpang, SAW dan WP dengan bobot sama **selalu sepakat**. Nilai maksimum kolom kedua menjadi 60, bukan 100, sehingga kekurangan Timpang terlihat lebih besar. Jadi hasil SAW juga dipengaruhi oleh siapa saja yang ikut dibandingkan.`
+    },
+    {
+      petunjuk: 'Apa hasil mengalikan sederet angka kalau salah satunya nol?',
+      jawab: `Seluruh S menjadi **nol**, sebagus apa pun kriteria lainnya. Kalau yang nol adalah kriteria **cost**, akibatnya lain lagi: 0 dengan pangkat negatif berarti dibagi nol, dan programnya galat.
+
+**Dua cara menanganinya:**
+
+1. **Geser semua nilai di kolom itu**, misalnya ditambah 1. Lakukan untuk semua alternatif, bukan hanya yang nol, dan tulis di laporan. Pergeseran ini mengubah perbandingannya, jadi periksa apakah peringkatnya ikut berubah.
+2. **Ubah ke skala penilaian** 1 sampai 5, sehingga nilai terburuk adalah 1.
+
+Cara ketiga: biarkan saja, kalau nol memang berarti "tidak memenuhi syarat". Tetapi lebih jujur menulisnya sebagai **syarat wajib** dan menggugurkannya sebelum perhitungan.`
+    },
+    {
+      petunjuk: 'Setelah harga menjadi 0,50, bagi sisanya 0,50 sebanding bobot lama.',
+      bahasa: 'python',
+      kode: `ALT = ["Alfa", "Beta", "Gama", "Delta"]
+X = [[25, 4, 30, 90], [30, 5, 45, 95], [20, 3, 20, 80], [28, 4, 35, 88]]
+COST = [True, False, True, False]
+
+def saw(W):
+    kol = list(zip(*X))
+    return [sum(w * (min(k) / x if c else x / max(k)) for w, k, x, c in zip(W, kol, b, COST)) for b in X]
+
+def wp(W):
+    S = []
+    for b in X:
+        s = 1
+        for w, x, c in zip(W, b, COST):
+            s *= x ** (-w if c else w)
+        S.append(s)
+    return [s / sum(S) for s in S]
+
+lama = [0.35, 0.30, 0.15, 0.20]
+baru = [0.50] + [w * 0.50 / 0.65 for w in lama[1:]]
+print("bobot baru:", [round(w, 4) for w in baru])
+for nama, W in (("harga 0,35", lama), ("harga 0,50", baru)):
+    for metode in (saw, wp):
+        urut = sorted(zip(metode(W), ALT), reverse=True)
+        print(nama, metode.__name__.upper().ljust(3), " > ".join(f"{a} {v:.4f}" for v, a in urut))`,
+      keluaran: `bobot baru: [0.5, 0.2308, 0.1154, 0.1538]
+harga 0,35 SAW Gama 0.8484 > Alfa 0.8095 > Beta 0.8000 > Delta 0.7610
+harga 0,35 WP  Gama 0.2627 > Alfa 0.2552 > Beta 0.2435 > Delta 0.2386
+harga 0,50 SAW Gama 0.8834 > Alfa 0.8073 > Beta 0.7692 > Delta 0.7502
+harga 0,50 WP  Gama 0.2742 > Alfa 0.2547 > Delta 0.2356 > Beta 0.2355`,
+      catatan: `Pemenangnya **tidak berubah**, dan jaraknya malah melebar. Itu wajar: PT Gama adalah yang termurah, sehingga menaikkan bobot harga menguntungkannya.
+
+Pengujian yang lebih berguna adalah **menurunkan** bobot harga, karena di situlah kedudukan Gama terancam.`
+    }
   ]
 });
 
@@ -1485,6 +1672,85 @@ Kos yang tadinya kamu anggap mahal kini terlihat wajar. Peringkatnya bisa beruba
     'Jelaskan kenapa rumus nilai preferensi memakai D negatif di pembilang, dan apa yang terjadi kalau ditukar dengan D positif.',
     'Jelaskan kenapa mengukur jarak ke solusi ideal positif saja tidak cukup, dengan contoh dua alternatif berjarak sama.',
     'Jelaskan apa itu rank reversal pada TOPSIS, kenapa ia bisa terjadi, dan apa akibatnya bagi cara melaporkan hasil.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Normalisasi, bobot, ideal, jarak, preferensi. Rumus mana yang berbeda untuk cost?',
+      jawab: `1. **Normalisasi vektor**: r = x / √(Σx²)
+2. **Matriks terbobot**: y = w × r
+3. **Solusi ideal** positif dan negatif ← **di sini jenis benefit atau cost dipakai**
+4. **Jarak** ke kedua solusi ideal
+5. **Nilai preferensi**: V = D⁻ / (D⁻ + D⁺)
+
+Jenisnya hanya dipakai satu kali. Kalau keliru di langkah 3, tidak ada langkah lain yang memperbaikinya.`
+    },
+    {
+      petunjuk: 'Satu membagi dengan nilai terbaik, yang lain dengan panjang kolomnya.',
+      jawab: `| | SAW | TOPSIS |
+|---|---|---|
+| Pembagi | nilai max atau min | akar jumlah kuadrat |
+| Nilai terbaik menjadi | 1 | di bawah 1 |
+| Rumus cost | dibalik | **sama** dengan benefit |
+
+**Kenapa sama:** normalisasi TOPSIS hanya bertugas **menghilangkan satuan**. Harga 20 juta dan jarak 30 km menjadi angka yang sebanding. Ia tidak mengatakan mana yang baik.
+
+Arah baik dan buruk baru ditentukan di langkah 3, saat memilih min atau max sebagai titik ideal.
+
+Pada SAW kedua tugas itu dilakukan sekaligus dalam satu rumus, sehingga rumusnya harus dibedakan.`
+    },
+    {
+      petunjuk: 'Untuk harga, yang terbaik adalah yang terkecil. Ambil dari setiap kolom.',
+      jawab: `Misalkan matriks terbobotnya:
+
+| | Harga (cost) | Kualitas (benefit) |
+|---|---|---|
+| A1 | 0,20 | 0,15 |
+| A2 | 0,25 | 0,24 |
+| A3 | 0,31 | 0,18 |
+
+- **A⁺** = (0,20; 0,24): harga **terkecil** dan kualitas **terbesar**
+- **A⁻** = (0,31; 0,15): harga **terbesar** dan kualitas **terkecil**
+
+Tidak ada alternatif yang bernilai (0,20; 0,24). A⁺ memang hanya titik khayalan, gabungan nilai terbaik dari alternatif yang berbeda.`
+    },
+    {
+      petunjuk: 'Makin jauh dari yang terburuk, makin baik. Coba masukkan alternatif yang sama persis dengan yang terbaik.',
+      jawab: `Alternatif terbaik punya D⁺ = 0, sehingga V = D⁻ / (D⁻ + 0) = **1**. Alternatif terburuk punya D⁻ = 0, sehingga V = **0**. Jadi nilai besar berarti baik.
+
+Kalau ditukar menjadi V = D⁺ / (D⁻ + D⁺), hasilnya tepat 1 − V. **Peringkatnya terbalik seluruhnya**: yang terburuk mendapat nilai 1.
+
+Ini tidak merusak apa-apa kalau diurutkan dari yang terkecil. Bahayanya kalau rumusnya ditukar, tetapi pengurutannya tidak.`
+    },
+    {
+      petunjuk: 'Gambar dua titik pada jarak yang sama dari titik terbaik, tetapi di arah yang berbeda.',
+      bahasa: 'python',
+      kode: `from math import dist
+
+terbaik, terburuk = (1.0, 1.0), (0.2, 0.0)
+for nama, p in (("P", (0.4, 1.0)), ("Q", (1.0, 0.4))):
+    dp, dn = dist(p, terbaik), dist(p, terburuk)
+    print(f"{nama} {p}: D+ {dp:.3f}, D- {dn:.3f}, V {dn / (dn + dp):.3f}")`,
+      keluaran: `P (0.4, 1.0): D+ 0.600, D- 1.020, V 0.630
+Q (1.0, 0.4): D+ 0.600, D- 0.894, V 0.599`,
+      catatan: `Kedua alternatif berjarak sama, 0,6, dari yang terbaik. Kalau hanya D⁺ yang dilihat, keduanya seri.
+
+P lebih jauh dari yang terburuk, sehingga menang. P sempurna di kriteria kedua, yang jarak terbaik ke terburuknya 1,0. Q sempurna di kriteria pertama, yang jaraknya hanya 0,8.
+
+Jarak kedua itu memecah seri, dan memperhitungkan seberapa buruk keadaan bisa terjadi di setiap kriteria.`
+    },
+    {
+      petunjuk: 'Titik ideal dibuat dari alternatif yang ikut dibandingkan. Apa yang terjadi kalau pesertanya bertambah?',
+      jawab: `**Rank reversal** berarti urutan dua alternatif berbalik karena alternatif **lain** ditambahkan atau dibuang, padahal keduanya sendiri tidak berubah.
+
+**Kenapa bisa terjadi:** pembagi normalisasi dan titik idealnya dihitung dari **semua** alternatif. Alternatif baru yang sangat buruk menggeser A⁻, dan jarak setiap alternatif ke sana berubah dengan kadar yang berbeda.
+
+**Akibatnya untuk laporan:**
+
+- tulis daftar lengkap alternatif yang dibandingkan, karena hasilnya hanya berlaku untuk daftar itu
+- buang lebih dulu alternatif yang tidak memenuhi syarat, **sebelum** menghitung
+- jangan menulis "A lebih baik dari B" secara mutlak, tetapi "di antara keempat calon ini, A di atas B"
+- hitung ulang kalau daftarnya berubah, dan periksa apakah pemenangnya masih sama`
+    }
   ]
 });
 
@@ -1965,6 +2231,197 @@ Itulah CR. Ia tidak tahu berat sebenarnya buah-buahan itu, tetapi ia tahu kapan 
     'Hitung berapa perbandingan yang dibutuhkan untuk 12 kriteria dalam satu matriks, lalu rancang hierarki tiga aspek yang mengurangi jumlah itu.',
     'Jelaskan dengan kata-katamu sendiri kenapa bobot AHP adalah eigenvector matriks perbandingannya.',
     'Jelaskan kenapa mengubah isi matriks sendiri sampai CR di bawah 0,1 merusak tujuan AHP.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cukup jawab tiga pertanyaan "mana yang lebih penting, dan berapa kali lipat?" Sisanya kebalikannya.',
+      jawab: `Pendapatmu boleh berbeda. Contohnya: harga 2 kali lebih penting dari performa, harga 4 kali lebih penting dari baterai, dan performa 3 kali lebih penting dari baterai.
+
+| | Harga | Performa | Baterai |
+|---|---|---|---|
+| Harga | 1 | 2 | 4 |
+| Performa | 1/2 | 1 | 3 |
+| Baterai | 1/4 | 1/3 | 1 |
+
+Hanya tiga angka di atas diagonal yang ditanyakan. Diagonalnya selalu 1, dan bagian bawahnya kebalikannya.
+
+Perhatikan: 2 × 3 = 6, sedangkan yang ditulis untuk harga dan baterai adalah 4. Jadi matriks ini sedikit tidak konsisten, dan itu wajar.`
+    },
+    {
+      petunjuk: 'Bagi setiap kolom dengan jumlahnya, lalu rata-ratakan setiap baris.',
+      jawab: `**Dengan tangan:** jumlah kolomnya 1,75; 3,333; dan 8.
+
+| | Harga | Performa | Baterai | Rata-rata |
+|---|---|---|---|---|
+| Harga | 0,5714 | 0,6000 | 0,5000 | **0,5571** |
+| Performa | 0,2857 | 0,3000 | 0,3750 | **0,3202** |
+| Baterai | 0,1429 | 0,1000 | 0,1250 | **0,1226** |`,
+      bahasa: 'python',
+      kode: `A = [[1, 2, 4], [1/2, 1, 3], [1/4, 1/3, 1]]
+n = 3
+jumlah = [sum(b[j] for b in A) for j in range(n)]
+print("rata-rata kolom:", [round(sum(A[i][j] / jumlah[j] for j in range(n)) / n, 4) for i in range(n)])
+
+w = [1 / n] * n
+for putaran in range(1, 21):
+    w = [sum(a * x for a, x in zip(b, w)) for b in A]
+    w = [x / sum(w) for x in w]
+    if putaran in (1, 2, 3, 20):
+        print(f"putaran {putaran:>2}: {[round(x, 4) for x in w]}")`,
+      keluaran: `rata-rata kolom: [0.5571, 0.3202, 0.1226]
+putaran  1: [0.535, 0.3439, 0.121]
+putaran  2: [0.5595, 0.3194, 0.1211]
+putaran  3: [0.5586, 0.3195, 0.122]
+putaran 20: [0.5584, 0.3196, 0.122]`,
+      catatan: 'Keduanya berbeda di angka ketiga. Power iteration sudah tidak bergerak lagi setelah beberapa putaran.'
+    },
+    {
+      petunjuk: 'Kalikan matriks dengan bobotnya, bagi setiap hasil dengan bobotnya, lalu rata-ratakan.',
+      bahasa: 'python',
+      kode: `A = [[1, 2, 4], [1/2, 1, 3], [1/4, 1/3, 1]]
+w = [1 / 3] * 3
+for _ in range(100):
+    w = [sum(a * x for a, x in zip(b, w)) for b in A]
+    w = [x / sum(w) for x in w]
+Aw = [sum(a * x for a, x in zip(b, w)) for b in A]
+lam = sum(p / q for p, q in zip(Aw, w)) / 3
+CI = (lam - 3) / 2
+print(f"lambda maks {lam:.4f}, CI {CI:.4f}, CR {CI / 0.58:.4f}")`,
+      keluaran: 'lambda maks 3.0183, CI 0.0091, CR 0.0158',
+      catatan: `**CR di bawah 0,1**, jadi penilaiannya cukup konsisten dan bobotnya boleh dipakai.
+
+Artinya, ketidakkonsistenanmu hanya sebagian kecil dari ketidakkonsistenan orang yang mengisi matriksnya secara acak.`
+    },
+    {
+      petunjuk: 'Buat A lebih penting dari B, B lebih penting dari C, lalu C lebih penting dari A.',
+      bahasa: 'python',
+      kode: `def cr(A):
+    w = [1 / 3] * 3
+    for _ in range(200):
+        w = [sum(a * x for a, x in zip(b, w)) for b in A]
+        w = [x / sum(w) for x in w]
+    lam = sum(sum(a * x for a, x in zip(b, w)) / wi for b, wi in zip(A, w)) / 3
+    return lam, (lam - 3) / 2 / 0.58
+
+lam, c = cr([[1, 3, 1/2], [1/3, 1, 4], [2, 1/4, 1]])
+print(f"lambda maks {lam:.3f}, CR {c:.2f}")`,
+      keluaran: 'lambda maks 4.231, CR 1.06',
+      catatan: `Isinya: harga 3 kali performa, performa 4 kali baterai, tetapi baterai 2 kali harga. Seperti batu, gunting, dan kertas: tidak ada pemenang yang jelas.
+
+CR-nya di atas 1, artinya lebih buruk daripada mengisi secara acak. Bobotnya tetap keluar, dan justru itu bahayanya. Tanpa memeriksa CR, orang akan memakainya.`
+    },
+    {
+      petunjuk: 'Setiap isi adalah perbandingan dua bobot. Jumlahkan satu baris dari A × w.',
+      bahasa: 'python',
+      kode: `w = [0.5, 0.3, 0.2]
+A = [[a / b for b in w] for a in w]
+for b in A:
+    print([round(x, 3) for x in b])
+Aw = [sum(x * y for x, y in zip(b, w)) for b in A]
+print("A x w =", [round(x, 3) for x in Aw], " dibagi w =", [round(x / y, 3) for x, y in zip(Aw, w)])`,
+      keluaran: `[1.0, 1.667, 2.5]
+[0.6, 1.0, 1.5]
+[0.4, 0.667, 1.0]
+A x w = [1.5, 0.9, 0.6]  dibagi w = [3.0, 3.0, 3.0]`,
+      catatan: `**Buktinya:** baris ke-i dari A × w adalah Σⱼ (wᵢ / wⱼ) × wⱼ = Σⱼ wᵢ = 3wᵢ.
+
+Jadi A × w = **3w**, tepat. Itulah arti λ = 3 = n.
+
+λmaks tidak pernah kurang dari n. Makin tidak konsisten penilaiannya, makin jauh di atas n. Karena itu CI mengukur λmaks − n.`
+    },
+    {
+      petunjuk: 'Bandingkan setiap isi matriks dengan perbandingan bobot yang dihasilkan. Yang paling jauh bedanya dicurigai.',
+      bahasa: 'python',
+      kode: `def hitung(A):
+    w = [1 / 3] * 3
+    for _ in range(200):
+        w = [sum(a * x for a, x in zip(b, w)) for b in A]
+        w = [x / sum(w) for x in w]
+    lam = sum(sum(a * x for a, x in zip(b, w)) / wi for b, wi in zip(A, w)) / 3
+    return w, (lam - 3) / 2 / 0.58
+
+NAMA = ["harga", "performa", "baterai"]
+A = [[1, 3, 1/2], [1/3, 1, 4], [2, 1/4, 1]]
+w, c = hitung(A)
+print(f"CR awal {c:.2f}")
+for i in range(3):
+    for j in range(i + 1, 3):
+        s = A[i][j] * w[j] / w[i]
+        print(f"  {NAMA[i]} : {NAMA[j]} ditulis {A[i][j]:g}, menyimpang {max(s, 1 / s):.2f} kali")
+for i, j, baru in ((0, 1, 1/8), (1, 2, 1/6), (0, 2, 12)):
+    B = [b[:] for b in A]
+    B[i][j], B[j][i] = baru, 1 / baru
+    print(f"kalau {NAMA[i]} : {NAMA[j]} diganti {baru:.3g}, CR {hitung(B)[1]:.2f}")`,
+      keluaran: `CR awal 1.06
+  harga : performa ditulis 3, menyimpang 2.88 kali
+  harga : baterai ditulis 0.5, menyimpang 2.88 kali
+  performa : baterai ditulis 4, menyimpang 2.88 kali
+kalau harga : performa diganti 0.125, CR 0.00
+kalau performa : baterai diganti 0.167, CR 0.00
+kalau harga : baterai diganti 12, CR 0.00`,
+      catatan: `Untuk matriks 3 × 3, ketiga simpangannya **sama besar**. Satu sel mana pun bisa disalahkan, dan mengganti salah satunya membuat CR menjadi nol. Jadi program tidak bisa tahu sel mana yang keliru.
+
+Yang masuk akal adalah **bertanya lagi** kepada penilainya. Di sini, "baterai lebih penting dari harga" bertentangan dengan dua jawaban lain yang searah, jadi tanyakan itu lebih dulu.
+
+Angka 12 juga menunjukkan hal lain: skala Saaty hanya sampai 9. Jadi kemungkinan jawaban yang lain pun terlalu tinggi.`
+    },
+    {
+      petunjuk: 'Pakai bobot 0,3659, 0,2778, 0,1238, dan 0,2326.',
+      bahasa: 'python',
+      kode: `ALT = ["Alfa", "Beta", "Gama", "Delta"]
+X = [[25, 4, 30, 90], [30, 5, 45, 95], [20, 3, 20, 80], [28, 4, 35, 88]]
+COST = [True, False, True, False]
+kol = list(zip(*X))
+for nama, W in (("bobot SAW", [0.35, 0.30, 0.15, 0.20]), ("bobot AHP", [0.3659, 0.2778, 0.1238, 0.2326])):
+    skor = [sum(w * (min(k) / x if c else x / max(k)) for w, k, x, c in zip(W, kol, b, COST)) for b in X]
+    print(nama, " > ".join(f"{a} {v:.4f}" for v, a in sorted(zip(skor, ALT), reverse=True)))`,
+      keluaran: `bobot SAW Gama 0.8484 > Alfa 0.8095 > Beta 0.8000 > Delta 0.7610
+bobot AHP Gama 0.8523 > Alfa 0.8179 > Beta 0.8094 > Delta 0.7698`,
+      catatan: `Urutannya **sama persis**. Bobot AHP hanya sedikit berbeda dari bobot yang ditulis langsung, jadi ini tidak mengejutkan.
+
+Nilai tambah AHP di sini bukan pada hasilnya, tetapi pada **alasannya**. "0,3659 karena harga dinilai 3 kali lebih penting dari jarak" lebih mudah dipertanggungjawabkan daripada "0,35 karena kira-kira segitu".`
+    },
+    {
+      petunjuk: 'Banyaknya pasangan dari n hal adalah n(n − 1)/2.',
+      jawab: `Untuk 12 kriteria: 12 × 11 / 2 = **66 perbandingan**. Tidak ada orang yang bisa menjawab 66 pertanyaan dengan teliti.
+
+**Hierarki tiga aspek**, masing-masing 4 kriteria:
+
+| Aspek | Kriteria |
+|---|---|
+| Biaya | harga, ongkos kirim, syarat bayar, garansi |
+| Mutu | kualitas, konsistensi, sertifikat, tingkat cacat |
+| Layanan | ketepatan, jarak, tanggapan, kelengkapan |
+
+- membandingkan 3 aspek: 3 pertanyaan
+- di dalam setiap aspek: 4 × 3 / 2 = 6 pertanyaan, dikali 3 aspek menjadi 18
+
+Totalnya **21 pertanyaan**, kurang dari sepertiga semula.
+
+Bobot akhirnya bobot aspek dikali bobot di dalam aspek. Kalau Biaya 0,5 dan harga 0,6 di dalamnya, bobot harga 0,30.
+
+Pertanyaannya juga lebih mudah dijawab, karena yang dibandingkan sejenis.`
+    },
+    {
+      petunjuk: 'Kalikan matriks dengan bobot yang benar. Apa yang terjadi pada bobotnya?',
+      jawab: `Bayangkan bobot yang sebenarnya w. Isi matriks di baris harga adalah "harga dibanding setiap kriteria lain".
+
+Kalikan setiap perbandingan itu dengan bobot kriteria lainnya. "Harga 2 kali performa" dikali bobot performa menghasilkan bobot harga. "Harga 4 kali baterai" dikali bobot baterai juga menghasilkan **bobot harga**. Jadi setiap kriteria memberi satu "kesaksian" tentang bobot harga, dan menjumlahkannya memberi n kali bobot harga.
+
+Artinya A × w = n × w. Matriksnya hanya **memperpanjang** w tanpa mengubah arahnya. Vektor yang diperlakukan begitu disebut **eigenvector**.
+
+Kalau penilaiannya tidak konsisten, kesaksiannya berbeda-beda. Eigenvector utama adalah bobot yang paling cocok dengan semua kesaksian itu sekaligus.`
+    },
+    {
+      petunjuk: 'CR mengukur kejujuran jawabannya. Apa yang diukur kalau jawabannya kamu ubah?',
+      jawab: `Matriks itu berisi **pendapat pengambil keputusan**. CR yang tinggi memberi tahu bahwa pendapat itu saling bertentangan, mungkin karena pertanyaannya tidak dipahami.
+
+Kalau kamu mengubah angkanya sendiri sampai CR turun, yang tertulis bukan lagi pendapat mereka, tetapi **pendapatmu** yang diberi nama mereka. CR-nya bagus, dan bobotnya tidak berarti.
+
+Itu seperti menurunkan angka di termometer supaya pasien terlihat sembuh.
+
+**Yang benar:** tunjukkan pasangan yang paling bertentangan kepada penilainya, tanyakan lagi, dan catat jawaban sebelum serta sesudahnya di laporan. Kalau setelah ditanya mereka tetap pada jawabannya, laporkan CR yang tinggi itu apa adanya.`
+    }
   ]
 });
 
@@ -2404,6 +2861,171 @@ Sebelum memakai metode ini, tanyakan: apakah yang kucari lebih mirip ukuran sepa
     'Hitung bobot aspek Teknis dan Sikap dengan AHP dari satu perbandingan berpasangan pilihanmu, lalu pakai di Profile Matching.',
     'Jelaskan kenapa nilai akhir tertinggi yang mungkin dalam Profile Matching selalu 5.',
     'Bandingkan peringkat lima kandidat dengan Profile Matching dan dengan SAW yang menganggap semua faktor benefit.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung lima GAP, ubah menjadi bobot, lalu rata-ratakan inti dan pendukung per aspek.',
+      jawab: `| Faktor | Nilai | Target | GAP | Bobot |
+|---|---|---|---|---|
+| Nilai mata kuliah (inti) | 5 | 4 | +1 | 4,5 |
+| Tes koding (inti) | 4 | 4 | 0 | 5 |
+| Pengalaman (pendukung) | 4 | 3 | +1 | 4,5 |
+| Komunikasi (inti) | 4 | 4 | 0 | 5 |
+| Kedisiplinan (pendukung) | 3 | 3 | 0 | 5 |
+
+**Teknis:** NCF = (4,5 + 5) / 2 = 4,75. NSF = 4,5. Nilai = 0,6 × 4,75 + 0,4 × 4,5 = **4,65**
+
+**Sikap:** NCF = 5. NSF = 5. Nilai = **5,00**
+
+**Akhir:** 0,6 × 4,65 + 0,4 × 5,00 = 2,79 + 2,00 = **4,79**`
+    },
+    {
+      petunjuk: 'Target yang berubah menggeser semua GAP di kolom itu.',
+      bahasa: 'python',
+      kode: `BOBOT = {0: 5, 1: 4.5, -1: 4, 2: 3.5, -2: 3, 3: 2.5, -3: 2, 4: 1.5, -4: 1}
+K = {"A": [4, 4, 3, 4, 3], "B": [5, 5, 5, 3, 3], "C": [4, 3, 3, 4, 4], "D": [3, 4, 2, 5, 3], "E": [5, 4, 4, 4, 3]}
+
+def nilai(v, target, inti=0.6, teknis=0.6):
+    b = [BOBOT[x - t] for x, t in zip(v, target)]
+    t = inti * (b[0] + b[1]) / 2 + (1 - inti) * b[2]
+    s = inti * b[3] + (1 - inti) * b[4]
+    return teknis * t + (1 - teknis) * s
+
+for judul, target in (("koding 4", [4, 4, 3, 4, 3]), ("koding 5", [4, 5, 3, 4, 3])):
+    urut = sorted(((nilai(v, target), k) for k, v in K.items()), reverse=True)
+    print(judul, "  ".join(f"{k} {n:.3f}" for n, k in urut))`,
+      keluaran: `koding 4 A 5.000  E 4.790  C 4.740  D 4.460  B 4.220
+koding 5 A 4.820  E 4.610  C 4.560  B 4.310  D 4.280`,
+      catatan: `Kandidat B naik nilainya, karena tes kodingnya 5 kini tepat sasaran. Empat kandidat lain turun.
+
+**Tiga teratas tidak berubah**, tetapi B melewati D di urutan bawah. Setiap satu angka bobot GAP di faktor inti ini menggeser nilai akhir sebesar 0,6 × 0,6 × 1/2 = 0,18. Itu cukup untuk dua kandidat yang nilainya berdekatan, dan belum cukup untuk mengganti pemenangnya.`
+    },
+    {
+      petunjuk: 'Ganti 0,6 menjadi 0,7 di kedua aspek, lalu urutkan lagi.',
+      bahasa: 'python',
+      kode: `BOBOT = {0: 5, 1: 4.5, -1: 4, 2: 3.5, -2: 3, 3: 2.5, -3: 2, 4: 1.5, -4: 1}
+K = {"A": [4, 4, 3, 4, 3], "B": [5, 5, 5, 3, 3], "C": [4, 3, 3, 4, 4], "D": [3, 4, 2, 5, 3], "E": [5, 4, 4, 4, 3]}
+TARGET = [4, 4, 3, 4, 3]
+
+def nilai(v, inti):
+    b = [BOBOT[x - t] for x, t in zip(v, TARGET)]
+    return 0.6 * (inti * (b[0] + b[1]) / 2 + (1 - inti) * b[2]) + 0.4 * (inti * b[3] + (1 - inti) * b[4])
+
+for inti in (0.5, 0.6, 0.7, 0.8):
+    print(f"inti {inti:.0%}:", "  ".join(f"{k} {n:.3f}" for n, k in sorted(((nilai(v, inti), k) for k, v in K.items()), reverse=True)))`,
+      keluaran: `inti 50%: A 5.000  E 4.775  C 4.750  D 4.450  B 4.200
+inti 60%: A 5.000  E 4.790  C 4.740  D 4.460  B 4.220
+inti 70%: A 5.000  E 4.805  C 4.730  D 4.470  B 4.240
+inti 80%: A 5.000  E 4.820  C 4.720  D 4.480  B 4.260`,
+      catatan: '**Tidak berubah**, bahkan untuk 50 sampai 80 persen. Jadi keputusan ini tidak bergantung pada angka 60 : 40, dan itu layak ditulis di laporan.'
+    },
+    {
+      petunjuk: 'Kurangi satu dari setiap target, lalu lihat bobotnya di tabel GAP.',
+      jawab: `Kandidat F: 3, 3, 2, 3, 2. Semua GAP-nya **−1**, jadi semua bobotnya **4**.
+
+- Teknis: NCF 4, NSF 4, nilai 4
+- Sikap: NCF 4, NSF 4, nilai 4
+- **Akhir: 4,000**
+
+Kalau semua bobotnya sama, nilai akhirnya pasti sama dengan bobot itu, berapa pun porsinya, karena rata-rata dari angka yang sama adalah angka itu sendiri.
+
+F menjadi yang terakhir, di bawah B (4,220). Bandingkan dengan kandidat yang **lebih tinggi** satu poin di semua faktor: ia mendapat 4,5. Itu akibat dari tabel yang menghukum kekurangan lebih berat daripada kelebihan.`
+    },
+    {
+      petunjuk: 'GAP-nya bisa −9 sampai +9. Pertahankan aturan bahwa kekurangan dihukum sedikit lebih berat.',
+      jawab: 'Pola tabel aslinya: turun 1 untuk setiap langkah pasangan, dan GAP positif mendapat 0,5 lebih banyak daripada GAP negatif yang sama besarnya.',
+      bahasa: 'python',
+      kode: `def bobot(gap, terjauh=9):
+    """Bobot 5 di GAP 0, 1 di GAP terjauh ke bawah."""
+    langkah = 4 / terjauh
+    return 5 + langkah * gap if gap <= 0 else 5 - langkah * (gap - 0.5)
+
+print("skala 1-5 :", {g: round(bobot(g, 4), 2) for g in (0, 1, -1, 2, -2, 3, -3, 4, -4)})
+print("skala 1-10:", {g: round(bobot(g), 2) for g in range(0, -10, -1)})
+print("           ", {g: round(bobot(g), 2) for g in range(1, 10)})`,
+      keluaran: `skala 1-5 : {0: 5.0, 1: 4.5, -1: 4.0, 2: 3.5, -2: 3.0, 3: 2.5, -3: 2.0, 4: 1.5, -4: 1.0}
+skala 1-10: {0: 5.0, -1: 4.56, -2: 4.11, -3: 3.67, -4: 3.22, -5: 2.78, -6: 2.33, -7: 1.89, -8: 1.44, -9: 1.0}
+            {1: 4.78, 2: 4.33, 3: 3.89, 4: 3.44, 5: 3.0, 6: 2.56, 7: 2.11, 8: 1.67, 9: 1.22}`,
+      catatan: `Baris pertama memeriksa bahwa rumusnya menghasilkan tabel asli untuk skala 1 sampai 5.
+
+Pilihan lain: **pakai kelompok**. GAP 0 mendapat 5, GAP 1 sampai 2 mendapat 4,5, dan seterusnya. Itu lebih mudah dijelaskan, tetapi kandidat yang berbeda bisa mendapat nilai yang sama.`
+    },
+    {
+      petunjuk: 'Tentukan apa yang wajib dan apa yang hanya membantu. Untuk ketua, mana yang tidak boleh berlebihan?',
+      jawab: `| Aspek | Faktor | Target | Jenis |
+|---|---|---|---|
+| Kemampuan (0,5) | Mengatur jadwal | 4 | inti |
+| | Pengalaman panitia | 3 | pendukung |
+| | Mengelola anggaran | 3 | pendukung |
+| Sikap (0,5) | Komunikasi | 5 | inti |
+| | Membagi tugas | 4 | inti |
+| | Ketegasan | 3 | pendukung |
+
+**Kenapa ketegasan hanya 3:** ketua yang terlalu tegas membuat panitia sukarela mundur. Di sini profil ideal lebih tepat daripada "makin tinggi makin baik".
+
+**Pengalaman panitia 3**, supaya orang baru tetap punya kesempatan.
+
+Komunikasi bertarget 5, jadi tidak ada yang bisa melebihinya. Untuk faktor seperti itu, metode ini berlaku seperti benefit biasa.`
+    },
+    {
+      petunjuk: 'Cocok kalau "berlebihan" itu masalah. Tidak cocok kalau makin tinggi selalu makin baik.',
+      jawab: `**Cocok:** memilih petugas loket. Pekerjaannya butuh ketelitian dan kesabaran pada tingkat tertentu. Orang yang kemampuannya jauh di atas kebutuhan cenderung cepat bosan dan pindah.
+
+**Tidak cocok:** memilih pemasok. Harga yang lebih murah dari target bukan masalah, dan kualitas yang melebihi target juga tidak merugikan. Profile Matching akan menghukum keduanya. Pakai SAW atau TOPSIS.
+
+Ujinya satu pertanyaan: "Kalau ada calon yang **melebihi** target di semua faktor, apakah kamu kecewa?" Kalau tidak, jangan pakai metode ini.`
+    },
+    {
+      petunjuk: 'Untuk dua hal, bobotnya langsung terbaca dari satu perbandingan. Jumlahkan keduanya, lalu bagi.',
+      jawab: 'Misalkan Teknis dinilai **2 kali** lebih penting dari Sikap. Bobotnya 2/3 dan 1/3. Untuk matriks 2 × 2, penilaiannya selalu konsisten.',
+      bahasa: 'python',
+      kode: `BOBOT = {0: 5, 1: 4.5, -1: 4, 2: 3.5, -2: 3, 3: 2.5, -3: 2, 4: 1.5, -4: 1}
+K = {"A": [4, 4, 3, 4, 3], "B": [5, 5, 5, 3, 3], "C": [4, 3, 3, 4, 4], "D": [3, 4, 2, 5, 3], "E": [5, 4, 4, 4, 3]}
+
+def nilai(v, teknis):
+    b = [BOBOT[x - t] for x, t in zip(v, [4, 4, 3, 4, 3])]
+    return teknis * (0.6 * (b[0] + b[1]) / 2 + 0.4 * b[2]) + (1 - teknis) * (0.6 * b[3] + 0.4 * b[4])
+
+for kali in (1, 2, 1/2, 1/9):
+    teknis = kali / (kali + 1)
+    print(f"Teknis {kali:.3g} kali Sikap, bobot {teknis:.3f}:", "  ".join(f"{k} {n:.3f}" for n, k in sorted(((nilai(v, teknis), k) for k, v in K.items()), reverse=True)))`,
+      keluaran: `Teknis 1 kali Sikap, bobot 0.500: A 5.000  E 4.825  C 4.750  D 4.500  B 4.250
+Teknis 2 kali Sikap, bobot 0.667: A 5.000  E 4.767  C 4.733  D 4.433  B 4.200
+Teknis 0.5 kali Sikap, bobot 0.333: A 5.000  E 4.883  C 4.767  D 4.567  B 4.300
+Teknis 0.111 kali Sikap, bobot 0.100: A 5.000  E 4.965  C 4.790  D 4.660  B 4.370`,
+      catatan: 'Untuk 2 kali, peringkatnya sama dengan bobot 0,6 dan 0,4. Bahkan kalau Sikap yang dianggap 9 kali lebih penting, A dan E tetap di atas.'
+    },
+    {
+      petunjuk: 'Berapa bobot tertinggi di tabel GAP? Apa yang dilakukan rata-rata terhadap angka itu?',
+      jawab: `Bobot GAP tertinggi adalah **5**, yaitu untuk GAP 0. Semua langkah sesudahnya hanyalah **rata-rata berbobot**, dan rata-rata tidak pernah lebih besar dari angka terbesarnya.
+
+Jadi nilai akhirnya paling tinggi 5, dan hanya tercapai kalau **semua** GAP-nya nol, yaitu kandidat yang tepat seperti profil.
+
+Dengan alasan yang sama, nilai terendahnya **1**.
+
+Gunanya: hasil di luar 1 sampai 5 berarti ada bobot yang tidak berjumlah 1.`
+    },
+    {
+      petunjuk: 'Hitung SAW dengan semua faktor sebagai benefit. Siapa yang nilainya paling tinggi di mana-mana?',
+      bahasa: 'python',
+      kode: `BOBOT = {0: 5, 1: 4.5, -1: 4, 2: 3.5, -2: 3, 3: 2.5, -3: 2, 4: 1.5, -4: 1}
+K = {"A": [4, 4, 3, 4, 3], "B": [5, 5, 5, 3, 3], "C": [4, 3, 3, 4, 4], "D": [3, 4, 2, 5, 3], "E": [5, 4, 4, 4, 3]}
+W = [0.6 * 0.6 / 2, 0.6 * 0.6 / 2, 0.6 * 0.4, 0.4 * 0.6, 0.4 * 0.4]        # porsi yang sama dengan Profile Matching
+
+pm = {k: sum(w * BOBOT[x - t] for w, x, t in zip(W, v, [4, 4, 3, 4, 3])) for k, v in K.items()}
+maks = [max(c) for c in zip(*K.values())]
+saw = {k: sum(w * x / m for w, x, m in zip(W, v, maks)) for k, v in K.items()}
+for nama, h in (("Profile Matching", pm), ("SAW", saw)):
+    print(f"{nama:<17}", "  ".join(f"{k} {h[k]:.3f}" for k in sorted(h, key=lambda k: -h[k])))`,
+      keluaran: `Profile Matching  A 5.000  E 4.790  C 4.740  D 4.460  B 4.220
+SAW               B 0.864  E 0.828  C 0.748  A 0.744  D 0.708`,
+      catatan: `**B naik dari terakhir menjadi pertama**, dan A turun ke urutan keempat. Datanya sama. Yang berbeda hanya pertanyaannya:
+
+- Profile Matching: siapa yang paling **cocok** dengan lowongannya?
+- SAW: siapa yang paling **tinggi** nilainya?
+
+Jadi memilih metode sudah merupakan bagian dari keputusan.`
+    }
   ]
 });
 
@@ -2861,6 +3483,265 @@ Cara penilaian yang membandingkan setiap kos dengan "kos terbaik di setiap krite
     'Jelaskan kenapa menggeser bobot secara sebanding mempertahankan perbandingan di antara kriteria lain.',
     'Tulis satu paragraf kesimpulan laporan untuk kasus pemasok yang menyebut pemenang beserta batas kekokohannya.',
     'Terapkan analisis bobot kritis ke tugas atau projek SPK kelompokmu sendiri, lalu tentukan apakah pemenangnya kokoh.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung skor setiap alternatif saat bobot harganya diturunkan ke 0,30, 0,24, dan 0,20.',
+      jawab: `Bobot lain dibagi sebanding. Misalnya untuk harga 0,20: sisanya 0,80, dikali 0,30/0,65; 0,15/0,65; dan 0,20/0,65 menjadi 0,3692; 0,1846; 0,2462.
+
+Gama = 0,20 × 1 + 0,3692 × 0,6 + 0,1846 × 1 + 0,2462 × 0,8421 = **0,8134**
+
+Beta = 0,20 × 0,6667 + 0,3692 × 1 + 0,1846 × 0,4444 + 0,2462 × 1 = **0,8308**
+
+Jadi di 0,20 pemenangnya sudah berganti.`,
+      bahasa: 'python',
+      kode: `R = {"Alfa": [20/25, 4/5, 20/30, 90/95], "Beta": [20/30, 1, 20/45, 1], "Gama": [1, 3/5, 1, 80/95], "Delta": [20/28, 4/5, 20/35, 88/95]}
+W = [0.35, 0.30, 0.15, 0.20]
+
+def skor(b):
+    w = [b] + [x * (1 - b) / 0.65 for x in W[1:]]
+    return {k: sum(p * q for p, q in zip(w, r)) for k, r in R.items()}
+
+for b in (0.30, 0.24, 0.20):
+    s = skor(b)
+    print(b, {k: round(v, 4) for k, v in s.items()}, "->", max(s, key=s.get))
+
+b = 0.35
+while max(skor(b), key=skor(b).get) == "Gama":
+    b -= 0.0001
+print(f"bobot kritis harga: {b:.4f}")`,
+      keluaran: `0.3 {'Alfa': 0.8102, 'Beta': 0.8103, 'Gama': 0.8368, 'Delta': 0.7646} -> Gama
+0.24 {'Alfa': 0.8111, 'Beta': 0.8226, 'Gama': 0.8228, 'Delta': 0.7689} -> Gama
+0.2 {'Alfa': 0.8117, 'Beta': 0.8308, 'Gama': 0.8134, 'Delta': 0.7718} -> Beta
+bobot kritis harga: 0.2395`,
+      catatan: 'Dengan langkah 0,001 program di halaman ini melaporkan 0,239. Itu sesuai.'
+    },
+    {
+      petunjuk: 'Ganti langkahnya, lalu cari ke dua arah.',
+      bahasa: 'python',
+      kode: `import math
+
+X = [[25, 4, 30, 90], [30, 5, 45, 95], [20, 3, 20, 80], [28, 4, 35, 88]]
+W, COST, ALT = [0.35, 0.30, 0.15, 0.20], [1, 0, 1, 0], ["Alfa", "Beta", "Gama", "Delta"]
+
+def topsis(W):
+    kol = list(zip(*X))
+    Y = [[w * x / math.hypot(*c) for w, x, c in zip(W, b, kol)] for b in X]
+    ky = list(zip(*Y))
+    baik = [min(c) if t else max(c) for c, t in zip(ky, COST)]
+    buruk = [max(c) if t else min(c) for c, t in zip(ky, COST)]
+    return [math.dist(y, buruk) / (math.dist(y, buruk) + math.dist(y, baik)) for y in Y]
+
+def juara(j, b):
+    s = topsis([b if i == j else w * (1 - b) / (1 - W[j]) for i, w in enumerate(W)])
+    return ALT[s.index(max(s))]
+
+for j, nama in enumerate(("Harga", "Kualitas", "Jarak", "Ketepatan")):
+    for arah in (1, -1):
+        for k in range(1, 10000):
+            b = W[j] + arah * k * 0.0001
+            if not 0 < b < 1:
+                break
+            if juara(j, b) != "Gama":
+                print(f"{nama:<10} {W[j]:.2f} -> {b:.4f}  juara {juara(j, b)}")
+                break`,
+      keluaran: `Harga      0.35 -> 0.3379  juara Alfa
+Kualitas   0.30 -> 0.3086  juara Alfa
+Jarak      0.15 -> 0.1329  juara Alfa
+Ketepatan  0.20 -> 0.2597  juara Alfa`,
+      catatan: `Bobot kritis **Kualitas** ada di baris keduanya. Pergeserannya di bawah 0,01.
+
+Artinya, kalau seseorang berkata "kualitas 31 persen saja, bukan 30", pemenangnya berganti. Tidak ada orang yang bisa membedakan dua angka itu saat ditanya pendapatnya.`
+    },
+    {
+      petunjuk: 'Pakai pencarian yang sama untuk ketiga metode, lalu bandingkan pergeseran terkecilnya.',
+      bahasa: 'python',
+      kode: `import math
+
+X = [[25, 4, 30, 90], [30, 5, 45, 95], [20, 3, 20, 80], [28, 4, 35, 88]]
+W, COST, ALT = [0.35, 0.30, 0.15, 0.20], [1, 0, 1, 0], ["Alfa", "Beta", "Gama", "Delta"]
+KRI = ["Harga", "Kualitas", "Jarak", "Ketepatan"]
+
+def saw(W):
+    kol = list(zip(*X))
+    return [sum(w * (min(c) / x if t else x / max(c)) for w, c, x, t in zip(W, kol, b, COST)) for b in X]
+
+def wp(W):
+    return [math.prod(x ** (-w if t else w) for x, w, t in zip(b, W, COST)) for b in X]
+
+def topsis(W):
+    kol = list(zip(*X))
+    Y = [[w * x / math.hypot(*c) for w, x, c in zip(W, b, kol)] for b in X]
+    ky = list(zip(*Y))
+    baik = [min(c) if t else max(c) for c, t in zip(ky, COST)]
+    buruk = [max(c) if t else min(c) for c, t in zip(ky, COST)]
+    return [math.dist(y, buruk) / (math.dist(y, buruk) + math.dist(y, baik)) for y in Y]
+
+for metode in (saw, wp, topsis):
+    temuan = []
+    for j in range(4):
+        for arah in (1, -1):
+            for k in range(1, 1000):
+                b = W[j] + arah * k * 0.001
+                if not 0 < b < 1:
+                    break
+                s = metode([b if i == j else w * (1 - b) / (1 - W[j]) for i, w in enumerate(W)])
+                if s.index(max(s)) != 2:
+                    temuan.append((abs(b - W[j]), KRI[j], round(b, 3), ALT[s.index(max(s))]))
+                    break
+    print(f"{metode.__name__:<7}", " | ".join(f"{n} {b} {a}" for _, n, b, a in sorted(temuan)))
+    print(f"        pergeseran terkecil {min(temuan)[0]:.3f}")`,
+      keluaran: `saw     Kualitas 0.376 Beta | Jarak 0.068 Beta | Harga 0.239 Beta | Ketepatan 0.388 Beta
+        pergeseran terkecil 0.076
+wp      Kualitas 0.365 Alfa | Jarak 0.084 Alfa | Harga 0.252 Alfa | Ketepatan 0.359 Alfa
+        pergeseran terkecil 0.065
+topsis  Kualitas 0.309 Alfa | Harga 0.337 Alfa | Jarak 0.132 Alfa | Ketepatan 0.26 Alfa
+        pergeseran terkecil 0.009`,
+      catatan: 'Urutan kekokohannya: **SAW dan WP jauh lebih kokoh daripada TOPSIS** untuk data ini. Itu bukan sifat umum metodenya. Di data lain bisa terbalik, jadi selalu hitung.'
+    },
+    {
+      petunjuk: 'Tambahkan angka acak ke setiap bobot, bagi dengan jumlahnya, lalu hitung berapa kali Gama tetap menang.',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(2026)
+X = [[25, 4, 30, 90], [30, 5, 45, 95], [20, 3, 20, 80], [28, 4, 35, 88]]
+W, COST, ALT = [0.35, 0.30, 0.15, 0.20], [1, 0, 1, 0], ["Alfa", "Beta", "Gama", "Delta"]
+kol = list(zip(*X))
+
+def saw(W):
+    return [sum(w * (min(c) / x if t else x / max(c)) for w, c, x, t in zip(W, kol, b, COST)) for b in X]
+
+def topsis(W):
+    Y = [[w * x / math.hypot(*c) for w, x, c in zip(W, b, kol)] for b in X]
+    ky = list(zip(*Y))
+    baik = [min(c) if t else max(c) for c, t in zip(ky, COST)]
+    buruk = [max(c) if t else min(c) for c, t in zip(ky, COST)]
+    return [math.dist(y, buruk) / (math.dist(y, buruk) + math.dist(y, baik)) for y in Y]
+
+N, menang = 10_000, {"SAW": {}, "TOPSIS": {}}
+for _ in range(N):
+    w = [x + random.uniform(-0.05, 0.05) for x in W]
+    w = [x / sum(w) for x in w]
+    for nama, f in (("SAW", saw), ("TOPSIS", topsis)):
+        s = f(w)
+        a = ALT[s.index(max(s))]
+        menang[nama][a] = menang[nama].get(a, 0) + 1
+for nama, h in menang.items():
+    print(nama, {k: f"{v / N:.1%}" for k, v in sorted(h.items(), key=lambda t: -t[1])})`,
+      keluaran: `SAW {'Gama': '98.9%', 'Beta': '1.1%'}
+TOPSIS {'Gama': '63.5%', 'Alfa': '32.1%', 'Beta': '4.5%'}`,
+      catatan: `Untuk SAW, ragu-ragu sebesar 0,05 di setiap bobot **hampir tidak pernah** mengganti pemenangnya. Untuk TOPSIS, pemenangnya berganti di lebih dari sepertiga percobaan.
+
+Kalimat seperti "Gama menang di sekian persen dari 10.000 percobaan bobot" jauh lebih jujur daripada "Gama adalah yang terbaik".`
+    },
+    {
+      petunjuk: 'Alternatif baru hanya memengaruhi SAW lewat nilai min atau max kolom. Kolom mana yang menopang kemenangan Gama?',
+      bahasa: 'python',
+      kode: `X = {"Alfa": [25, 4, 30, 90], "Beta": [30, 5, 45, 95], "Gama": [20, 3, 20, 80], "Delta": [28, 4, 35, 88]}
+W, COST = [0.35, 0.30, 0.15, 0.20], [1, 0, 1, 0]
+
+def saw(X):
+    kol = list(zip(*X.values()))
+    s = {k: sum(w * (min(c) / x if t else x / max(c)) for w, c, x, t in zip(W, kol, b, COST)) for k, b in X.items()}
+    return "  ".join(f"{k} {v:.4f}" for k, v in sorted(s.items(), key=lambda t: -t[1]))
+
+print("semula          ", saw(X))
+print("tambah Zeta     ", saw({**X, "Zeta": [60, 1, 5, 60]}))`,
+      keluaran: `semula           Gama 0.8484  Alfa 0.8095  Beta 0.8000  Delta 0.7610
+tambah Zeta      Beta 0.7500  Gama 0.7359  Alfa 0.7345  Delta 0.6967  Zeta 0.4530`,
+      catatan: `Zeta sangat dekat (5 km), tetapi buruk di tiga hal lain. Ia sendiri berada di urutan terakhir. Tetapi jarak **terdekat** sekarang miliknya, sehingga nilai jarak Gama turun dari 1 menjadi 5/20 = 0,25. Kehilangan itu lebih besar daripada yang dialami Alfa dan Beta.
+
+**Kenapa harus unggul di suatu kriteria:** SAW hanya memakai alternatif lain melalui nilai **terbaik** di setiap kolom. Alternatif yang tidak unggul di mana pun tidak mengubah satu pun nilai terbaik, sehingga semua angka lama tetap sama.
+
+TOPSIS berbeda. Ia juga memakai nilai **terburuk** dan jumlah kuadrat, jadi alternatif yang buruk pun berpengaruh.`
+    },
+    {
+      petunjuk: 'Di rumus S, adakah angka milik alternatif lain?',
+      bahasa: 'python',
+      kode: `import math
+
+X = {"Alfa": [25, 4, 30, 90], "Beta": [30, 5, 45, 95], "Gama": [20, 3, 20, 80], "Delta": [28, 4, 35, 88]}
+W, COST = [0.35, 0.30, 0.15, 0.20], [1, 0, 1, 0]
+
+for judul, D in (("tanpa Epsilon ", X), ("dengan Epsilon", {**X, "Epsilon": [32, 3, 60, 75]})):
+    S = {k: math.prod(x ** (-w if t else w) for x, w, t in zip(b, W, COST)) for k, b in D.items()}
+    print(judul, "  ".join(f"{k} S={s:.4f} V={s / sum(S.values()):.4f}" for k, s in sorted(S.items(), key=lambda t: -t[1])))`,
+      keluaran: `tanpa Epsilon  Gama S=0.7469 V=0.2627  Alfa S=0.7255 V=0.2552  Beta S=0.6922 V=0.2435  Delta S=0.6783 V=0.2386
+dengan Epsilon Gama S=0.7469 V=0.2214  Alfa S=0.7255 V=0.2151  Beta S=0.6922 V=0.2052  Delta S=0.6783 V=0.2011  Epsilon S=0.5304 V=0.1572`,
+      catatan: `**Urutannya tidak berubah, dan tidak mungkin berubah.**
+
+S setiap alternatif hanya memakai nilai dan bobotnya sendiri. Lihat keluarannya: S milik Gama sama persis di kedua baris. Yang berubah hanya V, karena pembaginya bertambah. Semua V dibagi angka yang sama, jadi urutannya tetap.
+
+Karena itu WP **kebal terhadap rank reversal** akibat penambahan alternatif. Ini kelebihan WP yang jarang disebut.`
+    },
+    {
+      petunjuk: 'Kerjakan sampai langkah matriks terbobot dua kali, dengan empat lalu lima baris.',
+      bahasa: 'python',
+      kode: `import math
+
+X = [[25, 4, 30, 90], [30, 5, 45, 95], [20, 3, 20, 80], [28, 4, 35, 88]]
+W, COST = [0.35, 0.30, 0.15, 0.20], [1, 0, 1, 0]
+
+for judul, D in (("tanpa ", X), ("dengan", X + [[32, 3, 60, 75]])):
+    kol = list(zip(*D))
+    buruk = [w * (max(c) if t else min(c)) / math.hypot(*c) for w, c, t in zip(W, kol, COST)]
+    print(judul, [round(x, 4) for x in buruk])`,
+      keluaran: `tanpa  [0.2017, 0.1108, 0.1001, 0.0905]
+dengan [0.1833, 0.1039, 0.0997, 0.0781]`,
+      catatan: `Urutannya harga, kualitas, jarak, ketepatan.
+
+**Semuanya turun**, termasuk harga dan jarak yang nilai terburuknya justru makin buruk (30 ke 32 juta, dan 45 ke 60 km). Sebabnya, pembaginya ikut membesar karena ada satu baris lagi.
+
+Yang perlu dilihat adalah letaknya terhadap alternatif lain. Nilai jarak Gama turun dari 0,0445 menjadi 0,0332, sedangkan titik terburuknya hampir diam di 0,100. Jadi selisih keduanya melebar dari 0,056 menjadi 0,066.
+
+Jadi alternatif yang tidak akan pernah dipilih tetap menggeser alat ukurnya.`
+    },
+    {
+      petunjuk: 'Dua bobot dikalikan dengan angka yang sama. Apa yang terjadi pada hasil baginya?',
+      jawab: `Kalau bobot kriteria ke-j diubah dari wⱼ menjadi b, setiap bobot lain dikali dengan angka yang sama:
+
+\`faktor = (1 − b) / (1 − wⱼ)\`
+
+Untuk dua kriteria lain p dan q:
+
+\`(wₚ × faktor) / (w_q × faktor) = wₚ / w_q\`
+
+Faktornya tercoret, jadi perbandingannya **tetap**.
+
+**Contoh:** Kualitas 0,30 dan Jarak 0,15 berbanding 2 : 1. Kalau Harga dinaikkan ke 0,50, faktornya 0,50/0,65 = 0,769. Kualitas menjadi 0,2308 dan Jarak 0,1154. Perbandingannya masih 2 : 1.
+
+**Kenapa ini yang dipilih:** pengambil keputusan sudah berkata "kualitas dua kali lebih penting dari jarak". Kalau sisanya dibagi rata, pendapat itu ikut berubah, sehingga kita menguji dua hal sekaligus.`
+    },
+    {
+      petunjuk: 'Sebutkan pemenangnya, bobot yang dipakai, seberapa jauh boleh bergeser, dan apa yang belum pasti.',
+      jawab: `Contoh paragrafnya:
+
+"Dengan bobot harga 0,35, kualitas 0,30, jarak 0,15, dan ketepatan 0,20, PT Gama berada di peringkat pertama menurut SAW, WP, dan TOPSIS. Pada SAW, hasil ini bertahan selama bobot harga tidak turun di bawah kira-kira 0,24 dan bobot kualitas tidak naik di atas kira-kira 0,37. Pada TOPSIS, hasilnya tidak kokoh. Selisih PT Gama dan PT Alfa hanya 0,0087, dan kenaikan bobot kualitas dari 0,30 menjadi 0,31 sudah menggantinya. Kami menyarankan PT Gama, dengan catatan bahwa kualitasnya paling rendah di antara keempat pemasok. Kalau kualitas dianggap lebih penting dari yang tertulis di sini, PT Alfa dan PT Beta perlu dipertimbangkan."
+
+Kalimat terakhir itu yang paling berguna bagi pembacanya. Ia tahu **kapan** saran ini tidak berlaku.`
+    },
+    {
+      petunjuk: `Salin fungsi \`geser\` dari contoh kode, lalu ganti matriks dan bobotnya dengan datamu.`,
+      jawab: `Langkahnya:
+
+1. hitung peringkat dengan bobot aslimu
+2. untuk setiap kriteria, geser bobotnya naik dan turun dengan langkah 0,001, sambil membagi sisanya sebanding
+3. catat bobot saat pemenangnya berganti, dan siapa penggantinya
+4. ambil **pergeseran terkecil** dari semua kriteria
+
+Pedoman yang bisa kamu pakai, yang bukan aturan baku:
+
+| Pergeseran terkecil | Sebut |
+|---|---|
+| di bawah 0,02 | tidak kokoh |
+| 0,02 sampai 0,10 | cukup kokoh |
+| di atas 0,10 | kokoh |
+
+Kalau hasilnya tidak kokoh, tugasmu **tidak gagal**. Laporkan kedua alternatif teratas beserta kriteria yang menentukannya.
+
+Periksa juga apakah pemenangnya sama kalau metodenya diganti.`
+    }
   ]
 });
 
@@ -3168,5 +4049,114 @@ Risiko banjir adalah contoh bagus untuk ELECTRE. Dengan SAW, kota yang sering ba
     'Buktikan kenapa jumlah net flow PROMETHEE selalu nol.',
     'Kapan kamu ingin sistem menjawab "tidak bisa dibandingkan" daripada memaksakan peringkat?',
     'Tentukan q dan p yang masuk akal untuk jarak kos ke kampus, lalu jelaskan alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi dengan akar jumlah kuadrat, kalikan bobot, lalu jumlah benefit dikurangi jumlah cost.',
+      jawab: `Misalkan harga 3, 4, dan 5 juta (bobot 0,4, cost); kamera 50, 48, dan 64 MP (0,3, benefit); baterai 5000, 4500, dan 6000 mAh (0,3, benefit).
+
+Pembagi harga: √(9 + 16 + 25) = √50 = 7,071. Jadi harga P1 menjadi 3 / 7,071 = 0,4243, dikali 0,4 menjadi 0,1697.`,
+      bahasa: 'python',
+      kode: `import math
+
+X = {"P1": [3, 50, 5000], "P2": [4, 48, 4500], "P3": [5, 64, 6000]}
+W, COST = [0.4, 0.3, 0.3], [1, 0, 0]
+bagi = [math.hypot(*c) for c in zip(*X.values())]
+print("pembagi", [round(b, 3) for b in bagi])
+for k, b in X.items():
+    v = [w * x / p for w, x, p in zip(W, b, bagi)]
+    print(k, [round(x, 4) for x in v], "Y =", round(sum(-x if t else x for x, t in zip(v, COST)), 4))`,
+      keluaran: `pembagi [7.071, 94.34, 9013.878]
+P1 [0.1697, 0.159, 0.1664] Y = 0.1557
+P2 [0.2263, 0.1526, 0.1498] Y = 0.0761
+P3 [0.2828, 0.2035, 0.1997] Y = 0.1204`,
+      catatan: '**P1 menang** karena jauh lebih murah, walaupun kamera dan baterainya bukan yang terbaik.'
+    },
+    {
+      petunjuk: 'Ganti 1,5 menjadi 7,0, lalu jalankan contohnya lagi.',
+      bahasa: 'python',
+      kode: `import math
+
+NAMA, JENIS = ["A1", "A2", "A3", "A4"], [-1, 1, 1, -1]
+W, Q, P = [0.45, 0.20, 0.20, 0.15], [0.5, 0, 1, 0.1], [3, 8, 4, 0.4]
+urut = lambda s: " > ".join(f"{NAMA[i]} {s[i]:.3f}" for i in sorted(range(4), key=lambda i: -s[i]))
+
+for baterai in (1.5, 7.0):
+    X = [[5, 16, baterai, 1.6], [7.5, 16, 8, 1.4], [9, 16, 9, 1.3], [7, 8, 7, 1.8]]
+    kol = list(zip(*X))
+    print("baterai A1 =", baterai)
+    print("  SAW      ", urut([sum(w * (x / max(c) if a > 0 else min(c) / x) for w, x, c, a in zip(W, b, kol, JENIS)) for b in X]))
+    V = [[w * x / math.hypot(*c) for w, x, c in zip(W, b, kol)] for b in X]
+    print("  MOORA    ", urut([sum(a * v for a, v in zip(JENIS, b)) for b in V]))
+    C, D = {}, {}
+    for a in range(4):
+        for b in range(4):
+            if a != b:
+                s = [t * (V[a][j] - V[b][j]) for j, t in enumerate(JENIS)]
+                C[a, b] = sum(w for w, x in zip(W, s) if x >= 0)
+                D[a, b] = max(0, -min(s)) / max(map(abs, s))
+    bc, bd = sum(C.values()) / 12, sum(D.values()) / 12
+    unggul = [(a, b) for a, b in C if C[a, b] >= bc and D[a, b] <= bd]
+    print("  ELECTRE  ", ", ".join(f"{NAMA[a]}>{NAMA[b]}" for a, b in unggul))
+    suka = lambda a, b: sum(w * min(1, max(0, (t * (X[a][j] - X[b][j]) - q) / (p - q))) for j, (w, t, q, p) in enumerate(zip(W, JENIS, Q, P)))
+    print("  PROMETHEE", urut([sum(suka(a, b) - suka(b, a) for b in range(4) if b != a) / 3 for a in range(4)]))`,
+      keluaran: `baterai A1 = 1.5
+  SAW       A2 0.817 > A1 0.805 > A3 0.800 > A4 0.685
+  MOORA     A2 -0.075 > A1 -0.101 > A3 -0.103 > A4 -0.149
+  ELECTRE   A2>A3, A2>A4
+  PROMETHEE A1 0.193 > A2 0.140 > A3 -0.061 > A4 -0.272
+baterai A1 = 7.0
+  SAW       A1 0.927 > A2 0.817 > A3 0.800 > A4 0.685
+  MOORA     A1 -0.032 > A2 -0.087 > A3 -0.116 > A4 -0.159
+  ELECTRE   A1>A2, A1>A3, A1>A4, A2>A3
+  PROMETHEE A1 0.371 > A2 0.073 > A3 -0.106 > A4 -0.339`,
+      catatan: `Kelemahan A1 yang paling parah sudah hilang, sehingga ia menang di **semua** metode.
+
+Perubahan yang paling berarti ada di ELECTRE. Sebelumnya A1 tidak mengungguli siapa pun, karena baterainya yang payah menjadi keberatan yang terlalu besar. Sekarang keberatan itu tidak ada lagi.
+
+Ini menunjukkan gunanya discordance: ia menjaga supaya satu kelemahan parah tidak tertutup oleh keunggulan lain.`
+    },
+    {
+      petunjuk: 'Setiap kelebihan A atas B ditulis sebagai arus keluar A. Di mana lagi angka yang sama muncul?',
+      jawab: `Net flow alternatif a adalah arus keluar dikurangi arus masuk:
+
+\`φ(a) = [Σ π(a, b) − Σ π(b, a)] / (n − 1)\`
+
+Jumlahkan untuk **semua** alternatif. Setiap nilai π(x, y) muncul tepat **dua kali**:
+
+- satu kali bertanda **plus**, di arus keluar milik x
+- satu kali bertanda **minus**, di arus masuk milik y
+
+Jadi semuanya saling menghapus, dan jumlahnya nol.
+
+Seperti uang yang berpindah di antara teman: total yang keluar sama dengan total yang masuk.
+
+**Gunanya:** kalau programmu menghasilkan jumlah yang bukan nol (di luar pembulatan), ada kesalahan.`
+    },
+    {
+      petunjuk: 'Kapan memaksakan jawaban lebih berbahaya daripada berkata "belum tentu"?',
+      jawab: `Kalau dua pilihan unggul di hal yang **sangat berbeda**, dan kelebihan yang satu tidak bisa menebus kekurangan yang lain.
+
+**Contoh 1: dua pengobatan.** Yang satu lebih manjur dengan efek samping berat, yang lain lebih ringan tetapi lebih lambat. Skor 0,71 lawan 0,70 menyembunyikan bahwa pilihan itu milik pasiennya.
+
+**Contoh 2: lokasi pabrik.** Yang satu murah tetapi dekat sungai, yang lain mahal tetapi aman.
+
+Jawaban "tidak bisa dibandingkan" memberi tahu: **datanya tidak cukup untuk memutuskan, bicarakan**.
+
+Sebaliknya, kalau harus ada satu pemenang, misalnya untuk lomba atau urutan antrean, pakai PROMETHEE II atau SAW.`
+    },
+    {
+      petunjuk: 'q: selisih yang tidak kamu rasakan. p: selisih yang membuatmu pasti memilih yang lebih dekat.',
+      jawab: `Contoh untuk yang **berjalan kaki**:
+
+- **q = 200 meter.** Itu sekitar 2 sampai 3 menit berjalan. Tidak ada yang memilih kos karena selisih sekecil itu.
+- **p = 1.000 meter.** Itu sekitar 12 menit sekali jalan, atau hampir setengah jam setiap hari pulang pergi. Selisih sebesar itu sudah jelas terasa.
+
+Selisih 600 meter berada tepat di tengah: (600 − 200) / (1000 − 200) = **0,5**.
+
+Kalau **naik motor**, angkanya lain. q = 1 km dan p = 5 km lebih masuk akal, karena satu kilometer hanya menambah dua menit.
+
+Jadi q dan p bukan milik kriterianya, tetapi milik **orang yang memakainya**.`
+    }
   ]
 });
