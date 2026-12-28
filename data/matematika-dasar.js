@@ -376,6 +376,67 @@ Relasi **"tinggal di kota yang sama"** memenuhi ketiganya, dan lihat akibatnya: 
     'Jelaskan kenapa himpunan kosong bersifat simetris dan transitif tetapi tidak refleksif atas himpunan tak kosong. Gunakan istilah benar secara hampa.',
     'Beri satu contoh relasi dari kehidupan sehari-hari yang simetris tetapi tidak transitif, dan satu yang transitif tetapi tidak simetris.',
     'Jelaskan kenapa relasi ekuivalensi selalu membagi himpunan menjadi kelompok-kelompok yang saling lepas. Gunakan contoh "tinggal di kota yang sama".'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pasangkan setiap anggota A dengan setiap anggota B. Relasi adalah himpunan bagian dari hasilnya.',
+      jawab: `A × B = {(1,x), (1,y), (2,x), (2,y), (3,x), (3,y)}, jadi ada 3 × 2 = **6 pasangan**.
+
+Sebuah relasi memilih sebagian dari pasangan itu. Setiap pasangan punya dua kemungkinan: ikut atau tidak. Jadi banyaknya relasi 2⁶ = **64**, termasuk himpunan kosong dan A × B seluruhnya.
+
+Rumus umumnya: 2 pangkat (banyak anggota A × banyak anggota B).`
+    },
+    {
+      petunjuk: 'Irisan: ada di keduanya. Beda setangkup: ada di salah satu saja, bukan di keduanya.',
+      bahasa: 'python',
+      kode: `R1 = {(1, 1), (2, 2), (5, 5), (6, 6), (2, 5)}
+R2 = {(1, 1), (2, 2), (2, 5), (1, 2), (1, 6), (5, 6)}
+for nama, h in (("irisan", R1 & R2), ("gabungan", R1 | R2), ("beda setangkup", R1 ^ R2), ("R1 - R2", R1 - R2), ("R2 - R1", R2 - R1)):
+    print(f"{nama:<15}{len(h)}  {sorted(h)}")
+print("beda setangkup = gabungan - irisan:", (R1 ^ R2) == (R1 | R2) - (R1 & R2))`,
+      keluaran: `irisan         3  [(1, 1), (2, 2), (2, 5)]
+gabungan       8  [(1, 1), (1, 2), (1, 6), (2, 2), (2, 5), (5, 5), (5, 6), (6, 6)]
+beda setangkup 5  [(1, 2), (1, 6), (5, 5), (5, 6), (6, 6)]
+R1 - R2        2  [(5, 5), (6, 6)]
+R2 - R1        3  [(1, 2), (1, 6), (5, 6)]
+beda setangkup = gabungan - irisan: True`,
+      catatan: 'Periksa dengan jumlahnya: gabungan = 5 + 6 − 3 = 8, dan beda setangkup = 8 − 3 = 5. Kalau hitungan tanganmu tidak memenuhi keduanya, ada pasangan yang terlewat.'
+    },
+    {
+      petunjuk: 'Refleksif: cari (1,1), (2,2), dan (3,3). Transitif: cari dua pasangan yang bersambung, lalu lihat jalan pintasnya.',
+      jawab: `| Relasi | Refleksif | Simetris | Transitif |
+|---|---|---|---|
+| {(1,1),(2,2),(3,3),(1,2)} | ya | tidak, (2,1) tidak ada | ya |
+| {(1,2),(2,1),(1,1)} | tidak, (2,2) tidak ada | ya | **tidak** |
+| {(1,2),(2,3)} | tidak | tidak | tidak, (1,3) tidak ada |
+
+Yang paling menjebak adalah relasi kedua. Ada (2,1) dan (1,2), jadi seharusnya ada (2,2). Karena tidak ada, relasinya tidak transitif. Orang sering lupa bahwa a dan c boleh orang yang sama.`
+    },
+    {
+      petunjuk: 'Simetris dan transitif diawali kata "kalau". Refleksif diawali kata "setiap".',
+      jawab: `Simetris berbunyi: **kalau** (a,b) ada, maka (b,a) ada. Di himpunan kosong tidak ada satu pun (a,b), jadi janji itu tidak pernah dilanggar. Pernyataan seperti ini disebut **benar secara hampa**. Transitif sama saja.
+
+Refleksif berbunyi: **setiap** a di A harus punya (a,a). Itu tuntutan langsung, tanpa "kalau". A punya anggota, sedangkan relasinya kosong, jadi tuntutannya gagal.
+
+Kalau A sendiri kosong, relasi kosong menjadi refleksif juga, karena tidak ada a yang harus diperiksa.`
+    },
+    {
+      petunjuk: 'Simetris: berlaku bolak-balik. Transitif: bisa diteruskan.',
+      jawab: `**Simetris, tidak transitif**: "berteman dengan". Kalau Ani berteman dengan Budi, Budi berteman dengan Ani. Tetapi teman Budi belum tentu teman Ani.
+
+**Transitif, tidak simetris**: "lebih tua dari". Kalau Ani lebih tua dari Budi dan Budi lebih tua dari Citra, maka Ani lebih tua dari Citra. Tetapi Budi tidak lebih tua dari Ani.`
+    },
+    {
+      petunjuk: 'Andaikan ada satu orang yang berada di dua kelompok. Apa akibatnya?',
+      jawab: `Kelompok seseorang adalah semua orang yang berelasi dengannya.
+
+- **Refleksif**: setiap orang tinggal sekota dengan dirinya sendiri, jadi semua orang punya kelompok. Tidak ada yang tertinggal.
+- **Simetris dan transitif**: andaikan Budi ada di kelompok Ani dan juga di kelompok Citra. Ani sekota dengan Budi, Budi sekota dengan Citra, jadi Ani sekota dengan Citra. Artinya kedua kelompok itu sebenarnya **satu kelompok yang sama**.
+
+Jadi dua kelompok hanya bisa sama persis atau tidak bersinggungan sama sekali. Tidak ada kemungkinan bertumpang tindih sebagian.
+
+Contoh ini menganggap setiap orang punya tepat satu kota tempat tinggal.`
+    }
   ]
 });
 
@@ -768,6 +829,61 @@ Untuk **komposisi**, bayangkan dua mesin berjajar: keluaran mesin pertama dimasu
     'Jelaskan kenapa f(x) = x kuadrat atas bilangan riil tidak punya invers, lalu tunjukkan bagaimana membatasi domainnya supaya punya.',
     'Diberikan f(x) = 3x - 6. Tentukan f invers, lalu buktikan bahwa f invers dari f(4) menghasilkan 4.',
     'Jelaskan kenapa (f o g) invers sama dengan g invers o f invers, bukan f invers o g invers. Gunakan analogi memakai dan melepas pakaian.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Range hanya berisi yang benar-benar terkena panah.',
+      jawab: `- **Domain**: {1, 2, 3, 4}
+- **Kodomain**: {a, b, c, d, e}
+- **Range**: {a, b, c}
+
+f tidak surjektif karena d dan e tidak dipetakan oleh siapa pun. Surjektif berarti range sama dengan kodomain.
+
+f juga tidak injektif, karena 1 dan 3 sama-sama menuju a.`
+    },
+    {
+      petunjuk: 'Dua syarat: semua anggota domain punya pasangan, dan pasangannya tepat satu.',
+      jawab: `| Relasi | Fungsi? | Alasan |
+|---|---|---|
+| {(1,a),(2,b),(3,b)} | ya | 1, 2, dan 3 masing-masing punya tepat satu pasangan |
+| {(1,a),(1,b)} | bukan | 1 punya dua pasangan (2 dan 3 juga tidak punya) |
+| {(1,a),(2,b)} | bukan | 3 tidak punya pasangan |
+
+Pada baris pertama, b dipakai dua kali, dan itu **boleh**. Yang dilarang adalah satu masukan dengan dua hasil, bukan dua masukan dengan hasil yang sama.`
+    },
+    {
+      petunjuk: '(f o g)(3) berarti g dikerjakan dulu.',
+      jawab: `- (f o g)(3) = f(g(3)) = f(9) = 2 × 9 + 1 = **19**
+- (g o f)(3) = g(f(3)) = g(7) = 7² = **49**
+
+Urutannya berbeda, jadi hasilnya berbeda. Yang pertama mengkuadratkan dulu, lalu menggandakan. Yang kedua menggandakan dan menambah satu dulu, sehingga tambahan itu ikut dikuadratkan.
+
+Secara umum: (f o g)(x) = 2x² + 1, sedangkan (g o f)(x) = (2x + 1)² = 4x² + 4x + 1.`
+    },
+    {
+      petunjuk: 'Kalau hasilnya 9, bisakah kamu tahu x-nya berapa?',
+      jawab: `f(3) = 9 dan f(−3) = 9. Kalau hanya diberi 9, tidak bisa dipastikan asalnya 3 atau −3. Fungsinya tidak **injektif**. Selain itu, tidak ada x real yang menghasilkan −4, jadi dari ℝ ke ℝ ia juga tidak surjektif.
+
+Cara membatasinya: ambil domain x ≥ 0 dan kodomain y ≥ 0. Sekarang setiap hasil hanya punya satu asal, dan inversnya **f⁻¹(y) = √y**.
+
+Boleh juga memilih x ≤ 0. Inversnya menjadi −√y.`
+    },
+    {
+      petunjuk: 'Tukar perannya: nyatakan x dalam y.',
+      jawab: `y = 3x − 6, maka x = (y + 6)/3. Jadi **f⁻¹(x) = (x + 6)/3**.
+
+Pemeriksaan: f(4) = 12 − 6 = 6, lalu f⁻¹(6) = 12/3 = **4**. Kembali ke asal.
+
+Untuk semua x: f⁻¹(f(x)) = ((3x − 6) + 6)/3 = 3x/3 = x. Pemeriksaan dengan satu angka hanya contoh, sedangkan baris ini adalah buktinya.`
+    },
+    {
+      petunjuk: 'Yang terakhir dipakai, dilepas lebih dulu.',
+      jawab: `Pagi hari kamu memakai **kaus kaki** dulu (g), lalu **sepatu** (f). Itu f o g. Malamnya, yang dilepas pertama adalah sepatu (f⁻¹), baru kaus kaki (g⁻¹). Karena yang dikerjakan lebih dulu ditulis di kanan, tulisannya **g⁻¹ o f⁻¹**.
+
+Buktinya: (g⁻¹ o f⁻¹) o (f o g) = g⁻¹ o (f⁻¹ o f) o g = g⁻¹ o g = identitas.
+
+Kalau urutannya f⁻¹ o g⁻¹, kamu mencoba melepas kaus kaki sebelum sepatunya.`
+    }
   ]
 });
 
@@ -1170,6 +1286,69 @@ Dan **tak hingga** bukan sebuah tempat. Mengatakan *"jalannya menuju tak hingga"
     'Tentukan lim 1/x untuk x mendekati tak hingga dan lim 1/x^2 untuk x mendekati nol. Jelaskan perbedaan makna keduanya, dan sebutkan jenis asimtot pada masing-masing.',
     'Jelaskan kenapa lim 1/x untuk x mendekati nol tidak ada, sedangkan lim 1/x^2 untuk x mendekati nol boleh ditulis tak hingga.',
     'Kaitkan gagasan limit menuju tak hingga dengan notasi Big-O pada analisis algoritma. Kenapa suku berpangkat rendah boleh diabaikan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Fungsi polinom tidak punya lubang, jadi nilainya sama dengan limitnya.',
+      jawab: `**Substitusi**: 2² + 3 = 7.
+
+| x dari kiri | x² + 3 | x dari kanan | x² + 3 |
+|---|---|---|---|
+| 1,9 | 6,61 | 2,1 | 7,41 |
+| 1,99 | 6,9601 | 2,01 | 7,0401 |
+| 1,999 | 6,996001 | 2,001 | 7,004001 |
+
+Keduanya menuju **7**.
+
+Substitusi boleh dipakai karena polinom **kontinu**: nilai di titiknya sama dengan nilai yang didekati. Tabel membantu menebak, tetapi tidak membuktikan. Yang membuktikan adalah sifat kontinunya.`
+    },
+    {
+      petunjuk: 'Faktorkan selisih dua kuadrat.',
+      jawab: `Substitusi memberi (4 − 4)/(2 − 2) = **0/0**. Itu bukan jawaban, melainkan tanda bahwa perlu cara lain.
+
+(x² − 4)/(x − 2) = (x − 2)(x + 2)/(x − 2) = x + 2, untuk x ≠ 2
+
+Jadi limitnya 2 + 2 = **4**.`
+    },
+    {
+      petunjuk: 'Apakah x pernah sama dengan 2?',
+      jawab: `Limit menanyakan nilai yang **didekati**, dan x tidak pernah sama dengan 2. Jadi x − 2 memang sangat kecil, tetapi **bukan nol**. Membagi dengan bilangan yang bukan nol selalu sah.
+
+Yang dilarang adalah membagi dengan nol sungguhan. Itu sebabnya fungsi asalnya tetap tidak punya nilai di x = 2, walaupun limitnya ada. Fungsi (x² − 4)/(x − 2) dan x + 2 sama di mana-mana, kecuali di satu titik itu.`
+    },
+    {
+      petunjuk: 'Yang satu x-nya yang membesar. Yang lain hasilnya yang membesar.',
+      jawab: `- lim 1/x untuk x → ∞ = **0**. Penyebutnya membesar tanpa batas, jadi hasilnya mendekati nol. Garis y = 0 adalah **asimtot datar**.
+- lim 1/x² untuk x → 0 = **∞**. Penyebutnya mendekati nol dari sisi positif, jadi hasilnya membesar tanpa batas. Garis x = 0 adalah **asimtot tegak**.
+
+Pada yang pertama, limitnya sebuah bilangan. Pada yang kedua, ∞ bukan bilangan, melainkan keterangan tentang **cara** ia gagal punya limit.`
+    },
+    {
+      petunjuk: 'Dekati nol dari kiri dan dari kanan.',
+      jawab: `| x | 1/x | 1/x² |
+|---|---|---|
+| −0,01 | −100 | 10.000 |
+| 0,01 | 100 | 10.000 |
+
+Untuk 1/x, dari kiri ia menuju −∞ dan dari kanan menuju +∞. Kedua sisi tidak sepakat, jadi tidak ada satu keterangan yang mewakili keduanya.
+
+Untuk 1/x², pengkuadratan menghilangkan tanda minusnya. Kedua sisi sama-sama menuju +∞, jadi boleh ditulis ∞.`
+    },
+    {
+      petunjuk: 'Bagi setiap suku dengan suku yang pangkatnya paling tinggi, lalu biarkan n membesar.',
+      jawab: `Misalkan banyaknya langkah T(n) = 3n² + 50n + 200. Bagi dengan n²:
+
+T(n)/n² = 3 + 50/n + 200/n²
+
+Untuk n → ∞, dua suku terakhir menuju 0, jadi T(n)/n² → **3**. Artinya untuk n besar, T(n) tumbuh seperti n². Karena itu ditulis **O(n²)**.
+
+| n | 3n² | 50n + 200 |
+|---|---|---|
+| 10 | 300 | 700 |
+| 1.000 | 3.000.000 | 50.200 |
+
+Untuk n = 10, suku kecilnya justru lebih besar. Jadi "boleh diabaikan" berlaku **untuk n yang besar**, bukan untuk semua n. Angka 3 di depan juga dibuang karena bergantung pada komputernya, bukan pada cara tumbuhnya.`
+    }
   ]
 });
 
@@ -1770,6 +1949,133 @@ Aturan "sama kalau selisihnya kurang dari 0,05" benar untuk termometer, terlalu 
     'Jumlahkan 0,1 sebanyak seribu kali dengan perulangan biasa dan dengan math.fsum, lalu bandingkan keduanya dengan 100.',
     'Tulis fungsi hampir_sama(a, b) yang memakai toleransi relatif dan mutlak sekaligus, lalu uji dengan ketiga pasangan di tabel topik ini ditambah pasangan (1e-20, 0).',
     'Jelaskan kenapa aturan "selisih kurang dari 0,05 berarti sama" cocok untuk termometer tetapi tidak untuk timbangan emas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pindahkan 1 ke kiri, lalu samakan penyebutnya.',
+      jawab: `(2x − 1)/(x + 4) − 1 = (2x − 1 − x − 4)/(x + 4) = **(x − 5)/(x + 4) ≤ 0**
+
+Titik kritisnya −4 dan 5.
+
+| Selang | Wakil | (2x − 1)/(x + 4) | ≤ 1? |
+|---|---|---|---|
+| x < −4 | −5 | 11 | tidak |
+| −4 < x < 5 | 0 | −0,25 | ya |
+| x > 5 | 6 | 1,1 | tidak |
+
+Di x = 5 nilainya tepat 1, jadi ikut. Di x = −4 penyebutnya nol, jadi tidak pernah ikut.
+
+Jawabannya **−4 < x ≤ 5**.`
+    },
+    {
+      petunjuk: 'Selesaikan dulu dengan cara yang salah, lalu cari x yang membuat x + 4 negatif.',
+      jawab: `Cara salahnya: 2x − 1 ≤ x + 4, jadi x ≤ 5. Menurut jawaban ini, x = −5 seharusnya memenuhi.
+
+Uji: (2 × (−5) − 1)/(−5 + 4) = −11/−1 = **11**, dan 11 tidak ≤ 1.
+
+Untuk x < −4, penyebutnya negatif. Mengalikan dengan bilangan negatif seharusnya **membalik** tanda pertidaksamaannya, dan langkah itu terlewat.`
+    },
+    {
+      petunjuk: 'Titik kritisnya −1, 0, dan 2.',
+      jawab: `| Selang | Wakil | x | x − 2 | x + 1 | Hasil |
+|---|---|---|---|---|---|
+| x < −1 | −2 | − | − | − | − |
+| −1 < x < 0 | −0,5 | − | − | + | **+** |
+| 0 < x < 2 | 1 | + | − | + | − |
+| x > 2 | 3 | + | + | + | **+** |
+
+Yang dicari > 0, jadi jawabannya **(−1, 0) ∪ (2, ∞)**.
+
+Semua ujungnya memakai kurung biasa. Di 0 dan 2 hasilnya nol, dan nol tidak lebih besar dari nol. Di −1 penyebutnya nol.`
+    },
+    {
+      petunjuk: 'Baca sebagai jarak. "Kurang dari" berarti dekat, "paling sedikit" berarti jauh.',
+      jawab: `**abs(3x + 1) < 5**: −5 < 3x + 1 < 5, lalu −6 < 3x < 4, jadi **−2 < x < 4/3**.
+
+**abs(3x + 1) ≥ 5**: 3x + 1 ≤ −5 atau 3x + 1 ≥ 5, jadi **x ≤ −2 atau x ≥ 4/3**.
+
+Yang pertama meminta 3x + 1 berada **dekat** dengan nol, jadi semuanya berkumpul di satu selang. Yang kedua meminta **jauh** dari nol, dan jauh bisa ke kiri atau ke kanan, jadi dua selang.
+
+Keduanya saling melengkapi: digabung, isinya seluruh garis bilangan.`
+    },
+    {
+      petunjuk: 'Bandingkan rumus aslinya dengan jawabanmu di banyak titik, dan lewati x = −1.',
+      bahasa: 'python',
+      kode: `def asli(x): return x * (x - 2) / (x + 1) > 0
+def jawaban(x): return -1 < x < 0 or x > 2
+
+uji = [i / 100 for i in range(-600, 801) if i != -100]
+beda = [x for x in uji if asli(x) != jawaban(x)]
+print("titik diuji:", len(uji), "| berbeda:", len(beda))
+print("di ujung selang:", {x: asli(x) for x in (0, 2)})`,
+      keluaran: `titik diuji: 1400 | berbeda: 0
+di ujung selang: {0: False, 2: False}`,
+      catatan: `Titik-titik ujungnya sengaja ikut diuji, karena di situlah kesalahan < dan ≤ biasanya bersembunyi.
+
+Cocok di 1.400 titik bukan bukti untuk semua bilangan real. Tetapi di antara titik kritis tandanya tidak bisa berubah, jadi satu titik per selang sebenarnya sudah cukup.`
+    },
+    {
+      petunjuk: 'Ubah abs((5x − 2) − 8) menjadi sesuatu yang memuat abs(x − 2).',
+      jawab: `abs((5x − 2) − 8) = abs(5x − 10) = 5 × abs(x − 2)
+
+Supaya kurang dari 0,01, cukup abs(x − 2) < 0,01/5. Jadi **δ = 0,002**.
+
+Periksa dengan x = 2,0019, yang jaraknya 0,0019: 5 × 2,0019 − 2 = 8,0095. Selisihnya 0,0095, masih di bawah 0,01.
+
+Kalau x = 2,003, di luar δ, selisihnya 0,015 dan syaratnya gagal. δ yang lebih kecil dari 0,002 juga boleh. Yang lebih besar tidak.`
+    },
+    {
+      petunjuk: 'Lihat tandanya: searah atau berlawanan?',
+      jawab: `**Sama**: a = 2 dan b = 5. abs(7) = 7, dan 2 + 5 = 7. Berlaku juga untuk −2 dan −5, atau kalau salah satunya nol.
+
+**Berlawanan**: a = 5 dan b = −5. abs(0) = **0**, sedangkan 5 + 5 = **10**.
+
+Bayangkan berjalan 5 langkah ke kanan lalu 5 langkah ke kiri. Jarak yang ditempuh 10 langkah, tetapi kamu kembali ke tempat semula.`
+    },
+    {
+      petunjuk: '0,1 tidak tersimpan tepat dalam biner, jadi galat kecilnya menumpuk.',
+      bahasa: 'python',
+      kode: `import math
+
+total = 0.0
+for _ in range(1000):
+    total += 0.1
+print("perulangan:", repr(total), "| selisih", abs(total - 100))
+print("math.fsum :", repr(math.fsum([0.1] * 1000)), "| sama dengan 100:", math.fsum([0.1] * 1000) == 100)`,
+      keluaran: `perulangan: 99.9999999999986 | selisih 1.4068746168049984e-12
+math.fsum : 100.0 | sama dengan 100: True`,
+      catatan: `Perulangan biasa membulatkan hasilnya **seribu kali**. \`math.fsum\` menyimpan sisa yang terbuang di setiap langkah, lalu membulatkan **satu kali** di akhir.
+
+Selisihnya memang kecil. Tetapi \`total == 100\` tetap bernilai False, dan itu cukup untuk membuat sebuah \`if\` salah jalan.`
+    },
+    {
+      petunjuk: 'Toleransi mutlaknya harus lebih kecil daripada selisih yang ingin kamu anggap berbeda.',
+      bahasa: 'python',
+      kode: `def hampir_sama(a, b, relatif=1e-9, mutlak=1e-15):
+    return abs(a - b) <= max(relatif * max(abs(a), abs(b)), mutlak)
+
+s = 0.0
+for _ in range(10_000_000):
+    s += 0.1
+for nama, a, b in (("0.1 + 0.2 dan 0.3", 0.1 + 0.2, 0.3), ("0.1 sepuluh juta kali dan 1e6", s, 1e6),
+                   ("1e-12 dan 2e-12", 1e-12, 2e-12), ("1e-20 dan 0", 1e-20, 0)):
+    print(f"{nama:<31}{hampir_sama(a, b)}   tanpa toleransi mutlak: {hampir_sama(a, b, mutlak=0)}")`,
+      keluaran: `0.1 + 0.2 dan 0.3              True   tanpa toleransi mutlak: True
+0.1 sepuluh juta kali dan 1e6  True   tanpa toleransi mutlak: True
+1e-12 dan 2e-12                False   tanpa toleransi mutlak: False
+1e-20 dan 0                    True   tanpa toleransi mutlak: False`,
+      catatan: `Baris terakhir menunjukkan kenapa toleransi mutlak dibutuhkan. Dibandingkan dengan **nol**, toleransi relatif tidak pernah cukup, karena selisihnya selalu 100 persen dari bilangan yang lebih besar.
+
+Nilai 1e-15 di sini dipilih supaya 1e-12 dan 2e-12 tetap dianggap berbeda. Untuk masalah lain, pilih menurut satuan datanya.`
+    },
+    {
+      petunjuk: 'Bandingkan 0,05 dengan ukuran barang yang biasa diukur.',
+      jawab: `Suhu badan sekitar 36,5 derajat, dan termometernya hanya teliti sampai 0,1 derajat. Selisih di bawah 0,05 tidak bisa dibedakan dari galat alatnya. Menganggapnya sama tidak merugikan siapa pun.
+
+Emas ditimbang dalam gram, dan perhiasan bisa hanya 2 gram. Selisih 0,05 gram berarti 2,5 persen dari beratnya, dan setiap gramnya mahal.
+
+Jadi toleransi harus mengikuti **satuan, ketelitian alat, dan akibat kalau salah**. Tidak ada satu angka yang cocok untuk semuanya.`
+    }
   ]
 });
 
@@ -2300,6 +2606,169 @@ Syaratnya sama dengan jalan setapak: sekali kamu sudah di atas awan, kamu tidak 
     'Beri contoh fungsi yang punya dua akar di [a, b] padahal f(a) dan f(b) bertanda sama.',
     'Hitung berapa kali uji yang dibutuhkan git bisect untuk 5.000 commit, lalu coba git bisect di repo milikmu sendiri.',
     'Jelaskan kenapa metode bagi dua disebut pencarian biner pada bilangan real, dan apa padanan larik terurut dalam metode ini.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Faktorkan pembilangnya untuk mencari limitnya.',
+      jawab: `1. **f(3) ada?** Tidak, hasilnya 0/0.
+2. **Limitnya ada?** Ya. (x − 3)(x + 3)/(x − 3) = x + 3, menuju **6** dari kedua sisi.
+3. **Keduanya sama?** Tidak bisa, karena f(3) tidak ada.
+
+Limitnya ada dan hanya titiknya yang kosong, jadi jenisnya **lubang**. Bisa ditambal dengan menetapkan f(3) = 6. Sesudah itu fungsinya sama persis dengan x + 3.`
+    },
+    {
+      petunjuk: 'Untuk x negatif, abs(x) = −x.',
+      bahasa: 'python',
+      kode: `f = lambda x: abs(x) / x
+print("kiri :", [f(x) for x in (-0.1, -0.001, -0.00001)])
+print("kanan:", [f(x) for x in (0.1, 0.001, 0.00001)])`,
+      keluaran: `kiri : [-1.0, -1.0, -1.0]
+kanan: [1.0, 1.0, 1.0]`,
+      catatan: 'Dari kiri selalu −1, dari kanan selalu 1. Kedua sisi tidak sepakat, jadi limitnya tidak ada dan jenisnya **lompatan**. Mengisi f(0) dengan angka apa pun tidak akan menyambungnya.'
+    },
+    {
+      petunjuk: 'Jam sesudah jam pertama dibulatkan ke atas.',
+      bahasa: 'python',
+      kode: `import math
+
+def tarif(jam):
+    return 3000 + 2000 * max(0, math.ceil(jam - 1))
+
+for j in (0.5, 1, 1.01, 2, 2.01, 3, 3.01):
+    print(f"{j:>5} jam  Rp{tarif(j):,}".replace(",", "."))`,
+      keluaran: `  0.5 jam  Rp3.000
+    1 jam  Rp3.000
+ 1.01 jam  Rp5.000
+    2 jam  Rp5.000
+ 2.01 jam  Rp7.000
+    3 jam  Rp7.000
+ 3.01 jam  Rp9.000`,
+      catatan: `Fungsinya melompat Rp2.000 tepat **setelah** 1 jam, 2 jam, 3 jam, dan seterusnya. Di titik batasnya sendiri, tarifnya masih yang lama.
+
+Titik-titik inilah yang harus diuji: tepat 1 jam, dan sedikit lewat dari 1 jam.`
+    },
+    {
+      petunjuk: 'Periksa tanda di kedua ujung, dan jangan lupa syarat kontinunya.',
+      jawab: `f(x) = x³ + x − 1. f(0) = **−1** dan f(1) = **1**. Tandanya berlawanan.
+
+f adalah polinom, jadi kontinu di [0, 1]. Menurut teorema nilai antara, ada setidaknya satu c di antaranya dengan f(c) = 0.
+
+Akarnya bahkan hanya satu, karena f'(x) = 3x² + 1 selalu positif. Fungsinya terus naik, jadi tidak mungkin menyeberangi sumbu dua kali.
+
+Kalimat tentang kontinu tidak boleh dilewatkan. Tanpa itu, teoremanya tidak berlaku.`
+    },
+    {
+      petunjuk: 'Lebar selangnya dibelah dua setiap langkah: 1/2ⁿ ≤ 10⁻⁹.',
+      bahasa: 'python',
+      kode: `import math
+
+def bagi_dua(f, a, b, tol):
+    langkah = 0
+    while b - a > tol:
+        m = (a + b) / 2
+        if (f(a) < 0) == (f(m) < 0): a = m
+        else: b = m
+        langkah += 1
+    return (a + b) / 2, langkah
+
+akar, n = bagi_dua(lambda x: x ** 3 + x - 1, 0, 1, 1e-9)
+print("menurut rumus:", math.ceil(math.log2(1 / 1e-9)), "langkah")
+print(f"dijalankan   : {n} langkah, akar {akar:.9f}, f(akar) = {akar ** 3 + akar - 1:.1e}")`,
+      keluaran: `menurut rumus: 30 langkah
+dijalankan   : 30 langkah, akar 0.682327804, f(akar) = -3.3e-10`,
+      catatan: 'log₂(10⁹) ≈ 29,9, dibulatkan ke atas menjadi **30**. Kira-kira setiap 10 langkah memberi tiga digit tambahan.'
+    },
+    {
+      petunjuk: 'Ada apa dengan tan di sekitar 1,57?',
+      bahasa: 'python',
+      kode: `import math
+
+a, b = 1.0, 2.0
+for _ in range(40):
+    m = (a + b) / 2
+    if (math.tan(a) < 0) == (math.tan(m) < 0): a = m
+    else: b = m
+print(f"tan(1) = {math.tan(1):.3f}, tan(2) = {math.tan(2):.3f}")
+print(f"'akar' = {m:.9f}, pi/2 = {math.pi / 2:.9f}")
+print("besar tan di sana lebih dari satu miliar:", abs(math.tan(m)) > 1e9)`,
+      keluaran: `tan(1) = 1.557, tan(2) = -2.185
+'akar' = 1.570796327, pi/2 = 1.570796327
+besar tan di sana lebih dari satu miliar: True`,
+      catatan: `Tandanya memang berlawanan, tetapi tan **tidak kontinu** di [1, 2]. Ia punya kutub di π/2. Metodenya menemukan tempat tandanya berganti, dan itu bukan akar.
+
+Pemeriksaan abs(f(hasil)) langsung membongkarnya: seharusnya mendekati nol, ternyata sangat besar.`
+    },
+    {
+      petunjuk: 'Periksa sebelum mulai, dan periksa lagi sesudah selesai.',
+      bahasa: 'python',
+      kode: `import math
+
+def bagi_dua(f, a, b, tol=1e-9, batas=1e-6):
+    if f(a) == 0: return a
+    if f(b) == 0: return b
+    if (f(a) < 0) == (f(b) < 0):
+        raise ValueError("f(a) dan f(b) bertanda sama")
+    while b - a > tol:
+        m = (a + b) / 2
+        if (f(a) < 0) == (f(m) < 0): a = m
+        else: b = m
+    x = (a + b) / 2
+    if abs(f(x)) > batas:
+        raise ValueError("tandanya berganti, tetapi nilainya tidak mendekati nol: mungkin kutub")
+    return x
+
+for nama, f, a, b in (("x^3 + x - 1", lambda x: x ** 3 + x - 1, 0, 1), ("x^2 + 1", lambda x: x * x + 1, -1, 1), ("tan x", math.tan, 1, 2)):
+    try: print(f"{nama:<12} akar {bagi_dua(f, a, b):.6f}")
+    except ValueError as e: print(f"{nama:<12} ditolak: {e}")`,
+      keluaran: `x^3 + x - 1  akar 0.682328
+x^2 + 1      ditolak: f(a) dan f(b) bertanda sama
+tan x        ditolak: tandanya berganti, tetapi nilainya tidak mendekati nol: mungkin kutub`,
+      catatan: 'Batas 1e-6 cocok untuk fungsi yang kemiringannya biasa saja. Untuk fungsi yang sangat curam, nilai di dekat akar sungguhan pun bisa lebih besar dari itu.'
+    },
+    {
+      petunjuk: 'Pikirkan parabola yang turun lalu naik lagi.',
+      jawab: `f(x) = (x − 1)(x − 2) di selang [0, 3].
+
+f(0) = 2 dan f(3) = 2, keduanya positif. Padahal akarnya ada dua, yaitu 1 dan 2.
+
+Jadi tanda yang sama **tidak** berarti tidak ada akar. Teorema nilai antara hanya bicara satu arah: tanda berlawanan menjamin ada, tanda sama tidak menjamin apa-apa.`
+    },
+    {
+      petunjuk: 'Setiap uji membuang separuh commit.',
+      jawab: `log₂(5.000) ≈ 12,3, jadi paling banyak sekitar **13 uji**.
+
+Kode di bawah membuat repo percobaan berisi 65 commit. Commit ke-42 merusak programnya, dan \`git bisect run\` mencarinya.`,
+      bahasa: 'bash',
+      kode: `export GIT_AUTHOR_NAME=contoh GIT_AUTHOR_EMAIL=a@contoh.test GIT_COMMITTER_NAME=contoh GIT_COMMITTER_EMAIL=a@contoh.test
+git init -q coba && cd coba
+for i in $(seq 1 65); do
+  if [ "$i" -ge 42 ]; then echo "rusak $i" > hasil.txt; else echo "baik $i" > hasil.txt; fi
+  git add hasil.txt 2>/dev/null; git commit -qm "commit ke-$i"
+done
+git bisect start HEAD HEAD~64 > /dev/null 2>&1
+git bisect run grep -q baik hasil.txt > catatan.txt 2>&1
+echo "uji dijalankan: $(grep -c '^running' catatan.txt)"
+git show -s --format='penyebabnya: %s' refs/bisect/bad`,
+      keluaran: `uji dijalankan: 6
+penyebabnya: commit ke-42`,
+      catatan: `Commit terakhir ditandai buruk dan commit pertama ditandai baik. Tersisa 64 kemungkinan, jadi 6 uji. \`git bisect run\` menganggap keluaran 0 sebagai baik.
+
+Di repo sendiri, kalau ujinya harus dikerjakan dengan tangan, pakai \`git bisect good\` dan \`git bisect bad\`. Akhiri dengan \`git bisect reset\`.`
+    },
+    {
+      petunjuk: 'Apa yang membuat kamu yakin boleh membuang separuhnya?',
+      jawab: `Pencarian biner membuang separuh data karena datanya **terurut**. Kalau yang di tengah terlalu kecil, semua di kirinya juga terlalu kecil.
+
+Metode bagi dua membuang separuh selang karena **tandanya berlawanan** dan fungsinya **kontinu**. Separuh yang ujungnya masih berlawanan tanda pasti memuat akar.
+
+| | Pencarian biner | Bagi dua |
+|---|---|---|
+| Dicari | posisi | titik |
+| Syarat | larik terurut | kontinu dan tanda berlawanan |
+| Berhenti | ketemu atau habis | selangnya cukup sempit |
+
+Satu bedanya: separuh yang dibuang mungkin saja punya akar lain. Bagi dua hanya menjanjikan **satu** akar, bukan semuanya.`
+    }
   ]
 });
 
@@ -2860,6 +3329,193 @@ Kecuali kalau kamu berdiri di tempat yang datar. Kemiringan nol, dan tebakan "be
     'Jalankan metode Newton untuk x³ − 2x + 2 = 0 mulai dari x = 0, lalu jelaskan apa yang terjadi.',
     'Tunjukkan bahwa metode Newton untuk x² − a = 0 menghasilkan iterasi x = (x + a/x)/2, lalu pakai untuk menghitung √10.',
     'Hitung berapa langkah metode bagi dua dan berapa langkah Newton yang dibutuhkan untuk menemukan akar x³ − x − 2 = 0 sampai 12 digit, lalu bandingkan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Uraikan (2 + h)³ = 8 + 12h + 6h² + h³.',
+      bahasa: 'python',
+      kode: `for h in (1, 0.1, 0.01):
+    print(f"h = {h:<5} ((2 + h)^3 - 8) / h = {((2 + h) ** 3 - 8) / h:.4f}")`,
+      keluaran: `h = 1     ((2 + h)^3 - 8) / h = 19.0000
+h = 0.1   ((2 + h)^3 - 8) / h = 12.6100
+h = 0.01  ((2 + h)^3 - 8) / h = 12.0601`,
+      catatan: `Aljabarnya:
+
+((2 + h)³ − 8)/h = (12h + 6h² + h³)/h = 12 + 6h + h²
+
+Untuk h → 0, dua suku terakhir menuju nol, jadi limitnya **12**. Tabelnya cocok: dengan h = 0,1, rumusnya memberi 12 + 0,6 + 0,01 = 12,61.`
+    },
+    {
+      petunjuk: 'Yang pertama perkalian, yang kedua fungsi di dalam fungsi.',
+      bahasa: 'python',
+      kode: `from math import cos, sin
+
+def numerik(f, x, h=1e-5): return (f(x + h) - f(x - h)) / (2 * h)
+
+x = 0.8
+for nama, f, turunan in (("x^3 cos x", lambda x: x ** 3 * cos(x), 3 * x ** 2 * cos(x) - x ** 3 * sin(x)),
+                         ("cos(x^3)", lambda x: cos(x ** 3), -3 * x ** 2 * sin(x ** 3))):
+    print(f"{nama:<10} aturan {turunan:.6f}  numerik {numerik(f, x):.6f}")`,
+      keluaran: `x^3 cos x  aturan 0.970391  numerik 0.970391
+cos(x^3)   aturan -0.940650  numerik -0.940650`,
+      catatan: `- **Aturan perkalian**: (x³ cos x)' = 3x² cos x − x³ sin x
+- **Aturan rantai**: (cos(x³))' = −sin(x³) × 3x²
+
+Tulisannya mirip, tetapi aturannya berbeda. Tanyakan dulu: x³ ini **dikalikan** dengan cos, atau berada **di dalam** cos?`
+    },
+    {
+      petunjuk: 'Turunan eˣ di x = 1 adalah e. Galat adalah selisihnya.',
+      bahasa: 'python',
+      kode: `from math import exp, e
+
+maju, tengah = {}, {}
+print("h       maju      tengah")
+for p in range(1, 16):
+    h = 10.0 ** -p
+    maju[p] = abs((exp(1 + h) - exp(1)) / h - e)
+    tengah[p] = abs((exp(1 + h) - exp(1 - h)) / (2 * h) - e)
+    print(f"1e-{p:<4} {maju[p]:.1e}   {tengah[p]:.1e}")
+print("terbaik: maju 1e-" + str(min(maju, key=maju.get)) + ", tengah 1e-" + str(min(tengah, key=tengah.get)))`,
+      keluaran: `h       maju      tengah
+1e-1    1.4e-01   4.5e-03
+1e-2    1.4e-02   4.5e-05
+1e-3    1.4e-03   4.5e-07
+1e-4    1.4e-04   4.5e-09
+1e-5    1.4e-05   5.9e-11
+1e-6    1.4e-06   1.6e-10
+1e-7    1.4e-07   5.9e-11
+1e-8    6.6e-09   6.6e-09
+1e-9    2.2e-07   6.6e-09
+1e-10   1.5e-06   6.7e-07
+1e-11   3.3e-05   1.0e-05
+1e-12   4.3e-04   2.1e-04
+1e-13   4.6e-04   4.6e-04
+1e-14   9.3e-03   9.3e-03
+1e-15   3.9e-01   1.7e-01
+terbaik: maju 1e-8, tengah 1e-5`,
+      catatan: 'Keduanya turun, lalu naik lagi. Teorinya memperkirakan sekitar 10⁻⁸ untuk selisih maju dan 10⁻⁵ untuk selisih tengah. Pangkat terbaiknya bisa bergeser satu, karena galat pembulatan naik turun tidak teratur.'
+    },
+    {
+      petunjuk: 'Kurangkan dua bilangan yang hampir sama, lalu lihat berapa digit yang tersisa.',
+      jawab: `Komputer hanya menyimpan sekitar 16 digit. Kalau h sangat kecil, f(x + h) dan f(x) hampir sama, misalnya:
+
+2,718281828459**045** dan 2,718281828459**317**
+
+Tiga belas digit pertamanya saling menghapus. Yang tersisa hanya beberapa digit terakhir, dan justru digit-digit itulah yang tidak bisa dipercaya karena pembulatan.
+
+Lalu sisa yang meragukan itu dibagi h yang sangat kecil, artinya **diperbesar**. Galatnya ikut membesar.
+
+Jadi h yang terlalu besar salah karena garis potongnya belum mirip garis singgung. h yang terlalu kecil salah karena digitnya habis. Yang terbaik ada di tengah.`
+    },
+    {
+      petunjuk: 'Hitung kemiringan dari kiri dan dari kanan.',
+      bahasa: 'python',
+      kode: `f = lambda x: abs(x - 2)
+for h in (0.5, 0.25, 0.125):
+    print(f"h = {h:<6} dari kiri {(f(2) - f(2 - h)) / h:+.1f}   dari kanan {(f(2 + h) - f(2)) / h:+.1f}")`,
+      keluaran: `h = 0.5    dari kiri -1.0   dari kanan +1.0
+h = 0.25   dari kiri -1.0   dari kanan +1.0
+h = 0.125  dari kiri -1.0   dari kanan +1.0`,
+      catatan: `Dari kiri selalu −1, dari kanan selalu +1, seberapa pun kecil h-nya. Kedua sisinya tidak sepakat, jadi limitnya tidak ada dan turunannya tidak ada. Grafiknya punya sudut di x = 2.
+
+Hati-hati dengan selisih tengah: di titik ini ia memberi 0, dan kelihatannya seperti jawaban yang sah.`
+    },
+    {
+      petunjuk: 'Dengan satu sisi tembok, pagarnya hanya dipakai untuk tiga sisi.',
+      jawab: `Misalkan x adalah dua sisi yang tegak lurus tembok. Sisi yang sejajar tembok panjangnya 40 − 2x.
+
+L(x) = x(40 − 2x) = 40x − 2x², dan L'(x) = 40 − 4x. L' = 0 di **x = 10**.`,
+      bahasa: 'python',
+      kode: `luas = lambda x: x * (40 - 2 * x)
+terbaik = max((i / 100 for i in range(0, 2001)), key=luas)
+print(f"x = {terbaik}, sisi sejajar tembok = {40 - 2 * terbaik}, luas = {luas(terbaik)}")
+print("kalau persegi (x = 40/3):", round(luas(40 / 3), 1))`,
+      keluaran: `x = 10.0, sisi sejajar tembok = 20.0, luas = 200.0
+kalau persegi (x = 40/3): 177.8`,
+      catatan: `Ukurannya **10 m × 20 m** dan luasnya **200 m²**. L'' = −4 negatif, jadi ini memang puncak, bukan dasar.
+
+Bukan persegi, karena sisi yang ditempati tembok gratis.`
+    },
+    {
+      petunjuk: `Rumusnya x − f(x)/f'(x), dengan f'(x) = 3x² − 2.`,
+      bahasa: 'python',
+      kode: `x = 2.0
+tepat = 2.0
+for _ in range(50): tepat -= (tepat ** 3 - 2 * tepat - 5) / (3 * tepat ** 2 - 2)
+for n in range(5):
+    g = abs(x - tepat)
+    print(f"langkah {n}: x = {x:.15f}  galat {g:.1e}" if g > 1e-15 else f"langkah {n}: x = {x:.15f}  galat di batas ketelitian")
+    x -= (x ** 3 - 2 * x - 5) / (3 * x ** 2 - 2)`,
+      keluaran: `langkah 0: x = 2.000000000000000  galat 9.5e-02
+langkah 1: x = 2.100000000000000  galat 5.4e-03
+langkah 2: x = 2.094568121104185  galat 1.7e-05
+langkah 3: x = 2.094551481698199  galat 1.6e-10
+langkah 4: x = 2.094551481542327  galat di batas ketelitian`,
+      catatan: `Lihat pangkat galatnya: kira-kira berlipat dua di setiap langkah. Itu sama artinya dengan banyaknya digit yang benar berlipat dua.
+
+Berhentinya bukan karena metodenya habis, tetapi karena tipe float hanya menyimpan sekitar 16 digit.`
+    },
+    {
+      petunjuk: 'Hitung dengan tangan dua langkah pertama.',
+      bahasa: 'python',
+      kode: `x = 0.0
+jejak = [x]
+for _ in range(6):
+    x -= (x ** 3 - 2 * x + 2) / (3 * x ** 2 - 2)
+    jejak.append(x)
+print("mulai 0 :", jejak)
+x = -2.0
+for _ in range(8): x -= (x ** 3 - 2 * x + 2) / (3 * x ** 2 - 2)
+print(f"mulai -2: {x:.9f}, f(x) mendekati nol: {abs(x ** 3 - 2 * x + 2) < 1e-12}")`,
+      keluaran: `mulai 0 : [0.0, 1.0, 0.0, 1.0, 0.0, 1.0, 0.0]
+mulai -2: -1.769292354, f(x) mendekati nol: True`,
+      catatan: `Dari 0, garis singgungnya menunjuk ke 1. Dari 1, garis singgungnya menunjuk kembali ke 0. Metodenya **berputar selamanya** dan tidak pernah menemukan akar.
+
+Akarnya ada di sekitar −1,77, dan dari −2 ia langsung ketemu. Karena itu program Newton harus punya batas jumlah langkah, dan titik awalnya perlu dipilih dekat dengan akar.`
+    },
+    {
+      petunjuk: `f(x) = x² − a, jadi f'(x) = 2x.`,
+      jawab: 'x − (x² − a)/(2x) = (2x² − x² + a)/(2x) = (x² + a)/(2x) = **(x + a/x)/2**',
+      bahasa: 'python',
+      kode: `from math import sqrt
+
+x = 3.0
+for n in range(5):
+    print(f"langkah {n}: {x:.12f}")
+    x = (x + 10 / x) / 2
+print("math.sqrt:", f"{sqrt(10):.12f}")`,
+      keluaran: `langkah 0: 3.000000000000
+langkah 1: 3.166666666667
+langkah 2: 3.162280701754
+langkah 3: 3.162277660170
+langkah 4: 3.162277660168
+math.sqrt: 3.162277660168`,
+      catatan: 'Artinya mudah dibayangkan. Kalau x terlalu kecil, 10/x terlalu besar. Akarnya berada di antara keduanya, jadi ambil tengahnya.'
+    },
+    {
+      petunjuk: 'Bagi dua: lebar 1/2ⁿ. Newton: digitnya berlipat dua.',
+      bahasa: 'python',
+      kode: `import math
+
+f = lambda x: x ** 3 - x - 2
+a, b, n = 1.0, 2.0, 0
+while b - a > 1e-12:
+    m = (a + b) / 2; n += 1
+    if (f(a) < 0) == (f(m) < 0): a = m
+    else: b = m
+x, k = 1.5, 0
+while True:
+    baru = x - f(x) / (3 * x * x - 1); k += 1
+    if abs(baru - x) < 1e-12: break
+    x = baru
+print(f"bagi dua: {n} langkah, {(a + b) / 2:.12f}")
+print(f"Newton  : {k} langkah, {baru:.12f}")`,
+      keluaran: `bagi dua: 40 langkah, 1.521379706805
+Newton  : 4 langkah, 1.521379706805`,
+      catatan: `Newton jauh lebih cepat, tetapi meminta lebih banyak: turunannya harus diketahui, titik awalnya harus baik, dan tidak ada jaminan berhasil. Bagi dua lambat, tetapi selalu berhasil selama syaratnya dipenuhi.
+
+Banyak pustaka menggabungkan keduanya: melangkah cepat kalau aman, dan membagi dua kalau tidak.`
+    }
   ]
 });
 
@@ -3388,6 +4044,164 @@ Tetapi kalau yang ditanya adalah "berapa liter air yang **lewat** keran dan pemb
     'Sebuah sensor mencatat daya listrik sebuah server setiap menit selama sejam. Tulis program yang menghitung energi total dengan trapesium, dan jelaskan satuannya.',
     'Hitung integral e^(−x²) dari 0 sampai 1 dengan Simpson n = 10, 20, dan 40, lalu tentukan berapa digit yang sudah pasti benar.',
     'Hitung berapa potongan yang dibutuhkan titik kiri, trapesium, dan Simpson untuk mencapai galat di bawah 10⁻⁶ pada integral eˣ dari 0 sampai 1, dengan memakai rasio galat dari tabel topik ini.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lebar setiap potongan 0,5. Titik kiri memakai x = 0; 0,5; 1; 1,5.',
+      jawab: `- **Kiri**: 0,5 × (0 + 0,125 + 1 + 3,375) = **2,25**
+- **Kanan**: 0,5 × (0,125 + 1 + 3,375 + 8) = **6,25**
+- Nilai sebenarnya: x⁴/4 dari 0 sampai 2 = **4**
+
+x³ selalu naik di [0, 2]. Di setiap potongan, ujung kiri adalah titik terendah, jadi persegi panjangnya terlalu pendek. Ujung kanan titik tertinggi, jadi terlalu tinggi. Nilai sebenarnya terjepit di antaranya.
+
+Kalau fungsinya turun, keadaannya terbalik.`
+    },
+    {
+      petunjuk: 'Simpson memakai bobot 1, 4, 2, 4, ..., 4, 1 dan butuh n genap.',
+      bahasa: 'python',
+      kode: `def kiri(f, a, b, n):
+    h = (b - a) / n
+    return h * sum(f(a + i * h) for i in range(n))
+def tengah(f, a, b, n):
+    h = (b - a) / n
+    return h * sum(f(a + (i + 0.5) * h) for i in range(n))
+def trapesium(f, a, b, n):
+    h = (b - a) / n
+    return h * ((f(a) + f(b)) / 2 + sum(f(a + i * h) for i in range(1, n)))
+def simpson(f, a, b, n):
+    if n % 2: raise ValueError("n harus genap")
+    h = (b - a) / n
+    return h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n)))
+
+for m in (kiri, tengah, trapesium, simpson):
+    print(f"{m.__name__:<10} {m(lambda x: x ** 3, 0, 2, 10):.6f}")`,
+      keluaran: `kiri       3.240000
+tengah     3.980000
+trapesium  4.040000
+simpson    4.000000`,
+      catatan: 'Nilai tepatnya 4. Trapesium sedikit terlalu besar karena x³ melengkung ke atas, jadi garis lurusnya selalu berada di atas kurva. Titik tengah sedikit terlalu kecil, dengan galat kira-kira setengahnya.'
+    },
+    {
+      petunjuk: 'Rasio 2 berarti orde 1, rasio 4 berarti orde 2, rasio 16 berarti orde 4.',
+      bahasa: 'python',
+      kode: `from math import cos, sin, log2
+
+def kiri(f, a, b, n): h = (b - a) / n; return h * sum(f(a + i * h) for i in range(n))
+def tengah(f, a, b, n): h = (b - a) / n; return h * sum(f(a + (i + .5) * h) for i in range(n))
+def trapesium(f, a, b, n): h = (b - a) / n; return h * ((f(a) + f(b)) / 2 + sum(f(a + i * h) for i in range(1, n)))
+def simpson(f, a, b, n): h = (b - a) / n; return h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n)))
+
+for m in (kiri, tengah, trapesium, simpson):
+    g = [abs(m(cos, 0, 1, n) - sin(1)) for n in (8, 16, 32)]
+    print(f"{m.__name__:<10} rasio {g[0] / g[1]:.2f} dan {g[1] / g[2]:.2f} -> orde {round(log2(g[1] / g[2]))}")`,
+      keluaran: `kiri       rasio 1.96 dan 1.98 -> orde 1
+tengah     rasio 4.00 dan 4.00 -> orde 2
+trapesium  rasio 4.00 dan 4.00 -> orde 2
+simpson    rasio 16.02 dan 16.01 -> orde 4`,
+      catatan: 'Ordenya adalah log₂ dari rasionya. Jadi titik kiri 1/n, titik tengah dan trapesium 1/n², Simpson 1/n⁴.'
+    },
+    {
+      petunjuk: 'Hitung tepatnya dulu: x⁴/4 − x² di x = 3.',
+      jawab: `Nilai tepat: 81/4 − 9 = **11,25**.
+
+Simpson dengan n = 2, titiknya 0; 1,5; 3. Nilai f: 0; 0,375; 21.
+
+(1,5/3) × (0 + 4 × 0,375 + 21) = 0,5 × 22,5 = **11,25**
+
+Tepat, padahal hanya dua potongan. Simpson mengganti kurva dengan **parabola**, jadi wajar kalau tepat untuk pangkat dua. Untuk pangkat tiga, parabolanya meleset ke atas di separuh yang satu dan ke bawah di separuh lainnya, dengan besar yang **sama**. Kedua galat itu saling menghapus.
+
+Pada pangkat empat, penghapusan itu tidak terjadi lagi.`
+    },
+    {
+      petunjuk: 'Antiturunannya x⁴ − 3x² + x.',
+      jawab: 'F(2) = 16 − 12 + 2 = 6, dan F(−1) = 1 − 3 − 1 = −3. Hasilnya 6 − (−3) = **9**.',
+      bahasa: 'python',
+      kode: `f = lambda x: 4 * x ** 3 - 6 * x + 1
+a, b, n = -1, 2, 6
+h = (b - a) / n
+print(h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n))))`,
+      keluaran: '9.0',
+      catatan: `Cocok, karena fungsinya berpangkat tiga dan Simpson tepat untuk itu.
+
+Kesalahan yang paling sering di soal ini adalah tanda di F(−1): (−1)⁴ = 1, tetapi −3 × (−1)² = −3.`
+    },
+    {
+      petunjuk: 'Bagian kiri sumbu berada di bawah.',
+      jawab: `**Integral**: x²/2 dari −2 sampai 2 = 2 − 2 = **0**
+
+**Luas**: dua segitiga dengan alas 2 dan tinggi 2, masing-masing luasnya 2. Jumlahnya **4**.
+
+Integral menghitung bagian di bawah sumbu x sebagai negatif, jadi −2 dan +2 saling menghapus. Kalau yang diminta luas, integralkan nilai mutlaknya, atau pecah di titik potongnya.
+
+Bayangkan x sebagai kecepatan: mundur 2 meter lalu maju 2 meter. Perpindahannya 0, jarak tempuhnya 4.`
+    },
+    {
+      petunjuk: 'Turunan sin(3t) adalah 3 cos(3t). Berapa faktor yang perlu ditambahkan?',
+      jawab: `Antiturunannya **(2/3) sin(3t) + C**.
+
+Periksa: turunan (2/3) sin(3t) = (2/3) × cos(3t) × **3** = 2 cos(3t). Cocok.
+
+Angka 3 berasal dari aturan rantai. Kalau lupa membaginya, hasilnya 2 sin(3t), dan turunannya 6 cos(3t), tiga kali terlalu besar.`
+    },
+    {
+      petunjuk: 'Daya dalam watt, jaraknya 60 detik. Watt × detik = joule.',
+      bahasa: 'python',
+      kode: `from math import sin, pi
+
+daya = [200 + 50 * sin(2 * pi * m / 60) + (80 if 20 <= m < 30 else 0) for m in range(61)]   # watt, rekaan
+joule = sum((daya[i] + daya[i + 1]) / 2 * 60 for i in range(60))
+print(f"energi {joule:,.0f} joule = {joule / 3.6e6:.4f} kWh")
+print(f"rata-rata {joule / 3600:.1f} W")`,
+      keluaran: `energi 768,000 joule = 0.2133 kWh
+rata-rata 213.3 W`,
+      catatan: `Selama sejam ada **61 catatan** tetapi hanya **60 selang**, karena menit ke-0 dan ke-60 sama-sama dicatat.
+
+Satuannya: watt adalah joule per detik. Dikali detik, menjadi joule. Untuk tagihan listrik, bagi dengan 3.600.000 supaya menjadi kWh.`
+    },
+    {
+      petunjuk: 'Lihat digit yang tidak berubah lagi ketika n digandakan.',
+      bahasa: 'python',
+      kode: `from math import exp
+
+def simpson(n, a=0, b=1, f=lambda x: exp(-x * x)):
+    h = (b - a) / n
+    return h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n)))
+
+s = {n: simpson(n) for n in (10, 20, 40)}
+for n, v in s.items(): print(f"n = {n}: {v:.12f}")
+print(f"perubahan 10 ke 20: {abs(s[20] - s[10]):.1e}, 20 ke 40: {abs(s[40] - s[20]):.1e}")`,
+      keluaran: `n = 10: 0.746824948254
+n = 20: 0.746824183876
+n = 40: 0.746824136005
+perubahan 10 ke 20: 7.6e-07, 20 ke 40: 4.8e-08`,
+      catatan: `Perubahan terakhirnya sekitar seperenam belas dari yang sebelumnya, sesuai orde Simpson. Jadi galat n = 40 kira-kira **seperlima belas** dari perubahan terakhir, sekitar 3 × 10⁻⁹. Delapan digit di belakang koma, 0,74682413, bisa dipercaya.
+
+Fungsi ini tidak punya antiturunan yang bisa ditulis dengan fungsi biasa. Cara menilai ketelitian tanpa tahu jawabannya seperti inilah yang dipakai di dunia nyata.`
+    },
+    {
+      petunjuk: 'Berapa kali galatnya harus mengecil? Lalu akar pangkat berapa dari angka itu?',
+      jawab: `Dari tabel:
+
+- **Titik kiri**, n = 64, galat 1,34 × 10⁻². Harus mengecil 13.400 kali. Orde 1, jadi n juga 13.400 kali: sekitar **860.000**.
+- **Trapesium**, n = 64, galat 3,50 × 10⁻⁵. Harus mengecil 35 kali. Orde 2, √35 ≈ 5,92: sekitar **379**.
+- **Simpson**, n = 4, galat 3,70 × 10⁻⁵. Harus mengecil 37 kali. Orde 4, 37^(1/4) ≈ 2,47: sekitar **10**.`,
+      bahasa: 'python',
+      kode: `from math import exp, e
+
+def galat(n, bobot):
+    h = 1 / n
+    return abs(h * sum(bobot(i, n) * exp(i * h) for i in range(n + 1)) - (e - 1))
+trap = lambda i, n: 0.5 if i in (0, n) else 1
+simp = lambda i, n: (1 if i in (0, n) else 4 if i % 2 else 2) / 3
+kiri = lambda i, n: 0 if i == n else 1
+print("trapesium:", next(n for n in range(300, 500) if galat(n, trap) < 1e-6))
+print("Simpson  :", next(n for n in range(2, 50, 2) if galat(n, simp) < 1e-6))
+print("titik kiri 859.000:", galat(859_000, kiri) < 1e-6, "| 860.000:", galat(860_000, kiri) < 1e-6)`,
+      keluaran: `trapesium: 379
+Simpson  : 10
+titik kiri 859.000: False | 860.000: True`,
+      catatan: 'Ramalan dari tabel kecil ternyata sangat dekat. Itulah gunanya mengetahui orde galat: kamu bisa menghitung biayanya sebelum menjalankan programnya.'
+    }
   ]
 });
 
@@ -3619,6 +4433,59 @@ Suku pertama hanya memainkan nada dasarnya. Suku kedua menambah naik turunnya. M
     'Tulis empat suku pertama deret Maclaurin untuk e^(2x).',
     'Taksir cos(0,2) dengan tiga suku, lalu sebutkan batas galatnya.',
     'Berapa suku deret e^x yang dibutuhkan supaya e tepat sampai 6 angka di belakang koma? Periksa dengan program.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Keduanya 0/0. Turunkan atas dan bawah masing-masing.',
+      jawab: `**Yang pertama**: turunannya e^x / 1. Di x = 0 hasilnya **1**.
+
+**Yang kedua**: turunan pertama sin x / (2x), masih 0/0. Turunkan lagi: cos x / 2. Di x = 0 hasilnya **1/2**.
+
+Cara cepat memeriksanya dengan deret: 1 − cos x ≈ x²/2, dibagi x² menjadi 1/2.`
+    },
+    {
+      petunjuk: 'Bentuknya tak hingga per tak hingga. Turunkan sampai x di atas habis.',
+      jawab: `x²/e^x → 2x/e^x → 2/e^x → **0**
+
+L'Hospital dipakai **dua kali**, satu untuk setiap pangkat x.
+
+Untuk x¹⁰⁰/e^x caranya sama, hanya seratus kali. Jadi fungsi eksponen selalu mengalahkan pangkat berapa pun. Itulah alasan algoritma O(2ⁿ) akhirnya lebih buruk daripada O(n¹⁰⁰).`
+    },
+    {
+      petunjuk: 'Ganti x dengan 2x di deret e^x.',
+      jawab: `e^(2x) = 1 + 2x + (2x)²/2! + (2x)³/3! + ...
+
+Disederhanakan: **1 + 2x + 2x² + (4/3)x³ + ...**
+
+Pangkatnya mengenai angka 2 juga: (2x)³ = 8x³, lalu 8/6 = 4/3. Menulis 2x³/6 adalah kesalahan yang sering terjadi.`
+    },
+    {
+      petunjuk: 'cos x ≈ 1 − x²/2 + x⁴/24. Suku berikutnya x⁶/720.',
+      jawab: `1 − 0,04/2 + 0,0016/24 = 1 − 0,02 + 0,0000667 = **0,9800667**
+
+Tandanya berselang-seling dan sukunya mengecil, jadi galatnya tidak lebih dari suku pertama yang dibuang: 0,2⁶/720 = 0,000064/720 ≈ **8,9 × 10⁻⁸**.
+
+Nilai sebenarnya 0,9800665778. Selisihnya sekitar 8,9 × 10⁻⁸, sesuai dengan batasnya.`
+    },
+    {
+      petunjuk: 'Tambah sukunya satu per satu, lalu bandingkan setelah dibulatkan 6 angka.',
+      bahasa: 'python',
+      kode: `from math import e, factorial
+
+jumlah = 0.0
+for n in range(20):
+    jumlah += 1 / factorial(n)
+    cocok = round(jumlah, 6) == round(e, 6)
+    if n >= 6: print(f"{n + 1:>2} suku: {jumlah:.8f}  galat {e - jumlah:.1e}  {'cocok' if cocok else ''}")
+    if cocok: break`,
+      keluaran: ` 7 suku: 2.71805556  galat 2.3e-04  
+ 8 suku: 2.71825397  galat 2.8e-05  
+ 9 suku: 2.71827877  galat 3.1e-06  
+10 suku: 2.71828153  galat 3.0e-07  cocok`,
+      catatan: `Dibutuhkan **10 suku**, dari 1/0! sampai 1/9!.
+
+Hitung sukunya dengan teliti: suku 1/9! adalah suku **kesepuluh**, karena hitungannya mulai dari 1/0!.`
+    }
   ]
 });
 
@@ -3854,6 +4721,59 @@ Orang yang hafal banyak rumus tetapi tidak melihat bentuk pintunya akan mencoba 
     'Pecah (5x + 1) / ((x − 1)(x + 2)) menjadi pecahan parsial, lalu integralkan.',
     'Hitung integral x e^(x²) dari 0 sampai 1 dengan mengganti batasnya.',
     'Kenapa ∫ x² e^x dx membutuhkan parsial dua kali? Selesaikan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Turunan x³ + 1 adalah 3x², dan itu sudah ada di soalnya.',
+      jawab: `Ambil u = x³ + 1, maka du = 3x² dx. Integralnya menjadi ∫ u⁵ du = u⁶/6 + C.
+
+Jawabannya **(x³ + 1)⁶/6 + C**.
+
+Periksa: turunannya 6(x³ + 1)⁵ × 3x² / 6 = 3x² (x³ + 1)⁵. Cocok.`
+    },
+    {
+      petunjuk: 'Pakai urutan LIATE: logaritma lebih dulu daripada x, x lebih dulu daripada sin.',
+      jawab: `**∫ x sin x dx**: u = x, dv = sin x dx, jadi du = dx, v = −cos x.
+
+Hasilnya −x cos x + ∫ cos x dx = **−x cos x + sin x + C**
+
+**∫ x ln x dx**: u = ln x, dv = x dx, jadi du = dx/x, v = x²/2.
+
+Hasilnya (x²/2) ln x − ∫ x/2 dx = **(x²/2) ln x − x²/4 + C**
+
+Pada yang kedua, x **tidak** menjadi u. Kalau u = x, kamu harus mengintegralkan ln x dulu, dan itu lebih sulit.`
+    },
+    {
+      petunjuk: 'Kalikan dengan penyebutnya, lalu masukkan x = 1 dan x = −2.',
+      jawab: `5x + 1 = A(x + 2) + B(x − 1)
+
+- x = 1: 6 = 3A, jadi A = **2**
+- x = −2: −9 = −3B, jadi B = **3**
+
+Hasilnya 2/(x − 1) + 3/(x + 2), dan integralnya **2 ln|x − 1| + 3 ln|x + 2| + C**.
+
+Periksa pecahannya: 2(x + 2) + 3(x − 1) = 5x + 1. Cocok.`
+    },
+    {
+      petunjuk: 'u = x². Kalau x dari 0 sampai 1, u dari berapa sampai berapa?',
+      jawab: `u = x², du = 2x dx, jadi x dx = du/2. Batasnya: x = 0 menjadi u = 0, dan x = 1 menjadi u = 1.
+
+½ ∫ e^u du dari 0 sampai 1 = ½(e − 1) ≈ **0,859**
+
+Di soal ini batas baru dan lamanya kebetulan sama. Coba dengan batas atas x = 2: batas u-nya menjadi 4, dan hasilnya ½(e⁴ − 1). Kalau kamu lupa menggantinya, kesalahannya baru terlihat di sini.`
+    },
+    {
+      petunjuk: 'Setiap parsial menurunkan pangkat x satu tingkat.',
+      jawab: `Pangkat x-nya dua, dan setiap parsial menguranginya satu. Jadi perlu dua kali sampai x habis.
+
+**Pertama**: u = x², dv = e^x dx. Hasilnya x² e^x − 2 ∫ x e^x dx.
+
+**Kedua**: ∫ x e^x dx = x e^x − e^x.
+
+Digabung: x² e^x − 2x e^x + 2e^x + C = **e^x (x² − 2x + 2) + C**
+
+Periksa dengan turunan: e^x (x² − 2x + 2) + e^x (2x − 2) = x² e^x. Cocok.`
+    }
   ]
 });
 
@@ -4095,5 +5015,53 @@ Kamu hanya tahu posisi awal, arah, dan kecepatan sekarang. Setiap jam kamu menca
     'Kerjakan tiga langkah Euler dengan tangan untuk dy/dt = y, y(0) = 1, h = 0,5. Bandingkan dengan e^1,5.',
     'Ubah (−3, 3) ke koordinat kutub, dan (4, 210°) ke Kartesius.',
     'Selesaikan dy/dx = x y dengan y(0) = 2.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bentuknya dy/dt = k y, jadi jawabannya y₀ e^(kt).',
+      jawab: `dy/y = −0,2 dt, lalu ln|y| = −0,2t + C. Dengan y(0) = 50:
+
+**y = 50 e^(−0,2t)**
+
+Tinggal setengah: e^(−0,2t) = 1/2, jadi t = ln 2 / 0,2 = **3,47** satuan waktu.
+
+Angka 50 tidak muncul di jawaban kedua. Waktu paruh sama saja, mulai dari 50 atau dari 5.000.`
+    },
+    {
+      petunjuk: 'Yang meluruh adalah selisihnya dengan ruangan, bukan suhunya.',
+      jawab: `T = 20 + 60 e^(−kt), karena selisih awalnya 80 − 20 = 60.
+
+Pada t = 5: 60 = 20 + 60 e^(−5k), jadi e^(−5k) = 40/60 = 2/3. Maka k = ln(1,5)/5 ≈ **0,0811 per menit**.
+
+Pada t = 15: e^(−15k) = (2/3)³ = 8/27. T = 20 + 60 × 8/27 ≈ **37,8 derajat**.
+
+Setiap 5 menit selisihnya dikali 2/3: 60, 40, 26,7, 17,8. Jadi soal ini bisa dijawab tanpa menghitung k.`
+    },
+    {
+      petunjuk: 'Setiap langkah: y baru = y + 0,5 × y.',
+      jawab: `- t = 0,5: 1 + 0,5 × 1 = 1,5
+- t = 1,0: 1,5 + 0,5 × 1,5 = 2,25
+- t = 1,5: 2,25 + 0,5 × 2,25 = **3,375**
+
+Nilai tepatnya e^1,5 ≈ **4,482**. Euler terlalu kecil sekitar 25 persen.
+
+Penyebabnya: selama satu langkah, Euler menganggap lajunya tetap, padahal lajunya terus naik. Dengan h = 0,1 hasilnya 1,1¹⁵ ≈ 4,177, sudah lebih dekat.`
+    },
+    {
+      petunjuk: 'Periksa kuadrannya sebelum menulis sudutnya.',
+      jawab: `**(−3, 3)**: r = √(9 + 9) = 3√2 ≈ 4,24. Titiknya di kiri atas, jadi sudutnya **135°**. Kalkulator yang menghitung atan(3/−3) memberi −45°, dan itu arah yang berlawanan.
+
+**(4, 210°)**: x = 4 cos 210° = −2√3 ≈ **−3,46**, y = 4 sin 210° = **−2**. Kuadran tiga, sesuai dengan sudutnya.`
+    },
+    {
+      petunjuk: 'Pindahkan y ke kiri: dy/y = x dx.',
+      jawab: `ln|y| = x²/2 + C, jadi y = A e^(x²/2). Dengan y(0) = 2, maka A = 2.
+
+**y = 2 e^(x²/2)**
+
+Periksa: dy/dx = 2 e^(x²/2) × x = x y. Cocok, dan y(0) = 2.
+
+C-nya muncul saat mengintegralkan, sebelum dipangkatkan. Karena itu ia menjadi **pengali**, bukan ditambahkan di akhir. Menulis e^(x²/2) + C adalah kesalahan yang umum.`
+    }
   ]
 });

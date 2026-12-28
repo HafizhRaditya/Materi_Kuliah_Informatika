@@ -527,6 +527,111 @@ Untuk **variabel yang belum diinisialisasi**, pakai analogi loker bekas: *"Kamu 
     'Tanpa menjalankan programnya, tebak hasil tiap baris ini lalu buktikan: `9 / 2`, `9 % 2`, `9.0 / 2`, `(int)9.7`, `-7 % 2`. Jelaskan kenapa hasil terakhir berbeda antara C dan Python.',
     'Buat program konversi suhu Celsius ke Fahrenheit dengan rumus `F = C * 9 / 5 + 32`. Uji dengan input `100` — kalau hasilnya salah, jelaskan penyebabnya dan perbaiki.',
     'Uji pemahaman: jelaskan ulang dalam 2 menit dengan kata-katamu sendiri tentang kenapa `int rata = (80 + 75) / 2;` benar tapi `int rata = 80 / 2 + 75 / 2;` bisa berbeda hasilnya. Pakai contoh angka yang membuat perbedaannya terlihat.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Pakai double untuk panjang dan lebarnya. \`%.2f\` mengatur banyaknya angka di belakang koma.`,
+      jawab: `Supaya bisa diperiksa, angkanya ditulis langsung. Di tugasmu, ganti baris bertanda dengan \`scanf("%lf %lf", &p, &l);\`.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    double p = 7.5, l = 4.2;            /* ganti dengan scanf */
+    printf("luas     : %.2f\\n", p * l);
+    printf("keliling : %.2f\\n", 2 * (p + l));
+    return 0;
+}`,
+      keluaran: `luas     : 31.50
+keliling : 23.40`,
+      catatan: `Kalau p dan l bertipe int, masukan 7.5 tidak terbaca utuh. Dan tanpa tanda kurung, \`2 * p + l\` memberi keliling yang salah.`
+    },
+    {
+      petunjuk: 'Digit terakhir didapat dengan % 10. Membuangnya dengan / 10.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int n = 472;                        /* ganti dengan scanf */
+    int ratusan = n / 100, puluhan = n / 10 % 10, satuan = n % 10;
+    printf("%d %d %d\\n", ratusan, puluhan, satuan);
+    printf("jumlah: %d\\n", ratusan + puluhan + satuan);
+    return 0;
+}`,
+      keluaran: `4 7 2
+jumlah: 13`,
+      catatan: `Untuk 472: \`472 / 10\` = 47, lalu \`47 % 10\` = 7. Pembagian bulat membuang digit paling kanan, dan % mengambilnya.
+
+Uji juga 405. Nol di tengah harus tetap tampil: 4 0 5.`
+    },
+    {
+      petunjuk: 'int dibagi int menghasilkan int. Untuk bilangan negatif, C memotong ke arah nol.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    printf("9 / 2    = %d\\n", 9 / 2);
+    printf("9 %% 2    = %d\\n", 9 % 2);
+    printf("9.0 / 2  = %.1f\\n", 9.0 / 2);
+    printf("(int)9.7 = %d\\n", (int)9.7);
+    printf("-7 %% 2   = %d\\n", -7 % 2);
+    return 0;
+}`,
+      keluaran: `9 / 2    = 4
+9 % 2    = 1
+9.0 / 2  = 4.5
+(int)9.7 = 9
+-7 % 2   = -1`,
+      catatan: `Yang terakhir **−1** di C, tetapi **1** di Python.
+
+Keduanya mematuhi rumus a = b × hasil bagi + sisa. Bedanya di pembulatan hasil baginya:
+
+- C memotong ke arah nol: −7 / 2 = −3, jadi sisanya −7 − (−6) = −1
+- Python membulatkan ke bawah: −7 // 2 = −4, jadi sisanya −7 − (−8) = 1
+
+Akibatnya, memeriksa ganjil dengan \`n % 2 == 1\` gagal di C untuk bilangan negatif. Pakai \`n % 2 != 0\`.`
+    },
+    {
+      petunjuk: 'Urutan hitungannya menentukan. Bandingkan dengan 9 / 5 * C.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int c[] = {100, 37, -40};
+    for (int i = 0; i < 3; i++)
+        printf("%4d C: salah %d, int %d, benar %.1f\\n", c[i], 9 / 5 * c[i] + 32, c[i] * 9 / 5 + 32, c[i] * 9.0 / 5 + 32);
+    return 0;
+}`,
+      keluaran: ` 100 C: salah 132, int 212, benar 212.0
+  37 C: salah 69, int 98, benar 98.6
+ -40 C: salah -8, int -40, benar -40.0`,
+      catatan: `\`C * 9 / 5\` untuk 100 benar, yaitu 212, karena 900 habis dibagi 5. Yang salah adalah menulisnya \`9 / 5 * C\`: 9 / 5 sudah menjadi **1** sebelum dikalikan.
+
+Rumus dengan int tetap kehilangan pecahannya untuk 37 derajat. Yang aman: tulis \`9.0\`, supaya seluruh hitungannya memakai pecahan.
+
+Angka −40 bagus untuk uji, karena di kedua skala nilainya sama.`
+    },
+    {
+      petunjuk: 'Cari dua bilangan ganjil. Berapa yang terbuang di setiap pembagian?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int pasang[][2] = {{80, 75}, {80, 76}, {75, 85}};
+    for (int i = 0; i < 3; i++) {
+        int a = pasang[i][0], b = pasang[i][1];
+        printf("%d dan %d: (a+b)/2 = %d, a/2 + b/2 = %d, sebenarnya %.1f\\n", a, b, (a + b) / 2, a / 2 + b / 2, (a + b) / 2.0);
+    }
+    return 0;
+}`,
+      keluaran: `80 dan 75: (a+b)/2 = 77, a/2 + b/2 = 77, sebenarnya 77.5
+80 dan 76: (a+b)/2 = 78, a/2 + b/2 = 78, sebenarnya 78.0
+75 dan 85: (a+b)/2 = 80, a/2 + b/2 = 79, sebenarnya 80.0`,
+      catatan: `Bayangkan membagi permen kepada dua anak, dan permen tidak boleh dipotong.
+
+**Digabung dulu** baru dibagi: paling banyak satu permen yang tersisa. **Dibagi dulu** masing-masing: setiap kantong yang ganjil membuang setengah. Dua kantong ganjil berarti hilang satu permen utuh.
+
+Untuk 75 dan 85, cara kedua memberi 79, padahal rata-ratanya 80. Dan (80 + 75) / 2 sendiri memberi 77, bukan 77,5. Jadi "benar" di soal ini maksudnya lebih dekat, bukan tepat. Untuk hasil yang tepat, bagi dengan \`2.0\`.`
+    }
   ]
 });
 
@@ -1025,6 +1130,136 @@ Untuk Python, tekankan satu kalimat kunci: **"\`input()\` itu selalu mengembalik
     'Buat program yang meminta nama lengkap (mengandung spasi) **dan** umur secara berurutan. Kerjakan di C++ — kalau inputnya terlewat, jelaskan penyebabnya dan perbaiki dengan `cin.ignore()`.',
     'Sengaja tulis `scanf("%d", umur);` tanpa `&`, jalankan, lalu catat apa yang terjadi di komputermu. Setelah itu perbaiki. Pengalaman melihat error-nya langsung akan sangat berguna saat kamu mengajar nanti.',
     'Uji pemahaman: buat satu halaman contekan format specifier (`%d %f %lf %c %s %.2f %5d`) lengkap dengan contoh keluarannya, untuk kamu pakai sendiri saat mengulang materi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jumlah tiga nilai dibagi 3 dengan int akan membuang pecahannya.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    /* Di tugasmu: fgets untuk nama, scanf untuk sisanya */
+    char nama[50] = "Rina Putri", nim[15] = "A001";
+    int a = 80, b = 75, c = 90;
+
+    printf("%s (%s)\\n", nama, nim);
+    printf("salah: %d\\n", (a + b + c) / 3);
+    printf("benar: %.2f\\n", (a + b + c) / 3.0);
+    return 0;
+}`,
+      keluaran: `Rina Putri (A001)
+salah: 81
+benar: 81.67`,
+      catatan: `Cukup salah satu yang pecahan, yaitu \`3.0\`, dan seluruh pembagiannya menjadi pecahan.
+
+NIM disimpan sebagai **teks**, bukan angka. Ia tidak pernah dijumlahkan, bisa mengandung huruf, dan nol di depannya akan hilang kalau disimpan sebagai int.`
+    },
+    {
+      petunjuk: `\`%4d\` menyediakan empat tempat dan meratakan ke kanan.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    for (int i = 1; i <= 5; i++) {
+        for (int j = 1; j <= 5; j++) printf("%4d", i * j);
+        printf("\\n");
+    }
+    printf("\\ntanpa pengatur lebar:\\n");
+    for (int i = 1; i <= 5; i++) {
+        for (int j = 1; j <= 5; j++) printf("%d ", i * j);
+        printf("\\n");
+    }
+    return 0;
+}`,
+      keluaran: `   1   2   3   4   5
+   2   4   6   8  10
+   3   6   9  12  15
+   4   8  12  16  20
+   5  10  15  20  25
+
+tanpa pengatur lebar:
+1 2 3 4 5 
+2 4 6 8 10 
+3 6 9 12 15 
+4 8 12 16 20 
+5 10 15 20 25`,
+      catatan: `Tanpa lebar, kolomnya bergeser begitu ada bilangan dua digit.
+
+Padanannya: \`cout << setw(4) << i * j;\` di C++, dan \`print(f"{i * j:4}", end="")\` di Python. Di C++, \`setw\` hanya berlaku untuk **satu** keluaran berikutnya, jadi harus ditulis di setiap angka.`
+    },
+    {
+      petunjuk: `Setelah \`cin >> umur\`, tombol Enter-nya masih tertinggal di masukan.`,
+      jawab: `Program ini memakai \`istringstream\` sebagai pengganti papan ketik, supaya hasilnya bisa diulang. Cara kerjanya sama dengan \`cin\`.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <limits>
+#include <sstream>
+#include <string>
+using namespace std;
+
+int main() {
+    string nama; int umur;
+
+    istringstream salah("20\\nBudi Santoso\\n");
+    salah >> umur;
+    getline(salah, nama);
+    cout << "tanpa ignore : umur " << umur << ", nama [" << nama << "]\\n";
+
+    istringstream benar("20\\nBudi Santoso\\n");
+    benar >> umur;
+    benar.ignore(numeric_limits<streamsize>::max(), '\\n');
+    getline(benar, nama);
+    cout << "dengan ignore: umur " << umur << ", nama [" << nama << "]\\n";
+}`,
+      keluaran: `tanpa ignore : umur 20, nama []
+dengan ignore: umur 20, nama [Budi Santoso]`,
+      catatan: `\`>>\` berhenti tepat sebelum Enter dan **meninggalkannya**. \`getline\` berikutnya langsung menemukan Enter itu dan mengira barisnya kosong.
+
+Kalau urutannya nama dulu baru umur, seperti di soal, masalahnya tidak muncul, karena \`getline\` membuang Enter-nya sendiri. Masalahnya muncul begitu ada \`getline\` **sesudah** \`>>\`, misalnya saat meminta data orang kedua.`
+    },
+    {
+      petunjuk: `Lihat dulu peringatan compilernya. \`scanf\` meminta alamat, dan kamu memberinya isi.`,
+      bahasa: 'bash',
+      kode: `cat > salah.c <<'EOF'
+#include <stdio.h>
+int main(void) {
+    int umur = 0;
+    scanf("%d", umur);
+    printf("umur: %d\\n", umur);
+    return 0;
+}
+EOF
+gcc -Wall salah.c -o salah 2>&1 | grep -o "warning: .*"
+echo "salah, masukan 20:"; echo 20 | ./salah
+sed 's/, umur);$/, \\&umur);/; s/printf("umur: %d\\\\n", &umur)/printf("umur: %d\\\\n", umur)/' salah.c > benar.c
+echo "benar, masukan 20:"; gcc -Wall benar.c -o benar && echo 20 | ./benar`,
+      keluaran: `warning: format '%d' expects argument of type 'int *', but argument 2 has type 'int' [-Wformat=]
+salah, masukan 20:
+umur: 0
+benar, masukan 20:
+umur: 20`,
+      catatan: `\`scanf\` menganggap angka 0 di dalam \`umur\` sebagai **alamat**. Di komputer ini, pustaka C menolak alamat kosong itu diam-diam. Tidak ada pesan apa pun, dan angka 20 hilang begitu saja. Di sistem lain, program yang sama bisa langsung mati dengan pesan *segmentation fault*.
+
+Di sini umur sengaja diisi 0 supaya hasilnya bisa diulang. Kalau tidak diisi, alamatnya acak, dan \`scanf\` bisa merusak data lain. Itu yang paling berbahaya. Karena itu, baca **peringatan compilernya**, jangan mengandalkan programnya akan mati.`
+    },
+    {
+      petunjuk: 'Buat tabel tiga kolom: format, untuk tipe apa, dan contoh hasilnya.',
+      jawab: `| Format | Untuk | Contoh | Hasil |
+|---|---|---|---|
+| \`%d\` | int | \`printf("%d", 42)\` | 42 |
+| \`%f\` | float dan double saat **printf** | \`printf("%f", 3.5)\` | 3.500000 |
+| \`%lf\` | double saat **scanf** | \`scanf("%lf", &x)\` | membaca double |
+| \`%c\` | satu karakter | \`printf("%c", 'A')\` | A |
+| \`%s\` | teks | \`printf("%s", "Budi")\` | Budi |
+| \`%.2f\` | dua angka di belakang koma | \`printf("%.2f", 3.14159)\` | 3.14 |
+| \`%5d\` | lebar 5, rata kanan | \`printf("[%5d]", 42)\` | [   42] |
+
+Tiga catatan yang paling sering menyelamatkan:
+
+- \`scanf\` untuk float memakai \`%f\`, untuk double memakai \`%lf\`. Kalau tertukar, isinya ngawur.
+- \`scanf(" %c", &huruf)\` memakai **spasi** di depan supaya Enter sebelumnya dilewati.
+- \`scanf("%s", nama)\` tidak memakai &, dan berhenti di spasi pertama.`
+    }
   ]
 });
 
@@ -1634,6 +1869,124 @@ Untuk jebakan **\`0 <= x <= 100\`**, tulis langkah evaluasinya di papan tulis sa
     'Buat program penentu tahun kabisat. Aturannya: habis dibagi 4 **dan** tidak habis dibagi 100, **atau** habis dibagi 400. Uji dengan 2000 (kabisat), 1900 (bukan), dan 2024 (kabisat) — perhatikan kenapa 1900 berbeda dari 2000.',
     'Tanpa menjalankan programnya, tentukan keluaran potongan ini lalu buktikan: `int x = 5; if (0 <= x <= 3) printf("A"); else printf("B");` — jelaskan langkah evaluasinya satu per satu.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang kenapa `switch` tidak bisa dipakai untuk rentang nilai seperti `nilai >= 80`, sementara `if` bisa. Sertakan satu contoh kasus di mana `switch` justru lebih tepat daripada `if`.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tolak yang di luar rentang dulu. Lalu periksa dari batas yang paling tinggi.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+char grade(int n) {
+    if (n < 0 || n > 100) return '-';
+    if (n >= 85) return 'A';
+    if (n >= 75) return 'B';
+    if (n >= 60) return 'C';
+    return 'E';
+}
+
+int main(void) {
+    int uji[] = {100, 85, 84, 75, 74, 60, 59, 0, -1, 101};
+    for (int i = 0; i < 10; i++) printf("%d=%c  ", uji[i], grade(uji[i]));
+    printf("\\n");
+    return 0;
+}`,
+      keluaran: '100=A  85=A  84=B  75=B  74=C  60=C  59=E  0=E  -1=-  101=-',
+      catatan: `Karena diperiksa dari atas, \`n >= 75\` hanya tercapai kalau n sudah pasti di bawah 85. Jadi tidak perlu menulis \`n >= 75 && n < 85\`.
+
+Kalau urutannya dibalik, mulai dari \`n >= 60\`, semua nilai di atas 60 mendapat C.`
+    },
+    {
+      petunjuk: `Periksa pembagi nol di dalam case '/', sebelum membagi.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void hitung(double a, char op, double b) {
+    printf("%g %c %g = ", a, op, b);
+    switch (op) {
+        case '+': printf("%g\\n", a + b); break;
+        case '-': printf("%g\\n", a - b); break;
+        case '*': printf("%g\\n", a * b); break;
+        case '/':
+            if (b == 0) printf("tidak bisa membagi dengan nol\\n");
+            else        printf("%g\\n", a / b);
+            break;
+        default: printf("operator tidak dikenal\\n");
+    }
+}
+
+int main(void) {
+    hitung(7, '+', 2); hitung(7, '-', 2); hitung(7, '*', 2);
+    hitung(7, '/', 2); hitung(7, '/', 0); hitung(7, '^', 2);
+    return 0;
+}`,
+      keluaran: `7 + 2 = 9
+7 - 2 = 5
+7 * 2 = 14
+7 / 2 = 3.5
+7 / 0 = tidak bisa membagi dengan nol
+7 ^ 2 = operator tidak dikenal`,
+      catatan: `Dengan masukan sungguhan: \`scanf("%lf %c %lf", &a, &op, &b);\`. Spasi sebelum \`%c\` penting.
+
+\`break\` di setiap case mencegah program jatuh ke case berikutnya.`
+    },
+    {
+      petunjuk: 'Terjemahkan kalimatnya langsung: dan menjadi &&, atau menjadi ||.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int kabisat(int t) { return (t % 4 == 0 && t % 100 != 0) || t % 400 == 0; }
+
+int main(void) {
+    int uji[] = {2000, 1900, 2024, 2023, 2100};
+    for (int i = 0; i < 5; i++) printf("%d: %s\\n", uji[i], kabisat(uji[i]) ? "kabisat" : "bukan");
+    return 0;
+}`,
+      keluaran: `2000: kabisat
+1900: bukan
+2024: kabisat
+2023: bukan
+2100: bukan`,
+      catatan: `1900 habis dibagi 4, tetapi juga habis dibagi 100, jadi bagian pertama gagal. Ia tidak habis dibagi 400, jadi bagian kedua juga gagal. 2000 lolos lewat bagian kedua.
+
+Alasannya: bumi mengelilingi matahari sekitar 365,2422 hari. Menambah satu hari setiap 4 tahun sedikit kebanyakan, jadi tiga tahun abad dari setiap empat dilewati.`
+    },
+    {
+      petunjuk: `Hitung \`0 <= x\` dulu. Hasilnya 0 atau 1, lalu bandingkan dengan 3.`,
+      jawab: `Keluarannya **A**.
+
+1. \`0 <= x\` dengan x = 5 bernilai benar, yaitu 1
+2. \`1 <= 3\` bernilai benar, yaitu 1
+3. Jadi yang tercetak A`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int uji[] = {5, 100, -7, 2};
+    for (int i = 0; i < 4; i++) {
+        int x = uji[i];
+        int langkah1 = 0 <= x;           /* sama dengan cara C membaca 0 <= x <= 3 */
+        printf("x = %3d: salah -> %s, benar -> %s\\n", x, langkah1 <= 3 ? "A" : "B", 0 <= x && x <= 3 ? "A" : "B");
+    }
+    return 0;
+}`,
+      keluaran: `x =   5: salah -> A, benar -> B
+x = 100: salah -> A, benar -> B
+x =  -7: salah -> A, benar -> B
+x =   2: salah -> A, benar -> A`,
+      catatan: `Syarat yang salah itu **selalu benar** untuk x berapa pun, karena 0 dan 1 sama-sama di bawah 3. Compiler memberi peringatan tentang ini kalau \`-Wall\` dinyalakan.
+
+Di Python, \`0 <= x <= 3\` memang berarti rentang. Karena itu orang yang pindah dari Python ke C sering terjebak.`
+    },
+    {
+      petunjuk: 'switch mencocokkan satu nilai. if menguji sebuah pernyataan.',
+      jawab: `\`switch\` seperti lemari dengan laci bernomor. Kamu menyebut nomornya, dan laci itu terbuka. Setiap \`case\` harus berupa **satu nilai tetap** yang sudah diketahui saat dikompilasi. "Nilai 80 ke atas" bukan nomor laci, melainkan pertanyaan.
+
+\`if\` seperti penjaga pintu. Ia bisa ditanyai apa saja: lebih besar, di antara, atau gabungannya.
+
+\`switch\` lebih tepat untuk **menu**: pilihan 1 menambah, 2 menghapus, 3 mencari, 0 keluar. Nilainya pasti dan sedikit, dan pembaca langsung melihat semua pilihannya. Beberapa case juga bisa digabung, misalnya \`case 'y': case 'Y':\`.
+
+Sebagian compiler punya \`case 80 ... 100\`, tetapi itu tambahan GCC, bukan C standar.`
+    }
   ]
 });
 
@@ -2326,6 +2679,170 @@ Untuk **pola bintang**, jangan langsung menulis kode. Minta mahasiswa **menggamb
     'Buat program menu memakai `do-while` yang terus berjalan sampai pengguna memilih 0. Jelaskan kenapa `do-while` lebih tepat daripada `while` untuk kasus ini.',
     'Buat program yang meminta bilangan lalu menentukan apakah bilangan itu prima. Petunjuk: cukup periksa pembagi sampai akar kuadratnya. Jelaskan kenapa memeriksa sampai `n/2` atau `n` saja sudah cukup, tetapi boros.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang kenapa `for (i = 0; i < n; i++)` lebih aman untuk array dibanding `i <= n`. Gambarkan kotak arraynya dan tunjukkan persis kotak mana yang tersentuh saat memakai `<=`.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari 2 dan melompat dua-dua, supaya tidak perlu memeriksa sisa bagi.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int total = 0;
+    for (int i = 2; i <= 50; i += 2) { printf("%d ", i); total += i; }
+    printf("\\ntotal dengan for  : %d\\n", total);
+
+    int i = 2, total2 = 0;
+    while (i <= 50) { total2 += i; i += 2; }
+    printf("total dengan while: %d\\n", total2);
+    return 0;
+}`,
+      keluaran: `2 4 6 8 10 12 14 16 18 20 22 24 26 28 30 32 34 36 38 40 42 44 46 48 50 
+total dengan for  : 650
+total dengan while: 650`,
+      catatan: `\`for\` lebih pas, karena banyaknya putaran sudah diketahui. Awal, batas, dan langkahnya terkumpul di satu baris. Pada \`while\`, \`i += 2\` mudah terlupa, dan akibatnya program tidak berhenti.
+
+Periksa dengan rumus: 2 × (1 + 2 + ... + 25) = 2 × 325 = 650.`
+    },
+    {
+      petunjuk: 'Lebar kolomnya cukup untuk bilangan terbesar.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int n = 7;                          /* ganti dengan scanf */
+    for (int i = 1; i <= 10; i++) printf("%2d x %d = %3d\\n", i, n, i * n);
+    return 0;
+}`,
+      keluaran: ` 1 x 7 =   7
+ 2 x 7 =  14
+ 3 x 7 =  21
+ 4 x 7 =  28
+ 5 x 7 =  35
+ 6 x 7 =  42
+ 7 x 7 =  49
+ 8 x 7 =  56
+ 9 x 7 =  63
+10 x 7 =  70`,
+      catatan: `\`%2d\` dibutuhkan karena 10 punya dua digit. Tanpa itu, baris terakhir bergeser satu kolom.`
+    },
+    {
+      petunjuk: 'Untuk baris ke-i, berapa spasi dan berapa bintangnya?',
+      jawab: `| Pola, dengan n baris | Spasi di baris i | Bintang di baris i |
+|---|---|---|
+| Segitiga siku | 0 | i |
+| Terbalik | 0 | n − i + 1 |
+| Piramida | n − i | 2i − 1 |`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void ulang(char c, int kali) { while (kali-- > 0) putchar(c); }
+
+int main(void) {
+    int n = 4;
+    for (int i = 1; i <= n; i++) { ulang('*', i); putchar('\\n'); }
+    putchar('\\n');
+    for (int i = 1; i <= n; i++) { ulang('*', n - i + 1); putchar('\\n'); }
+    putchar('\\n');
+    for (int i = 1; i <= n; i++) { ulang(' ', n - i); ulang('*', 2 * i - 1); putchar('\\n'); }
+    return 0;
+}`,
+      keluaran: `*
+**
+***
+****
+
+****
+***
+**
+*
+
+   *
+  ***
+ *****
+*******`,
+      catatan: `Mengisi tabel itu dulu di kertas adalah inti latihannya. Setelah rumusnya ada, kodenya tinggal disalin.
+
+Fungsi \`ulang\` menggantikan perulangan dalam. Kalau ditulis langsung, bentuknya \`for (int j = 1; j <= i; j++) printf("*");\`.`
+    },
+    {
+      petunjuk: 'Menunya harus tampil dulu sebelum pengguna bisa memilih.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int masukan[] = {1, 2, 9, 0}, ke = 0, pilih;      /* pengganti papan ketik */
+    do {
+        printf("[1] Sapa  [2] Hitung  [0] Keluar : ");
+        pilih = masukan[ke++];                        /* ganti dengan scanf */
+        printf("%d\\n", pilih);
+        switch (pilih) {
+            case 1: printf("  Halo!\\n"); break;
+            case 2: printf("  1 + 1 = 2\\n"); break;
+            case 0: printf("  Sampai jumpa\\n"); break;
+            default: printf("  Pilihan tidak ada\\n");
+        }
+    } while (pilih != 0);
+    return 0;
+}`,
+      keluaran: `[1] Sapa  [2] Hitung  [0] Keluar : 1
+  Halo!
+[1] Sapa  [2] Hitung  [0] Keluar : 2
+  1 + 1 = 2
+[1] Sapa  [2] Hitung  [0] Keluar : 9
+  Pilihan tidak ada
+[1] Sapa  [2] Hitung  [0] Keluar : 0
+  Sampai jumpa`,
+      catatan: `\`do-while\` memeriksa syarat di **akhir**, jadi menunya pasti tampil minimal sekali. Dengan \`while\`, kamu harus mengisi \`pilih\` dengan angka pura-pura dulu supaya bisa masuk.
+
+Kalau memakai \`scanf\`, periksa juga nilai kembaliannya. Pengguna yang mengetik huruf membuat \`scanf\` gagal terus dan menunya berputar tanpa henti.`
+    },
+    {
+      petunjuk: 'Kalau n = a × b, tidak mungkin a dan b dua-duanya lebih besar dari akar n.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int prima(int n, int *periksa) {
+    *periksa = 0;
+    if (n < 2) return 0;
+    for (int i = 2; (long long)i * i <= n; i++) {
+        (*periksa)++;
+        if (n % i == 0) return 0;
+    }
+    return 1;
+}
+
+int main(void) {
+    int uji[] = {1, 2, 9, 97, 1000003}, p;
+    for (int i = 0; i < 5; i++) {
+        int hasil = prima(uji[i], &p);
+        printf("%7d %-11s pembagi diperiksa: %d\\n", uji[i], hasil ? "prima" : "bukan prima", p);
+    }
+    return 0;
+}`,
+      keluaran: `      1 bukan prima pembagi diperiksa: 0
+      2 prima       pembagi diperiksa: 0
+      9 bukan prima pembagi diperiksa: 2
+     97 prima       pembagi diperiksa: 8
+1000003 prima       pembagi diperiksa: 999`,
+      catatan: `Pembagi selalu berpasangan. Untuk 36: 2 × 18, 3 × 12, 4 × 9, 6 × 6. Setiap pasangan punya anggota yang tidak melebihi √36 = 6. Kalau sampai 6 tidak ada yang membagi, sesudahnya juga tidak ada.
+
+Memeriksa sampai n/2 tetap benar, karena tidak melewatkan apa pun. Tetapi untuk 1.000.003 itu berarti sekitar 500.000 pemeriksaan, bukan 999.
+
+\`(long long)\` mencegah \`i * i\` melebihi batas int. Angka 1 bukan prima, dan sering terlupa.`
+    },
+    {
+      petunjuk: 'Array berisi 5 kotak bernomor 0 sampai 4. Kotak nomor 5 milik siapa?',
+      jawab: `| nomor | 0 | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| isi | 80 | 75 | 90 | 65 | 88 | ? |
+| milikmu | ya | ya | ya | ya | ya | **bukan** |
+
+Bayangkan lima loker bernomor 0 sampai 4. \`i < 5\` berhenti setelah loker 4. \`i <= 5\` membuka satu loker lagi, yaitu loker orang lain.
+
+Yang terjadi tidak bisa diramalkan. Kadang terbaca angka aneh. Kadang kelihatannya baik-baik saja. Kadang programnya mati. Kalau yang dilakukan **menulis**, kamu merusak data orang lain, dan masalahnya baru muncul di bagian program yang jauh dari situ.
+
+Pegangan: \`i < n\` berputar **tepat n kali** kalau mulai dari 0.`
+    }
   ]
 });
 
@@ -3012,6 +3529,126 @@ Untuk **akses di luar batas**, analoginya paling mengena: *"Kamu buka loker nomo
     'Buat program yang mencari nilai terbesar pada tiap baris matriks 3×4, lalu tampilkan hasilnya per baris.',
     'Buat program yang menghitung berapa kali tiap angka 0–9 muncul dalam sebuah array. Petunjuk: pakai array pencacah berukuran 10 yang diinisialisasi `{0}`, lalu manfaatkan nilai data sebagai indeksnya.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang kenapa indeks array dimulai dari 0. Pakai analogi loker atau meteran, dan jangan sekali pun memakai kata "pointer".'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai maks dan min dari elemen pertama, bukan dari 0.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[10] = {12, 7, 25, 3, 18, 9, 30, 14, 6, 21};    /* di tugasmu: for + scanf("%d", &a[i]) */
+    int maks = a[0], min = a[0], total = 0;
+    for (int i = 0; i < 10; i++) {
+        if (a[i] > maks) maks = a[i];
+        if (a[i] < min) min = a[i];
+        total += a[i];
+    }
+    printf("terbesar %d, terkecil %d, rata-rata %.2f\\n", maks, min, total / 10.0);
+    return 0;
+}`,
+      keluaran: 'terbesar 30, terkecil 3, rata-rata 14.50',
+      catatan: `Kalau \`min\` dimulai dari 0, hasilnya tetap 0, padahal 0 tidak ada di datanya. Kalau \`maks\` dimulai dari 0, program salah untuk data yang semuanya negatif.`
+    },
+    {
+      petunjuk: 'Pasangan indeks i adalah n − 1 − i.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void balik(int a[], int n, int sampai) {
+    for (int i = 0; i < sampai; i++) { int t = a[i]; a[i] = a[n - 1 - i]; a[n - 1 - i] = t; }
+}
+void cetak(const char *l, int a[], int n) { printf("%-12s", l); for (int i = 0; i < n; i++) printf("%d ", a[i]); printf("\\n"); }
+
+int main(void) {
+    int a[] = {1, 2, 3, 4, 5}, b[] = {1, 2, 3, 4, 5};
+    balik(a, 5, 5 / 2); cetak("sampai n/2:", a, 5);
+    balik(b, 5, 5);     cetak("sampai n:", b, 5);
+    return 0;
+}`,
+      keluaran: `sampai n/2: 5 4 3 2 1 
+sampai n:   1 2 3 4 5`,
+      catatan: `Satu tukaran membereskan **dua** elemen, jadi separuh putaran sudah cukup. Kalau diteruskan sampai n, separuh putaran berikutnya menukar semuanya **kembali** ke tempat semula, dan arraynya tidak berubah.
+
+Untuk n ganjil, elemen tengah tidak perlu disentuh. 5/2 = 2 sudah mengurusnya.`
+    },
+    {
+      petunjuk: 'Dua perulangan: luar untuk baris, dalam untuk kolom.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[3][3] = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+    int b[3][3] = {{9, 8, 7}, {6, 5, 4}, {3, 2, 10}};
+    int c[3][3];
+    for (int i = 0; i < 3; i++) {
+        for (int j = 0; j < 3; j++) {
+            c[i][j] = a[i][j] + b[i][j];
+            printf("%5d", c[i][j]);
+        }
+        printf("\\n");
+    }
+    return 0;
+}`,
+      keluaran: `   10   10   10
+   10   10   10
+   10   10   19`,
+      catatan: `\`printf("\\n")\` berada di luar perulangan dalam, tetapi masih di dalam perulangan luar. Kalau salah tempat, setiap angka mendapat baris sendiri, atau semuanya menjadi satu baris.`
+    },
+    {
+      petunjuk: 'Setel ulang maks di awal setiap baris.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int m[3][4] = {{3, 9, 2, 7}, {15, 4, 8, 1}, {-5, -2, -9, -7}};
+    for (int i = 0; i < 3; i++) {
+        int maks = m[i][0];
+        for (int j = 1; j < 4; j++) if (m[i][j] > maks) maks = m[i][j];
+        printf("baris %d: %d\\n", i, maks);
+    }
+    return 0;
+}`,
+      keluaran: `baris 0: 9
+baris 1: 15
+baris 2: -2`,
+      catatan: `Kesalahan yang paling sering adalah menulis \`int maks = m[0][0];\` **sebelum** perulangan luar. Nilai 15 dari baris kedua akan terbawa ke baris ketiga.
+
+Baris ketiga sengaja negatif semua, supaya kesalahan "mulai dari 0" ketahuan.`
+    },
+    {
+      petunjuk: 'Kalau datanya 7, kotak mana yang harus ditambah satu?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int data[] = {3, 7, 3, 0, 9, 7, 3, 1, 0, 5}, n = sizeof data / sizeof data[0];
+    int hitung[10] = {0};
+    for (int i = 0; i < n; i++)
+        if (data[i] >= 0 && data[i] <= 9) hitung[data[i]]++;
+    for (int d = 0; d < 10; d++) if (hitung[d]) printf("angka %d muncul %d kali\\n", d, hitung[d]);
+    return 0;
+}`,
+      keluaran: `angka 0 muncul 2 kali
+angka 1 muncul 1 kali
+angka 3 muncul 3 kali
+angka 5 muncul 1 kali
+angka 7 muncul 2 kali
+angka 9 muncul 1 kali`,
+      catatan: `\`hitung[data[i]]++\` dibaca dari dalam: ambil datanya, pakai sebagai nomor kotak, tambah isinya.
+
+Tanpa cara ini, kamu membutuhkan sepuluh \`if\` atau perulangan di dalam perulangan. Pemeriksaan 0 sampai 9 mencegah penulisan di luar array kalau ada data yang salah.`
+    },
+    {
+      petunjuk: 'Bayangkan meteran. Angka berapa yang tertulis di ujung paling kiri?',
+      jawab: `Meteran mulai dari **0**, bukan 1. Angkanya bukan "kotak keberapa", tetapi "**berapa jauh dari awal**".
+
+Kotak pertama berada tepat di awal, jadi jaraknya 0. Kotak kedua berjarak satu kotak dari awal, jadi nomornya 1. Kotak ke-n berjarak n − 1.
+
+Komputer mencari kotak dengan rumus: letak awal + nomor × lebar satu kotak. Kalau kotak pertama bernomor 0, hasilnya tepat letak awal. Kalau dimulai dari 1, setiap pencarian harus dikurangi satu dulu.
+
+Karena itu lima kotak bernomor 0 sampai 4, dan nomor terakhir selalu satu lebih kecil daripada jumlahnya.`
+    }
   ]
 });
 
@@ -3634,6 +4271,148 @@ Untuk **immutable di Python**, pakai analogi **buku cetak**: kamu tidak bisa men
     'Buat program yang meminta nama lengkap lalu menampilkan inisialnya. Contoh: `"budi santoso wijaya"` menjadi `"B.S.W."`.',
     'Sengaja tulis `char nama[4] = "Budi";` lalu cetak dengan `printf("%s")`. Catat apa yang muncul di komputermu dan jelaskan penyebabnya. Setelah itu perbaiki.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang kenapa `if (nama == "Budi")` tidak bekerja di C tetapi bekerja di Python. Gambarkan kotak memorinya supaya perbedaannya terlihat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tukar huruf dari kedua ujung, bertemu di tengah.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char kata[50] = "informatika";      /* di tugasmu: scanf("%49s", kata) */
+    int n = (int)strlen(kata);
+    for (int i = 0; i < n / 2; i++) {
+        char t = kata[i];
+        kata[i] = kata[n - 1 - i];
+        kata[n - 1 - i] = t;
+    }
+    printf("%s\\n", kata);
+    return 0;
+}`,
+      keluaran: 'akitamrofni',
+      catatan: `Di Python cukup \`kata[::-1]\`.
+
+Cara C tidak bisa dipakai di Python karena string Python **tidak bisa diubah** (*immutable*). \`kata[0] = 'x'\` menghasilkan TypeError. Python selalu membuat string baru, dan \`kata[::-1]\` pun begitu: string aslinya tetap.
+
+Karakter \`'\\0'\` di akhir tidak ikut ditukar, karena \`strlen\` tidak menghitungnya. Kalau ikut, kata hasilnya menjadi kosong.`
+    },
+    {
+      petunjuk: `Pakai fgets supaya spasinya ikut terbaca. \`isalpha\` membedakan huruf dari tanda baca.`,
+      bahasa: 'c',
+      kode: `#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+int main(void) {
+    char s[100] = "Belajar C itu menyenangkan!";   /* di tugasmu: fgets(s, sizeof s, stdin) */
+    int vokal = 0, konsonan = 0, spasi = 0;
+    for (int i = 0; s[i] != '\\0'; i++) {
+        char c = (char)tolower((unsigned char)s[i]);
+        if (c == ' ') spasi++;
+        else if (isalpha((unsigned char)c)) {
+            if (strchr("aiueo", c)) vokal++;
+            else konsonan++;
+        }
+    }
+    printf("vokal %d, konsonan %d, spasi %d\\n", vokal, konsonan, spasi);
+    return 0;
+}`,
+      keluaran: 'vokal 9, konsonan 14, spasi 3',
+      catatan: `Tanda seru tidak dihitung sebagai apa pun. Kalau konsonan dihitung sebagai "bukan vokal dan bukan spasi", tanda baca dan angka ikut terhitung.
+
+\`scanf("%s")\` berhenti di spasi pertama, jadi yang terbaca hanya "Belajar".`
+    },
+    {
+      petunjuk: 'Bandingkan huruf ke-i dari depan dengan huruf ke-i dari belakang.',
+      bahasa: 'c',
+      kode: `#include <ctype.h>
+#include <stdio.h>
+#include <string.h>
+
+int palindrom(const char *s) {
+    int kiri = 0, kanan = (int)strlen(s) - 1;
+    while (kiri < kanan) {
+        if (tolower((unsigned char)s[kiri]) != tolower((unsigned char)s[kanan])) return 0;
+        kiri++; kanan--;
+    }
+    return 1;
+}
+
+int main(void) {
+    const char *uji[] = {"katak", "Malam", "kasur", "abba", "a"};
+    for (int i = 0; i < 5; i++) printf("%-6s %s\\n", uji[i], palindrom(uji[i]) ? "palindrom" : "bukan");
+    return 0;
+}`,
+      keluaran: `katak  palindrom
+Malam  palindrom
+kasur  bukan
+abba   palindrom
+a      palindrom`,
+      catatan: `Satu pasangan yang berbeda sudah cukup untuk menjawab "bukan", jadi fungsinya langsung keluar. Jawaban "palindrom" baru boleh diberikan setelah **semua** pasangan diperiksa.
+
+Kesalahan yang sering: menulis \`else return 1\` di dalam perulangan. Program itu menjawab setelah memeriksa satu pasangan saja, dan "kotak" lolos karena huruf pertama dan terakhirnya sama.`
+    },
+    {
+      petunjuk: 'Awal kata adalah huruf yang di depannya spasi, atau huruf pertama.',
+      bahasa: 'c',
+      kode: `#include <ctype.h>
+#include <stdio.h>
+
+int main(void) {
+    const char *uji[] = {"budi santoso wijaya", "  ani   lestari "};
+    for (int k = 0; k < 2; k++) {
+        const char *s = uji[k];
+        printf("[%s] -> ", s);
+        for (int i = 0; s[i]; i++)
+            if (!isspace((unsigned char)s[i]) && (i == 0 || isspace((unsigned char)s[i - 1])))
+                printf("%c.", toupper((unsigned char)s[i]));
+        printf("\\n");
+    }
+    return 0;
+}`,
+      keluaran: `[budi santoso wijaya] -> B.S.W.
+[  ani   lestari ] -> A.L.`,
+      catatan: `Urutan syaratnya penting: \`i == 0\` diperiksa sebelum \`s[i - 1]\`. Kalau dibalik, program membaca \`s[-1]\` di putaran pertama.
+
+Contoh kedua menguji spasi berlebih. Program yang hanya mencari "huruf setelah spasi" akan salah di sini.`
+    },
+    {
+      petunjuk: '"Budi" butuh berapa kotak, termasuk penutupnya?',
+      jawab: `"Budi" butuh **lima** kotak: B, u, d, i, dan \`'\\0'\`. Arraynya hanya empat, jadi penutupnya tidak muat.
+
+\`printf("%s")\` membaca terus sampai menemukan \`'\\0'\`. Karena tidak ada, ia membaca memori di sebelahnya. Hasilnya bisa "Budi" diikuti huruf aneh, bisa kelihatan normal, dan bisa berbeda di setiap komputer.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    char salah[4] = {'B', 'u', 'd', 'i'};     /* isinya sama dengan char salah[4] = "Budi" */
+    char benar[] = "Budi";
+    printf("ukuran salah: %d, ada penutup: %s\\n", (int)sizeof salah, salah[3] == '\\0' ? "ya" : "tidak");
+    printf("ukuran benar: %d, ada penutup: %s\\n", (int)sizeof benar, benar[4] == '\\0' ? "ya" : "tidak");
+    printf("%.4s | %s\\n", salah, benar);
+    return 0;
+}`,
+      keluaran: `ukuran salah: 4, ada penutup: tidak
+ukuran benar: 5, ada penutup: ya
+Budi | Budi`,
+      catatan: `Perbaikan yang paling aman adalah \`char nama[] = "Budi";\`. Compiler menghitung ukurannya sendiri.
+
+\`%.4s\` berarti "paling banyak 4 karakter", jadi aman walaupun penutupnya tidak ada.`
+    },
+    {
+      petunjuk: `Di C, nama array berubah menjadi alamatnya. Apa yang dibandingkan oleh \`==\`?`,
+      jawab: `| | Kotak | Alamat |
+|---|---|---|
+| \`nama\` | B, u, d, i, \\0 | 1000 |
+| \`"Budi"\` | B, u, d, i, \\0 | 5000 |
+
+Bayangkan dua rumah dengan cat dan perabot yang sama persis. \`==\` di C bertanya "apakah **alamatnya** sama?" Jawabannya tidak, walaupun isinya kembar. \`strcmp\` masuk ke kedua rumah dan membandingkan **isinya** satu per satu. Hasil 0 berarti tidak ada beda.
+
+Di Python, \`==\` memang dirancang membandingkan isi. Yang membandingkan alamat adalah \`is\`.
+
+Di C, tulis \`if (strcmp(nama, "Budi") == 0)\`. Jangan menulis \`if (strcmp(nama, "Budi"))\`, karena itu benar justru saat keduanya **berbeda**.`
+    }
   ]
 });
 
@@ -4231,6 +5010,132 @@ Untuk **return yang langsung menghentikan**, analoginya **pintu keluar**: begitu
     'Buat fungsi konversi suhu: `celsiusKeFahrenheit` dan `fahrenheitKeCelsius`. Uji keduanya secara bolak-balik — hasilnya harus kembali ke angka semula.',
     'Tanpa menjalankan programnya, tentukan keluaran kode ini lalu buktikan: `int f(int n) { if (n > 5) return 1; return 0; printf("halo"); }` — jelaskan kenapa `printf` tidak pernah tercetak.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang perbedaan parameter dan argumen, serta kapan sebaiknya memakai `void` dibanding tipe kembalian. Pakai satu contoh nyata untuk masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari yang terbesar dari a dan b, lalu bandingkan hasilnya dengan c.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int maksimum(int a, int b) { return a > b ? a : b; }
+int maksimum3(int a, int b, int c) { return maksimum(maksimum(a, b), c); }
+
+int main(void) {
+    printf("%d %d %d\\n", maksimum3(9, 4, 2), maksimum3(4, 9, 2), maksimum3(2, 4, 9));
+    printf("%d %d\\n", maksimum3(-3, -8, -5), maksimum3(7, 7, 7));
+    return 0;
+}`,
+      keluaran: `9 9 9
+-3 7`,
+      catatan: `Uji yang terbesar di setiap posisi, semuanya negatif, dan semuanya sama.
+
+Dengan cara ini, maksimum dari empat bilangan pun tinggal ditambah satu lapis. Versi dengan \`if (a > b && a > c)\` sering salah saat ada nilai yang sama.`
+    },
+    {
+      petunjuk: 'Fungsinya hanya menjawab satu bilangan. Perulangan 1 sampai 50 ada di main.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int isPrima(int n) {
+    if (n < 2) return 0;
+    for (int i = 2; i * i <= n; i++) if (n % i == 0) return 0;
+    return 1;
+}
+
+int main(void) {
+    int banyak = 0;
+    for (int i = 1; i <= 50; i++) if (isPrima(i)) { printf("%d ", i); banyak++; }
+    printf("\\n%d bilangan\\n", banyak);
+    return 0;
+}`,
+      keluaran: `2 3 5 7 11 13 17 19 23 29 31 37 41 43 47 
+15 bilangan`,
+      catatan: `\`return 1\` berada **di luar** perulangan. Prima baru bisa dipastikan setelah semua pembagi dicoba.`
+    },
+    {
+      petunjuk: 'Apa yang diterima fungsi saat kamu mengirim array?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void tampilkanArray(int a[], int n) { for (int i = 0; i < n; i++) printf("%d ", a[i]); printf("\\n"); }
+
+float rataRata(int a[], int n) {
+    if (n <= 0) return 0;
+    int total = 0;
+    for (int i = 0; i < n; i++) total += a[i];
+    return (float)total / n;
+}
+
+int main(void) {
+    int nilai[] = {80, 75, 91};
+    int n = sizeof nilai / sizeof nilai[0];
+    tampilkanArray(nilai, n);
+    printf("rata-rata %.2f\\n", rataRata(nilai, n));
+    return 0;
+}`,
+      keluaran: `80 75 91 
+rata-rata 82.00`,
+      catatan: `Yang dikirim hanya **alamat elemen pertama**. Fungsinya tahu di mana array dimulai, tetapi tidak tahu di mana berakhir.
+
+Rumus \`sizeof a / sizeof a[0]\` hanya bekerja di tempat array itu dibuat. Di dalam fungsi, \`sizeof a\` adalah ukuran sebuah alamat, yaitu 8 byte di komputer 64-bit.`
+    },
+    {
+      petunjuk: 'Balikkan rumusnya: kurangi 32 dulu, baru kalikan 5/9.',
+      bahasa: 'c',
+      kode: `#include <math.h>
+#include <stdio.h>
+
+double celsiusKeFahrenheit(double c) { return c * 9.0 / 5.0 + 32; }
+double fahrenheitKeCelsius(double f) { return (f - 32) * 5.0 / 9.0; }
+
+int main(void) {
+    double uji[] = {0, 100, -40, 36.6};
+    for (int i = 0; i < 4; i++) {
+        double f = celsiusKeFahrenheit(uji[i]), balik = fahrenheitKeCelsius(f);
+        printf("%6.1f C = %6.2f F, kembali %6.1f C  %s\\n", uji[i], f, balik, fabs(balik - uji[i]) < 1e-9 ? "cocok" : "BEDA");
+    }
+    return 0;
+}`,
+      keluaran: `   0.0 C =  32.00 F, kembali    0.0 C  cocok
+ 100.0 C = 212.00 F, kembali  100.0 C  cocok
+ -40.0 C = -40.00 F, kembali  -40.0 C  cocok
+  36.6 C =  97.88 F, kembali   36.6 C  cocok`,
+      catatan: `Bandingkan dengan toleransi, bukan \`==\`. Pecahan seperti 36,6 bisa kembali dengan selisih yang sangat kecil di digit terakhir.
+
+Uji bolak-balik tidak menangkap semua kesalahan. Kalau kedua rumusnya sama-sama salah dan saling membalikkan, ujinya tetap lolos. Karena itu periksa juga satu nilai yang sudah pasti: 100 C harus 212 F.`
+    },
+    {
+      petunjuk: 'return langsung mengakhiri fungsi. Ada jalan yang sampai ke printf?',
+      jawab: `f(n) mengembalikan **1** kalau n > 5, dan **0** kalau tidak. "halo" tidak pernah tercetak.
+
+Kalau n > 5, fungsinya keluar di \`return 1\`. Kalau tidak, ia keluar di \`return 0\` pada baris berikutnya. Tidak ada jalan ketiga.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int f(int n) { if (n > 5) return 1; return 0; printf("halo"); }
+
+int main(void) {
+    printf("f(9) = %d\\n", f(9));
+    printf("f(5) = %d\\n", f(5));
+    return 0;
+}`,
+      keluaran: `f(9) = 1
+f(5) = 0`,
+      catatan: `Kode seperti itu disebut **kode mati** (*unreachable code*). GCC tidak memperingatkannya walaupun \`-Wall -Wextra\` dinyalakan, jadi harus ditemukan dengan membaca.`
+    },
+    {
+      petunjuk: 'Parameter ada di definisi, argumen ada di pemanggilan.',
+      jawab: `Bayangkan formulir pemesanan kue. Tulisan "rasa: ____" yang tercetak di formulir adalah **parameter**. Kata "cokelat" yang kamu isikan adalah **argumen**. Formulirnya satu, isinya berbeda setiap kali.
+
+Di \`int luas(int p, int l)\`, p dan l adalah parameter. Di \`luas(5, 3)\`, angka 5 dan 3 adalah argumennya.
+
+**Kapan void?** Kalau fungsi dipanggil karena **perbuatannya**, bukan jawabannya.
+
+- \`void cetakStruk(...)\`: tugasnya mencetak, tidak ada yang perlu dikembalikan
+- \`int hitungTotal(...)\`: hasilnya dipakai lagi untuk menghitung diskon
+
+Tanda bahwa kamu salah pilih: fungsi \`hitungTotal\` mencetak hasilnya di dalam, lalu kamu tidak bisa memakai angkanya. Pisahkan yang menghitung dari yang mencetak.`
+    }
   ]
 });
 
@@ -4869,6 +5774,134 @@ Untuk Python, cukup satu kalimat kunci: **"Yang menentukan bukan cara mengirim, 
     'Kerjakan di C++: buat tiga versi fungsi penukar (value, pointer, reference), lalu bandingkan cara pemanggilannya dari sisi pengguna. Menurutmu mana yang paling jelas maksudnya bagi pembaca kode?',
     'Di Python, buat fungsi yang menerima list lalu menambahkan satu elemen. Buat juga versi yang menugaskan ulang list tersebut. Jelaskan kenapa hasil keduanya berbeda.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri untuk orang yang berkata *"fungsi tukar saya sudah benar tapi nilainya tidak berubah"*. Gambarkan kotak memorinya dan tunjukkan persis di mana salinannya dibuat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu menerima salinan angkanya, yang lain menerima alamatnya.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void tukarNilai(int a, int b)       { int t = a; a = b; b = t; (void)a; (void)b; }
+void tukarPointer(int *a, int *b)   { int t = *a; *a = *b; *b = t; }
+
+int main(void) {
+    int x = 1, y = 2;
+    tukarNilai(x, y);
+    printf("by value  : x=%d y=%d\\n", x, y);
+    tukarPointer(&x, &y);
+    printf("by pointer: x=%d y=%d\\n", x, y);
+    return 0;
+}`,
+      keluaran: `by value  : x=1 y=2
+by pointer: x=2 y=1`,
+      catatan: `\`tukarNilai\` memang menukar, tetapi yang ditukar adalah salinannya. Salinan itu hilang begitu fungsinya selesai.
+
+\`(void)a;\` hanya memberi tahu compiler bahwa kita sengaja tidak memakai hasilnya.`
+    },
+    {
+      petunjuk: 'Fungsi menulis hasilnya langsung ke variabel milik pemanggil.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void hitung(const int arr[], int n, int *total, float *rata) {
+    *total = 0;
+    for (int i = 0; i < n; i++) *total += arr[i];
+    *rata = n > 0 ? (float)*total / n : 0;
+}
+
+int main(void) {
+    int data[] = {80, 75, 91}, total;
+    float rata;
+    hitung(data, 3, &total, &rata);
+    printf("total %d, rata-rata %.2f\\n", total, rata);
+    return 0;
+}`,
+      keluaran: 'total 246, rata-rata 82.00',
+      catatan: `\`return\` hanya membawa pulang satu nilai. Tetapi pemanggil bisa menitipkan **alamat dua kotak kosong**, dan fungsinya mengisi keduanya. Tidak ada yang dikembalikan, karena hasilnya sudah berada di tempatnya.
+
+Cara lain adalah mengembalikan sebuah struct yang berisi total dan rata-rata. Untuk hasil yang selalu dipakai bersama, itu sering lebih mudah dibaca.`
+    },
+    {
+      petunjuk: 'Bandingkan alamat parameter dengan alamat variabel di main.',
+      jawab: `Alamatnya berbeda setiap kali program dijalankan, jadi kode di bawah mencetak **perbandingannya**. Di komputermu, tambahkan \`printf("%p\\n", (void *)&n);\` di ketiga tempat untuk melihat angkanya.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int samaNilai(int n, const int *asli)           { return &n == asli; }
+int samaPointer(const int *p, const int *asli)  { return p == asli; }
+
+int main(void) {
+    int umur = 20;
+    printf("by value  : alamatnya %s dengan di main\\n", samaNilai(umur, &umur) ? "sama" : "BERBEDA");
+    printf("by pointer: alamatnya %s dengan di main\\n", samaPointer(&umur, &umur) ? "sama" : "BERBEDA");
+    return 0;
+}`,
+      keluaran: `by value  : alamatnya BERBEDA dengan di main
+by pointer: alamatnya sama dengan di main`,
+      catatan: `Pada pass by value, \`n\` adalah kotak **baru** yang isinya disalin. Pada pointer, p menunjuk kotak yang sama.
+
+Yang sering luput: pointer p sendiri juga sebuah salinan. Yang sama adalah alamat yang **disimpannya**.`
+    },
+    {
+      petunjuk: 'Lihat dari sisi pemanggil: apakah kelihatan bahwa variabelnya akan berubah?',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+void tukarNilai(int a, int b)      { int t = a; a = b; b = t; (void)a; (void)b; }
+void tukarPointer(int *a, int *b)  { int t = *a; *a = *b; *b = t; }
+void tukarReference(int &a, int &b){ int t = a; a = b; b = t; }
+
+int main() {
+    int x = 1, y = 2;
+    tukarNilai(x, y);     cout << "tukarNilai(x, y)      -> " << x << " " << y << "\\n";
+    tukarPointer(&x, &y); cout << "tukarPointer(&x, &y)  -> " << x << " " << y << "\\n";
+    tukarReference(x, y); cout << "tukarReference(x, y)  -> " << x << " " << y << "\\n";
+}`,
+      keluaran: `tukarNilai(x, y)      -> 1 2
+tukarPointer(&x, &y)  -> 2 1
+tukarReference(x, y)  -> 1 2`,
+      catatan: `- **Pointer** paling jelas di sisi pemanggil. Tanda \`&\` memberi tahu bahwa x dan y mungkin berubah. Kekurangannya, alamat kosong (\`nullptr\`) harus dijaga.
+- **Reference** paling bersih di dalam fungsi. Tetapi pemanggilnya terlihat sama persis dengan pass by value, jadi perubahannya bisa mengejutkan.
+
+Kebiasaan yang umum di C++: pakai \`const T &\` untuk membaca benda besar tanpa menyalin, reference biasa kalau nama fungsinya sudah menjelaskan bahwa isinya berubah, dan pointer kalau boleh kosong.`
+    },
+    {
+      petunjuk: 'Yang satu mengubah isi kotaknya. Yang lain memasang label ke kotak baru.',
+      bahasa: 'python',
+      kode: `def tambah(d):
+    d.append(99)
+
+def ganti(d):
+    d = d + [99]          # list baru, label d pindah ke sana
+    return d
+
+a, b = [1, 2], [1, 2]
+tambah(a)
+hasil = ganti(b)
+print("append     :", a)
+print("tugas ulang:", b, "| yang dikembalikan:", hasil)`,
+      keluaran: `append     : [1, 2, 99]
+tugas ulang: [1, 2] | yang dikembalikan: [1, 2, 99]`,
+      catatan: `Di Python, variabel adalah **label** yang menempel pada benda. \`d\` dan \`a\` menempel pada list yang sama. \`append\` mengubah list itu, jadi terlihat dari kedua label.
+
+\`d = d + [99]\` membuat list baru dan memindahkan label \`d\` ke sana. Label \`b\` di luar tetap menempel pada yang lama.
+
+Jebakannya: \`d += [99]\` pada list mengubah list yang **lama**, seperti \`append\`. Bentuknya mirip \`d = d + [99]\`, tetapi akibatnya berbeda.`
+    },
+    {
+      petunjuk: 'Tunjuk baris tempat salinannya lahir, dan baris tempat ia hilang.',
+      jawab: `| Saat | Kotak di main | Kotak di fungsi |
+|---|---|---|
+| sebelum dipanggil | x=1, y=2 | belum ada |
+| \`tukar(x, y)\` dipanggil | x=1, y=2 | **a=1, b=2 (salinan dibuat di sini)** |
+| setelah ditukar | x=1, y=2 | a=2, b=1 |
+| fungsi selesai | x=1, y=2 | hilang |
+
+"Fungsimu memang benar. Coba cetak a dan b di dalamnya, pasti tertukar. Masalahnya, yang kamu tukar adalah **fotokopi**. Kamu mencoret fotokopi KTP, lalu heran kenapa KTP aslinya tidak berubah."
+
+"Supaya aslinya berubah, jangan kirim fotokopinya. Kirim **alamat rumahnya**: \`tukar(&x, &y)\`, dan fungsinya menerima \`int *a, int *b\`. Sekarang ia bisa datang ke rumahnya dan mengubah yang asli."`
+    }
   ]
 });
 
@@ -5592,6 +6625,175 @@ Peragaan paling ampuh di kelas: jalankan fungsi bertrace yang menjorok ke dalam 
     'Buat fungsi rekursif pemeriksa palindrom: bandingkan huruf terdepan dan terbelakang, lalu periksa sisanya. Apa base case yang tepat untuk kasus ini?',
     'Ubah fungsi `jumlah(n)` rekursif menjadi versi perulangan. Bandingkan keduanya dari sisi kecepatan dan penggunaan memori — mana yang lebih tepat untuk `n = 100000`, dan kenapa?',
     'Uji pemahaman: jelaskan ulang dalam 5 menit dengan kata-katamu sendiri tentang rekursi memakai analogi antrean, lengkap dengan gambar tumpukan piring untuk menjelaskan call stack. Wajib menyebut base case sebagai "rem" minimal sekali.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pangkat berapa yang jawabannya sudah pasti tanpa menghitung?',
+      jawab: 'Base case: apa pun pangkat 0 adalah 1. Selebihnya, a^b = a × a^(b−1).',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+long long pangkat(int a, int b) {
+    if (b == 0) return 1;                /* base case */
+    return a * pangkat(a, b - 1);
+}
+
+int main(void) {
+    printf("%lld %lld %lld\\n", pangkat(2, 10), pangkat(5, 0), pangkat(-3, 3));
+    return 0;
+}`,
+      keluaran: '1024 1 -27',
+      catatan: `Untuk b negatif fungsi ini tidak pernah berhenti, karena b menjauh dari 0. Tolak b negatif sebelum memanggilnya.
+
+Versi yang lebih cepat memakai a^b = (a^(b/2))² untuk b genap. Pemanggilannya turun dari b menjadi sekitar log₂ b.`
+    },
+    {
+      petunjuk: 'Digit terakhir ditambah jumlah digit sisanya.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int jumlahDigit(int n) {
+    if (n < 10) return n;                /* tinggal satu digit */
+    return n % 10 + jumlahDigit(n / 10);
+}
+
+int main(void) {
+    printf("%d %d %d\\n", jumlahDigit(1234), jumlahDigit(7), jumlahDigit(90005));
+    return 0;
+}`,
+      keluaran: '10 7 14',
+      catatan: `Untuk 1234: 4 + jumlahDigit(123) = 4 + 3 + jumlahDigit(12) = 4 + 3 + 2 + 1 = 10.
+
+Untuk bilangan negatif, ubah dulu menjadi positif. Kalau tidak, \`n < 10\` langsung benar dan yang kembali bilangannya sendiri.`
+    },
+    {
+      petunjuk: 'Turun sampai base case, lalu naik sambil mengalikan.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int faktorial(int n, int dalam) {
+    printf("%*smasuk faktorial(%d)\\n", dalam * 2, "", n);
+    int h = n <= 1 ? 1 : n * faktorial(n - 1, dalam + 1);
+    printf("%*skeluar faktorial(%d) = %d\\n", dalam * 2, "", n, h);
+    return h;
+}
+
+int main(void) { faktorial(4, 0); return 0; }`,
+      keluaran: `masuk faktorial(4)
+  masuk faktorial(3)
+    masuk faktorial(2)
+      masuk faktorial(1)
+      keluar faktorial(1) = 1
+    keluar faktorial(2) = 2
+  keluar faktorial(3) = 6
+keluar faktorial(4) = 24`,
+      catatan: `**Turun**: 4 menunggu 3, 3 menunggu 2, 2 menunggu 1. Belum ada yang dikalikan.
+
+**Naik**: 1, lalu 2 × 1 = 2, lalu 3 × 2 = 6, lalu 4 × 6 = 24.
+
+Kalau di kertasmu perkaliannya terjadi saat turun, itu bagian yang perlu diperbaiki.`
+    },
+    {
+      petunjuk: 'Yang membuatnya lambat adalah menghitung hal yang sama berulang-ulang.',
+      jawab: 'Waktunya berbeda di setiap komputer, jadi yang dicetak di sini **banyaknya pemanggilan**.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+static long long panggil;
+long long polos(int n) { panggil++; return n < 2 ? n : polos(n - 1) + polos(n - 2); }
+
+static long long ingat[100];
+long long memo(int n) {
+    panggil++;
+    if (n < 2) return n;
+    if (ingat[n]) return ingat[n];
+    return ingat[n] = memo(n - 1) + memo(n - 2);
+}
+
+int main(void) {
+    long long h;
+    panggil = 0; h = polos(35); printf("polos: fib(35) = %lld, %lld pemanggilan\\n", h, panggil);
+    panggil = 0; h = memo(35);  printf("memo : fib(35) = %lld, %lld pemanggilan\\n", h, panggil);
+    return 0;
+}`,
+      keluaran: `polos: fib(35) = 9227465, 29860703 pemanggilan
+memo : fib(35) = 9227465, 69 pemanggilan`,
+      catatan: `Hampir **30 juta** dibanding **69**. Pada versi polos, fib(33) dihitung dua kali, fib(32) tiga kali, fib(31) lima kali, dan seterusnya mengikuti bilangan Fibonacci sendiri.
+
+Memoization menyimpan setiap jawaban saat pertama kali ditemukan. Biayanya tambahan memori sebesar n.`
+    },
+    {
+      petunjuk: 'Kapan tidak ada lagi yang perlu dibandingkan?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <string.h>
+
+int palindrom(const char *s, int kiri, int kanan) {
+    if (kiri >= kanan) return 1;                  /* tinggal satu huruf, atau habis */
+    if (s[kiri] != s[kanan]) return 0;
+    return palindrom(s, kiri + 1, kanan - 1);
+}
+
+int main(void) {
+    const char *uji[] = {"katak", "abba", "kasur", ""};
+    for (int i = 0; i < 4; i++) printf("[%s] %s\\n", uji[i], palindrom(uji[i], 0, (int)strlen(uji[i]) - 1) ? "palindrom" : "bukan");
+    return 0;
+}`,
+      keluaran: `[katak] palindrom
+[abba] palindrom
+[kasur] bukan
+[] palindrom`,
+      catatan: `Base case-nya **kiri >= kanan**, bukan kiri == kanan. Untuk kata dengan jumlah huruf genap seperti "abba", kedua penunjuk **bersilangan** tanpa pernah sama. Kalau memakai ==, fungsinya terus berjalan melewati ujung kata.
+
+Ada dua cara berhenti: gagal di tengah jalan, atau berhasil sampai habis.`
+    },
+    {
+      petunjuk: 'Setiap pemanggilan yang belum selesai memakan tempat di memori.',
+      bahasa: 'python',
+      kode: `import sys
+
+def rekursif(n):
+    return 0 if n == 0 else n + rekursif(n - 1)
+
+def perulangan(n):
+    total = 0
+    for i in range(1, n + 1): total += i
+    return total
+
+print("n = 500    :", rekursif(500), perulangan(500))
+print("batas kedalaman Python:", sys.getrecursionlimit())
+try: rekursif(100_000)
+except RecursionError: print("n = 100.000: rekursif gagal, RecursionError")
+print("n = 100.000: perulangan", perulangan(100_000))`,
+      keluaran: `n = 500    : 125250 125250
+batas kedalaman Python: 1000
+n = 100.000: rekursif gagal, RecursionError
+n = 100.000: perulangan 5000050000`,
+      catatan: `Untuk n = 100.000, **perulangan** lebih tepat. Ia hanya butuh dua variabel berapa pun n-nya. Versi rekursif menumpuk 100.000 pemanggilan sebelum yang pertama selesai.
+
+Di C, n sebesar itu mungkin masih muat, tetapi untuk n yang lebih besar tumpukannya penuh dan program mati. Hasilnya pun melebihi batas int, jadi pakai \`long long\`.
+
+Yang paling cepat adalah rumus: n(n + 1)/2.`
+    },
+    {
+      petunjuk: 'Siapa yang akhirnya menjawab tanpa bertanya lagi?',
+      jawab: `**Antrean.** Kamu di antrean panjang dan ingin tahu nomor urutmu. Kamu bertanya kepada orang di depan, "nomor berapa?" Ia tidak tahu, jadi bertanya ke depannya lagi. Begitu terus, sampai orang paling depan menjawab, "Saya nomor 1."
+
+Orang itu adalah **base case**, yaitu **remnya**. Ia menjawab tanpa bertanya. Lalu jawabannya berjalan mundur: "saya 2", "saya 3", sampai kepadamu.
+
+Kalau tidak ada orang paling depan, misalnya antreannya melingkar, pertanyaan itu berputar selamanya. Itulah rekursi tanpa rem.
+
+**Tumpukan piring.**
+
+| Tumpukan | Keadaannya |
+|---|---|
+| f(1) | paling atas, selesai lebih dulu |
+| f(2) | menunggu f(1) |
+| f(3) | menunggu f(2) |
+| f(4) | paling bawah, dipanggil pertama, selesai terakhir |
+
+Setiap pemanggilan menaruh satu piring. Piring yang diambil selalu yang paling atas. Kalau piringnya ditumpuk tanpa rem, tumpukannya roboh, dan itu bernama *stack overflow*.`
+    }
   ]
 });
 
@@ -6158,6 +7360,105 @@ Terakhir, gambarkan kotak-kotak memori di papan tulis dengan nomor di bawahnya. 
     'Tanpa menjalankan programnya, tebak dulu keluaran potongan ini lalu buktikan: `int a[4] = {2,4,6,8}; int *p = a; printf("%d %d", *(p+2), *p+2);` — jelaskan kenapa kedua hasilnya berbeda padahal tulisannya mirip.',
     'Cari kesalahan pada kode berikut dan perbaiki: `int *p; scanf("%d", p); printf("%d", *p);` — sebutkan **dua** hal yang salah, bukan cuma satu.',
     'Uji pemahaman: jelaskan ulang dalam 2 menit dengan kata-katamu sendiri tentang perbedaan `int *a, b;` dan `int *a, *b;` seolah kepada orang yang baru belajar C, lengkap dengan gambar kotak memorinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kirim alamatnya dengan &, dan ubah isinya dengan *.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void tukar(int *a, int *b) { int t = *a; *a = *b; *b = t; }
+
+int main(void) {
+    int x = 10, y = 25;                 /* di tugasmu: scanf("%d %d", &x, &y) */
+    printf("sebelum: x=%d y=%d\\n", x, y);
+    tukar(&x, &y);
+    printf("sesudah: x=%d y=%d\\n", x, y);
+    return 0;
+}`,
+      keluaran: `sebelum: x=10 y=25
+sesudah: x=25 y=10`,
+      catatan: `Perhatikan bahwa \`scanf\` dan \`tukar\` sama-sama menerima \`&x\`, dengan alasan yang sama: keduanya harus **mengubah** x milik main.`
+    },
+    {
+      petunjuk: 'Titipkan alamat dua kotak, lalu biarkan fungsinya mengisi.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+void hitung(const int arr[], int n, int *maks, int *min) {
+    *maks = *min = arr[0];
+    for (int i = 1; i < n; i++) {
+        if (arr[i] > *maks) *maks = arr[i];
+        if (arr[i] < *min) *min = arr[i];
+    }
+}
+
+int main(void) {
+    int data[] = {-4, -9, -2, -7}, besar, kecil;
+    hitung(data, 4, &besar, &kecil);
+    printf("terbesar %d, terkecil %d\\n", besar, kecil);
+    return 0;
+}`,
+      keluaran: 'terbesar -2, terkecil -9',
+      catatan: `Fungsinya tidak mengembalikan apa pun. Ia **menulis** langsung ke dua variabel milik pemanggil, jadi jumlah hasilnya tidak dibatasi oleh \`return\`.
+
+Kesalahan yang sering: menulis \`maks = arr[0]\` tanpa bintang. Itu mengubah alamat yang dipegang, bukan isi kotaknya.`
+    },
+    {
+      petunjuk: 'Bintang dikerjakan lebih dulu daripada tambah.',
+      jawab: 'Keluarannya **6 4**.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[4] = {2, 4, 6, 8};
+    int *p = a;
+    printf("%d %d\\n", *(p + 2), *p + 2);
+    return 0;
+}`,
+      keluaran: '6 4',
+      catatan: `- \`*(p + 2)\`: maju dua kotak dulu, baru dibuka. Kotak itu berisi **6**. Sama dengan \`p[2]\`.
+- \`*p + 2\`: buka kotak pertama, isinya 2, lalu tambah 2. Hasilnya **4**.
+
+Yang satu berpindah tempat, yang lain menambah isinya. Kebetulan 4 juga ada di dalam array, jadi orang bisa salah menebak alasannya.`
+    },
+    {
+      petunjuk: 'p menunjuk ke mana sebelum scanf dijalankan? Lalu, apakah scanf-nya butuh &?',
+      jawab: `**Kesalahan pertama**: p **belum diisi**, jadi menunjuk alamat acak. \`scanf\` akan menulis ke tempat yang bukan milikmu.
+
+**Kesalahan kedua**: hasil \`scanf\` **tidak diperiksa**. Kalau pengguna mengetik huruf, tidak ada yang terbaca, dan \`*p\` tetap berisi sampah.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    const char *ketikan[] = {"42", "abc"};       /* pengganti papan ketik */
+    for (int i = 0; i < 2; i++) {
+        int x = 0;
+        int *p = &x;                             /* perbaikan 1: p menunjuk kotak sungguhan */
+        if (sscanf(ketikan[i], "%d", p) == 1)    /* perbaikan 2: periksa hasilnya */
+            printf("%s -> %d\\n", ketikan[i], *p);
+        else
+            printf("%s -> bukan angka\\n", ketikan[i]);
+    }
+    return 0;
+}`,
+      keluaran: `42 -> 42
+abc -> bukan angka`,
+      catatan: `\`scanf("%d", p)\` **tanpa** & sudah benar, karena p memang berisi alamat. Menulis \`&p\` justru salah: itu alamat dari pointernya. Kalau kamu menyebut "lupa &" sebagai kesalahan kedua, inilah koreksinya.`
+    },
+    {
+      petunjuk: 'Bintangnya milik nama yang mana?',
+      jawab: `\`int *a, b;\` membuat **a pointer** dan **b int biasa**. \`int *a, *b;\` membuat keduanya pointer.
+
+| Deklarasi | a | b |
+|---|---|---|
+| \`int *a, b;\` | kotak berisi alamat | kotak berisi bilangan |
+| \`int *a, *b;\` | kotak berisi alamat | kotak berisi alamat |
+
+Bayangkan memesan minuman: "teh **pakai es**, kopi." Yang pakai es hanya tehnya. Kalau mau keduanya dingin, sebutkan dua kali. Bintang menempel ke **nama di sebelahnya**, bukan ke kata \`int\`.
+
+Penulisan \`int* a, b;\` menipu mata, karena bintangnya terlihat menempel ke \`int\`. Cara yang paling aman adalah satu deklarasi per baris.`
+    }
   ]
 });
 
@@ -6826,6 +8127,147 @@ Untuk menyambung ke materi **OOP** nanti, tutup dengan kalimat ini: *"Struct itu
     'Buat fungsi `void ubahIPK(Mahasiswa m, float baru)` **tanpa** pointer, jalankan, lalu amati bahwa IPK-nya tidak berubah. Setelah itu perbaiki dengan pointer dan jelaskan penyebabnya.',
     'Buat struct bersarang: `Tanggal` (hari, bulan, tahun) yang dipakai sebagai anggota di dalam struct `Mahasiswa` untuk menyimpan tanggal lahir. Bagaimana cara mengakses `tahun` dari dalam `Mahasiswa`?',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang beda array dan struct, lalu tutup dengan menghubungkannya ke class. Pakai analogi formulir dan jangan menyebut kata "objek" sama sekali.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Atur lebar kolomnya, misalnya %-20s untuk judul.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+typedef struct { char judul[40], penulis[30]; int tahun; double harga; } Buku;
+
+int main(void) {
+    Buku b[3] = {
+        {"Dasar C", "Rina", 2018, 85000},
+        {"Struktur Data", "Budi", 2021, 120000},
+        {"Basis Data", "Sari", 2015, 99000},
+    };
+    printf("%-15s %-8s %5s %10s\\n", "Judul", "Penulis", "Tahun", "Harga");
+    for (int i = 0; i < 3; i++) printf("%-15s %-8s %5d %10.0f\\n", b[i].judul, b[i].penulis, b[i].tahun, b[i].harga);
+    return 0;
+}`,
+      keluaran: `Judul           Penulis  Tahun      Harga
+Dasar C         Rina      2018      85000
+Struktur Data   Budi      2021     120000
+Basis Data      Sari      2015      99000`,
+      catatan: `Tanda minus di \`%-15s\` meratakan ke **kiri**. Teks biasanya rata kiri, angka rata kanan supaya satuannya sejajar.`
+    },
+    {
+      petunjuk: 'Simpan indeks yang terbaik sejauh ini, bukan seluruh bukunya.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+typedef struct { char judul[40]; int tahun; double harga; } Buku;
+
+int termahal(const Buku *b, int n) {
+    int k = 0;
+    for (int i = 1; i < n; i++) if (b[i].harga > b[k].harga) k = i;
+    return k;
+}
+int tertua(const Buku *b, int n) {
+    int k = 0;
+    for (int i = 1; i < n; i++) if (b[i].tahun < b[k].tahun) k = i;
+    return k;
+}
+
+int main(void) {
+    Buku b[3] = {{"Dasar C", 2018, 85000}, {"Struktur Data", 2021, 120000}, {"Basis Data", 2015, 99000}};
+    printf("termahal: %s\\ntertua  : %s\\n", b[termahal(b, 3)].judul, b[tertua(b, 3)].judul);
+    printf("satu buku %d byte, satu alamat %d byte\\n", (int)sizeof(Buku), (int)sizeof(Buku *));
+    return 0;
+}`,
+      keluaran: `termahal: Struktur Data
+tertua  : Basis Data
+satu buku 56 byte, satu alamat 8 byte`,
+      catatan: `Yang dikirim hanya satu alamat, 8 byte, berapa pun banyaknya buku. Menyalin 10.000 buku berarti memindahkan ratusan ribu byte hanya untuk **dibaca**.
+
+\`const\` menjanjikan bahwa fungsinya tidak akan mengubah bukunya, dan compiler menjaga janji itu.
+
+Yang tertua adalah tahun yang paling **kecil**. Tandanya mudah tertukar.`
+    },
+    {
+      petunjuk: 'Hitung rata-ratanya di satu fungsi, predikatnya di fungsi lain.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+typedef struct { char nama[30], nim[12]; int nilai[3]; } Mahasiswa;
+
+double rata(const Mahasiswa *m) { return (m->nilai[0] + m->nilai[1] + m->nilai[2]) / 3.0; }
+const char *predikat(double r) { return r >= 85 ? "Sangat baik" : r >= 70 ? "Baik" : r >= 60 ? "Cukup" : "Kurang"; }
+
+int main(void) {
+    Mahasiswa m[5] = {
+        {"Rina", "A001", {90, 88, 85}}, {"Budi", "A002", {70, 75, 65}}, {"Sari", "A003", {60, 62, 58}},
+        {"Doni", "A004", {50, 55, 45}}, {"Lia", "A005", {85, 85, 85}},
+    };
+    for (int i = 0; i < 5; i++) printf("%-5s %-5s %6.2f  %s\\n", m[i].nim, m[i].nama, rata(&m[i]), predikat(rata(&m[i])));
+    return 0;
+}`,
+      keluaran: `A001  Rina   87.67  Sangat baik
+A002  Budi   70.00  Baik
+A003  Sari   60.00  Cukup
+A004  Doni   50.00  Kurang
+A005  Lia    85.00  Sangat baik`,
+      catatan: `Lia diletakkan tepat di batas 85 untuk memastikan \`>=\`, bukan \`>\`.
+
+Batas predikat di sini hanya contoh. Rata-ratanya dihitung saat dibutuhkan, bukan disimpan di struct, supaya tidak basi ketika nilainya diubah.`
+    },
+    {
+      petunjuk: 'Fungsi menerima seluruh struct sebagai salinan.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+typedef struct { char nama[30]; float ipk; } Mahasiswa;
+
+void ubahSalinan(Mahasiswa m, float baru)  { m.ipk = baru; printf("  di dalam fungsi: %.2f\\n", m.ipk); }
+void ubahAsli(Mahasiswa *m, float baru)    { m->ipk = baru; }
+
+int main(void) {
+    Mahasiswa a = {"Rina", 3.20f};
+    ubahSalinan(a, 3.90f); printf("tanpa pointer : %.2f\\n", a.ipk);
+    ubahAsli(&a, 3.90f);   printf("dengan pointer: %.2f\\n", a.ipk);
+    return 0;
+}`,
+      keluaran: `  di dalam fungsi: 3.90
+tanpa pointer : 3.20
+dengan pointer: 3.90`,
+      catatan: `Struct dikirim **by value**, sama seperti int. Seluruh isinya disalin, termasuk array nama di dalamnya. Yang berubah hanya salinan itu.
+
+Ini berbeda dari array biasa, yang selalu dikirim sebagai alamat. \`m->ipk\` adalah singkatan dari \`(*m).ipk\`.`
+    },
+    {
+      petunjuk: 'Ikuti jalannya dari luar ke dalam, satu titik untuk setiap lapis.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+typedef struct { int hari, bulan, tahun; } Tanggal;
+typedef struct { char nama[30]; Tanggal lahir; } Mahasiswa;
+
+int main(void) {
+    Mahasiswa m = {"Rina", {17, 8, 2005}};
+    Mahasiswa *p = &m;
+    printf("%s lahir %02d-%02d-%d\\n", m.nama, m.lahir.hari, m.lahir.bulan, m.lahir.tahun);
+    printf("lewat pointer: %d\\n", p->lahir.tahun);
+    return 0;
+}`,
+      keluaran: `Rina lahir 17-08-2005
+lewat pointer: 2005`,
+      catatan: `Jawabannya \`m.lahir.tahun\`. Lewat pointer menjadi \`p->lahir.tahun\`: panah hanya untuk langkah pertama, karena \`lahir\` sendiri bukan pointer.
+
+\`Tanggal\` harus didefinisikan **di atas** \`Mahasiswa\`.`
+    },
+    {
+      petunjuk: 'Yang satu berisi barang sejenis, yang lain berisi keterangan tentang satu hal.',
+      jawab: `**Array** seperti rak telur: semua isinya sejenis, dan diambil dengan nomor. "Telur nomor 3."
+
+**Struct** seperti **formulir pendaftaran**: ada kolom nama, umur, dan alamat. Jenisnya berbeda, tetapi semuanya tentang satu orang. Diambil dengan nama kolomnya, bukan nomornya.
+
+Setumpuk formulir adalah **array of struct**: ambil lembar ke-3, lalu baca kolom namanya, \`m[2].nama\`.
+
+**Class** adalah formulir yang bisa bekerja sendiri. Selain kolom isian, ia punya kemampuan, misalnya menghitung umur dari tanggal lahirnya. Ia juga bisa **mengunci** kolom tertentu supaya tidak dicoret sembarangan. Jadi struct menyimpan data, sedangkan class menyimpan data beserta cara memperlakukannya.
+
+Di C++, struct juga boleh punya fungsi. Bedanya dari class hanya isinya terbuka secara bawaan.`
+    }
   ]
 });
 
@@ -7521,6 +8963,199 @@ Untuk menegaskan kembali: jumlah data sejuta hanya butuh **20 tebakan**, dan sat
     'Ubah linear search agar menampilkan **semua posisi** bila nilai yang dicari muncul lebih dari sekali. Kenapa binary search biasa tidak cocok untuk tugas ini?',
     'Buat versi rekursif dari binary search, lalu bandingkan dengan versi iteratifnya. Mana yang lebih hemat memori, dan kenapa?',
     'Uji pemahaman: mainkan permainan tebak angka 1–100 untuk dirimu sendiri, lalu pakai itu sebagai jembatan menjelaskan O(log n). Targetnya, kamu bisa menyimpulkan sendiri kenapa jawabannya selalu ketemu dalam 7 tebakan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tambahkan satu pencacah di setiap kali membandingkan dengan nilai yang dicari.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int linear(const int a[], int n, int cari, int *langkah) {
+    *langkah = 0;
+    for (int i = 0; i < n; i++) { (*langkah)++; if (a[i] == cari) return i; }
+    return -1;
+}
+int biner(const int a[], int n, int cari, int *langkah) {
+    int kiri = 0, kanan = n - 1;
+    *langkah = 0;
+    while (kiri <= kanan) {
+        int tengah = kiri + (kanan - kiri) / 2;
+        (*langkah)++;
+        if (a[tengah] == cari) return tengah;
+        if (a[tengah] < cari) kiri = tengah + 1; else kanan = tengah - 1;
+    }
+    return -1;
+}
+
+int main(void) {
+    int a[] = {3, 8, 12, 17, 23, 31, 42, 56, 68, 91}, uji[] = {3, 23, 91, 50}, l, b;
+    for (int i = 0; i < 4; i++) {
+        int p = linear(a, 10, uji[i], &l), q = biner(a, 10, uji[i], &b);
+        printf("cari %2d: linear indeks %2d (%2d langkah), biner indeks %2d (%d langkah)\\n", uji[i], p, l, q, b);
+    }
+    return 0;
+}`,
+      keluaran: `cari  3: linear indeks  0 ( 1 langkah), biner indeks  0 (3 langkah)
+cari 23: linear indeks  4 ( 5 langkah), biner indeks  4 (1 langkah)
+cari 91: linear indeks  9 (10 langkah), biner indeks  9 (4 langkah)
+cari 50: linear indeks -1 (10 langkah), biner indeks -1 (4 langkah)`,
+      catatan: 'Untuk elemen pertama, linear justru **lebih cepat**. Biner tidak selalu menang di setiap pencarian. Yang dijaminnya adalah kasus terburuknya tetap kecil.'
+    },
+    {
+      petunjuk: 'Ketiga kasus ini menguji ujung selangnya.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int biner(const int a[], int n, int cari, int benar) {
+    int kiri = 0, kanan = n - 1;
+    while (benar ? kiri <= kanan : kiri < kanan) {
+        int tengah = kiri + (kanan - kiri) / 2;
+        if (a[tengah] == cari) return tengah;
+        if (a[tengah] < cari) kiri = tengah + 1; else kanan = tengah - 1;
+    }
+    return -1;
+}
+
+int main(void) {
+    int a[] = {2, 5, 9, 14, 20}, uji[] = {2, 20, 7, 1, 99};
+    for (int i = 0; i < 5; i++) printf("cari %2d: dengan <= %2d, dengan < %2d\\n", uji[i], biner(a, 5, uji[i], 1), biner(a, 5, uji[i], 0));
+    return 0;
+}`,
+      keluaran: `cari  2: dengan <=  0, dengan <  0
+cari 20: dengan <=  4, dengan < -1
+cari  7: dengan <= -1, dengan < -1
+cari  1: dengan <= -1, dengan < -1
+cari 99: dengan <= -1, dengan < -1`,
+      catatan: `Dengan \`<\`, elemen terakhir tidak ditemukan. Ketika selangnya tinggal **satu** elemen, kiri sama dengan kanan, dan perulangannya berhenti sebelum elemen itu diperiksa.
+
+Kalau \`tengah + 1\` diganti \`tengah\`, kesalahannya lain: selangnya bisa tidak mengecil lagi, dan program berputar selamanya.
+
+"Tidak ada" sebaiknya diuji tiga macam: di antara data, lebih kecil dari semuanya, dan lebih besar dari semuanya.`
+    },
+    {
+      petunjuk: 'Cari langkah yang paling banyak dari semua nilai, lalu bandingkan dengan log₂ n.',
+      bahasa: 'c',
+      kode: `#include <math.h>
+#include <stdio.h>
+
+int langkah(int n, int cari) {            /* datanya 0, 1, ..., n-1 */
+    int kiri = 0, kanan = n - 1, k = 0;
+    while (kiri <= kanan) {
+        int tengah = kiri + (kanan - kiri) / 2;
+        k++;
+        if (tengah == cari) return k;
+        if (tengah < cari) kiri = tengah + 1; else kanan = tengah - 1;
+    }
+    return k;
+}
+
+int main(void) {
+    int ukuran[] = {10, 100, 1000};
+    for (int u = 0; u < 3; u++) {
+        int n = ukuran[u], terburuk = 0; double total = 0;
+        for (int c = 0; c < n; c++) { int k = langkah(n, c); total += k; if (k > terburuk) terburuk = k; }
+        printf("n = %4d: terburuk %2d, rata-rata %.1f, log2 n = %.2f\\n", n, terburuk, total / n, log2(n));
+    }
+    return 0;
+}`,
+      keluaran: `n =   10: terburuk  4, rata-rata 2.9, log2 n = 3.32
+n =  100: terburuk  7, rata-rata 5.8, log2 n = 6.64
+n = 1000: terburuk 10, rata-rata 9.0, log2 n = 9.97`,
+      catatan: `Terburuknya tepat **⌊log₂ n⌋ + 1**. Data yang 10 kali lebih banyak hanya menambah 3 sampai 4 langkah.
+
+Rata-ratanya hanya sekitar satu langkah di bawah yang terburuk, karena separuh dari semua elemen berada di tingkat paling dalam.`
+    },
+    {
+      petunjuk: 'Ikuti langkahnya dengan tangan. Bagian mana yang dibuang?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[] = {40, 10, 70, 20, 60, 30, 50}, cari = 40;
+    int kiri = 0, kanan = 6, ketemu = -1;
+    while (kiri <= kanan && ketemu < 0) {
+        int t = (kiri + kanan) / 2;
+        printf("periksa indeks %d (nilai %d), ", t, a[t]);
+        if (a[t] == cari) { ketemu = t; printf("ketemu\\n"); }
+        else if (a[t] < cari) { kiri = t + 1; printf("buang yang kiri\\n"); }
+        else { kanan = t - 1; printf("buang yang kanan\\n"); }
+    }
+    printf("hasil: %d, padahal 40 ada di indeks 0\\n", ketemu);
+    return 0;
+}`,
+      keluaran: `periksa indeks 3 (nilai 20), buang yang kiri
+periksa indeks 5 (nilai 30), buang yang kiri
+periksa indeks 6 (nilai 50), buang yang kanan
+hasil: -1, padahal 40 ada di indeks 0`,
+      catatan: `Langkah pertama melihat 20, lalu membuang semua di kirinya, termasuk 40 yang dicari. Keputusan itu hanya benar kalau semua yang di kiri memang lebih kecil dari 20.
+
+Program tidak memeriksa urutannya, karena memeriksanya butuh O(n) dan menghapus keuntungannya. Jadi tidak ada galat, hanya jawaban yang salah. Syarat seperti ini adalah tanggung jawab **pemanggilnya**.`
+    },
+    {
+      petunjuk: 'Jangan return saat ketemu. Catat, lalu teruskan.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[] = {5, 3, 5, 8, 5, 1}, n = 6, cari = 5, banyak = 0;
+    for (int i = 0; i < n; i++) if (a[i] == cari) { printf("indeks %d\\n", i); banyak++; }
+    printf("%d kali\\n", banyak);
+    return 0;
+}`,
+      keluaran: `indeks 0
+indeks 2
+indeks 4
+3 kali`,
+      catatan: `Pencarian biner berhenti di **salah satu** yang cocok, dan kamu tidak tahu yang mana. Bisa yang di tengah.
+
+Tetapi kalau datanya terurut, semua yang sama pasti berjejer. Jadi biner bisa diubah: cari batas **kiri** dan batas **kanan** dari kelompok itu, masing-masing O(log n). Banyaknya adalah kanan − kiri + 1.`
+    },
+    {
+      petunjuk: 'Selangnya menjadi parameter, dan base case-nya selang yang kosong.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int biner(const int a[], int kiri, int kanan, int cari, int dalam, int *terdalam) {
+    if (dalam > *terdalam) *terdalam = dalam;
+    if (kiri > kanan) return -1;
+    int t = kiri + (kanan - kiri) / 2;
+    if (a[t] == cari) return t;
+    return a[t] < cari ? biner(a, t + 1, kanan, cari, dalam + 1, terdalam) : biner(a, kiri, t - 1, cari, dalam + 1, terdalam);
+}
+
+int main(void) {
+    static int a[1000000];
+    for (int i = 0; i < 1000000; i++) a[i] = 2 * i;
+    int d = 0;
+    printf("cari 1999998: indeks %d, ", biner(a, 0, 999999, 1999998, 1, &d)); printf("tumpukan %d\\n", d);
+    d = 0;
+    printf("cari 7      : indeks %d, ", biner(a, 0, 999999, 7, 1, &d)); printf("tumpukan %d\\n", d);
+    return 0;
+}`,
+      keluaran: `cari 1999998: indeks 999999, tumpukan 20
+cari 7      : indeks -1, tumpukan 21`,
+      catatan: `Yang **iteratif** lebih hemat memori: O(1), hanya tiga variabel. Yang rekursif O(log n), karena setiap pemanggilan menyimpan parameternya.
+
+Pada kenyataannya, sejuta data hanya menumpuk sekitar 20 pemanggilan, jadi bedanya hampir tidak terasa. Ini berbeda dari rekursi yang menumpuk n kali.`
+    },
+    {
+      petunjuk: 'Selalu tebak yang di tengah, dan hitung berapa angka yang masih mungkin.',
+      jawab: `| Tebakan ke- | Kemungkinan yang tersisa sebelum menebak |
+|---|---|
+| 1 | 100 |
+| 2 | paling banyak 50 |
+| 3 | paling banyak 25 |
+| 4 | paling banyak 12 |
+| 5 | paling banyak 6 |
+| 6 | paling banyak 3 |
+| 7 | paling banyak 1 |
+
+Pada tebakan ketujuh, tinggal satu kemungkinan, jadi pasti benar.
+
+Dari sisi lain: 7 tebakan bisa membedakan 2⁷ − 1 = **127** angka, dan 100 masih di bawah itu. Enam tebakan hanya cukup untuk 63.
+
+Itulah arti O(log n). Pertanyaannya bukan "berapa banyak datanya?", melainkan "**berapa kali datanya bisa dibelah dua** sampai habis?" Untuk angka 1 sampai 1.000.000, cukup 20 tebakan.`
+    }
   ]
 });
 
@@ -8291,6 +9926,247 @@ Cara paling meyakinkan untuk menutup materi: jalankan bubble sort pada 100.000 d
     'Urutkan array of struct `Mahasiswa` berdasarkan IPK dari tinggi ke rendah memakai salah satu algoritma di atas. Perhatikan: struct utuh bisa ditugasi langsung, jadi penukarannya tetap sederhana.',
     'Buat data acak sebanyak 50.000 elemen, lalu bandingkan waktu bubble sort dengan `sort` bawaan. Catat selisihnya — angka ini akan sangat berguna sebagai bahan peragaan saat kamu mengajar.',
     'Uji pemahaman: rancang peragaan fisik 5 menit dengan mahasiswa berbaris memegang nomor untuk menjelaskan bubble sort. Targetnya, kamu bisa menyimpulkan sendiri kenapa satu elemen pasti beres tiap putaran.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Hitung setiap \`a[j] > ...\` sebagai perbandingan. Pada insertion, yang terjadi adalah pergeseran.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <string.h>
+
+static int banding, tukar;
+static void swap(int *a, int *b) { int t = *a; *a = *b; *b = t; tukar++; }
+
+void bubble(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int ada = 0;
+        for (int j = 0; j < n - 1 - i; j++) { banding++; if (a[j] > a[j + 1]) { swap(&a[j], &a[j + 1]); ada = 1; } }
+        if (!ada) break;
+    }
+}
+void selection(int a[], int n) {
+    for (int i = 0; i < n - 1; i++) {
+        int k = i;
+        for (int j = i + 1; j < n; j++) { banding++; if (a[j] < a[k]) k = j; }
+        if (k != i) swap(&a[i], &a[k]);
+    }
+}
+void insertion(int a[], int n) {
+    for (int i = 1; i < n; i++) {
+        int x = a[i], j = i - 1;
+        while (j >= 0) { banding++; if (a[j] <= x) break; a[j + 1] = a[j]; tukar++; j--; }
+        a[j + 1] = x;
+    }
+}
+
+int main(void) {
+    int asal[] = {29, 10, 14, 37, 13, 5, 42, 8}, a[8];
+    void (*f[])(int[], int) = {bubble, selection, insertion};
+    const char *nama[] = {"bubble", "selection", "insertion"};
+    printf("%-10s %10s %14s\\n", "", "banding", "tukar/geser");
+    for (int k = 0; k < 3; k++) {
+        memcpy(a, asal, sizeof a); banding = tukar = 0;
+        f[k](a, 8);
+        printf("%-10s %10d %14d  ->", nama[k], banding, tukar);
+        for (int i = 0; i < 8; i++) printf(" %d", a[i]);
+        printf("\\n");
+    }
+    return 0;
+}`,
+      keluaran: `              banding    tukar/geser
+bubble             28             16  -> 5 8 10 13 14 29 37 42
+selection          28              6  -> 5 8 10 13 14 29 37 42
+insertion          21             16  -> 5 8 10 13 14 29 37 42`,
+      catatan: `- **Selection** paling sedikit menukar, paling banyak n − 1 kali. Cocok kalau memindahkan data itu mahal.
+- **Insertion** paling sedikit membandingkan pada data ini.
+- Banyaknya tukaran bubble sama dengan banyaknya geseran insertion. Bukan kebetulan: keduanya memperbaiki satu pasang yang salah urut setiap kali.`
+    },
+    {
+      petunjuk: 'Untuk n = 100, hitung dulu n − 1 dan n(n − 1)/2. Kedua angka itu akan muncul lagi.',
+      bahasa: 'python',
+      kode: `import random
+
+def bubble(a):
+    a, b, n = a[:], 0, len(a)
+    for i in range(n - 1):
+        ada = False
+        for j in range(n - 1 - i):
+            b += 1
+            if a[j] > a[j + 1]: a[j], a[j + 1], ada = a[j + 1], a[j], True
+        if not ada: break
+    return b
+def selection(a):
+    a, b, n = a[:], 0, len(a)
+    for i in range(n - 1):
+        k = i
+        for j in range(i + 1, n):
+            b += 1
+            if a[j] < a[k]: k = j
+        a[i], a[k] = a[k], a[i]
+    return b
+def insertion(a):
+    a, b = a[:], 0
+    for i in range(1, len(a)):
+        x, j = a[i], i - 1
+        while j >= 0:
+            b += 1
+            if a[j] <= x: break
+            a[j + 1] = a[j]; j -= 1
+        a[j + 1] = x
+    return b
+
+n = 100
+acak = list(range(n)); random.Random(1).shuffle(acak)
+print(f"n = {n}, n-1 = {n - 1}, n(n-1)/2 = {n * (n - 1) // 2}")
+print(f"{'':<10}{'terurut':>9}{'terbalik':>10}{'acak':>7}")
+for f in (bubble, selection, insertion):
+    print(f"{f.__name__:<10}{f(list(range(n))):>9}{f(list(range(n, 0, -1))):>10}{f(acak):>7}")`,
+      keluaran: `n = 100, n-1 = 99, n(n-1)/2 = 4950
+            terurut  terbalik   acak
+bubble           99      4950   4895
+selection      4950      4950   4950
+insertion        99      4950   2636`,
+      catatan: `**Selection** memang tidak berubah: selalu n(n − 1)/2 perbandingan. Ia harus melihat semua sisa data untuk memastikan yang terkecil, walaupun datanya sudah rapi.
+
+Bubble dan insertion hanya butuh n − 1 perbandingan untuk data terurut. Untuk bubble, itu berkat penanda \`ada\`. Tanpa penanda itu, ia sama dengan selection.
+
+Untuk data acak, insertion kira-kira setengah dari yang terburuk.`
+    },
+    {
+      petunjuk: 'Bandingkan tetangga dari kiri ke kanan. Yang terbesar sampai di ujung.',
+      jawab: `| Putaran | Langkahnya | Hasil |
+|---|---|---|
+| awal | | 5 2 9 1 |
+| 1 | tukar 5 dan 2, 5 dan 9 tetap, tukar 9 dan 1 | 2 5 1 **9** |
+| 2 | 2 dan 5 tetap, tukar 5 dan 1 | 2 1 **5 9** |
+| 3 | tukar 2 dan 1 | **1 2 5 9** |`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[] = {5, 2, 9, 1}, n = 4;
+    for (int i = 0; i < n - 1; i++) {
+        for (int j = 0; j < n - 1 - i; j++) if (a[j] > a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }
+        printf("putaran %d:", i + 1);
+        for (int k = 0; k < n; k++) printf(" %d", a[k]);
+        printf("\\n");
+    }
+    return 0;
+}`,
+      keluaran: `putaran 1: 2 5 1 9
+putaran 2: 2 1 5 9
+putaran 3: 1 2 5 9`,
+      catatan: 'Angka 1 hanya maju **satu** tempat per putaran. Karena itu, nilai kecil yang berada di ujung kanan membuat bubble sort lambat.'
+    },
+    {
+      petunjuk: 'Cari satu tanda perbandingan di setiap algoritma.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int a[] = {5, 2, 9, 1}, b[] = {5, 2, 9, 1}, c[] = {5, 2, 9, 1}, n = 4;
+    for (int i = 0; i < n - 1; i++) for (int j = 0; j < n - 1 - i; j++)
+        if (a[j] < a[j + 1]) { int t = a[j]; a[j] = a[j + 1]; a[j + 1] = t; }          /* tadinya > */
+    for (int i = 0; i < n - 1; i++) {
+        int k = i;
+        for (int j = i + 1; j < n; j++) if (b[j] > b[k]) k = j;                        /* tadinya < */
+        int t = b[i]; b[i] = b[k]; b[k] = t;
+    }
+    for (int i = 1; i < n; i++) {
+        int x = c[i], j = i - 1;
+        while (j >= 0 && c[j] < x) { c[j + 1] = c[j]; j--; }                            /* tadinya > */
+        c[j + 1] = x;
+    }
+    for (int i = 0; i < n; i++) printf("%d %d %d\\n", a[i], b[i], c[i]);
+    return 0;
+}`,
+      keluaran: `9 9 9
+5 5 5
+2 2 2
+1 1 1`,
+      catatan: `Cukup **satu tanda** di masing-masing. Perbandingan itulah satu-satunya tempat algoritmanya memutuskan "ini sudah urut atau belum". Sisanya hanya mengatur siapa yang dibandingkan dengan siapa.
+
+Jangan memakai \`<=\` atau \`>=\` di bubble dan insertion. Data yang nilainya sama ikut ditukar, urutan aslinya hilang, dan pada bubble penandanya tidak pernah menyatakan selesai.`
+    },
+    {
+      petunjuk: 'Yang dibandingkan IPK-nya, yang ditukar seluruh struct-nya.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+typedef struct { char nama[20]; double ipk; } Mahasiswa;
+
+int main(void) {
+    Mahasiswa m[] = {{"Rina", 3.40}, {"Budi", 3.85}, {"Sari", 2.90}, {"Doni", 3.85}};
+    int n = 4;
+    for (int i = 1; i < n; i++) {
+        Mahasiswa x = m[i];
+        int j = i - 1;
+        while (j >= 0 && m[j].ipk < x.ipk) { m[j + 1] = m[j]; j--; }
+        m[j + 1] = x;
+    }
+    for (int i = 0; i < n; i++) printf("%d. %-5s %.2f\\n", i + 1, m[i].nama, m[i].ipk);
+    return 0;
+}`,
+      keluaran: `1. Budi  3.85
+2. Doni  3.85
+3. Rina  3.40
+4. Sari  2.90`,
+      catatan: `\`m[j + 1] = m[j]\` menyalin nama dan IPK sekaligus. Kalau yang dipindahkan hanya IPK-nya, nama dan nilainya tidak lagi berpasangan.
+
+Budi dan Doni punya IPK sama, dan Budi tetap di depan seperti di data awal. Sifat itu bernama **stabil**, dan insertion sort memilikinya.`
+    },
+    {
+      petunjuk: 'Bandingkan pertumbuhannya: n² dengan n log₂ n.',
+      jawab: 'Lama tepatnya berbeda di setiap komputer, jadi kode ini hanya memeriksa **perbandingannya**.',
+      bahasa: 'cpp',
+      kode: `#include <algorithm>
+#include <chrono>
+#include <iostream>
+#include <random>
+#include <vector>
+using namespace std;
+
+int main() {
+    const int n = 50000;
+    mt19937 acak(1);
+    vector<int> a(n);
+    for (int &x : a) x = (int)(acak() % 1000000);
+    vector<int> b = a;
+    auto t0 = chrono::steady_clock::now();
+    for (int i = 0; i < n - 1; i++) {
+        bool ada = false;
+        for (int j = 0; j < n - 1 - i; j++) if (a[j] > a[j + 1]) { swap(a[j], a[j + 1]); ada = true; }
+        if (!ada) break;
+    }
+    auto t1 = chrono::steady_clock::now();
+    sort(b.begin(), b.end());
+    auto t2 = chrono::steady_clock::now();
+    double lama = chrono::duration<double>(t1 - t0).count(), cepat = chrono::duration<double>(t2 - t1).count();
+    cout << "hasil sama: " << (a == b ? "ya" : "tidak") << "\\n";
+    cout << "bubble sort lebih dari 100 kali lebih lama: " << (lama > 100 * cepat ? "ya" : "tidak") << "\\n";
+}`,
+      keluaran: `hasil sama: ya
+bubble sort lebih dari 100 kali lebih lama: ya`,
+      catatan: `Tambahkan \`cout << lama << " " << cepat;\` untuk melihat detiknya di komputermu.
+
+Bubble mengerjakan sekitar n²/2 = 1,25 miliar perbandingan. \`sort\` mengerjakan kira-kira n log₂ n, sekitar 780 ribu, dikali sebuah tetapan kecil.
+
+Kalau datanya dua kali lipat, bubble menjadi **empat** kali lebih lama, sedangkan \`sort\` hanya sedikit di atas dua kali.`
+    },
+    {
+      petunjuk: 'Siapa yang pasti sampai di ujung kanan setelah satu putaran?',
+      jawab: `**Peragaan**: enam orang berbaris, masing-masing memegang satu angka. Satu orang lagi berjalan dari kiri ke kanan sebagai penunjuk.
+
+1. Penunjuk berhenti di dua orang pertama dan bertanya, "Siapa yang lebih besar?" Yang lebih besar pindah ke kanan.
+2. Maju satu langkah, lalu ulangi sampai ujung.
+3. Orang di ujung kanan **duduk**. Ia sudah di tempatnya.
+4. Ulangi dari kiri, tetapi berhenti sebelum orang yang duduk.
+5. Kalau dalam satu putaran tidak ada yang bertukar, semua boleh duduk.
+
+**Yang harus terlihat**: begitu penunjuk bertemu orang dengan angka terbesar, orang itu selalu menang di setiap perbandingan sesudahnya. Jadi ia **terbawa terus** sampai ujung. Itulah alasan satu elemen pasti beres di setiap putaran, dan kenapa putaran berikutnya boleh lebih pendek.
+
+Tanyakan di akhir: "Kalau yang paling kecil berdiri di ujung kanan, berapa putaran sampai ia di depan?" Jawabannya n − 1, karena ia hanya maju satu tempat setiap putaran.`
+    }
   ]
 });
 
@@ -9015,6 +10891,155 @@ Sebagai asprak, manfaatkan ini: **minta mahasiswa menjelaskan dulu maksud kodeny
     'Kerjakan di Python: buat program yang memicu `TypeError`, `IndexError`, dan `ValueError`. Baca traceback-nya dari bawah ke atas, lalu tulis ulang pesan errornya dengan bahasamu sendiri.',
     'Susun **kartu contekan gejala → penyebab** berisi minimal 10 baris, berdasarkan error yang benar-benar kamu alami sendiri. Bawa saat mendampingi praktikum.',
     'Uji pemahaman: susun cara menjawab mahasiswa yang bilang *"Kak, error"* tanpa memberi tahu jawabannya langsung. Susun tiga pertanyaan pemandu yang membuat mereka menemukan bug-nya sendiri.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Kompilasi dua kali: tanpa \`-O2\` dan dengan \`-O2\`. Peringatannya bisa berbeda.`,
+      jawab: `Hasil dengan GCC di komputer penyusun:
+
+| Peringatan | Bug yang ditunjuk |
+|---|---|
+| \`suggest parentheses around assignment used as truth value\` | \`if (nilai = 100)\`: menugasi, bukan membandingkan |
+| \`'belumDiisi' is used uninitialized\` | variabel dicetak sebelum diisi |
+| \`iteration 5 invokes undefined behavior\`, **hanya dengan -O2** | \`i <= 5\` pada array berisi 5 elemen |
+
+Dua bug **tidak** diperingatkan sama sekali:
+
+- **pembagian bulat** \`total / n\`, karena sah menurut aturan C
+- \`maks = 0\` sebagai nilai awal, karena salahnya di logika
+
+Jadi compiler menemukan yang mencurigakan bentuknya. Yang salah maksudnya harus kamu temukan sendiri dengan menguji. Versi GCC yang berbeda bisa memberi peringatan yang sedikit berbeda.`
+    },
+    {
+      petunjuk: 'Buat lima berkas kecil, satu kesalahan per berkas.',
+      bahasa: 'bash',
+      kode: `coba() { printf '#include <stdio.h>\\n%s\\n' "$2" > uji.c; echo "$1"; gcc -O2 -Wall uji.c -o uji 2>&1 | grep -oE '(error|warning): .*' | head -1 | sed 's/^/   /'; }
+coba "titik koma hilang"      'int main(void) { int x = 1 printf("%d", x); return 0; }'
+coba "salah ketik nama"       'int main(void) { int total = 1; printf("%d", totl); return 0; }'
+coba "lupa & di scanf"        'int main(void) { int x = 0; scanf("%d", x); printf("%d", x); return 0; }'
+coba "di luar array"          'int main(void) { int a[3] = {1, 2, 3}; printf("%d", a[5]); return 0; }'
+coba "rekursi tanpa base case" 'int f(int n) { return n + f(n - 1); } int main(void) { printf("%d", f(5)); return 0; }'`,
+      keluaran: `titik koma hilang
+   error: expected ',' or ';' before 'printf'
+salah ketik nama
+   error: 'totl' undeclared (first use in this function); did you mean 'total'?
+lupa & di scanf
+   warning: format '%d' expects argument of type 'int *', but argument 2 has type 'int' [-Wformat=]
+di luar array
+   warning: array subscript 5 is above array bounds of 'int[3]' [-Warray-bounds=]
+rekursi tanpa base case
+   warning: infinite recursion detected [-Winfinite-recursion]`,
+      catatan: `Kesalahannya dipisah ke lima berkas, karena satu **error** saja sudah membuat program batal dibuat, dan peringatan yang lain bisa tidak muncul.
+
+Dua yang pertama adalah **error**: program tidak jadi dibuat. Tiga yang terakhir hanya **warning**: program tetap dibuat dan bisa dijalankan. Justru tiga itu yang berbahaya.
+
+Untuk titik koma, compiler menunjuk tempat **setelah** titik koma seharusnya berada. Kalau barisnya terlihat benar, periksa baris di atasnya.`
+    },
+    {
+      petunjuk: 'Cetak nilai setiap variabel tepat sebelum hasilnya dihitung.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    int nilai[] = {80, 75, 91, 79}, n = 4, total = 0;
+    for (int i = 0; i < n; i++) total += nilai[i];
+    printf("DEBUG total = %d, n = %d\\n", total, n);              /* langkah 1 */
+    double rata = total / n;
+    printf("DEBUG rata = %.2f, total / n = %d\\n", rata, total / n);   /* langkah 2 */
+    printf("rata-rata : %.2f\\n", rata);
+    printf("perbaikan : %.2f\\n", (double)total / n);
+    return 0;
+}`,
+      keluaran: `DEBUG total = 325, n = 4
+DEBUG rata = 81.00, total / n = 81
+rata-rata : 81.00
+perbaikan : 81.25`,
+      catatan: `**Langkah 1** membuktikan bahwa total dan n benar, jadi perulangannya tidak bersalah. **Langkah 2** menunjukkan bahwa \`total / n\` sudah bulat **sebelum** disimpan ke double. Dua langkah cukup.
+
+Caranya selalu sama: cari titik terakhir yang masih benar dan titik pertama yang salah. Bug-nya ada di antara keduanya.`
+    },
+    {
+      petunjuk: 'Periksa nilai kembalian scanf dulu, baru periksa nol.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+
+int main(void) {
+    const char *masukan[] = {"4", "0", "-5", "abc", "3x"};      /* pengganti papan ketik */
+    for (int i = 0; i < 5; i++) {
+        int b; char sisa;
+        printf("%-4s -> ", masukan[i]);
+        int terbaca = sscanf(masukan[i], "%d%c", &b, &sisa);
+        if (terbaca != 1)  printf("ditolak: bukan bilangan bulat\\n");
+        else if (b == 0)   printf("ditolak: tidak bisa membagi dengan nol\\n");
+        else               printf("100 / %d = %d\\n", b, 100 / b);
+    }
+    return 0;
+}`,
+      keluaran: `4    -> 100 / 4 = 25
+0    -> ditolak: tidak bisa membagi dengan nol
+-5   -> 100 / -5 = -20
+abc  -> ditolak: bukan bilangan bulat
+3x   -> ditolak: bukan bilangan bulat`,
+      catatan: `| Masukan | Tanpa penjagaan |
+|---|---|
+| 0 | program mati, karena membagi int dengan nol |
+| negatif | berjalan normal, karena memang sah |
+| huruf | variabel tidak terisi, jadi isinya sampah |
+
+\`%c\` tambahan menangkap "3x". Tanpa itu, angka 3 diterima dan huruf x-nya tertinggal untuk \`scanf\` berikutnya.
+
+Dengan \`scanf\` sungguhan, buang sisa barisnya setelah gagal. Kalau tidak, huruf yang sama akan terbaca lagi selamanya.`
+    },
+    {
+      petunjuk: 'Baris terbawah menyebut apa yang salah. Baris di atasnya menyebut di mana.',
+      bahasa: 'python',
+      kode: `def coba(nama, f):
+    try: f()
+    except Exception as e: print(f"{nama:<18} {type(e).__name__}: {e}")
+
+coba('"umur: " + 20', lambda: "umur: " + 20)
+coba("[1, 2, 3][5]", lambda: [1, 2, 3][5])
+coba('int("dua")', lambda: int("dua"))`,
+      keluaran: `"umur: " + 20      TypeError: can only concatenate str (not "int") to str
+[1, 2, 3][5]       IndexError: list index out of range
+int("dua")         ValueError: invalid literal for int() with base 10: 'dua'`,
+      catatan: `Dengan bahasa sendiri:
+
+- **TypeError**: kamu menyambung teks dengan angka, dan Python tidak mau menebak maksudmu. Pakai \`str(20)\` atau f-string.
+- **IndexError**: kamu meminta barang nomor 5, padahal hanya ada nomor 0 sampai 2.
+- **ValueError**: jenisnya sudah benar, yaitu teks, tetapi isinya tidak bisa menjadi angka.
+
+Tanpa \`try\`, traceback-nya dibaca dari **bawah**: jenis kesalahannya, lalu baris kodenya, lalu siapa yang memanggilnya.`
+    },
+    {
+      petunjuk: 'Tulis gejala yang kelihatan di layar, bukan nama kesalahannya.',
+      jawab: `| Gejala | Penyebab yang paling sering |
+|---|---|
+| Rata-rata selalu bulat | pembagian int dengan int |
+| Angka aneh yang besar | variabel belum diisi |
+| Program berhenti menunggu | masih ada \`scanf\` yang meminta masukan |
+| \`scanf("%c")\` terlewat | Enter sebelumnya terbaca, tambahkan spasi di depan %c |
+| Tidak pernah berhenti | variabel perulangannya tidak berubah |
+| \`if\` selalu benar | memakai = padahal maksudnya == |
+| \`if\` selalu dijalankan walaupun syaratnya salah | ada titik koma setelah \`if (...)\` |
+| Segmentation fault | indeks di luar array, atau pointer belum diisi |
+| Teks diikuti huruf aneh | tempat untuk '\\0' tidak ada |
+| Perbandingan teks selalu salah | memakai == padahal seharusnya strcmp |
+| \`undefined reference\` | nama fungsi salah, atau berkasnya tidak ikut dikompilasi |
+| Perubahan kode tidak terasa | lupa mengompilasi ulang |
+
+Ini titik awal. Ganti dengan yang benar-benar pernah kamu alami, karena itulah yang akan kamu ingat.`
+    },
+    {
+      petunjuk: 'Tanyakan harapan, kenyataan, dan perbedaan yang paling awal.',
+      jawab: `1. **"Pesannya apa, dan menunjuk baris berapa? Coba bacakan."** Banyak yang belum membacanya. Sering kali masalahnya selesai di sini.
+2. **"Kamu mengharapkan hasil apa, dan yang keluar apa?"** Kalau harapannya tidak bisa disebutkan, yang belum jelas adalah soalnya, bukan kodenya.
+3. **"Sampai baris mana kamu yakin masih benar? Bagaimana kita bisa membuktikannya?"** Ini menuntunnya menaruh \`printf\` sendiri.
+
+Kalau masih buntu, minta ia menjelaskan kodenya baris demi baris. Biasanya ia berhenti di tengah kalimat dan berkata, "Oh."
+
+Jangan mengambil papan ketiknya. Bug yang kamu perbaiki mengajarkan satu jawaban. Bug yang ia temukan mengajarkan **caranya**.`
+    }
   ]
 });
 
@@ -9331,5 +11356,116 @@ Kesalahan ini akan terlihat di flowchart. Begitu belah ketupat "nilai di atas 85
     'Buat program yang membaca berkas teks lalu menghitung jumlah baris, kata, dan huruf.',
     'Program pencatat pengeluaran: tambah data, tampilkan semua, dan jumlahkan. Data harus tetap ada setelah program ditutup.',
     `Kenapa memecah CSV dengan split(',') berbahaya? Beri contoh data yang membuatnya salah.`
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga belah ketupat: habis dibagi 400? 100? 4?',
+      jawab: `Urutan pertanyaannya:
+
+1. Habis dibagi 400? Ya: **kabisat**. Tidak: lanjut.
+2. Habis dibagi 100? Ya: **bukan**. Tidak: lanjut.
+3. Habis dibagi 4? Ya: **kabisat**. Tidak: **bukan**.
+
+Lonjong mulai, jajar genjang "BACA tahun", tiga belah ketupat, dua jajar genjang hasil, lalu lonjong selesai.
+
+| Tahun | Bagi 400? | Bagi 100? | Bagi 4? | Hasil |
+|---|---|---|---|---|
+| 1900 | tidak | ya | | bukan |
+| 2000 | ya | | | kabisat |
+| 2024 | tidak | tidak | ya | kabisat |
+
+Dimulai dari 400, setiap jawaban "ya" langsung selesai. Kalau dimulai dari 4, gambarnya tetap benar, tetapi cabangnya bertingkat dan lebih mudah salah.`
+    },
+    {
+      petunjuk: 'Perulangannya punya dua alasan berhenti: benar, atau kesempatannya habis.',
+      jawab: `- \`kesempatan = 3\`
+- \`masuk = SALAH\`
+- \`SELAMA kesempatan > 0 DAN masuk = SALAH\`
+- \`....BACA pin\`
+- \`....JIKA pin benar MAKA masuk = BENAR\`
+- \`....SELAIN ITU\`
+- \`........kesempatan = kesempatan - 1\`
+- \`........CETAK "PIN salah, sisa ", kesempatan\`
+- \`JIKA masuk MAKA CETAK "Selamat datang"\`
+- \`SELAIN ITU CETAK "Kartu diblokir"\`
+
+Titik-titik menandai bagian yang menjorok.
+
+Setelah perulangan selesai, harus diperiksa **alasan** berhentinya. Itulah kenapa ada baris JIKA masuk di akhir. Tanpa itu, orang yang salah tiga kali pun bisa disambut masuk.
+
+Di sistem sungguhan, sisa kesempatan disimpan di server, bukan di programnya. Kalau tidak, mencabut kartu mengembalikannya menjadi tiga.`
+    },
+    {
+      petunjuk: 'Baca per baris. Setiap baris menambah satu, lalu pecah menjadi kata.',
+      bahasa: 'python',
+      kode: `import tempfile, os
+
+with tempfile.TemporaryDirectory() as folder:
+    nama = os.path.join(folder, "contoh.txt")
+    with open(nama, "w", encoding="utf-8") as f:
+        f.write("Belajar C itu seru.\\n\\nAda   3 baris di sini\\n")
+
+    baris = kata = huruf = 0
+    with open(nama, encoding="utf-8") as f:
+        for b in f:
+            baris += 1
+            kata += len(b.split())
+            huruf += sum(c.isalpha() for c in b)
+    print(f"baris {baris}, kata {kata}, huruf {huruf}")`,
+      keluaran: 'baris 3, kata 9, huruf 29',
+      catatan: `\`split()\` **tanpa** isi memperlakukan beberapa spasi sebagai satu pemisah. \`split(" ")\` akan menghitung kata kosong di antara tiga spasi itu.
+
+"Huruf" di sini hanya huruf, jadi angka 3 dan titik tidak ikut. Kalau yang dimaksud semua karakter, pakai \`len(b)\`. Tentukan dulu artinya sebelum menghitung.
+
+Membaca per baris juga aman untuk berkas yang besar, karena isinya tidak dimuat sekaligus.`
+    },
+    {
+      petunjuk: 'Mode "a" untuk menambah. Bacanya setiap kali dari berkas, bukan dari variabel.',
+      bahasa: 'python',
+      kode: `import csv, os, tempfile
+
+def tambah(berkas, tanggal, keterangan, jumlah):
+    if jumlah <= 0: raise ValueError("jumlah harus lebih dari nol")
+    with open(berkas, "a", newline="", encoding="utf-8") as f:
+        csv.writer(f).writerow([tanggal, keterangan, jumlah])
+
+def semua(berkas):
+    if not os.path.exists(berkas): return []          # hari pertama, belum ada berkasnya
+    with open(berkas, newline="", encoding="utf-8") as f:
+        return [(t, k, int(j)) for t, k, j in csv.reader(f)]
+
+with tempfile.TemporaryDirectory() as folder:         # di programmu: berkas = "pengeluaran.csv"
+    berkas = os.path.join(folder, "pengeluaran.csv")
+    print("awal   :", semua(berkas))
+    tambah(berkas, "2026-03-01", "makan siang", 15000)
+    tambah(berkas, "2026-03-01", "buku, pulpen", 42000)
+    for t, k, j in semua(berkas): print(f"{t}  {k:<14}{j:>8}")
+    print("jumlah :", sum(j for _, _, j in semua(berkas)))`,
+      keluaran: `awal   : []
+2026-03-01  makan siang      15000
+2026-03-01  buku, pulpen     42000
+jumlah : 57000`,
+      catatan: `Datanya bertahan karena disimpan di **berkas**, dan setiap fungsi membacanya dari sana. Kalau disimpan di list, semuanya hilang begitu program ditutup.
+
+Keterangan "buku, pulpen" sengaja memakai koma. Modul \`csv\` memberinya tanda kutip, jadi tetap terbaca sebagai satu kolom.
+
+Tinggal ditambah menu dengan perulangan: 1 menambah, 2 menampilkan, 0 keluar. \`with\` menutup berkasnya otomatis, walaupun terjadi galat.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau salah satu isinya mengandung koma?',
+      bahasa: 'python',
+      kode: `import csv, io
+
+baris = 'Rina,"Jalan Mawar, No 5",90'
+print("split:", baris.split(","))
+print("csv  :", next(csv.reader(io.StringIO(baris))))`,
+      keluaran: `split: ['Rina', '"Jalan Mawar', ' No 5"', '90']
+csv  : ['Rina', 'Jalan Mawar, No 5', '90']`,
+      catatan: `Dengan \`split(',')\`, tiga kolom menjadi **empat**. Nilai Rina yang seharusnya di kolom ketiga sekarang berisi \`No 5"\`. Program tidak memberi galat, hanya data yang salah tempat.
+
+Yang juga merusaknya: tanda kutip di dalam isi, dan isi yang mengandung **baris baru**, misalnya alamat dua baris. Satu data lalu terbaca sebagai dua baris.
+
+Pakai modul \`csv\`, baik untuk membaca maupun menulis.`
+    }
   ]
 });
