@@ -778,6 +778,90 @@ Terakhir: **concurrency** adalah satu koki yang menangani tiga masakan bergantia
     'Jelaskan apa itu context switch dan sebutkan dua alasan kenapa ia memakan biaya. Kaitkan salah satunya dengan cache yang kamu pelajari di Orkom.',
     'Tuliskan program C yang membuat dua thread, masing-masing mencetak namanya lima kali. Jalankan beberapa kali dan catat apakah urutannya selalu sama.',
     'Jelaskan perbedaan concurrency dan paralelisme, lalu jelaskan kenapa menambah thread di komputer berinti satu belum tentu mempercepat perhitungan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari satu aplikasi yang bisa kamu lihat di Task Manager. Mana berkasnya, mana yang sedang berjalan?',
+      jawab: `Contohnya peramban Chrome:
+
+- **Program**: berkas \`chrome.exe\` di disk. Ia tidak memakai CPU maupun RAM selama tidak dibuka.
+- **Proses**: yang muncul di Task Manager setelah dibuka. Biasanya ada beberapa sekaligus, karena Chrome memisahkan tab dan ekstensi supaya satu yang rusak tidak menjatuhkan semuanya.
+- **Thread**: alur kerja di dalam satu proses. Satu menggambar halaman, satu mengurus jaringan, dan semuanya berbagi memori proses itu.
+
+Di Task Manager, buka tab Details lalu tambahkan kolom Threads untuk melihat jumlahnya.`
+    },
+    {
+      petunjuk: 'Bedakan: apakah prosesnya masih ingin memakai CPU, atau sedang menunggu sesuatu?',
+      jawab: `Lima keadaannya: **New, Ready, Running, Waiting, Terminated**.
+
+- **Running ke Ready**: jatah waktunya habis, atau ada proses berprioritas lebih tinggi. Prosesnya masih bisa jalan, hanya digeser oleh sistem operasi.
+- **Running ke Waiting**: prosesnya sendiri meminta sesuatu yang belum siap, misalnya membaca disk, menunggu ketikan, atau menunggu kunci.
+
+Dari Waiting, proses kembali ke **Ready**, bukan langsung ke Running. Ia tetap harus mengantre lagi.`
+    },
+    {
+      petunjuk: 'Bayangkan dua thread menjalankan fungsi yang sama. Apa yang harus berbeda supaya keduanya tidak kacau?',
+      jawab: `**Dibagi bersama**: kode program, variabel global, heap, dan berkas yang terbuka.
+
+**Milik masing-masing**: program counter, register, dan stack.
+
+Stack harus terpisah karena variabel lokal dan alamat kembali fungsi disimpan di sana. Kalau dibagi, thread yang satu bisa kembali ke tempat yang seharusnya milik thread lain.`
+    },
+    {
+      petunjuk: 'Ada biaya yang langsung terlihat, dan ada biaya yang baru terasa sesudahnya.',
+      jawab: `Context switch adalah berpindahnya CPU dari satu proses ke proses lain: keadaan yang lama disimpan ke PCB, lalu keadaan yang baru dimuat.
+
+1. **Biaya langsung**: waktu untuk menyimpan dan memuat register serta mengganti tabel halaman. Selama itu tidak ada pekerjaan program yang maju.
+2. **Biaya tidak langsung**: cache dan TLB berisi data proses lama. Proses yang baru mengalami banyak *cache miss* di awal, jadi ia berjalan lebih lambat sampai cache-nya terisi lagi.
+
+Biaya kedua sering lebih besar daripada yang pertama.`
+    },
+    {
+      petunjuk: `Pakai satu fungsi untuk dua thread, dan kirim namanya lewat argumen. Jangan lupa \`pthread_join\`.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <pthread.h>
+
+void *cetak(void *arg) {
+    const char *nama = arg;
+    for (int i = 1; i <= 5; i++)
+        printf("%s %d\\n", nama, i);
+    return NULL;
+}
+
+int main(void) {
+    pthread_t a, b;
+    pthread_create(&a, NULL, cetak, "Rina");
+    pthread_create(&b, NULL, cetak, "Budi");
+    pthread_join(a, NULL);
+    pthread_join(b, NULL);
+    puts("selesai");
+    return 0;
+}`,
+      keluaran: `Budi 1
+Budi 2
+Budi 3
+Budi 4
+Budi 5
+Rina 1
+Rina 2
+Rina 3
+Rina 4
+Rina 5
+selesai`,
+      berubah: 'urutan',
+      catatan: `Urutan **antar-thread** tidak dijamin, jadi keluaranmu boleh berbeda dari ini. Yang selalu benar hanya dua: Rina 1 sampai 5 berurutan di dalam thread-nya sendiri, begitu juga Budi, dan \`selesai\` selalu terakhir karena ada \`pthread_join\`.
+
+Pada keluaran di atas, Budi jalan lebih dulu walaupun Rina dibuat lebih dulu. Saat dijalankan lain kali, Rina yang lebih dulu. Barisnya jarang berselang-seling karena pekerjaannya terlalu singkat: satu thread sering selesai sebelum yang lain sempat mulai.`
+    },
+    {
+      petunjuk: 'Hitung berapa pekerjaan yang benar-benar maju pada satu saat.',
+      jawab: `**Concurrency**: banyak pekerjaan berlangsung dalam rentang waktu yang sama, boleh dengan bergantian. **Paralelisme**: banyak pekerjaan maju pada saat yang benar-benar sama, jadi butuh lebih dari satu inti.
+
+Di satu inti, perhitungan 10 detik yang dibagi ke empat thread tetap butuh 10 detik, ditambah biaya context switch. Hasilnya malah sedikit lebih lambat.
+
+Thread tetap menolong di satu inti kalau pekerjaannya banyak **menunggu**, misalnya mengunduh sepuluh berkas. Saat satu thread menunggu jaringan, yang lain bisa memakai CPU.`
+    }
   ]
 });
 
@@ -1153,6 +1237,138 @@ Terakhir, jalan keluar yang paling elegan: **beri setiap petugas papan tulisnya 
     'Jelaskan perbedaan mutex dan semaphore, lalu beri satu contoh keadaan yang lebih tepat memakai semaphore.',
     'Diberikan fungsi yang mengunci mutex, memanggil perhitungan berat, menaikkan penghitung, lalu melepas kunci. Tulis ulang supaya paralelismenya tidak hilang, dan jelaskan perbaikannya.',
     'Jelaskan kenapa memberi tiap thread penghitung sendiri lalu menjumlahkannya di akhir bisa lebih baik daripada memakai mutex. Sebutkan juga kapan cara ini tidak bisa dipakai.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pecah menjadi baca, tambah, tulis. Lalu selipkan thread lain di antara baca dan tulis.',
+      jawab: `\`counter++\` terdiri dari tiga langkah: baca dari memori, tambah di register, tulis kembali. Misalkan nilainya 5:
+
+| Waktu | Thread A | Thread B | Isi memori |
+|---|---|---|---|
+| 1 | baca 5 | | 5 |
+| 2 | | baca 5 | 5 |
+| 3 | tulis 6 | | 6 |
+| 4 | | tulis 6 | 6 |
+
+Dua kali ditambah, tetapi hasilnya 6, bukan 7. B memakai nilai yang sudah usang.`
+    },
+    {
+      petunjuk: 'Tiga syaratnya: hanya satu di dalam, tidak macet, dan ada batas menunggu.',
+      jawab: `1. **Mutual exclusion**: paling banyak satu thread di dalam.
+2. **Progress**: kalau di dalam kosong dan ada yang ingin masuk, salah satunya harus bisa masuk.
+3. **Bounded waiting**: ada batas berapa kali thread lain boleh mendahului.
+
+Kalau **bounded waiting** dilanggar, terjadi **starvation**. Programnya tetap berjalan dan datanya tetap benar, tetapi satu thread yang sial bisa terus didahului dan tidak pernah masuk.`
+    },
+    {
+      petunjuk: `Tambahkan \`volatile\` di versi tanpa mutex, supaya compiler tidak meringkas seluruh perulangannya.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <pthread.h>
+#define N 100000
+
+volatile long tanpa = 0;
+long dengan = 0;
+pthread_mutex_t kunci = PTHREAD_MUTEX_INITIALIZER;
+
+void *polos(void *arg) {
+    (void)arg;
+    for (int i = 0; i < N; i++) tanpa++;
+    return NULL;
+}
+
+void *terkunci(void *arg) {
+    (void)arg;
+    for (int i = 0; i < N; i++) {
+        pthread_mutex_lock(&kunci);
+        dengan++;
+        pthread_mutex_unlock(&kunci);
+    }
+    return NULL;
+}
+
+void empat(void *(*fungsi)(void *)) {
+    pthread_t t[4];
+    for (int i = 0; i < 4; i++) pthread_create(&t[i], NULL, fungsi, NULL);
+    for (int i = 0; i < 4; i++) pthread_join(t[i], NULL);
+}
+
+int main(void) {
+    empat(polos);
+    empat(terkunci);
+    printf("seharusnya : %d\\n", 4 * N);
+    printf("tanpa mutex: %ld %s\\n", tanpa, tanpa == 4 * N ? "(kebetulan benar)" : "(kurang)");
+    printf("dengan mutex: %ld\\n", dengan);
+    return 0;
+}`,
+      keluaran: `seharusnya : 400000
+tanpa mutex: 188916 (kurang)
+dengan mutex: 400000`,
+      berubah: 'tanpa mutex: .*',
+      catatan: `Angka tanpa mutex berubah setiap kali dijalankan. Angka dengan mutex selalu 400000.
+
+\`volatile\` di sini hanya memaksa setiap penambahan benar-benar menyentuh memori. Ia **tidak** membuat penambahannya aman. Tanpa \`volatile\`, compiler boleh mengganti seluruh perulangan dengan satu penambahan besar, sehingga kesalahannya jarang terlihat walaupun tetap ada.`
+    },
+    {
+      petunjuk: 'Berapa thread yang boleh masuk bersamaan, dan siapa yang boleh melepas?',
+      jawab: `| Hal | Mutex | Semaphore |
+|---|---|---|
+| Yang boleh masuk | satu | sebanyak hitungannya |
+| Pemilik | ada, hanya pengunci yang boleh melepas | tidak ada, thread lain boleh memberi sinyal |
+| Kegunaan | melindungi data | membatasi jumlah, atau memberi tanda |
+
+Contoh yang lebih tepat memakai semaphore: kolam koneksi basis data berisi **5** koneksi. Semaphore dimulai dari 5, dan thread keenam menunggu sampai ada yang mengembalikan.
+
+Contoh lain: produsen memberi tanda kepada konsumen bahwa ada barang baru. Yang memberi tanda dan yang menunggu adalah thread yang berbeda, jadi mutex tidak cocok.`
+    },
+    {
+      petunjuk: 'Tanyakan: baris mana yang benar-benar menyentuh data bersama?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <pthread.h>
+
+long total = 0;
+pthread_mutex_t kunci = PTHREAD_MUTEX_INITIALIZER;
+
+long hitung_berat(long n) {          /* hanya memakai data sendiri */
+    long s = 0;
+    for (long i = 1; i <= n; i++) s += i % 7;
+    return s;
+}
+
+void *kerja(void *arg) {
+    long hasil = hitung_berat(*(long *)arg);   /* di LUAR kunci */
+    pthread_mutex_lock(&kunci);
+    total += hasil;                            /* hanya ini yang bersama */
+    pthread_mutex_unlock(&kunci);
+    return NULL;
+}
+
+int main(void) {
+    pthread_t t[4];
+    long n = 1000000, urut = 0;
+    for (int i = 0; i < 4; i++) urut += hitung_berat(n);
+    for (int i = 0; i < 4; i++) pthread_create(&t[i], NULL, kerja, &n);
+    for (int i = 0; i < 4; i++) pthread_join(t[i], NULL);
+    printf("berurutan %ld, empat thread %ld\\n", urut, total);
+    return 0;
+}`,
+      keluaran: 'berurutan 11999992, empat thread 11999992',
+      catatan: `Kalau perhitungannya berada di dalam kunci, hanya satu thread yang bisa menghitung pada satu waktu. Empat thread menjadi sama lambatnya dengan satu.
+
+Syaratnya, perhitungan itu tidak membaca data bersama. Kalau membaca, salin dulu datanya di dalam kunci, lepas kuncinya, baru hitung.`
+    },
+    {
+      petunjuk: 'Berapa kali kuncinya diperebutkan di masing-masing cara?',
+      jawab: `Dengan mutex, 400.000 penambahan berarti 400.000 kali mengunci dan melepas, sambil saling menunggu. Dengan penghitung sendiri, tidak ada yang diperebutkan sama sekali. Penjumlahannya cukup sekali di akhir, setelah semua thread selesai.
+
+**Tidak bisa dipakai** kalau:
+
+- nilai gabungannya dibutuhkan **saat masih berjalan**, misalnya "berhenti kalau totalnya sudah 1.000" atau sisa stok barang
+- operasinya bergantung pada urutan, sehingga potongan hasilnya tidak bisa digabung belakangan
+
+Satu jebakan: kalau penghitung tiap thread bersebelahan di array, semuanya berada di satu baris cache yang terus berpindah antarinti (*false sharing*). Jalan keluarnya, hitung di variabel lokal lalu tulis ke array sekali saja.`
+    }
   ]
 });
 
@@ -1961,6 +2177,120 @@ Terakhir, bedanya dengan **starvation**: kalau ada aturan *"yang paling senior m
     'Jelaskan perbedaan deadlock dan starvation, lalu beri satu contoh nyata untuk masing-masing.',
     'Jelaskan cara kerja pthread_mutex_trylock dalam mencegah deadlock, dan jelaskan masalah baru bernama livelock yang bisa muncul karenanya.',
     'Sebuah sistem transfer uang mengunci rekening pengirim lalu rekening penerima. Tunjukkan bagaimana dua transfer bersamaan bisa menimbulkan deadlock, lalu usulkan aturan penguncian yang mencegahnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cocokkan satu per satu dengan: thread 1 memegang A dan meminta B, thread 2 sebaliknya.',
+      jawab: `1. **Mutual exclusion**: mutexA dan mutexB masing-masing hanya boleh dipegang satu thread.
+2. **Hold and wait**: thread 1 memegang A sambil menunggu B.
+3. **No preemption**: tidak ada yang bisa merampas A dari thread 1. Hanya thread 1 yang bisa melepasnya.
+4. **Circular wait**: thread 1 menunggu thread 2, dan thread 2 menunggu thread 1.
+
+Keempatnya harus ada bersamaan. Hilangkan satu saja, dan deadlock-nya mustahil.`
+    },
+    {
+      petunjuk: 'Bayangkan thread 1 sangat cepat, dan sudah selesai sebelum thread 2 mulai.',
+      jawab: `\`sleep(1)\` memberi waktu supaya **kedua** thread sudah memegang kunci pertamanya. Setelah itu keduanya meminta kunci kedua, dan deadlock-nya hampir pasti terjadi.
+
+Tanpa baris itu, thread 1 biasanya sempat mengunci A dan B lalu melepas keduanya sebelum thread 2 mulai. Programnya terlihat sehat.
+
+Itu lebih berbahaya karena kesalahannya **masih ada**. Ia lolos dari pengujian di laptopmu, lalu muncul sesekali di server yang sibuk, tanpa pesan galat dan sulit diulang.`
+    },
+    {
+      petunjuk: 'Kedua thread harus meminta A lebih dulu.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <pthread.h>
+#include <unistd.h>
+
+pthread_mutex_t A = PTHREAD_MUTEX_INITIALIZER, B = PTHREAD_MUTEX_INITIALIZER;
+
+void *kerja(void *nama) {
+    pthread_mutex_lock(&A);          /* semua thread: A dulu */
+    printf("%s dapat A\\n", (char *)nama);
+    sleep(1);
+    pthread_mutex_lock(&B);          /* baru B */
+    printf("%s dapat B\\n", (char *)nama);
+    pthread_mutex_unlock(&B);
+    pthread_mutex_unlock(&A);
+    return NULL;
+}
+
+int main(void) {
+    pthread_t t1, t2;
+    pthread_create(&t1, NULL, kerja, "Thread 1");
+    pthread_create(&t2, NULL, kerja, "Thread 2");
+    pthread_join(t1, NULL);
+    pthread_join(t2, NULL);
+    puts("keduanya selesai");
+    return 0;
+}`,
+      keluaran: `Thread 1 dapat A
+Thread 1 dapat B
+Thread 2 dapat A
+Thread 2 dapat B
+keduanya selesai`,
+      catatan: `Yang dipatahkan adalah **circular wait**. Thread yang memegang B pasti sudah memegang A, jadi tidak mungkin ada yang memegang B sambil menunggu A.
+
+\`sleep(1)\` sengaja dibiarkan. Programnya tetap selesai, dan itu membuktikan bahwa perbaikannya bukan soal keberuntungan waktu.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah ada yang masih maju?',
+      jawab: `| Hal | Deadlock | Starvation |
+|---|---|---|
+| Yang terlibat | semuanya berhenti | satu yang tertinggal, lainnya maju |
+| Bisa selesai sendiri | tidak | mungkin, kalau pesaingnya habis |
+| Obatnya | patahkan satu syarat Coffman | aging atau antrean yang adil |
+
+**Deadlock**: empat mobil di perempatan tanpa lampu, masing-masing menghalangi yang lain. Di program: dua transaksi basis data yang saling menunggu baris milik lawannya.
+
+**Starvation**: mobil dari gang kecil yang tidak pernah kebagian masuk ke jalan besar yang ramai. Di program: tugas berprioritas rendah yang terus didahului.`
+    },
+    {
+      petunjuk: `\`trylock\` tidak pernah menunggu. Apa yang harus dilakukan saat gagal?`,
+      jawab: `\`pthread_mutex_trylock\` langsung kembali. Kalau kuncinya bebas, hasilnya 0. Kalau dipakai, hasilnya \`EBUSY\`.
+
+Cara memakainya: kunci yang pertama, lalu \`trylock\` yang kedua. Kalau gagal, **lepaskan yang pertama**, tunggu sebentar, dan ulangi. Yang dipatahkan adalah **no preemption**: kunci yang sudah dipegang bisa ditarik kembali, karena pemegangnya sendiri yang melepaskannya saat gagal.
+
+**Livelock** muncul kalau dua thread gagal, melepas, dan mencoba lagi dengan irama yang sama terus-menerus. Keduanya sibuk, CPU terpakai, tetapi tidak ada yang maju. Seperti dua orang berpapasan di lorong yang selalu menghindar ke sisi yang sama.
+
+Obatnya jeda **acak** yang makin lama makin panjang, seperti yang dipakai Ethernet dan Wi-Fi saat bertabrakan.`
+    },
+    {
+      petunjuk: 'Rina mengirim ke Budi, dan pada saat yang sama Budi mengirim ke Rina.',
+      jawab: `Transfer 1 mengunci Rina lalu menunggu Budi. Transfer 2 mengunci Budi lalu menunggu Rina. Keduanya berhenti selamanya.
+
+**Aturannya**: selalu kunci rekening dengan nomor **lebih kecil** dulu, tidak peduli siapa pengirimnya.`,
+      bahasa: 'python',
+      kode: `import threading
+
+class Rekening:
+    def __init__(self, nomor, saldo):
+        self.nomor, self.saldo, self.kunci = nomor, saldo, threading.Lock()
+
+def transfer(dari, ke, jumlah):
+    if dari is ke:
+        raise ValueError("rekening asal dan tujuan sama")
+    kecil, besar = sorted((dari, ke), key=lambda r: r.nomor)
+    with kecil.kunci, besar.kunci:
+        if dari.saldo < jumlah: return False
+        dari.saldo -= jumlah
+        ke.saldo += jumlah
+        return True
+
+rina, budi = Rekening(101, 50_000), Rekening(202, 50_000)
+def ulang(a, b):
+    for _ in range(20_000): transfer(a, b, 1)
+
+t = [threading.Thread(target=ulang, args=x) for x in ((rina, budi), (budi, rina))]
+for x in t: x.start()
+for x in t: x.join()
+print("selesai, jumlah uang:", rina.saldo + budi.saldo)`,
+      keluaran: 'selesai, jumlah uang: 100000',
+      catatan: `Pemeriksaan \`dari is ke\` bukan hiasan. Tanpa itu, transfer ke rekening sendiri akan mengunci kunci yang sama dua kali dan menunggu dirinya sendiri.
+
+Di basis data, aturan yang sama berlaku untuk urutan \`SELECT ... FOR UPDATE\`.`
+    }
   ]
 });
 
@@ -2746,6 +3076,70 @@ Dan **priority scheduling tanpa aging** adalah antrean yang selalu mendahulukan 
     'Jelaskan pengaruh quantum yang terlalu besar dan terlalu kecil pada Round Robin. Sebutkan aturan praktis untuk memilihnya.',
     'Jelaskan kenapa SJF terbukti optimal untuk waktu tunggu rata-rata, lalu sebutkan dua alasan kenapa ia tetap tidak bisa dipakai murni di sistem nyata.',
     'Jelaskan apa itu starvation pada Priority Scheduling dan bagaimana aging mengatasinya. Tuliskan satu rumus prioritas efektif yang memperhitungkan lama menunggu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Waktu tunggu di sini sama dengan waktu mulai, karena semuanya datang pada waktu 0.',
+      jawab: `**FCFS** (P1, P2, P3): menunggu 0, 24, dan 27. Rata-rata 51 / 3 = **17**.
+
+**SJF** (P2, P3, P1): menunggu 0, 3, dan 6. Rata-rata 9 / 3 = **3**.
+
+Di FCFS, 24 satuan milik P1 dibebankan ke **dua** proses di belakangnya. Di SJF, P1 berada paling belakang sehingga tidak ada yang menunggunya. Total kerjanya tetap 30 di kedua cara.`
+    },
+    {
+      petunjuk: 'Pikirkan satu truk lambat di jalan satu lajur.',
+      jawab: `**Convoy effect**: banyak proses pendek tertahan di belakang satu proses panjang, sehingga waktu tunggu rata-ratanya melonjak.
+
+Pemicunya antrean FCFS dengan yang panjang di **depan**: P1=24, P2=3, P3=3 memberi rata-rata 17. Kalau urutan datangnya P2, P3, P1, hasilnya 3 walaupun algoritmanya sama.
+
+Akibat lainnya, perangkat I/O ikut menganggur. Proses pendek yang sebenarnya hanya butuh CPU sebentar untuk meminta disk tidak sempat memintanya.`
+    },
+    {
+      petunjuk: 'Ketiganya dihitung sejak proses datang. Bedanya, dihitung sampai kapan?',
+      jawab: `| Ukuran | Dihitung | Unggul |
+|---|---|---|
+| Waktu tunggu | jumlah waktu di antrean Ready | SJF, atau SRTF kalau datangnya tidak bersamaan |
+| Waktu penyelesaian | datang sampai selesai | SJF juga, karena sama dengan waktu tunggu ditambah durasi |
+| Waktu tanggap | datang sampai pertama kali jalan | Round Robin, untuk banyak proses dengan quantum kecil |
+
+Contoh dengan 24, 3, 3 dan quantum 4: Round Robin mulai menjalankan prosesnya pada waktu 0, 4, dan 7. FCFS pada 0, 24, dan 27.`
+    },
+    {
+      petunjuk: 'Coba bayangkan quantum sebesar satu jam, lalu sebesar satu mikrodetik.',
+      jawab: `- **Terlalu besar**: setiap proses selesai sebelum jatahnya habis, jadi sama saja dengan FCFS. Sistem terasa lambat menanggapi.
+- **Terlalu kecil**: CPU habis untuk berpindah. Kalau perpindahannya 0,1 ms dan quantumnya 0,1 ms, separuh waktunya terbuang.
+
+**Aturan praktis**: quantum harus jauh lebih besar daripada waktu context switch, dan sekitar 80 persen pemakaian CPU sebaiknya selesai dalam satu quantum. Umumnya 10 sampai 100 ms.
+
+Hitungan cepat: quantum 10 ms dan perpindahan 0,1 ms berarti yang terbuang 0,1 / 10,1, sekitar 1 persen.`
+    },
+    {
+      petunjuk: 'Tukar dua proses bersebelahan yang urutannya panjang lalu pendek. Siapa yang untung, dan berapa?',
+      jawab: `**Bukti dengan pertukaran.** Misalkan ada proses panjang L tepat di depan proses pendek S. Kalau keduanya ditukar:
+
+- S mulai lebih awal sebanyak L
+- L mulai lebih lambat sebanyak S
+- proses lain tidak berubah
+
+Total waktu tunggu berubah sebesar S − L, yang nilainya **negatif**. Jadi setiap pasangan yang terbalik selalu bisa diperbaiki, sampai semuanya urut dari yang terpendek. Bukti ini berlaku kalau semua proses sudah datang.
+
+**Kenapa tidak dipakai murni**
+
+1. Durasi berikutnya tidak diketahui. Sistem hanya bisa menebak dari riwayatnya.
+2. Proses panjang bisa kelaparan kalau yang pendek terus berdatangan.`
+    },
+    {
+      petunjuk: 'Prioritasnya harus naik mengikuti lama menunggu.',
+      jawab: `**Starvation**: proses berprioritas rendah tidak pernah jalan karena selalu ada yang lebih tinggi. **Aging** menaikkan prioritasnya sedikit demi sedikit selama menunggu.
+
+Rumusnya, dengan angka besar berarti lebih penting:
+
+\`prioritas efektif = prioritas dasar + (lama menunggu / k)\`
+
+Contoh: k = 2 detik, prioritas dasar 1, dan pesaingnya selalu baru datang dengan prioritas 9. Setelah menunggu lebih dari (9 − 1) × 2 = **16 detik**, ia mengalahkan semua pendatang baru.
+
+Makin kecil k, makin cepat ia naik, tetapi makin kabur juga arti prioritas aslinya. Setelah mendapat giliran, tambahannya dihapus.`
+    }
   ]
 });
 
@@ -3170,6 +3564,105 @@ Dan inilah bagian yang menyesatkan: kalau kamu melihat ruangan itu, **mejanya te
     'Jelaskan perbedaan fragmentasi internal dan eksternal, lalu jelaskan mana yang dihapus paging dan mana yang justru dimunculkannya.',
     'Untuk urutan referensi 7 0 1 2 0 3 0 4 2 3 0 3 2 dengan tiga frame, hitung jumlah page fault untuk FIFO dan LRU, lalu bandingkan.',
     'Jelaskan apa itu thrashing, sebutkan tiga cirinya yang bisa diamati, dan jelaskan kenapa menambah proses justru memperparahnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang melihat alamat logis, dan siapa yang menerima alamat fisik?',
+      jawab: `**Alamat logis** dipakai program. Dua program boleh sama-sama memakai alamat 1000 tanpa bertabrakan. **Alamat fisik** adalah letak sebenarnya di RAM.
+
+MMU menerjemahkan di setiap akses:
+
+1. Memecah alamat logis menjadi nomor page dan offset.
+2. Mencari nomor frame-nya, di TLB dulu, baru di tabel halaman kalau tidak ketemu.
+3. Memeriksa izinnya. Kalau page-nya tidak ada atau tidak boleh ditulis, CPU memanggil sistem operasi.
+4. Menggabungkan nomor frame dengan offset.
+
+Sistem operasi yang **mengisi** tabelnya, sedangkan MMU yang **memakainya**.`
+    },
+    {
+      petunjuk: 'Bagi 9000 dengan 4096. Hasil baginya nomor page, sisanya offset.',
+      jawab: `- 9000 / 4096 = **2**, sisa 9000 − 8192 = **808**
+- Page 2 berada di frame **7**
+- Alamat fisik: 7 × 4096 + 808 = 28672 + 808 = **29480**`
+    },
+    {
+      petunjuk: 'Tulis alamatnya dalam biner. Bit mana yang berubah saat page dipindah ke frame lain?',
+      jawab: `Page dan frame berukuran sama, dan isinya dipindahkan utuh. Byte ke-808 di page tetap byte ke-808 di frame. Jadi hanya nomor page yang perlu diganti.
+
+Ukuran pangkat dua membuat pembagiannya **gratis**. Dengan 4096 = 2¹², 12 bit terakhir adalah offset dan sisanya nomor page. MMU cukup memisahkan bitnya, tanpa menghitung pembagian. Kalau ukurannya 5000, setiap akses memori butuh pembagian sungguhan.`
+    },
+    {
+      petunjuk: 'Di mana ruang kosongnya: di dalam jatah, atau di antara jatah?',
+      jawab: `- **Internal**: jatahnya lebih besar daripada kebutuhan. Proses 10 KB dengan page 4 KB mendapat 12 KB, jadi 2 KB terbuang di page terakhir.
+- **Eksternal**: ruang kosongnya cukup kalau dijumlahkan, tetapi terpecah-pecah. Ada lubang 3 KB dan 4 KB, tetapi permintaan 6 KB yang harus berurutan ditolak.
+
+Paging **menghapus yang eksternal**, karena page mana pun muat di frame mana pun. Yang **dimunculkannya** adalah fragmentasi internal, rata-rata setengah page per bagian memori.`
+    },
+    {
+      petunjuk: 'Buat tabel isi frame setelah tiap referensi. Di LRU, page yang dipakai lagi menjadi yang terbaru.',
+      bahasa: 'python',
+      kode: `def jalan(urutan, n, lru):
+    frame, gagal = [], 0
+    for p in urutan:
+        kena = p in frame
+        if kena:
+            if lru: frame.remove(p); frame.append(p)
+        else:
+            gagal += 1
+            if len(frame) == n: frame.pop(0)
+            frame.append(p)
+        print(f"  {p}: {' '.join(map(str, frame)):<7}{'' if kena else 'fault'}")
+    return gagal
+
+urutan = [7, 0, 1, 2, 0, 3, 0, 4, 2, 3, 0, 3, 2]
+print("FIFO (paling kiri digusur berikutnya)"); f = jalan(urutan, 3, False)
+print("LRU"); l = jalan(urutan, 3, True)
+print(f"FIFO {f} fault, LRU {l} fault")`,
+      keluaran: `FIFO (paling kiri digusur berikutnya)
+  7: 7      fault
+  0: 7 0    fault
+  1: 7 0 1  fault
+  2: 0 1 2  fault
+  0: 0 1 2  
+  3: 1 2 3  fault
+  0: 2 3 0  fault
+  4: 3 0 4  fault
+  2: 0 4 2  fault
+  3: 4 2 3  fault
+  0: 2 3 0  fault
+  3: 2 3 0  
+  2: 2 3 0  
+LRU
+  7: 7      fault
+  0: 7 0    fault
+  1: 7 0 1  fault
+  2: 0 1 2  fault
+  0: 1 2 0  
+  3: 2 0 3  fault
+  0: 2 3 0  
+  4: 3 0 4  fault
+  2: 0 4 2  fault
+  3: 4 2 3  fault
+  0: 2 3 0  fault
+  3: 2 0 3  
+  2: 0 3 2  
+FIFO 10 fault, LRU 9 fault`,
+      catatan: 'Bedanya mulai terlihat saat 3 masuk. FIFO menggusur 0 karena ia paling lama tinggal, padahal 0 langsung dipakai lagi. LRU tahu 0 baru saja dipakai, jadi ia menggusur 1.'
+    },
+    {
+      petunjuk: 'Kalau semua proses kekurangan frame, apa yang terjadi saat satu proses baru datang meminta frame juga?',
+      jawab: `**Thrashing**: sistem lebih banyak memindahkan page daripada menjalankan program.
+
+**Tiga cirinya**
+
+- pemakaian CPU **turun**, padahal prosesnya banyak
+- disk sibuk terus-menerus
+- jumlah page fault per detik melonjak
+
+**Kenapa menambah proses memperparah**: jumlah frame-nya tetap. Proses baru mengambil frame dari yang lain, sehingga semuanya makin sering kehilangan page yang sedang dipakai. Sistem operasi yang melihat CPU menganggur bisa keliru mengira bebannya kurang, lalu memasukkan proses lagi.
+
+Obatnya mengurangi proses yang aktif, menambah RAM, atau membuat program memakai data yang berdekatan.`
+    }
   ]
 });
 
@@ -3497,6 +3990,67 @@ Laporan yang sama juga memberi contoh \`kill 1234\` dan \`kill -9 1234\`. Urutan
     'Berkas bermode 444 milik rina ada di folder milik rina yang bermode 755. Bisakah rina menghapusnya? Jelaskan.',
     'Buat satu baris perintah untuk menampilkan lima alamat IP yang paling sering muncul di log akses.',
     'Kenapa SSH menolak kunci pribadi yang bermode 644?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'r = 4, w = 2, x = 1. Jumlahkan per tiga huruf.',
+      jawab: `**rwxrw-r--**: 4+2+1 = 7, 4+2 = 6, 4 = 4, jadi **764**.
+
+**710**: 7 = rwx, 1 = --x, 0 = ---, jadi **rwx--x---**.
+
+710 di sebuah folder berarti anggota grup boleh lewat ke berkas yang namanya sudah mereka tahu, tetapi tidak boleh melihat daftar isinya.`
+    },
+    {
+      petunjuk: 'Buat grup, serahkan foldernya ke grup itu, lalu tutup untuk orang lain. Angka keempat di depan membuat berkas baru ikut grup foldernya.',
+      jawab: `Perintahnya, tidak dijalankan di sini karena butuh Linux dan hak root:
+
+1. \`sudo groupadd tugas\`
+2. \`sudo usermod -aG tugas rina\`, ulangi untuk setiap anggota
+3. \`sudo mkdir -p /srv/tugas\`
+4. \`sudo chown root:tugas /srv/tugas\`
+5. \`sudo chmod 2770 /srv/tugas\`
+
+**770** memberi pemilik dan grup akses penuh, dan orang luar tidak mendapat apa-apa. Angka **2** di depan (*setgid*) membuat berkas baru otomatis milik grup \`tugas\`.
+
+Jangan lupa \`-a\` di langkah 2. Tanpa itu, anggota tersebut dikeluarkan dari grup lainnya. Mereka juga harus login ulang supaya grup barunya berlaku.
+
+Berkas baru biasanya lahir sebagai 644, jadi anggota lain hanya bisa membacanya. Supaya bisa saling menyunting, pakai \`umask 002\`.`
+    },
+    {
+      petunjuk: 'Menghapus berkas berarti mengubah isi apa: berkasnya atau foldernya?',
+      jawab: `**Bisa.** Menghapus berarti mencoret nama dari daftar di **folder**. Folder itu milik rina dan bermode 755, jadi rina punya izin w dan x di sana.
+
+Mode 444 hanya melarang mengubah **isi** berkas. \`rm\` akan bertanya dulu karena berkasnya terlindung dari penulisan, dan \`rm -f\` tidak bertanya.
+
+Sebaliknya, orang lain tidak bisa menghapusnya, karena di folder itu mereka hanya punya r dan x.`
+    },
+    {
+      petunjuk: 'Ambil kolom pertama, urutkan, hitung yang sama, urutkan lagi dari yang terbanyak.',
+      bahasa: 'bash',
+      kode: `cat > akses.log <<'AKHIR'
+192.0.2.10 - - [28/Dec/2026:10:00:01] "GET / HTTP/1.1" 200
+192.0.2.44 - - [28/Dec/2026:10:00:02] "GET /login HTTP/1.1" 200
+192.0.2.10 - - [28/Dec/2026:10:00:03] "GET /css HTTP/1.1" 200
+198.51.100.7 - - [28/Dec/2026:10:00:04] "GET / HTTP/1.1" 200
+192.0.2.10 - - [28/Dec/2026:10:00:05] "GET /js HTTP/1.1" 200
+192.0.2.44 - - [28/Dec/2026:10:00:06] "POST /login HTTP/1.1" 401
+AKHIR
+awk '{print $1}' akses.log | sort | uniq -c | sort -rn | head -n 5`,
+      keluaran: `      3 192.0.2.10
+      2 192.0.2.44
+      1 198.51.100.7`,
+      catatan: `\`sort\` yang pertama wajib ada, karena \`uniq\` hanya menggabungkan baris kembar yang bersebelahan. \`-n\` membuat 10 dianggap lebih besar daripada 9.
+
+Kalau servernya berada di belakang proxy, kolom pertama berisi alamat proxy, bukan pengunjungnya.`
+    },
+    {
+      petunjuk: 'Siapa saja yang boleh membaca berkas bermode 644?',
+      jawab: `644 berarti **semua akun** di komputer itu boleh membacanya. Siapa pun yang membaca kunci pribadimu bisa masuk ke server atas namamu, jadi SSH menganggap kunci itu sudah tidak rahasia dan menolak memakainya.
+
+Perbaikannya \`chmod 600 ~/.ssh/id_ed25519\`, dan \`chmod 700 ~/.ssh\` untuk foldernya.
+
+Kalau kuncinya sempat terbuka di komputer bersama, mengubah izinnya tidak cukup. Buat kunci baru dan hapus yang lama dari server.`
+    }
   ]
 });
 
@@ -3785,6 +4339,82 @@ hapus cadangan.docx  sisa nama 0 -> blok dibebaskan (isinya masih di disk)`,
     'Flashdisk FAT32 32 GB masih kosong, tetapi menolak film 5 GB. Jelaskan dan beri solusinya.',
     'Peladen menampilkan "No space left on device" padahal df menunjukkan sisa 40%. Apa yang mungkin habis?',
     'Jelaskan persamaan journaling pada sistem berkas dengan transaksi pada basis data.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Di SSTF, pilih yang terdekat dari posisi **sekarang**, bukan dari posisi awal.',
+      bahasa: 'python',
+      kode: `def fcfs(k, minta): return list(minta)
+
+def sstf(k, minta):
+    sisa, urut = list(minta), []
+    while sisa:
+        k = min(sisa, key=lambda x: abs(x - k))
+        sisa.remove(k); urut.append(k)
+    return urut
+
+def look_kecil(k, minta):
+    return sorted((x for x in minta if x <= k), reverse=True) + sorted(x for x in minta if x > k)
+
+def jarak(k, urut):
+    total = 0
+    for x in urut: total += abs(x - k); k = x
+    return total
+
+kepala, minta = 100, [55, 58, 39, 18, 90, 160, 150, 38, 184]
+for f in (fcfs, sstf, look_kecil):
+    u = f(kepala, minta)
+    print(f"{f.__name__:<11}{jarak(kepala, u):>4}  {u}")`,
+      keluaran: `fcfs        498  [55, 58, 39, 18, 90, 160, 150, 38, 184]
+sstf        248  [90, 58, 55, 39, 38, 18, 150, 160, 184]
+look_kecil  248  [90, 58, 55, 39, 38, 18, 150, 160, 184]`,
+      catatan: `SSTF dan LOOK kebetulan melewati urutan yang **sama** di sini, jadi jaraknya sama. FCFS sekitar dua kali lipatnya.
+
+LOOK bisa dihitung cepat: turun dari 100 ke 18 (82), lalu naik ke 184 (166). Jumlahnya 248.`
+    },
+    {
+      petunjuk: 'Buat permintaan yang bergantian di kiri dan kanan kepala, dengan jarak yang makin membesar.',
+      jawab: `Silinder dimulai dari 0. Kepala di **10**, permintaannya **11, 8, 15, 0, 31**.
+
+**SSTF**: 10 → 11 → 8 → 15 → 0 → 31, jaraknya 1 + 3 + 7 + 15 + 31 = **57**.
+
+**SCAN** ke arah kecil: 10 → 8 → 0 → 11 → 15 → 31, jaraknya 10 + 31 = **41**.
+
+SSTF selalu memilih yang terdekat saat itu, jadi ia terus berbalik arah. Pilihan yang terbaik di setiap langkah belum tentu menghasilkan jalur yang terbaik. Ini sifat umum algoritma greedy.`
+    },
+    {
+      petunjuk: 'Batasnya bukan ruang kosong, melainkan ukuran satu berkas.',
+      jawab: `FAT32 mencatat ukuran berkas dalam bilangan **32 bit**, jadi satu berkas paling besar 4 GB kurang 1 byte. Film 5 GB ditolak walaupun ruang kosongnya 32 GB.
+
+**Solusinya**
+
+- Format ulang ke **exFAT**. Bisa dibaca Windows, macOS, dan Linux modern. Semua isi flashdisk **terhapus**, jadi salin dulu.
+- NTFS kalau hanya dipakai di Windows.
+- Kalau harus tetap FAT32, misalnya untuk televisi lama, pecah berkasnya menjadi beberapa bagian.`
+    },
+    {
+      petunjuk: 'Setiap berkas butuh dua hal: blok untuk isinya, dan satu lagi.',
+      jawab: `Kemungkinan besar **inode**-nya habis. Di ext4, jumlahnya ditentukan saat disk diformat. Jutaan berkas kecil bisa menghabiskan inode sementara bloknya masih banyak.
+
+**Memeriksa**: \`df -i\`. Kalau IUse% mencapai 100, itulah penyebabnya.
+
+**Memperbaiki**: cari folder dengan berkas terbanyak, biasanya sesi PHP, cache, atau antrean surel, lalu bersihkan. Jangka panjangnya, atur supaya dibersihkan otomatis.
+
+Kemungkinan lain: kuota pengguna habis, atau yang penuh ternyata partisi lain seperti \`/tmp\`. Pastikan \`df\` dijalankan untuk folder yang benar.`
+    },
+    {
+      petunjuk: 'Apa yang ditulis lebih dulu, dan apa yang terjadi setelah listrik kembali menyala?',
+      jawab: `| Hal | Journaling | Transaksi basis data |
+|---|---|---|
+| Ditulis lebih dulu | jurnal | write-ahead log |
+| Tanda sah | catatan commit di jurnal | COMMIT |
+| Setelah padam | jurnal yang lengkap diulang | redo untuk yang sudah commit |
+| Yang belum lengkap | diabaikan | undo |
+
+Keduanya menjamin perubahan terjadi **seluruhnya atau tidak sama sekali**.
+
+**Bedanya**: journaling biasanya hanya melindungi **struktur** sistem berkas, bukan isinya. Dengan pengaturan bawaan ext4, setelah listrik padam disknya tetap konsisten, tetapi tulisan terakhirmu bisa hilang. Basis data menjamin isinya juga.`
+    }
   ]
 });
 

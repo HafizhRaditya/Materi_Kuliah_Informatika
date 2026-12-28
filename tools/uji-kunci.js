@@ -1,6 +1,9 @@
 /* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++) dan
    membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
-   ditulis dan tidak diulang di sini karena butuh server MySQL.
+   ditulis dan tidak diulang di sini karena butuh server MySQL. Bash juga
+   dilewati.
+   Program yang hasilnya memang berubah tiap dijalankan diberi field berubah:
+   'urutan' (hanya urutan barisnya), atau regex untuk bagian yang berubah.
    Jalankan: node tools/uji-kunci.js */
 const fs = require('fs');
 const os = require('os');
@@ -17,6 +20,13 @@ TOPICS.forEach(t => (t.kunci || []).forEach((k, i) => {
   else dilewati++;
 }));
 
+/** Bentuk yang dibandingkan: apa adanya, kecuali kunci bertanda berubah. */
+function bentuk(teks, berubah) {
+  if (!berubah) return teks.trimEnd();
+  if (berubah === 'urutan') return teks.trimEnd().split('\n').sort().join('\n');
+  return teks.trimEnd().replace(new RegExp(berubah, 'g'), '(berubah)');
+}
+
 const jalan = (cmd, arg) => new Promise(r => execFile(cmd, arg, { timeout: 60000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
   (e, out, err) => r({ gagal: e || err ? String(err || e.message) : '', out: out.replace(/\r/g, '').trimEnd() })));
 
@@ -31,7 +41,7 @@ async function uji({ nama, k, berkas }) {
     if (!h.gagal) h = await jalan(berkas + '.exe', []);
   }
   if (h.gagal) return nama + ': ' + h.gagal.slice(0, 300);
-  if (h.out !== k.keluaran.trimEnd()) return nama + ': keluaran berbeda\n' + h.out;
+  if (bentuk(h.out, k.berubah) !== bentuk(k.keluaran, k.berubah)) return nama + ': keluaran berbeda\n' + h.out;
 }
 
 (async function () {
@@ -40,7 +50,7 @@ async function uji({ nama, k, berkas }) {
   await Promise.all([1, 2, 3, 4].map(async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   salah.forEach(s => console.log('! ' + s));
-  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' kode SQL dilewati.');
+  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' kode SQL dan bash dilewati.');
   console.log(salah.length ? 'GAGAL: ' + salah.length : 'BERSIH');
   process.exit(salah.length ? 1 : 0);
 })();

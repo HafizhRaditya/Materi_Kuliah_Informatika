@@ -401,6 +401,75 @@ Dan **enkapsulasi** adalah **amplop di dalam amplop**. Suratmu dimasukkan amplop
     'Jelaskan kenapa alamat IP tetap sama sepanjang perjalanan sementara alamat MAC berganti tiap lompatan. Gunakan gambaran pengiriman surat.',
     'Sebuah komputer bisa ping ke gateway tetapi tidak bisa membuka situs web. Tentukan lapisan mana yang kemungkinan bermasalah dan urutan pemeriksaannya.',
     'Jelaskan perbedaan switch dan router beserta lapisan tempat masing-masing bekerja.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hafalannya dari bawah: P, D, N, T, S, P, A.',
+      jawab: `1. **Physical**: kabel UTP, serat optik, hub
+2. **Data Link**: Ethernet, alamat MAC, switch
+3. **Network**: IP, ICMP, router
+4. **Transport**: TCP, UDP
+5. **Session**: membuka dan menutup sesi, misalnya NetBIOS atau RPC
+6. **Presentation**: penyandian karakter, kompresi, enkripsi
+7. **Application**: HTTP, DNS, SMTP
+
+TLS sering ditaruh di lapisan 6, tetapi penempatannya tidak pernah pas. Di TCP/IP ia berada di antara Transport dan Application.`
+    },
+    {
+      petunjuk: 'Lapisan mana yang digabung di atas, dan mana yang digabung di bawah?',
+      jawab: `| TCP/IP | OSI |
+|---|---|
+| Application | 5, 6, 7 |
+| Transport | 4 |
+| Internet | 3 |
+| Network Access | 1, 2 |
+
+TCP/IP yang dipakai karena protokolnya sudah **berjalan** dan tersedia bebas ketika OSI masih dirumuskan. Ia juga lebih sederhana: aplikasi mengurus sendiri sesi dan bentuk datanya. OSI bertahan sebagai bahasa bersama, misalnya saat orang menyebut "switch layer 2".`
+    },
+    {
+      petunjuk: 'Setiap lapisan membungkus apa yang diterimanya dari atas.',
+      jawab: `1. **Application**: aplikasi membuat **data**, misalnya permintaan HTTP.
+2. **Transport**: ditambah port asal dan tujuan, menjadi **segment** (di UDP disebut datagram).
+3. **Network**: ditambah alamat IP asal dan tujuan, menjadi **packet**.
+4. **Data Link**: ditambah alamat MAC di depan dan FCS di belakang, menjadi **frame**.
+5. **Physical**: dikirim sebagai **bit**.
+
+Penerima membukanya dengan urutan terbalik. Router hanya membuka sampai lapisan 3, lalu membungkusnya lagi dengan frame yang baru.`
+    },
+    {
+      petunjuk: 'Di surat, siapa yang tertulis di amplop, dan siapa yang sedang memegang amplopnya?',
+      jawab: `Amplopnya bertuliskan alamat rumah tujuan di kota lain. Tulisan itu tidak diubah dari awal sampai akhir. Itulah **alamat IP**.
+
+Yang berganti adalah **kurirnya**: dari rumahmu ke kantor pos, lalu ke truk, lalu ke kantor pos tujuan. Setiap serah terima hanya perlu tahu orang berikutnya. Itulah **alamat MAC**, yang hanya berlaku di satu jaringan lokal. Setiap router melepas frame lama dan membuat frame baru.
+
+Pengecualiannya NAT. Router rumah mengganti alamat IP asal yang privat dengan alamat publiknya. Alamat tujuannya tetap.`
+    },
+    {
+      petunjuk: 'Ping ke gateway yang berhasil sudah membuktikan lapisan 1 sampai 3 di jaringan lokal.',
+      jawab: `Lapisan 1 dan 2 sehat, dan lapisan 3 sehat **sampai gateway**. Yang diperiksa berikutnya, berurutan:
+
+1. \`ping 8.8.8.8\`. Gagal: rute, NAT, atau sambungan ISP-nya yang bermasalah (**lapisan 3**).
+2. \`nslookup example.com\`. Gagal: DNS (**lapisan 7**). Ini penyebab yang paling sering.
+3. \`Test-NetConnection example.com -Port 443\`. Gagal: firewall atau port ditutup (**lapisan 4**).
+4. \`curl -I https://example.com\`. Gagal: sertifikat, proxy, atau servernya sendiri (**lapisan 7**).
+5. Kalau semuanya berhasil, masalahnya di peramban: ekstensi, proxy, atau cache.
+
+Sebagian server sengaja tidak menjawab ping. Karena itu langkah 1 memakai alamat yang memang biasa menjawab.`
+    },
+    {
+      petunjuk: 'Perangkat mana yang membaca MAC, dan mana yang membaca IP?',
+      jawab: `| Hal | Switch | Router |
+|---|---|---|
+| Lapisan | 2 | 3 |
+| Dasar keputusan | alamat MAC | alamat IP |
+| Menghubungkan | perangkat di satu jaringan | jaringan yang berbeda |
+| Siaran | diteruskan ke semua port | dihentikan |
+| Tabelnya | diisi dengan mengamati pengirim | diisi manual atau oleh protokol |
+
+"Router Wi-Fi" di rumah sebenarnya beberapa perangkat dalam satu kotak: router, switch, access point, dan sering juga modem.
+
+Switch layer 3 bisa meneruskan paket antar-VLAN menurut alamat IP, jadi batasnya tidak selalu tegas.`
+    }
   ]
 });
 
@@ -1623,6 +1692,73 @@ Dan **alamat privat** seperti \`192.168.x.x\` adalah **nomor rumah di dalam sebu
     'Tentukan apakah 10.1.5.100 dan 10.1.6.200 berada di jaringan yang sama untuk prefix /16, /22, dan /24. Tunjukkan perhitungan AND-nya.',
     'Sebutkan tiga blok alamat privat beserta prefixnya, dan jelaskan kenapa alamat 192.168.1.1 bisa dipakai jutaan rumah sekaligus tanpa bentrok.',
     'Jelaskan kenapa kelas A berhenti di 126 dan bukan 127, lalu jelaskan fungsi blok 127.0.0.0/8.'
+  ],
+  kunci: [
+    {
+      petunjuk: '/27 menyisakan 5 bit host, jadi tiap blok berisi 32 alamat. Di blok mana 77 berada?',
+      jawab: `Kelipatan 32: 0, 32, **64**, 96. Angka 77 berada di blok 64 sampai 95.
+
+- Subnet mask: **255.255.255.224** (256 − 32)
+- Network: **192.168.10.64**
+- Broadcast: **192.168.10.95**
+- Host valid: **192.168.10.65 sampai 192.168.10.94**
+- Jumlah: 2⁵ − 2 = **30**`
+    },
+    {
+      petunjuk: 'Dengan n bit host ada 2 pangkat n pola. Dua pola mana yang punya arti khusus?',
+      jawab: `- **Semua bit host 0**: alamat jaringan itu sendiri, misalnya 192.168.1.0/24. Dipakai di tabel routing.
+- **Semua bit host 1**: broadcast, misalnya 192.168.1.255. Dipakai untuk mengirim ke semua perangkat.
+
+Sisanya, 2ⁿ − 2, boleh dipasang di perangkat.
+
+Pengecualiannya **/31** untuk sambungan antara dua router: kedua alamatnya boleh dipakai (RFC 3021). Dan /32 berarti satu alamat saja.`
+    },
+    {
+      petunjuk: '8 = 2³, jadi pinjam 3 bit. Di oktet ketiga, loncatannya 256 / 8.',
+      jawab: `Prefix barunya 16 + 3 = **/19**. Tiap subnet berisi 2¹³ = 8.192 alamat, jadi loncatannya **32** di oktet ketiga.
+
+1. 172.16.0.0/19
+2. 172.16.32.0/19
+3. 172.16.64.0/19
+4. 172.16.96.0/19
+5. 172.16.128.0/19
+6. 172.16.160.0/19
+7. 172.16.192.0/19
+8. 172.16.224.0/19
+
+Tiap subnet memuat 8.190 host.`
+    },
+    {
+      petunjuk: 'Yang menentukan hanya oktet ketiga: 5 dan 6. AND-kan masing-masing dengan mask-nya.',
+      jawab: `| Prefix | Mask oktet ketiga | 5 AND mask | 6 AND mask | Hasil |
+|---|---|---|---|---|
+| /16 | 0 | 0 | 0 | sama (10.1.0.0) |
+| /22 | 252 | 4 | 4 | sama (10.1.4.0) |
+| /24 | 255 | 5 | 6 | **berbeda** |
+
+Untuk /22: 252 = 11111100, 5 = 00000101, dan 6 = 00000110. Dua bit terakhirnya dibuang, jadi keduanya menjadi 00000100, yaitu 4.`
+    },
+    {
+      petunjuk: 'Apakah router di internet mau meneruskan alamat seperti itu?',
+      jawab: `- **10.0.0.0/8**
+- **172.16.0.0/12**, yaitu 172.16.x.x sampai 172.31.x.x
+- **192.168.0.0/16**
+
+Alamat ini hanya berarti **di dalam** jaringan masing-masing, seperti "kamar nomor 1" yang ada di setiap hotel. Paket dengan alamat privat tidak diteruskan di internet. Saat keluar, router menggantinya dengan alamat publik lewat NAT.
+
+Bentrokan baru terjadi kalau dua jaringan seperti itu **disambungkan**, misalnya lewat VPN dari rumah yang memakai blok yang sama dengan kantornya.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau kamu mengirim paket ke 127.0.0.1?',
+      jawab: `Secara bit, 127 termasuk kelas A. Tetapi seluruh blok **127.0.0.0/8** dipesan untuk **loopback**, jadi tidak bisa diberikan ke jaringan mana pun.
+
+Paket ke 127.0.0.1 tidak pernah keluar ke kartu jaringan. Ia langsung kembali ke komputer yang sama. Gunanya:
+
+- menguji server di laptop sendiri tanpa jaringan
+- menjalankan layanan yang hanya boleh dijangkau dari komputer itu, misalnya basis data
+
+Di IPv6 cukup satu alamat, yaitu \`::1\`. Blok 0.0.0.0/8 juga dipesan, karena itu kelas A dimulai dari 1.`
+    }
   ]
 });
 
@@ -2067,6 +2203,69 @@ Tetapi ada syaratnya: kompleks itu harus **benar-benar berdampingan**. Kalau Jal
     'Jelaskan aturan penyelarasan blok, lalu tunjukkan berapa alamat hangus kalau segmen 2 host dialokasikan sebelum segmen 100 host pada blok /24.',
     'Ringkas keempat jaringan berikut menjadi satu entri rute: 10.1.4.0/24, 10.1.5.0/24, 10.1.6.0/24, 10.1.7.0/24. Tunjukkan perhitungan binernya.',
     'Jelaskan kenapa 192.168.1.0/24 dan 192.168.3.0/24 tidak bisa diringkas menjadi satu entri tanpa ikut mengklaim jaringan lain.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kebutuhan, urutan, bit, lalu alokasi.',
+      jawab: `1. **Analisis kebutuhan**: daftar segmen dan jumlah host-nya.
+2. **Sortir** dari yang terbesar ke yang terkecil.
+3. **Tentukan bit host**: n terkecil dengan 2ⁿ − 2 ≥ kebutuhan.
+4. **Alokasikan** berurutan dari yang terbesar.
+
+Blok berukuran 2ⁿ harus mulai di kelipatan 2ⁿ. Kalau yang besar diletakkan dulu, blok berikutnya yang lebih kecil otomatis jatuh di batas yang benar. Kalau dibalik, muncul lubang di depan setiap blok besar, dan blok yang sebenarnya cukup bisa menjadi tidak muat.`
+    },
+    {
+      petunjuk: 'Untuk 300 host, 2⁸ − 2 = 254 belum cukup. Naik satu bit.',
+      jawab: `| Kebutuhan | Prefix | Network | Broadcast | Kapasitas |
+|---|---|---|---|---|
+| 300 | /23 | 172.16.0.0 | 172.16.1.255 | 510 |
+| 120 | /25 | 172.16.2.0 | 172.16.2.127 | 126 |
+| 60 | /26 | 172.16.2.128 | 172.16.2.191 | 62 |
+| 25 | /27 | 172.16.2.192 | 172.16.2.223 | 30 |
+| 2 | /30 | 172.16.2.224 | 172.16.2.227 | 2 |
+
+Yang terpakai 512 + 128 + 64 + 32 + 4 = **740** dari 1.024. Sisanya **284** alamat untuk nanti.`
+    },
+    {
+      petunjuk: 'FLSM memberi semua segmen ukuran yang dibutuhkan segmen terbesar.',
+      jawab: `Semua segmen menjadi /23 dengan 510 host.
+
+- Dibutuhkan 5 × 512 = **2.560** alamat, padahal /22 hanya punya 1.024. FLSM **tidak muat**: hanya dua segmen yang kebagian.
+- Kalau dipaksakan dengan blok yang lebih besar, host yang terbuang 5 × 510 − 507 = **2.043**.
+- Dengan VLSM: 730 − 507 = **223**.
+
+Angka 507 adalah jumlah kebutuhannya: 300 + 120 + 60 + 25 + 2. Angka 730 adalah jumlah kapasitas kelima subnet VLSM.`
+    },
+    {
+      petunjuk: 'Segmen 100 host butuh blok 128. Di alamat mana saja blok 128 boleh mulai?',
+      jawab: `Blok 2ⁿ harus mulai di kelipatan 2ⁿ, supaya semua bit host-nya bisa bernilai 0 di alamat pertamanya.
+
+Di blok /24, segmen 2 host memakai /30: alamat **0 sampai 3**. Segmen 100 host butuh /25 berukuran 128, yang hanya boleh mulai di 0 atau 128. Nol sudah terpakai, jadi ia mulai di **128**.
+
+Alamat 4 sampai 127 terlewati: **124 alamat**. Alamat itu masih bisa dipakai segmen kecil lain, tetapi tidak lagi untuk segmen yang butuh /25.`
+    },
+    {
+      petunjuk: 'Tulis 4, 5, 6, dan 7 dalam 8 bit. Sampai bit ke berapa keempatnya sama?',
+      jawab: `- 4 = 000001**00**
+- 5 = 000001**01**
+- 6 = 000001**10**
+- 7 = 000001**11**
+
+Enam bit pertama sama. Ditambah 16 bit dari 10.1, jumlahnya 22. Ringkasannya **10.1.4.0/22**.
+
+Pemeriksaan: /22 berisi empat blok /24, dan 4 adalah kelipatan 4. Jadi ringkasannya pas, tanpa mengklaim jaringan lain.`
+    },
+    {
+      petunjuk: 'Cari bit yang sama pada 1 dan 3, lalu lihat jaringan apa saja yang ikut masuk.',
+      jawab: `- 1 = 000000**01**
+- 3 = 000000**11**
+
+Yang sama hanya enam bit pertama, jadi ringkasannya **192.168.0.0/22**. Isinya 0, 1, 2, dan 3. Jaringan **0 dan 2** ikut diklaim.
+
+Kalau keduanya milik orang lain, paket untuk mereka bisa tertarik ke router ini lalu hilang. Jadi biarkan dua entri terpisah.
+
+Dua jaringan bersebelahan pun belum tentu bisa. 1 dan 2 tidak bisa menjadi /23, karena /23 harus mulai dari angka genap.`
+    }
   ]
 });
 
@@ -2321,8 +2520,8 @@ for no, arah, flag, detail, arti in HANDSHAKE:
 print("")
 print("  Tiga langkah pertama TIDAK membawa data sama sekali.")
 print("  Itulah harga jaminan keandalan TCP -- dan alasan")
-print("  UDP dipilih untuk panggilan video yang tak sanggup")
-print("  menunggu tiga perjalanan bolak-balik dulu.")
+print("  UDP dipilih untuk panggilan video: ia tak sanggup")
+print("  menunggu paket yang hilang dikirim ulang.")
 
 
 # ============================================
@@ -2398,8 +2597,8 @@ print("  untuk mengujinya.")`
 
   Tiga langkah pertama TIDAK membawa data sama sekali.
   Itulah harga jaminan keandalan TCP -- dan alasan
-  UDP dipilih untuk panggilan video yang tak sanggup
-  menunggu tiga perjalanan bolak-balik dulu.
+  UDP dipilih untuk panggilan video: ia tak sanggup
+  menunggu paket yang hilang dikirim ulang.
 
 --- port umum: dari port, tahu APLIKASI-nya ---
       20-21  FTP
@@ -2485,7 +2684,7 @@ Untuk blokir HTTP, screenshot browsernya menunjukkan galat DNS (lihat topik mode
 
 Baru setelah itu barangnya berangkat. **Tiga percakapan, nol barang.** Itulah harga kepastian.
 
-Dan itu pula alasan **panggilan video memilih UDP**: menunggu tiga kali bolak-balik sebelum setiap potongan gambar akan membuat percakapannya tersendat. Lebih baik ada satu-dua potongan yang hilang.
+Dan itu pula alasan **panggilan video memilih UDP**: kalau satu potongan gambar hilang, TCP menahan semua potongan sesudahnya sampai yang hilang dikirim ulang, dan percakapannya tersendat. Lebih baik ada satu-dua potongan yang hilang.
 
 Terakhir, dan ini bukan sekadar catatan kaki: **kendaraan yang lewat gerbang itu bukan milikmu.** Mencatat lalu lintas jalan umum tanpa izin, lalu membuka isi muatannya, adalah hal yang jelas melanggar — betapa pun menariknya isinya.`,
 
@@ -2496,6 +2695,71 @@ Terakhir, dan ini bukan sekadar catatan kaki: **kendaraan yang lewat gerbang itu
     'Tuliskan display filter untuk: hanya lalu lintas DNS, hanya paket ke alamat 10.0.0.5, dan hanya paket SYN pembuka sambungan.',
     'Jelaskan tiga langkah TCP three-way handshake beserta flag di tiap langkah, lalu jelaskan kenapa panggilan video sering memilih UDP.',
     'Jelaskan kenapa isi lalu lintas HTTPS tidak bisa dibaca dari hasil rekaman biasa, dan informasi apa yang tetap terlihat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Menangkap, memilih, lalu membedah.',
+      jawab: `- **Packet capturing**: merekam paket yang lewat di antarmuka yang dipilih, secara langsung.
+- **Filtering**: menampilkan hanya yang dicari, misalnya \`tcp\`, dari ribuan paket.
+- **Deep inspection**: membuka satu paket dan membaca isinya lapis demi lapis.
+
+Urutannya juga urutan kerjanya: rekam, saring, lalu bedah satu paket yang menarik.`
+    },
+    {
+      petunjuk: 'Cocokkan dengan empat baris teratas di panel tengah Wireshark.',
+      jawab: `| Lapisan | Yang terbaca |
+|---|---|
+| 1 | nomor frame, waktu, ukuran, terpotong atau tidak |
+| 2 | MAC asal dan tujuan, jenis isinya (IPv4 atau IPv6) |
+| 3 | IP asal dan tujuan, TTL, protokol berikutnya |
+| 4 | port asal dan tujuan, nomor urut, flag TCP, ukuran jendela |
+
+Baris pertama sebenarnya catatan Wireshark tentang tangkapannya, bukan isi yang dikirim. Sinyal listriknya sendiri tidak terlihat.`
+    },
+    {
+      petunjuk: 'Kapan paket yang tidak cocok dibuang: sebelum disimpan, atau hanya disembunyikan?',
+      jawab: `| Hal | Capture filter | Display filter |
+|---|---|---|
+| Diterapkan | sebelum merekam | sesudah, bisa diganti kapan saja |
+| Yang tidak cocok | tidak pernah disimpan | hanya disembunyikan |
+| Contoh | \`tcp port 80\` | \`tcp.port == 80\` |
+
+Untuk menelusuri masalah, pakai **display filter**. Kamu belum tahu penyebabnya, jadi jangan buang bukti. Masalah "web lambat" sering ternyata ada di DNS, yang tidak akan terekam dengan capture filter \`port 80\`.
+
+Capture filter berguna di jaringan yang sangat ramai, ketika rekamannya terlalu besar, atau ketika lalu lintas lain memang tidak boleh kamu simpan.`
+    },
+    {
+      petunjuk: 'Untuk "ke alamat", pakai tujuan saja. Untuk SYN pembuka, singkirkan yang juga membawa ACK.',
+      jawab: `- DNS: \`dns\`
+- Ke alamat 10.0.0.5: \`ip.dst == 10.0.0.5\`
+- SYN pembuka: \`tcp.flags.syn == 1 && tcp.flags.ack == 0\`
+
+\`ip.addr == 10.0.0.5\` akan menampilkan dua arah, jadi tidak sesuai permintaan soal. Tanpa syarat ACK, balasan SYN-ACK dari server ikut muncul.`
+    },
+    {
+      petunjuk: 'Dua arah sama-sama harus menyatakan nomor awalnya, dan sama-sama harus dikonfirmasi.',
+      jawab: `1. Klien ke server: **SYN**, "aku mulai dari nomor x"
+2. Server ke klien: **SYN, ACK**, "kuterima, aku mulai dari nomor y"
+3. Klien ke server: **ACK**, "kuterima"
+
+Sebelum klien boleh mengirim data, ia menunggu **satu** kali bolak-balik.
+
+Panggilan video memilih UDP terutama bukan karena handshake itu, yang hanya terjadi sekali di awal. Alasannya, TCP mengirim ulang paket yang hilang dan **menahan semua paket sesudahnya**. Gambar yang datang terlambat sudah tidak berguna, jadi lebih baik dilewati.`
+    },
+    {
+      petunjuk: 'Bagian mana yang dienkripsi TLS, dan bagian mana yang harus tetap terbaca oleh router?',
+      jawab: `TLS mengenkripsi isi dengan kunci sesi yang disepakati kedua ujung. Kuncinya tidak pernah dikirim lewat jaringan, jadi orang yang hanya merekam tidak bisa membukanya.
+
+**Tetap terlihat**
+
+- alamat IP dan port kedua pihak
+- waktu, jumlah, dan ukuran paketnya
+- nama domainnya, biasanya, dari SNI di awal sambungan dan dari permintaan DNS yang tidak dienkripsi
+
+**Tidak terlihat**: alamat halaman lengkap, isi formulir, cookie, dan isi halamannya.
+
+Untuk belajar, kamu bisa membuka lalu lintas perambanmu **sendiri** dengan menyetel \`SSLKEYLOGFILE\`, lalu memberikan berkasnya ke Wireshark. Hapus berkas itu setelah selesai.`
+    }
   ]
 });
 
@@ -3374,6 +3638,154 @@ Filter rules dibaca berurutan, jadi biayanya sebanding dengan posisi aturan yang
     'Pasang aturan pemblokir ping tanpa accept established, lalu buktikan ping dari terminal router ke 8.8.8.8 gagal.',
     'Ubah action pemblokir HTTP dari drop menjadi reject, lalu bandingkan yang terlihat di peramban laptop.',
     'Aktifkan log=yes dengan log-prefix pada satu aturan, picu aturan itu, lalu cari catatannya di menu Log.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baca daftar policy di tiap baris. Tanda seru di depan berarti tidak dimiliki.',
+      jawab: `Menurut dokumentasi RouterOS yang dipakai di halaman ini:
+
+- **read**: local, telnet, ssh, reboot, read, test, winbox, password, web, sniff, sensitive, api, romon
+- **write**: semua milik read, ditambah **write**
+
+Yang tidak dimiliki keduanya: ftp dan policy. Jadi user write bisa mengubah konfigurasi, tetapi tidak bisa mengelola user.
+
+Daftarnya bisa sedikit berbeda antarversi. Kalau hasil di routermu lain, yang benar adalah hasil di routermu.`
+    },
+    {
+      petunjuk: 'Policy yang tidak disebut berarti tidak dimiliki. Cukup sebutkan yang perlu.',
+      jawab: `Perintahnya, ditulis menurut dokumentasi dan belum kujalankan di router:
+
+1. \`/user group add name=pemantau policy=read,winbox,test\`
+2. \`/user add name=pantau group=pemantau password=...\`
+3. Masuk lewat Winbox sebagai \`pantau\`.
+
+**Yang harus terbukti**
+
+- \`/ip address print\` berhasil
+- mengubah identitas router ditolak
+- \`/system reboot\` ditolak karena izinnya kurang
+
+Uji penolakannya di router lab, bukan di router yang sedang dipakai orang. Kalau ternyata pengaturannya salah, routernya benar-benar menyala ulang.`
+    },
+    {
+      petunjuk: 'Tanyakan: apa yang dilakukan laptop kalau tidak ada yang menjawab DISCOVER-nya?',
+      jawab: `1. \`/ip pool set pool-lan ranges=192.168.10.10-192.168.10.12\`
+2. Hapus sewa lama di menu Leases supaya hitungannya mulai dari nol.
+3. Sambungkan empat perangkat satu per satu.
+
+Tiga perangkat mendapat .10 sampai .12, dengan urutan yang bisa berbeda. Perangkat keempat **tidak mendapat alamat dari router**. Di Windows, \`ipconfig\` menampilkan **169.254.x.x**, dan perangkat itu tidak bisa ke internet.
+
+Ia baru berhasil setelah salah satu sewa habis atau dihapus. Kembalikan pool-nya setelah selesai.`
+    },
+    {
+      petunjuk: `Buka IP, DHCP Server, tab Leases. Cocokkan satu baris dengan \`ipconfig /all\` di laptop.`,
+      jawab: `- **MAC address**: identitas kartu jaringan. Dengan inilah server mengenali perangkat yang sama saat ia kembali.
+- **Address**: alamat IP yang sedang dipinjamkan ke perangkat itu.
+- **Expires after**: sisa masa sewa. Kalau mencapai nol tanpa diperpanjang, alamatnya boleh diberikan ke perangkat lain.
+
+Angkanya melompat naik lagi sekitar separuh masa sewa, karena klien memperpanjang. Status **bound** berarti sewanya berlaku. Huruf **D** di depan berarti dinamis.
+
+Ponsel modern sering memakai MAC acak per jaringan, jadi MAC di daftar bisa berbeda dari yang tertulis di kotaknya.`
+    },
+    {
+      petunjuk: 'Ubah sewa yang sudah ada menjadi statis, lalu minta laptopnya melepas dan meminta alamat lagi.',
+      jawab: `**Membuat**: di tab Leases, klik kanan laptopnya lalu pilih *Make Static*. Setelah itu alamatnya bisa diubah, misalnya menjadi 192.168.10.5, yang berada di luar pool.
+
+**Membuktikan** di laptop:
+
+1. \`ipconfig /release\`
+2. \`ipconfig /renew\`
+3. \`ipconfig\`, catat alamatnya
+4. Ulangi setelah laptop dinyalakan ulang, dan setelah perangkat lain tersambung duluan
+
+Alamatnya harus selalu sama. Di tab Leases, huruf D-nya hilang.
+
+Kalau laptopnya memakai Wi-Fi, matikan dulu fitur MAC acak untuk jaringan itu. Kalau tidak, router menganggapnya perangkat lain.`
+    },
+    {
+      petunjuk: 'Apa yang membedakan dua koneksi ke tujuan berbeda? Masukkan itu ke kunci tabelnya.',
+      bahasa: 'python',
+      kode: `def buat_nat(pakai_tujuan):
+    tabel = {}
+    def keluar(sumber, tujuan):
+        port = sumber[1]
+        kunci = lambda p: (p, tujuan) if pakai_tujuan else p
+        while kunci(port) in tabel:
+            port += 1
+        tabel[kunci(port)] = sumber
+        return port
+    return keluar, tabel
+
+laptop = ("192.168.10.10", 50000)
+for nama, mode in (("kunci: port saja", False), ("kunci: port dan tujuan", True)):
+    keluar, tabel = buat_nat(mode)
+    print(nama)
+    for tujuan in (("198.51.100.20", 443), ("198.51.100.99", 443)):
+        print(f"  {laptop[0]}:{laptop[1]} -> {tujuan[0]}  jadi 203.0.113.7:{keluar(laptop, tujuan)}")
+    print("  tabel:", tabel)`,
+      keluaran: `kunci: port saja
+  192.168.10.10:50000 -> 198.51.100.20  jadi 203.0.113.7:50000
+  192.168.10.10:50000 -> 198.51.100.99  jadi 203.0.113.7:50001
+  tabel: {50000: ('192.168.10.10', 50000), 50001: ('192.168.10.10', 50000)}
+kunci: port dan tujuan
+  192.168.10.10:50000 -> 198.51.100.20  jadi 203.0.113.7:50000
+  192.168.10.10:50000 -> 198.51.100.99  jadi 203.0.113.7:50000
+  tabel: {(50000, ('198.51.100.20', 443)): ('192.168.10.10', 50000), (50000, ('198.51.100.99', 443)): ('192.168.10.10', 50000)}`,
+      catatan: `Program aslinya hanya melihat port luar, jadi koneksi kedua dipaksa memakai 50001. Setelah tujuannya ikut menjadi kunci, keduanya boleh memakai 50000. Balasannya tetap bisa dibedakan, karena datang dari alamat yang berbeda.
+
+Inilah sebabnya satu alamat publik bisa melayani jauh lebih dari 65 ribu koneksi. Batas port-nya berlaku per tujuan, bukan untuk semuanya.`
+    },
+    {
+      petunjuk: 'Tujuan harus diganti sebelum router memutuskan ke mana paketnya dikirim.',
+      jawab: `\`/ip firewall nat add chain=dstnat in-interface=ether1 protocol=tcp dst-port=8080 action=dst-nat to-addresses=192.168.10.5 to-ports=80\`
+
+**Urutannya**
+
+1. Paket masuk lewat ether1 dengan tujuan 203.0.113.7:8080.
+2. **dstnat** menggantinya menjadi 192.168.10.5:80 dan mencatatnya.
+3. Router baru sekarang memilih rute: ke ether2.
+4. **Filter chain forward** memeriksa paket itu.
+5. Balasan dari server diterjemahkan kembali secara otomatis, sehingga pengunjung melihatnya berasal dari 203.0.113.7:8080.
+
+**Jebakan**: filter bekerja **setelah** terjemahan, jadi ia melihat port **80**, bukan 8080. Aturan praktikum yang memblokir port 80 di chain forward akan membuang paket ini juga. Tambahkan aturan accept untuk 192.168.10.5 di atasnya.
+
+Uji dari luar, misalnya dari ponsel dengan data seluler. Dari dalam jaringan sendiri, alamat publiknya butuh aturan tambahan (*hairpin NAT*).`
+    },
+    {
+      petunjuk: 'Balasan ping masuk ke router lewat chain yang mana?',
+      jawab: `1. Pastikan aturan \`chain=input protocol=icmp action=drop\` aktif, dan aturan accept established dinonaktifkan.
+2. Di terminal router: \`ping 8.8.8.8 count=4\`. Hasilnya **timeout** semua.
+3. Dari laptop: \`ping 8.8.8.8\`. Hasilnya **berhasil**, karena paketnya lewat chain **forward**.
+4. Lihat penghitung paket pada aturan drop. Angkanya bertambah setiap kali router melakukan ping.
+
+Permintaan dari router keluar dengan selamat. Yang dibuang adalah **balasannya**, karena masuk lewat chain input.
+
+Setelah aturan \`connection-state=established,related action=accept\` diaktifkan di atasnya, ping dari router kembali berhasil, sementara ping dari laptop **ke** router tetap ditolak. Langkah ini kutulis dari cara kerja firewall-nya, belum kujalankan di router.`
+    },
+    {
+      petunjuk: 'Bandingkan berapa lama laptop menunggu sebelum menampilkan galat.',
+      jawab: `\`/ip firewall filter set [find log-prefix=BLOK_HTTP] action=reject reject-with=tcp-reset\`
+
+| Hal | drop | reject dengan tcp-reset |
+|---|---|---|
+| Yang dikirim ke laptop | tidak ada | paket RST |
+| Di peramban | berputar lama, lalu waktu habis | langsung gagal |
+| Pesannya kira-kira | connection timed out | connection refused atau reset |
+
+Untuk jaringan dalam, reject lebih ramah: pengguna langsung tahu dan aplikasi tidak menggantung. Untuk arah dari internet, drop lebih umum.
+
+Pakai alamat \`http://\`, bukan \`https://\`. Peramban modern sering mencoba HTTPS lebih dulu, jadi \`curl -v http://example.com\` memberi hasil yang lebih jelas.`
+    },
+    {
+      petunjuk: 'Tiga langkah: nyalakan, picu, lalu cari labelnya.',
+      jawab: `1. \`/ip firewall filter set [find log-prefix=BLOK_PING] log=yes\`
+2. Dari laptop: \`ping 192.168.10.1\`
+3. \`/log print where message~"BLOK_PING"\`, atau buka menu Log di Winbox
+
+Catatannya memuat label, chain, antarmuka masuk, MAC asal, protokol, serta alamat asal dan tujuan. Dari situ kamu tahu **siapa** yang memicunya dan **aturan mana** yang bekerja.
+
+Matikan log-nya setelah selesai, atau batasi jumlahnya. Aturan yang sering terpicu bisa membanjiri log dan menimbun catatan yang penting.`
+    }
   ]
 });
 
@@ -3678,6 +4090,109 @@ Longest prefix match adalah papan sortir: ada kotak "Papua" dan ada kotak khusus
     'Jelaskan count to infinity dengan tiga router berjajar saat kabel paling ujung putus.',
     'Kantormu punya dua ISP. Bagaimana memakai rute statis supaya yang kedua hanya terpakai saat yang pertama mati?',
     'Kenapa traceroute kadang menampilkan tanda bintang, padahal situsnya bisa dibuka?'
+  ],
+  kunci: [
+    {
+      petunjuk: '/12 mencakup 16 nilai di oktet kedua: dari 16 sampai berapa?',
+      jawab: `172.16.0.0/12 mencakup 172.16.0.0 sampai **172.31**.255.255.
+
+- **172.16.5.9**: cocok dengan ketiganya. Yang terpanjang menang: **172.16.5.0/24**.
+- **172.20.1.1**: cocok dengan /12 dan /0, jadi **172.16.0.0/12**.
+- **172.40.1.1**: 40 berada di luar 16 sampai 31, jadi **0.0.0.0/0**.`
+    },
+    {
+      petunjuk: 'Dijkstra: selalu selesaikan dulu router dengan jarak sementara terkecil.',
+      jawab: 'Jaringannya boleh apa saja. Contohku punya enam kabel: A–B 4, A–C 1, C–B 2, B–D 5, C–D 8, dan D–E 3.',
+      bahasa: 'python',
+      kode: `import heapq
+
+kabel = [("A","B",4), ("A","C",1), ("C","B",2), ("B","D",5), ("C","D",8), ("D","E",3)]
+graf = {}
+for a, b, w in kabel:
+    graf.setdefault(a, []).append((b, w))
+    graf.setdefault(b, []).append((a, w))
+
+jarak, dari, antre, selesai = {"A": 0}, {}, [(0, "A")], []
+while antre:
+    d, x = heapq.heappop(antre)
+    if x in selesai: continue
+    selesai.append(x)
+    for y, w in graf[x]:
+        if d + w < jarak.get(y, 10**9):
+            jarak[y], dari[y] = d + w, x
+            heapq.heappush(antre, (d + w, y))
+
+print("urutan selesai:", " ".join(selesai))
+for r in sorted(jarak):
+    jalur = [r]
+    while jalur[-1] in dari: jalur.append(dari[jalur[-1]])
+    jalur.reverse()
+    print(f"{r}: biaya {jarak[r]:>2}, jalur {'-'.join(jalur)}", f", next hop {jalur[1]}" if r != "A" else "")`,
+      keluaran: `urutan selesai: A C B D E
+A: biaya  0, jalur A 
+B: biaya  3, jalur A-C-B , next hop C
+C: biaya  1, jalur A-C , next hop C
+D: biaya  8, jalur A-C-B-D , next hop C
+E: biaya 11, jalur A-C-B-D-E , next hop C`,
+      catatan: `Perhatikan B. Kabel langsungnya berbiaya 4, tetapi lewat C hanya 3. OSPF memilih yang **lebih murah**, walaupun lompatannya lebih banyak. RIP akan memilih kabel langsung.
+
+Yang masuk ke tabel routing A hanyalah next hop-nya. Di contoh ini semua tujuan keluar lewat C.`
+    },
+    {
+      petunjuk: 'A – B – C, lalu kabel B–C putus. Apa yang dikatakan A kepada B tentang C?',
+      bahasa: 'python',
+      kode: `TAK_HINGGA = 16
+
+def simulasi(split_horizon):
+    a, b, putaran = 2, TAK_HINGGA, 0        # jarak ke C; B baru saja kehilangan kabelnya
+    riwayat = [(a, b)]
+    while (a, b) != (TAK_HINGGA, TAK_HINGGA):
+        kabar_a = TAK_HINGGA if split_horizon else a    # A belajar rute ini dari B
+        b = min(TAK_HINGGA, kabar_a + 1)
+        a = min(TAK_HINGGA, b + 1)
+        putaran += 1
+        riwayat.append((a, b))
+    return putaran, riwayat
+
+for nama, mode in (("tanpa pencegahan", False), ("poison reverse", True)):
+    n, r = simulasi(mode)
+    print(f"{nama}: {n} putaran")
+    print("  (A, B) =", " ".join(map(str, r)))`,
+      keluaran: `tanpa pencegahan: 8 putaran
+  (A, B) = (2, 16) (4, 3) (6, 5) (8, 7) (10, 9) (12, 11) (14, 13) (16, 15) (16, 16)
+poison reverse: 1 putaran
+  (A, B) = (2, 16) (16, 16)`,
+      catatan: `Setelah kabelnya putus, A masih berkata "aku bisa ke C dengan jarak 2". A tidak menyebutkan bahwa jalannya lewat **B sendiri**. B percaya dan mencatat 3, lalu A mencatat 4, dan seterusnya sampai 16.
+
+Dengan pembaruan RIP tiap 30 detik, itu bisa memakan beberapa menit. Selama itu, paket ke C berputar di antara A dan B.
+
+**Pencegahannya**: *split horizon* (jangan mengabarkan rute ke tetangga yang mengajarkannya), *poison reverse* (kabarkan sebagai 16), dan pembaruan segera saat ada perubahan. Untuk lingkaran berisi tiga router atau lebih, dua yang pertama belum cukup, jadi batas 16 tetap diperlukan.`
+    },
+    {
+      petunjuk: 'Dua default route, dengan tingkat kepercayaan yang berbeda.',
+      jawab: `Ini disebut **floating static route**. Rute kedua diberi *distance* lebih besar supaya hanya dipakai kalau yang pertama hilang. Di MikroTik, belum kujalankan:
+
+1. \`/ip route add dst-address=0.0.0.0/0 gateway=192.0.2.1 distance=1 check-gateway=ping\`
+2. \`/ip route add dst-address=0.0.0.0/0 gateway=198.51.100.1 distance=2\`
+
+\`check-gateway=ping\` penting. Tanpa itu, rute pertama hanya hilang kalau **kabelnya** mati. Kalau gangguannya ada di dalam jaringan ISP, router tetap mengirim ke sana.
+
+Pemeriksaan itu pun hanya sampai gateway ISP. Untuk gangguan yang lebih jauh, periksa alamat di internet, misalnya lewat rute rekursif atau Netwatch.
+
+Aturan NAT juga harus ada untuk **kedua** antarmuka. Sambungan yang sedang berjalan akan terputus saat berpindah, karena alamat publiknya berubah.`
+    },
+    {
+      petunjuk: 'Tanda bintang berarti tidak ada jawaban. Apakah itu sama dengan paketnya tidak diteruskan?',
+      jawab: `Tidak sama. Traceroute bergantung pada router yang mau **mengirim kabar** bahwa TTL-nya habis. Tanda bintang muncul kalau:
+
+- router itu diatur untuk tidak mengirimnya, atau membatasi jumlahnya
+- firewall membuang kabarnya di perjalanan pulang
+- jawabannya datang terlalu lambat
+
+Router itu tetap **meneruskan** paket biasa, jadi situsnya terbuka.
+
+**Cara membacanya**: bintang di tengah yang disusul baris normal bukan masalah. Bintang dari satu titik **sampai akhir** baru perlu dicurigai, dan itu pun bisa saja karena server tujuannya tidak menjawab jenis paket traceroute. Uji dengan \`Test-NetConnection\` ke port 443.`
+    }
   ]
 });
 
@@ -3983,6 +4498,71 @@ Kalau semua kelompok harus berbagi satu switch, rancangannya menjadi VLAN: satu 
     'Jelaskan kenapa switch layer 2 tidak bisa menghubungkan dua VLAN.',
     'Kelas berisi 40 laptop memakai satu access point. Beri tiga perbaikan dan urutkan dari yang termurah.',
     'Kenapa mematikan seluruh ICMP demi keamanan justru merusak jaringan IPv6?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari pertanyaan: kelompok mana yang paling berbahaya kalau bisa menjangkau kelompok lain?',
+      jawab: `| VLAN | Untuk | Subnet | Boleh mengakses |
+|---|---|---|---|
+| 10 | Guru | 10.10.10.0/24 | internet, printer, server nilai |
+| 20 | Siswa | 10.10.20.0/22 | internet yang disaring, server belajar |
+| 30 | Tamu | 10.10.30.0/24 | internet saja |
+| 40 | Kamera | 10.10.40.0/24 | perekam saja, **tanpa internet** |
+
+**Aturannya**
+
+- Bawaannya semua antar-VLAN **ditolak**, lalu izinkan satu per satu.
+- Hanya petugas TI, dari VLAN pengelolaan tersendiri (99), yang boleh membuka halaman kamera dan switch.
+- Tamu juga tidak boleh saling melihat sesama tamu (*client isolation*).
+
+Kamera sering jarang diperbarui, jadi dipisahkan supaya tidak menjadi pintu masuk. Siswa mendapat /22 karena jumlahnya bisa melebihi 254. Blok itu memuat 10.10.20.0 sampai 10.10.23.255, dan tidak bertabrakan dengan yang lain.`
+    },
+    {
+      petunjuk: `Buang nol di depan setiap kelompok, lalu ganti satu deretan nol dengan \`::\`.`,
+      bahasa: 'python',
+      kode: `import ipaddress
+
+panjang = ipaddress.IPv6Address("fe80:0000:0000:0000:0202:b3ff:fe1e:8329")
+pendek = ipaddress.IPv6Address("2001:db8::5")
+print("singkat:", panjang.compressed)
+print("panjang:", pendek.exploded)`,
+      keluaran: `singkat: fe80::202:b3ff:fe1e:8329
+panjang: 2001:0db8:0000:0000:0000:0000:0000:0005`,
+      catatan: `Yang pertama: tiga kelompok nol menjadi \`::\`, dan \`0202\` menjadi \`202\`. Nol di **belakang** tidak boleh dibuang.
+
+Yang kedua: tertulis tiga kelompok (2001, db8, dan 5), jadi \`::\` mewakili 8 − 3 = **5** kelompok nol.`
+    },
+    {
+      petunjuk: 'Dengan apa switch layer 2 mengenali tujuan, dan sampai mana siaran ARP bisa menjangkau?',
+      jawab: `Switch layer 2 hanya membaca **MAC** dan nomor VLAN. Frame dari VLAN 10 hanya boleh keluar di port VLAN 10. Itulah gunanya VLAN.
+
+Dari sisi komputer, dua VLAN biasanya berarti dua subnet. Komputer melihat tujuannya di luar subnetnya, lalu mengirim ke **gateway**. Untuk berpindah subnet, seseorang harus membaca alamat IP dan membuat frame baru, dan itu pekerjaan lapisan 3.
+
+Yang bisa melakukannya: router (*router on a stick*) atau **switch layer 3**.`
+    },
+    {
+      petunjuk: 'Semua laptop bergantian memakai udara yang sama. Kurangi yang mengantre, atau perbanyak udaranya.',
+      jawab: `1. **Gratis**: arahkan laptop ke **5 GHz**, pilih kanal yang sepi, dan matikan kecepatan lama yang lambat. Satu perangkat lambat memakan waktu udara milik semua orang.
+2. **Murah**: pindahkan yang tidak bergerak, seperti komputer guru dan proyektor, ke **kabel**. Batasi juga kecepatan per pengguna.
+3. **Mahal**: tambah **access point kedua** di kanal yang berbeda, atau ganti ke Wi-Fi 6 yang bisa melayani beberapa perangkat sekaligus.
+
+Menaikkan daya pancar tidak menolong. Masalahnya antrean, bukan jarak. Dua access point di kanal yang **sama** juga tetap berbagi antrean yang sama.
+
+Periksa dulu apakah penyebabnya memang Wi-Fi. Kalau internetnya hanya 20 Mbps untuk 40 orang, menambah access point tidak mengubah apa pun.`
+    },
+    {
+      petunjuk: 'Di IPv6, tugas ARP dipindahkan ke protokol apa?',
+      jawab: `ICMPv6 bukan hanya untuk ping. Ia menjalankan pekerjaan inti:
+
+- **Neighbor Discovery**: mencari MAC dari sebuah alamat, pengganti ARP. Tanpa ini, komputer di satu jaringan pun tidak bisa saling mengirim.
+- **Router Advertisement**: memberi tahu awalan alamat dan gateway. Tanpa ini, SLAAC tidak berjalan.
+- **Packet Too Big**: router IPv6 tidak memecah paket. Tanpa kabar ini, sambungan terbuka tetapi berhenti saat mengirim data besar.
+- **Duplicate Address Detection**: memastikan alamatnya belum dipakai.
+
+Yang benar: izinkan jenis-jenis itu, batasi lajunya, dan tolak pesan Neighbor Discovery yang datang dari luar jaringan. RFC 4890 memuat daftarnya.
+
+Di IPv4 pun, memblokir seluruh ICMP mengganggu, karena pencarian ukuran paket yang pas ikut gagal.`
+    }
   ]
 });
 
