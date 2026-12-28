@@ -310,6 +310,101 @@ Pelanggan yang cerdik berkata, "Ini Budi, pesanan yang tadi terputus, sudah terc
     'Rancang tabel untuk menyimpan kunci idempotensi. Kolom apa saja yang diperlukan, dan kapan barisnya boleh dihapus?',
     'Ubah simulasi agar 20% pesan hilang. Berapa percobaan ulang yang dibutuhkan supaya 99,9% operasi diketahui berhasil?',
     'Sebuah halaman memanggil 8 layanan berurutan, masing-masing tersedia 99,5%. Hitung ketersediaannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jalankan dua kali di kepalamu. Apakah keadaannya sama dengan dijalankan sekali?',
+      jawab: `| Perintah | Idempoten? | Alasan |
+|---|---|---|
+| set stok = 5 | **ya** | diulang berapa kali pun, stoknya tetap 5 |
+| kurangi stok 1 | **tidak** | dua kali berarti berkurang 2 |
+| hapus keranjang | **ya** | yang sudah kosong tetap kosong |
+| kirim email | **tidak** | orangnya menerima dua email |
+
+**"Ya" pada baris ketiga** berlaku untuk keadaannya, bukan untuk jawabannya. Penghapusan kedua mungkin dijawab "tidak ditemukan". Klien harus menganggap itu sebagai berhasil.
+
+**Membuat yang tidak idempoten menjadi idempoten:** beri setiap permintaan sebuah nomor, lalu simpan nomor yang sudah dikerjakan. "Kurangi stok 1 **untuk pesanan 871**" boleh datang sepuluh kali.
+
+**"Set stok = 5" punya bahaya lain:** kalau datang terlambat, ia menimpa nilai yang lebih baru. Idempoten tidak berarti aman ditukar urutannya.`
+    },
+    {
+      petunjuk: 'Simpan kuncinya, sidik jari permintaannya, dan jawabannya. Berapa lama klien masih mungkin mengulang?',
+      bahasa: 'sql',
+      kode: `CREATE TABLE idempotensi (
+  kunci      CHAR(36)   NOT NULL,
+  pengguna   INT        NOT NULL,
+  sidik      CHAR(64)   NOT NULL,
+  status     ENUM('diproses','selesai') NOT NULL DEFAULT 'diproses',
+  jawaban    JSON       NULL,
+  dibuat     DATETIME   NOT NULL,
+  PRIMARY KEY (pengguna, kunci),
+  INDEX (dibuat)
+);
+INSERT INTO idempotensi VALUES (7001, 7, SHA2('gula,2', 256), 'diproses', NULL, '2026-12-29 10:00:00');
+UPDATE idempotensi SET status = 'selesai', jawaban = '{"pesanan": 871}' WHERE pengguna = 7 AND kunci = '7001';
+INSERT IGNORE INTO idempotensi VALUES (7001, 7, SHA2('gula,2', 256), 'diproses', NULL, '2026-12-29 10:00:04');
+SELECT ROW_COUNT() AS baris_baru;
+SELECT status, jawaban, sidik = SHA2('gula,2', 256) AS isi_sama, sidik = SHA2('gula,9', 256) AS isi_lain FROM idempotensi;`,
+      keluaran: `+------------+
+| baris_baru |
++------------+
+|          0 |
++------------+
++---------+------------------+----------+----------+
+| status  | jawaban          | isi_sama | isi_lain |
++---------+------------------+----------+----------+
+| selesai | {"pesanan": 871} |        1 |        0 |
++---------+------------------+----------+----------+`,
+      catatan: `**Kegunaan setiap kolom:**
+
+- \`kunci\` dan \`pengguna\`: kunci utamanya. Basis datanya yang menolak kembarannya, bukan kodemu
+- \`sidik\`: hash isi permintaan. Kalau kunci yang sama dipakai untuk isi yang berbeda, tolak
+- \`status\`: permintaan kedua bisa datang saat yang pertama belum selesai. Jawab "sedang diproses"
+- \`jawaban\`: dikirim ulang apa adanya
+
+**Kapan dihapus:** setelah klien pasti sudah berhenti mengulang. **24 jam** sampai 7 hari lazim dipakai. Terlalu cepat dihapus berarti ulangan yang terlambat dianggap permintaan baru.
+
+**Yang paling penting:** baris ini dan perubahan datanya harus berada di **satu transaksi**.`
+    },
+    {
+      petunjuk: 'Satu percobaan berhasil kalau permintaannya **dan** jawabannya sampai.',
+      jawab: `Peluang satu percobaan: 0,8 × 0,8 = 0,64. Gagalnya 0,36.
+
+Yang dicari: 0,36ⁿ ≤ 0,001, jadi n = ln 0,001 / ln 0,36 = 6,8 → **7 percobaan**, yaitu 6 kali mengulang.`,
+      bahasa: 'python',
+      kode: `import random
+def uji(maks, hilang=.2, n=200_000):
+    r = random.Random(1)
+    return sum(any(r.random() >= hilang and r.random() >= hilang for _ in range(maks)) for _ in range(n)) / n
+for k in (1, 3, 5, 6, 7): print(f"{k} percobaan: rumus {1 - .36 ** k:.3%}, simulasi {uji(k):.3%}")`,
+      keluaran: `1 percobaan: rumus 64.000%, simulasi 63.857%
+3 percobaan: rumus 95.334%, simulasi 95.276%
+5 percobaan: rumus 99.395%, simulasi 99.370%
+6 percobaan: rumus 99.782%, simulasi 99.765%
+7 percobaan: rumus 99.922%, simulasi 99.909%`,
+      catatan: `**Yang masih gagal setelah 7 kali belum tentu tidak tersimpan.** Klien hanya tidak **tahu**. Karena itu tetap dibutuhkan cara menanyakan: "pesanan dengan kunci ini, sudah ada atau belum?"
+
+**20% kehilangan itu sangat buruk.** Kalau jaringanmu seperti itu, mengulang tujuh kali justru menambah bebannya. Cari dulu penyebabnya.`
+    },
+    {
+      petunjuk: 'Semua harus hidup, jadi kalikan.',
+      jawab: '0,995⁸ = **96,07%**',
+      bahasa: 'python',
+      kode: `for a, n in ((.995, 8), (.995, 4), (.999, 8)):
+    x = a ** n; print(f"{n} layanan, masing-masing {a:.1%}: {x:.2%}, mati {(1 - x) * 30 * 24:4.1f} jam per bulan")`,
+      keluaran: `8 layanan, masing-masing 99.5%: 96.07%, mati 28.3 jam per bulan
+4 layanan, masing-masing 99.5%: 98.01%, mati 14.3 jam per bulan
+8 layanan, masing-masing 99.9%: 99.20%, mati  5.7 jam per bulan`,
+      catatan: `Dari 3,6 jam mati per bulan untuk satu layanan, menjadi lebih dari **28 jam** untuk halamannya.
+
+**Yang bisa dilakukan, dari yang termurah:**
+
+1. Bagian yang tidak wajib boleh hilang. Rekomendasi yang gagal dimuat tidak perlu menggagalkan halaman
+2. Simpan jawaban terakhir yang berhasil, lalu tampilkan itu
+3. Kurangi banyaknya layanan yang wajib dipanggil
+
+Hitungan ini menganggap kegagalannya tidak berhubungan. Kalau kedelapannya memakai satu basis data yang sama, semuanya mati bersamaan.`
+    }
   ]
 });
 
@@ -586,6 +681,112 @@ Tetapi kalau dua orang menulis "Aku yang jemput" hampir bersamaan tanpa melihat 
     'Diberikan V(a) = [2, 1, 0] dan V(b) = [1, 3, 0]. Apa hubungan keduanya?',
     'Server menjawab dengan t1 = 100, t2 = 180, t3 = 190, t4 = 150. Hitung taksiran selisih jam dan galat maksimumnya.',
     'Dua orang mengubah catatan yang sama saat luring. Rancang cara menggabungkannya tanpa menghilangkan data.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Gambar tiga garis, satu untuk setiap proses. Setiap menerima pesan: ambil yang lebih besar, lalu tambah satu.',
+      jawab: `Digambar dari atas ke bawah, satu baris untuk satu kejadian. Tanda \`>m1\` berarti mengirim, \`m1>\` berarti menerima.`,
+      bahasa: 'python',
+      kode: `P = "ABC"
+print("  ".join(f"{q:<8}" for q in P))
+K = [("a1", "A", None, None), ("a2", "A", "m1", None), ("c1", "C", "m3", None), ("b1", "B", None, "m1"), ("b2", "B", "m2", None),
+     ("b3", "B", None, "m3"), ("c2", "C", None, "m2"), ("c3", "C", "m4", None), ("a3", "A", None, "m4")]
+L, V, pesan, hasil = dict.fromkeys(P, 0), {p: [0, 0, 0] for p in P}, {}, {}
+for nama, p, kirim, terima in K:
+    if terima: l, v = pesan[terima]; L[p] = max(L[p], l); V[p] = [max(a, b) for a, b in zip(V[p], v)]
+    L[p] += 1; V[p][P.index(p)] += 1
+    if kirim: pesan[kirim] = (L[p], V[p][:])
+    hasil[nama] = V[p][:]
+    isi = f"{nama} >{kirim}" if kirim else f"{terima}> {nama}" if terima else nama
+    print("  ".join(f"{isi if q == p else '|':<8}" for q in P), f"L={L[p]}  V={V[p]}")
+def hubungan(x, y):
+    a, b = hasil[x], hasil[y]
+    return f"{x} sebelum {y}" if all(i <= j for i, j in zip(a, b)) else f"{y} sebelum {x}" if all(i >= j for i, j in zip(a, b)) else f"{x} dan {y} konkuren"
+print(hubungan("a1", "c2"), "|", hubungan("b3", "c2"), "|", hubungan("c1", "b2"))`,
+      keluaran: `A         B         C       
+a1        |         |        L=1  V=[1, 0, 0]
+a2 >m1    |         |        L=2  V=[2, 0, 0]
+|         |         c1 >m3   L=1  V=[0, 0, 1]
+|         m1> b1    |        L=3  V=[2, 1, 0]
+|         b2 >m2    |        L=4  V=[2, 2, 0]
+|         m3> b3    |        L=5  V=[2, 3, 1]
+|         |         m2> c2   L=5  V=[2, 2, 2]
+|         |         c3 >m4   L=6  V=[2, 2, 3]
+m4> a3    |         |        L=7  V=[3, 2, 3]
+a1 sebelum c2 | b3 dan c2 konkuren | c1 dan b2 konkuren`,
+      catatan: `**Perhatikan b3 dan c2.** Jam Lamport keduanya sama, dan memang tidak ada hubungan di antara keduanya.
+
+**Perhatikan c1 dan b2.** Lamport-nya 1 dan 4, sehingga terlihat berurutan. Vector clock menunjukkan keduanya konkuren.`
+    },
+    {
+      petunjuk: 'Bandingkan setiap posisinya. Apakah salah satunya selalu lebih kecil atau sama?',
+      jawab: `- Posisi pertama: 2 > 1
+- Posisi kedua: 1 < 3
+- Posisi ketiga: sama
+
+Tidak ada yang selalu lebih kecil. Keduanya **konkuren**: tidak ada yang memengaruhi yang lain.
+
+**Artinya kalau ini dua versi dari data yang sama:** ada dua orang yang mengubahnya tanpa saling tahu. Sistemnya tidak boleh memilih diam-diam. Simpan keduanya, lalu gabungkan.
+
+**Versi gabungannya** membawa V = [2, 3, 0], ditambah satu di posisi yang menggabungkan. Versi itu lebih baru daripada keduanya.
+
+**Bandingkan dengan** [2, 1, 0] dan [2, 3, 0]. Di sana yang kedua melihat semua yang dilihat yang pertama, jadi aman untuk menimpanya.`
+    },
+    {
+      petunjuk: 'Selisih = ((t2 − t1) + (t3 − t4)) / 2. Galat maksimum = setengah waktu bolak-baliknya.',
+      jawab: `- Selisih: ((180 − 100) + (190 − 150)) / 2 = (80 + 40) / 2 = **60**. Jam server lebih maju 60
+- Bolak-balik: (150 − 100) − (190 − 180) = 40
+- Galat maksimum: 40 / 2 = **20**
+
+Jadi selisih yang sebenarnya ada di antara 40 dan 80.`,
+      bahasa: 'python',
+      kode: `t1, t2, t3, t4 = 100, 180, 190, 150
+geser, rtt = ((t2 - t1) + (t3 - t4)) / 2, (t4 - t1) - (t3 - t2)
+print("taksiran", geser, "+-", rtt / 2)
+for pergi in (0, 10, 20, 30, 40): print(f"kalau perjalanan pergi {pergi:>2} dan pulang {40 - pergi:>2}: selisih sebenarnya {t2 - t1 - pergi}")`,
+      keluaran: `taksiran 60.0 +- 20.0
+kalau perjalanan pergi  0 dan pulang 40: selisih sebenarnya 80
+kalau perjalanan pergi 10 dan pulang 30: selisih sebenarnya 70
+kalau perjalanan pergi 20 dan pulang 20: selisih sebenarnya 60
+kalau perjalanan pergi 30 dan pulang 10: selisih sebenarnya 50
+kalau perjalanan pergi 40 dan pulang  0: selisih sebenarnya 40`,
+      catatan: `**Kenapa ada galat:** rumusnya menganggap pergi dan pulang sama lama. Kita hanya tahu **jumlahnya**, tidak pernah tahu masing-masing.
+
+**Cara memperkecilnya:** tanya beberapa kali, lalu pakai jawaban dengan waktu bolak-balik yang **paling pendek**. Itulah yang dilakukan NTP.`
+    },
+    {
+      petunjuk: 'Simpan versi yang terakhir dilihat keduanya. Lalu bandingkan setiap bagian dengan versi itu.',
+      jawab: `**Rancangannya: gabung tiga arah.**
+
+1. Setiap salinan menyimpan **versi asal**, yaitu isi saat terakhir tersinkron
+2. Untuk setiap bagian catatan, bandingkan kedua perubahannya dengan versi asal
+3. Hanya satu yang berubah → ambil yang berubah
+4. Keduanya berubah dengan cara berbeda → **simpan keduanya**, lalu tanyakan`,
+      bahasa: 'python',
+      kode: `def gabung(asal, a, b):
+    hasil, bentrok = {}, []
+    for k in sorted(asal.keys() | a.keys() | b.keys()):
+        o, x, y = asal.get(k), a.get(k), b.get(k)
+        if x == y or y == o: v = x
+        elif x == o: v = y
+        else: v = f"[A] {x} / [B] {y}"; bentrok.append(k)
+        if v is not None: hasil[k] = v
+    return hasil, bentrok
+asal = {"judul": "Rapat", "jam": "09.00", "tempat": "Lab 1"}
+a = {"judul": "Rapat", "jam": "10.00", "tempat": "Lab 1", "catatan": "bawa laptop"}
+b = {"judul": "Rapat proyek", "jam": "13.00", "tempat": "Lab 1"}
+hasil, bentrok = gabung(asal, a, b)
+for k, v in hasil.items(): print(f"{k:<8} {v}")
+print("ditanyakan ke pengguna:", bentrok)`,
+      keluaran: `catatan  bawa laptop
+jam      [A] 10.00 / [B] 13.00
+judul    Rapat proyek
+tempat   Lab 1
+ditanyakan ke pengguna: ['jam']`,
+      catatan: `**Yang hilang kalau memakai "tulisan terakhir menang":** seluruh perubahan salah satu orang, termasuk bagian yang tidak bentrok sama sekali.
+
+**Untuk teks panjang,** gabungkan per baris seperti Git, atau pakai struktur data yang memang dirancang untuk itu (CRDT).`
+    }
   ]
 });
 
@@ -831,6 +1032,90 @@ Kalau jalan ke gedung C ditutup, gedung C harus memilih: menutup papannya, atau 
     'Pilih konsistensi atau ketersediaan untuk: saldo dompet digital, jumlah suka, stok tiket konser. Beri alasan.',
     'Jalankan percobaan mematikan primary seperti di bagian proyek, dan catat hasilnya.',
     'Kenapa bacaan dari secondary bisa terlihat "mundur" kalau dua bacaan dilayani dua server berbeda?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dua syarat: R + W > 5, dan tulisan masih jalan saat hanya 3 server yang hidup.',
+      jawab: 'Tahan 2 server mati saat menulis berarti W ≤ 3. Bacaan terbaru berarti R > 5 − W.',
+      bahasa: 'python',
+      kode: `from itertools import combinations
+def pasti(N, R, W): return all(set(a) & set(b) for a in combinations(range(N), W) for b in combinations(range(N), R))
+print("R  W  bacaan tahan mati  tulisan tahan mati  dua tulisan pasti bertemu")
+for W in (3, 2, 1):
+    for R in range(1, 6):
+        if pasti(5, R, W): print(f"{R}  {W}  {5 - R:>18} {5 - W:>19}  {'ya' if 2 * W > 5 else 'tidak'}")`,
+      keluaran: `R  W  bacaan tahan mati  tulisan tahan mati  dua tulisan pasti bertemu
+3  3                   2                   2  ya
+4  3                   1                   2  ya
+5  3                   0                   2  ya
+4  2                   1                   3  tidak
+5  2                   0                   3  tidak
+5  1                   0                   4  tidak`,
+      catatan: `**Yang biasanya dipilih: R = 3, W = 3.** Bacaan dan tulisan sama-sama tahan dua server mati.
+
+**Kolom terakhir adalah syarat yang sering terlupa.** Dengan W = 1 atau 2, dua orang bisa menulis ke dua kelompok server yang tidak bertemu, dan keduanya dijawab "berhasil". Bacaannya melihat dua versi sekaligus. Karena itu W sebaiknya lebih dari separuh.`
+    },
+    {
+      petunjuk: 'Mana yang lebih buruk: salah angka, atau tidak bisa dipakai lima menit?',
+      jawab: `| Data | Pilihan | Alasan |
+|---|---|---|
+| Saldo dompet digital | **konsistensi** | uang yang dibelanjakan dua kali tidak bisa ditarik kembali |
+| Jumlah suka | **ketersediaan** | tidak ada yang rugi kalau 1.024 tampil sebagai 1.019 |
+| Stok tiket konser | **konsistensi** untuk membeli, ketersediaan untuk melihat | kursi yang terjual dua kali menjadi keributan di pintu masuk |
+
+**Baris ketiga menunjukkan pilihan yang sebenarnya:** bukan per aplikasi, melainkan per **tindakan**. Angka "sisa 12" di halaman depan boleh terlambat satu menit. Yang tidak boleh keliru adalah saat tombol beli ditekan.
+
+**Untuk stok barang biasa,** banyak toko justru memilih ketersediaan. Kalau terjual lebih, mereka meminta maaf dan mengembalikan uangnya. Itu keputusan bisnis, bukan keputusan teknis.`
+    },
+    {
+      petunjuk: 'Hitung dua angka: yang dilaporkan "berhasil" oleh programmu, dan yang benar-benar ada setelah primary baru terpilih.',
+      jawab: `**Langkahnya:**
+
+1. Jalankan impor, dan catat setiap baris yang dijawab "berhasil"
+2. Di tengahnya, matikan primary secara mendadak dengan \`kill -9\`, bukan dengan perintah berhenti yang sopan
+3. Tunggu sampai primary baru terpilih, lalu hitung dokumennya
+4. Ulangi dengan \`w: "majority"\`
+
+**Masalah pertama yang akan kamu temui:** dengan **dua** server, primary baru tidak pernah terpilih. Satu dari dua bukan mayoritas. Tambahkan anggota ketiga, boleh sebuah *arbiter* yang hanya ikut memilih.
+
+**Yang diharapkan,** ditiru dengan simulasi:`,
+      bahasa: 'python',
+      kode: `import random
+def percobaan(mayoritas, benih):
+    r = random.Random(benih); mati = r.uniform(200, 800); yakin = selamat = 0
+    for i in range(1000):                                   # satu baris setiap milidetik
+        sampai = i + r.expovariate(1 / 20)                  # kapan salinannya tiba di secondary
+        dijawab = sampai if mayoritas else i
+        if i >= mati: break
+        yakin += dijawab < mati; selamat += dijawab < mati and sampai < mati
+    return yakin, selamat
+for nama, m in (("w: 1", False), ("w: majority", True)):
+    print(nama, [f"dijawab {y}, selamat {s}, hilang {y - s}" for y, s in (percobaan(m, b) for b in (1, 2, 3))])`,
+      keluaran: `w: 1 ['dijawab 281, selamat 264, hilang 17', 'dijawab 774, selamat 750, hilang 24', 'dijawab 343, selamat 321, hilang 22']
+w: majority ['dijawab 264, selamat 264, hilang 0', 'dijawab 750, selamat 750, hilang 0', 'dijawab 321, selamat 321, hilang 0']`,
+      catatan: `**Catat hasilmu di tabel yang sama.** Kalau dengan \`w: 1\` hasilnya kebetulan nol, ulangi beberapa kali. Yang diuji adalah kejadian yang tidak selalu muncul.`
+    },
+    {
+      petunjuk: 'Dua secondary tertinggal dengan jarak yang berbeda. Apa yang dilihat orang yang bertanya ke yang lebih baru dulu?',
+      jawab: `Karena setiap salinan tertinggal dengan jarak yang **berbeda**:
+
+| Waktu | Kejadian |
+|---|---|
+| 10.00.00 | komentar baru ditulis ke primary |
+| 10.00.01 | bacaan pertama dilayani secondary A, yang sudah menerimanya. Komentar **terlihat** |
+| 10.00.02 | bacaan kedua dilayani secondary B, yang tertinggal 5 detik. Komentar **hilang** |
+
+Bagi pengguna, waktu seolah mundur.
+
+**Jaminan yang dilanggar** bernama *monotonic reads*: sekali melihat sesuatu, tidak boleh melihat keadaan yang lebih lama.
+
+**Cara mengatasinya:**
+
+- Arahkan setiap pengguna selalu ke secondary yang **sama**, misalnya menurut hash id-nya
+- Atau: klien membawa nomor versi terakhir yang dilihatnya, dan secondary yang belum sampai ke sana harus menunggu atau menolak
+
+Cara pertama gagal saat secondary itu mati dan pengguna dipindahkan. Cara kedua tetap benar.`
+    }
   ]
 });
 
@@ -1098,6 +1383,76 @@ RT dengan **dua pengurus** punya masalah lucu: kalau satu orang pulang kampung, 
     'Klaster 5 anggota terbagi di dua gedung, 3 dan 2. Gedung mana yang tidak boleh mati? Bagaimana memperbaikinya?',
     'Telusuri pemilihan Raft dengan 3 anggota ketika dua calon muncul bersamaan. Apa yang terjadi di putaran berikutnya?',
     'Hitung ketersediaan mayoritas untuk 3 anggota yang masing-masing tersedia 95%.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk tahan f kematian, dibutuhkan 2f + 1.',
+      jawab: `2 × 3 + 1 = **7 anggota**, dan mayoritasnya **4**.
+
+Setelah 3 mati, tersisa 4, tepat cukup untuk satu mayoritas.
+
+**Kenapa tidak 6?** Mayoritas dari 6 adalah 4. Setelah 3 mati, tersisa 3. Tidak cukup.
+
+**Kenapa tidak 8?** Mayoritasnya 5, sehingga tetap hanya tahan 3 kematian. Anggota kedelapan menambah biaya dan memperlambat setiap tulisan, tanpa menambah ketahanan. Karena itu jumlahnya selalu ganjil.
+
+**Dalam praktik jarang lebih dari 5.** Setiap tulisan harus menunggu mayoritas. Kalau kamu butuh tahan 3 kematian, tanyakan dulu apakah ketiganya benar-benar mungkin mati bersamaan.`
+    },
+    {
+      petunjuk: 'Mayoritas dari 5 adalah 3. Kalau gedung yang berisi 3 mati, siapa yang tersisa?',
+      jawab: `**Gedung yang berisi 3** tidak boleh mati. Dua anggota yang tersisa bukan mayoritas, sehingga seluruh klaster berhenti menerima tulisan.
+
+**Gedung yang berisi 2** boleh mati.
+
+**Membagi 2 dan 3 dengan cara lain tidak menolong.** Dengan dua gedung, salah satunya pasti berisi mayoritas.
+
+**Perbaikannya: gedung ketiga.** Bagi menjadi **2, 2, 1**:
+
+| Gedung yang mati | Tersisa | Masih jalan? |
+|---|---|---|
+| A (2) | 3 | ya |
+| B (2) | 3 | ya |
+| C (1) | 4 | ya |
+
+Gedung ketiga cukup berisi satu mesin kecil, asalkan listrik dan jaringannya benar-benar terpisah.
+
+**Kalau tidak ada gedung ketiga,** sewa satu mesin kecil di cloud. Biayanya kecil dibanding klaster yang berhenti setiap kali ada pemadaman listrik.`
+    },
+    {
+      petunjuk: 'Tiga suara, dua calon. Siapa yang menentukan? Lalu, bagaimana kalau ketiganya mencalonkan diri?',
+      jawab: `**Dua calon, A dan B, di term 5:**
+
+1. A dan B sama-sama naik ke term 5, dan masing-masing memilih dirinya sendiri: 1 lawan 1
+2. C memberi suaranya kepada yang permintaannya **sampai lebih dulu**, misalnya A. Suara A menjadi 2 dari 3. **A menang**
+3. B menerima detak dari A dengan term 5, lalu turun menjadi pengikut
+
+Jadi dengan 3 anggota dan dua calon, biasanya tetap ada pemenang.
+
+**Yang buntu: ketiganya mencalonkan diri bersamaan.** Setiap orang punya satu suara, dan tidak ada yang mencapai 2. Setelah batas waktunya habis, semuanya naik ke term 6 dan mencoba lagi.
+
+**Kenapa putaran berikutnya biasanya berhasil:** batas waktunya **diacak ulang**. Satu anggota hampir pasti bangun lebih dulu, dan sudah mengumpulkan suara sebelum yang lain sempat mencalonkan diri.
+
+**Aturan yang mencegah dua pemimpin:** setiap anggota hanya boleh memberi satu suara dalam satu term. Suara itu dicatat di disk, supaya tidak lupa setelah menyala ulang.`
+    },
+    {
+      petunjuk: 'Mayoritas hidup kalau tepat 2 hidup, atau ketiganya hidup.',
+      jawab: `- Ketiganya hidup: 0,95³ = 0,8574
+- Tepat dua: 3 × 0,95² × 0,05 = 0,1354
+- Jumlah: **99,28%**`,
+      bahasa: 'python',
+      kode: `from math import comb
+def sedia(n, a): m = n // 2 + 1; return sum(comb(n, k) * a ** k * (1 - a) ** (n - k) for k in range(m, n + 1))
+for n in (1, 2, 3, 5, 7): print(f"{n} anggota: {sedia(n, .95):.2%}, tidak tersedia {(1 - sedia(n, .95)) * 365:5.2f} hari per tahun")`,
+      keluaran: `1 anggota: 95.00%, tidak tersedia 18.25 hari per tahun
+2 anggota: 90.25%, tidak tersedia 35.59 hari per tahun
+3 anggota: 99.28%, tidak tersedia  2.65 hari per tahun
+5 anggota: 99.88%, tidak tersedia  0.42 hari per tahun
+7 anggota: 99.98%, tidak tersedia  0.07 hari per tahun`,
+      catatan: `Dari 18 hari mati setahun menjadi kurang dari 3 hari.
+
+**Dua anggota lebih buruk daripada satu,** karena keduanya harus hidup.
+
+**Hitungan ini menganggap kematiannya tidak berhubungan.** Pembaruan yang dipasang serentak ke tiga anggota bisa mematikan ketiganya dalam satu menit. Perbarui satu per satu.`
+    }
   ]
 });
 
@@ -1353,6 +1708,79 @@ Saat loket kelima dibuka, aturan "nomor induk sisa bagi jumlah loket" membuat ha
     'Aplikasi chat menyimpan pesan. Bandingkan kunci partisi id pengguna, id percakapan, dan waktu kirim.',
     'Tambahkan bobot ke simulasi: server 0 harus menyimpan dua kali lipat data server lain.',
     'Kenapa menambah server cache dengan rumus modulo bisa menumbangkan basis data?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jalankan cincinnya dua kali, dengan dan tanpa server terakhir. Hitung kunci yang pemiliknya berubah.',
+      bahasa: 'python',
+      kode: `import bisect, hashlib
+h = lambda s: int(hashlib.sha256(s.encode()).hexdigest()[:16], 16)
+K = [f"jurnal-{i}" for i in range(20000)]
+def cincin(server, v=200):
+    t = sorted((h(f"server-{s}#{i}"), s) for s in server for i in range(v)); p = [x[0] for x in t]
+    return {k: t[bisect.bisect(p, h(k)) % len(t)][1] for k in K}
+a, b = cincin(range(5)), cincin(range(4))
+print(f"cincin : {sum(a[k] != b[k] for k in K) / len(K):.1%} pindah, dan isi server 4 sebelumnya {sum(v == 4 for v in a.values()) / len(K):.1%}")
+print(f"modulo : {sum(h(k) % 5 != h(k) % 4 for k in K) / len(K):.1%} pindah")
+print("pindah ke:", [sum(a[k] == 4 and b[k] == s for k in K) for s in range(4)])`,
+      keluaran: `cincin : 20.2% pindah, dan isi server 4 sebelumnya 20.2%
+modulo : 80.2% pindah
+pindah ke: [924, 887, 1148, 1081]`,
+      catatan: `**Sekitar 20%, dan tepat sama dengan isi server yang pergi.** Kunci milik server lain tidak tersentuh.
+
+**Baris terakhir menunjukkan gunanya simpul virtual:** data yang ditinggalkan terbagi ke keempat server yang tersisa. Dengan satu titik per server, semuanya jatuh ke satu tetangga saja, dan server itu tiba-tiba menanggung beban dua kali lipat.`
+    },
+    {
+      petunjuk: 'Pertanyaan yang paling sering diajukan: "tampilkan 50 pesan terakhir di percakapan ini".',
+      jawab: `| Kunci partisi | Membuka satu percakapan | Beban tulis | Masalahnya |
+|---|---|---|---|
+| Id pengguna pengirim | harus bertanya ke partisi setiap anggota grup | tersebar | urutan pesan harus digabung sendiri |
+| **Id percakapan** | **satu partisi** | tersebar | grup yang sangat ramai membebani satu server |
+| Waktu kirim | banyak partisi | **semua ke partisi terbaru** | satu server bekerja, yang lain menganggur |
+
+**Pilihannya: id percakapan,** dengan waktu kirim sebagai urutan **di dalam** partisinya. Pertanyaan utamanya dijawab satu server, dan hasilnya sudah terurut.
+
+**Yang menjadi lebih mahal:** "semua percakapan milikku". Itu dijawab dengan tabel kedua, yang dipartisi menurut id pengguna dan hanya berisi daftar percakapannya.
+
+**Untuk grup raksasa,** pecah lagi menurut bulan: \`(id percakapan, 2026-12)\`. Pesan lama jarang dibuka.`
+    },
+    {
+      petunjuk: 'Bobot dua kali lipat berarti titik di cincinnya dua kali lebih banyak.',
+      bahasa: 'python',
+      kode: `import bisect, hashlib
+from collections import Counter
+h = lambda s: int(hashlib.sha256(s.encode()).hexdigest()[:16], 16)
+def bagi(bobot, v=300):
+    t = sorted((h(f"server-{s}#{i}"), s) for s, b in enumerate(bobot) for i in range(round(v * b))); p = [x[0] for x in t]
+    return Counter(t[bisect.bisect(p, h(f"jurnal-{i}")) % len(t)][1] for i in range(20000))
+for bobot in ([1, 1, 1, 1], [2, 1, 1, 1]):
+    c = bagi(bobot); total = sum(bobot)
+    print(bobot, " ".join(f"s{s}: {c[s] / 20000:.1%} (harap {b / total:.0%})" for s, b in enumerate(bobot)))`,
+      keluaran: `[1, 1, 1, 1] s0: 26.6% (harap 25%) s1: 24.1% (harap 25%) s2: 24.1% (harap 25%) s3: 25.2% (harap 25%)
+[2, 1, 1, 1] s0: 41.5% (harap 40%) s1: 19.9% (harap 20%) s2: 18.8% (harap 20%) s3: 19.8% (harap 20%)`,
+      catatan: `**Hasilnya mendekati, tidak persis.** Makin banyak titik per server, makin dekat. Harganya: tabel cincinnya makin besar, dan pencariannya sedikit lebih lambat.
+
+**Kegunaan praktisnya:** server baru yang lebih kuat bisa diberi bobot lebih besar. Atau, server baru dimasukkan dengan bobot kecil dulu, lalu dinaikkan perlahan supaya perpindahan datanya tidak terjadi sekaligus.`
+    },
+    {
+      petunjuk: 'Berapa persen isi cache yang masih bisa ditemukan setelah pembaginya berubah? Yang tidak ketemu bertanya ke siapa?',
+      jawab: '**Karena hampir semua kunci berpindah alamat.** Dari 4 ke 5 server, sekitar 80% kunci dicari di server yang salah. Datanya masih ada, tetapi di tempat yang tidak lagi ditanya.',
+      bahasa: 'python',
+      kode: `import hashlib
+h = lambda i: int(hashlib.sha256(f"jurnal-{i}".encode()).hexdigest()[:16], 16)
+minta, kena = 10_000, .95
+for a, b in ((4, 5), (10, 11), (4, 8)):
+    tetap = sum(h(i) % a == h(i) % b for i in range(20000)) / 20000
+    print(f"{a} -> {b} server: yang masih ketemu {kena * tetap:.0%}, ke basis data {minta * (1 - kena):.0f} -> {minta * (1 - kena * tetap):.0f} per detik")`,
+      keluaran: `4 -> 5 server: yang masih ketemu 19%, ke basis data 500 -> 8124 per detik
+10 -> 11 server: yang masih ketemu 9%, ke basis data 500 -> 9140 per detik
+4 -> 8 server: yang masih ketemu 47%, ke basis data 500 -> 5335 per detik`,
+      catatan: `Basis data yang biasanya menerima 500 permintaan per detik tiba-tiba menerima lebih dari 8.000. Ia melambat, permintaannya menumpuk, dan cache-nya tidak sempat terisi lagi.
+
+**Ironinya:** server ditambahkan justru karena bebannya sudah tinggi.
+
+**Baris terakhir adalah trik lama:** menggandakan jumlah server hanya memindahkan separuhnya. Consistent hashing memindahkan jauh lebih sedikit: 20% saat dari 4 ke 5.`
+    }
   ]
 });
 
@@ -1643,6 +2071,103 @@ Dengan cara **saga**, panitia memesan gedung, lalu katering. Kalau fotografernya
     'Cari satu penulisan ganda di proyekmu sendiri, lalu tuliskan keadaan yang tersisa kalau proses mati di tengahnya.',
     'Kenapa pengiriman email sebaiknya menjadi langkah terakhir di sebuah saga?',
     'Tambahkan kolom jumlah percobaan ke tabel outbox. Apa yang sebaiknya terjadi setelah 10 kali gagal?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap langkah, tulis kebalikannya. Langkah mana yang tidak punya kebalikan?',
+      jawab: `| Langkah | Kompensasi |
+|---|---|
+| 1. Tahan kursi selama 10 menit | lepaskan kursi |
+| 2. Tarik pembayaran | kembalikan uangnya |
+| 3. Kursi dipastikan terjual | kursi kembali tersedia |
+| 4. Kirim e-tiket | **tidak ada**: tiket yang sudah dibaca tidak bisa ditarik |`,
+      bahasa: 'python',
+      kode: `def saga(gagal_di=None):
+    langkah = [("tahan kursi", "lepaskan kursi"), ("tarik pembayaran", "kembalikan uang"), ("pastikan terjual", "kursi tersedia lagi"), ("kirim e-tiket", None)]
+    selesai = []
+    for maju, mundur in langkah:
+        if maju == gagal_di:
+            return [m for m, _ in selesai] + ["GAGAL: " + maju] + [k for _, k in reversed(selesai) if k]
+        selesai.append((maju, mundur))
+    return [m for m, _ in selesai]
+for g in (None, "tarik pembayaran", "pastikan terjual"): print(" > ".join(saga(g)))`,
+      keluaran: `tahan kursi > tarik pembayaran > pastikan terjual > kirim e-tiket
+tahan kursi > GAGAL: tarik pembayaran > lepaskan kursi
+tahan kursi > tarik pembayaran > GAGAL: pastikan terjual > kembalikan uang > lepaskan kursi`,
+      catatan: `**Kenapa e-tiket paling akhir:** kalau ia gagal, tidak ada yang perlu dibatalkan. Cukup diulang.
+
+**Kompensasi juga bisa gagal.** Pengembalian uang harus dicatat dan diulang sampai berhasil, dan setelah beberapa hari diserahkan ke manusia.
+
+**Kalau hasil pembayarannya tidak diketahui** (batas waktunya habis), jangan langsung membatalkan. Tanyakan dulu ke penyedia pembayarannya, "transaksi dengan nomor ini berhasil atau tidak?".`
+    },
+    {
+      petunjuk: 'Cari satu fungsi yang menyimpan ke basis data, lalu memanggil sesuatu di luar basis data: berkas, email, atau API.',
+      jawab: `**Contoh: mengunggah foto produk.**
+
+1. Berkas gambar disimpan ke folder
+2. Baris produk dengan nama berkasnya disimpan ke basis data
+
+| Mati di antara | Yang tersisa | Akibatnya |
+|---|---|---|
+| Sebelum 1 | tidak ada apa-apa | pengguna mengulang |
+| Setelah 1, sebelum 2 | gambar tanpa produk | berkas yatim, memakan ruang |
+| Kalau urutannya dibalik | produk tanpa gambar | halaman dengan gambar rusak |
+
+**Urutan pertama lebih baik,** karena sampahnya tidak terlihat oleh siapa pun dan bisa dibersihkan.
+
+**Pembersihnya:** sekali sehari, cari berkas yang lebih tua dari 24 jam dan tidak disebut di basis data. Kenapa 24 jam? Supaya berkas yang **sedang** diunggah tidak ikut terhapus.
+
+**Di proyekmu,** tempat yang paling mungkin: mengirim notifikasi setelah menyimpan pesanan, atau menghapus gambar lama setelah produknya diperbarui.`
+    },
+    {
+      petunjuk: 'Bisakah sebuah email ditarik kembali?',
+      jawab: `**Karena email tidak punya kompensasi.** Begitu terkirim, orangnya sudah membacanya. "Mohon abaikan email sebelumnya" bukan pembatalan, melainkan kebingungan tambahan.
+
+**Kalau email dikirim di tengah saga:** pesan "pembayaran berhasil, kursi A12 milikmu" sudah terkirim, lalu langkah berikutnya gagal dan uangnya dikembalikan. Sekarang orang itu datang ke konser dengan tiket yang tidak berlaku.
+
+**Kalau di akhir:** semua yang bisa gagal sudah selesai. Kalau emailnya yang gagal, sisanya tetap benar dan emailnya diulang.
+
+**Aturan umumnya:** urutkan langkah dari yang paling mudah dibatalkan ke yang paling sulit.
+
+1. Yang bisa dibatalkan tanpa bekas, misalnya menahan kursi
+2. Yang bisa dibatalkan dengan biaya, misalnya menarik uang
+3. Yang tidak bisa dibatalkan, misalnya email, struk, atau barang yang sudah dikirim`
+    },
+    {
+      petunjuk: 'Baris yang gagal terus jangan diulang selamanya, dan jangan dihapus. Ke mana ia dipindahkan?',
+      bahasa: 'sql',
+      kode: `CREATE TABLE outbox (
+  id INT PRIMARY KEY, isi VARCHAR(60) NOT NULL,
+  status ENUM('menunggu','terkirim','menyerah') NOT NULL DEFAULT 'menunggu',
+  percobaan INT NOT NULL DEFAULT 0, coba_lagi DATETIME NOT NULL, galat VARCHAR(80)
+);
+INSERT INTO outbox VALUES (1, 'pesanan 871 siap', 'menunggu', 0, '2026-12-29 10:00:00', NULL),
+                          (2, 'pesanan 872 siap', 'menunggu', 4, '2026-12-29 10:00:00', NULL),
+                          (3, 'pesanan 873 siap', 'menunggu', 9, '2026-12-29 10:00:00', NULL);
+UPDATE outbox SET percobaan = percobaan + 1, galat = 'nomor tidak dikenal',
+       status = IF(percobaan >= 10, 'menyerah', 'menunggu'),
+       coba_lagi = coba_lagi + INTERVAL LEAST(POW(2, percobaan), 360) MINUTE
+WHERE status = 'menunggu' AND coba_lagi <= '2026-12-29 10:00:00';
+SELECT id, status, percobaan, coba_lagi, galat FROM outbox;`,
+      keluaran: `+----+----------+-----------+---------------------+---------------------+
+| id | status   | percobaan | coba_lagi           | galat               |
++----+----------+-----------+---------------------+---------------------+
+|  1 | menunggu |         1 | 2026-12-29 10:02:00 | nomor tidak dikenal |
+|  2 | menunggu |         5 | 2026-12-29 10:32:00 | nomor tidak dikenal |
+|  3 | menyerah |        10 | 2026-12-29 16:00:00 | nomor tidak dikenal |
++----+----------+-----------+---------------------+---------------------+`,
+      catatan: `**Setelah 10 kali gagal:** statusnya menjadi \`menyerah\`, dan pekerja tidak mengambilnya lagi. Lalu:
+
+- Beri tahu manusia, dengan alasan kegagalan terakhirnya
+- Sediakan tombol "coba lagi" untuk mengembalikannya ke antrean
+- **Jangan dihapus.** Itu satu-satunya bukti bahwa pelanggan belum diberi tahu
+
+**Jedanya berlipat dua** sampai paling lama 6 jam. Gangguan yang lama tidak membuat pekerja sibuk mengulang hal yang sama.
+
+**Kenapa tidak diulang selamanya:** satu pesan dengan nomor telepon yang salah tidak akan pernah berhasil. Kalau pesan seperti itu menumpuk, pesan yang baik ikut terlambat.
+
+**Catatan MySQL:** di dalam satu \`UPDATE\`, kolom yang disebut lebih dulu sudah memakai nilai barunya. Karena itu \`percobaan\` di baris berikutnya sudah bertambah.`
+    }
   ]
 });
 
@@ -1903,6 +2428,100 @@ Pelayan yang berdiri menunggu masakan matang adalah **RPC**. Kertas pesanan di j
     'Ubah masa istirahat pemutus menjadi 3 dan 30 detik. Apa untung ruginya?',
     'Hitung ketersediaan kalau dua dari sepuluh layanan dipindah ke antrean.',
     'Buat pesan "stok sekarang 5" dan "stok berkurang 1". Mana yang lebih tahan kembar dan tertukar?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apakah pengguna perlu tahu hasilnya **sekarang**, sebelum bisa melanjutkan?',
+      jawab: `| Pekerjaan | Pilihan | Alasan |
+|---|---|---|
+| Cek saldo | **sinkron** | angkanya yang ditunggu pengguna |
+| Kirim struk | **asinkron** | boleh tiba satu menit kemudian |
+| Potong stok | **sinkron** | kalau habis, pembeli harus tahu sekarang juga |
+| Laporan bulanan | **asinkron** | butuh beberapa menit, beri tahu saat selesai |
+
+**Potong stok bisa diperdebatkan.** Banyak toko besar menerima pesanannya dulu, lalu memeriksa stoknya belakangan. Itu lebih tahan lonjakan, tetapi harus siap mengirim "maaf, ternyata habis".
+
+**Yang harus disediakan untuk yang asinkron:** tempat melihat statusnya. "Laporanmu sedang dibuat" tanpa kabar lagi membuat orang menekan tombolnya lima kali.`
+    },
+    {
+      petunjuk: 'Istirahat yang pendek lebih cepat tahu layanannya pulih. Apa harganya selama layanannya masih mati?',
+      bahasa: 'python',
+      kode: `def uji(istirahat, pulih, batas=3):
+    keadaan, gagal, sejak, tunggu, sia = "tertutup", 0, 0, 0, 0
+    for t in range(200):
+        hidup = not 10 <= t < pulih
+        if keadaan == "terbuka":
+            if t - sejak < istirahat: sia += hidup; continue
+            keadaan = "setengah terbuka"
+        if hidup: keadaan, gagal = "tertutup", 0
+        else:
+            gagal += 1; tunggu += 5
+            if gagal >= batas or keadaan == "setengah terbuka": keadaan, sejak = "terbuka", t
+    return tunggu, sia
+print("rata-rata untuk layanan yang mati 5 sampai 100 detik")
+print("istirahat   menunggu sia-sia   ditolak padahal sudah pulih")
+for i in (3, 10, 30):
+    h = [uji(i, 10 + mati) for mati in range(5, 101)]
+    print(f"{i:>5} dtk {sum(a for a, _ in h) / len(h):>12.0f} dtk {sum(b for _, b in h) / len(h):>19.0f} dtk")`,
+      keluaran: `rata-rata untuk layanan yang mati 5 sampai 100 detik
+istirahat   menunggu sia-sia   ditolak padahal sudah pulih
+    3 dtk           96 dtk                   1 dtk
+   10 dtk           38 dtk                   4 dtk
+   30 dtk           21 dtk                  15 dtk`,
+      catatan: `- **3 detik:** cepat tahu layanannya pulih, tetapi setiap tiga detik ada satu orang yang dikorbankan menunggu sampai batas waktunya habis
+- **30 detik:** sedikit yang dikorbankan, tetapi belasan detik orang ditolak padahal layanannya sudah sehat
+
+**Untuk layanan yang sering terganggu sebentar,** pilih yang pendek. **Untuk layanan yang kalau mati biasanya lama,** pilih yang panjang.
+
+**Jalan tengahnya:** mulai dari 3 detik, lalu gandakan setiap kali percobaannya gagal lagi.`
+    },
+    {
+      petunjuk: 'Yang dipindah ke antrean tidak lagi ikut menentukan apakah halamannya berhasil. Tersisa berapa?',
+      jawab: 'Delapan layanan: 0,999⁸ = **99,20%**, dari 99,00%.',
+      bahasa: 'python',
+      kode: `for wajib in (10, 8, 5, 2):
+    a = .999 ** wajib; print(f"{wajib:>2} layanan wajib: {a:.2%}, mati {(1 - a) * 30 * 24:.1f} jam per bulan")
+a = .999 ** 8 * .9999; print(f"8 layanan + antrean 99,99%: {a:.2%}")`,
+      keluaran: `10 layanan wajib: 99.00%, mati 7.2 jam per bulan
+ 8 layanan wajib: 99.20%, mati 5.7 jam per bulan
+ 5 layanan wajib: 99.50%, mati 3.6 jam per bulan
+ 2 layanan wajib: 99.80%, mati 1.4 jam per bulan
+8 layanan + antrean 99,99%: 99.19%`,
+      catatan: `**Naiknya kecil,** dari 7,2 jam menjadi 5,7 jam per bulan. Ketersediaan bergerak lambat selama masih banyak yang wajib.
+
+**Baris terakhir sering dilupakan:** antreannya sendiri sekarang menjadi bagian yang wajib hidup. Untungnya antrean lebih mudah dibuat andal daripada sepuluh layanan yang masing-masing punya logika sendiri.
+
+**Yang berubah lebih besar daripada angkanya:** kalau layanan email mati selama satu jam, pelanggan tetap bisa berbelanja, dan emailnya menyusul.`
+    },
+    {
+      petunjuk: 'Coba keempat gangguan: normal, kembar, tertukar, dan hilang. Lihat akhirnya.',
+      bahasa: 'python',
+      kode: `def jalan(pesan):
+    a = b = 6; versi = 0
+    for no, isi in pesan:
+        a = isi                       # "stok sekarang N"
+        b -= 1                        # "stok berkurang 1"
+    c = 6
+    for no, isi in pesan:
+        if no > versi: c, versi = isi, no     # "stok sekarang N, versi no"
+    return a, b, c
+P = [(1, 5), (2, 4), (3, 3)]
+print("yang benar: 3\\n             sekarang  berkurang  sekarang+versi")
+for nama, p in (("normal", P), ("kembar", [P[0], P[1], P[1], P[2]]), ("tertukar", [P[0], P[2], P[1]]), ("satu hilang", [P[0], P[2]])):
+    print(f"{nama:<12} {jalan(p)[0]:>8} {jalan(p)[1]:>10} {jalan(p)[2]:>15}")`,
+      keluaran: `yang benar: 3
+             sekarang  berkurang  sekarang+versi
+normal              3          3               3
+kembar              3          2               3
+tertukar            4          3               3
+satu hilang         3          4               3`,
+      catatan: `- **"Stok sekarang 5"** tahan kembar dan tahan hilang, tetapi rusak kalau tertukar
+- **"Stok berkurang 1"** tahan tertukar, tetapi rusak kalau kembar atau hilang
+
+**Tambahkan nomor versi** ke pesan pertama, dan keempat keadaan di atas selamat. Kecuali kalau yang hilang pesan **terakhir**: tidak ada cara mengetahuinya sampai pesan berikutnya datang.
+
+**Kapan tetap memakai "berkurang 1":** kalau ada beberapa pengirim yang mengubah stok yang sama tanpa saling tahu. Beri setiap pesan nomor unik, dan penerimanya mengingat nomor yang sudah dikerjakan.`
+    }
   ]
 });
 
@@ -2178,6 +2797,109 @@ Mencari tukang gigi: tanya tetangga, ia menunjuk orang yang lebih dekat ke sana 
     'Buat PN-Counter yang bisa berkurang.',
     'Tulis tahap map dan reduce untuk mencari suhu tertinggi per kota.',
     'Kenapa rata-rata tidak bisa langsung digabung di combiner? Perbaiki caranya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pemilik kunci k adalah mesin pertama yang nomornya **k atau lebih**, berjalan searah jarum jam.',
+      bahasa: 'python',
+      kode: `M = [1, 4, 9, 11, 14]
+def pemilik(k): return next((m for m in M if m >= k), M[0])
+print("letak :", " ".join(f"[{i}]" if i in M else str(i) for i in range(16)), "-> kembali ke 0")
+print("kunci :", {k: pemilik(k) for k in (12, 15, 0, 4)})
+for m in M: print(f"mesin {m:>2} menyimpan {[k for k in range(16) if pemilik(k) == m]}, tabel jari {[pemilik((m + 2 ** i) % 16) for i in range(4)]}")`,
+      keluaran: `letak : 0 [1] 2 3 [4] 5 6 7 8 [9] 10 [11] 12 13 [14] 15 -> kembali ke 0
+kunci : {12: 14, 15: 1, 0: 1, 4: 4}
+mesin  1 menyimpan [0, 1, 15], tabel jari [4, 4, 9, 9]
+mesin  4 menyimpan [2, 3, 4], tabel jari [9, 9, 9, 14]
+mesin  9 menyimpan [5, 6, 7, 8, 9], tabel jari [11, 11, 14, 1]
+mesin 11 menyimpan [10, 11], tabel jari [14, 14, 1, 4]
+mesin 14 menyimpan [12, 13, 14], tabel jari [1, 1, 4, 9]`,
+      catatan: `- **Kunci 12** → mesin **14**, mesin pertama setelah 12
+- **Kunci 15** → mesin **1**, karena setelah 14 cincinnya kembali ke awal
+
+**Kalau mesin 14 pergi,** hanya kunci 12, 13, dan 14 yang berpindah, ke mesin 1. Yang lain tidak tersentuh.
+
+**Tabel jari** adalah jalan pintasnya: setiap mesin mengenal tetangga berjarak 1, 2, 4, dan 8. Dari mesin 1, mencari kunci 12 langsung melompat ke 9, lalu 11, lalu 14.`
+    },
+    {
+      petunjuk: 'Pencacah yang hanya bertambah sudah ada. Kalau kamu punya dua, bagaimana membuat yang bisa berkurang?',
+      bahasa: 'python',
+      kode: `from itertools import permutations
+class PN:
+    def __init__(self, nama): self.nama, self.p, self.n = nama, {}, {}
+    def tambah(self, k=1): self.p[self.nama] = self.p.get(self.nama, 0) + k
+    def kurang(self, k=1): self.n[self.nama] = self.n.get(self.nama, 0) + k
+    def nilai(self): return sum(self.p.values()) - sum(self.n.values())
+    def gabung(self, o):
+        for a, b in ((self.p, o.p), (self.n, o.n)):
+            for m, v in b.items(): a[m] = max(a.get(m, 0), v)
+A, B, C = PN("A"), PN("B"), PN("C")
+A.tambah(10); B.kurang(3); C.tambah(5); C.kurang(1)
+hasil = set()
+for urut in permutations((A, B, C)):
+    x = PN("x")
+    for s in urut: x.gabung(s); x.gabung(s)               # setiap kabar datang dua kali
+    hasil.add(x.nilai())
+print("masing-masing melihat:", A.nilai(), B.nilai(), C.nilai())
+print("setelah bertukar kabar, enam urutan:", hasil)`,
+      keluaran: `masing-masing melihat: 10 -3 4
+setelah bertukar kabar, enam urutan: {11}`,
+      catatan: `**Kenapa tidak cukup satu angka per mesin yang boleh turun:** penggabungannya mengambil yang **terbesar**. Kalau mesin A turun dari 10 ke 7, kabar lama yang berisi 10 akan menang, dan pengurangannya hilang.
+
+**Yang tidak bisa dijamin PN-Counter:** nilainya tidak pernah di bawah nol. Dua kasir bisa menjual barang terakhir bersamaan, dan hasilnya −1. Untuk batas seperti itu, tetap dibutuhkan kesepakatan.`
+    },
+    {
+      petunjuk: 'Map mengeluarkan pasangan (kota, suhu). Reduce menerima satu kota dengan semua suhunya.',
+      bahasa: 'python',
+      kode: `from collections import defaultdict
+potong = [["Jakarta,33", "Malang,24", "Jakarta,35"], ["Malang,27", "Medan,34", "rusak"], ["Jakarta,31", "Medan,36", "Malang,22"]]
+def petakan(baris):
+    b = baris.split(",")
+    if len(b) == 2: yield b[0], int(b[1])
+def ringkas(kota, suhu): return kota, max(suhu)
+def jalan(pakai_combiner):
+    kirim, n = defaultdict(list), 0
+    for p in potong:                                      # setiap potong di mesin yang berbeda
+        lokal = defaultdict(list)
+        for baris in p:
+            for k, v in petakan(baris): lokal[k].append(v)
+        for k, v in lokal.items():
+            v = [max(v)] if pakai_combiner else v
+            kirim[k] += v; n += len(v)
+    return dict(ringkas(k, v) for k, v in sorted(kirim.items())), n
+for c in (False, True): h, n = jalan(c); print("combiner" if c else "tanpa   ", h, "lewat jaringan:", n)`,
+      keluaran: `tanpa    {'Jakarta': 35, 'Malang': 27, 'Medan': 36} lewat jaringan: 8
+combiner {'Jakarta': 35, 'Malang': 27, 'Medan': 36} lewat jaringan: 7`,
+      catatan: `**Combiner aman di sini** karena suhu tertinggi dari beberapa suhu tertinggi tetap suhu tertinggi.
+
+**Baris yang rusak dilewati,** bukan menghentikan semuanya. Di data sungguhan, hitung berapa yang dilewati. Kalau tiba-tiba 30%, bentuk berkasnya mungkin sudah berubah.`
+    },
+    {
+      petunjuk: 'Rata-rata dari (10, 20) adalah 15, dan rata-rata dari (60) adalah 60. Berapa rata-rata ketiganya?',
+      jawab: '**Karena setiap mesin punya jumlah data yang berbeda,** dan rata-ratanya tidak lagi membawa keterangan itu.',
+      bahasa: 'python',
+      kode: `mesin = [[10, 20], [60], [30, 30, 30]]
+semua = [x for m in mesin for x in m]
+rata = lambda d: sum(d) / len(d)
+print("benar                  :", rata(semua))
+print("rata-rata dari rata-rata:", rata([rata(m) for m in mesin]))
+kirim = [(sum(m), len(m)) for m in mesin]
+print("combiner mengirim      :", kirim)
+print("digabung               :", sum(j for j, _ in kirim) / sum(n for _, n in kirim))`,
+      keluaran: `benar                  : 30.0
+rata-rata dari rata-rata: 35.0
+combiner mengirim      : [(30, 2), (60, 1), (90, 3)]
+digabung               : 30.0`,
+      catatan: `**Perbaikannya:** kirim **jumlah dan banyaknya**, bukan rata-ratanya. Pembagiannya dilakukan sekali, di akhir.
+
+**Aturan umumnya:** combiner hanya boleh melakukan operasi yang boleh dikelompokkan bebas.
+
+| Boleh langsung | Perlu trik |
+|---|---|
+| jumlah, terbesar, terkecil, banyaknya | rata-rata: jumlah dan banyaknya |
+| | simpangan baku: jumlah, jumlah kuadrat, banyaknya |
+| | **median: tidak bisa**, kecuali mengirim semua data atau taksiran histogramnya |`
+    }
   ]
 });
 
@@ -2410,6 +3132,136 @@ Di SQL, untuk stok seperti ini cukup satu perintah yang memeriksa dan mengubah s
     'Tulis jadwal dua transaksi yang menimbulkan deadlock pada data A dan B, lalu perbaiki dengan urutan penguncian.',
     'Pada wait-die, T5 memegang kunci dan T3 memintanya. Apa yang terjadi? Bagaimana kalau dibalik?',
     'Beri satu contoh write skew selain dokter jaga, lalu tulis perbaikannya dalam SQL.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari operasi yang berkonflik: data yang sama, transaksi berbeda, dan minimal satu menulis.',
+      jawab: `**Jadwal:** 1 membaca X, 2 menulis X, 1 menulis X.
+
+| Pasangan | Konflik? | Panah |
+|---|---|---|
+| 1Rx lalu 2Wx | ya | T1 → T2 |
+| 2Wx lalu 1Wx | ya | T2 → T1 |`,
+      bahasa: 'python',
+      kode: `def graf(jadwal):
+    op = [(o[0], o[1], o[2]) for o in jadwal.split()]
+    return {(a[0], b[0]) for i, a in enumerate(op) for b in op[i + 1:] if a[0] != b[0] and a[2] == b[2] and "W" in (a[1], b[1])}
+def lingkaran(p):
+    simpul = {x for e in p for x in e}
+    while simpul:
+        bebas = [s for s in simpul if not any(b == s and a in simpul for a, b in p)]
+        if not bebas: return True
+        simpul -= set(bebas)
+    return False
+for j in ("1Rx 2Wx 1Wx", "1Rx 1Wx 2Wx", "1Rx 2Ry 1Wy 2Wx", "1Rx 2Rx 1Wy"):
+    p = graf(j); print(f"{j:<18}", ", ".join(f"T{a}->T{b}" for a, b in sorted(p)) or "(tanpa panah)", "| tidak serializable" if lingkaran(p) else "| serializable")`,
+      keluaran: `1Rx 2Wx 1Wx        T1->T2, T2->T1 | tidak serializable
+1Rx 1Wx 2Wx        T1->T2 | serializable
+1Rx 2Ry 1Wy 2Wx    T1->T2, T2->T1 | tidak serializable
+1Rx 2Rx 1Wy        (tanpa panah) | serializable`,
+      catatan: `Panahnya membentuk lingkaran, jadi **tidak serializable**.
+
+**Artinya di dunia nyata:** T1 membaca stok 5. T2 menulis stok 4. T1 menulis 4 berdasarkan bacaan lamanya. Dua barang terjual, dan stoknya hanya berkurang satu.`
+    },
+    {
+      petunjuk: 'Huruf L adalah *locking*, huruf C adalah *commit*. Yang satu di dalam satu basis data, yang lain di antara beberapa.',
+      jawab: `| | 2PL | 2PC |
+|---|---|---|
+| Kepanjangan | Two-Phase **Locking** | Two-Phase **Commit** |
+| Menjawab | siapa boleh menyentuh data ini sekarang? | apakah semua mesin setuju menyimpan? |
+| Fase | mengambil kunci, lalu melepas | bertanya siap, lalu memutuskan |
+| Menjaga | isolasi (huruf I di ACID) | atomisitas (huruf A) |
+| Masalahnya | deadlock | macet kalau koordinatornya mati |
+
+**Contoh 2PL:** dua kasir mengubah stok barang yang sama di satu basis data. Yang kedua menunggu sampai yang pertama selesai.
+
+**Contoh 2PC:** satu transaksi memindahkan stok dari basis data gudang Jakarta ke basis data gudang Surabaya. Keduanya harus tersimpan, atau tidak sama sekali.
+
+**Keduanya sering dipakai bersama:** selama 2PC menunggu jawaban, setiap mesin **menahan kuncinya** dengan 2PL. Itu sebabnya 2PC yang lambat memacetkan yang lain.`
+    },
+    {
+      petunjuk: 'T1 mengunci A lalu B. T2 mengunci B lalu A. Kapan keduanya saling menunggu?',
+      bahasa: 'python',
+      kode: `def jalan(t1, t2, giliran):
+    kunci, posisi, daftar, log = {}, {1: 0, 2: 0}, {1: t1, 2: t2}, []
+    macet = 0
+    for t in giliran * 6:
+        d = daftar[t]
+        if posisi[t] == len(d): continue
+        x = d[posisi[t]]
+        if kunci.get(x, t) != t: log.append(f"T{t} menunggu {x}"); macet += 1
+        else: kunci[x] = t; posisi[t] += 1; log.append(f"T{t} kunci {x}"); macet = 0
+        if posisi[t] == len(d):
+            for k in [k for k, v in kunci.items() if v == t]: del kunci[k]
+            log.append(f"T{t} selesai, melepas semua")
+        if macet == 2: return log + ["DEADLOCK"]
+        if all(posisi[i] == 2 for i in (1, 2)): return log
+print("berlawanan :", ", ".join(jalan("AB", "BA", [1, 2])))
+print("urutan sama:", ", ".join(jalan("AB", "AB", [1, 2])))`,
+      keluaran: `berlawanan : T1 kunci A, T2 kunci B, T1 menunggu B, T2 menunggu A, DEADLOCK
+urutan sama: T1 kunci A, T2 menunggu A, T1 kunci B, T1 selesai, melepas semua, T2 kunci A, T2 kunci B, T2 selesai, melepas semua`,
+      catatan: `**Perbaikannya:** keduanya mengunci menurut urutan yang sama, misalnya menurut abjad atau nomor id. Yang kedua menunggu di kunci **pertama**, sebelum memegang apa pun, sehingga lingkarannya tidak bisa terbentuk.
+
+**Dalam SQL:** untuk transfer dari rekening 9 ke rekening 4, tetap kunci nomor 4 dulu.
+
+\`SELECT * FROM rekening WHERE id IN (4, 9) ORDER BY id FOR UPDATE\`
+
+**Tetap siapkan pengulangan.** Basis data bisa mengunci sesuatu yang tidak kamu sadari, misalnya lewat indeks. Tangkap galat deadlock-nya, lalu ulangi transaksinya.`
+    },
+    {
+      petunjuk: 'Nomor lebih kecil berarti lebih tua. Yang tua boleh menunggu. Yang muda harus mati.',
+      jawab: `**T3 meminta kunci milik T5.** T3 lebih tua, jadi T3 **menunggu**.
+
+**Dibalik: T5 meminta kunci milik T3.** T5 lebih muda, jadi T5 **dibatalkan**, lalu mengulang.
+
+| | Yang tua meminta | Yang muda meminta |
+|---|---|---|
+| **Wait-die** | menunggu | batal |
+| **Wound-wait** | memaksa pemegangnya batal | menunggu |
+
+**Kenapa deadlock tidak mungkin terjadi:** pada wait-die, yang menunggu selalu lebih tua daripada yang ditunggu. Lingkaran membutuhkan seseorang yang lebih tua daripada dirinya sendiri.
+
+**Yang harus dijaga saat mengulang:** T5 memakai lagi **nomor lamanya**. Kalau diberi nomor baru setiap kali mengulang, ia selalu menjadi yang paling muda, dan bisa dibatalkan selamanya.`
+    },
+    {
+      petunjuk: 'Dua orang membaca syarat yang sama, lalu masing-masing mengubah baris yang **berbeda**. Setelah keduanya selesai, syaratnya dilanggar.',
+      jawab: `**Contoh: tabungan bersama.** Suami dan istri punya dua rekening, dengan aturan bahwa **jumlah** keduanya tidak boleh negatif. Isinya 100 dan 100.
+
+- Transaksi 1 membaca jumlahnya 200, lalu menarik 150 dari rekening A
+- Transaksi 2 membaca jumlahnya 200, lalu menarik 150 dari rekening B
+
+Barisnya berbeda, jadi tidak ada bentrokan tulisan. Hasilnya −50 dan −50.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE rekening (id CHAR(1) PRIMARY KEY, keluarga INT, saldo INT, INDEX (keluarga));
+INSERT INTO rekening VALUES ('A', 1, 100), ('B', 1, 100);
+START TRANSACTION;
+SELECT SUM(saldo) INTO @total FROM (SELECT saldo FROM rekening WHERE keluarga = 1 FOR UPDATE) t;
+UPDATE rekening SET saldo = saldo - 150 WHERE id = 'A' AND @total >= 150;
+COMMIT;
+START TRANSACTION;
+SELECT SUM(saldo) INTO @total FROM (SELECT saldo FROM rekening WHERE keluarga = 1 FOR UPDATE) t;
+UPDATE rekening SET saldo = saldo - 150 WHERE id = 'B' AND @total >= 150;
+SELECT ROW_COUNT() AS ditarik_dari_b;
+COMMIT;
+SELECT id, saldo FROM rekening;`,
+      keluaran: `+----------------+
+| ditarik_dari_b |
++----------------+
+|              0 |
++----------------+
++----+-------+
+| id | saldo |
++----+-------+
+| A  |   -50 |
+| B  |   100 |
++----+-------+`,
+      catatan: `**\`FOR UPDATE\` mengunci semua baris yang dibaca,** bukan hanya yang akan diubah. Transaksi kedua menunggu, lalu melihat jumlahnya tinggal 50, dan penarikannya ditolak.
+
+**Dua cara lain:**
+
+- Tingkat isolasi \`SERIALIZABLE\`. Basis datanya yang menjaga, dan aplikasimu harus siap mengulang
+- Simpan jumlahnya di **satu** baris, misalnya di tabel keluarga. Sekarang bentrokannya terlihat`
+    }
   ]
 });
 
@@ -2667,5 +3519,125 @@ Bagian kedua menunjukkan kenapa salinannya tiga. Satu atau dua mesin mati tidak 
     'Hitung jumlah blok dan ruang disk total untuk berkas 1 GB di HDFS dengan blok 128 MB dan tiga salinan.',
     'Pilih NFS, HDFS, atau penyimpanan objek untuk: folder tugas lab, log web 5 TB, foto profil pengguna. Beri alasannya.',
     'Ubah stub di contoh supaya menolak metode yang tidak ada di daftar yang diizinkan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari klien, lalu ikuti pesannya sampai kembali lagi.',
+      jawab: `1. **Klien memanggil metode**
+2. **Stub membungkus argumen**
+3. **Server membuka pesan**
+4. **Skeleton memanggil objek**
+5. **Hasil dikirim kembali**
+
+**Yang terlihat oleh pemrogramnya hanya langkah 1 dan 5.** Tiga langkah di tengah dibuatkan oleh alatnya.
+
+**Di setiap langkah ada yang bisa gagal:**
+
+- Langkah 2: argumennya tidak bisa diubah menjadi byte, misalnya sebuah koneksi basis data
+- Antara 2 dan 3: jaringannya putus
+- Langkah 4: objeknya melempar kesalahan, dan kesalahan itu harus ikut dikirim pulang
+- Langkah 5: jawabannya hilang. Metodenya sudah dijalankan, tetapi klien tidak tahu`
+    },
+    {
+      petunjuk: 'Klien yang baru saja bertanya sedetik sebelum dipindah, menyimpan alamat lamanya sampai kapan?',
+      jawab: `Paling buruk **3.600 detik, yaitu satu jam**.
+
+**Yang sebaiknya dilakukan sebelumnya:**
+
+1. Minimal satu jam sebelum pindah, turunkan TTL-nya menjadi 60 detik
+2. Tunggu sampai satu jam itu lewat. Klien yang masih memegang TTL lama harus habis dulu
+3. Pindahkan servernya
+4. Biarkan server lama tetap melayani beberapa jam, atau teruskan ke yang baru
+5. Setelah tenang, kembalikan TTL-nya ke 3.600`,
+      bahasa: 'python',
+      kode: `def salah(ttl_lama, ttl_baru, turunkan, pindah):
+    terburuk = 0
+    for mulai in range(ttl_lama):                       # klien bertanya pada saat yang berbeda-beda
+        t = mulai
+        while True:
+            ttl = ttl_baru if t >= turunkan else ttl_lama
+            if t + ttl > pindah: break
+            t += ttl
+        if t < pindah: terburuk = max(terburuk, t + ttl - pindah)
+    return terburuk
+print("TTL tidak diturunkan          :", salah(3600, 3600, 0, 20000), "detik")
+print("diturunkan 2 jam sebelumnya   :", salah(3600, 60, 12800, 20000), "detik")
+print("diturunkan 10 menit sebelumnya:", salah(3600, 60, 19400, 20000), "detik")`,
+      keluaran: `TTL tidak diturunkan          : 3599 detik
+diturunkan 2 jam sebelumnya   : 59 detik
+diturunkan 10 menit sebelumnya: 2999 detik`,
+      catatan: `**Baris terakhir adalah kesalahan yang paling umum:** TTL diturunkan terlalu dekat dengan pemindahannya. Hasilnya hampir sama dengan tidak diturunkan.
+
+**Sebagian klien tidak menuruti TTL.** Karena itu langkah 4 jangan dilewati.`
+    },
+    {
+      petunjuk: 'Bagi ukurannya dengan ukuran blok. Lalu setiap blok disimpan tiga kali.',
+      jawab: `- Blok: 1.024 / 128 = **8 blok**
+- Salinan: 8 × 3 = **24**
+- Ruang disk: 1 GB × 3 = **3 GB**`,
+      bahasa: 'python',
+      kode: `from math import ceil
+for nama, mb in (("1 GB", 1024), ("1 GB + 1 MB", 1025), ("10 MB", 10)):
+    b = ceil(mb / 128); print(f"{nama:<12} {b} blok, {b * 3} salinan, disk {mb * 3} MB, blok terakhir berisi {mb - (b - 1) * 128} MB")`,
+      keluaran: `1 GB         8 blok, 24 salinan, disk 3072 MB, blok terakhir berisi 128 MB
+1 GB + 1 MB  9 blok, 27 salinan, disk 3075 MB, blok terakhir berisi 1 MB
+10 MB        1 blok, 3 salinan, disk 30 MB, blok terakhir berisi 10 MB`,
+      catatan: `**Baris kedua:** blok kesembilannya hanya berisi 1 MB, dan hanya memakai 1 MB di disk. Yang bertambah satu penuh adalah catatannya di NameNode.
+
+**Kenapa harus tiga:** tahan dua mesin mati bersamaan. Untuk data yang jarang dibuka, Hadoop 3 juga menyediakan *erasure coding*: ketahanan serupa dengan ruang sekitar 1,5 kali, tetapi pemulihannya lebih mahal.`
+    },
+    {
+      petunjuk: 'Siapa yang mengubah berkasnya, sebesar apa, dan dibaca dengan cara apa?',
+      jawab: `| Kebutuhan | Pilihan | Alasan |
+|---|---|---|
+| Folder tugas lab | **NFS** | banyak berkas kecil, sering diubah, dan dibuka seperti folder biasa |
+| Log web 5 TB | **HDFS** | sangat besar, hanya ditambah, dan dibaca dari awal sampai akhir |
+| Foto profil | **penyimpanan objek** | dibaca lewat alamat web, jarang berubah, jumlahnya jutaan |
+
+**Kalau tertukar:**
+
+- Foto profil di HDFS: jutaan berkas kecil menghabiskan memori NameNode
+- Folder tugas di penyimpanan objek: mengubah satu baris berarti mengunggah ulang seluruh berkasnya
+- Log 5 TB di NFS: satu server harus membaca semuanya sendirian
+
+**Untuk log 5 TB sekarang,** banyak yang memilih penyimpanan objek juga, lalu mengolahnya dengan Spark. Lebih murah, dan mesin pengolahnya bisa dimatikan saat tidak dipakai.`
+    },
+    {
+      petunjuk: 'Pemeriksaannya dipasang di sisi mana? Siapa pun bisa mengirim pesan tanpa memakai stub-mu.',
+      bahasa: 'python',
+      kode: `import json
+class Kalkulator:
+    def tambah(self, a, b): return a + b
+    def kali(self, a, b): return a * b
+    def _hapus_semua(self): return "SEMUA DATA TERHAPUS"
+BOLEH = {"tambah": 2, "kali": 2}                              # nama metode -> banyaknya argumen
+def skeleton(byte_):                                          # server: pemeriksaan yang sesungguhnya
+    p = json.loads(byte_); m, arg = p.get("metode"), p.get("arg", [])
+    if m not in BOLEH: return json.dumps({"galat": f"metode {m} tidak diizinkan"}).encode()
+    if len(arg) != BOLEH[m]: return json.dumps({"galat": f"{m} butuh {BOLEH[m]} argumen"}).encode()
+    return json.dumps({"hasil": getattr(Kalkulator(), m)(*arg)}).encode()
+class Stub:
+    def __getattr__(self, m):
+        if m not in BOLEH: raise AttributeError(f"stub: tidak ada metode {m}")   # klien: supaya cepat ketahuan
+        def panggil(*arg):
+            j = json.loads(skeleton(json.dumps({"metode": m, "arg": arg}).encode()))
+            if "galat" in j: raise RuntimeError(j["galat"])
+            return j["hasil"]
+        return panggil
+print(Stub().tambah(2, 3), Stub().kali(4, 5))
+try: Stub()._hapus_semua()
+except AttributeError as e: print("ditolak di klien :", e)
+print("tanpa stub       :", skeleton(b'{"metode": "_hapus_semua"}').decode())
+print("tanpa stub       :", skeleton(b'{"metode": "tambah", "arg": [1]}').decode())`,
+      keluaran: `5 20
+ditolak di klien : stub: tidak ada metode _hapus_semua
+tanpa stub       : {"galat": "metode _hapus_semua tidak diizinkan"}
+tanpa stub       : {"galat": "tambah butuh 2 argumen"}`,
+      catatan: `**Soalnya meminta mengubah stub, tetapi yang melindungi adalah skeleton.** Penyerang tidak memakai stub-mu. Ia mengirim byte-nya langsung, seperti dua baris terakhir.
+
+Pemeriksaan di stub tetap berguna: salah ketik ketahuan sebelum lewat jaringan.
+
+**Daftar yang diizinkan, bukan daftar yang dilarang.** Metode baru yang kamu tulis bulan depan otomatis tertutup, sampai kamu sengaja membukanya.`
+    }
   ]
 });
