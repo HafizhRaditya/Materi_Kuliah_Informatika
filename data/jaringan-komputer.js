@@ -405,6 +405,780 @@ Dan **enkapsulasi** adalah **amplop di dalam amplop**. Suratmu dimasukkan amplop
 });
 
 TOPICS.push({
+  id: 'jarkom-media-perangkat',
+  judul: 'Media Fisik, Kapasitas & Perangkat Jaringan',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'UTP',
+    'serat optik',
+    'gigabit',
+    'Nyquist',
+    'Shannon',
+    'dB',
+    'hub',
+    'switch',
+    'bridge',
+    'router',
+    'repeater',
+    'WAN',
+    'LAN'
+  ],
+  ringkas: 'Kabel, serat, dan udara: berapa bit yang bisa lewat, sejauh apa, dan perangkat apa yang menyambungkannya.',
+  fungsi: `**Semua lapisan di atasnya bergantung pada satu pertanyaan sederhana: apakah bitnya sampai?**
+
+Terpakai di:
+
+- **Praktikum Jaringan** — memasang konektor RJ45 dan memilih perangkat
+- **Internet yang "seharusnya 1 Gbps"** — satu kabel atau satu port lama cukup untuk menurunkannya menjadi 100 Mbps
+- **Merancang jaringan gedung** — kapan tembaga cukup, kapan harus serat optik
+- **Membaca brosur dengan benar** — Mbps bukan MB per detik`,
+  feynman: {
+    inti: `Bayangkan jalan raya.
+
+**Bandwidth** adalah lebar jalannya. **Kapasitas** adalah jumlah mobil yang bisa lewat tiap detik. Lebar jalan memengaruhi jumlah mobil, tetapi keduanya bukan hal yang sama.
+
+Kamu bisa memadatkan mobilnya: lebih rapat, lebih banyak per lajur. Tetapi kalau jalannya berkabut (**derau**), mobil yang terlalu rapat akan bertabrakan. Jadi untuk setiap jalan dan setiap kabut ada batas tertinggi. Batas itulah rumus **Shannon**, dan tidak ada teknologi yang bisa melewatinya.
+
+**Jarak** ikut menentukan. Makin jauh berteriak, makin lirih terdengar.`,
+    istilah: [
+      {
+        awam: 'lebar jalan',
+        teknis: 'bandwidth (Hz)'
+      },
+      {
+        awam: 'mobil per detik',
+        teknis: 'kapasitas (bps)'
+      },
+      {
+        awam: 'kabut',
+        teknis: 'derau (noise)'
+      },
+      {
+        awam: 'makin jauh makin lirih',
+        teknis: 'atenuasi'
+      },
+      {
+        awam: 'pengeras di tengah jalan',
+        teknis: 'repeater'
+      },
+      {
+        awam: 'batas tertinggi yang tidak bisa dilewati',
+        teknis: 'kapasitas Shannon'
+      }
+    ],
+    uji: [
+      'Kenapa menaikkan daya pancar dua kali tidak membuat kecepatan naik dua kali?',
+      'Kenapa hub membuat semua orang berebut, sedangkan switch tidak?',
+      'Berapa detik mengunduh 100 MB di jalur 100 Mbps, dalam keadaan ideal?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung batas kecepatan sebuah saluran, memilih media, dan menunjuk penyebab jaringan gigabit yang hanya berjalan 100 Mbps.',
+    alat: [
+      'Kalkulator atau Python 3',
+      'Tang crimping, konektor RJ45, dan penguji kabel, kalau ada'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung batas tanpa derau',
+        isi: 'Nyquist: 2 × bandwidth × log₂ jumlah level.'
+      },
+      {
+        judul: 'Hitung batas dengan derau',
+        isi: 'Ubah dB menjadi perbandingan biasa dulu, baru masukkan ke rumus Shannon.'
+      },
+      {
+        judul: 'Pasang kabel lurus',
+        isi: 'Pakai urutan T568B di kedua ujung.'
+      },
+      {
+        judul: 'Uji kabelnya',
+        isi: 'Kedelapan jalurnya harus menyala berurutan. Gigabit butuh **keempat pasang**.'
+      },
+      {
+        judul: 'Periksa kecepatan sambungan',
+        isi: 'Windows: buka status adaptor, lihat Speed. Linux: `ethtool eth0`.'
+      },
+      {
+        judul: 'Kalau hanya 100 Mbps',
+        isi: 'Periksa kabelnya, konektornya, lalu port di kedua ujung.'
+      }
+    ],
+    cek: [
+      'Hitunganmu untuk saluran telepon sekitar 30 kbps',
+      'Kamu bisa menyebut urutan warna T568B',
+      'Kamu bisa menyebut lapisan OSI tempat tiap perangkat bekerja'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Media**
+
+| Media | Kecepatan umum | Jarak | Catatan |
+|---|---|---|---|
+| UTP Cat5e | 1 Gbps | 100 m | paling umum di rumah dan kantor |
+| UTP Cat6 | 1 Gbps, 10 Gbps sampai sekitar 55 m | 100 m | lebih tahan gangguan antarpasang |
+| UTP Cat6A | 10 Gbps | 100 m | lebih tebal |
+| Serat multimode | 1 sampai 100 Gbps | ratusan meter | di dalam gedung atau pusat data |
+| Serat singlemode | sampai ratusan Gbps per panjang gelombang | puluhan km | antarkota, kabel laut |
+| Udara | bergantung standar dan jarak | bervariasi | dipakai bersama, mudah terganggu |
+
+Serat optik membawa **cahaya**, jadi tidak terganggu listrik dan petir, dan sulit disadap tanpa ketahuan.
+
+**Dua batas kecepatan**
+
+- **Nyquist**, tanpa derau: C = 2 × B × log₂ M. M adalah jumlah level sinyal.
+- **Shannon**, dengan derau: C = B × log₂(1 + S/N). S/N di sini perbandingan biasa, **bukan** dB.
+
+Mengubah dB: S/N = 10^(dB / 10). Jadi 30 dB berarti 1.000 kali.
+
+**Contoh.** Saluran telepon 3.100 Hz dengan S/N 30 dB: 3.100 × log₂ 1.001 ≈ **30.898 bps**. Menambah level sinyal tidak akan melewati angka itu.
+
+**Decibel**
+
+| Perubahan | Artinya |
+|---|---|
+| +3 dB | sekitar 2 kali |
+| +10 dB | 10 kali |
+| −3 dB | tinggal separuh |
+| −20 dB | tinggal seperseratus |
+
+dB bisa **dijumlahkan** di sepanjang jalur. Itulah kegunaannya.
+
+**Gigabit Ethernet**
+
+| Standar | Media | Cara |
+|---|---|---|
+| 100BASE-TX | 2 pasang UTP | satu pasang tiap arah |
+| 1000BASE-T | **4 pasang** UTP | 250 Mbps per pasang, dua arah sekaligus |
+| 1000BASE-SX, LX | serat optik | cahaya, 8 bit dikirim sebagai 10 bit |
+| 10GBASE-T | 4 pasang Cat6A | – |
+
+Karena 1000BASE-T butuh keempat pasangnya, satu kabel putus membuat sambungan turun ke 100 Mbps, atau gagal sama sekali. Tidak ada pesan galat yang muncul.
+
+**Urutan T568B**: putih oranye, oranye, putih hijau, biru, putih biru, hijau, putih cokelat, cokelat. T568A menukar pasangan oranye dan hijau. Kedua ujung harus memakai urutan yang sama. Kabel silang hampir tidak diperlukan lagi karena perangkat modern menukar sendiri (Auto MDI-X).
+
+**Perangkat**
+
+| Perangkat | Lapisan | Yang dilakukan |
+|---|---|---|
+| Repeater | 1 | memperkuat ulang sinyal |
+| Hub | 1 | menyalin ke semua port, sudah ditinggalkan |
+| Bridge | 2 | menyambung dua segmen, menyaring menurut MAC |
+| Switch | 2 | bridge dengan banyak port |
+| Access point | 2 | jembatan antara Wi-Fi dan kabel |
+| Router | 3 | menyambung jaringan yang berbeda |
+| Modem, ONT | 1 dan 2 | mengubah sinyal ke jenis lain, misalnya cahaya ke listrik |
+
+**Bagaimana switch belajar**
+
+1. Frame datang. Switch mencatat: MAC pengirim ini ada di port itu.
+2. Kalau tujuannya sudah tercatat, frame dikirim ke satu port saja.
+3. Kalau belum, dikirim ke semua port kecuali asalnya (*flooding*).
+
+Dua switch yang tersambung dengan dua kabel membuat lingkaran, dan siaran berputar tanpa henti. **Spanning Tree Protocol** mematikan salah satu jalurnya, lalu menghidupkannya lagi kalau jalur utama putus.
+
+**LAN, MAN, WAN**
+
+| Jenis | Luas | Contoh |
+|---|---|---|
+| LAN | satu gedung | Ethernet, Wi-Fi |
+| MAN | satu kota | jaringan serat penyedia internet |
+| WAN | antarkota, antarnegara | jalur sewa, MPLS, internet |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def unduh(ukuran_MB, kecepatan_Mbps):
+    return ukuran_MB * 8 / kecepatan_Mbps
+
+print("100 MB di 100 Mbps:", unduh(100, 100), "detik")
+print("100 MB di 1 Gbps  :", unduh(100, 1000), "detik")
+
+efisien = 1460 / 1538        # isi TCP dibanding ruang yang dipakai di kabel
+print(f"batas nyata di 1 Gbps: {1000 * efisien / 8:.1f} MB per detik")`,
+      penjelasan: `**b** kecil berarti bit, **B** besar berarti byte. Kecepatan jaringan ditulis dalam bit, ukuran berkas dalam byte, dan selisihnya 8 kali.
+
+Angka 1.538 adalah ruang yang dipakai satu frame penuh di kabel: 1.500 byte isi, 18 byte kepala dan CRC, 8 byte pembuka, dan jeda setara 12 byte. Dari isi 1.500 itu, 40 byte dipakai kepala IP dan TCP. Jadi pindahan berkas di jaringan gigabit yang sehat mentok di sekitar 118 MB per detik, bukan 125.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def switch(frame, jumlah_port=4):
+    tabel = {}
+    for port, asal, tujuan in frame:
+        tabel[asal] = port
+        if tujuan in tabel:
+            ke = [tabel[tujuan]]
+        else:
+            ke = [p for p in range(1, jumlah_port + 1) if p != port]
+        print(f"{asal} -> {tujuan}: masuk port {port}, keluar port {ke}")
+
+switch([(1, "A", "B"), (2, "B", "A"), (1, "A", "B")])`,
+      penjelasan: `Frame pertama disiarkan ke tiga port karena switch belum tahu letak B. Begitu B membalas, letaknya tercatat, dan frame ketiga hanya keluar dari satu port.
+
+Tabel ini isinya **pengirim**, bukan tujuan. Switch belajar dari alamat asal, karena hanya itulah yang pasti: frame dari A memang baru saja datang dari port 1.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import log2
+
+def nyquist(hz, level): return 2 * hz * log2(level)
+def shannon(hz, db):    return hz * log2(1 + 10 ** (db / 10))
+def rapi(bps):
+    for batas, nama in ((1e9, "Gbps"), (1e6, "Mbps"), (1e3, "kbps")):
+        if bps >= batas: return f"{bps / batas:.2f} {nama}"
+    return f"{bps:.0f} bps"
+
+print("Batas Shannon")
+for nama, hz, db in (("Saluran telepon", 3100, 30), ("Wi-Fi 20 MHz, dekat", 20e6, 35),
+                     ("Wi-Fi 20 MHz, jauh", 20e6, 10), ("Wi-Fi 80 MHz, dekat", 80e6, 35)):
+    print(f"  {nama:<22}{db:>3} dB  {rapi(shannon(hz, db)):>12}")
+
+print("\nMenambah level di saluran telepon")
+for m in (2, 16, 64, 1024):
+    n, s = nyquist(3100, m), shannon(3100, 30)
+    print(f"  {m:>5} level: Nyquist {rapi(n):>11}  {'boleh' if n <= s else 'melewati Shannon, pasti banyak galat'}")
+
+print("\nDaya digandakan, kecepatan bertambah berapa?")
+for db in (0, 10, 20, 30):
+    awal, naik = shannon(1, db), shannon(1, db + 10 * 0.30103)
+    print(f"  S/N {db:>2} dB: naik {naik / awal - 1:.0%}")
+
+print("\nAnggaran daya serat optik 20 km (dBm dan dB dijumlahkan)")
+kirim, peka = -3.0, -23.0
+rugi = {"serat 20 km x 0,35 dB": 7.0, "4 konektor x 0,5 dB": 2.0, "3 sambungan x 0,1 dB": 0.3}
+terima = kirim - sum(rugi.values())
+for k, v in rugi.items(): print(f"  - {k:<24}{v:>5.1f}")
+print(f"  diterima {terima:.1f} dBm, batas {peka} dBm, sisa {terima - peka:.1f} dB")`
+  },
+  output: `Batas Shannon
+  Saluran telepon        30 dB    30.90 kbps
+  Wi-Fi 20 MHz, dekat    35 dB   232.54 Mbps
+  Wi-Fi 20 MHz, jauh     10 dB    69.19 Mbps
+  Wi-Fi 80 MHz, dekat    35 dB   930.18 Mbps
+
+Menambah level di saluran telepon
+      2 level: Nyquist   6.20 kbps  boleh
+     16 level: Nyquist  24.80 kbps  boleh
+     64 level: Nyquist  37.20 kbps  melewati Shannon, pasti banyak galat
+   1024 level: Nyquist  62.00 kbps  melewati Shannon, pasti banyak galat
+
+Daya digandakan, kecepatan bertambah berapa?
+  S/N  0 dB: naik 58%
+  S/N 10 dB: naik 27%
+  S/N 20 dB: naik 15%
+  S/N 30 dB: naik 10%
+
+Anggaran daya serat optik 20 km (dBm dan dB dijumlahkan)
+  - serat 20 km x 0,35 dB     7.0
+  - 4 konektor x 0,5 dB       2.0
+  - 3 sambungan x 0,1 dB      0.3
+  diterima -12.3 dBm, batas -23.0 dBm, sisa 10.7 dB`,
+  proyek: [
+    {
+      nama: 'Frame Wi-Fi yang menyamar menjadi Ethernet (tugas Wireshark)',
+      isi: `Di tugas Wireshark, kartu jaringan di laptopku adalah Wi-Fi, tetapi Wireshark menampilkan **Ethernet II**. Aku menuliskannya apa adanya.
+
+Frame Wi-Fi yang sebenarnya berbeda: ia punya tiga atau empat alamat MAC, karena access point ikut disebut. Driver Wi-Fi mengubahnya menjadi bentuk Ethernet sebelum diserahkan ke sistem operasi, supaya program lain tidak perlu tahu medianya. Itu contoh nyata pembagian lapisan: di atas driver, kabel dan udara terlihat sama. Untuk melihat frame Wi-Fi yang asli, kartunya harus masuk ke *monitor mode*.`
+    },
+    {
+      nama: 'Daya dua kali, kecepatan tidak (percobaan untuk catatan ini)',
+      isi: `Aku menghitung apa yang terjadi kalau daya sinyal digandakan. Pada S/N 0 dB, batas Shannon naik **58 persen**. Pada 30 dB hanya naik **10 persen**.
+
+Itulah kenapa router dengan antena lebih besar tidak membuat laptop di meja yang sama menjadi lebih cepat, tetapi terasa menolong di kamar yang jauh. Kalau sinyalnya sudah bagus, yang menambah kecepatan adalah **lebar kanal**.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memasukkan dB langsung ke rumus Shannon.',
+      kenapa: '30 dB berarti 1.000 kali, bukan 30 kali. Hasilnya jauh terlalu kecil.',
+      benar: 'Ubah dulu: S/N = 10^(dB / 10).'
+    },
+    {
+      salah: 'Mengira 100 Mbps berarti 100 MB per detik.',
+      kenapa: 'Satu byte berisi 8 bit, jadi paling banyak 12,5 MB per detik.',
+      benar: 'Bagi 8, lalu kurangi sedikit untuk kepala paket.'
+    },
+    {
+      salah: 'Menyambung dua switch dengan dua kabel supaya lebih cepat.',
+      kenapa: 'Terbentuk lingkaran dan siaran berputar terus. Tanpa STP, seluruh jaringan bisa lumpuh.',
+      benar: 'Pakai link aggregation (LACP) yang diatur di kedua switch.'
+    },
+    {
+      salah: 'Memasang kabel gigabit dengan hanya empat jalur.',
+      kenapa: '1000BASE-T butuh delapan jalur, jadi sambungannya turun ke 100 Mbps.',
+      benar: 'Pasang kedelapan jalur dan uji semuanya.'
+    }
+  ],
+  analogi: `Menyiram kebun. Bandwidth adalah lebar selang, daya adalah tekanan airnya, dan derau adalah kebocoran di sepanjang selang.
+
+Menaikkan tekanan menolong sampai titik tertentu, lalu hampir tidak terasa lagi. Mengganti dengan selang yang lebih lebar langsung menambah alirannya. Selang yang sangat panjang butuh pompa di tengah, dan itulah repeater.`,
+  latihan: [
+    'Sebuah saluran punya bandwidth 4 MHz dan S/N 20 dB. Hitung batas Shannon-nya. Berapa level sinyal yang dibutuhkan menurut Nyquist untuk mencapainya?',
+    'Sinyal 200 mW melewati kabel dengan rugi 13 dB. Berapa mW yang diterima? Kerjakan tanpa kalkulator.',
+    'Komputer dan switch sama-sama mendukung 1 Gbps, tetapi sambungannya 100 Mbps. Tulis urutan pemeriksaanmu.',
+    'Pilih medianya: antargedung berjarak 400 m, kamera di langit-langit, laptop tamu, ruang server dengan 10 Gbps. Beri alasan.',
+    'Empat komputer tersambung ke hub 100 Mbps, empat lainnya ke switch 100 Mbps. Bandingkan kecepatan maksimum kalau dua pasang komputer saling mengirim bersamaan.'
+  ],
+  kunci: [
+    {
+      petunjuk: '20 dB berarti 100 kali. Setelah mendapat kapasitasnya, balik rumus Nyquist untuk mencari M.',
+      jawab: `S/N = 10² = 100. Shannon: 4.000.000 × log₂ 101 ≈ **26,6 Mbps**.
+
+Nyquist: 26,6 = 2 × 4 × log₂ M, jadi log₂ M ≈ 3,33 dan M ≈ **10 level**.
+
+Jumlah level biasanya pangkat dua, jadi secara praktis dipakai **8 level** dengan 24 Mbps. Memilih 16 level akan melewati batas Shannon.`
+    },
+    {
+      petunjuk: 'Pecah 13 dB menjadi 10 dB dan 3 dB.',
+      jawab: 'Rugi 10 dB berarti tinggal sepersepuluh: 200 menjadi 20 mW. Rugi 3 dB lagi berarti tinggal separuh: 20 menjadi **10 mW**.'
+    },
+    {
+      petunjuk: 'Mulai dari yang paling sering dan paling mudah diganti.',
+      jawab: `1. **Kabelnya**. Tukar dengan kabel yang sudah terbukti gigabit. Ini penyebab paling umum.
+2. **Konektornya**. Uji kedelapan jalurnya. Satu jalur putus sudah cukup.
+3. **Port**. Pindah ke port lain di switch.
+4. **Pengaturan kecepatan** di kedua ujung. Pastikan otomatis, jangan dipaksa 100 Mbps.
+5. **Perangkat di tengah**: colokan dinding, dock USB, atau switch kecil lama yang hanya 100 Mbps.
+6. **Driver** kartu jaringan.
+
+Ubah satu hal setiap kali, lalu lihat lagi kecepatan sambungannya.`
+    },
+    {
+      petunjuk: 'Perhatikan jarak, gangguan, dan apakah perangkatnya berpindah.',
+      jawab: `- **Antargedung 400 m**: **serat optik**. UTP hanya sampai 100 m, dan serat tidak menghantarkan petir antargedung.
+- **Kamera di langit-langit**: **UTP Cat5e atau Cat6 dengan PoE**, karena data dan listriknya lewat satu kabel.
+- **Laptop tamu**: **Wi-Fi**, di jaringan yang terpisah dari jaringan kantor.
+- **Ruang server 10 Gbps**: kabel tembaga pendek khusus (DAC) atau **serat multimode**. Cat6A juga bisa.`
+    },
+    {
+      petunjuk: 'Hub hanya punya satu jalur bersama. Berapa yang dimiliki switch?',
+      jawab: `**Hub**: satu wilayah tabrakan, setengah dupleks. Semua berbagi **100 Mbps**, jadi tiap pasangan paling banyak sekitar 50 Mbps, dan masih berkurang karena tabrakan.
+
+**Switch**: tiap port punya jalurnya sendiri. Tiap pasangan mendapat 100 Mbps penuh, totalnya **200 Mbps**. Karena dupleks penuh, arah sebaliknya juga bisa 100 Mbps pada saat yang sama.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'jarkom-data-link',
+  judul: 'Kendali Data Link: Framing, CRC & ARQ',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'data link',
+    'framing',
+    'bit stuffing',
+    'CRC',
+    'checksum',
+    'flow control',
+    'stop-and-wait',
+    'sliding window',
+    'go-back-N',
+    'selective repeat',
+    'ARQ'
+  ],
+  ringkas: 'Cara dua perangkat yang bersebelahan mengirim data dengan utuh: di mana mulainya, rusak atau tidak, dan kapan diulang.',
+  fungsi: `**Kabel hanya membawa bit. Lapisan inilah yang membuatnya menjadi pesan yang bisa dipercaya.**
+
+Terpakai di:
+
+- **Ethernet dan Wi-Fi** — setiap frame punya alamat, batas, dan kode pemeriksa
+- **TCP** — jendela geser dan pengiriman ulangnya memakai gagasan yang sama di lapisan lain
+- **Komunikasi serial** — menyambungkan mikrokontroler ke laptop butuh framing buatan sendiri
+- **Ujian Jaringan Komputer** — hitungan CRC dan efisiensi stop-and-wait hampir selalu keluar`,
+  feynman: {
+    inti: `Kamu mendiktekan nomor rekening lewat telepon yang berisik.
+
+**Framing**: "mulai ya... selesai." Supaya temanmu tahu mana awal dan akhirnya.
+
+**Pemeriksaan galat**: "jumlah semua angkanya 47." Temanmu menghitung sendiri. Kalau tidak cocok, ada yang salah dengar.
+
+**Kendali aliran**: "pelan-pelan, aku masih menulis." Pengirim yang cepat harus menyesuaikan dengan penerima yang lambat.
+
+**ARQ**: "ulangi yang tadi." Kalau setelah tiap angka kamu menunggu kata "oke", prosesnya aman tetapi lambat. Lebih cepat kalau kamu menyebut beberapa angka sekaligus, lalu temanmu berkata mana yang harus diulang.`,
+    istilah: [
+      {
+        awam: '"mulai" dan "selesai"',
+        teknis: 'framing'
+      },
+      {
+        awam: '"jumlah semua angkanya 47"',
+        teknis: 'checksum atau CRC'
+      },
+      {
+        awam: '"pelan-pelan"',
+        teknis: 'flow control'
+      },
+      {
+        awam: '"ulangi yang tadi"',
+        teknis: 'ARQ (automatic repeat request)'
+      },
+      {
+        awam: 'menunggu "oke" tiap angka',
+        teknis: 'stop-and-wait'
+      },
+      {
+        awam: 'menyebut beberapa angka sekaligus',
+        teknis: 'sliding window'
+      }
+    ],
+    uji: [
+      'Kenapa pola penanda frame tidak boleh muncul di dalam data?',
+      'Apa bedanya mendeteksi galat dengan memperbaiki galat?',
+      'Kenapa stop-and-wait sangat boros di jalur satelit?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung CRC dengan tangan, melakukan bit stuffing, dan menghitung efisiensi protokol pengiriman.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Lakukan bit stuffing',
+        isi: 'Penandanya 01111110. Setiap ada lima angka 1 berturut-turut di data, sisipkan 0.'
+      },
+      {
+        judul: 'Hitung CRC dengan tangan',
+        isi: 'Data 1101, pembangkit 1011. Tambahkan tiga nol, lalu bagi dengan XOR.'
+      },
+      {
+        judul: 'Periksa di sisi penerima',
+        isi: 'Bagi seluruh kiriman dengan pembangkit yang sama. Sisanya harus nol.'
+      },
+      {
+        judul: 'Rusak satu bit',
+        isi: 'Balik satu bit, lalu bagi lagi. Sisanya tidak lagi nol.'
+      },
+      {
+        judul: 'Hitung efisiensi stop-and-wait',
+        isi: 'Waktu mengirim satu frame dibagi waktu satu putaran lengkap.'
+      },
+      {
+        judul: 'Bandingkan Go-Back-N dan Selective Repeat',
+        isi: 'Jalankan contoh kodenya, lalu ubah peluang hilangnya.'
+      }
+    ],
+    cek: [
+      'CRC untuk 1101 dengan pembangkit 1011 adalah 001',
+      'Kiriman utuh bersisa nol, kiriman rusak tidak',
+      'Kamu bisa menjelaskan kenapa jendela yang besar menaikkan efisiensi'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Empat tugas lapisan data link**
+
+- **Framing**: menandai awal dan akhir
+- **Kendali galat**: menemukan kerusakan, lalu meminta ulang
+- **Kendali aliran**: menyesuaikan kecepatan dengan penerima
+- **Kendali akses**: siapa yang boleh memakai media bersama. Ini bagian MAC, contohnya CSMA/CD dan CSMA/CA
+
+**Cara menandai frame**
+
+| Cara | Penjelasan | Contoh |
+|---|---|---|
+| Menyebut panjangnya | kepala frame berisi jumlah byte, tetapi satu angka yang rusak mengacaukan semuanya | protokol serial sederhana |
+| Byte stuffing | penanda di dalam data didahului tanda khusus | PPP |
+| Bit stuffing | sisipkan 0 setelah lima angka 1 | HDLC |
+| Pola fisik | pola awal dan jeda di kabel | Ethernet |
+
+**Menemukan galat**
+
+| Cara | Menemukan | Dipakai di |
+|---|---|---|
+| Paritas | jumlah bit salah yang ganjil | memori, serial |
+| Checksum | sebagian besar kesalahan acak | IP, TCP, UDP |
+| CRC | semua galat beruntun yang tidak lebih panjang dari CRC-nya | Ethernet, Wi-Fi, ZIP |
+
+CRC **menemukan** kerusakan, tidak memperbaikinya. Memperbaiki tanpa mengirim ulang disebut FEC, contohnya kode Hamming. FEC dipakai saat mengirim ulang terlalu mahal, misalnya siaran dan satelit.
+
+CRC juga bukan pengaman. Orang yang sengaja mengubah data bisa menghitung ulang CRC-nya. Untuk itu diperlukan MAC atau tanda tangan digital.
+
+**Menghitung CRC.** Data 1101, pembangkit 1011 (derajat 3).
+
+1. Tambahkan tiga nol: 1101000.
+2. Bagi dengan 1011, memakai XOR sebagai pengurangan.
+3. Sisanya **001**. Yang dikirim 1101001.
+
+**Tiga protokol ARQ**
+
+| Protokol | Jendela kirim | Jendela terima | Kalau satu frame hilang |
+|---|---|---|---|
+| Stop-and-wait | 1 | 1 | ulangi frame itu |
+| Go-Back-N | N | 1 | ulangi frame itu **dan semua sesudahnya** |
+| Selective Repeat | N | N | ulangi **hanya** frame itu |
+
+**Batas nomor urut** dengan k bit:
+
+- Go-Back-N: jendela paling besar 2ᵏ − 1
+- Selective Repeat: paling besar 2ᵏ⁻¹
+
+Kalau dilanggar, penerima tidak bisa membedakan frame baru dari frame lama yang dikirim ulang.
+
+**Efisiensi tanpa galat.** a = waktu rambat / waktu mengirim satu frame.
+
+- Stop-and-wait: 1 / (1 + 2a)
+- Jendela N: N / (1 + 2a), paling besar 1
+
+**Contoh.** Frame 1.500 byte, jalur 1 Gbps, bolak-balik 30 ms. Mengirim satu frame hanya 0,012 ms. Efisiensi stop-and-wait: 0,012 / 30,012 = **0,04 persen**. Jalur 1 Gbps terasa seperti 0,4 Mbps. Supaya jalurnya penuh, dibutuhkan sekitar **2.501** frame yang boleh terbang bersamaan.
+
+**Protokol data link**
+
+- **HDLC**: dasar banyak protokol lain, memakai bit stuffing
+- **PPP**: sambungan titik ke titik, misalnya PPPoE di internet rumahan
+- **Ethernet**: menemukan galat dengan CRC, tetapi **tidak** meminta ulang. Frame yang rusak dibuang, dan TCP yang mengurusnya
+- **Wi-Fi**: meminta ulang, karena udara jauh lebih sering merusak data`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `TANDA = "01111110"
+
+def sisip(bit):
+    hasil, satu = "", 0
+    for b in bit:
+        hasil += b
+        satu = satu + 1 if b == "1" else 0
+        if satu == 5:
+            hasil += "0"; satu = 0
+    return hasil
+
+def buang(bit):
+    hasil, satu, lewati = "", 0, False
+    for b in bit:
+        if lewati:
+            lewati = False; continue
+        hasil += b
+        satu = satu + 1 if b == "1" else 0
+        if satu == 5:
+            lewati, satu = True, 0
+    return hasil
+
+data = "0111111011111100"
+kirim = sisip(data)
+print("data  ", data)
+print("kirim ", kirim, "| ada penanda di dalamnya:", TANDA in kirim)
+print("kembali sama:", buang(kirim) == data)`,
+      penjelasan: `Penanda frame punya **enam** angka 1 berturut-turut. Karena data tidak pernah boleh punya lebih dari lima, penandanya tidak mungkin muncul di tengah.
+
+Pengirim menyisipkan 0 tanpa melihat bit berikutnya. Walaupun setelah lima angka 1 memang sudah ada 0, sisipannya tetap dilakukan. Dengan begitu penerima cukup punya satu aturan: setelah lima angka 1, buang satu bit.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def bagi(bit, g):
+    b = [int(x) for x in bit]
+    for i in range(len(b) - len(g) + 1):
+        if b[i]:
+            for j, x in enumerate(g):
+                b[i + j] ^= int(x)
+    return "".join(map(str, b[-(len(g) - 1):]))
+
+data, g = "1101", "1011"
+crc = bagi(data + "000", g)
+kirim = data + crc
+rusak = kirim[:2] + ("1" if kirim[2] == "0" else "0") + kirim[3:]
+print("CRC:", crc, "| dikirim:", kirim)
+print("diterima utuh :", bagi(kirim, g))
+print("diterima rusak:", bagi(rusak, g))`,
+      penjelasan: `Pembagiannya memakai **XOR**, jadi tidak ada pinjam-meminjam. Setiap kali bit terdepan 1, pembangkitnya di-XOR-kan di sana.
+
+Kenapa kiriman utuh bersisa nol? Sisa pembagiannya sudah ditambahkan ke belakang data. Dalam hitungan XOR, menambah dan mengurangi adalah hal yang sama, jadi sisanya saling menghapus.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random, zlib
+
+# 1. CRC-32 Ethernet, ditulis sendiri lalu dicocokkan dengan pustaka
+def crc32(data):
+    sisa = 0xFFFFFFFF
+    for byte in data:
+        sisa ^= byte
+        for _ in range(8):
+            sisa = (sisa >> 1) ^ 0xEDB88320 if sisa & 1 else sisa >> 1
+    return sisa ^ 0xFFFFFFFF
+
+pesan = b"halo jaringan"
+print(f"CRC-32 buatan sendiri {crc32(pesan):08x}, zlib {zlib.crc32(pesan):08x}")
+random.seed(3)
+lolos = 0
+for _ in range(20000):
+    rusak = bytearray(pesan)
+    for posisi in random.sample(range(len(pesan) * 8), random.randint(1, 6)):
+        rusak[posisi // 8] ^= 1 << posisi % 8
+    lolos += zlib.crc32(rusak) == zlib.crc32(pesan)
+print("20.000 pesan dirusak, yang tidak ketahuan:", lolos)
+
+# 2. Efisiensi tanpa galat
+def efisiensi(frame_bit, bps, rtt, jendela):
+    t = frame_bit / bps
+    return min(1, jendela * t / (t + rtt))
+
+print("\nFrame 1.500 byte, efisiensi menurut besar jendela")
+print(f"{'jalur':<26}{'1':>9}{'100':>9}{'3000':>9}")
+for nama, bps, rtt in (("LAN 100 Mbps, 0,2 ms", 1e8, 0.0002), ("Antarkota 1 Gbps, 30 ms", 1e9, 0.03),
+                       ("Satelit 50 Mbps, 600 ms", 5e7, 0.6)):
+    print(f"{nama:<26}" + "".join(f"{efisiensi(12000, bps, rtt, n):>9.2%}" for n in (1, 100, 3000)))
+
+# 3. Berapa frame yang terkirim untuk mengantar 10.000 frame?
+def kirim(jumlah, jendela, hilang, selektif, acak):
+    terkirim, sampai, dasar = 0, set(), 0
+    while dasar < jumlah:
+        putus = False
+        for n in range(dasar, min(dasar + jendela, jumlah)):
+            if n in sampai: continue
+            terkirim += 1
+            if acak.random() < hilang: putus = True
+            elif selektif or not putus: sampai.add(n)
+        while dasar in sampai: dasar += 1
+    return terkirim
+
+print("\nFrame terkirim untuk 10.000 frame, jendela 16")
+print("hilang   Go-Back-N   Selective Repeat")
+for p in (0, 0.01, 0.05, 0.2):
+    g = kirim(10000, 16, p, False, random.Random(1))
+    s = kirim(10000, 16, p, True, random.Random(1))
+    print(f"{p:>6.0%} {g:>11} {s:>18}")`
+  },
+  output: `CRC-32 buatan sendiri ee0fbf8f, zlib ee0fbf8f
+20.000 pesan dirusak, yang tidak ketahuan: 0
+
+Frame 1.500 byte, efisiensi menurut besar jendela
+jalur                             1      100     3000
+LAN 100 Mbps, 0,2 ms         37.50%  100.00%  100.00%
+Antarkota 1 Gbps, 30 ms       0.04%    4.00%  100.00%
+Satelit 50 Mbps, 600 ms       0.04%    4.00%  100.00%
+
+Frame terkirim untuk 10.000 frame, jendela 16
+hilang   Go-Back-N   Selective Repeat
+    0%       10000              10000
+    1%       11057              10112
+    5%       14943              10573
+   20%       41623              12574`,
+  proyek: [
+    {
+      nama: '54 byte yang seharusnya tidak boleh sependek itu (tugas Wireshark)',
+      isi: `Di tugas Wireshark aku membedah satu frame berukuran **54 byte**: 14 byte kepala Ethernet, 20 byte kepala IP, dan 20 byte kepala TCP. Aku menulis bahwa seluruh paketnya tertangkap.
+
+Halaman ini menambah dua hal yang waktu itu tidak kusadari:
+
+- Ethernet mensyaratkan frame minimal **64 byte** di kabel. Yang lebih pendek diberi pengisi. Paketku dikirim dari laptop sendiri, jadi Wireshark menangkapnya **sebelum** kartu jaringan menambahkan pengisi.
+- CRC-nya (FCS, 4 byte) juga tidak terlihat. Kartu jaringan yang menghitung dan memeriksanya, dan biasanya tidak meneruskannya ke sistem operasi.
+
+Jadi "54 bytes on wire" di Wireshark adalah apa yang dilihat sistem operasi, bukan apa yang benar-benar lewat.`
+    },
+    {
+      nama: 'Go-Back-N di jalur yang buruk (percobaan untuk catatan ini)',
+      isi: `Aku mengantar 10.000 frame dengan jendela 16 dan mengubah peluang hilangnya.
+
+- Hilang **1 persen**: Go-Back-N mengirim 11.057 frame, Selective Repeat 10.112
+- Hilang **20 persen**: Go-Back-N **41.623**, Selective Repeat **12.574**
+
+Di jalur yang bersih, keduanya hampir sama, jadi Go-Back-N yang sederhana sudah cukup. Di jalur yang buruk, Go-Back-N menghabiskan sebagian besar tenaganya untuk mengirim ulang frame yang sebenarnya sudah sampai. Simulasi ini menganggap ACK tidak pernah hilang.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira Ethernet mengirim ulang frame yang rusak.',
+      kenapa: 'Ethernet hanya membuangnya, tanpa memberi tahu siapa pun.',
+      benar: 'Pengiriman ulang dilakukan TCP, atau oleh Wi-Fi di lapisannya sendiri.'
+    },
+    {
+      salah: 'Memakai CRC untuk memastikan data tidak diubah orang.',
+      kenapa: 'CRC bisa dihitung siapa saja, termasuk oleh yang mengubah datanya.',
+      benar: 'Pakai HMAC atau tanda tangan digital.'
+    },
+    {
+      salah: 'Lupa menambahkan nol sebelum membagi saat menghitung CRC.',
+      kenapa: 'Tempat untuk sisanya belum disediakan, jadi hasilnya salah.',
+      benar: 'Tambahkan nol sebanyak derajat pembangkit, yaitu panjangnya dikurangi satu.'
+    },
+    {
+      salah: 'Memakai jendela Selective Repeat sebesar 2ᵏ − 1.',
+      kenapa: 'Kalau semua ACK hilang, penerima mengira frame lama yang diulang adalah frame baru.',
+      benar: 'Paling besar setengah dari banyaknya nomor urut.'
+    }
+  ],
+  analogi: `Mengirim buku per halaman lewat kurir.
+
+**Stop-and-wait**: kirim satu halaman, tunggu kurir kembali membawa tanda terima, baru kirim halaman kedua. Kurirnya lebih lama di jalan daripada kamu menulis alamatnya.
+**Go-Back-N**: kirim sepuluh kurir beriringan. Kalau halaman 4 hilang, penerima membuang halaman 5 sampai 10 karena urutannya terputus, dan semuanya dikirim ulang.
+**Selective Repeat**: penerima menyimpan halaman 5 sampai 10 di meja, lalu hanya meminta halaman 4. Lebih hemat, tetapi mejanya harus cukup besar.`,
+  latihan: [
+    'Lakukan bit stuffing pada 011111111110. Lalu buang kembali sisipannya.',
+    'Hitung CRC untuk data 101101 dengan pembangkit 1101. Tulis kiriman lengkapnya, lalu buktikan sisanya nol.',
+    'Frame 1.000 byte dikirim lewat jalur 10 Mbps dengan waktu rambat satu arah 5 ms. Hitung efisiensi stop-and-wait, lalu jendela terkecil supaya jalurnya penuh.',
+    'Nomor urut memakai 3 bit. Tunjukkan dengan contoh kenapa jendela Go-Back-N tidak boleh 8.',
+    'Wi-Fi meminta ulang di lapisan data link, sedangkan Ethernet tidak. Jelaskan alasannya dari sisi media.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Datanya: satu 0, sepuluh 1, satu 0. Sisipkan setelah setiap lima angka 1.',
+      jawab: `Data: 0 11111 11111 0
+
+Setelah disisipi: 0 11111 **0** 11111 **0** 0, atau \`01111101111100\`.
+
+Perhatikan sisipan kedua. Walaupun bit berikutnya memang 0, sisipannya tetap ada.
+
+Membuangnya: setiap kali lima angka 1 lewat, buang satu bit sesudahnya. Hasilnya kembali 0 11111 11111 0.`
+    },
+    {
+      petunjuk: 'Derajat pembangkitnya 3, jadi tambahkan tiga nol.',
+      bahasa: 'python',
+      kode: `def bagi(bit, g):
+    b = list(map(int, bit))
+    for i in range(len(b) - len(g) + 1):
+        if b[i]:
+            print("  " + "".join(map(str, b)) + "\\n  " + " " * i + g)
+            for j, x in enumerate(g): b[i + j] ^= int(x)
+    return "".join(map(str, b[1 - len(g):]))
+
+data, g = "101101", "1101"
+sisa = bagi(data + "000", g)
+print("sisa", sisa, "-> kirim", data + sisa)
+print("periksa:"); print("sisa", bagi(data + sisa, g))`,
+      keluaran: `  101101000
+  1101
+  011001000
+   1101
+  000011000
+      1101
+sisa 010 -> kirim 101101010
+periksa:
+  101101010
+  1101
+  011001010
+   1101
+  000011010
+      1101
+sisa 000`,
+      catatan: 'Tiap pasang baris adalah satu langkah: angka saat itu, lalu pembangkit yang di-XOR-kan tepat di bawah angka 1 terdepan.'
+    },
+    {
+      petunjuk: 'Hitung waktu mengirim satu frame dulu. Waktu bolak-baliknya dua kali rambat.',
+      jawab: `Waktu kirim: 8.000 bit / 10 Mbps = **0,8 ms**. Bolak-balik: 10 ms. Satu putaran: 10,8 ms.
+
+Stop-and-wait: 0,8 / 10,8 = **7,4 persen**.
+
+Supaya penuh, pengirim harus terus mengirim selama 10,8 ms: 10,8 / 0,8 = 13,5, jadi jendelanya minimal **14 frame**.`
+    },
+    {
+      petunjuk: 'Bayangkan pengirim mengirim 8 frame, semuanya sampai, tetapi semua ACK-nya hilang.',
+      jawab: `Nomor urutnya 0 sampai 7. Pengirim mengirim frame 0 sampai 7, semuanya diterima. Penerima sekarang menunggu frame **0 yang baru**.
+
+Semua ACK hilang. Pengirim kehabisan waktu, lalu mengirim ulang frame **0 yang lama**. Penerima melihat nomor 0, persis yang ditunggunya, dan menerimanya sebagai data baru. Datanya terduplikasi tanpa ketahuan.
+
+Dengan jendela 7, pengirim hanya mengirim 0 sampai 6. Penerima menunggu nomor 7, jadi frame 0 yang diulang langsung dikenali sebagai yang lama.`
+    },
+    {
+      petunjuk: 'Seberapa sering tiap media merusak data, dan apa ruginya kalau perbaikannya diserahkan ke TCP?',
+      jawab: `**Kabel** sangat jarang rusak. Menambah ACK di setiap frame hanya membuang waktu. Kerusakan yang sangat jarang itu cukup diurus TCP.
+
+**Udara** terganggu microwave, tembok, dan tabrakan dengan perangkat lain. Kehilangan beberapa persen adalah hal biasa. Kalau diserahkan ke TCP, perbaikannya menunggu satu perjalanan penuh ke server, dan TCP mengira jaringannya macet lalu memperlambat kirimannya. Memperbaiki di tempat jauh lebih cepat.
+
+Alasan tambahan: pengirim Wi-Fi tidak bisa mendengar tabrakan saat sedang mengirim. ACK adalah satu-satunya cara untuk mengetahui bahwa kirimannya sampai.`
+    }
+  ]
+});
+
+TOPICS.push({
   id: 'jarkom-ip-subnetting',
   judul: 'Pengalamatan IP & Subnetting',
   kategori: 'jaringan-komputer',
@@ -1743,6 +2517,326 @@ Terakhir, dan ini bukan sekadar catatan kaki: **kendaraan yang lewat gerbang itu
    RFC 5737.
    ------------------------------------------------------------ */
 TOPICS.push({
+  id: 'jarkom-switching',
+  judul: 'Multiplexing, Circuit & Packet Switching',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'multiplexing',
+    'FDM',
+    'TDM',
+    'WDM',
+    'CDM',
+    'circuit switching',
+    'packet switching',
+    'virtual circuit',
+    'frame relay',
+    'ATM',
+    'MPLS',
+    'store and forward'
+  ],
+  ringkas: 'Berbagi satu jalur untuk banyak percakapan: membagi frekuensi, waktu, atau paket, dan harga dari tiap pilihan.',
+  fungsi: `**Tidak mungkin menarik satu kabel untuk setiap pasang orang di dunia. Jadi jalurnya harus dibagi, dan cara membaginya menentukan sifat jaringannya.**
+
+Terpakai di:
+
+- **Internet** — packet switching adalah alasan internet murah dan bisa dipakai bersama
+- **Serat optik** — satu helai membawa puluhan warna cahaya sekaligus
+- **Seluler** — tiap generasi punya cara membagi udara yang berbeda
+- **Memahami kemacetan** — paket mengantre, dan antrean itulah yang kamu rasakan sebagai lambat`,
+  feynman: {
+    inti: `Satu jembatan, banyak orang ingin lewat.
+
+**FDM**: jembatannya dibagi menjadi beberapa lajur. Semua berjalan bersamaan di lajur masing-masing.
+**TDM**: jembatannya satu lajur, dipakai bergiliran. Setiap orang mendapat satu detik.
+**TDM statistik**: giliran hanya diberikan kepada yang memang mau lewat.
+
+**Circuit switching**: kamu memesan satu lajur sepanjang perjalanan. Pasti lancar, tetapi lajurnya kosong saat kamu berhenti makan.
+**Packet switching**: barangmu dibagi ke banyak mobil kecil yang bercampur dengan mobil orang lain. Jalannya terpakai penuh. Kadang macet.`,
+    istilah: [
+      {
+        awam: 'lajur masing-masing',
+        teknis: 'FDM'
+      },
+      {
+        awam: 'bergiliran waktu',
+        teknis: 'TDM'
+      },
+      {
+        awam: 'lajur berwarna cahaya',
+        teknis: 'WDM'
+      },
+      {
+        awam: 'giliran untuk yang butuh saja',
+        teknis: 'multiplexing statistik'
+      },
+      {
+        awam: 'memesan lajur sepanjang jalan',
+        teknis: 'circuit switching'
+      },
+      {
+        awam: 'barang dibagi ke mobil kecil',
+        teknis: 'packet switching'
+      },
+      {
+        awam: 'rute tetap tetapi lajurnya dipakai bersama',
+        teknis: 'virtual circuit'
+      }
+    ],
+    uji: [
+      'Kenapa telepon lama terasa stabil, tetapi mahal?',
+      'Apa yang terjadi kalau semua pengguna internet aktif bersamaan?',
+      'Apa yang harus dilakukan router sebelum meneruskan paket di store-and-forward?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung waktu kirim untuk circuit dan packet switching, dan menjelaskan kenapa memecah pesan membuatnya lebih cepat.',
+    alat: [
+      'Python 3',
+      'Kertas untuk diagram waktu'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar diagram waktunya',
+        isi: 'Tiga jalur, dua router. Sumbu tegaknya waktu.'
+      },
+      {
+        judul: 'Kirim pesan utuh',
+        isi: 'Setiap router harus menerima seluruhnya sebelum meneruskan. Waktunya dikali tiga.'
+      },
+      {
+        judul: 'Pecah menjadi dua paket',
+        isi: 'Saat paket pertama di jalur kedua, paket kedua sudah berjalan di jalur pertama.'
+      },
+      {
+        judul: 'Hitung untuk banyak paket',
+        isi: 'Waktunya (P + jalur − 1) × waktu satu paket.'
+      },
+      {
+        judul: 'Tambahkan kepala paket',
+        isi: 'Paket yang terlalu kecil menjadi boros. Cari ukuran terbaiknya di program.'
+      },
+      {
+        judul: 'Hitung peluang macet',
+        isi: '35 pengguna, masing-masing aktif 10 persen waktu, di jalur yang muat 10 orang.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan kenapa 1.000 paket lebih cepat daripada satu pesan utuh',
+      'Kamu bisa menyebut keempat jenis penundaan',
+      'Kamu bisa menempatkan frame relay, ATM, dan MPLS di antara circuit dan packet'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Cara membagi satu media**
+
+| Cara | Dibagi menurut | Contoh |
+|---|---|---|
+| FDM | frekuensi | radio FM, TV kabel |
+| WDM | panjang gelombang cahaya | serat optik antarkota |
+| TDM sinkron | giliran waktu yang tetap | jalur telepon T1 dan E1 |
+| TDM statistik | giliran sesuai kebutuhan | paket di router |
+| CDM | kode yang berbeda | seluler 3G, GPS |
+| OFDM | banyak frekuensi sempit yang saling tegak lurus | Wi-Fi, 4G, 5G |
+
+Di FDM ada **celah pengaman** di antara kanal supaya tidak saling mengganggu. Di TDM sinkron, giliran milik pengguna yang diam **tetap terbuang**.
+
+E1 berisi 32 kanal × 64 kbps = 2,048 Mbps. Angka 64 kbps berasal dari suara: 8.000 cuplikan per detik × 8 bit.
+
+**Circuit, paket, dan di antaranya**
+
+| Hal | Circuit switching | Datagram | Virtual circuit |
+|---|---|---|---|
+| Persiapan | perlu | tidak | perlu |
+| Rute | tetap | boleh berbeda tiap paket | tetap |
+| Kapasitas | dipesan | dipakai bersama | dipakai bersama, bisa dipesan sebagian |
+| Urutan tiba | terjaga | bisa tertukar | terjaga |
+| Kalau satu router mati | sambungan putus | dicari jalan lain | sambungan putus |
+| Contoh | telepon lama | IP | frame relay, ATM, MPLS |
+
+**Empat penundaan di setiap router**
+
+| Penundaan | Penyebab | Rumus |
+|---|---|---|
+| Pemrosesan | membaca kepala paket | sangat kecil |
+| Antrean | menunggu giliran | bergantung kepadatan |
+| Transmisi | mendorong semua bit ke jalur | L / R |
+| Rambat | perjalanan sinyal | jarak / kecepatan |
+
+Transmisi dan rambat sering tertukar. **Transmisi** bergantung pada ukuran paket dan kecepatan jalur. **Rambat** hanya bergantung pada jarak. Memperbesar jalur ke 10 Gbps tidak membuat server di benua lain lebih dekat.
+
+**Waktu kirim lewat K jalur**
+
+- Pesan utuh: K × L / R
+- Dipecah menjadi P paket: (P + K − 1) × (L / P) / R
+- Circuit: persiapan + L / R, dengan R hanya bagian yang dipesan
+
+**Teknologi WAN**
+
+| Teknologi | Satuan | Ciri |
+|---|---|---|
+| X.25 | paket | memeriksa galat di setiap titik, lambat, sudah ditinggalkan |
+| Frame relay | frame, panjang berubah | pemeriksaan diserahkan ke ujung, ada CIR (kecepatan yang dijanjikan) |
+| ATM | **sel 53 byte** | ukurannya tetap: 5 byte kepala, 48 byte isi |
+| MPLS | paket IP diberi label | router tengah cukup membaca label |
+
+ATM memilih sel kecil supaya suara tidak menunggu lama di belakang paket data yang besar. Harganya, 5 dari 53 byte, atau 9,4 persen, habis untuk kepala. Frame relay dan ATM sudah jarang dipasang baru. Gagasan virtual circuit-nya hidup terus di MPLS.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def tdm(sumber, slot, statistik):
+    sumber, hasil = [list(s) for s in sumber], []
+    while any(sumber) and len(hasil) < slot:
+        for s in sumber:
+            if s: hasil.append(s.pop(0))
+            elif not statistik: hasil.append("-")
+    return "".join(hasil)
+
+s = ["AAAA", "B", "CC"]
+print("sinkron  :", tdm(s, 99, False))
+print("statistik:", tdm(s, 99, True))`,
+      penjelasan: `Di TDM sinkron, giliran B tetap ada walaupun B sudah diam. Tanda \`-\` adalah kapasitas yang terbuang: 5 dari 12 giliran.
+
+Di TDM statistik tidak ada yang terbuang. Tetapi sekarang penerima tidak bisa menebak pemilik data dari urutannya. Setiap potongan harus membawa **alamat**. Itulah asal mula kepala paket.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def penundaan(L_bit, R_bps, jarak_km):
+    return L_bit / R_bps * 1000, jarak_km / 200_000 * 1000      # cahaya di serat: 200.000 km/detik
+
+for nama, R, km in (("10 Mbps, 1 km", 10e6, 1), ("10 Gbps, 1 km", 10e9, 1),
+                    ("10 Mbps, 10.000 km", 10e6, 10_000), ("10 Gbps, 10.000 km", 10e9, 10_000)):
+    t, r = penundaan(12000, R, km)
+    print(f"{nama:<20} transmisi {t:>7.4f} ms, rambat {r:>7.3f} ms")`,
+      penjelasan: `Baris terakhir penting. Untuk jarak 10.000 km, menaikkan kecepatan seribu kali hampir tidak mengubah penundaan satu paket. Sekitar 50 ms satu arah adalah batas fisika.
+
+Karena itu layanan besar mendekatkan isinya lewat CDN, bukan sekadar memperbesar jalur.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import comb
+
+def pesan_utuh(L, R, K):            return K * L / R
+def paket(L, R, K, P, kepala=0):    return (P + K - 1) * (L / P + kepala) / R
+def sirkuit(L, R, bagian, siap):    return siap + L / (R / bagian)
+
+L, R, K = 8_000_000, 2_000_000, 3        # 8 Mbit, 2 Mbps, tiga jalur
+print("Mengirim 8 Mbit lewat 3 jalur 2 Mbps")
+print(f"  pesan utuh              {pesan_utuh(L, R, K):>7.3f} detik")
+print(f"  1.000 paket             {paket(L, R, K, 1000):>7.3f} detik")
+print(f"  sirkuit, 1 dari 8 slot  {sirkuit(L, R, 8, 0.5):>7.3f} detik (persiapan 0,5)")
+
+print("\nTiap paket membawa kepala 40 byte: berapa pecahan terbaik?")
+for P in (1, 10, 100, 224, 1000, 10000):
+    print(f"  {P:>6} paket, isi {L / P / 8:>9.0f} byte: {paket(L, R, K, P, 320):>7.3f} detik")
+terbaik = min(range(1, 20000), key=lambda P: paket(L, R, K, P, 320))
+print("  terbaik:", terbaik, "paket")
+
+print("\nJalur 1 Mbps, tiap pengguna butuh 100 kbps saat aktif, dan aktif 10% waktu")
+print("  sirkuit: tepat 10 pengguna")
+def macet(n, muat=10, p=0.1):
+    return sum(comb(n, k) * p**k * (1 - p)**(n - k) for k in range(muat + 1, n + 1))
+for n in (10, 35, 60, 100):
+    print(f"  paket, {n:>3} pengguna: peluang lebih dari 10 aktif = {macet(n):.4%}")`
+  },
+  output: `Mengirim 8 Mbit lewat 3 jalur 2 Mbps
+  pesan utuh               12.000 detik
+  1.000 paket               4.008 detik
+  sirkuit, 1 dari 8 slot   32.500 detik (persiapan 0,5)
+
+Tiap paket membawa kepala 40 byte: berapa pecahan terbaik?
+       1 paket, isi   1000000 byte:  12.000 detik
+      10 paket, isi    100000 byte:   4.802 detik
+     100 paket, isi     10000 byte:   4.096 detik
+     224 paket, isi      4464 byte:   4.072 detik
+    1000 paket, isi      1000 byte:   4.168 detik
+   10000 paket, isi       100 byte:   5.601 detik
+  terbaik: 224 paket
+
+Jalur 1 Mbps, tiap pengguna butuh 100 kbps saat aktif, dan aktif 10% waktu
+  sirkuit: tepat 10 pengguna
+  paket,  10 pengguna: peluang lebih dari 10 aktif = 0.0000%
+  paket,  35 pengguna: peluang lebih dari 10 aktif = 0.0424%
+  paket,  60 pengguna: peluang lebih dari 10 aktif = 3.4209%
+  paket, 100 pengguna: peluang lebih dari 10 aktif = 41.6844%`,
+  proyek: [
+    {
+      nama: 'Dua belas detik menjadi empat (percobaan untuk catatan ini)',
+      isi: `Mengirim 8 Mbit lewat tiga jalur butuh **12 detik** kalau pesannya utuh, karena setiap router menunggu seluruh isinya. Dipecah menjadi 1.000 paket, waktunya **4,008 detik**, hampir sama dengan melewati satu jalur saja.
+
+Tetapi memecah terus tidak selalu lebih baik. Dengan kepala 40 byte di setiap paket, pecahan terbaiknya **224 paket**. Kalau dipaksa menjadi 10.000 paket, waktunya naik lagi ke 5,601 detik, karena yang dikirim makin banyak berupa alamat.
+
+Bagian terakhir menjelaskan kenapa internet murah. Jalur yang hanya muat 10 pengguna di circuit switching bisa dipakai 35 orang, dengan peluang kelebihan beban hanya sekitar 0,04 persen. Pada 100 pengguna, peluangnya melonjak menjadi sekitar 42 persen. Itulah internet yang melambat di jam sibuk.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyamakan penundaan transmisi dengan penundaan rambat.',
+      kenapa: 'Yang pertama bergantung pada ukuran paket dan kecepatan jalur, yang kedua hanya pada jarak.',
+      benar: 'Transmisi L / R, rambat jarak / kecepatan sinyal.'
+    },
+    {
+      salah: 'Mengira packet switching selalu lebih baik.',
+      kenapa: 'Kalau semua orang aktif terus-menerus, multiplexing statistik tidak menghemat apa pun, dan antreannya memanjang.',
+      benar: 'Packet switching unggul untuk pemakaian yang naik turun.'
+    },
+    {
+      salah: 'Memecah paket sekecil mungkin.',
+      kenapa: 'Setiap paket membawa kepala. Paket yang isinya lebih kecil daripada kepalanya lebih banyak mengirim alamat daripada data.',
+      benar: 'Cari ukuran tengahnya. Ethernet memakai 1.500 byte.'
+    },
+    {
+      salah: 'Mengira virtual circuit sama dengan circuit.',
+      kenapa: 'Rutenya tetap, tetapi jalurnya tetap dipakai bersama, dan paketnya masih bisa mengantre.',
+      benar: 'Yang dipesan adalah rutenya, belum tentu kapasitasnya.'
+    }
+  ],
+  analogi: `Pindahan ke kota lain.
+
+**Circuit**: menyewa satu jalan tol kosong selama sehari. Cepat dan pasti, tetapi mahal, dan jalannya kosong saat kamu istirahat.
+**Datagram**: mengirim barang lewat banyak kurir. Masing-masing memilih jalan sendiri. Ada yang tiba duluan, jadi kotaknya harus dinomori.
+**Virtual circuit**: semua truk mengikuti rute yang sama yang sudah ditentukan, tetapi jalannya tetap dipakai kendaraan lain.`,
+  latihan: [
+    'Pesan 12 Mbit dikirim lewat 4 jalur masing-masing 3 Mbps. Hitung waktunya kalau utuh, dan kalau dipecah menjadi 500 paket. Abaikan kepala dan rambat.',
+    'Empat sumber masing-masing 100 kbps digabung dengan TDM sinkron, 1 bit per giliran, ditambah 1 bit penanda per putaran. Berapa kecepatan jalur keluarnya?',
+    'Sebuah jalur FDM lebarnya 1 MHz. Tiap kanal butuh 90 kHz dengan celah pengaman 10 kHz di antaranya. Berapa kanal yang muat?',
+    'Satu paket IP 1.500 byte dikirim lewat ATM dengan tambahan 8 byte di belakangnya. Berapa sel yang dibutuhkan, dan berapa persen yang benar-benar isi?',
+    'Untuk tiap kebutuhan, pilih circuit, datagram, atau virtual circuit, dan beri alasan: menjelajah web, panggilan darurat, menghubungkan 20 cabang bank.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung waktu satu paket dulu, baru pakai (P + K − 1).',
+      jawab: `**Utuh**: 4 × 12 / 3 = **16 detik**.
+
+**500 paket**: tiap paket 24.000 bit, jadi 24.000 / 3.000.000 = 8 ms. Waktunya (500 + 4 − 1) × 8 ms = **4,024 detik**.`
+    },
+    {
+      petunjuk: 'Dalam satu putaran, berapa bit yang keluar? Berapa putaran per detik?',
+      jawab: `Satu putaran: 4 bit data + 1 bit penanda = 5 bit. Tiap sumber menyumbang 1 bit per putaran, jadi ada 100.000 putaran per detik.
+
+Jalur keluarnya 5 × 100.000 = **500 kbps**. Dari angka itu, 20 persen habis untuk penanda.`
+    },
+    {
+      petunjuk: 'Celah hanya ada di **antara** kanal, jadi jumlahnya satu lebih sedikit.',
+      jawab: `N × 90 + (N − 1) × 10 ≤ 1.000, jadi 100 N ≤ 1.010 dan N = **10 kanal**.
+
+Pemeriksaan: 10 × 90 + 9 × 10 = 990 kHz. Sisa 10 kHz tidak cukup untuk kanal lagi.`
+    },
+    {
+      petunjuk: 'Satu sel membawa 48 byte isi, dan sel terakhir diisi penuh dengan pengisi.',
+      jawab: `Yang dikirim 1.500 + 8 = 1.508 byte. 1.508 / 48 = 31,4, jadi **32 sel**.
+
+Di jalur: 32 × 53 = 1.696 byte. Bagian isinya 1.500 / 1.696 = **88,4 persen**. Hampir 12 persen hilang untuk kepala dan pengisi.`
+    },
+    {
+      petunjuk: 'Tanyakan apakah lalu lintasnya naik turun, dan seburuk apa akibatnya kalau tertunda.',
+      jawab: `- **Menjelajah web**: **datagram**. Pemakaiannya melonjak sesaat lalu diam, dan tidak perlu persiapan.
+- **Panggilan darurat**: secara prinsip **circuit**, karena kapasitasnya terjamin selama panggilan. Jaringan modern memakai paket yang diberi prioritas tertinggi dan kapasitas cadangan.
+- **20 cabang bank**: **virtual circuit**, misalnya MPLS. Rutenya tetap, mutunya bisa dijanjikan, dan tidak perlu menyewa jalur fisik di antara semua cabang. Datanya tetap harus dienkripsi, karena MPLS sendiri tidak mengenkripsi.`
+    }
+  ]
+});
+
+TOPICS.push({
   id: 'jarkom-mikrotik',
   judul: 'Router MikroTik: User, DHCP, NAT & Firewall',
   kategori: 'jaringan-komputer',
@@ -2889,5 +3983,815 @@ Kalau semua kelompok harus berbagi satu switch, rancangannya menjadi VLAN: satu 
     'Jelaskan kenapa switch layer 2 tidak bisa menghubungkan dua VLAN.',
     'Kelas berisi 40 laptop memakai satu access point. Beri tiga perbaikan dan urutkan dari yang termurah.',
     'Kenapa mematikan seluruh ICMP demi keamanan justru merusak jaringan IPv6?'
+  ]
+});
+
+TOPICS.push({
+  id: 'jarkom-qos',
+  judul: 'QoS & Komunikasi Waktu Nyata',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'QoS',
+    'latensi',
+    'jitter',
+    'packet loss',
+    'token bucket',
+    'penjadwalan paket',
+    'DiffServ',
+    'RTP',
+    'VoIP',
+    'bufferbloat'
+  ],
+  ringkas: 'Kenapa panggilan video putus-putus padahal internetnya cepat, dan cara mendahulukan paket yang tidak bisa menunggu.',
+  fungsi: `**Unduhan tidak peduli paketnya terlambat setengah detik. Percakapan peduli.**
+
+Internet memperlakukan semua paket sama. QoS (*Quality of Service*) adalah cara untuk membedakannya.
+
+Terpakai di:
+
+- **Rapat daring dan gim** — keduanya butuh tepat waktu, bukan kecepatan besar
+- **Router rumahan** — pengaturan QoS atau SQM mencegah satu unduhan merusak panggilan semua orang
+- **Kantor dengan telepon IP** — paket suara didahulukan di switch dan router
+- **Merancang aplikasi video** — ukuran penyangga menentukan lancar atau tidaknya`,
+  feynman: {
+    inti: `Kamu mengirim surat ke teman. Surat datang besok atau lusa, tidak masalah.
+
+Sekarang kamu **mengobrol**. Kalau setiap kalimat tiba setengah detik terlambat, kalian saling memotong. Kalau jedanya berubah-ubah, lebih parah lagi.
+
+Ada tiga hal yang berbeda:
+
+- **Latensi**: berapa lama sampai.
+- **Jitter**: seberapa berubah-ubah lamanya.
+- **Kehilangan**: berapa yang tidak sampai.
+
+Untuk melawan jitter, penerima menahan suara sebentar lalu memutarnya dengan jarak yang rata. Seperti menimbun beberapa piring sebelum pesta dimulai, supaya pelayan yang terlambat tidak terasa.`,
+    istilah: [
+      {
+        awam: 'berapa lama sampai',
+        teknis: 'latensi'
+      },
+      {
+        awam: 'seberapa berubah-ubah',
+        teknis: 'jitter'
+      },
+      {
+        awam: 'yang tidak sampai',
+        teknis: 'packet loss'
+      },
+      {
+        awam: 'menimbun sebelum memutar',
+        teknis: 'jitter buffer (playout buffer)'
+      },
+      {
+        awam: 'jalur khusus ambulans',
+        teknis: 'priority queueing'
+      },
+      {
+        awam: 'jatah karcis yang menumpuk',
+        teknis: 'token bucket'
+      },
+      {
+        awam: 'semua diperlakukan sama',
+        teknis: 'best effort'
+      }
+    ],
+    uji: [
+      'Kenapa suara lebih baik memakai UDP daripada TCP?',
+      'Kenapa menambah kapasitas penyangga router bisa membuat panggilan video lebih buruk?',
+      'Apa bedanya token bucket dan leaky bucket?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengukur latensi dan jitter, menghitung aliran yang lolos token bucket, dan menjelaskan pengaruh ukuran jitter buffer.',
+    alat: [
+      'Python 3',
+      '`ping`'
+    ],
+    langkah: [
+      {
+        judul: 'Ukur saat jaringan sepi',
+        isi: 'Jalankan `ping -n 20 8.8.8.8` di Windows, atau `-c 20` di Linux. Catat rata-ratanya dan selisih terbesarnya.'
+      },
+      {
+        judul: 'Ukur saat sibuk',
+        isi: 'Ulangi sambil mengunduh berkas besar. Kalau latensinya melonjak, itulah *bufferbloat*.'
+      },
+      {
+        judul: 'Simulasikan token bucket',
+        isi: 'Jalankan contoh kodenya, lalu ubah kedalaman embernya.'
+      },
+      {
+        judul: 'Ubah jitter buffer',
+        isi: 'Dari 20 ms ke 100 ms. Perhatikan paket yang terlambat dan penundaan totalnya.'
+      },
+      {
+        judul: 'Bandingkan antrean',
+        isi: 'FIFO dan prioritas, dengan beban yang sama.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menyebut target latensi untuk percakapan',
+      'Kamu bisa menjelaskan pertukaran di jitter buffer',
+      'Kamu bisa menjelaskan kenapa prioritas penuh bisa membuat antrean lain kelaparan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Kebutuhan tiap aplikasi**
+
+| Aplikasi | Latensi | Jitter | Kehilangan | Kapasitas |
+|---|---|---|---|---|
+| Panggilan suara | sangat peka | sangat peka | tahan sedikit | kecil |
+| Rapat video | sangat peka | sangat peka | tahan sedikit | sedang |
+| Gim daring | sangat peka | peka | tahan sedikit | kecil |
+| Menonton video | tidak peka | tidak peka, ada penyangga besar | diulang TCP | besar |
+| Unduhan, surel | tidak peka | tidak peka | tidak boleh ada | bebas |
+
+Rekomendasi ITU-T G.114 menyebut sampai **150 ms** satu arah nyaman untuk kebanyakan percakapan. Di atas 400 ms umumnya tidak bisa diterima.
+
+**Empat alat QoS**
+
+1. **Menandai**: memberi label di kepala paket, misalnya DSCP di IP.
+2. **Mengatur laju**: token bucket atau leaky bucket.
+3. **Menjadwalkan**: siapa keluar duluan.
+4. **Mengatur antrean**: membuang paket lebih awal supaya antreannya pendek.
+
+**Leaky bucket dan token bucket**
+
+| Hal | Leaky bucket | Token bucket |
+|---|---|---|
+| Keluaran | selalu rata | boleh melonjak sesaat |
+| Saat diam | tidak menabung | karcis menumpuk sampai penuh |
+| Dua angkanya | laju, ukuran antrean | laju r, kedalaman b |
+
+Dengan token bucket, jumlah data yang lolos dalam t detik paling banyak **b + r × t**.
+
+**Penjadwalan antrean**
+
+| Cara | Aturan | Risikonya |
+|---|---|---|
+| FIFO | yang datang dulu | paket suara tertahan di belakang unduhan |
+| Prioritas penuh | kelas tinggi selalu dulu | kelas rendah bisa kelaparan |
+| Weighted fair queueing | dibagi menurut bobot | lebih rumit |
+
+**Dua rancangan besar**
+
+- **IntServ**: setiap aliran memesan kapasitas dengan RSVP. Janjinya kuat, tetapi setiap router harus mengingat setiap aliran, jadi tidak sanggup sebesar internet.
+- **DiffServ**: paket dibagi ke beberapa kelas. Router cukup melihat labelnya. Inilah yang dipakai di kantor dan jaringan penyedia.
+
+Di internet umum, label itu biasanya **diabaikan** begitu keluar dari jaringanmu.
+
+**Protokol waktu nyata**
+
+| Protokol | Tugasnya |
+|---|---|
+| RTP | membawa suara dan video, dengan nomor urut dan penanda waktu, biasanya di atas UDP |
+| RTCP | laporan mutu: hilang berapa, jitter berapa |
+| SIP | memanggil, menerima, dan menutup panggilan |
+| WebRTC | paket lengkap di browser, memakai RTP yang dienkripsi |
+
+Kenapa bukan TCP? TCP mengirim ulang paket yang hilang dan **menahan** semua paket sesudahnya. Suara yang tiba terlambat sudah tidak berguna. Lebih baik satu suku kata hilang.
+
+**Bufferbloat.** Router dengan penyangga sangat besar jarang membuang paket, jadi TCP terus mempercepat kirimannya, dan antreannya memanjang sampai ratusan milidetik. Obatnya pengelolaan antrean cerdas seperti FQ-CoDel, atau membatasi laju sedikit di bawah kecepatan jalur.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def jitter_rtp(berangkat, tiba):
+    j = 0.0
+    for i in range(1, len(tiba)):
+        d = abs((tiba[i] - tiba[i-1]) - (berangkat[i] - berangkat[i-1]))
+        j += (d - j) / 16
+    return j
+
+kirim = [i * 20 for i in range(200)]
+stabil = [t + 80 for t in kirim]
+goyang = [t + (80 if i % 2 else 50) for i, t in enumerate(kirim)]
+print(f"selalu 80 ms          : jitter {jitter_rtp(kirim, stabil):.1f} ms")
+print(f"bergantian 50 dan 80  : jitter {jitter_rtp(kirim, goyang):.1f} ms")`,
+      penjelasan: `Rumus ini dari RFC 3550, standar RTP. Yang dibandingkan adalah **selisih jarak antarpaket**, jadi jam pengirim dan penerima tidak perlu sama.
+
+Baris pertama latensinya 80 ms tetapi jitternya nol. Baris kedua rata-ratanya lebih cepat, 65 ms, tetapi jitternya mendekati 30 ms dan suaranya lebih buruk. Pembagi 16 menghaluskan angkanya, supaya satu paket yang aneh tidak langsung mengubah semuanya.`
+    },
+    {
+      bahasa: 'python',
+      kode: `import heapq
+
+def layani(paket, prioritas):
+    """paket: (tiba, kelas, lama). Kelas 0 = suara. Hasil: tunggu terlama per kelas."""
+    paket, antre, t, i, tunggu = sorted(paket), [], 0, 0, {0: 0, 1: 0}
+    while i < len(paket) or antre:
+        if not antre: t = max(t, paket[i][0])
+        while i < len(paket) and paket[i][0] <= t:
+            tiba, kelas, lama = paket[i]
+            heapq.heappush(antre, ((kelas if prioritas else 0), tiba, i, kelas, lama)); i += 1
+        _, tiba, _, kelas, lama = heapq.heappop(antre)
+        tunggu[kelas] = max(tunggu[kelas], t - tiba)
+        t += lama
+    return tunggu
+
+suara = [(n * 20, 0, 1) for n in range(20)]
+unduhan = [(100, 1, 12)] * 15                # 15 paket besar datang sekaligus
+for nama, p in (("FIFO", False), ("prioritas", True)):
+    w = layani(suara + unduhan, p)
+    print(f"{nama:<10} suara menunggu paling lama {w[0]:>3} ms, unduhan {w[1]:>3} ms")`,
+      penjelasan: `Beban dan jalurnya sama persis. Yang berubah hanya **urutan**.
+
+Dengan prioritas pun suara masih menunggu. Paket besar yang sudah terlanjur dikirim tidak bisa dipotong di tengah. Itulah alasan ATM memakai sel kecil, dan alasan jalur lambat memecah paket besar.
+
+Unduhannya hanya sedikit lebih lama. Suara memakai kapasitas sangat kecil, jadi mendahulukannya hampir tidak merugikan siapa pun.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+# 1. Token bucket: laju 100 paket/detik, kedalaman ember b
+def token_bucket(datang, laju, b):
+    karcis, lolos, terakhir = b, 0, 0.0
+    for t in datang:
+        karcis = min(b, karcis + (t - terakhir) * laju)
+        terakhir = t
+        if karcis > 0.999999:                    # toleransi pembulatan
+            karcis -= 1; lolos += 1
+    return lolos
+
+lonjakan = [0.0] * 50 + [1.0] * 50                # 50 paket sekaligus, diam 1 detik, 50 lagi
+rata = [i / 100 for i in range(100)]
+print("Dari 100 paket, berapa yang lolos?  (laju 100 per detik)")
+for b in (1, 20, 50):
+    print(f"  ember {b:>2}: datang rata {token_bucket(rata, 100, b):>3}, melonjak {token_bucket(lonjakan, 100, b):>3}")
+
+# 2. Jitter buffer: tiap 20 ms satu paket suara, penundaannya berubah-ubah
+random.seed(8)
+tunda = [40 + random.expovariate(1 / 15) for _ in range(5000)]
+print("\nPenundaan jaringan: rata-rata", round(sum(tunda) / len(tunda)), "ms, paling lama", round(max(tunda)), "ms")
+print("buffer   terlambat   penundaan yang didengar")
+for buffer in (0, 20, 40, 60, 100):
+    putar = 40 + buffer                             # dihitung dari penundaan terpendek
+    telat = sum(d > putar for d in tunda) / len(tunda)
+    print(f"{buffer:>4} ms {telat:>10.2%} {putar:>12} ms")
+
+# 3. Bufferbloat: penyangga router penuh oleh unduhan
+print("\nAntrean penuh di router dengan jalur unggah 10 Mbps")
+for kb in (32, 256, 1024):
+    print(f"  penyangga {kb:>4} KB: semua paket menunggu {kb * 1024 * 8 / 10e6 * 1000:>4.0f} ms")`
+  },
+  output: `Dari 100 paket, berapa yang lolos?  (laju 100 per detik)
+  ember  1: datang rata 100, melonjak   2
+  ember 20: datang rata 100, melonjak  40
+  ember 50: datang rata 100, melonjak 100
+
+Penundaan jaringan: rata-rata 55 ms, paling lama 146 ms
+buffer   terlambat   penundaan yang didengar
+   0 ms    100.00%           40 ms
+  20 ms     25.54%           60 ms
+  40 ms      7.00%           80 ms
+  60 ms      1.96%          100 ms
+ 100 ms      0.08%          140 ms
+
+Antrean penuh di router dengan jalur unggah 10 Mbps
+  penyangga   32 KB: semua paket menunggu   26 ms
+  penyangga  256 KB: semua paket menunggu  210 ms
+  penyangga 1024 KB: semua paket menunggu  839 ms`,
+  proyek: [
+    {
+      nama: 'Ping yang hanya dibaca "berhasil" (Praktikum Jarkom, pertemuan 2)',
+      isi: `Di pertemuan 2, kelompokku menjalankan \`ping google.com\` dari terminal router untuk membuktikan bahwa sudah tersambung ke internet. Di laporannya tertulis bahwa ping juga menunjukkan seberapa cepat responsnya, tetapi angkanya tidak kami bahas.
+
+Padahal keluaran itu sudah memuat bahan QoS: waktu tersingkat, rata-rata, terlama, dan persentase yang hilang. Selisih antara tersingkat dan terlama adalah petunjuk kasar jitter. Sambungan dengan rata-rata 40 ms yang stabil lebih enak untuk panggilan daripada rata-rata 30 ms yang sesekali melonjak ke 200 ms.`
+    },
+    {
+      nama: 'Satu detik kurang (percobaan untuk catatan ini)',
+      isi: `Aku menghitung penundaan di router yang penyangganya penuh. Dengan jalur unggah 10 Mbps, penyangga 1 MB menahan setiap paket **839 ms**. Penyangga 32 KB hanya **26 ms**.
+
+Jadi panggilan video yang rusak saat ada yang mengunggah berkas besar tidak selalu butuh paket internet yang lebih mahal. Kadang yang diperlukan hanya antrean yang lebih pendek.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira internet cepat pasti bagus untuk panggilan video.',
+      kenapa: 'Panggilan hanya butuh beberapa Mbps. Yang merusaknya latensi, jitter, dan kehilangan.',
+      benar: 'Ukur ketiganya, terutama saat jaringannya sibuk.'
+    },
+    {
+      salah: 'Memberi prioritas tertinggi ke semua aplikasi penting.',
+      kenapa: 'Kalau semuanya didahulukan, tidak ada yang didahulukan.',
+      benar: 'Batasi kelas tertinggi untuk yang benar-benar peka waktu, dan beri batas lajunya.'
+    },
+    {
+      salah: 'Memperbesar jitter buffer sampai tidak ada paket yang terlambat.',
+      kenapa: 'Penundaannya bertambah untuk semua kalimat, dan percakapan menjadi saling memotong.',
+      benar: 'Terima sedikit kehilangan, sekitar satu persen, dan sembunyikan dengan pengisi suara.'
+    },
+    {
+      salah: 'Mengira QoS menambah kapasitas.',
+      kenapa: 'QoS hanya mengatur urutan dan jatah. Kalau jalurnya kurang besar untuk semua, tetap ada yang dikorbankan.',
+      benar: 'Pakai QoS untuk melindungi yang peka, dan tambah kapasitas kalau jalurnya selalu penuh.'
+    }
+  ],
+  analogi: `Rumah sakit.
+
+**Best effort**: semua orang mengantre di satu loket. Orang serangan jantung berdiri di belakang orang yang minta surat keterangan.
+**Prioritas**: ada UGD. Yang gawat masuk duluan.
+**Token bucket**: tiap perusahaan mendapat jatah 10 pasien per hari dan boleh menabung sampai 30. Rombongan sesekali masih dilayani, tetapi tidak setiap hari.
+**Jitter buffer**: dokter baru mulai setelah tiga pasien duduk di ruang tunggu, supaya ia tidak menganggur saat ada yang terlambat.`,
+  latihan: [
+    'Token bucket punya laju 2 MB per detik dan kedalaman 5 MB. Jalurnya 10 MB per detik. Berapa lama lonjakan kecepatan penuh bisa berlangsung kalau embernya penuh?',
+    'Suara 64 kbps dikirim setiap 20 ms lewat RTP, UDP, dan IP, dengan kepala total 40 byte. Hitung ukuran isi, ukuran paket, dan laju sebenarnya.',
+    'Penundaan lima paket: 50, 52, 49, 90, 51 ms. Paket mana yang terlambat kalau suara diputar 60 ms setelah dikirim? Berapa penyangga yang diperlukan supaya semuanya tepat waktu, dan apa ruginya?',
+    'Kenapa menonton video di YouTube nyaman memakai TCP, tetapi rapat daring sebaiknya tidak?',
+    'Di rumahmu, setiap ada yang mengunggah video, panggilan orang lain putus-putus. Tulis cara membuktikan penyebabnya dan dua perbaikannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Selama lonjakan, ember terkuras 10 dan terisi 2 pada saat yang sama.',
+      jawab: `Ember berkurang 10 − 2 = 8 MB per detik. 5 / 8 = **0,625 detik**.
+
+Selama itu terkirim 10 × 0,625 = 6,25 MB. Cocok dengan rumus b + r × t = 5 + 2 × 0,625 = 6,25. Setelahnya, lajunya turun menjadi 2 MB per detik.`
+    },
+    {
+      petunjuk: 'Hitung isi untuk 20 ms dulu, lalu ada berapa paket tiap detik.',
+      jawab: `- Isi: 64.000 × 0,02 = 1.280 bit = **160 byte**
+- Paket: 160 + 40 = **200 byte**
+- 50 paket per detik × 200 × 8 = **80 kbps**
+
+Kepalanya menambah 25 persen, belum termasuk kepala Ethernet atau Wi-Fi. Paket yang lebih jarang akan lebih hemat, tetapi menambah penundaan.`
+    },
+    {
+      petunjuk: 'Bandingkan tiap angka dengan 60. Lalu cari angka terbesarnya.',
+      jawab: `Hanya **paket keempat** (90 ms) yang terlambat.
+
+Supaya semuanya tepat waktu, suara harus diputar **90 ms** setelah dikirim, yaitu 30 ms lebih lambat. Ruginya, **semua** paket ikut tertunda, termasuk empat yang sebenarnya sudah siap pada 52 ms.
+
+Untuk satu paket dari lima, mungkin sepadan. Kalau hanya satu dari seratus, lebih baik paket itu dibiarkan hilang dan ditutupi. Aplikasi panggilan mengubah penyangganya terus-menerus mengikuti keadaan jaringan.`
+    },
+    {
+      petunjuk: 'Berapa detik video yang bisa ditimbun lebih dulu di masing-masing?',
+      jawab: `**YouTube** memutar rekaman. Aplikasinya bisa menimbun puluhan detik ke depan, jadi paket yang hilang sempat dikirim ulang tanpa terasa. TCP memberi gambar yang utuh dan mudah melewati firewall.
+
+**Rapat daring** tidak bisa menimbun, karena kalimatnya belum diucapkan. Kalau TCP menahan semua paket demi satu yang hilang, percakapan membeku, lalu terlambat terus. Lebih baik satu potongan suara hilang.
+
+YouTube juga sering memakai QUIC, yang berjalan di atas UDP tetapi tetap mengirim ulang data yang hilang.`
+    },
+    {
+      petunjuk: 'Ukur ping dua kali: saat sepi dan saat mengunggah.',
+      jawab: `**Membuktikan**
+
+1. Jalankan ping terus-menerus ke router, lalu ke 8.8.8.8, saat jaringannya sepi.
+2. Mulai unggahan, dan lihat keduanya lagi.
+3. Kalau ping ke 8.8.8.8 melonjak ratusan milidetik tetapi ping ke router tetap kecil, antreannya ada di jalur keluar. Itu bufferbloat.
+4. Kalau ping ke **router** yang melonjak, masalahnya ada di Wi-Fi.
+
+**Memperbaiki**
+
+- Nyalakan SQM atau FQ-CoDel di router, dengan batas unggah sekitar 90 sampai 95 persen dari kecepatan sebenarnya.
+- Batasi kecepatan unggah di aplikasi videonya, atau jadwalkan malam hari.
+
+Ukur lagi setelah setiap perubahan.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'jarkom-server-dns-web-mail',
+  judul: 'Server DNS, Web & Mail',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'DNS',
+    'zona',
+    'rekaman A',
+    'MX',
+    'CNAME',
+    'TTL',
+    'nginx',
+    'HTTP',
+    'SMTP',
+    'IMAP',
+    'SPF',
+    'DKIM',
+    'DMARC',
+    'administrasi server'
+  ],
+  ringkas: 'Tiga layanan yang membuat sebuah domain hidup: menemukan alamatnya, menampilkan halamannya, dan mengantarkan surelnya.',
+  fungsi: `**Membeli domain baru setengah jalan. Halaman ini tentang membuatnya benar-benar berfungsi.**
+
+Terpakai di:
+
+- **Praktikum Jaringan** — administrasi server web, mail, dan DNS
+- **Menayangkan aplikasimu** — mengarahkan domain ke server adalah pekerjaan DNS
+- **Surel yang selalu masuk spam** — hampir selalu karena SPF, DKIM, atau DMARC belum benar
+- **"Situsnya tidak bisa dibuka"** — cukup tiga perintah untuk tahu lapisan mana yang salah`,
+  feynman: {
+    inti: `Kamu membuka kantor baru.
+
+**DNS** adalah buku telepon kota. Orang tahu nama kantormu, buku telepon memberi tahu alamatnya. Kalau kamu pindah, bukunya harus diperbarui. Salinan lama masih beredar beberapa jam.
+
+**Server web** adalah resepsionis. Orang datang meminta sesuatu, ia mengambilkannya. Satu gedung bisa menampung beberapa perusahaan, dan resepsionis bertanya dulu: "mencari perusahaan yang mana?"
+
+**Server mail** adalah kantor pos. Surat dikirim dari kantor pos ke kantor pos, lalu menunggu di kotakmu sampai kamu ambil. Karena siapa pun bisa menulis nama pengirim palsu di amplop, sekarang ada **stempel resmi** yang bisa diperiksa.`,
+    istilah: [
+      {
+        awam: 'buku telepon',
+        teknis: 'DNS'
+      },
+      {
+        awam: 'salinan lama yang masih beredar',
+        teknis: 'cache dan TTL'
+      },
+      {
+        awam: '"mencari perusahaan yang mana?"',
+        teknis: 'virtual host'
+      },
+      {
+        awam: 'kantor pos ke kantor pos',
+        teknis: 'SMTP'
+      },
+      {
+        awam: 'mengambil surat dari kotak',
+        teknis: 'IMAP atau POP3'
+      },
+      {
+        awam: 'daftar kantor pos yang sah',
+        teknis: 'SPF'
+      },
+      {
+        awam: 'stempel resmi',
+        teknis: 'DKIM'
+      },
+      {
+        awam: 'petunjuk untuk surat palsu',
+        teknis: 'DMARC'
+      }
+    ],
+    uji: [
+      'Kenapa perubahan DNS tidak langsung terlihat oleh semua orang?',
+      'Bagaimana satu alamat IP bisa melayani banyak domain?',
+      'Kenapa alamat pengirim di surel tidak bisa dipercaya begitu saja?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca rekaman DNS, menulis pengaturan dasar web, mengikuti percakapan SMTP, dan menemukan lapisan yang salah.',
+    alat: [
+      '`nslookup` di Windows, atau `dig` di Linux',
+      'Python 3',
+      'Mesin virtual Linux kalau ingin memasang server sungguhan'
+    ],
+    langkah: [
+      {
+        judul: 'Baca rekaman sebuah domain',
+        isi: 'Jalankan `nslookup -type=MX example.com`, lalu ganti dengan A, TXT, dan NS.'
+      },
+      {
+        judul: 'Tulis zona di kertas',
+        isi: 'Domain, server nama, alamat web, dan server surel.'
+      },
+      {
+        judul: 'Atur server web',
+        isi: 'Satu blok server per domain, dengan `server_name` yang tepat.'
+      },
+      {
+        judul: 'Ikuti percakapan SMTP',
+        isi: 'Jalankan contoh kode. Server tiruannya berjalan di komputermu sendiri.'
+      },
+      {
+        judul: 'Tambahkan SPF, DKIM, dan DMARC',
+        isi: 'Mulai DMARC dengan `p=none` dan baca laporannya dulu.'
+      },
+      {
+        judul: 'Periksa dari bawah ke atas',
+        isi: 'Nama, lalu port, lalu jawaban HTTP.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan fungsi A, AAAA, CNAME, MX, NS, dan TXT',
+      'Kamu bisa menyebut urutan percakapan SMTP',
+      'Kamu tahu perintah pertama saat sebuah situs tidak bisa dibuka'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Pengaturan — kenapa begitu',
+  konsep: `**Rekaman DNS**
+
+| Jenis | Isinya | Contoh |
+|---|---|---|
+| A | alamat IPv4 | \`www\` ke 192.0.2.10 |
+| AAAA | alamat IPv6 | \`www\` ke 2001:db8::10 |
+| CNAME | nama lain | \`blog\` ke \`www.contoh.id\` |
+| MX | server surel, dengan urutan | \`10 mail.contoh.id\` |
+| NS | server yang memegang zona ini | \`ns1.contoh.id\` |
+| TXT | teks bebas, dipakai SPF, DKIM, DMARC | \`v=spf1 ...\` |
+| PTR | kebalikannya, dari alamat ke nama | sering diperiksa server surel |
+| SOA | keterangan zona dan nomor serinya | – |
+
+**Mencari sebuah nama**
+
+1. Komputermu bertanya ke **resolver**, biasanya milik penyedia internet atau 8.8.8.8.
+2. Kalau belum punya jawabannya, resolver bertanya ke **root**, lalu ke server **.id**, lalu ke server milik domainnya.
+3. Jawabannya disimpan selama **TTL**.
+
+Sebelum memindahkan server, **turunkan TTL** sehari sebelumnya, misalnya menjadi 300 detik. Setelah selesai, naikkan lagi.
+
+**Dua aturan yang sering dilanggar**
+
+- CNAME tidak boleh berdampingan dengan rekaman lain untuk nama yang sama. Karena itu domain utamanya sendiri tidak bisa memakai CNAME biasa.
+- MX harus menunjuk ke **nama** yang punya rekaman A, bukan ke CNAME atau alamat IP.
+
+**Server web**
+
+- Browser mengirim kepala \`Host\`, dan server memilih blok yang cocok. Untuk HTTPS, nama itu dikirim lebih awal lewat SNI.
+- Server web bisa menyajikan berkas langsung, atau meneruskan ke aplikasimu. Yang kedua disebut *reverse proxy*.
+- Sertifikat HTTPS gratis tersedia dari Let's Encrypt, dan harus diperbarui secara otomatis.
+
+**Perjalanan surel**
+
+| Bagian | Tugas | Port |
+|---|---|---|
+| Aplikasi surel ke server | menyerahkan surat | 587 atau 465 |
+| Server ke server | mengantar, setelah mencari MX | 25 |
+| Mengambil dari kotak | IMAP, suratnya tetap di server | 993 |
+| Mengambil dari kotak | POP3, biasanya dipindahkan | 995 |
+
+**Tiga pelindung surel**
+
+| Nama | Menjawab | Letaknya |
+|---|---|---|
+| SPF | server ini boleh mengirim atas nama domain itu? | TXT di domain |
+| DKIM | isinya masih asli dan ditandatangani domain itu? | kunci publik di DNS |
+| DMARC | kalau gagal, harus diapakan? Laporannya ke mana? | TXT di \`_dmarc\` |
+
+DMARC juga mensyaratkan bahwa domain yang lolos SPF atau DKIM **cocok** dengan domain di baris From yang dibaca orang.
+
+**Memeriksa dari bawah ke atas**
+
+| Pertanyaan | Perintah |
+|---|---|
+| Namanya ketemu? | \`nslookup www.contoh.id\` |
+| Portnya terbuka? | \`Test-NetConnection www.contoh.id -Port 443\` |
+| Servernya menjawab? | \`curl -I https://www.contoh.id\` |
+| Layanannya hidup? | \`systemctl status nginx\` |
+| Apa kata lognya? | \`journalctl -u nginx -n 50\` |
+
+**Pengaman minimum**: jangan izinkan server surelmu meneruskan surat dari siapa saja (*open relay*), batasi siapa yang boleh menyalin zona, tutup port yang tidak dipakai, dan pasang pembaruan.`,
+  logicSyntax: [
+    {
+      bahasa: 'bash',
+      kode: `; berkas zona contoh.id (BIND)
+$TTL 3600
+@     IN SOA ns1.contoh.id. admin.contoh.id. (
+        2026122801 ; nomor seri: naikkan setiap kali berubah
+        3600       ; server kedua memeriksa tiap jam
+        900        ; coba lagi kalau gagal
+        1209600    ; berhenti menjawab setelah dua minggu
+        300 )      ; lama menyimpan jawaban "tidak ada"
+@     IN NS  ns1.contoh.id.
+ns1   IN A   192.0.2.53
+@     IN A   192.0.2.10
+www   IN CNAME contoh.id.
+@     IN MX 10 mail.contoh.id.
+mail  IN A   192.0.2.25
+@     IN TXT "v=spf1 ip4:192.0.2.25 -all"`,
+      penjelasan: `Pengaturan ini ditulis menurut dokumentasi BIND dan **tidak dijalankan** untuk catatan ini. Alamat 192.0.2.x memang khusus untuk contoh.
+
+**Titik di akhir nama sangat penting.** \`mail.contoh.id\` tanpa titik dibaca sebagai \`mail.contoh.id.contoh.id\`. Ini kesalahan nomor satu saat menulis zona.
+
+**Nomor seri** harus naik setiap kali ada perubahan. Kalau lupa, server kedua mengira tidak ada yang baru dan tetap menyajikan data lama. Kebiasaan yang baik: tanggal ditambah nomor urut dua angka.
+
+\`-all\` di SPF berarti selain alamat itu ditolak. Selama masih mencoba, pakai \`~all\`.`
+    },
+    {
+      bahasa: 'bash',
+      kode: `server {
+    listen 80;
+    server_name contoh.id www.contoh.id;
+    return 301 https://contoh.id$request_uri;
+}
+server {
+    listen 443 ssl;
+    server_name contoh.id www.contoh.id;
+    ssl_certificate     /etc/letsencrypt/live/contoh.id/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/contoh.id/privkey.pem;
+
+    root /var/www/contoh;
+    location / { try_files $uri $uri/ =404; }
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}`,
+      penjelasan: `Ini pengaturan nginx, juga tidak dijalankan di sini. Blok pertama hanya memindahkan pengunjung HTTP ke HTTPS.
+
+\`proxy_pass\` meneruskan \`/api/\` ke aplikasi yang mendengarkan di 127.0.0.1. Karena alamat itu hanya bisa dijangkau dari server itu sendiri, aplikasimu tidak pernah terbuka langsung ke internet.
+
+Tanpa \`X-Forwarded-For\`, aplikasimu mengira semua pengunjung berasal dari 127.0.0.1. Setelah mengubah apa pun, jalankan \`nginx -t\` dulu. Perintah itu memeriksa pengaturan tanpa mematikan yang sedang berjalan.`
+    }
+  ],
+  kode: {
+    python: String.raw`import smtplib, socket, socketserver, struct, threading
+from email.message import EmailMessage
+
+ZONA = {("www.contoh.test", 1): ["192.0.2.10"],
+        ("contoh.test", 15): [(20, "cadangan.contoh.test"), (10, "mail.contoh.test")]}
+JENIS = {1: "A", 15: "MX"}
+
+def nama_ke_byte(nama):
+    return b"".join(bytes([len(b)]) + b.encode() for b in nama.split(".")) + b"\0"
+
+def baca_nama(data, i):
+    bagian = []
+    while data[i]:
+        if data[i] >= 192:                                    # penunjuk ke nama yang sudah ditulis
+            bagian.append(baca_nama(data, struct.unpack_from("!H", data, i)[0] & 0x3FFF)[0])
+            return ".".join(bagian), i + 2
+        bagian.append(data[i + 1:i + 1 + data[i]].decode()); i += data[i] + 1
+    return ".".join(bagian), i + 1
+
+class ServerDNS(socketserver.BaseRequestHandler):
+    def handle(self):
+        data, soket = self.request
+        nama, akhir = baca_nama(data, 12)
+        jenis = struct.unpack_from("!H", data, akhir)[0]
+        isi, ada = ZONA.get((nama, jenis), []), any(n == nama for n, _ in ZONA)
+        jawab = struct.pack("!HHHHHH", struct.unpack_from("!H", data)[0],
+                            0x8400 | (0 if ada else 3), 1, len(isi), 0, 0) + data[12:akhir + 4]
+        for x in isi:
+            r = socket.inet_aton(x) if jenis == 1 else struct.pack("!H", x[0]) + nama_ke_byte(x[1])
+            jawab += struct.pack("!HHHIH", 0xC00C, jenis, 1, 300, len(r)) + r
+        soket.sendto(jawab, self.client_address)
+
+def tanya(alamat, nama, jenis):
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM); s.settimeout(3)
+    s.sendto(struct.pack("!HHHHHH", 7, 0x0100, 1, 0, 0, 0) + nama_ke_byte(nama) + struct.pack("!HH", jenis, 1), alamat)
+    d = s.recv(512); s.close()
+    if d[3] & 15 == 3: return "NXDOMAIN (nama tidak ada)"
+    _, i = baca_nama(d, 12); i += 4; hasil = []
+    for _ in range(struct.unpack_from("!H", d, 6)[0]):
+        _, i = baca_nama(d, i)
+        n = struct.unpack_from("!H", d, i + 8)[0]; i += 10
+        hasil.append(socket.inet_ntoa(d[i:i+n]) if jenis == 1
+                     else (struct.unpack_from("!H", d, i)[0], baca_nama(d, i + 2)[0]))
+        i += n
+    return sorted(hasil)
+
+catatan = []
+class ServerSMTP(socketserver.StreamRequestHandler):
+    def balas(self, teks):
+        catatan.append("S: " + teks); self.wfile.write(teks.encode() + b"\r\n")
+    def handle(self):
+        self.balas("220 mail.contoh.test siap")
+        while baris := self.rfile.readline().decode().strip():
+            catatan.append("K: " + baris); kata = baris.upper()
+            if kata.startswith(("EHLO", "HELO", "MAIL")): self.balas("250 OK")
+            elif kata.startswith("RCPT"):
+                self.balas("250 OK" if "@contoh.test>" in baris else "550 bukan domain kami, tidak diteruskan")
+            elif kata == "DATA":
+                self.balas("354 kirim isinya, akhiri dengan titik")
+                while self.rfile.readline() != b".\r\n": pass
+                self.balas("250 diterima")
+            elif kata == "RSET": self.balas("250 OK")
+            elif kata == "QUIT": self.balas("221 selesai"); return
+
+dns = socketserver.UDPServer(("127.0.0.1", 0), ServerDNS)
+smtp = socketserver.ThreadingTCPServer(("127.0.0.1", 0), ServerSMTP)
+for s in (dns, smtp): threading.Thread(target=s.serve_forever, daemon=True).start()
+
+for nama, jenis in (("www.contoh.test", 1), ("contoh.test", 15), ("salah.contoh.test", 1)):
+    print(f"{JENIS[jenis]:<3}{nama:<19}", tanya(dns.server_address, nama, jenis))
+print("Surat diantar ke:", tanya(dns.server_address, "contoh.test", 15)[0][1], "(angka MX terkecil)\n")
+
+m = EmailMessage(); m["From"] = "rina@asal.test"; m["Subject"] = "Halo"; m.set_content("Isi surat")
+with smtplib.SMTP(*smtp.server_address, local_hostname="laptop.test") as k:
+    k.send_message(m, to_addrs=["budi@contoh.test"])
+    try: k.send_message(m, to_addrs=["orang@lain.test"])
+    except smtplib.SMTPRecipientsRefused: pass
+print("\n".join(catatan))
+for s in (dns, smtp): s.shutdown(); s.server_close()`
+  },
+  output: `A  www.contoh.test     ['192.0.2.10']
+MX contoh.test         [(10, 'mail.contoh.test'), (20, 'cadangan.contoh.test')]
+A  salah.contoh.test   NXDOMAIN (nama tidak ada)
+Surat diantar ke: mail.contoh.test (angka MX terkecil)
+
+S: 220 mail.contoh.test siap
+K: ehlo laptop.test
+S: 250 OK
+K: mail FROM:<rina@asal.test>
+S: 250 OK
+K: rcpt TO:<budi@contoh.test>
+S: 250 OK
+K: data
+S: 354 kirim isinya, akhiri dengan titik
+S: 250 diterima
+K: mail FROM:<rina@asal.test>
+S: 250 OK
+K: rcpt TO:<orang@lain.test>
+S: 550 bukan domain kami, tidak diteruskan
+K: rset
+S: 250 OK
+K: QUIT
+S: 221 selesai`,
+  proyek: [
+    {
+      nama: 'ping google.com menguji dua hal sekaligus (Praktikum Jarkom, pertemuan 2)',
+      isi: `Kelompokku membuktikan sambungan internet dengan \`ping google.com\`. Kalau berhasil, sebenarnya **dua** hal sudah terbukti: namanya bisa diterjemahkan, dan alamatnya bisa dijangkau.
+
+Kalau gagal, perintah itu tidak memberi tahu yang mana. Karena itu urutan yang lebih baik: \`ping 8.8.8.8\` dulu. Kalau ini berhasil tetapi \`ping google.com\` gagal, sambungannya sehat dan yang salah adalah DNS. Di MikroTik, biasanya karena server DNS-nya belum diisi.`
+    },
+    {
+      nama: 'Server yang menolak menjadi tukang pos orang lain (percobaan untuk catatan ini)',
+      isi: `Server SMTP di contoh kode kubuat sendiri, dan hanya mendengarkan di 127.0.0.1. Surat untuk \`contoh.test\` diterima. Surat untuk \`lain.test\` dijawab **550**.
+
+Penolakan itu bukan hiasan. Server yang meneruskan surat ke mana saja akan ditemukan pengirim spam, dan alamatnya segera masuk daftar hitam. Perhatikan juga baris \`MAIL FROM\`. Server tiruan ini menerima alamat pengirim apa pun tanpa memeriksanya, dan memang begitulah SMTP aslinya. SPF, DKIM, dan DMARC ditambahkan belakangan untuk menutup lubang itu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Lupa titik di akhir nama di berkas zona.',
+      kenapa: 'Nama tanpa titik dianggap belum lengkap, jadi domainnya ditambahkan sekali lagi.',
+      benar: 'Tulis mail.contoh.id. dengan titik, atau cukup mail.'
+    },
+    {
+      salah: 'Memindahkan server tanpa menurunkan TTL dulu.',
+      kenapa: 'Sebagian pengunjung masih diarahkan ke server lama selama TTL lama belum habis.',
+      benar: 'Turunkan TTL lebih dulu, dan biarkan server lama hidup sampai lalu lintasnya habis.'
+    },
+    {
+      salah: 'Langsung memasang DMARC p=reject.',
+      kenapa: 'Surel sah dari layanan lain, misalnya sistem tagihan, ikut ditolak.',
+      benar: 'Mulai dari p=none, baca laporannya, betulkan, baru perketat.'
+    },
+    {
+      salah: 'Membuka port aplikasi langsung ke internet.',
+      kenapa: 'Aplikasinya harus mengurus HTTPS, batas permintaan, dan serangan sendirian.',
+      benar: 'Dengarkan di 127.0.0.1, dan letakkan nginx di depannya.'
+    }
+  ],
+  analogi: `Membuka warung baru di kota.
+
+Kamu mendaftarkan alamatnya ke peta kota (**DNS**). Orang yang punya peta lama masih datang ke tempat lama beberapa hari (**TTL**).
+Di depan ada pelayan yang menerima tamu (**server web**). Tamu tidak pernah masuk ke dapur, pelayanlah yang menyampaikan pesanan (**reverse proxy**).
+Surat-surat datang lewat kantor pos (**server mail**). Kantor posmu hanya menerima surat untuk alamatmu, dan menolak mengantarkan surat orang asing ke orang asing.`,
+  latihan: [
+    'Tulis rekaman DNS untuk toko.id: web di 192.0.2.80, blog di layanan luar bernama toko.blogku.com, dan surel dengan dua server, utama dan cadangan.',
+    'Situsmu tidak bisa dibuka. nslookup memberi alamat yang benar, Test-NetConnection ke port 443 berhasil, tetapi curl menjawab 502. Lapisan mana yang salah, dan apa yang kamu periksa?',
+    'Urutkan perintah SMTP ini dan beri artinya: DATA, QUIT, EHLO, RCPT TO, MAIL FROM.',
+    'Sebuah domain hanya mengirim surel lewat server 192.0.2.25. Tulis SPF dan DMARC-nya, dimulai dari yang paling aman untuk dicoba.',
+    'Kamu akan memindahkan server besok malam. TTL saat ini 86400. Tulis jadwal langkahnya supaya pengunjung tidak merasakan apa-apa.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Web memakai A, nama luar memakai CNAME, surel memakai MX yang menunjuk ke nama.',
+      jawab: `| Nama | Jenis | Isi |
+|---|---|---|
+| toko.id | A | 192.0.2.80 |
+| www.toko.id | CNAME | toko.id |
+| blog.toko.id | CNAME | toko.blogku.com |
+| toko.id | MX 10 | mail1.toko.id |
+| toko.id | MX 20 | mail2.toko.id |
+| mail1.toko.id | A | 192.0.2.25 |
+| mail2.toko.id | A | 192.0.2.26 |
+
+Angka MX yang **lebih kecil** dicoba lebih dulu. Alamat kedua server surel di sini hanya contoh. Layanan blognya juga harus diberi tahu bahwa ia melayani \`blog.toko.id\`.`
+    },
+    {
+      petunjuk: '502 berarti nginx hidup, tetapi ada yang tidak menjawabnya.',
+      jawab: `DNS benar, portnya terbuka, dan nginx menjawab. Jadi yang salah adalah **aplikasi di belakang nginx**. 502 berarti Bad Gateway.
+
+Yang diperiksa:
+
+1. Apakah aplikasinya hidup? \`systemctl status nama-aplikasi\`
+2. Apakah ia mendengarkan di port yang ditulis di \`proxy_pass\`? \`ss -ltnp\`
+3. Apa kata log nginx? Biasanya tertulis *connection refused* di \`/var/log/nginx/error.log\`.
+4. Apa kata log aplikasinya? Mungkin mati karena basis datanya tidak tersambung.`
+    },
+    {
+      petunjuk: 'Mulai dari perkenalan, lalu amplop, baru isinya.',
+      jawab: `1. \`EHLO\`: memperkenalkan diri dan menanyakan kemampuan server
+2. \`MAIL FROM\`: pengirim di amplop
+3. \`RCPT TO\`: penerima, boleh diulang untuk banyak orang
+4. \`DATA\`: isi surat, diakhiri satu baris berisi titik
+5. \`QUIT\`: selesai
+
+Pengirim di \`MAIL FROM\` dan baris \`From:\` di dalam isi surat boleh **berbeda**. DMARC dibuat untuk memeriksa kecocokan itu.`
+    },
+    {
+      petunjuk: 'Untuk DMARC, mulai dari yang hanya meminta laporan.',
+      jawab: `**SPF**, di \`contoh.id\`: \`v=spf1 ip4:192.0.2.25 ~all\`
+
+**DMARC**, di \`_dmarc.contoh.id\`: \`v=DMARC1; p=none; rua=mailto:laporan@contoh.id\`
+
+\`~all\` menandai pengirim lain sebagai mencurigakan tanpa langsung menolaknya. \`p=none\` tidak mengubah nasib surat, hanya mengirim laporan ke alamat \`rua\`.
+
+Setelah beberapa minggu laporannya bersih, ubah SPF menjadi \`-all\`, lalu DMARC menjadi \`p=quarantine\`, dan terakhir \`p=reject\`. Pasang DKIM juga, karena SPF gagal saat surat diteruskan oleh server lain.`
+    },
+    {
+      petunjuk: '86400 detik adalah 24 jam. Kapan TTL harus diturunkan supaya semua salinan lama sudah habis?',
+      jawab: `1. **Malam ini, minimal 24 jam sebelumnya**: turunkan TTL menjadi 300. Salinan lama masih membawa TTL 86400, jadi harus ditunggu habis.
+2. **Besok siang**: siapkan server baru, salin datanya, lalu uji lewat berkas hosts di laptopmu tanpa mengubah DNS.
+3. **Besok malam**: hentikan penulisan data di server lama, salin perubahan terakhir, lalu ubah rekaman A.
+4. **Lima menit kemudian**: periksa dari beberapa jaringan yang berbeda.
+5. **Beberapa hari**: biarkan server lama hidup, sebaiknya meneruskan permintaan ke server baru. Sebagian resolver tidak menaati TTL.
+6. **Setelah stabil**: naikkan TTL kembali, lalu matikan server lama.
+
+Kalau penulisan data tidak dihentikan di langkah 3, pesanan yang masuk ke server lama bisa tertinggal.`
+    }
   ]
 });

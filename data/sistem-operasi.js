@@ -34,6 +34,347 @@
    ============================================================ */
 
 TOPICS.push({
+  id: 'so-kernel-syscall',
+  judul: 'Kernel, System Call & Struktur Sistem Operasi',
+  kategori: 'sistem-operasi',
+  tag: [
+    'kernel',
+    'system call',
+    'mode kernel',
+    'mode pengguna',
+    'monolitik',
+    'mikrokernel',
+    'trap',
+    'errno',
+    'UNIX',
+    'Linux',
+    'Windows'
+  ],
+  ringkas: 'Batas antara program biasa dan inti sistem operasi, dan satu-satunya pintu resmi untuk melewatinya.',
+  fungsi: `**Setiap kali programmu membaca berkas, mencetak teks, atau membuka koneksi, ia sebenarnya meminta tolong kepada kernel.**
+
+Program biasa tidak boleh menyentuh disk, layar, atau memori program lain. Kalau boleh, satu program yang salah bisa merusak seluruh komputer.
+
+Terpakai di:
+
+- **Memahami pesan galat** — "Permission denied" dan "No such file" adalah jawaban kernel
+- **Membuat program cepat** — setiap permintaan ke kernel punya biaya
+- **Keamanan** — serangan paling berbahaya adalah yang berhasil masuk ke mode kernel
+- **Semua topik lain di mata kuliah ini** — penjadwalan, memori, dan berkas dikerjakan di dalam kernel`,
+  feynman: {
+    inti: `Bayangkan bank. Uangnya ada di ruang belakang. Nasabah tidak boleh masuk ke sana.
+
+Kamu mengisi formulir, menyerahkannya di loket, lalu menunggu. Petugas memeriksa: rekeningnya ada? Kamu berhak? Baru ia mengambilkan uangnya.
+
+**Ruang belakang** adalah mode kernel. **Ruang tunggu** adalah mode pengguna. **Loket** adalah system call.
+
+Kenapa tidak langsung masuk saja supaya cepat? Karena satu orang yang ceroboh bisa mengacaukan uang semua orang. Lewat loket memang lebih lama, jadi orang pintar tidak datang seratus kali untuk mengambil seribu rupiah. Ia datang sekali untuk seratus ribu.`,
+    istilah: [
+      {
+        awam: 'ruang belakang bank',
+        teknis: 'mode kernel'
+      },
+      {
+        awam: 'ruang tunggu nasabah',
+        teknis: 'mode pengguna (user mode)'
+      },
+      {
+        awam: 'loket',
+        teknis: 'system call'
+      },
+      {
+        awam: 'memencet bel loket',
+        teknis: 'trap'
+      },
+      {
+        awam: 'kode alasan penolakan',
+        teknis: 'errno'
+      },
+      {
+        awam: 'semua petugas di satu ruangan',
+        teknis: 'kernel monolitik'
+      },
+      {
+        awam: 'petugas di ruangan terpisah',
+        teknis: 'mikrokernel'
+      }
+    ],
+    uji: [
+      'Apa yang terjadi kalau program biasa mencoba menulis langsung ke memori milik program lain?',
+      'Kenapa menulis 100.000 huruf satu per satu lebih lambat daripada sekaligus?',
+      'Kenapa driver yang salah bisa menjatuhkan seluruh komputer di kernel monolitik?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menunjuk system call di balik perintah sehari-hari, membaca kode galatnya, dan menjelaskan kenapa penyangga mempercepat program.',
+    alat: [
+      'Python 3',
+      'gcc',
+      'Linux dengan strace, kalau ada'
+    ],
+    langkah: [
+      {
+        judul: 'Tebak dulu permintaannya',
+        isi: 'Untuk perintah `cp a.txt b.txt`, tulis apa saja yang harus diminta ke kernel: buka, baca, buat, tulis, tutup.'
+      },
+      {
+        judul: 'Jalankan contoh kode Python',
+        isi: 'Perhatikan jumlah permintaan tulis saat penyangganya diperbesar.'
+      },
+      {
+        judul: 'Pancing galat',
+        isi: 'Buka berkas yang tidak ada, lalu buat folder yang sudah ada. Catat nama kode galatnya.'
+      },
+      {
+        judul: 'Lihat system call yang sebenarnya',
+        isi: 'Di Linux, jalankan `strace -c ls`. Tabelnya menunjukkan berapa kali tiap system call dipanggil.'
+      },
+      {
+        judul: 'Bandingkan',
+        isi: 'Jalankan `strace -c` untuk program yang mencetak per huruf dan yang mencetak sekaligus.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menyebut minimal lima system call dan gunanya',
+      'Kamu bisa menjelaskan urutan kejadian dari `write()` sampai kembali ke program',
+      'Kamu bisa membedakan fungsi pustaka dan system call'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Dua mode prosesor**
+
+| Mode | Boleh apa | Siapa |
+|---|---|---|
+| Kernel | semua instruksi, semua memori | inti sistem operasi, sebagian besar driver |
+| Pengguna | hanya memorinya sendiri | semua aplikasi, termasuk yang dijalankan admin |
+
+Pembatasnya adalah **perangkat keras**, bukan kesepakatan. Kalau program di mode pengguna menjalankan instruksi terlarang, prosesor menolak dan melapor ke kernel. Program itu biasanya dihentikan.
+
+\`root\` atau Administrator bukan mode kernel. Keduanya tetap memakai loket yang sama, hanya izinnya lebih luas.
+
+**Perjalanan satu system call**
+
+1. Program menaruh **nomor** permintaan dan isinya di register. Di Linux x86-64, \`write\` bernomor 1.
+2. Instruksi khusus dijalankan. Prosesor pindah ke mode kernel, di alamat yang sudah ditentukan kernel.
+3. Kernel **memeriksa** semuanya: izinnya, alamatnya, ukurannya.
+4. Pekerjaannya dilakukan. Kalau harus menunggu, prosesnya ditidurkan dan CPU diberikan ke proses lain.
+5. Hasilnya ditaruh di register, prosesor kembali ke mode pengguna.
+
+**Kelompok system call**
+
+| Kelompok | UNIX dan Linux | Windows |
+|---|---|---|
+| Proses | \`fork\`, \`execve\`, \`wait4\`, \`exit\` | \`CreateProcess\`, \`ExitProcess\` |
+| Berkas | \`open\`, \`read\`, \`write\`, \`close\` | \`CreateFile\`, \`ReadFile\`, \`WriteFile\` |
+| Memori | \`mmap\`, \`brk\` | \`VirtualAlloc\` |
+| Komunikasi | \`pipe\`, \`shmget\`, \`socket\` | \`CreatePipe\`, \`CreateFileMapping\` |
+| Izin | \`chmod\`, \`chown\` | \`SetFileSecurity\` |
+
+Yang di kolom Windows sebenarnya fungsi pustaka resmi (Windows API). Nomor system call di bawahnya boleh berubah antarversi, jadi program tidak memanggilnya langsung.
+
+**Fungsi pustaka bukan system call.** \`printf\` menyusun teks di memori, lalu sesekali memanggil \`write\`. \`strlen\` tidak memanggil kernel sama sekali.
+
+**Tiga jalan masuk ke kernel**
+
+- **System call**: diminta oleh program.
+- **Exception**: program melakukan kesalahan, misalnya membagi dengan nol, atau halaman memorinya belum ada.
+- **Interupsi**: perangkat keras memberi tahu sesuatu, misalnya tombol ditekan atau waktu habis.
+
+**Struktur kernel**
+
+| Struktur | Isinya | Kelebihan | Kekurangan | Contoh |
+|---|---|---|---|---|
+| Monolitik | semua layanan di mode kernel | cepat | satu driver rusak, semuanya bisa jatuh | Linux, UNIX lama |
+| Berlapis | tiap lapis hanya memakai lapis di bawahnya | rapi, mudah diperiksa | sulit membagi lapisnya | THE |
+| Mikrokernel | hanya IPC, penjadwalan, dan dasar memori | tahan rusak, mudah diganti | lebih banyak perpindahan mode | MINIX 3, QNX, seL4 |
+| Hibrida | gagasan mikrokernel, tetapi banyak layanan tetap di kernel | kompromi | tetap besar | Windows NT, XNU (macOS) |
+
+Linux monolitik, tetapi punya **modul**: driver bisa dimasukkan dan dikeluarkan saat berjalan. Modul tetap berjalan di mode kernel, jadi risikonya sama.
+
+**Beberapa sistem operasi sekilas**
+
+| Sistem | Ciri |
+|---|---|
+| MS-DOS | satu tugas, tanpa pemisahan mode, program boleh menyentuh perangkat langsung |
+| UNIX | banyak pengguna, "semua adalah berkas", alat kecil yang disambung |
+| AIX | UNIX buatan IBM untuk server |
+| Linux | kernel mirip UNIX yang ditulis dari awal, sumbernya terbuka |
+| OS/2 | penerus DOS dari IBM dan Microsoft, sudah dihentikan |
+| Windows NT | dirancang baru dengan mode terpisah, menjadi dasar Windows sekarang |
+| z/OS | mainframe, mengutamakan keandalan dan pekerjaan besar bersamaan |`,
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`#include <stdio.h>
+#include <string.h>
+#include <unistd.h>
+
+int main(void) {
+    printf("ditulis pertama lewat printf\n");
+    const char *s = "ditulis kedua lewat write\n";
+    if (write(1, s, strlen(s)) < 0) return 1;
+    return 0;
+}`,
+      penjelasan: `Saat keluarannya disimpan ke berkas atau disambung ke program lain, urutannya **terbalik**. Baris \`write\` muncul lebih dulu.
+
+\`printf\` hanya menaruh teksnya di penyangga milik program. Isinya baru dikirim saat penyangganya penuh atau program selesai. \`write\` langsung menuju kernel.
+
+Di terminal, penyangga biasanya dikosongkan tiap baris, jadi urutannya terlihat normal. Karena itu kesalahan seperti ini baru muncul saat keluarannya dialihkan. Obatnya: jangan mencampur keduanya, atau panggil \`fflush(stdout)\` dulu.`
+    },
+    {
+      bahasa: 'bash',
+      kode: `strace -c ls                       # ringkasan: system call apa, berapa kali
+strace -e trace=openat,read cat a.txt   # hanya yang berhubungan dengan berkas`,
+      penjelasan: `\`strace\` menampilkan setiap system call yang dilakukan sebuah program. Alat ini hanya ada di Linux, jadi perintahnya **tidak dijalankan** untuk catatan ini.
+
+Gunanya besar saat sebuah program gagal tanpa penjelasan. Kamu bisa melihat berkas mana yang ia cari dan apa jawaban kernelnya, misalnya \`ENOENT\` untuk berkas yang tidak ada.`
+    }
+  ],
+  kode: {
+    python: String.raw`import errno, io, os, tempfile
+
+class Kernel(io.RawIOBase):
+    """Meniru loket: setiap pemanggilan write dihitung satu system call."""
+    def __init__(self):
+        self.panggilan = self.byte = 0
+    def writable(self):
+        return True
+    def write(self, data):
+        self.panggilan += 1
+        self.byte += len(data)
+        return len(data)
+
+print("Menulis 100.000 huruf, satu per satu")
+print("penyangga   system call")
+for ukuran in (0, 64, 4096, 8192):
+    k = Kernel()
+    f = k if ukuran == 0 else io.BufferedWriter(k, ukuran)
+    for _ in range(100_000):
+        f.write(b"x")
+    f.flush()
+    assert k.byte == 100_000
+    print(f"{ukuran:>9}   {k.panggilan:>11}")
+
+print("\nJawaban kernel saat menolak (sungguhan)")
+def coba(nama, f):
+    try:
+        f(); print(f"  {nama:<36} berhasil")
+    except OSError as e:
+        print(f"  {nama:<36} {errno.errorcode[e.errno]}")
+
+with tempfile.TemporaryDirectory() as d:
+    j = lambda *a: os.path.join(d, *a)
+    coba("buat folder", lambda: os.mkdir(j("data")))
+    coba("buat folder yang sama lagi", lambda: os.mkdir(j("data")))
+    coba("buka berkas yang tidak ada", lambda: os.open(j("hilang.txt"), os.O_RDONLY))
+    open(j("data", "isi.txt"), "w").close()
+    coba("hapus folder yang masih berisi", lambda: os.rmdir(j("data")))
+    fd = os.open(j("data", "isi.txt"), os.O_RDONLY); os.close(fd)
+    coba("baca lewat nomor yang sudah ditutup", lambda: os.read(fd, 1))`
+  },
+  output: `Menulis 100.000 huruf, satu per satu
+penyangga   system call
+        0        100000
+       64          1563
+     4096            25
+     8192            13
+
+Jawaban kernel saat menolak (sungguhan)
+  buat folder                          berhasil
+  buat folder yang sama lagi           EEXIST
+  buka berkas yang tidak ada           ENOENT
+  hapus folder yang masih berisi       ENOTEMPTY
+  baca lewat nomor yang sudah ditutup  EBADF`,
+  proyek: [
+    {
+      nama: '"Access is denied" di Praktikum Sistem Operasi, Bab 2',
+      isi: `Di Bab 2 aku memberi sebuah folder atribut baca-saja dengan \`attrib +r\`, lalu menjalankan \`rd\`. Jawabannya **Access is denied**. Setelah atributnya dicabut, jawabannya berganti menjadi **The directory is not empty**.
+
+Waktu itu kucatat sebagai hasil latihan. Sekarang terlihat urutannya: \`rd\` tidak menghapus apa pun sendiri. Ia meminta ke kernel, dan kernel menolak dua kali dengan dua alasan yang berbeda. Penolakan kedua baru muncul setelah yang pertama selesai. Contoh kode di halaman ini memancing penolakan yang sama, dan namanya \`ENOTEMPTY\`.`
+    },
+    {
+      nama: 'Tiga belas kali, bukan seratus ribu (percobaan untuk catatan ini)',
+      isi: `Aku menulis 100.000 huruf satu per satu dan menghitung berapa kali loketnya dipanggil. Tanpa penyangga **100.000** kali. Dengan penyangga 8.192 byte cukup **13** kali. Datanya sama persis.
+
+Inilah yang dikerjakan \`printf\`, \`BufferedWriter\`, dan \`System.out\` dengan penyangga, tanpa pernah memberitahumu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira root berjalan di mode kernel.',
+      kenapa: 'Program milik root tetap di mode pengguna dan tetap memakai system call. Yang berbeda hanya hasil pemeriksaan izinnya.',
+      benar: 'Mode adalah keadaan prosesor, root adalah identitas pengguna.'
+    },
+    {
+      salah: 'Menganggap printf adalah system call.',
+      kenapa: 'printf fungsi pustaka C. Ia menyusun teks dan menyimpannya dulu di penyangga.',
+      benar: 'System call-nya write, yang dipanggil printf saat perlu.'
+    },
+    {
+      salah: 'Mengabaikan nilai kembalian read dan write.',
+      kenapa: 'Keduanya boleh memproses lebih sedikit daripada yang diminta, dan bisa gagal. Data hilang tanpa pesan.',
+      benar: 'Periksa hasilnya, dan ulangi untuk sisanya.'
+    },
+    {
+      salah: 'Menyebut Ubuntu atau Debian sebagai kernel.',
+      kenapa: 'Kernelnya Linux. Ubuntu dan Debian adalah distribusi: kernel ditambah pustaka, alat, dan aplikasi.',
+      benar: 'Periksa kernelnya dengan uname -r, distribusinya dengan cat /etc/os-release.'
+    }
+  ],
+  analogi: `Dapur restoran. Pelanggan (program) tidak boleh masuk dapur (kernel). Pesanan ditulis di kertas dan diserahkan ke jendela kecil (system call).
+
+**Monolitik**: semua koki di satu dapur besar. Cepat, karena tinggal berteriak. Kalau satu kompor meledak, seluruh dapur berhenti.
+
+**Mikrokernel**: tiap koki punya ruangan sendiri, dan mereka berkirim kertas lewat petugas. Satu kompor meledak, ruangan lain tetap memasak. Harganya, kertas bolak-balik terus.`,
+  latihan: [
+    'Tulis urutan system call yang kira-kira terjadi saat menjalankan cp a.txt b.txt di Linux.',
+    'Kelompokkan mana yang butuh kernel dan mana yang tidak: menghitung akar, membaca jam, mengurutkan array, membuat thread, menyambung dua string.',
+    'Program menulis 1 MB dengan penyangga 4 KB. Berapa kali write dipanggil? Berapa kalau penyangganya 64 KB?',
+    'Sebuah driver kartu suara mengakses alamat memori yang salah. Bandingkan akibatnya di kernel monolitik dan di mikrokernel.',
+    'Kenapa MS-DOS tidak bisa melindungi dirinya dari program yang salah?'
+  ],
+  kunci: [
+    {
+      petunjuk: `Berkas sumber dibaca berulang sampai habis. Apa jawaban \`read\` saat berkasnya habis?`,
+      jawab: `1. \`openat("a.txt", baca)\`: kernel memeriksa keberadaan dan izinnya, lalu memberi nomor berkas.
+2. \`openat("b.txt", tulis, buat, kosongkan)\`
+3. \`read\` lalu \`write\`, diulang sampai \`read\` mengembalikan **0**, yang berarti sudah habis.
+4. \`close\` untuk keduanya.
+5. \`exit\`
+
+Di sekitarnya masih ada yang lain: shell memanggil \`fork\` dan \`execve\` untuk menjalankan \`cp\`, dan \`cp\` membaca keterangan berkasnya dulu. Versi \`cp\` yang baru juga bisa memakai \`copy_file_range\`, sehingga datanya disalin di dalam kernel tanpa mampir ke program.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah ia menyentuh sesuatu di luar memori proses sendiri?',
+      jawab: `**Butuh kernel**: membuat thread, dan pada dasarnya membaca jam, karena waktu dipegang kernel.
+
+**Tidak butuh**: menghitung akar, mengurutkan array, dan menyambung string. Semuanya hanya hitungan di memori sendiri. Kalau menyambung string butuh memori tambahan, sesekali pustakanya meminta ke kernel.
+
+Catatan menarik: di Linux, membaca jam sangat sering dipakai, jadi kernel menaruh datanya di halaman memori yang boleh dibaca semua proses (vDSO). Biasanya tidak ada perpindahan mode sama sekali.`
+    },
+    {
+      petunjuk: '1 MB = 1.024 KB. Bagi dengan ukuran penyangganya.',
+      jawab: `- Penyangga 4 KB: 1.024 / 4 = **256 kali**
+- Penyangga 64 KB: 1.024 / 64 = **16 kali**
+
+Selisih 256 dan 16 jauh lebih kecil manfaatnya daripada selisih satu juta dan 256. Setelah cukup besar, memperbesar penyangga hampir tidak terasa lagi, sedangkan memorinya terus bertambah.`
+    },
+    {
+      petunjuk: 'Tanyakan: driver itu berjalan di mode apa, dan memori siapa yang bisa ia rusak?',
+      jawab: `**Monolitik**: driver berjalan di mode kernel dengan akses ke seluruh memori. Ia bisa merusak data bagian lain, dan sistem biasanya dihentikan dengan sengaja (*kernel panic* atau *blue screen*) supaya kerusakannya tidak sampai ke disk.
+
+**Mikrokernel**: driver adalah proses biasa di mode pengguna. Perangkat keras menolak akses yang salah, dan hanya proses driver itu yang mati. Suaranya hilang sebentar, lalu drivernya dijalankan ulang.`
+    },
+    {
+      petunjuk: 'Ingat siapa yang menjaga batas antara program dan kernel.',
+      jawab: `Penjaganya adalah **prosesor**, lewat pemisahan mode. MS-DOS berjalan di *real mode* prosesor 8086, dan mode itu tidak punya pemisahan mode maupun perlindungan memori.
+
+Akibatnya program boleh menulis ke alamat mana pun, termasuk memori milik DOS, dan boleh memerintah perangkat secara langsung. DOS tidak punya cara untuk mencegahnya, bahkan untuk mengetahuinya.`
+    }
+  ]
+});
+
+TOPICS.push({
   id: 'so-proses-thread',
   judul: 'Proses & Thread',
   kategori: 'sistem-operasi',
@@ -816,6 +1157,379 @@ Terakhir, jalan keluar yang paling elegan: **beri setiap petugas papan tulisnya 
 });
 
 TOPICS.push({
+  id: 'so-ipc',
+  judul: 'Komunikasi Antarproses (IPC)',
+  kategori: 'sistem-operasi',
+  tag: [
+    'IPC',
+    'pipe',
+    'named pipe',
+    'shared memory',
+    'message queue',
+    'socket',
+    'sinyal',
+    'komunikasi antarproses'
+  ],
+  ringkas: 'Cara dua proses yang memorinya terpisah saling bertukar data: pipa, memori bersama, pesan, dan soket.',
+  fungsi: `**Proses sengaja dipisahkan supaya aman. IPC adalah jembatan resmi di antara mereka.**
+
+Terpakai di:
+
+- **Tanda pipa di terminal** — \`cat log.txt | grep galat | wc -l\` adalah tiga proses yang disambung
+- **Browser** — tiap tab bisa menjadi proses sendiri dan melapor ke proses utama
+- **Aplikasi dan basis datanya** — keduanya proses berbeda yang berbicara lewat soket
+- **Python** — \`multiprocessing\` memakai semua cara di halaman ini`,
+  feynman: {
+    inti: `Dua orang bekerja di dua kamar yang terkunci. Bagaimana mereka bertukar informasi?
+
+**Pipa**: ada selang di dinding. Yang satu memasukkan kelereng, yang lain menerimanya dengan urutan yang sama. Satu arah.
+
+**Memori bersama**: dinding di antara mereka diberi jendela dengan satu papan tulis. Keduanya bisa membaca dan menulis langsung. Sangat cepat, tetapi kalau menulis bersamaan hasilnya berantakan. Mereka perlu aturan giliran.
+
+**Pesan**: ada kotak surat. Setiap surat utuh, tidak tercampur dengan surat lain.
+
+**Soket**: telepon. Lebih repot dipasang, tetapi lawan bicaranya boleh berada di gedung lain.
+
+**Sinyal**: mengetuk dinding. Tidak membawa isi, hanya "hei, perhatikan".`,
+    istilah: [
+      {
+        awam: 'selang satu arah',
+        teknis: 'pipe'
+      },
+      {
+        awam: 'selang yang punya nama',
+        teknis: 'named pipe (FIFO)'
+      },
+      {
+        awam: 'papan tulis di jendela',
+        teknis: 'shared memory'
+      },
+      {
+        awam: 'aturan giliran memakai papan',
+        teknis: 'semaphore atau mutex'
+      },
+      {
+        awam: 'kotak surat',
+        teknis: 'message queue'
+      },
+      {
+        awam: 'telepon',
+        teknis: 'socket'
+      },
+      {
+        awam: 'mengetuk dinding',
+        teknis: 'sinyal'
+      }
+    ],
+    uji: [
+      'Kenapa memori bersama paling cepat, dan apa harganya?',
+      'Kenapa pembaca pipa bisa menunggu selamanya kalau penulisnya lupa menutup ujungnya?',
+      'Cara mana yang tetap bisa dipakai kalau kedua proses berada di komputer berbeda?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyambung dua proses dengan pipa, memori bersama, dan soket, lalu memilih yang cocok.',
+    alat: [
+      'Python 3',
+      'Terminal Linux atau Git Bash'
+    ],
+    langkah: [
+      {
+        judul: 'Mulai dari pipa di terminal',
+        isi: `Jalankan \`printf 'b\\na\\nb\\n' | sort | uniq -c\`. Ada tiga proses yang berjalan bersamaan.`
+      },
+      {
+        judul: 'Buat pipa dari program',
+        isi: 'Jalankan proses anak, kirim beberapa baris ke masukannya, tutup, lalu baca hasilnya.'
+      },
+      {
+        judul: 'Coba memori bersama',
+        isi: 'Buat satu blok memori, lalu biarkan empat proses menambah angka yang sama.'
+      },
+      {
+        judul: 'Lepaskan kuncinya',
+        isi: 'Hapus `with kunci` dan jalankan beberapa kali. Hasilnya bisa kurang, dan bisa berbeda tiap kali.'
+      },
+      {
+        judul: 'Pakai antrean pesan',
+        isi: 'Kirim pekerjaan lewat Queue, terima hasilnya lewat Queue yang lain.'
+      },
+      {
+        judul: 'Pakai soket',
+        isi: 'Buat server kecil di 127.0.0.1 dan hubungi dari proses lain.'
+      }
+    ],
+    cek: [
+      'Proses anak berhenti sendiri setelah pipanya ditutup',
+      'Hasil penjumlahan di memori bersama selalu tepat saat memakai kunci',
+      'Kamu bisa menyebut satu kelebihan dan kekurangan tiap cara'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Dua model besar**
+
+| Hal | Memori bersama | Pertukaran pesan |
+|---|---|---|
+| Cara kerja | halaman memori yang sama dipetakan ke dua proses | data disalin lewat kernel |
+| Peran kernel | hanya saat menyiapkan | setiap kali mengirim |
+| Kecepatan | tertinggi untuk data besar | ada biaya menyalin |
+| Sinkronisasi | **harus diatur sendiri** | sudah termasuk |
+| Beda komputer | tidak bisa | bisa, lewat soket |
+
+**Perbandingan cara**
+
+| Cara | Arah | Batas pesan | Hubungan proses |
+|---|---|---|---|
+| Pipe | satu arah | tidak ada, berupa aliran byte | biasanya induk dan anak |
+| Named pipe | satu arah di UNIX | tidak ada | siapa saja yang tahu namanya |
+| Message queue | dua arah | ada, tiap pesan utuh | siapa saja yang berhak |
+| Shared memory | bebas | tidak ada | siapa saja yang berhak |
+| Socket | dua arah | TCP tidak ada, UDP ada | boleh beda komputer |
+| Sinyal | satu arah | hanya nomor | proses yang diizinkan |
+
+**Perilaku pipa yang wajib dihafal**
+
+- Pipa punya penyangga terbatas. Kalau **penuh**, penulis menunggu.
+- Kalau **kosong**, pembaca menunggu.
+- Pembaca menerima tanda akhir (EOF) hanya setelah **semua** ujung tulisnya ditutup.
+- Menulis ke pipa yang pembacanya sudah pergi menghasilkan galat. Di UNIX, prosesnya mendapat sinyal \`SIGPIPE\`.
+
+**Pesan: menunggu atau tidak?**
+
+| Jenis | Pengirim | Penerima |
+|---|---|---|
+| Blocking (sinkron) | menunggu sampai diterima | menunggu sampai ada pesan |
+| Non-blocking (asinkron) | langsung lanjut | mendapat pesan atau "belum ada" |
+
+Kalau pengirim dan penerima sama-sama menunggu, keduanya bertemu di satu titik. Itu disebut *rendezvous*.
+
+**Alamat pesan**
+
+- **Langsung**: menyebut prosesnya, misalnya kirim ke P.
+- **Tidak langsung**: lewat kotak surat. Beberapa proses bisa memakai kotak yang sama.
+
+**Sinyal yang sering ditemui**
+
+| Sinyal | Arti | Bisa ditangkap? |
+|---|---|---|
+| SIGINT (2) | Ctrl+C | ya |
+| SIGTERM (15) | tolong berhenti | ya |
+| SIGKILL (9) | dihentikan paksa | **tidak** |
+| SIGCHLD | proses anak selesai | ya |
+| SIGSEGV (11) | akses memori yang salah | ya, tetapi biasanya program berhenti |`,
+  logicSyntax: [
+    {
+      bahasa: 'bash',
+      kode: String.raw`printf 'galat disk\ninfo masuk\ngalat jaringan\ninfo keluar\n' > log.txt
+grep galat log.txt | sort | head -n 1
+echo "jumlah galat: $(grep -c galat log.txt)"`,
+      penjelasan: `Tanda \`|\` membuat keluaran proses kiri menjadi masukan proses kanan. Ketiga proses itu berjalan **bersamaan**, tidak bergantian.
+
+Karena bersamaan, \`head -n 1\` bisa selesai lebih dulu. \`sort\` yang masih menulis akan diberi tahu bahwa pembacanya sudah pergi, lalu ikut berhenti. Itulah sebabnya \`perintah_panjang | head\` cepat selesai.`
+    },
+    {
+      bahasa: 'python',
+      kode: `import signal, time
+
+def tangani(nomor, _):
+    print("menerima", signal.Signals(nomor).name, "- merapikan dulu, baru berhenti")
+
+signal.signal(signal.SIGTERM, tangani)
+signal.raise_signal(signal.SIGTERM)
+print("program masih hidup, karena sinyalnya ditangkap")`,
+      penjelasan: `SIGTERM adalah permintaan. Program boleh menangkapnya untuk menyimpan data dan menutup koneksi.
+
+SIGKILL tidak bisa ditangkap, jadi program tidak sempat merapikan apa pun. Karena itu urutannya selalu \`kill\` dulu, tunggu sebentar, baru \`kill -9\`.
+
+Di dalam penangan sinyal, lakukan sesedikit mungkin. Sinyal bisa datang saat program sedang berada di tengah pekerjaan lain.`
+    }
+  ],
+  kode: {
+    python: String.raw`import socket, struct, subprocess, sys, threading
+from multiprocessing import Lock, Process, Queue
+from multiprocessing.shared_memory import SharedMemory
+
+def penambah(nama, kunci, kali):
+    m = SharedMemory(name=nama)
+    for _ in range(kali):
+        with kunci:                                   # tanpa ini hasilnya bisa kurang
+            n = struct.unpack_from("q", m.buf)[0]
+            struct.pack_into("q", m.buf, 0, n + 1)
+    m.close()
+
+def pekerja(tugas, hasil):
+    while (n := tugas.get()) is not None:             # None = tidak ada pekerjaan lagi
+        hasil.put((n, n * n))
+
+def main():
+    # 1. Pipa: induk mengirim ke masukan anak, lalu membaca keluarannya
+    anak = subprocess.Popen(
+        [sys.executable, "-c", "import sys; print(sum(int(b) for b in sys.stdin))"],
+        stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+    for n in (10, 20, 30):
+        anak.stdin.write(f"{n}\n")
+    anak.stdin.close()                                # EOF: tanpa ini anak menunggu terus
+    print("pipa          :", anak.stdout.read().strip())
+    anak.wait()
+
+    # 2. Memori bersama: empat proses menambah angka yang sama
+    m = SharedMemory(create=True, size=8)
+    struct.pack_into("q", m.buf, 0, 0)
+    kunci = Lock()
+    p = [Process(target=penambah, args=(m.name, kunci, 500)) for _ in range(4)]
+    for x in p: x.start()
+    for x in p: x.join()
+    print("memori bersama:", struct.unpack_from("q", m.buf)[0], "dari 4 x 500")
+    m.close(); m.unlink()
+
+    # 3. Antrean pesan: pekerjaan dibagi ke dua proses
+    tugas, hasil = Queue(), Queue()
+    p = [Process(target=pekerja, args=(tugas, hasil)) for _ in range(2)]
+    for x in p: x.start()
+    for n in range(1, 6): tugas.put(n)
+    for _ in p: tugas.put(None)
+    print("antrean pesan :", sorted(hasil.get() for _ in range(5)))
+    for x in p: x.join()
+
+    # 4. Soket: aliran byte, tanpa batas pesan
+    s = socket.create_server(("127.0.0.1", 0))
+    def layani():
+        c, _ = s.accept()
+        with c:
+            data = b""
+            while bagian := c.recv(4): data += bagian
+            c.sendall(data.upper())
+    t = threading.Thread(target=layani); t.start()
+    with socket.create_connection(s.getsockname()) as c:
+        c.sendall(b"halo "); c.sendall(b"dari klien")
+        c.shutdown(socket.SHUT_WR)                    # selesai mengirim, masih mau menerima
+        balasan = b""
+        while bagian := c.recv(1024): balasan += bagian
+    t.join(); s.close()
+    print("soket         :", balasan.decode())
+
+if __name__ == "__main__":
+    main()`
+  },
+  output: `pipa          : 60
+memori bersama: 2000 dari 4 x 500
+antrean pesan : [(1, 1), (2, 4), (3, 9), (4, 16), (5, 25)]
+soket         : HALO DARI KLIEN`,
+  proyek: [
+    {
+      nama: 'Program C dan MongoDB di mesin lain (UTS Praktikum Sistem Operasi)',
+      isi: `Di UTS, aku memasang MongoDB di Ubuntu dalam mesin virtual, lalu menulis program C di laptop untuk memasukkan dan menampilkan data dari sana. Dua hal harus diubah dulu: jaringannya menjadi **bridge**, dan \`bindIp\` di pengaturan MongoDB.
+
+Itu IPC juga. Programku dan MongoDB adalah dua proses, hanya saja beda sistem operasi. Pipa dan memori bersama tidak mungkin dipakai, karena keduanya butuh kernel yang sama. Tinggal soket. Pengaturan \`bindIp\` menentukan dari alamat mana saja MongoDB mau mengangkat telepon. Bawaannya hanya 127.0.0.1, yaitu proses di mesin yang sama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Lupa menutup ujung tulis pipa.',
+      kenapa: 'Pembaca menunggu EOF yang tidak pernah datang, lalu programnya diam tanpa galat.',
+      benar: 'Tutup setiap ujung yang tidak dipakai, di induk maupun di anak.'
+    },
+    {
+      salah: 'Memakai memori bersama tanpa kunci.',
+      kenapa: 'Baca, tambah, lalu tulis bukan satu langkah. Dua proses bisa membaca angka yang sama, dan satu penambahan hilang.',
+      benar: 'Lindungi dengan semaphore atau mutex yang bisa dipakai antarproses.'
+    },
+    {
+      salah: 'Menganggap satu send di TCP sama dengan satu recv.',
+      kenapa: 'TCP adalah aliran byte. Dua kiriman bisa diterima sekaligus, dan satu kiriman bisa datang terpotong.',
+      benar: 'Tentukan sendiri batasnya: kirim panjangnya dulu, atau pakai tanda akhir baris.'
+    },
+    {
+      salah: 'Menunggu anak selesai sebelum membaca keluarannya.',
+      kenapa: 'Kalau keluarannya lebih besar dari penyangga pipa, anak berhenti menunggu ruang, sedangkan induk menunggu anak. Keduanya macet.',
+      benar: 'Baca dulu sampai habis, baru wait. Di Python, pakai communicate().'
+    }
+  ],
+  analogi: `Dapur dan ruang makan restoran.
+
+**Pipa** adalah ban berjalan: piring keluar sesuai urutan masuk, satu arah. Kalau ban penuh, koki berhenti sampai ada yang mengambil.
+**Memori bersama** adalah meja saji yang bisa dijangkau dari dua sisi. Paling cepat, tetapi dua tangan bisa bertabrakan.
+**Antrean pesan** adalah kertas pesanan di penjepit: satu kertas satu pesanan, tidak pernah tercampur.
+**Soket** adalah layanan pesan antar: restorannya boleh di kota lain.`,
+  latihan: [
+    'Tulis perintah satu baris untuk menampilkan tiga kata yang paling sering muncul di sebuah berkas. Berapa proses yang berjalan?',
+    'Pilih cara IPC untuk: mengirim gambar 4K 60 kali per detik ke proses lain di komputer yang sama, chat antarkomputer, membagi pekerjaan ke 8 proses, meminta server membaca ulang pengaturannya. Beri alasan.',
+    'Buat protokol sederhana di atas soket TCP: setiap pesan didahului panjangnya, 4 byte. Buktikan dua pesan yang dikirim berdekatan tidak tercampur.',
+    'Dua proses masing-masing punya pipa ke yang lain. Keduanya menulis 1 MB dulu, baru membaca. Kenapa bisa macet?',
+    'Kenapa proses anak yang sudah selesai tetap harus di-wait oleh induknya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pecah menjadi satu kata per baris, urutkan, hitung yang sama, lalu urutkan lagi menurut jumlahnya.',
+      bahasa: 'bash',
+      kode: `printf 'kopi teh kopi susu\\nteh kopi air\\n' > kata.txt
+tr -s ' ' '\\n' < kata.txt | sort | uniq -c | sort -k1,1nr -k2 | head -n 3`,
+      keluaran: `      3 kopi
+      2 teh
+      1 air`,
+      catatan: `Ada **lima** proses yang berjalan bersamaan: \`tr\`, \`sort\`, \`uniq\`, \`sort\`, dan \`head\`.
+
+\`sort\` pertama wajib ada, karena \`uniq\` hanya menggabungkan baris kembar yang **bersebelahan**.`
+    },
+    {
+      petunjuk: 'Tanyakan tiga hal: sebesar apa datanya, beda komputer atau tidak, dan perlu isi atau hanya tanda?',
+      jawab: `- **Gambar 4K, 60 kali per detik**: **shared memory**. Satu gambar tanpa kompresi sekitar 33 MB, jadi datanya hampir 2 GB per detik. Menyalinnya lewat kernel terlalu mahal. Tanda "gambar baru siap" dikirim lewat semaphore.
+- **Chat antarkomputer**: **soket**. Cara lain tidak bisa menyeberang ke komputer lain.
+- **Pekerjaan untuk 8 proses**: **message queue**. Tiap pesan satu pekerjaan, dan proses yang senggang mengambil berikutnya.
+- **Membaca ulang pengaturan**: **sinyal**, biasanya SIGHUP. Tidak ada isi yang perlu dikirim.`
+    },
+    {
+      petunjuk: `Satu \`recv\` belum tentu mengembalikan sebanyak yang diminta. Buat fungsi yang membaca sampai tepat n byte.`,
+      bahasa: 'python',
+      kode: `import socket, struct
+
+def terima_tepat(s, n):
+    data = b""
+    while len(data) < n:
+        bagian = s.recv(n - len(data))
+        if not bagian: raise ConnectionError("terputus di tengah pesan")
+        data += bagian
+    return data
+
+def kirim(s, pesan):
+    s.sendall(struct.pack("!I", len(pesan)) + pesan)
+
+def terima(s):
+    return terima_tepat(s, struct.unpack("!I", terima_tepat(s, 4))[0])
+
+a, b = socket.socketpair()
+kirim(a, b"pesan pertama"); kirim(a, b""); kirim(a, b"kedua, lebih panjang")
+print([terima(b).decode() for _ in range(3)])
+
+a.sendall(b"satu"); a.sendall(b"dua")
+print("tanpa protokol:", b.recv(100))
+a.close(); b.close()`,
+      keluaran: `['pesan pertama', '', 'kedua, lebih panjang']
+tanpa protokol: b'satudua'`,
+      catatan: `Baris terakhir menunjukkan masalahnya: tanpa panjang, dua kiriman bisa menempel menjadi satu.
+
+\`!I\` berarti bilangan 4 byte dengan urutan jaringan, jadi hasilnya sama di semua komputer. Di program sungguhan, batasi juga panjang terbesarnya. Kalau tidak, lawan bicara bisa meminta kamu menyiapkan 4 GB.`
+    },
+    {
+      petunjuk: 'Pipa punya penyangga terbatas. Di Linux biasanya 64 KB.',
+      jawab: `Kedua proses menulis sampai penyangga pipanya penuh, lalu keduanya **berhenti menunggu ruang**. Ruang itu baru ada kalau pihak lain membaca, padahal pihak lain juga sedang menunggu. Ini deadlock: keempat syarat Coffman terpenuhi.
+
+Kalau datanya hanya 1 KB, tidak pernah macet. Karena itu kesalahan ini lolos dari pengujian kecil.
+
+Perbaikannya: satu pihak membaca dulu, atau pakai thread terpisah untuk membaca, atau pakai tulisan non-blocking.`
+    },
+    {
+      petunjuk: 'Siapa yang menyimpan exit code anak setelah anaknya selesai?',
+      jawab: `Setelah anak selesai, kernel tetap menyimpan PID dan exit code-nya, karena induk mungkin mau menanyakannya. Proses seperti itu disebut **zombie**. Ia tidak memakai CPU maupun memori program, tetapi tetap memakan satu tempat di tabel proses.
+
+\`wait\` mengambil exit code itu dan membebaskan tempatnya. Server yang terus membuat anak tanpa \`wait\` lama-lama kehabisan PID.
+
+Kalau induknya selesai duluan, anak diambil alih proses init, dan init yang memanggil \`wait\`.`
+    }
+  ]
+});
+
+TOPICS.push({
   id: 'so-deadlock',
   judul: 'Deadlock',
   kategori: 'sistem-operasi',
@@ -1247,6 +1961,340 @@ Terakhir, bedanya dengan **starvation**: kalau ada aturan *"yang paling senior m
     'Jelaskan perbedaan deadlock dan starvation, lalu beri satu contoh nyata untuk masing-masing.',
     'Jelaskan cara kerja pthread_mutex_trylock dalam mencegah deadlock, dan jelaskan masalah baru bernama livelock yang bisa muncul karenanya.',
     'Sebuah sistem transfer uang mengunci rekening pengirim lalu rekening penerima. Tunjukkan bagaimana dua transfer bersamaan bisa menimbulkan deadlock, lalu usulkan aturan penguncian yang mencegahnya.'
+  ]
+});
+
+TOPICS.push({
+  id: 'so-kompilasi-linker',
+  judul: 'Dari Kode ke Proses: Compiler, Assembler, Linker & Loader',
+  kategori: 'sistem-operasi',
+  tag: [
+    'compiler',
+    'preprocessor',
+    'assembler',
+    'linker',
+    'loader',
+    'object file',
+    'static library',
+    'dynamic library',
+    'undefined reference'
+  ],
+  ringkas: 'Empat alat yang mengubah berkas .c menjadi program yang berjalan, dan arti galat dari masing-masingnya.',
+  fungsi: `**Mengetik \`gcc main.c\` sebenarnya menjalankan empat program bergantian.**
+
+Terpakai di:
+
+- **Membaca galat dengan benar** — "undefined reference" datang dari linker, bukan dari compiler, jadi obatnya berbeda
+- **Proyek dengan banyak berkas** — hanya berkas yang berubah yang perlu dikompilasi ulang
+- **Memakai pustaka** — kenapa perlu \`-lpthread\` atau \`-lm\`
+- **"DLL not found"** — programnya jadi, tetapi loader tidak menemukan pustakanya`,
+  feynman: {
+    inti: `Kamu menulis buku bersama tiga teman, masing-masing satu bab.
+
+**Preprocessor** menempelkan catatan bersama ke setiap bab.
+**Compiler** menerjemahkan tiap bab ke bahasa yang lebih dekat dengan mesin.
+**Assembler** mengubahnya menjadi kode mesin. Tetapi di dalamnya masih ada tulisan "lihat bab Budi", tanpa nomor halaman.
+**Linker** menjilid semua bab, lalu mengisi nomor halamannya. Kalau bab Budi tidak ada, ia mengeluh: "rujukan ini tidak ketemu".
+**Loader** membuka buku yang sudah jadi di atas meja, supaya bisa dibaca.`,
+    istilah: [
+      {
+        awam: 'satu bab yang sudah diterjemahkan',
+        teknis: 'object file'
+      },
+      {
+        awam: '"lihat bab Budi"',
+        teknis: 'simbol yang belum ditemukan'
+      },
+      {
+        awam: 'menjilid dan mengisi nomor halaman',
+        teknis: 'linking'
+      },
+      {
+        awam: 'bukunya disalin ke dalam jilid',
+        teknis: 'static linking'
+      },
+      {
+        awam: 'hanya ditulis "pinjam di perpustakaan"',
+        teknis: 'dynamic linking'
+      },
+      {
+        awam: 'membuka buku di meja',
+        teknis: 'loading'
+      }
+    ],
+    uji: [
+      'Kenapa "undefined reference" tidak menyebut nomor baris di kodemu?',
+      'Kenapa header tidak cukup untuk memakai fungsi dari berkas lain?',
+      'Apa untungnya pustaka dinamis kalau sepuluh program memakai pustaka yang sama?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjalankan keempat tahap satu per satu dan langsung tahu tahap mana yang gagal dari pesannya.',
+    alat: [
+      'gcc, sudah termasuk nm dan ar',
+      'Terminal Linux atau Git Bash dengan MSYS2'
+    ],
+    langkah: [
+      {
+        judul: 'Hentikan setelah preprocessor',
+        isi: '`gcc -E main.c` menampilkan kode yang headernya sudah ditempelkan.'
+      },
+      {
+        judul: 'Hentikan setelah compiler',
+        isi: '`gcc -S main.c` menghasilkan `main.s`, yaitu kode assembly.'
+      },
+      {
+        judul: 'Hentikan setelah assembler',
+        isi: '`gcc -c main.c` menghasilkan `main.o`.'
+      },
+      {
+        judul: 'Lihat simbolnya',
+        isi: '`nm main.o`. Huruf T berarti ada di sini, huruf U berarti dipakai tetapi belum ada.'
+      },
+      {
+        judul: 'Jalankan linker tanpa berkas kedua',
+        isi: '`gcc main.o`. Baca galatnya.'
+      },
+      {
+        judul: 'Sambungkan dengan benar',
+        isi: '`gcc main.o hitung.o -o program`, lalu jalankan.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menunjuk simbol U yang menyebabkan galat linker',
+      'Program jadi setelah object file kedua ikut disertakan',
+      'Kamu bisa menjelaskan beda galat compiler dan galat linker'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Empat tahap pembuatan dan satu tahap pemuatan**
+
+| Tahap | Masukan | Keluaran | Contoh galatnya |
+|---|---|---|---|
+| Preprocessor | \`.c\` | \`.c\` yang headernya ditempelkan | header tidak ditemukan |
+| Compiler | hasil preprocessor | \`.s\` (assembly) | salah sintaks, salah tipe |
+| Assembler | \`.s\` | \`.o\` (kode mesin) | jarang |
+| Linker | \`.o\` dan pustaka | program jadi | undefined reference, multiple definition |
+| Loader | program jadi | proses di memori | pustaka dinamis tidak ditemukan |
+
+**Isi object file**
+
+- **text**: kode mesin
+- **data**: variabel global yang punya nilai awal
+- **bss**: variabel global tanpa nilai awal, cukup dicatat ukurannya
+- **tabel simbol**: nama yang disediakan dan nama yang dibutuhkan
+- **catatan relokasi**: tempat-tempat yang alamatnya harus diisi nanti
+
+Formatnya ELF di Linux, PE di Windows, dan Mach-O di macOS. Itu salah satu sebab program Windows tidak langsung bisa dijalankan di Linux.
+
+**Dua pekerjaan linker**
+
+1. **Mencocokkan simbol**: setiap nama yang dibutuhkan harus tepat punya satu pemilik.
+2. **Relokasi**: menentukan alamat akhir, lalu mengisi semua tempat yang masih kosong.
+
+**Pustaka statis dan dinamis**
+
+| Hal | Statis | Dinamis |
+|---|---|---|
+| Berkas | \`.a\`, \`.lib\` | \`.so\`, \`.dll\`, \`.dylib\` |
+| Kodenya | disalin ke dalam program | tetap di berkas terpisah |
+| Ukuran program | lebih besar | lebih kecil |
+| Perbaikan pustaka | program harus dibuat ulang | cukup ganti pustakanya |
+| Risikonya | salinan lama yang bercelah tertinggal | hilang atau beda versi |
+
+**Yang dilakukan loader**
+
+1. Membaca kepala berkas program.
+2. Memetakan bagian text dan data ke memori virtual. Halamannya baru benar-benar dibaca saat disentuh.
+3. Memuat pustaka dinamis yang disebut, lalu mengisi alamat fungsinya.
+4. Menyiapkan stack beserta argumen dan variabel lingkungan.
+5. Melompat ke titik awal, yang kemudian memanggil \`main\`.
+
+**Compiler dan interpreter**
+
+Interpreter menjalankan program tanpa membuat berkas mesin lebih dulu. Python menerjemahkan ke *bytecode*, lalu mesin virtualnya menjalankan bytecode itu. Java mirip, ditambah penerjemahan ke kode mesin saat berjalan (JIT). Cara kerja compiler di dalamnya dibahas di mata kuliah Teori Bahasa dan Otomata.`,
+  logicSyntax: [
+    {
+      bahasa: 'bash',
+      kode: `cat > a.c <<'AKHIR'
+int nilai = 1;
+int main(void) { return 0; }
+AKHIR
+cat > b.c <<'AKHIR'
+int nilai = 2;
+AKHIR
+gcc -c a.c && gcc -c b.c && echo "compiler: keduanya lolos"
+gcc a.o b.o -o p 2>&1 | grep -o "multiple definition of [^;]*"`,
+      penjelasan: `Setiap berkas dikompilasi **sendiri-sendiri**. Compiler tidak tahu bahwa \`nilai\` juga dibuat di berkas lain, jadi keduanya lolos. Linker yang pertama kali melihat semuanya sekaligus, dan ia menolak karena satu nama punya dua pemilik.
+
+Obatnya: buat variabelnya di satu berkas, lalu tulis \`extern int nilai;\` di header. Kalau nama itu memang hanya untuk satu berkas, tulis \`static\`.`
+    },
+    {
+      bahasa: 'c',
+      kode: String.raw`#include <stdio.h>
+
+int punya_nilai = 7;       /* data */
+int tanpa_nilai[1000];     /* bss  */
+
+int main(void) {
+    static int hitung;     /* bss juga, walaupun ditulis di dalam fungsi */
+    hitung++;
+    printf("%d %d %d\n", punya_nilai, tanpa_nilai[999], hitung);
+    return 0;
+}`,
+      penjelasan: `Array berisi 1.000 angka itu tidak membuat berkas programnya bertambah 4.000 byte. Isinya nol semua, jadi cukup dicatat "sediakan 4.000 byte nol", dan loader yang menyiapkannya.
+
+Itulah kenapa variabel global di C dijamin bernilai nol, sedangkan variabel lokal biasa tidak. Variabel lokal berada di stack, dan isinya sisa pemakaian sebelumnya.`
+    }
+  ],
+  kode: {
+    bash: String.raw`cat > hitung.h <<'AKHIR'
+int kuadrat(int x);
+AKHIR
+cat > hitung.c <<'AKHIR'
+#include "hitung.h"
+int kuadrat(int x) { return x * x; }
+AKHIR
+cat > main.c <<'AKHIR'
+#include <stdio.h>
+#include "hitung.h"
+int main(void) { printf("hasil: %d\n", kuadrat(9)); return 0; }
+AKHIR
+
+echo "1. preprocessor: main.c $(wc -l < main.c | tr -d ' ') baris, header ditempelkan"
+[ "$(gcc -E main.c | wc -l)" -gt 500 ] && echo "   setelah ditempel: lebih dari 500 baris"
+
+echo "2. compiler: pemanggilan di main.s"
+gcc -S main.c && grep -o "call.*kuadrat" main.s | tr '\t' ' '
+
+echo "3. assembler: simbol di tiap object file (T = ada, U = belum)"
+gcc -c main.c hitung.c
+for f in main.o hitung.o; do
+  nm $f | grep -E " (T|U) (main|kuadrat)$" | sed -E "s/^[0-9a-f ]*([TU]) /   $f  \1 /"
+done
+
+echo "4. linker tanpa hitung.o"
+gcc main.o -o gagal 2>&1 | grep -o "undefined reference to .*"
+
+echo "5. linker lengkap, lalu loader"
+gcc main.o hitung.o -o jadi && ./jadi
+
+echo "6. pustaka statis: urutannya berpengaruh"
+ar rcs libhitung.a hitung.o
+gcc -L. -lhitung main.o -o p1 2>/dev/null && echo "   -lhitung di depan: jadi" || echo "   -lhitung di depan: gagal"
+gcc main.o -L. -lhitung -o p2 2>/dev/null && echo "   -lhitung di belakang: jadi" || echo "   -lhitung di belakang: gagal"`
+  },
+  output: `1. preprocessor: main.c 3 baris, header ditempelkan
+   setelah ditempel: lebih dari 500 baris
+2. compiler: pemanggilan di main.s
+call kuadrat
+3. assembler: simbol di tiap object file (T = ada, U = belum)
+   main.o  U kuadrat
+   main.o  T main
+   hitung.o  T kuadrat
+4. linker tanpa hitung.o
+undefined reference to \`kuadrat'
+5. linker lengkap, lalu loader
+hasil: 81
+6. pustaka statis: urutannya berpengaruh
+   -lhitung di depan: gagal
+   -lhitung di belakang: jadi`,
+  proyek: [
+    {
+      nama: 'Deadlock.c dan pthread (tugas Sistem Operasi)',
+      isi: `Program deadlock di tugasku memakai \`pthread_create\` dan \`pthread_mutex_lock\`. Di kodenya hanya ada \`#include <pthread.h>\`.
+
+Header itu cuma **janji**: "fungsi ini ada, bentuknya begini". Compiler puas dengan janji itu. Isinya ada di pustaka pthread, dan linkerlah yang harus menemukannya. Karena itu banyak petunjuk menulis \`gcc deadlock.c -lpthread\` atau \`-pthread\`. Di Linux dengan glibc versi baru, pthread sudah menyatu dengan pustaka C, jadi perintah tanpa \`-lpthread\` juga bisa berhasil. Itu menjelaskan kenapa kode yang sama gagal di komputer lama dan lolos di komputer baru.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Membaca "undefined reference" sebagai salah ketik sintaks.',
+      kenapa: 'Kodenya sudah lolos compiler. Yang tidak ada adalah isi fungsinya saat penyambungan.',
+      benar: 'Sertakan object file atau pustakanya, dan periksa ejaan namanya.'
+    },
+    {
+      salah: 'Menaruh isi fungsi di header.',
+      kenapa: 'Header ditempelkan ke setiap berkas yang memakainya, sehingga fungsinya dibuat berkali-kali dan linker menolak.',
+      benar: 'Header berisi deklarasi, berkas .c berisi isinya.'
+    },
+    {
+      salah: 'Menulis -lnama sebelum berkas yang memakainya.',
+      kenapa: 'Linker membaca dari kiri ke kanan. Saat pustaka statis dibaca, belum ada yang membutuhkannya, jadi isinya dilewati.',
+      benar: 'Tulis pustaka di bagian akhir.'
+    },
+    {
+      salah: 'Mengirim program .exe tanpa DLL yang dibutuhkannya.',
+      kenapa: 'Di komputermu DLL-nya ada, di komputer orang lain belum tentu. Loader menolak menjalankannya.',
+      benar: 'Sertakan DLL-nya, atau sambungkan secara statis.'
+    }
+  ],
+  analogi: `Merakit lemari dari beberapa kiriman.
+
+Compiler adalah pabrik tiap bagian: pintu, laci, rangka. Pabrik pintu tidak tahu apakah engselnya benar-benar dikirim. Ia hanya melihat gambarnya (header) dan membuat lubang bautnya.
+
+Linker adalah tukang rakit. Dialah yang pertama kali sadar bahwa kantong engselnya tidak ada.
+
+Loader adalah orang yang mengangkat lemari jadi ke kamarmu, lalu membuka pintunya.`,
+  latihan: [
+    `Sebut tahap yang menghasilkan tiap galat: "expected ';'", "undefined reference to sqrt", "stdioo.h: No such file or directory", "multiple definition of total", "libfoo.so.1: cannot open shared object file".`,
+    'Proyek berisi 200 berkas .c. Kamu mengubah satu berkas. Apa yang harus dijalankan ulang? Bagaimana kalau yang diubah sebuah header?',
+    'Buat dua berkas C yang masing-masing punya fungsi bernama bantu, tetapi tetap bisa disambung. Jelaskan caranya.',
+    'Bandingkan mengirim program ke teman dengan pustaka statis dan dinamis. Mana yang kamu pilih, dan apa risikonya?',
+    'Kenapa array global int a[1000000] tidak membuat berkas program menjadi 4 MB, sedangkan int a[1000000] = {1} membuatnya sebesar itu?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari tahu apa yang dibutuhkan pesan itu: aturan bahasa, berkas header, isi fungsi, atau pustaka saat dijalankan?',
+      jawab: `- \`expected ';'\`: **compiler**, salah sintaks
+- \`undefined reference to sqrt\`: **linker**, tambahkan \`-lm\`
+- \`stdioo.h: No such file or directory\`: **preprocessor**, nama headernya salah ketik
+- \`multiple definition of total\`: **linker**, satu nama dibuat di dua berkas
+- \`libfoo.so.1: cannot open shared object file\`: **loader**, programnya sudah jadi tetapi pustakanya tidak ditemukan`
+    },
+    {
+      petunjuk: 'Tiap object file hanya bergantung pada .c-nya dan header yang ditempelkan ke sana.',
+      jawab: `**Satu .c berubah**: kompilasi ulang berkas itu saja, lalu jalankan linker untuk semuanya. 199 object file lain dipakai lagi.
+
+**Header berubah**: semua .c yang memakainya, langsung maupun lewat header lain, harus dikompilasi ulang. Kalau header itu dipakai di mana-mana, bisa jadi seluruh 200 berkas.
+
+Inilah pekerjaan \`make\`, Ninja, dan CMake. Karena itu header sebaiknya kecil dan jarang diubah.`
+    },
+    {
+      petunjuk: `Kata kunci \`static\` di depan fungsi mengubah siapa yang boleh melihat namanya.`,
+      bahasa: 'bash',
+      kode: `cat > a.c <<'AKHIR'
+#include <stdio.h>
+static const char *bantu(void) { return "milik a"; }
+void dari_b(void);
+int main(void) { printf("%s\\n", bantu()); dari_b(); return 0; }
+AKHIR
+cat > b.c <<'AKHIR'
+#include <stdio.h>
+static const char *bantu(void) { return "milik b"; }
+void dari_b(void) { printf("%s\\n", bantu()); }
+AKHIR
+gcc a.c b.c -o p && ./p`,
+      keluaran: `milik a
+milik b`,
+      catatan: `\`static\` membuat namanya hanya berlaku di berkas itu (*internal linkage*). Linker tidak menganggap keduanya bertabrakan.
+
+Biasakan menulis \`static\` untuk semua fungsi pembantu. Selain mencegah tabrakan, compiler bisa memberi tahu kalau fungsinya ternyata tidak dipakai.`
+    },
+    {
+      petunjuk: 'Bayangkan komputer temanmu tidak punya apa-apa.',
+      jawab: `**Statis**: satu berkas, langsung jalan. Ukurannya lebih besar, dan kalau pustakanya punya celah keamanan, kamu harus membuat dan mengirim ulang programnya.
+
+**Dinamis**: programnya kecil, tetapi temanmu harus punya pustaka dengan versi yang cocok, atau kamu menyertakannya.
+
+Untuk program kecil yang dikirim ke satu teman, aku memilih **statis**. Untuk aplikasi yang dipasang lewat pengelola paket, dinamis lebih baik, karena pembaruan keamanannya cukup sekali untuk semua program. Periksa juga lisensinya: sebagian pustaka memberi syarat tambahan untuk penyambungan statis.`
+    },
+    {
+      petunjuk: 'Bandingkan apa yang harus dicatat di berkas program untuk masing-masing.',
+      jawab: `\`int a[1000000];\` tidak punya nilai awal, jadi masuk ke **bss**. Berkasnya cukup mencatat "sediakan 4.000.000 byte nol".
+
+\`int a[1000000] = {1};\` punya nilai awal, jadi masuk ke **data**. Seluruh isinya ditulis ke berkas, termasuk 999.999 angka nol sesudahnya.`
+    }
   ]
 });
 
@@ -2737,5 +3785,752 @@ hapus cadangan.docx  sisa nama 0 -> blok dibebaskan (isinya masih di disk)`,
     'Flashdisk FAT32 32 GB masih kosong, tetapi menolak film 5 GB. Jelaskan dan beri solusinya.',
     'Peladen menampilkan "No space left on device" padahal df menunjukkan sisa 40%. Apa yang mungkin habis?',
     'Jelaskan persamaan journaling pada sistem berkas dengan transaksi pada basis data.'
+  ]
+});
+
+TOPICS.push({
+  id: 'so-shell-skrip',
+  judul: 'Shell Scripting',
+  kategori: 'sistem-operasi',
+  tag: [
+    'bash',
+    'shell script',
+    'variabel',
+    'kutip',
+    'exit code',
+    'pipeline',
+    'perulangan',
+    'cron',
+    'otomatisasi'
+  ],
+  ringkas: 'Menyimpan perintah terminal menjadi program: variabel, percabangan, perulangan, dan cara gagal yang aman.',
+  fungsi: `**Kalau kamu mengetik urutan perintah yang sama untuk ketiga kalinya, tulislah menjadi skrip.**
+
+Shell adalah program biasa yang membaca perintahmu lalu meminta kernel menjalankannya. Perintah yang sama bisa dibaca dari berkas.
+
+Terpakai di:
+
+- **Merapikan berkas tugas** — mengganti nama ratusan berkas dalam sekali jalan
+- **Server** — mencadangkan basis data setiap malam
+- **CI/CD** — langkah di GitHub Actions ditulis sebagai perintah shell
+- **Praktikum Sistem Operasi** — materi shell dan proses`,
+  feynman: {
+    inti: `Kamu punya asisten yang sangat patuh, tetapi sangat harfiah.
+
+Kamu menulis daftar: buat folder, salin berkas, hapus yang lama. Ia mengerjakannya dari atas ke bawah, persis seperti tulisanmu.
+
+Masalahnya, ia tidak berpikir. Kalau langkah pertama gagal, ia tetap mengerjakan langkah kedua. "Pindah ke folder sementara" gagal, lalu "hapus semua di sini" tetap dijalankan, padahal ia masih berada di folder tugasmu.
+
+Jadi separuh dari menulis skrip adalah memberi tahu **kapan harus berhenti**.`,
+    istilah: [
+      {
+        awam: 'asisten yang harfiah',
+        teknis: 'shell'
+      },
+      {
+        awam: 'daftar perintah di kertas',
+        teknis: 'shell script'
+      },
+      {
+        awam: '"berhasil" atau "gagal"',
+        teknis: 'exit code'
+      },
+      {
+        awam: 'membungkus nama supaya utuh',
+        teknis: 'mengutip variabel'
+      },
+      {
+        awam: 'jadwal otomatis',
+        teknis: 'cron'
+      }
+    ],
+    uji: [
+      'Apa arti exit code 0?',
+      'Apa bedanya "$nama" dengan $nama kalau isinya mengandung spasi?',
+      'Kenapa cd folder; rm -rf * berbahaya, dan apa bedanya dengan cd folder && rm -rf *?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menulis skrip yang menerima argumen, memeriksa masukan, mengolah banyak berkas, dan berhenti saat ada yang gagal.',
+    alat: [
+      'Terminal Linux, WSL, atau Git Bash',
+      'ShellCheck, pemeriksa skrip gratis'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis baris pertama',
+        isi: '`#!/usr/bin/env bash` memberi tahu sistem program apa yang harus membaca skrip ini.'
+      },
+      {
+        judul: 'Beri izin menjalankan',
+        isi: '`chmod +x rapikan.sh`, lalu `./rapikan.sh`.'
+      },
+      {
+        judul: 'Pasang pengaman',
+        isi: '`set -euo pipefail` di baris kedua.'
+      },
+      {
+        judul: 'Terima argumen',
+        isi: '`$1` argumen pertama, `$#` jumlahnya, `"$@"` semuanya.'
+      },
+      {
+        judul: 'Uji dengan nama yang menyulitkan',
+        isi: 'Buat berkas bernama `tugas akhir.txt`, dengan spasi. Banyak skrip rusak di sini.'
+      },
+      {
+        judul: 'Coba dulu tanpa mengubah',
+        isi: 'Tambahkan `echo` di depan perintah yang merusak. Kalau daftarnya sudah benar, baru hapus `echo`-nya.'
+      }
+    ],
+    cek: [
+      'Skrip menolak dengan pesan jelas kalau argumennya kurang',
+      'Nama berkas yang mengandung spasi tetap benar',
+      'Exit code bukan 0 saat gagal'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Variabel dan kutip**
+
+| Tulisan | Artinya |
+|---|---|
+| \`nama=Rina\` | tanpa spasi di sekitar tanda sama dengan |
+| \`"$nama"\` | isinya diganti, tetap satu kesatuan |
+| \`$nama\` | isinya diganti, lalu **dipecah** di setiap spasi |
+| \`'$nama'\` | apa adanya, tidak diganti |
+| \`$(perintah)\` | diganti dengan keluaran perintah |
+| \`$((3 + 4))\` | hitungan bilangan bulat |
+
+Aturan aman: **selalu kutip variabel**.
+
+**Exit code**
+
+Setiap proses mengembalikan angka 0 sampai 255. **0 berarti berhasil**, selain itu gagal. Nilai terakhir ada di \`$?\`.
+
+- \`a && b\`: b dijalankan hanya kalau a berhasil
+- \`a || b\`: b dijalankan hanya kalau a gagal
+- \`a ; b\`: b dijalankan apa pun hasil a
+
+**Pengaman skrip**
+
+- \`set -e\`: berhenti saat ada perintah yang gagal
+- \`set -u\`: menolak variabel yang belum diisi
+- \`set -o pipefail\`: rangkaian pipa dianggap gagal kalau **salah satu** bagiannya gagal
+
+\`set -e\` punya pengecualian. Perintah di dalam \`if\`, atau di sebelah kiri \`&&\`, tidak menghentikan skrip.
+
+**Memeriksa keadaan**
+
+| Syarat | Benar kalau |
+|---|---|
+| \`[[ -f x ]]\` | x adalah berkas |
+| \`[[ -d x ]]\` | x adalah folder |
+| \`[[ -z "$a" ]]\` | a kosong |
+| \`[[ "$a" == "$b" ]]\` | teksnya sama |
+| \`(( a > b ))\` | angkanya lebih besar |
+
+**Tiga jalur keluaran**
+
+| Nomor | Nama | Dialihkan dengan |
+|---|---|---|
+| 0 | masukan | \`<\` |
+| 1 | keluaran biasa | \`>\` atau \`>>\` |
+| 2 | pesan galat | \`2>\` |
+
+\`> berkas 2>&1\` mengirim keduanya ke berkas yang sama. **Urutannya penting.** \`2>&1 > berkas\` membuat galatnya tetap tampil di layar.
+
+**Menjadwalkan dengan cron**
+
+Lima kolom: menit, jam, tanggal, bulan, hari. \`30 1 * * *\` berarti setiap hari pukul 01.30. cron berjalan dengan PATH yang pendek dan dari folder yang berbeda, jadi tulis semua jalur secara lengkap.
+
+**DOS batch, PowerShell, dan bash**
+
+| Hal | cmd (.bat) | bash (.sh) | PowerShell (.ps1) |
+|---|---|---|---|
+| Daftar isi | \`dir\` | \`ls\` | \`Get-ChildItem\` |
+| Variabel | \`%nama%\` | \`$nama\` | \`$nama\` |
+| Yang lewat di pipa | teks | teks | **objek** |`,
+  logicSyntax: [
+    {
+      bahasa: 'bash',
+      kode: `berkas="tugas akhir.txt"
+echo isi > "$berkas"
+hitung() { echo "$# argumen"; }
+echo "tanpa kutip : $(hitung $berkas)"
+echo "dengan kutip: $(hitung "$berkas")"`,
+      penjelasan: `Tanpa kutip, shell memecah isinya di spasi. Perintah seperti \`rm $berkas\` akan mencoba menghapus \`tugas\` dan \`akhir.txt\`, dua berkas yang berbeda.
+
+Kesalahan ini tidak terlihat selama nama berkasmu tidak mengandung spasi. Karena itu banyak skrip baru rusak setelah dipakai orang lain.`
+    },
+    {
+      bahasa: 'bash',
+      kode: `false | true
+echo "tanpa pipefail: $?"
+set -o pipefail
+false | true
+echo "dengan pipefail: $?"`,
+      penjelasan: `Hasil sebuah pipa adalah hasil perintah **terakhir**. Jadi \`false | true\` dianggap berhasil.
+
+Contoh nyatanya \`mysqldump toko | gzip > cadangan.gz\`. Kalau mysqldump gagal, gzip tetap berhasil memampatkan data kosong. Tanpa \`pipefail\`, skrip melaporkan cadangannya sukses, dan kamu baru tahu saat membutuhkannya.`
+    }
+  ],
+  kode: {
+    bash: `cat > rapikan.sh <<'AKHIR'
+#!/usr/bin/env bash
+# Pindahkan berkas ke folder menurut akhirannya.
+set -euo pipefail
+
+if (( $# != 1 )); then
+  echo "Pemakaian: $0 folder" >&2
+  exit 2
+fi
+if [[ ! -d "$1" ]]; then
+  echo "Bukan folder: $1" >&2
+  exit 1
+fi
+
+jumlah=0
+for f in "$1"/*; do
+  [[ -f "$f" ]] || continue            # lewati folder, juga kalau tidak ada isinya
+  nama="\${f##*/}"                      # buang jalurnya
+  case "$nama" in
+    *.pdf|*.docx) tujuan=dokumen ;;
+    *.png|*.jpg)  tujuan=gambar ;;
+    *.*)          tujuan="lain" ;;
+    *)            tujuan="tanpa-akhiran" ;;
+  esac
+  mkdir -p "$1/$tujuan"
+  if [[ -e "$1/$tujuan/$nama" ]]; then
+    echo "lewati (sudah ada): $nama"
+    continue
+  fi
+  mv -- "$f" "$1/$tujuan/"
+  jumlah=$((jumlah + 1))
+done
+echo "$jumlah berkas dipindahkan"
+AKHIR
+chmod +x rapikan.sh
+
+echo "--- argumen kurang"
+./rapikan.sh 2>&1 || echo "exit code: $?"
+echo "--- folder tidak ada"
+./rapikan.sh hilang 2>&1 || echo "exit code: $?"
+
+mkdir unduhan
+touch "unduhan/tugas akhir.docx" unduhan/foto.png unduhan/data.csv unduhan/README
+echo "--- jalan pertama"
+./rapikan.sh unduhan
+( cd unduhan && find . -type f | sort )
+echo "--- jalan kedua: tidak ada yang berubah"
+./rapikan.sh unduhan
+echo "--- nama yang sama datang lagi"
+touch unduhan/foto.png
+./rapikan.sh unduhan`
+  },
+  output: `--- argumen kurang
+Pemakaian: ./rapikan.sh folder
+exit code: 2
+--- folder tidak ada
+Bukan folder: hilang
+exit code: 1
+--- jalan pertama
+4 berkas dipindahkan
+./dokumen/tugas akhir.docx
+./gambar/foto.png
+./lain/data.csv
+./tanpa-akhiran/README
+--- jalan kedua: tidak ada yang berubah
+0 berkas dipindahkan
+--- nama yang sama datang lagi
+lewati (sudah ada): foto.png
+0 berkas dipindahkan`,
+  proyek: [
+    {
+      nama: 'Responsi yang diketik satu per satu (Praktikum Sistem Operasi)',
+      isi: `Di responsi, aku diminta membuat folder bersarang, membuat berkas teks, lalu memindahkannya. Semua kuketik satu per satu di Command Prompt: \`md\`, \`cd\`, \`md\` lagi, \`copy con\`, lalu \`move\`.
+
+Kalau ditulis sebagai skrip, bagian foldernya cukup satu baris bash: \`mkdir -p GerakBumi/model/{geosentris,heliosentris,anomali}\`. Keuntungannya lebih dari sekadar cepat. Skripnya bisa dijalankan ulang, diperiksa orang lain, dan disimpan di Git.`
+    },
+    {
+      nama: 'Skrip yang aman dijalankan dua kali (percobaan untuk catatan ini)',
+      isi: `\`rapikan.sh\` kujalankan tiga kali. Kali kedua hasilnya **0 berkas dipindahkan**, tanpa galat. Kali ketiga ada \`foto.png\` baru dengan nama yang sama, dan skripnya melewatinya, tidak menimpa yang lama.
+
+\`mv\` sendiri akan menimpa tanpa bertanya. Pemeriksaan \`-e\` itulah yang menyelamatkan berkas lama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis nama = Rina dengan spasi.',
+      kenapa: 'Shell mengira nama adalah perintah, sedangkan = dan Rina argumennya.',
+      benar: 'nama=Rina, tanpa spasi.'
+    },
+    {
+      salah: 'Menulis cd folder lalu rm -rf * di baris berikutnya tanpa memeriksa.',
+      kenapa: 'Kalau cd gagal, penghapusan terjadi di folder tempatmu berada sekarang.',
+      benar: 'Pakai cd folder && rm -rf ./*, atau set -e, dan sebut jalurnya secara lengkap.'
+    },
+    {
+      salah: 'Mengolah keluaran ls di dalam perulangan.',
+      kenapa: 'Nama yang mengandung spasi terpecah.',
+      benar: 'Pakai pola langsung: for f in *.txt.'
+    },
+    {
+      salah: 'Menulis kata sandi di dalam skrip.',
+      kenapa: 'Skrip ikut masuk Git, dan argumennya bisa terlihat di daftar proses.',
+      benar: 'Baca dari berkas pengaturan yang izinnya 600, atau dari variabel lingkungan.'
+    }
+  ],
+  analogi: `Resep masakan. Mengetik di terminal seperti memasak sambil mengira-ngira. Skrip adalah resep tertulis: siapa pun yang mengikutinya mendapat hasil yang sama.
+
+Resep yang baik juga menulis tanda bahaya: "kalau telurnya berbau, **berhenti**". Itulah \`set -e\` dan pemeriksaan di awal skrip.`,
+  latihan: [
+    'Tulis skrip yang menerima nama folder lalu menampilkan jumlah berkas dan total barisnya untuk semua .txt di dalamnya. Tangani folder yang tidak punya .txt.',
+    'Ganti nama semua berkas di sebuah folder: spasi menjadi tanda hubung dan huruf besar menjadi kecil. Jangan menimpa berkas yang sudah ada.',
+    `Apa keluaran a=5; b='$a'; c="$a"; echo $b $c? Kenapa?`,
+    'Tulis baris cron untuk menjalankan cadangan setiap Senin pukul 02.15, dan simpan keluaran serta galatnya ke berkas log.',
+    'Skrip ini berbahaya: cd /data/sementara; rm -rf *. Sebut dua keadaan yang membuatnya menghapus berkas yang salah, lalu perbaiki.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tanpa pengaturan tambahan, pola \`*.txt\` yang tidak cocok dibiarkan apa adanya sebagai teks. Pakai \`nullglob\`.`,
+      bahasa: 'bash',
+      kode: `cat > hitung.sh <<'AKHIR'
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob
+[[ $# -eq 1 && -d "$1" ]] || { echo "Pemakaian: $0 folder" >&2; exit 2; }
+berkas=("$1"/*.txt)
+total=0
+for f in "\${berkas[@]}"; do
+  baris=$(wc -l < "$f")
+  total=$((total + baris))
+done
+echo "\${#berkas[@]} berkas, $total baris"
+AKHIR
+mkdir isi kosong
+printf 'a\\nb\\n' > "isi/catatan satu.txt"; printf 'c\\n' > isi/dua.txt; echo x > isi/bukan.md
+bash hitung.sh isi
+bash hitung.sh kosong
+bash hitung.sh tidak-ada 2>&1 || echo "exit code $?"`,
+      keluaran: `2 berkas, 3 baris
+0 berkas, 0 baris
+Pemakaian: hitung.sh folder
+exit code 2`,
+      catatan: `\`wc -l < "$f"\` hanya menghasilkan angka. Kalau ditulis \`wc -l "$f"\`, nama berkasnya ikut keluar dan tidak bisa dijumlahkan.
+
+\`wc -l\` menghitung tanda akhir baris, jadi baris terakhir yang tidak diakhiri Enter tidak terhitung.`
+    },
+    {
+      petunjuk: `\`\${nama// /-}\` mengganti semua spasi, \`\${nama,,}\` mengecilkan huruf. Periksa tujuannya sebelum \`mv\`.`,
+      bahasa: 'bash',
+      kode: `mkdir f && cd f
+touch "Tugas Akhir.TXT" "Foto Liburan.png" "sudah-ada.txt" "Sudah Ada.txt"
+for lama in *; do
+  baru="\${lama// /-}"; baru="\${baru,,}"
+  [[ "$lama" == "$baru" ]] && continue
+  if [[ -e "$baru" ]]; then echo "lewati: $lama (sudah ada $baru)"; continue; fi
+  mv -- "$lama" "$baru"
+done
+ls`,
+      keluaran: `lewati: Sudah Ada.txt (sudah ada sudah-ada.txt)
+Sudah Ada.txt
+foto-liburan.png
+sudah-ada.txt
+tugas-akhir.txt`,
+      catatan: `\`--\` melindungi dari nama yang diawali tanda hubung, supaya tidak dikira pilihan perintah.
+
+Di Windows dan macOS, nama yang hanya berbeda huruf besar dianggap sama. Berkas seperti \`FOTO.png\` akan dilewati oleh pemeriksaan \`-e\`. Kalau perlu, pindahkan lewat nama sementara dulu.`
+    },
+    {
+      petunjuk: 'Bedakan kutip satu dan kutip dua.',
+      bahasa: 'bash',
+      kode: `a=5; b='$a'; c="$a"; echo $b $c`,
+      keluaran: '$a 5',
+      catatan: `Kutip satu menyimpan tulisannya apa adanya, jadi \`b\` berisi dua huruf: tanda dolar dan a. Kutip dua mengganti isinya, jadi \`c\` berisi 5.
+
+\`echo $b\` tidak mengganti lagi \`$a\` di dalamnya. Penggantian hanya dilakukan sekali.`
+    },
+    {
+      petunjuk: 'Urutan kolomnya: menit, jam, tanggal, bulan, hari. Senin adalah 1.',
+      jawab: `\`15 2 * * 1 /home/rina/cadangkan.sh >> /home/rina/log/cadangan.log 2>&1\`
+
+- Menit 15, jam 2, tanggal berapa pun, bulan apa pun, hari Senin.
+- \`>>\` menambah ke log, tidak menghapus isinya.
+- \`2>&1\` ditulis **setelah** \`>>\`, supaya galatnya masuk ke berkas yang sama.
+- Jalurnya lengkap, karena cron tidak berjalan dari foldermu.
+
+Periksa juga zona waktu server dan apakah komputernya menyala pada jam itu.`
+    },
+    {
+      petunjuk: `Apa yang terjadi dengan perintah kedua kalau \`cd\` gagal?`,
+      jawab: `**Dua keadaan yang berbahaya**
+
+- Foldernya tidak ada atau salah ketik. \`cd\` gagal, lalu \`rm -rf *\` berjalan di folder tempatmu berada.
+- Kamu tidak punya izin masuk, atau disknya belum ter-mount. Akibatnya sama.`,
+      bahasa: 'bash',
+      kode: `mkdir -p kerja/sementara && cd kerja
+touch penting.txt sementara/a.tmp
+bersihkan() {
+  local folder="$1"
+  [[ -n "$folder" && -d "$folder" ]] || { echo "batal: '$folder' tidak ada"; return 1; }
+  find "$folder" -mindepth 1 -delete
+}
+bersihkan salah-ketik || true
+bersihkan sementara
+echo "di sini: $(ls | tr '\\n' ' ')| di sementara: $(ls -A sementara | wc -l) berkas"`,
+      keluaran: `batal: 'salah-ketik' tidak ada
+di sini: penting.txt sementara | di sementara: 0 berkas`,
+      catatan: `Versi ini tidak pernah berpindah folder, jadi tidak ada langkah yang bisa gagal di tengah. Pemeriksaan \`-n\` mencegah variabel kosong. Tanpa itu, \`rm -rf "$folder"/*\` dengan variabel kosong berarti menghapus dari akar.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'so-io-driver',
+  judul: 'Manajemen I/O, Interupsi, DMA & Driver',
+  kategori: 'sistem-operasi',
+  tag: [
+    'I/O',
+    'polling',
+    'interupsi',
+    'DMA',
+    'driver',
+    'buffering',
+    'spooling',
+    'caching',
+    'perangkat'
+  ],
+  ringkas: 'Bagaimana CPU yang sangat cepat bekerja sama dengan perangkat yang sangat lambat tanpa membuang waktu.',
+  fungsi: `**Bagi CPU, menunggu disk terasa seperti menunggu surat berhari-hari. Halaman ini tentang apa yang dikerjakan CPU sambil menunggu.**
+
+Terpakai di:
+
+- **Program yang lambat** — sering kali bukan karena hitungannya, tetapi karena menunggu perangkat
+- **Mikrokontroler** — memilih polling atau interupsi adalah keputusan sehari-hari
+- **Memasang perangkat baru** — kamu tahu apa sebenarnya driver itu
+- **Mencabut flashdisk** — kenapa harus lewat "Safely Remove"`,
+  feynman: {
+    inti: `Kamu memesan kue di toko, dan kuenya butuh satu jam.
+
+**Polling**: kamu berdiri di depan oven dan bertanya setiap detik, "sudah matang?" Tidak ada pekerjaan lain yang selesai.
+
+**Interupsi**: kamu pulang dan mengerjakan hal lain. Toko menelepon saat kuenya jadi. Kamu berhenti sebentar, mengambil kue, lalu melanjutkan pekerjaanmu.
+
+**DMA**: kuenya ada seribu. Kalau tiap kue satu telepon, kamu tidak sempat bekerja. Jadi kamu menyewa kurir: "antar semuanya ke rumahku, telepon **sekali** kalau sudah selesai."`,
+    istilah: [
+      {
+        awam: 'bertanya setiap detik',
+        teknis: 'polling (busy waiting)'
+      },
+      {
+        awam: 'telepon dari toko',
+        teknis: 'interupsi'
+      },
+      {
+        awam: 'yang kamu lakukan saat ditelepon',
+        teknis: 'interrupt handler'
+      },
+      {
+        awam: 'kurir',
+        teknis: 'pengendali DMA'
+      },
+      {
+        awam: 'penerjemah untuk satu jenis perangkat',
+        teknis: 'driver'
+      },
+      {
+        awam: 'tempat menumpuk sementara',
+        teknis: 'buffer'
+      },
+      {
+        awam: 'tumpukan dokumen di depan printer',
+        teknis: 'spooling'
+      }
+    ],
+    uji: [
+      'Kapan polling justru lebih baik daripada interupsi?',
+      'Kenapa DMA tidak dipakai untuk papan ketik?',
+      'Apa yang terjadi kalau interrupt handler berjalan terlalu lama?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung beban CPU untuk polling, interupsi, dan DMA, lalu memilih yang tepat untuk suatu perangkat.',
+    alat: [
+      'Python 3',
+      'Task Manager atau htop'
+    ],
+    langkah: [
+      {
+        judul: 'Catat kecepatan perangkatnya',
+        isi: 'Papan ketik sekitar 10 huruf per detik. SSD ratusan MB per detik.'
+      },
+      {
+        judul: 'Hitung beban polling',
+        isi: 'Kalikan jumlah pertanyaan per detik dengan waktu tiap pertanyaan.'
+      },
+      {
+        judul: 'Hitung beban interupsi',
+        isi: 'Jumlah kejadian per detik dikali waktu menangani satu interupsi.'
+      },
+      {
+        judul: 'Hitung beban DMA',
+        isi: 'Interupsi hanya muncul sekali untuk tiap blok, bukan tiap kata.'
+      },
+      {
+        judul: 'Bandingkan di program',
+        isi: 'Jalankan contoh kodenya dan ubah ukuran bloknya.'
+      },
+      {
+        judul: 'Lihat di komputermu',
+        isi: 'Di Linux, `cat /proc/interrupts`. Di Windows, buka Resource Monitor.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menunjukkan dengan angka kenapa SSD butuh DMA',
+      'Kamu bisa menyebut lapisan antara aplikasi dan perangkat',
+      'Kamu bisa membedakan buffer, cache, dan spool'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Lapisan perangkat lunak I/O**
+
+| Lapis | Tugasnya |
+|---|---|
+| Aplikasi dan pustaka | \`printf\`, \`fread\` |
+| Bagian umum di kernel | penamaan, izin, penyangga, penanganan galat |
+| Driver | menerjemahkan ke perintah perangkat tertentu |
+| Interrupt handler | bereaksi saat perangkat selesai |
+| Perangkat keras | bekerja |
+
+Aplikasi cukup memanggil \`write\`. Ia tidak tahu tujuannya SSD, flashdisk, atau printer. Lapisan di bawahnya yang menyembunyikan perbedaan itu.
+
+**Tiga cara memindahkan data**
+
+| Cara | CPU mengerjakan | Cocok untuk |
+|---|---|---|
+| Terprogram (polling) | bertanya terus, memindahkan sendiri | perangkat sangat cepat, tunggu sangat singkat |
+| Interupsi | bekerja lain, memindahkan saat dipanggil | perangkat lambat dengan data sedikit |
+| DMA | hanya memberi perintah awal | data besar: disk, jaringan, suara |
+
+**Yang terjadi saat interupsi**
+
+1. Perangkat mengirim sinyal ke pengendali interupsi.
+2. CPU menyelesaikan instruksi yang sedang berjalan, lalu menyimpan keadaannya.
+3. CPU mencari alamat penangannya di tabel vektor interupsi.
+4. Penangan mengambil data yang mendesak saja, lalu menjadwalkan sisanya.
+5. Keadaan dikembalikan, dan program semula berlanjut.
+
+Pekerjaan sengaja dibelah dua. **Bagian atas** singkat, dan sebagian interupsi tertahan selama ia berjalan. **Bagian bawah** boleh lebih lama. Linux menyebutnya *top half* dan *bottom half*.
+
+**Langkah DMA**
+
+1. CPU memberi tahu pengendali: alamat memori, jumlah byte, dan arahnya.
+2. Pengendali memindahkan data langsung antara perangkat dan memori.
+3. Selesai, ia mengirim **satu** interupsi.
+
+Selama itu bus memori dipakai bersama, jadi CPU sesekali harus menunggu giliran. Ini disebut *cycle stealing*.
+
+**Jenis perangkat**
+
+| Jenis | Ciri | Contoh |
+|---|---|---|
+| Blok | dibaca per blok, bisa melompat | SSD, hard disk |
+| Karakter | aliran satu arah | papan ketik, port serial |
+| Jaringan | paket, lewat soket | kartu jaringan |
+
+**Tiga hal yang sering tertukar**
+
+- **Buffer**: menampung sementara karena kecepatan atau ukurannya berbeda. Datanya mungkin satu-satunya.
+- **Cache**: **salinan** supaya bacaan berikutnya cepat. Boleh dibuang kapan saja.
+- **Spool**: antrean pekerjaan untuk perangkat yang hanya bisa melayani satu orang, misalnya printer.
+
+**Driver**
+
+Driver ditulis untuk satu jenis perangkat, dan sebagian besar berjalan di mode kernel. Driver yang salah bisa menjatuhkan seluruh sistem, sebagai *blue screen* di Windows atau *kernel panic* di Linux. Karena itu sistem operasi modern memeriksa tanda tangan driver.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from collections import deque
+
+def simulasi(ukuran, datang, baca_tiap):
+    """Tiap detik datang 1 huruf. Program membaca semuanya tiap beberapa detik."""
+    buffer, hilang = deque(), 0
+    for t in range(1, datang + 1):
+        if len(buffer) == ukuran: hilang += 1
+        else: buffer.append(t)
+        if t % baca_tiap == 0: buffer.clear()
+    return hilang
+
+for ukuran in (4, 8, 16):
+    print(f"buffer {ukuran:>2}: {simulasi(ukuran, 100, 10)} huruf hilang")`,
+      penjelasan: `Huruf datang terus, sedangkan program hanya sempat membaca setiap 10 langkah. Buffer yang lebih kecil dari 10 pasti kehilangan data.
+
+Buffer menolong saat datanya datang **bergelombang**. Ia tidak menolong kalau program **selalu** lebih lambat daripada perangkat. Sebesar apa pun, buffernya akhirnya penuh.`
+    },
+    {
+      bahasa: 'python',
+      kode: `import io, os, tempfile
+
+with tempfile.TemporaryDirectory() as d:
+    p = os.path.join(d, "a.txt")
+    f = open(p, "w", buffering=8192)
+    f.write("data penting")
+    print("sebelum flush:", os.path.getsize(p), "byte di berkas")
+    f.flush()
+    print("sesudah flush:", os.path.getsize(p), "byte di berkas")
+    os.fsync(f.fileno())
+    print("sesudah fsync: sudah diminta turun ke disk")
+    f.close()`,
+      penjelasan: `Ada **dua** tempat menunggu. \`flush\` memindahkan data dari penyangga program ke kernel. Kernel masih boleh menyimpannya di memori. \`fsync\` meminta kernel menurunkannya ke disk.
+
+Kalau hanya programnya yang mati setelah \`flush\`, datanya selamat. Kalau **listriknya** yang mati, \`flush\` saja tidak cukup. Basis data memanggil \`fsync\` atau sejenisnya saat COMMIT.`
+    }
+  ],
+  kode: {
+    python: String.raw`IRQ = 2e-6            # 2 mikrodetik untuk menangani satu interupsi
+TANYA = 0.2e-6        # 0,2 mikrodetik untuk satu kali bertanya
+SIAP_DMA = 1e-6       # menyiapkan satu perintah DMA
+
+def persen(x):
+    return f"{x:>10.4%}" if x <= 1 else f"{x:>10.0%} MUSTAHIL"
+
+def beban(nama, byte_per_detik, per_kejadian, tanya_per_detik, blok):
+    n = byte_per_detik / per_kejadian
+    print(f"\n{nama}: {n:,.0f} kejadian per detik".replace(",", "."))
+    print("  polling   ", persen(tanya_per_detik * TANYA))
+    print("  interupsi ", persen(n * IRQ))
+    if blok:
+        print(f"  DMA {blok:>5} B", persen(byte_per_detik / blok * (IRQ + SIAP_DMA)))
+
+print("Bagian waktu CPU yang habis untuk mengurus perangkat")
+beban("Papan ketik", 10, 1, 100, None)
+beban("Port serial 115200 bps", 11520, 1, 23040, None)
+beban("SSD 500 MB/detik (tiap 8 byte)", 500e6, 8, 125e6, 4096)
+
+print("\nUkuran blok DMA untuk SSD yang sama")
+for blok in (512, 4096, 65536, 1048576):
+    n = 500e6 / blok
+    print(f"  {blok:>8} B: {n:>9,.0f} interupsi/detik".replace(",", "."), persen(n * (IRQ + SIAP_DMA)))
+
+print("\nMenunggu satu peristiwa: polling atau interupsi?")
+for tunggu_us in (0.5, 2, 10, 100):
+    habis = tunggu_us
+    pilih = "polling" if habis < 2 else ("sama saja" if habis == 2 else "interupsi")
+    print(f"  tunggu {tunggu_us:>5} mikrodetik: polling menghabiskan {habis}, interupsi 2 -> {pilih}")`
+  },
+  output: `Bagian waktu CPU yang habis untuk mengurus perangkat
+
+Papan ketik: 10 kejadian per detik
+  polling       0.0020%
+  interupsi     0.0020%
+
+Port serial 115200 bps: 11.520 kejadian per detik
+  polling       0.4608%
+  interupsi     2.3040%
+
+SSD 500 MB/detik (tiap 8 byte): 62.500.000 kejadian per detik
+  polling         2500% MUSTAHIL
+  interupsi      12500% MUSTAHIL
+  DMA  4096 B   36.6211%
+
+Ukuran blok DMA untuk SSD yang sama
+       512 B:   976.562 interupsi/detik       293% MUSTAHIL
+      4096 B:   122.070 interupsi/detik   36.6211%
+     65536 B:     7.629 interupsi/detik    2.2888%
+   1048576 B:       477 interupsi/detik    0.1431%
+
+Menunggu satu peristiwa: polling atau interupsi?
+  tunggu   0.5 mikrodetik: polling menghabiskan 0.5, interupsi 2 -> polling
+  tunggu     2 mikrodetik: polling menghabiskan 2, interupsi 2 -> sama saja
+  tunggu    10 mikrodetik: polling menghabiskan 10, interupsi 2 -> interupsi
+  tunggu   100 mikrodetik: polling menghabiskan 100, interupsi 2 -> interupsi`,
+  proyek: [
+    {
+      nama: 'SSD yang mustahil dilayani per kata (percobaan untuk catatan ini)',
+      isi: `Aku menghitung beban CPU untuk SSD 500 MB per detik. Angka 2 mikrodetik per interupsi adalah **anggapan** yang masuk akal, bukan hasil ukur di laptopku.
+
+Kalau CPU dipanggil untuk setiap 8 byte, bebannya **12.500 persen**. Artinya butuh 125 inti CPU hanya untuk menerima data. Dengan DMA 4 KB, bebannya turun menjadi sekitar **37 persen**, dan dengan blok 64 KB menjadi **2,3 persen**.
+
+Jadi DMA saja belum cukup. Ukuran bloknya ikut menentukan. SSD NVMe dan kartu jaringan juga menggabungkan beberapa kejadian menjadi satu interupsi.`
+    },
+    {
+      nama: 'Menunda penulisan (Praktikum Sistem Operasi, Bab 6)',
+      isi: 'Di laporan Bab 6 aku menulis bahwa flashdisk harus di-unmount supaya tidak ada data yang sedang ditulis saat dilepas. Dua baris `flush` dan `fsync` di halaman ini menunjukkan alasannya. Setelah program berkata "tersimpan", datanya bisa jadi baru sampai di memori kernel.'
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira polling selalu buruk.',
+      kenapa: 'Kalau waktu tunggunya lebih singkat daripada biaya satu interupsi, bertanya terus justru lebih murah.',
+      benar: 'Bandingkan lama tunggunya dengan biaya interupsi.'
+    },
+    {
+      salah: 'Mengerjakan hitungan panjang di dalam interrupt handler.',
+      kenapa: 'Interupsi lain tertahan, sehingga data dari perangkat lain bisa hilang.',
+      benar: 'Simpan datanya, beri tanda, lalu kerjakan di luar handler.'
+    },
+    {
+      salah: 'Menganggap data aman setelah write berhasil.',
+      kenapa: 'Kernel boleh menahannya di memori beberapa saat.',
+      benar: 'Panggil fsync untuk data yang tidak boleh hilang.'
+    },
+    {
+      salah: 'Menyamakan buffer dengan cache.',
+      kenapa: 'Membuang cache hanya membuat lambat. Membuang buffer yang belum ditulis berarti kehilangan data.',
+      benar: 'Tanyakan: apakah ada salinan aslinya di tempat lain?'
+    }
+  ],
+  analogi: `Resepsionis kantor.
+
+**Polling**: resepsionis bolak-balik membuka pintu untuk melihat ada tamu atau tidak.
+**Interupsi**: ada bel. Ia bekerja seperti biasa sampai bel berbunyi.
+**DMA**: ada seratus paket datang. Kurir menaruh semuanya langsung ke gudang, lalu menekan bel sekali.
+**Driver**: penerjemah. Setiap kurir berbicara bahasa yang berbeda, dan penerjemahlah yang membuat resepsionis cukup tahu satu bahasa.`,
+  latihan: [
+    'Sebuah sensor mengirim 1.000 data per detik. Satu interupsi butuh 5 mikrodetik. Berapa persen CPU yang terpakai? Berapa kalau datanya dikumpulkan 50 per interupsi?',
+    'Pilih polling, interupsi, atau DMA untuk: tombol di mikrokontroler, kartu jaringan 1 Gbps, kartu suara, sensor yang jawabannya datang dalam 1 mikrodetik.',
+    'Urutkan yang terjadi dari menekan huruf A di papan ketik sampai huruf itu tampil di editor.',
+    'Program mencatat transaksi dengan write lalu melapor "tersimpan". Sebut tiga tempat datanya bisa berada saat itu, dan apa yang terjadi kalau listrik mati di tiap tempat.',
+    'Kenapa dokumen yang dicetak sepuluh orang bersamaan tidak tercampur di kertas?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalikan jumlah interupsi per detik dengan lamanya.',
+      jawab: `- Satu per data: 1.000 × 5 mikrodetik = 5 milidetik per detik, yaitu **0,5 persen**.
+- Dikumpulkan 50: tinggal 20 interupsi per detik × 5 mikrodetik = **0,01 persen**, dengan anggapan lama penanganannya tetap.
+
+Harganya, data pertama menunggu sampai 50 data terkumpul, yaitu 50 milidetik. Untuk alarm, itu mungkin terlalu lama.`
+    },
+    {
+      petunjuk: 'Dua pertanyaan: seberapa sering kejadiannya, dan sebesar apa datanya?',
+      jawab: `- **Tombol**: **interupsi**, supaya mikrokontroler bisa tidur. Polling tiap beberapa milidetik juga umum, karena sekaligus menyaring getaran tombolnya.
+- **Kartu jaringan 1 Gbps**: **DMA**, dengan interupsi yang digabung. Saat sangat sibuk, Linux beralih sementara ke polling (NAPI).
+- **Kartu suara**: **DMA**. Datanya mengalir terus dan tidak boleh terlambat.
+- **Sensor 1 mikrodetik**: **polling**. Menunggunya lebih singkat daripada biaya satu interupsi.`
+    },
+    {
+      petunjuk: 'Mulai dari perangkat keras, naik ke aplikasi, lalu turun lagi ke layar.',
+      jawab: `1. Papan ketik mengirim kode tombol, dan pengendalinya memicu **interupsi**.
+2. CPU menyimpan keadaannya, lalu menjalankan **interrupt handler**.
+3. **Driver** mengubah kode tombol menjadi huruf sesuai tata letak papan ketik.
+4. Kernel menaruhnya di antrean masukan, lalu membangunkan proses yang menunggu.
+5. Editor menerima hurufnya dan memperbarui isi dokumen di memori.
+6. Editor meminta sistem jendela menggambar ulang, dan kartu grafis menampilkannya di layar.
+
+Papan ketik USB sedikit berbeda: pengendali USB yang bertanya secara berkala, lalu ia memberi tahu CPU lewat interupsi.`
+    },
+    {
+      petunjuk: 'Ikuti jalannya data: program, kernel, perangkat.',
+      jawab: `- **Penyangga program**: kalau memakai fungsi pustaka seperti \`fwrite\`. Hilang kalau programnya mati, apalagi kalau listriknya mati.
+- **Cache halaman di kernel**: setelah \`write\` berhasil. Selamat kalau programnya mati, **hilang** kalau listriknya mati.
+- **Cache di dalam disk**: setelah kernel mengirimnya. Bisa hilang, kecuali disknya punya cadangan daya.
+
+Baru setelah ditulis ke media permanen, datanya benar-benar aman. Karena itu \`fsync\` dipanggil **sebelum** melapor "tersimpan". Untuk berkas baru, foldernya juga perlu di-\`fsync\`.`
+    },
+    {
+      petunjuk: 'Apa yang diterima printer: data dari sepuluh program, atau dari satu program?',
+      jawab: `Karena **spooling**. Tidak ada aplikasi yang berbicara langsung dengan printer. Setiap dokumen disimpan utuh sebagai satu pekerjaan di antrean, dan hanya satu program, yaitu layanan spooler, yang memegang printernya. Ia mengirim satu dokumen sampai selesai, baru mengambil yang berikutnya.
+
+Ini juga cara mencegah deadlock: syarat *mutual exclusion* dihilangkan dari sudut pandang aplikasi, karena mereka tidak lagi berebut printernya.`
+    }
   ]
 });
