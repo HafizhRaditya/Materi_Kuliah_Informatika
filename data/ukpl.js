@@ -3804,6 +3804,401 @@ Dan pengujian stress? Itu bukan bertanya *"berapa banyak yang bisa dilayani kant
 });
 
 TOPICS.push({
+  id: 'ukpl-model-kualitas',
+  judul: 'Model Kualitas: McCall, Boehm, FURPS & ISO 9126',
+  kategori: 'ukpl',
+  tag: [
+    'McCall',
+    'Boehm',
+    'Dromey',
+    'FURPS',
+    'ISO 9126',
+    'faktor kualitas',
+    'model kualitas',
+    'kriteria kualitas',
+    'pembobotan'
+  ],
+  ringkas: 'Empat model yang mendahului ISO 25010, apa yang diwariskan masing-masing, dan cara mengubahnya menjadi keputusan.',
+  fungsi: `**"Bagus" menurut siapa? Model kualitas memaksa pertanyaan itu dijawab sebelum pengujian dimulai.**
+
+Terpakai di:
+
+- **Kuliah UKPL** — McCall, FURPS, dan ISO 9126 disebut langsung di deskripsi mata kuliahnya
+- **Membaca jurnal dan skripsi** — banyak yang masih memakai McCall atau ISO 9126
+- **Memilih perangkat lunak** — memberi bobot membuat alasannya bisa diperiksa orang lain
+- **Menulis kebutuhan** — FURPS adalah daftar periksa cepat supaya tidak ada yang terlupa`,
+  feynman: {
+    inti: `Kamu mau membeli motor bekas. Kamu bertanya kepada tiga orang: "bagus tidak?"
+
+**Pengendara**: "enak dipakai, irit."
+**Montir**: "gampang diperbaiki, suku cadangnya ada."
+**Orang yang mau pindah kota**: "suratnya lengkap, bisa dibawa ke mana-mana."
+
+Ketiganya benar, dan ketiganya berbeda. **McCall** membuat tiga kelompok persis seperti itu: saat dipakai, saat diperbaiki, dan saat dipindahkan.
+
+Tetapi "irit" belum bisa diukur. Jadi dipecah lagi: irit artinya berapa kilometer per liter. Semua model kualitas bekerja dengan cara itu: dari kata yang besar, turun ke hal yang bisa dihitung.`,
+    istilah: [
+      {
+        awam: 'saat dipakai',
+        teknis: 'product operation'
+      },
+      {
+        awam: 'saat diperbaiki',
+        teknis: 'product revision'
+      },
+      {
+        awam: 'saat dipindahkan',
+        teknis: 'product transition'
+      },
+      {
+        awam: 'kata besar seperti "irit"',
+        teknis: 'faktor kualitas'
+      },
+      {
+        awam: 'hal yang lebih kecil di bawahnya',
+        teknis: 'kriteria'
+      },
+      {
+        awam: 'kilometer per liter',
+        teknis: 'metrik'
+      }
+    ],
+    uji: [
+      'Kenapa satu produk bisa dianggap bagus oleh pengguna tetapi buruk oleh programmernya?',
+      'Apa yang ditambahkan ISO 9126 yang belum ditonjolkan McCall?',
+      'Kenapa dua tim bisa memilih produk berbeda dari data yang sama, dan keduanya masuk akal?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyebut faktor tiap model, memetakan satu metrik ke semua model, dan memakai bobot untuk mengambil keputusan.',
+    alat: [
+      'Kertas',
+      'Python 3',
+      'Satu aplikasi yang sering kamu pakai'
+    ],
+    langkah: [
+      {
+        judul: 'Hafalkan McCall lewat tiga kelompoknya',
+        isi: 'Lima saat dipakai, tiga saat diperbaiki, tiga saat dipindahkan. Jumlahnya sebelas.'
+      },
+      {
+        judul: 'Nilai satu aplikasi dengan FURPS',
+        isi: 'Tulis satu kalimat untuk setiap hurufnya.'
+      },
+      {
+        judul: 'Ubah tiap kalimat menjadi pertanyaan ya atau tidak',
+        isi: '"Apakah hasil pencarian tampil dalam 2 detik?"'
+      },
+      {
+        judul: 'Beri bobot',
+        isi: 'Jumlahnya 1. Tentukan bobot **sebelum** melihat nilainya.'
+      },
+      {
+        judul: 'Hitung dan bandingkan',
+        isi: 'Jalankan contoh kode, lalu ganti bobotnya.'
+      },
+      {
+        judul: 'Petakan ke ISO 25010',
+        isi: 'Cari mana yang berganti nama dan mana yang belum ada di model lama.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menulis sebelas faktor McCall tanpa melihat',
+      'Kamu bisa menyebut enam karakteristik ISO 9126',
+      'Kamu bisa menjelaskan kenapa bobot ditetapkan sebelum menilai'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Lima cara memandang kualitas** (Garvin)
+
+| Pandangan | Kualitas berarti |
+|---|---|
+| Transcendental | terasa, tetapi sulit didefinisikan |
+| User | cocok dengan kebutuhan pemakai |
+| Manufacturing | sesuai spesifikasi |
+| Product | sifat dalamnya baik, misalnya kodenya modular |
+| Value-based | sepadan dengan harganya |
+
+**McCall (1977): 11 faktor dalam 3 kelompok**
+
+| Kelompok | Faktor |
+|---|---|
+| Product operation | correctness, reliability, efficiency, integrity, usability |
+| Product revision | maintainability, flexibility, testability |
+| Product transition | portability, reusability, interoperability |
+
+Susunannya tiga tingkat:
+
+- **11 faktor**: dilihat dari luar, oleh pengguna
+- **23 kriteria**: dilihat dari dalam, oleh pengembang
+- **Metrik**: banyak yang dijawab ya atau tidak
+
+Nilai satu faktor dihitung sebagai jumlah berbobot: \`F = c1 × m1 + c2 × m2 + ... + cn × mn\`. Di sini m adalah nilai metriknya, dan c bobotnya.
+
+**Boehm (1978)**
+
+Mirip McCall, tetapi dimulai dari pertanyaan pembeli:
+
+- **As-is utility**: seberapa baik dipakai apa adanya? Isinya reliability, efficiency, human engineering.
+- **Maintainability**: seberapa mudah dipahami, diubah, dan diuji?
+- **Portability**: masih bisa dipakai kalau lingkungannya berganti?
+
+**FURPS (Hewlett-Packard)**
+
+| Huruf | Isi |
+|---|---|
+| F, Functionality | fitur, kemampuan, keamanan |
+| U, Usability | kemudahan, tampilan, dokumentasi |
+| R, Reliability | seberapa sering gagal, pemulihan |
+| P, Performance | kecepatan, kapasitas, pemakaian sumber daya |
+| S, Supportability | mudah dirawat, diuji, dipasang, disesuaikan |
+
+**FURPS+** menambahkan batasan: rancangan, implementasi, antarmuka, dan perangkat fisik.
+
+**ISO 9126 (2001): 6 karakteristik**
+
+| Karakteristik | Subkarakteristik |
+|---|---|
+| Functionality | suitability, accuracy, interoperability, security |
+| Reliability | maturity, fault tolerance, recoverability |
+| Usability | understandability, learnability, operability, attractiveness |
+| Efficiency | time behaviour, resource utilisation |
+| Maintainability | analysability, changeability, stability, testability |
+| Portability | adaptability, installability, co-existence, replaceability |
+
+Setiap karakteristik juga punya *compliance*, yaitu kepatuhan pada aturan yang berlaku.
+
+ISO 9126 membedakan tiga sudut: **internal** (kodenya, tanpa dijalankan), **eksternal** (saat dijalankan), dan **quality in use** (di tangan pemakai).
+
+**Dromey (1995)** berangkat dari arah sebaliknya. Ia melihat bagian-bagian produk, misalnya variabel atau modul, lalu bertanya sifat apa yang harus dimilikinya supaya kualitasnya muncul.
+
+**Silsilahnya**
+
+| Gagasan | McCall | FURPS | ISO 9126 | ISO 25010:2023 |
+|---|---|---|---|---|
+| Keamanan | integrity | bagian dari F | bagian dari functionality | karakteristik sendiri |
+| Kecepatan | efficiency | performance | efficiency | performance efficiency |
+| Kemudahan pakai | usability | usability | usability | interaction capability |
+| Bisa dirawat | maintainability, testability | supportability | maintainability | maintainability |
+| Bisa dipindah | portability | bagian dari S | portability | flexibility |
+| Keselamatan | – | – | – | safety |
+
+ISO 9126 sudah **digantikan** ISO/IEC 25010. Pakai model lama untuk memahami sejarah dan membaca penelitian lama. Untuk pekerjaan baru, pakai topik **ISO/IEC 25010**.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `MCCALL = {
+    "product operation": ["correctness", "reliability", "efficiency", "integrity", "usability"],
+    "product revision": ["maintainability", "flexibility", "testability"],
+    "product transition": ["portability", "reusability", "interoperability"],
+}
+for kelompok, faktor in MCCALL.items():
+    print(f"{kelompok:<19}{len(faktor)}  {', '.join(faktor)}")
+print("jumlah faktor:", sum(map(len, MCCALL.values())))`,
+      penjelasan: `Kelompoknya mengikuti **perjalanan hidup** sebuah produk: dipakai, diperbaiki, lalu dipindahkan. Kalau lupa satu faktor, tanyakan di tahap mana ia terasa.
+
+Perhatikan bahwa dua dari tiga kelompok sama sekali tidak dirasakan pengguna sehari-hari. Karena itulah kualitas jenis ini sering dikorbankan saat tenggatnya mepet.`
+    },
+    {
+      bahasa: 'python',
+      kode: `jawaban = {                       # kriteria: jawaban ya (1) atau tidak (0) dari daftar periksa
+    "ketertelusuran": [1, 1, 0, 1],
+    "kelengkapan":    [1, 1, 1, 1, 0],
+    "konsistensi":    [1, 0],
+}
+bobot = {"ketertelusuran": 0.3, "kelengkapan": 0.5, "konsistensi": 0.2}
+
+m = {k: sum(v) / len(v) for k, v in jawaban.items()}
+for k in m: print(f"{k:<15} m = {m[k]:.2f}  c = {bobot[k]}")
+print(f"correctness = {sum(bobot[k] * m[k] for k in m):.3f}")`,
+      penjelasan: `Inilah cara McCall mengubah pertanyaan ya atau tidak menjadi angka. Setiap kriteria menjadi pecahan antara 0 dan 1, lalu digabung menurut bobotnya.
+
+Angka 0,725 tidak berarti apa-apa kalau berdiri sendiri. Ia berguna untuk **membandingkan** dua versi yang dinilai dengan daftar dan bobot yang sama.`
+    }
+  ],
+  kode: {
+    python: String.raw`# Tiga kandidat CMS untuk situs berita, dinilai 1 sampai 5 menurut FURPS (nilai rekaan)
+KANDIDAT = {
+    "CMS A": {"F": 5, "U": 3, "R": 4, "P": 2, "S": 3},
+    "CMS B": {"F": 3, "U": 5, "R": 4, "P": 4, "S": 2},
+    "CMS C": {"F": 3, "U": 3, "R": 4, "P": 4, "S": 5},
+}
+BOBOT = {
+    "redaksi tanpa programmer": {"F": .20, "U": .40, "R": .20, "P": .15, "S": .05},
+    "tim dengan dua programmer": {"F": .20, "U": .10, "R": .20, "P": .15, "S": .35},
+    "portal dengan banyak fitur": {"F": .55, "U": .15, "R": .15, "P": .05, "S": .10},
+}
+
+def skor(nilai, bobot):
+    assert abs(sum(bobot.values()) - 1) < 1e-9, "bobot harus berjumlah 1"
+    return sum(nilai[h] * bobot[h] for h in bobot)
+
+print("Rata-rata biasa:", {k: sum(v.values()) / 5 for k, v in KANDIDAT.items()})
+for nama, b in BOBOT.items():
+    s = {k: skor(v, b) for k, v in KANDIDAT.items()}
+    print(f"\n{nama}")
+    for k in sorted(s, key=s.get, reverse=True):
+        print(f"  {k}  {s[k]:.2f}  {'#' * round(s[k] * 6)}")
+
+print("\nSeberapa kokoh pilihannya? Geser bobot U, sisanya dibagi rata")
+sebelum = None
+for u in range(0, 101, 5):
+    b = {h: (u / 100 if h == "U" else (1 - u / 100) / 4) for h in "FURPS"}
+    s = {k: skor(v, b) for k, v in KANDIDAT.items()}
+    juara = max(s, key=s.get)
+    if juara != sebelum: print(f"  mulai U = {u:>3}%: {juara}")
+    sebelum = juara`
+  },
+  output: `Rata-rata biasa: {'CMS A': 3.4, 'CMS B': 3.6, 'CMS C': 3.8}
+
+redaksi tanpa programmer
+  CMS B  4.10  #########################
+  CMS A  3.45  #####################
+  CMS C  3.45  #####################
+
+tim dengan dua programmer
+  CMS C  4.05  ########################
+  CMS A  3.45  #####################
+  CMS B  3.20  ###################
+
+portal dengan banyak fitur
+  CMS A  4.20  #########################
+  CMS B  3.40  ####################
+  CMS C  3.40  ####################
+
+Seberapa kokoh pilihannya? Geser bobot U, sisanya dibagi rata
+  mulai U =   0%: CMS C
+  mulai U =  30%: CMS B`,
+  proyek: [
+    {
+      nama: 'Sebelas metrik GTAVerse, dan huruf yang kosong',
+      isi: `Matriks kualitas kelompokku untuk modul Artikel punya sebelas metrik: PE-01 sampai PE-04, SE-01 sampai SE-05, serta RE-01 dan RE-02. Kami menyusunnya dengan ISO/IEC 25010:2011. Kalau dipetakan ulang ke FURPS, hasilnya begini:
+
+| Huruf | Metrik | Jumlah |
+|---|---|---|
+| F | SE-01 sampai SE-05 | 5 |
+| U | – | 0 |
+| R | RE-01, RE-02 | 2 |
+| P | PE-01 sampai PE-04 | 4 |
+| S | – | 0 |
+
+Dua hal yang terlihat:
+
+- Metrik keamanan masuk ke **F**, karena FURPS belum memisahkannya. Di ISO 25010, keamanan berdiri sendiri.
+- **U dan S kosong.** Matriks itu memang diarahkan ke tiga karakteristik saja. Akibatnya, tidak ada satu pun angka di matriks yang menjawab "seberapa mudah kode ini dirawat". Itu yang dibahas di halaman metrik kode dan metrik perawatan.`
+    },
+    {
+      nama: 'Pemenangnya bergantung pada siapa yang bertanya (percobaan untuk catatan ini)',
+      isi: `Aku memberi nilai rekaan pada tiga CMS. Rata-rata CMS B dan CMS C hanya berbeda 0,2. Setelah diberi bobot, pemenangnya berganti: redaksi tanpa programmer memilih B, tim dengan dua programmer memilih C, dan portal yang mengejar fitur memilih A.
+
+Nilainya tidak berubah sama sekali. Yang berubah hanya **kebutuhannya**. Karena itu bobot harus disepakati sebelum menilai. Kalau sesudahnya, siapa pun bisa mengatur bobot supaya pilihan kesukaannya menang.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis bahwa ISO 25010 punya lima faktor: kerahasiaan, integritas, akuntabilitas, keotentikan, dan kepatuhan.',
+      kenapa: 'Itu isi dari satu karakteristik saja, yaitu keamanan.',
+      benar: 'ISO 25010 punya 8 karakteristik di edisi 2011 dan 9 di edisi 2023.'
+    },
+    {
+      salah: 'Mencampur faktor McCall dengan karakteristik ISO dalam satu tabel penilaian.',
+      kenapa: 'Usability di McCall dan di ISO 25010 tidak mencakup hal yang sama, jadi angkanya tidak bisa dibandingkan.',
+      benar: 'Pilih satu model, sebutkan edisinya, dan pakai sampai selesai.'
+    },
+    {
+      salah: 'Menyamakan correctness dengan reliability.',
+      kenapa: 'Program bisa sesuai spesifikasi tetapi sering mati. Bisa juga tidak pernah mati tetapi hasilnya salah.',
+      benar: 'Correctness soal sesuai spesifikasi, reliability soal tidak gagal dalam jangka waktu tertentu.'
+    },
+    {
+      salah: 'Menentukan bobot setelah melihat skornya.',
+      kenapa: 'Bobotnya bisa diatur supaya pilihan yang disukai menang.',
+      benar: 'Sepakati dan catat bobotnya lebih dulu.'
+    }
+  ],
+  analogi: `Menilai rumah kontrakan.
+
+**McCall** bertanya: nyaman ditinggali? mudah diperbaiki? mudah pindah keluar?
+**FURPS** adalah daftar di selembar kertas yang kamu bawa saat berkeliling: kamarnya cukup? enak ditata? atapnya bocor? airnya deras? tukangnya mudah dicari?
+**ISO** adalah formulir resmi yang dipakai semua agen, supaya penilaian rumah di kota ini bisa dibandingkan dengan di kota lain.`,
+  latihan: [
+    'Tulis sebelas faktor McCall menurut kelompoknya, lalu beri satu pertanyaan ya atau tidak untuk setiap faktor pada aplikasi pemesanan makanan.',
+    'Petakan metrik berikut ke McCall, FURPS, dan ISO 9126: waktu muat halaman, jumlah hari untuk memperbaiki satu cacat, persentase rute admin yang menolak tamu.',
+    'Sebuah kriteria punya jawaban ya, ya, tidak, ya, ya dan bobot 0,6. Kriteria kedua ya, tidak, tidak, ya dan bobot 0,4. Hitung nilai faktornya.',
+    'Sebutkan perbedaan kualitas internal, eksternal, dan quality in use, masing-masing dengan satu metrik untuk aplikasi perpustakaan.',
+    'Dosenmu meminta pengujian "dengan ISO 9126". Apa yang kamu sampaikan, dan bagaimana memetakan hasilnya ke edisi yang berlaku?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ingat tiga kelompoknya: dipakai (5), diperbaiki (3), dipindahkan (3).',
+      jawab: `**Saat dipakai**
+
+- Correctness: apakah total pesanan sama dengan jumlah harga, ongkir, dan diskonnya?
+- Reliability: apakah pesanan tetap tersimpan kalau sinyal putus saat membayar?
+- Efficiency: apakah daftar restoran tampil dalam 2 detik?
+- Integrity: apakah riwayat pesanan orang lain tidak bisa dibuka?
+- Usability: apakah pengguna baru bisa memesan tanpa bantuan?
+
+**Saat diperbaiki**
+
+- Maintainability: apakah penyebab satu cacat bisa ditemukan dalam satu hari kerja?
+- Flexibility: apakah metode pembayaran baru bisa ditambah tanpa mengubah modul pesanan?
+- Testability: apakah hitungan ongkir bisa diuji tanpa membuka aplikasinya?
+
+**Saat dipindahkan**
+
+- Portability: apakah berjalan di Android dan iOS?
+- Reusability: apakah modul peta bisa dipakai aplikasi kurir?
+- Interoperability: apakah bisa bertukar data dengan sistem kasir restoran?
+
+Pertanyaannya boleh berbeda. Syaratnya, jawabannya harus jelas ya atau tidak.`
+    },
+    {
+      petunjuk: 'Tanyakan dulu: metrik ini dirasakan saat dipakai, diperbaiki, atau dipindahkan?',
+      jawab: `| Metrik | McCall | FURPS | ISO 9126 |
+|---|---|---|---|
+| Waktu muat halaman | efficiency | performance | efficiency, time behaviour |
+| Hari untuk memperbaiki cacat | maintainability | supportability | maintainability, changeability |
+| Rute admin yang menolak tamu | integrity | functionality | functionality, security |
+
+Baris ketiga paling sering salah. Di dua model terakhir, keamanan masih berada **di dalam** functionality. Baru di ISO 25010 ia berdiri sendiri.`
+    },
+    {
+      petunjuk: 'Hitung dulu pecahan ya untuk setiap kriteria.',
+      jawab: `Kriteria pertama: 4 dari 5 = 0,8. Kriteria kedua: 2 dari 4 = 0,5.
+
+F = 0,6 × 0,8 + 0,4 × 0,5 = 0,48 + 0,20 = **0,68**`
+    },
+    {
+      petunjuk: 'Bedanya ada pada kapan dan di mana diukur: kodenya, saat berjalan, atau di tangan pemakai.',
+      jawab: `- **Internal**: dilihat dari kodenya, tanpa dijalankan. Contoh: kompleksitas siklomatik fungsi peminjaman.
+- **Eksternal**: dilihat dari perilakunya saat dijalankan di lingkungan uji. Contoh: waktu respons pencarian buku untuk 50 pengguna.
+- **Quality in use**: dilihat dari hasil yang dicapai pemakai sungguhan. Contoh: persentase anggota yang berhasil memperpanjang pinjaman tanpa bertanya ke petugas.
+
+Kualitas internal **memengaruhi** eksternal, dan eksternal memengaruhi quality in use. Tetapi tidak ada yang menjamin: kode yang rapi masih bisa sulit dipakai.`
+    },
+    {
+      petunjuk: 'ISO 9126 sudah digantikan. Tetapi hasil ujinya tidak perlu diulang, hanya dipetakan.',
+      jawab: `Sampaikan bahwa ISO 9126 sudah digantikan ISO/IEC 25010, dengan edisi terbaru 2023. Lalu tanyakan apakah boleh memakai edisi yang berlaku, atau memang diminta edisi lama untuk mengikuti penelitian acuannya. Kalau diminta tetap 9126, kerjakan dan sebutkan edisinya.
+
+| ISO 9126 | ISO/IEC 25010:2023 |
+|---|---|
+| Functionality | functional suitability |
+| Functionality, security | security |
+| Functionality, interoperability | compatibility |
+| Reliability | reliability |
+| Usability | interaction capability |
+| Efficiency | performance efficiency |
+| Maintainability | maintainability |
+| Portability | flexibility |
+| Portability, co-existence | compatibility |
+
+**Safety** tidak punya padanan, jadi nyatakan bahwa bagian itu tidak diuji.`
+    }
+  ]
+});
+
+TOPICS.push({
   id: 'ukpl-iso25010',
   judul: 'Model Kualitas ISO/IEC 25010:2023 & Matriks Metrik',
   kategori: 'ukpl',
@@ -4177,6 +4572,1226 @@ Pembeli yang hanya bertanya "airnya lancar?" akan mendapat jawaban "lancar", dan
     'Kenapa ambang FS-01 sebaiknya 100%, sedangkan ambang MA-02 tidak?',
     'Susun matriks metrik untuk proyek kelompokmu: minimal satu metrik untuk lima karakteristik yang berbeda.',
     'Ubah downtime RE-01 menjadi 4 jam. Apakah masih lulus? Berapa downtime maksimum yang masih memenuhi 99,5% dalam 30 hari?'
+  ]
+});
+
+TOPICS.push({
+  id: 'ukpl-ukuran-fungsi',
+  judul: 'Metrik Fungsi & Spesifikasi: Function Point dan Bang',
+  kategori: 'ukpl',
+  tag: [
+    'function point',
+    'metrik Bang',
+    'prinsip pengukuran',
+    'metrik efektif',
+    'kualitas spesifikasi',
+    'Davis',
+    'ILF',
+    'EI',
+    'EO',
+    'EQ',
+    'GQM'
+  ],
+  ringkas: 'Mengukur besar dan mutu sistem sebelum satu baris kode ditulis, dari apa yang dilihat penggunanya.',
+  fungsi: `**Jumlah baris kode baru diketahui setelah selesai. Padahal perkiraan biaya diminta sebelum mulai.**
+
+Metrik fungsi menghitung dari kebutuhan: ada berapa masukan, laporan, dan data yang disimpan.
+
+Terpakai di:
+
+- **Memperkirakan biaya dan waktu** — sebelum memilih bahasa pemrograman
+- **Membandingkan tim yang memakai bahasa berbeda** — fungsi yang sama tetap bernilai sama
+- **Kontrak perangkat lunak** — sebagian instansi membayar per function point
+- **Memeriksa SRS** — tiga rumus sederhana untuk tahu apakah spesifikasinya sudah layak`,
+  feynman: {
+    inti: `Kamu memesan katering. Penjualnya tidak bertanya "berapa kilogram beras?" Ia bertanya: berapa tamu, berapa macam lauk, perlu prasmanan atau kotak?
+
+Dari jawabanmu, ia bisa memperkirakan harganya sebelum memasak apa pun.
+
+**Function point** melakukan hal yang sama. Yang dihitung adalah apa yang **terlihat oleh pemesan**:
+
+- formulir yang diisi
+- laporan yang keluar
+- pertanyaan yang dijawab
+- catatan yang disimpan
+- catatan milik orang lain yang dipakai
+
+Setiap hal diberi nilai. Yang rumit nilainya lebih besar. Semuanya dijumlahkan.`,
+    istilah: [
+      {
+        awam: 'formulir yang diisi',
+        teknis: 'external input (EI)'
+      },
+      {
+        awam: 'laporan yang keluar',
+        teknis: 'external output (EO)'
+      },
+      {
+        awam: 'pertanyaan yang dijawab',
+        teknis: 'external inquiry (EQ)'
+      },
+      {
+        awam: 'catatan yang disimpan',
+        teknis: 'internal logical file (ILF)'
+      },
+      {
+        awam: 'catatan milik orang lain',
+        teknis: 'external interface file (EIF)'
+      },
+      {
+        awam: 'jumlah semua nilainya',
+        teknis: 'unadjusted function point (UFP)'
+      }
+    ],
+    uji: [
+      'Kenapa jumlah function point tidak berubah saat programnya ditulis ulang di bahasa lain?',
+      'Apa bedanya external output dan external inquiry?',
+      'Apa yang terjadi pada estimasi kalau spesifikasinya sendiri masih membingungkan?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung function point sebuah modul, menjelaskan gagasan metrik Bang, dan menilai mutu sebuah SRS dengan angka.',
+    alat: [
+      'Daftar kebutuhan atau daftar rute sebuah aplikasi',
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan batas sistemnya',
+        isi: 'Apa yang di dalam, dan apa yang di luar. Semua yang melintasi batas itu dihitung.'
+      },
+      {
+        judul: 'Daftar data yang disimpan',
+        isi: 'Entitas yang dikelola aplikasi menjadi ILF. Yang hanya dibaca dari sistem lain menjadi EIF.'
+      },
+      {
+        judul: 'Daftar transaksinya',
+        isi: 'Yang mengubah data: EI. Yang hanya mengambil: EQ. Yang mengolah dulu sebelum tampil: EO.'
+      },
+      {
+        judul: 'Tentukan rendah, sedang, atau tinggi',
+        isi: 'Lihat jumlah kolom (DET) dan jumlah berkas yang disentuh (FTR).'
+      },
+      {
+        judul: 'Kalikan dan jumlahkan',
+        isi: 'Pakai tabel bobot.'
+      },
+      {
+        judul: 'Periksa spesifikasinya',
+        isi: 'Hitung Q1 dengan meminta dua orang membaca kebutuhan yang sama secara terpisah.'
+      }
+    ],
+    cek: [
+      'Setiap fungsi hanya dihitung sekali',
+      'Tombol dan menu tidak ikut dihitung',
+      'Kamu bisa menjelaskan kenapa hasil dua penghitung boleh berbeda sedikit'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Prinsip pengukuran**
+
+Mengukur bukan sekadar mengumpulkan angka. Urutannya lima langkah: **merumuskan** metrik yang cocok, **mengumpulkan** datanya, **menghitung**, **menafsirkan**, lalu memberi **umpan balik** ke tim.
+
+Cara yang rapi untuk merumuskannya adalah **GQM** (*Goal, Question, Metric*):
+
+1. **Goal**: mengurangi keluhan pelanggan tentang pencarian
+2. **Question**: seberapa sering pencarian gagal menemukan barang yang ada?
+3. **Metric**: persentase pencarian tanpa hasil
+
+Kalau sebuah angka tidak menjawab pertanyaan apa pun, jangan dikumpulkan.
+
+**Ciri metrik yang baik**
+
+- sederhana dan bisa dihitung
+- sejalan dengan akal sehat: kalau rumitnya bertambah, angkanya naik
+- konsisten: dua orang mendapat hasil yang sama
+- satuannya jelas
+- tidak bergantung pada bahasa pemrograman
+- menunjukkan apa yang harus diperbaiki
+
+**Langsung dan tidak langsung**: jumlah baris atau jumlah galat bisa dihitung langsung. "Kemudahan dirawat" hanya bisa ditaksir lewat ukuran lain.
+
+**Function point**
+
+| Jenis | Artinya | Rendah | Sedang | Tinggi |
+|---|---|---|---|---|
+| EI | masukan yang mengubah data | 3 | 4 | 6 |
+| EO | keluaran yang diolah dulu | 4 | 5 | 7 |
+| EQ | mengambil dan menampilkan | 3 | 4 | 6 |
+| ILF | data yang dikelola sendiri | 7 | 10 | 15 |
+| EIF | data milik sistem lain | 5 | 7 | 10 |
+
+**Menentukan tingkat EI**
+
+| Berkas yang disentuh | 1–4 kolom | 5–15 kolom | 16 atau lebih |
+|---|---|---|---|
+| 0–1 | rendah | rendah | sedang |
+| 2 | rendah | sedang | tinggi |
+| 3 atau lebih | sedang | tinggi | tinggi |
+
+EO dan EQ memakai tabel serupa dengan batas 5 dan 19 kolom, serta 1 dan 3 berkas. ILF dan EIF melihat jumlah kelompok data di dalamnya, dengan batas 19 dan 50 kolom.
+
+**Penyesuaian**: \`FP = UFP × (0,65 + 0,01 × ΣF)\`. ΣF adalah jumlah 14 pertanyaan tentang sistemnya, masing-masing bernilai 0 sampai 5. Pengalinya selalu antara 0,65 dan 1,35. Standar ISO/IEC 20926 hanya memakai UFP, jadi sebutkan angka mana yang kamu laporkan.
+
+**Metrik Bang (DeMarco)**
+
+Function point lahir dari sistem bisnis. **Bang** dihitung dari model analisisnya, yaitu DFD, kamus data, dan ERD, dengan menghitung potongan terkecil yang tidak bisa dipecah lagi:
+
+| Lambang | Yang dihitung |
+|---|---|
+| FuP | fungsi paling bawah di DFD |
+| DE | elemen data di kamus data |
+| OB | objek data |
+| RE | hubungan antarobjek |
+| ST, TR | keadaan dan perpindahannya |
+
+Lalu lihat perbandingan RE / FuP:
+
+- di bawah **0,7**: *function-strong*, berat di pengolahan
+- sekitar **0,8 sampai 1,4**: campuran
+- di atas **1,5**: *data-strong*, berat di data
+
+Untuk sistem function-strong, setiap fungsi mendapat nilai dari jumlah **token** (data yang masuk dan keluar), lalu dikalikan bobot jenisnya. Nilainya naik lebih cepat daripada jumlah tokennya, mengikuti \`TC × log₂(TC) / 2\`. Untuk sistem data-strong, yang dinilai setiap objek menurut jumlah hubungannya.
+
+Batas-batas di atas adalah kebiasaan yang diturunkan dari buku DeMarco (1982) dan dikutip di buku Pressman. Buku itu juga memuat tabel bobot untuk tiap jenis fungsi. Tabelnya **sengaja tidak ditulis di sini**, karena belum bisa dicocokkan dengan sumber aslinya. Kalau dosenmu memintanya, ambil langsung dari bukunya.
+
+Bang jarang dipakai di industri karena butuh model analisis yang lengkap. Gagasannya tetap berharga: **sistem yang berat di data dan yang berat di pengolahan tidak boleh diukur dengan cara yang sama.**
+
+**Mutu spesifikasi (Davis)**
+
+Jumlah kebutuhan: nr = nf + nnf, yaitu fungsional ditambah non-fungsional.
+
+| Ukuran | Rumus | Artinya |
+|---|---|---|
+| Kejelasan | Q1 = nui / nr | kebutuhan yang diartikan **sama** oleh semua pemeriksa |
+| Kelengkapan fungsi | Q2 = nu / (ni × ns) | fungsi unik dibanding semua pasangan masukan dan keadaan |
+| Tervalidasi | Q3 = nc / (nc + nnv) | yang sudah dipastikan benar |
+
+Ketiganya berkisar 0 sampai 1, dan makin dekat ke 1 makin baik. Q2 jarang perlu mencapai 1, karena tidak semua masukan punya arti di setiap keadaan.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `BATAS = {"EI": ((4, 15), (1, 2)), "EO": ((5, 19), (1, 3)), "EQ": ((5, 19), (1, 3))}
+MATRIKS = (("rendah", "rendah", "sedang"), ("rendah", "sedang", "tinggi"), ("sedang", "tinggi", "tinggi"))
+
+def tingkat(jenis, kolom, berkas):
+    def letak(n, batas): return 0 if n <= batas[0] else 1 if n <= batas[1] else 2
+    det, ftr = BATAS[jenis]
+    return MATRIKS[letak(berkas, ftr)][letak(kolom, det)]
+
+print("EI, 8 kolom, 2 berkas  :", tingkat("EI", 8, 2))
+print("EI, 3 kolom, 1 berkas  :", tingkat("EI", 3, 1))
+print("EO, 22 kolom, 4 berkas :", tingkat("EO", 22, 4))`,
+      penjelasan: `Tingkatnya ditentukan **tabel**, bukan perasaan. Itu yang membuat dua orang bisa sampai ke hasil yang sama.
+
+Yang dihitung sebagai kolom adalah data yang dikenali pengguna dan melintasi batas sistem. ID internal yang tidak pernah terlihat tidak ikut dihitung.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from math import log2
+
+def nilai_token(tc): return tc * log2(tc) / 2
+
+for tc in (2, 5, 10, 20):
+    print(f"{tc:>2} token: {nilai_token(tc):>5.1f}")
+print("dua fungsi 10 token:", round(2 * nilai_token(10), 1), "| satu fungsi 20 token:", round(nilai_token(20), 1))`,
+      penjelasan: `Token dua kali lipat membuat nilainya **lebih dari** dua kali lipat. Ini sejalan dengan pengalaman: satu fungsi yang mengurus 20 data lebih sulit daripada dua fungsi yang masing-masing mengurus 10.
+
+Bandingkan dengan topik **metrik Halstead**. Keduanya memakai logaritma dengan alasan yang mirip.`
+    }
+  ],
+  kode: {
+    python: String.raw`BOBOT = {"EI": (3, 4, 6), "EO": (4, 5, 7), "EQ": (3, 4, 6), "ILF": (7, 10, 15), "EIF": (5, 7, 10)}
+TINGKAT = {"rendah": 0, "sedang": 1, "tinggi": 2}
+
+PERPUSTAKAAN = [
+    ("ILF", "Buku", "rendah"), ("ILF", "Anggota", "rendah"), ("ILF", "Peminjaman", "sedang"),
+    ("EIF", "Data mahasiswa kampus", "rendah"),
+    ("EI", "Tambah buku", "sedang"), ("EI", "Daftar anggota", "sedang"),
+    ("EI", "Pinjam buku", "tinggi"), ("EI", "Kembalikan buku", "sedang"),
+    ("EQ", "Cari buku", "sedang"), ("EQ", "Riwayat anggota", "sedang"),
+    ("EO", "Laporan denda bulanan", "tinggi"),
+]
+
+def ufp(daftar): return sum(BOBOT[j][TINGKAT[t]] for j, _, t in daftar)
+
+print("Function point: sistem perpustakaan")
+for j in BOBOT:
+    isi = [x for x in PERPUSTAKAAN if x[0] == j]
+    print(f"  {j:<4}{len(isi)} fungsi  {ufp(isi):>3}")
+u = ufp(PERPUSTAKAAN)
+print(f"  UFP = {u}")
+for nama, f in (("paling ringan", 0), ("biasa", 35), ("paling berat", 70)):
+    print(f"  {nama:<14} jumlah F {f:>2}, pengali {0.65 + 0.01 * f:.2f}, FP = {u * (0.65 + 0.01 * f):.1f}")
+
+print("\nDari ukuran ke perkiraan (angka riwayat tim, rekaan)")
+for produktif in (6, 10, 14):
+    print(f"  {produktif:>2} FP per orang-bulan: {u / produktif:.1f} orang-bulan")
+
+print("\nPerbandingan RE / FuP")
+for nama, re, fup in (("pengolah gambar", 4, 25), ("perpustakaan", 9, 9), ("arsip kepegawaian", 30, 12)):
+    r = re / fup
+    jenis = "function-strong" if r < 0.7 else "data-strong" if r > 1.5 else "campuran"
+    print(f"  {nama:<18}{r:>5.2f}  {jenis}")
+
+print("\nMutu spesifikasi")
+nf, nnf, nui, nu, ni, ns, nc = 40, 10, 41, 34, 8, 5, 30
+nr = nf + nnf
+print(f"  Q1 kejelasan   {nui}/{nr} = {nui / nr:.2f}  -> {nr - nui} kebutuhan diartikan berbeda")
+print(f"  Q2 kelengkapan {nu}/({ni} x {ns}) = {nu / (ni * ns):.2f}  -> {ni * ns - nu} pasangan belum dijelaskan")
+print(f"  Q3 tervalidasi {nc}/{nr} = {nc / nr:.2f}")`
+  },
+  output: `Function point: sistem perpustakaan
+  EI  4 fungsi   18
+  EO  1 fungsi    7
+  EQ  2 fungsi    8
+  ILF 3 fungsi   24
+  EIF 1 fungsi    5
+  UFP = 62
+  paling ringan  jumlah F  0, pengali 0.65, FP = 40.3
+  biasa          jumlah F 35, pengali 1.00, FP = 62.0
+  paling berat   jumlah F 70, pengali 1.35, FP = 83.7
+
+Dari ukuran ke perkiraan (angka riwayat tim, rekaan)
+   6 FP per orang-bulan: 10.3 orang-bulan
+  10 FP per orang-bulan: 6.2 orang-bulan
+  14 FP per orang-bulan: 4.4 orang-bulan
+
+Perbandingan RE / FuP
+  pengolah gambar    0.16  function-strong
+  perpustakaan       1.00  campuran
+  arsip kepegawaian  2.50  data-strong
+
+Mutu spesifikasi
+  Q1 kejelasan   41/50 = 0.82  -> 9 kebutuhan diartikan berbeda
+  Q2 kelengkapan 34/(8 x 5) = 0.85  -> 6 pasangan belum dijelaskan
+  Q3 tervalidasi 30/50 = 0.60`,
+  proyek: [
+    {
+      nama: 'Function point modul Artikel GTAVerse (hitunganku sendiri)',
+      isi: `Matriks kualitas kelompokku mendaftar delapan rute modul Artikel. Waktu itu kami tidak menghitung ukurannya, jadi kuhitung sekarang dari daftar rute tersebut. Tingkat kerumitannya taksiranku.
+
+| Fungsi | Jenis | Tingkat | Nilai |
+|---|---|---|---|
+| Data artikel | ILF | rendah | 7 |
+| Data kategori | ILF | rendah | 7 |
+| Simpan artikel baru | EI | sedang | 4 |
+| Simpan perubahan | EI | sedang | 4 |
+| Hapus artikel | EI | rendah | 3 |
+| Daftar publik dan pencarian | EQ | sedang | 4 |
+| Daftar di panel admin | EQ | sedang | 4 |
+| Formulir sunting | EQ | sedang | 4 |
+| Formulir baru, dengan pilihan kategori | EQ | rendah | 3 |
+| Detail artikel | EO | sedang | 5 |
+
+Jumlahnya **45 UFP**.
+
+Yang menarik adalah detail artikel. Sekilas ia hanya menampilkan data, jadi seharusnya EQ. Tetapi halaman itu juga **menambah penghitung pembacaan**, artinya ada data yang diubah saat ditampilkan. Aturan IFPUG menggolongkannya sebagai EO.`
+    },
+    {
+      nama: 'Satu kata, dua arti (percobaan untuk catatan ini)',
+      isi: `Di tugas GTAVerse ada cacat yang cocok dengan ukuran Q1. Angka di tombol kategori menghitung **semua** artikel, termasuk draf, sedangkan daftarnya hanya menampilkan yang **terbit**.
+
+Kebutuhan "tampilkan jumlah artikel per kategori" terdengar jelas. Tetapi dua orang bisa mengartikannya berbeda: jumlah semua, atau jumlah yang bisa dilihat pengunjung. Kebutuhan seperti itu tidak akan masuk hitungan nui. Kalau ditulis "jumlah artikel **terbit** per kategori", cacatnya mungkin tidak pernah ada.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghitung setiap tombol, menu, dan halaman sebagai fungsi.',
+      kenapa: 'Yang dihitung adalah proses yang utuh dan berarti bagi pengguna, bukan tampilannya.',
+      benar: 'Satu proses simpan dihitung satu EI, walaupun formulirnya tiga halaman.'
+    },
+    {
+      salah: 'Menghitung setiap tabel basis data sebagai ILF.',
+      kenapa: 'Tabel penghubung dan tabel rincian adalah bagian dari satu kelompok data di mata pengguna.',
+      benar: 'Hitung kelompok data yang dikenali pengguna. Pesanan dan rinciannya menjadi satu ILF.'
+    },
+    {
+      salah: 'Memakai angka produktivitas dari internet untuk memperkirakan waktu timmu.',
+      kenapa: 'Angkanya berbeda jauh menurut pengalaman tim, jenis sistem, dan cara menghitungnya.',
+      benar: 'Pakai riwayat timmu sendiri, dan sampaikan sebagai rentang.'
+    },
+    {
+      salah: 'Menganggap Q1 tinggi berarti kebutuhannya benar.',
+      kenapa: 'Semua orang bisa sepakat pada arti yang salah.',
+      benar: 'Q1 mengukur kejelasan. Kebenarannya diperiksa bersama pengguna, dan itu masuk Q3.'
+    }
+  ],
+  analogi: `Menaksir biaya membangun rumah.
+
+**Baris kode** seperti menghitung batu bata: pasti, tetapi baru diketahui setelah rumahnya berdiri.
+**Function point** seperti menghitung kamar, kamar mandi, dan dapur dari gambar rancangan. Belum tahu jumlah batanya, tetapi sudah bisa menaksir.
+**Bang** seperti bertanya dulu: ini rumah tinggal atau gudang? Gudang yang luas dan kosong tidak bisa ditaksir dengan jumlah kamar.
+**Mutu spesifikasi** seperti memastikan tukang dan pemiliknya melihat gambar yang sama.`,
+  latihan: [
+    'Hitung UFP untuk aplikasi catatan belanja: satu ILF rendah, tambah barang (EI rendah), hapus barang (EI rendah), daftar belanja (EQ rendah), dan laporan pengeluaran bulanan dengan total (EO sedang).',
+    'Sebuah EI menyentuh 3 berkas dan 12 kolom. Tentukan tingkat dan nilainya. Apa yang berubah kalau berkasnya hanya 1?',
+    'UFP sebuah sistem 120 dan jumlah ke-14 faktornya 42. Hitung FP-nya, lalu perkirakan waktunya kalau tim rata-rata menyelesaikan 8 FP per orang-bulan.',
+    'Tentukan EI, EO, atau EQ: mengubah kata sandi, menampilkan profil, mencetak struk dengan total dan pajak, mencari buku, mengunggah foto.',
+    'Dari 60 kebutuhan, 51 diartikan sama oleh semua pemeriksa dan 45 sudah divalidasi. Hitung Q1 dan Q3. Lalu tulis ulang kebutuhan "sistem menampilkan data terbaru dengan cepat" supaya tidak bisa diartikan ganda.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ambil nilai rendah atau sedang dari tabel bobot, lalu jumlahkan.',
+      jawab: `- ILF rendah: 7
+- EI rendah dua kali: 3 + 3 = 6
+- EQ rendah: 3
+- EO sedang: 5
+
+UFP = 7 + 6 + 3 + 5 = **21**
+
+Laporannya termasuk EO, bukan EQ, karena ada **total** yang dihitung.`
+    },
+    {
+      petunjuk: 'Buka tabel tingkat EI: barisnya jumlah berkas, kolomnya jumlah kolom data.',
+      jawab: `**3 berkas, 12 kolom**: baris "3 atau lebih", kolom "5–15", jadi **tinggi**, nilainya **6**.
+
+**1 berkas, 12 kolom**: baris "0–1", jadi **rendah**, nilainya **3**.
+
+Banyaknya berkas yang disentuh menaikkan kerumitan karena programnya harus menjaga beberapa data tetap selaras.`
+    },
+    {
+      petunjuk: 'Pengalinya 0,65 + 0,01 × jumlah faktor.',
+      jawab: `Pengali: 0,65 + 0,42 = **1,07**. FP = 120 × 1,07 = **128,4**.
+
+Waktu: 128,4 / 8 ≈ **16 orang-bulan**.
+
+16 orang-bulan bukan berarti 16 orang selesai dalam sebulan. Dengan 4 orang, perkiraannya sekitar 4 bulan, ditambah waktu untuk koordinasi. Sampaikan sebagai rentang, misalnya 13 sampai 20 orang-bulan.`
+    },
+    {
+      petunjuk: 'Mengubah data: EI. Menampilkan apa adanya: EQ. Ada hitungan sebelum tampil: EO.',
+      jawab: `- Mengubah kata sandi: **EI**
+- Menampilkan profil: **EQ**
+- Mencetak struk dengan total dan pajak: **EO**
+- Mencari buku: **EQ**
+- Mengunggah foto: **EI**`
+    },
+    {
+      petunjuk: 'Bagi dengan jumlah semua kebutuhan. Untuk kalimatnya, cari kata yang bisa diartikan dua cara.',
+      jawab: `Q1 = 51 / 60 = **0,85**. Q3 = 45 / 60 = **0,75**.
+
+Sembilan kebutuhan masih diartikan berbeda. Itu yang dibereskan lebih dulu, karena memvalidasi kalimat yang artinya dua tidak ada gunanya.
+
+**Yang kabur di kalimat itu**: "data" yang mana, "terbaru" menurut apa, dan "cepat" berapa detik?
+
+**Ditulis ulang**: "Halaman beranda menampilkan 10 artikel terbit dengan tanggal terbit paling baru, dan tampil dalam 2 detik untuk 95 persen permintaan saat ada 50 pengguna serentak."`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'ukpl-metrik-kode',
+  judul: 'Metrik Kode & Pengujian: Halstead dan Maintainability Index',
+  kategori: 'ukpl',
+  tag: [
+    'Halstead',
+    'volume',
+    'effort',
+    'difficulty',
+    'LOC',
+    'maintainability index',
+    'cyclomatic complexity',
+    'metrik pengujian',
+    'usaha uji'
+  ],
+  ringkas: 'Menaksir seberapa berat sebuah fungsi dipahami, hanya dari simbol yang dipakainya, lalu membagi usaha pengujian menurut angka itu.',
+  fungsi: `**Waktu untuk membaca dan menguji terbatas. Metrik kode menunjuk fungsi mana yang harus didahulukan.**
+
+Terpakai di:
+
+- **Visual Studio dan radon** — angka maintainability index berasal dari rumus di halaman ini
+- **Membagi waktu pengujian** — fungsi yang berat mendapat jatah lebih banyak
+- **Refactoring** — mengukur sebelum dan sesudah
+- **Ujian UKPL** — menghitung n1, n2, N1, dan N2 dari potongan kode`,
+  feynman: {
+    inti: `Bayangkan dua resep masakan.
+
+Resep pertama: "goreng telur, beri garam."
+Resep kedua: "goreng telur dan bawang. Kalau bawangnya sudah kuning tetapi telurnya belum, kecilkan api, kecuali pancinya tebal..."
+
+Tanpa memasak pun kamu tahu mana yang lebih berat. Kenapa? Yang kedua memakai lebih banyak **kata kerja** yang berbeda, lebih banyak **bahan**, dan bahan yang sama disebut berulang kali.
+
+**Halstead** menghitung persis itu pada kode: kata kerjanya disebut **operator**, bahannya disebut **operand**. Dari empat hitungan sederhana, ia menaksir seberapa besar dan seberapa sulit kode itu.`,
+    istilah: [
+      {
+        awam: 'kata kerja',
+        teknis: 'operator'
+      },
+      {
+        awam: 'bahan',
+        teknis: 'operand'
+      },
+      {
+        awam: 'banyaknya kata kerja yang berbeda',
+        teknis: 'n1'
+      },
+      {
+        awam: 'banyaknya bahan yang berbeda',
+        teknis: 'n2'
+      },
+      {
+        awam: 'semua kata kerja, termasuk yang berulang',
+        teknis: 'N1'
+      },
+      {
+        awam: 'semua bahan, termasuk yang berulang',
+        teknis: 'N2'
+      },
+      {
+        awam: 'seberapa berat resepnya',
+        teknis: 'effort'
+      }
+    ],
+    uji: [
+      'Kenapa memakai variabel yang sama berkali-kali menaikkan kesulitan?',
+      'Apa yang tidak bisa dilihat Halstead, tetapi terlihat oleh kompleksitas siklomatik?',
+      'Kenapa maintainability index 85 tidak membuktikan kodenya benar?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung metrik Halstead dengan tangan, membaca maintainability index, dan membagi usaha pengujian menurut angka.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Salin satu baris kode',
+        isi: '`total = harga * jumlah`'
+      },
+      {
+        judul: 'Lingkari operatornya',
+        isi: 'Ada `=` dan `*`. Jadi n1 = 2 dan N1 = 2.'
+      },
+      {
+        judul: 'Garis bawahi operandnya',
+        isi: 'Ada total, harga, dan jumlah. Jadi n2 = 3 dan N2 = 3.'
+      },
+      {
+        judul: 'Hitung volumenya',
+        isi: 'N = 5, n = 5, jadi V = 5 × log₂ 5 ≈ 11,6.'
+      },
+      {
+        judul: 'Hitung kesulitannya',
+        isi: 'D = (2 / 2) × (3 / 3) = 1. Ini kode yang paling sederhana.'
+      },
+      {
+        judul: 'Jalankan pada kodemu sendiri',
+        isi: 'Pakai fungsi `halstead` di contoh kode pada satu berkas Python milikmu.'
+      }
+    ],
+    cek: [
+      'Hitungan tanganmu cocok dengan program untuk satu baris itu',
+      'Kamu bisa menjelaskan arti D dengan kata-kata sendiri',
+      'Kamu tahu fungsi mana di proyekmu yang paling berat'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Empat hitungan Halstead**
+
+- **n1**: jenis operator yang berbeda
+- **n2**: jenis operand yang berbeda
+- **N1**: jumlah semua kemunculan operator
+- **N2**: jumlah semua kemunculan operand
+
+**Turunannya**
+
+| Nama | Rumus | Artinya |
+|---|---|---|
+| Kosakata | n = n1 + n2 | banyaknya simbol yang harus diingat |
+| Panjang | N = N1 + N2 | banyaknya simbol yang harus dibaca |
+| Taksiran panjang | n1 log₂ n1 + n2 log₂ n2 | panjang yang diramalkan dari kosakatanya |
+| Volume | V = N × log₂ n | ukuran kode dalam bit |
+| Kesulitan | D = (n1 / 2) × (N2 / n2) | seberapa mudah salah |
+| Usaha | E = D × V | berat untuk ditulis atau dipahami |
+| Waktu | T = E / 18 detik | taksiran, sangat kasar |
+| Cacat | B = V / 3000 | taksiran jumlah cacat |
+
+**N2 / n2** adalah rata-rata berapa kali tiap operand dipakai. Kalau satu variabel muncul 15 kali, pembaca harus melacak nilainya 15 kali.
+
+Aturan apa yang dihitung sebagai operator berbeda antaralat. Jadi **jangan membandingkan** angka dari dua alat yang berbeda. T dan B berasal dari penelitian lama pada program kecil. Pakai untuk membandingkan, bukan untuk meramal.
+
+**Melengkapi, bukan menggantikan**
+
+| Metrik | Melihat | Tidak melihat |
+|---|---|---|
+| Jumlah baris | ukuran | isinya |
+| Kompleksitas siklomatik | percabangan | banyaknya variabel |
+| Halstead | banyaknya simbol dan pengulangannya | susunan percabangannya |
+
+Cara menghitung kompleksitas siklomatik ada di topik **Teknik Perancangan Kasus Uji**.
+
+**Maintainability index**
+
+Rumus aslinya menggabungkan ketiganya:
+
+\`MI = 171 − 5,2 × ln(V) − 0,23 × V(G) − 16,2 × ln(LOC)\`
+
+Visual Studio mengubahnya ke skala 0 sampai 100, dengan batas bawah nol: \`MI × 100 / 171\`.
+
+| Nilai | Warna | Artinya menurut Microsoft |
+|---|---|---|
+| 20 sampai 100 | hijau | cukup mudah dirawat |
+| 10 sampai 19 | kuning | sedang |
+| 0 sampai 9 | merah | sulit dirawat |
+
+Perhatikan betapa longgar batasnya. Hampir semua fungsi pendek akan hijau. Jadi yang berguna adalah **urutan** dan **perubahannya**, bukan warnanya.
+
+**Metrik untuk pengujian**
+
+- **Pembagian usaha**: persentase usaha uji modul k = E(k) / jumlah semua E
+- **Jumlah kasus basis path**: paling sedikit sebesar V(G)
+- **Keluasan**: berapa persen kebutuhan yang sudah punya kasus uji
+- **Kedalaman**: berapa persen jalur basis yang sudah diuji
+- **Profil cacat**: banyaknya cacat menurut tingkat keparahannya
+
+Defect density dan DRE dibahas di topik **Otomatisasi & Metrik Kualitas**.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from math import log2
+
+def ukuran(operator, operand):
+    n1, n2, N1, N2 = len(set(operator)), len(set(operand)), len(operator), len(operand)
+    V = (N1 + N2) * log2(n1 + n2)
+    D = n1 / 2 * N2 / n2
+    return f"n1={n1} n2={n2} N1={N1} N2={N2}  V={V:.1f} D={D:.2f} E={V * D:.1f}"
+
+print("total = harga * jumlah")
+print(" ", ukuran(["=", "*"], ["total", "harga", "jumlah"]))
+print("x = x * x + x")
+print(" ", ukuran(["=", "*", "+"], ["x", "x", "x", "x"]))`,
+      penjelasan: `Baris kedua hanya memakai **satu** variabel, dan justru lebih sulit: D-nya 6, enam kali baris pertama. Setiap x punya arti yang berbeda: yang kiri nilai baru, yang kanan nilai lama.
+
+Volumenya hampir sama, 11,6 dan 14,0. Jadi yang membedakan keduanya memang bukan panjangnya.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from math import log
+
+def mi(V, vg, loc):
+    return max(0, (171 - 5.2 * log(V) - 0.23 * vg - 16.2 * log(loc)) * 100 / 171)
+
+print("fungsi kecil            ", round(mi(100, 2, 5), 1))
+print("percabangan 10x lipat   ", round(mi(100, 20, 5), 1))
+print("volume 10x lipat        ", round(mi(1000, 2, 5), 1))
+print("jumlah baris 10x lipat  ", round(mi(100, 2, 50), 1))`,
+      penjelasan: `Yang paling memengaruhi MI ternyata **jumlah baris**. Percabangan yang naik sepuluh kali lipat hanya menurunkan sekitar 2 poin.
+
+Itulah kelemahannya. Fungsi pendek dengan 20 cabang tetap terlihat hijau, padahal mengujinya butuh setidaknya 20 kasus. Selalu lihat V(G) secara terpisah.`
+    }
+  ],
+  kode: {
+    python: String.raw`import ast, io, keyword, tokenize
+from collections import Counter
+from math import log, log2
+
+BERSARANG = '''
+def ongkir(berat, jarak, anggota, kota):
+    hasil = 0
+    if berat > 0:
+        if jarak > 0:
+            if kota == "dalam":
+                hasil = 5000 + berat * 1000 + jarak * 200
+                if anggota == True:
+                    hasil = hasil - hasil * 0.1
+            else:
+                hasil = 9000 + berat * 1500 + jarak * 300
+                if anggota == True:
+                    hasil = hasil - hasil * 0.1
+        else:
+            hasil = -1
+    else:
+        hasil = -1
+    return hasil
+'''
+DIRAPIKAN = '''
+TARIF = {"dalam": (5000, 1000, 200), "luar": (9000, 1500, 300)}
+
+def ongkir(berat, jarak, anggota, kota):
+    if berat <= 0 or jarak <= 0:
+        return -1
+    dasar, per_kg, per_km = TARIF["dalam" if kota == "dalam" else "luar"]
+    biaya = dasar + berat * per_kg + jarak * per_km
+    return biaya * 0.9 if anggota else biaya
+'''
+
+def halstead(kode):
+    operator, operand = Counter(), Counter()
+    for t in tokenize.generate_tokens(io.StringIO(kode).readline):
+        if t.type == tokenize.OP and t.string not in ")]}":        # pasangan kurung dihitung sekali
+            operator[t.string] += 1
+        elif t.type == tokenize.NAME:
+            kunci = keyword.iskeyword(t.string) and t.string not in ("True", "False", "None")
+            (operator if kunci else operand)[t.string] += 1
+        elif t.type in (tokenize.NUMBER, tokenize.STRING):
+            operand[t.string] += 1
+    n1, n2, N1, N2 = len(operator), len(operand), sum(operator.values()), sum(operand.values())
+    V, D = (N1 + N2) * log2(n1 + n2), n1 / 2 * N2 / n2
+    return {"n1": n1, "n2": n2, "N1": N1, "N2": N2, "V": V, "D": D, "E": V * D}
+
+def siklomatik(kode):
+    n = 1
+    for x in ast.walk(ast.parse(kode)):
+        if isinstance(x, (ast.If, ast.For, ast.While, ast.IfExp, ast.ExceptHandler)): n += 1
+        elif isinstance(x, ast.BoolOp): n += len(x.values) - 1
+    return n
+
+def lengkap(kode):
+    h = halstead(kode)
+    h["V(G)"] = siklomatik(kode)
+    h["LOC"] = sum(1 for b in kode.splitlines() if b.strip())
+    h["MI"] = max(0, (171 - 5.2 * log(h["V"]) - 0.23 * h["V(G)"] - 16.2 * log(h["LOC"])) * 100 / 171)
+    return h
+
+a, b = {}, {}
+exec(BERSARANG, a); exec(DIRAPIKAN, b)
+uji = [(w, j, m, k) for w in (-1, 0, 1, 7) for j in (0, 1, 30) for m in (True, False) for k in ("dalam", "luar")]
+sama = sum(abs(a["ongkir"](*u) - b["ongkir"](*u)) < 1e-6 for u in uji)
+print(f"hasil kedua versi sama pada {sama} dari {len(uji)} masukan\n")
+
+x, y = lengkap(BERSARANG), lengkap(DIRAPIKAN)
+print(f"{'':<6}{'bersarang':>11}{'dirapikan':>11}")
+for k in x: print(f"{k:<6}{x[k]:>11.0f}{y[k]:>11.0f}")
+
+print("\nMembagi 20 jam pengujian menurut usaha Halstead")
+usaha = {"ongkir (bersarang)": x["E"], "ongkir (dirapikan)": y["E"], "pajak": halstead("def pajak(h):\n    return h * 0.11\n")["E"]}
+for k, e in usaha.items(): print(f"  {k:<20}{e:>8.0f}  {20 * e / sum(usaha.values()):>5.1f} jam")`
+  },
+  output: `hasil kedua versi sama pada 48 dari 48 masukan
+
+        bersarang  dirapikan
+n1             13         16
+n2             17         21
+N1             49         40
+N2             42         37
+V             447        401
+D              16         14
+E            7171       5654
+V(G)            6          5
+LOC            17          7
+MI             54         63
+
+Membagi 20 jam pengujian menurut usaha Halstead
+  ongkir (bersarang)      7171   11.1 jam
+  ongkir (dirapikan)      5654    8.8 jam
+  pajak                     90    0.1 jam`,
+  proyek: [
+    {
+      nama: 'Mengukur tugas Blockchain-ku sendiri',
+      isi: `Aku menjalankan pengukur seperti di atas pada dua berkas Python tugas Blockchain Keamanan Informasi, setelah komentar dan docstring dibuang. Isinya **41 fungsi**. Semuanya hijau menurut batas Microsoft, dengan maintainability index terendah 52. Kalau berhenti di situ, kesimpulannya "tidak ada masalah".
+
+Setelah diurutkan menurut usaha, gambarnya lain:
+
+| Fungsi | V(G) | Usaha |
+|---|---|---|
+| menerbitkan sertifikat (halaman web) | 3 | 13.594 |
+| memvalidasi seluruh rantai | 6 | 11.524 |
+| memverifikasi satu sertifikat | 5 | 11.199 |
+| pembuatan objek blok | 2 | 6.325 |
+
+Tiga fungsi teratas memakan **39 persen** dari seluruh usaha, padahal jumlahnya hanya 3 dari 41. Dua di antaranya adalah inti keamanannya: kalau pemeriksaan rantai salah, aplikasinya tidak ada gunanya. Jadi di situlah pengujian harus didahulukan.`
+    },
+    {
+      nama: 'Merapikan tidak selalu menurunkan semua angka (percobaan untuk catatan ini)',
+      isi: `Dua versi fungsi \`ongkir\` di contoh kode memberi hasil yang sama untuk 48 masukan. Setelah dirapikan, jumlah barisnya turun dari 17 ke 7, V(G) dari 6 ke 5, usahanya turun 21 persen, dan maintainability index naik dari 54 ke 63.
+
+Tetapi n1 dan n2 justru **naik**. Versi yang rapi memakai kosakata yang lebih kaya: ada tabel tarif, dan ada nama seperti \`per_kg\` dan \`per_km\`. Yang berkurang adalah pengulangannya.
+
+Itu pertukaran yang bagus, dan sekaligus peringatan. Kalau seseorang hanya mengejar n2 yang kecil, ia akan menghapus nama-nama yang justru membuat kodenya terbaca.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Membandingkan angka Halstead dari dua alat yang berbeda.',
+      kenapa: 'Setiap alat punya aturan sendiri tentang apa yang disebut operator.',
+      benar: 'Pakai satu alat, dan bandingkan sebelum dan sesudah.'
+    },
+    {
+      salah: 'Menjadikan MI di atas sekian sebagai syarat lulus.',
+      kenapa: 'Orang akan memecah fungsi menjadi potongan kecil tanpa arti supaya barisnya sedikit.',
+      benar: 'Pakai sebagai penunjuk tempat yang perlu dibaca lebih dulu.'
+    },
+    {
+      salah: 'Menilai programmer dari jumlah baris kodenya.',
+      kenapa: 'Menghapus 200 baris yang tidak perlu sering lebih berharga daripada menambahnya.',
+      benar: 'Ukur kodenya, bukan orangnya.'
+    },
+    {
+      salah: 'Memercayai B = V / 3000 sebagai jumlah cacat yang sebenarnya.',
+      kenapa: 'Rumusnya dari program lama dan tidak melihat pengalaman tim maupun pengujiannya.',
+      benar: 'Pakai untuk mengurutkan modul, lalu periksa dengan data cacat timmu.'
+    }
+  ],
+  analogi: `Dokter memeriksa ratusan orang di sebuah desa.
+
+Ia tidak bisa memeriksa semuanya dengan teliti dalam satu hari. Jadi ia mengukur tekanan darah dan berat badan dulu. Angkanya tidak menyebutkan penyakitnya. Orang dengan angka normal pun bisa sakit. Tetapi angka itu memberi tahu siapa yang sebaiknya diperiksa **duluan**.
+
+Metrik kode adalah tensimeter, bukan diagnosis.`,
+  latihan: [
+    'Hitung n1, n2, N1, N2, V, D, dan E untuk baris `luas = 3.14 * r * r`.',
+    'Sebuah fungsi punya n1 = 10, n2 = 8, N1 = 40, N2 = 32. Hitung V, D, E, dan taksiran panjangnya. Bandingkan taksiran itu dengan panjang sebenarnya.',
+    'Tiga modul punya usaha 12.000, 6.000, dan 2.000. Bagi 40 jam pengujian menurut Halstead. Kapan pembagian ini sebaiknya tidak diikuti?',
+    'Hitung maintainability index skala 0 sampai 100 untuk V = 800, V(G) = 12, dan LOC = 40. Apa warnanya, dan apa pendapatmu?',
+    'Tulis dua versi fungsi yang hasilnya sama, dengan usaha Halstead yang berbeda jauh. Buktikan dengan pengukur di contoh kode.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Operatornya \`=\` dan \`*\`. Huruf r muncul dua kali.`,
+      jawab: `- Operator: \`=\` satu kali, \`*\` dua kali. **n1 = 2, N1 = 3**
+- Operand: luas, 3.14, r, r. **n2 = 3, N2 = 4**
+
+V = 7 × log₂ 5 = 7 × 2,322 = **16,3**
+
+D = (2 / 2) × (4 / 3) = **1,33**
+
+E = 16,25 × 1,333 = **21,7**
+
+Kesulitannya sedikit di atas 1 hanya karena r dipakai dua kali.`
+    },
+    {
+      petunjuk: 'n = 18 dan N = 72. Gunakan log₂ 18 ≈ 4,17.',
+      jawab: `- V = 72 × 4,17 = **300**
+- D = (10 / 2) × (32 / 8) = 5 × 4 = **20**
+- E = 300,2 × 20 ≈ **6.005**
+- Taksiran panjang = 10 × log₂ 10 + 8 × log₂ 8 = 33,2 + 24 = **57,2**
+
+Panjang sebenarnya 72, lebih besar sekitar 26 persen dari taksirannya. Itu petunjuk bahwa ada pengulangan: setiap operand dipakai rata-rata 4 kali. Periksa apakah ada potongan yang ditulis berulang.`
+    },
+    {
+      petunjuk: 'Bagi tiap usaha dengan jumlah semuanya, yaitu 20.000.',
+      jawab: `- 12.000 / 20.000 = 60 persen, jadi **24 jam**
+- 6.000 / 20.000 = 30 persen, jadi **12 jam**
+- 2.000 / 20.000 = 10 persen, jadi **4 jam**
+
+**Jangan diikuti begitu saja** kalau modul yang kecil justru yang paling berbahaya, misalnya pembayaran atau hak akses. Halstead hanya melihat bentuk kodenya, bukan akibat kalau salah. Pertimbangkan juga modul yang sering berubah dan yang dulu banyak cacatnya.`
+    },
+    {
+      petunjuk: 'Pakai logaritma natural. ln 800 ≈ 6,685 dan ln 40 ≈ 3,689.',
+      jawab: `- Volume: 5,2 × 6,685 = 34,8
+- Percabangan: 0,23 × 12 = 2,8
+- Baris: 16,2 × 3,689 = 59,8
+
+MI = 171 − 34,8 − 2,8 − 59,8 = 73,7
+
+Skala 0 sampai 100: 73,7 × 100 / 171 = **43**, jadi **hijau**.
+
+Tetapi V(G) 12 berarti butuh paling sedikit 12 kasus uji untuk satu fungsi. Batas yang sering dipakai adalah 10. Jadi walaupun hijau, fungsi ini tetap layak dipecah. Warnanya tidak cukup dipakai sendirian.`
+    },
+    {
+      petunjuk: 'Coba hitungan yang bisa ditulis dengan perulangan panjang, lalu dengan fungsi bawaan.',
+      bahasa: 'python',
+      kode: `import io, keyword, tokenize
+from collections import Counter
+from math import log2
+
+PANJANG = '''
+def rata(daftar):
+    jumlah = 0
+    banyak = 0
+    i = 0
+    while i < len(daftar):
+        jumlah = jumlah + daftar[i]
+        banyak = banyak + 1
+        i = i + 1
+    if banyak == 0:
+        return 0
+    hasil = jumlah / banyak
+    return hasil
+'''
+PENDEK = '''
+def rata(daftar):
+    return sum(daftar) / len(daftar) if daftar else 0
+'''
+
+def usaha(kode):
+    op, nd = Counter(), Counter()
+    for t in tokenize.generate_tokens(io.StringIO(kode).readline):
+        if t.type == tokenize.OP and t.string not in ")]}": op[t.string] += 1
+        elif t.type == tokenize.NAME: (op if keyword.iskeyword(t.string) else nd)[t.string] += 1
+        elif t.type in (tokenize.NUMBER, tokenize.STRING): nd[t.string] += 1
+    N1, N2 = sum(op.values()), sum(nd.values())
+    return len(op) / 2 * N2 / len(nd) * (N1 + N2) * log2(len(op) + len(nd))
+
+a, b = {}, {}
+exec(PANJANG, a); exec(PENDEK, b)
+print("hasil sama:", all(a["rata"](d) == b["rata"](d) for d in ([], [5], [1, 2, 6], [2.5, 4])))
+print(f"usaha: panjang {usaha(PANJANG):.0f}, pendek {usaha(PENDEK):.0f}")`,
+      keluaran: `hasil sama: True
+usaha: panjang 4263, pendek 341`,
+      catatan: `Sebagian pekerjaannya **pindah** ke \`sum\` dan \`len\`, yang sudah diuji orang lain. Itu keuntungan yang nyata. Kalau usahanya hanya dipindahkan ke fungsi buatanmu sendiri di berkas lain, jumlah keseluruhannya belum tentu turun.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'ukpl-metrik-rancangan',
+  judul: 'Metrik Rancangan, Antarmuka & Perawatan',
+  kategori: 'ukpl',
+  tag: [
+    'Card Glass',
+    'fan-out',
+    'morfologi',
+    'coupling',
+    'cohesion',
+    'layout appropriateness',
+    'software maturity index',
+    'metrik CK',
+    'perawatan',
+    'MTTR'
+  ],
+  ringkas: 'Menilai bentuk sistem dari diagram modulnya, tata letak layar dari kebiasaan pemakainya, dan kematangan rilis dari jumlah modul yang masih berubah.',
+  fungsi: `**Memindahkan kotak di diagram gratis. Memindahkannya setelah menjadi kode butuh berminggu-minggu.**
+
+Terpakai di:
+
+- **Meninjau rancangan** — modul mana yang mengendalikan terlalu banyak modul lain
+- **Menata tombol di layar** — yang sering dipakai berurutan sebaiknya berdekatan
+- **Memutuskan kapan berhenti menambah fitur** — indeks kematangan menunjukkan apakah produknya sudah tenang
+- **Kuliah UKPL** — arsitektur, komponen, antarmuka, dan perawatan adalah empat bagian dari metriknya`,
+  feynman: {
+    inti: `Sebuah dapur restoran.
+
+**Rancangan arsitektur**: satu kepala koki yang harus memberi perintah kepada 9 orang akan kewalahan. Lebih baik ia mengatur 3 orang, dan masing-masing mengatur 2 orang.
+
+**Rancangan antarmuka**: garam dan kompor dipakai berurutan 100 kali sehari. Kalau garamnya di ujung ruangan, koki berjalan berkilo-kilometer setiap hari.
+
+**Perawatan**: di bulan pertama, tata letaknya diubah setiap hari. Setahun kemudian hampir tidak ada yang diubah. Dapurnya sudah **matang**.
+
+Ketiganya bisa dihitung, tanpa mencicipi masakannya.`,
+    istilah: [
+      {
+        awam: 'jumlah orang yang diperintah langsung',
+        teknis: 'fan-out'
+      },
+      {
+        awam: 'jalan kaki koki seharian',
+        teknis: 'biaya tata letak'
+      },
+      {
+        awam: 'tata letak terbaik dibanding yang sekarang',
+        teknis: 'layout appropriateness (LA)'
+      },
+      {
+        awam: 'dapurnya sudah jarang diubah',
+        teknis: 'software maturity index (SMI)'
+      },
+      {
+        awam: 'seberapa bergantung pada orang lain',
+        teknis: 'coupling'
+      },
+      {
+        awam: 'satu orang satu keahlian',
+        teknis: 'cohesion'
+      }
+    ],
+    uji: [
+      'Kenapa fan-out dikuadratkan, tidak cukup dijumlahkan?',
+      'Apa artinya LA 60?',
+      'Kenapa SMI yang turun tidak selalu kabar buruk?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung kompleksitas Card dan Glass, layout appropriateness, dan indeks kematangan, lalu menyebut tindakan yang tepat dari tiap angka.',
+    alat: [
+      'Diagram modul sebuah aplikasi',
+      'Kertas dan penggaris',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar pohon modulnya',
+        isi: 'Siapa memanggil siapa. Hitung anak langsung dari tiap modul.'
+      },
+      {
+        judul: 'Hitung kompleksitas strukturnya',
+        isi: 'Kuadratkan fan-out setiap modul. Cari yang terbesar.'
+      },
+      {
+        judul: 'Catat kebiasaan pemakai',
+        isi: 'Dari satu tombol, tombol mana yang biasanya ditekan berikutnya?'
+      },
+      {
+        judul: 'Hitung biaya tata letaknya',
+        isi: 'Jumlahkan sering × jarak untuk setiap pasangan.'
+      },
+      {
+        judul: 'Cari tata letak terbaik',
+        isi: 'Untuk lima tombol, komputer bisa mencoba semua susunannya.'
+      },
+      {
+        judul: 'Hitung indeks kematangan',
+        isi: 'Dari catatan Git: berapa modul yang ditambah, diubah, dan dihapus di rilis ini?'
+      }
+    ],
+    cek: [
+      'Kamu bisa menunjuk modul yang sebaiknya dipecah',
+      'Kamu bisa menjelaskan LA dengan contoh tombol',
+      'SMI yang kamu hitung cocok dengan riwayat perubahannya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Metrik arsitektur (Card dan Glass)**
+
+| Ukuran | Rumus | Artinya |
+|---|---|---|
+| Struktural | S = fan-out² | beban mengatur modul di bawahnya |
+| Data | D = v / (fan-out + 1) | beban data yang keluar masuk, v banyaknya variabel |
+| Sistem | C = S + D | gabungannya |
+
+**Bentuk pohon modul (Fenton)**
+
+- **Ukuran**: jumlah simpul + jumlah garis
+- **Kedalaman**: jalur terpanjang dari atas ke bawah
+- **Lebar**: jumlah simpul terbanyak di satu tingkat
+- **Garis per simpul**: makin besar, makin padat ketergantungannya
+
+Fan-in, fan-out, dan ketidakstabilan dari daftar \`import\` dibahas di topik **Metrik Desain RPL**.
+
+**Metrik komponen**
+
+- **Cohesion**: seberapa banyak bagian modul yang mengurus data yang sama. Bisa dihitung dari potongan kode yang dipakai bersama oleh semua keluarannya.
+- **Coupling (Dhama)**: \`mc = 1 / M\`, dengan M = data masuk + 2 × kendali masuk + data keluar + 2 × kendali keluar + data global + 2 × kendali global + modul yang dipanggil + modul yang memanggil.
+
+Hati-hati membacanya: mc yang **kecil** berarti coupling **tinggi**. Supaya lebih wajar, kadang dipakai C = 1 − mc.
+
+**Metrik berorientasi objek (Chidamber dan Kemerer)**
+
+| Metrik | Yang dihitung | Kalau besar |
+|---|---|---|
+| WMC | jumlah kerumitan semua method | kelasnya mengurus terlalu banyak |
+| DIT | kedalaman pewarisan | perilakunya sulit ditebak |
+| NOC | jumlah anak langsung | perubahan di induk berdampak luas |
+| CBO | jumlah kelas lain yang dipakai | sulit diuji sendiri |
+| RFC | method yang bisa terpanggil dari satu pesan | banyak yang harus diuji |
+| LCOM | method yang tidak berbagi data | kelasnya perlu dipecah |
+
+**Metrik antarmuka**
+
+**Layout appropriateness** (Sears) membandingkan tata letakmu dengan yang terbaik:
+
+- biaya = jumlah dari (seberapa sering berpindah × jarak perpindahannya)
+- **LA = 100 × biaya terbaik / biaya tata letakmu**
+
+LA 100 berarti sudah yang terbaik. LA 60 berarti pemakai menempuh jarak sekitar 1,7 kali yang seharusnya. Angka ini hanya melihat jarak. Kebiasaan, keterbacaan, dan keamanan harus dinilai sendiri: tombol Hapus sebaiknya **jangan** ditempel di sebelah Simpan, walaupun LA-nya bagus.
+
+**Metrik perawatan**
+
+**Software maturity index**:
+
+\`SMI = (MT − (Fa + Fc + Fd)) / MT\`
+
+- MT: jumlah modul di rilis ini
+- Fa, Fc: modul yang ditambah dan yang diubah
+- Fd: modul dari rilis sebelumnya yang dihapus
+
+Makin dekat ke 1, makin stabil. Yang dibaca adalah **arahnya** dari rilis ke rilis.
+
+Empat jenis perawatan perlu dicatat terpisah:
+
+| Jenis | Contoh |
+|---|---|
+| Korektif | memperbaiki cacat |
+| Adaptif | menyesuaikan dengan PHP versi baru |
+| Perfektif | menambah fitur yang diminta |
+| Preventif | merapikan kode sebelum bermasalah |
+
+Ukuran lainnya: **MTTR** (rata-rata waktu memperbaiki), jumlah permintaan perubahan yang menumpuk, dan persentase perbaikan yang menimbulkan cacat baru.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def struktural(pohon): return sum(len(anak) ** 2 for anak in pohon.values())
+
+rata = {"utama": list("abcdefghi")}
+bertingkat = {"utama": ["x", "y", "z"], "x": list("abc"), "y": list("def"), "z": list("ghi")}
+print("satu mengatur sembilan :", struktural(rata))
+print("dibuat bertingkat      :", struktural(bertingkat))`,
+      penjelasan: `Kedua susunan punya sembilan pekerja. Yang pertama nilainya 81, yang kedua 36, walaupun jumlah modulnya **bertambah** tiga.
+
+Kuadrat menghukum pemusatan. Modul yang mengatur sembilan modul lain harus tahu urutan, hasil, dan kegagalan semuanya. Dibagi empat, masing-masing cukup memikirkan tiga.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def smi(jumlah, tambah, ubah, hapus): return (jumlah - (tambah + ubah + hapus)) / jumlah
+
+rilis = [("1.0", 40, 40, 0, 0), ("1.1", 52, 12, 18, 0), ("1.2", 55, 4, 10, 1),
+         ("2.0", 70, 20, 25, 5), ("2.1", 70, 0, 6, 0)]
+for v, *angka in rilis:
+    s = smi(*angka)
+    print(f"{v}: SMI {s:.2f} {'#' * round(s * 30)}")`,
+      penjelasan: `Rilis 1.0 selalu bernilai 0, karena semua modulnya baru. Angkanya naik sampai 1.2, lalu jatuh di 2.0.
+
+Jatuhnya itu **wajar**: 2.0 memang rilis besar. Yang perlu dikhawatirkan adalah kalau rilis kecil seperti 2.1 ikut jatuh. Artinya perbaikan kecil masih menyentuh banyak tempat, dan uji regresinya harus lebih luas.`
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import permutations
+
+# 1. Card dan Glass: modul -> (yang dipanggil, banyaknya variabel masuk dan keluar)
+MODUL = {
+    "kasir":     (["keranjang", "bayar", "struk", "stok", "promo"], 4),
+    "keranjang": (["harga"], 5),
+    "bayar":     (["bank", "catat"], 6),
+    "struk":     ([], 3), "stok": ([], 4), "promo": ([], 3),
+    "harga":     ([], 2), "bank": ([], 4), "catat": ([], 3),
+}
+print("modul       fan-out    S     D     C")
+baris = {m: (len(a), len(a) ** 2, v / (len(a) + 1)) for m, (a, v) in MODUL.items()}
+for m, (f, s, d) in sorted(baris.items(), key=lambda x: -(x[1][1] + x[1][2]))[:4]:
+    print(f"{m:<12}{f:>6}{s:>6}{d:>6.1f}{s + d:>6.1f}")
+
+def kedalaman(m): return 1 + max(map(kedalaman, MODUL[m][0]), default=0)
+garis = sum(len(a) for a, _ in MODUL.values())
+print(f"ukuran {len(MODUL) + garis}, kedalaman {kedalaman('kasir')}, garis per simpul {garis / len(MODUL):.2f}")
+
+# 2. Layout appropriateness: lima tombol berjajar
+SERING = {("Cari", "Saring"): 60, ("Saring", "Buka"): 45, ("Buka", "Sunting"): 30,
+          ("Sunting", "Simpan"): 28, ("Cari", "Buka"): 25, ("Simpan", "Cari"): 20}
+def biaya(letak):
+    di = {t: i for i, t in enumerate(letak)}
+    return sum(n * abs(di[a] - di[b]) for (a, b), n in SERING.items())
+
+sekarang = ("Simpan", "Saring", "Sunting", "Cari", "Buka")
+terbaik = min(permutations(sekarang), key=biaya)
+print("\nsekarang:", " ".join(sekarang), "| biaya", biaya(sekarang))
+print("terbaik :", " ".join(terbaik), "| biaya", biaya(terbaik))
+print(f"LA = {100 * biaya(terbaik) / biaya(sekarang):.0f}")
+
+# 3. Coupling Dhama
+def mc(di=0, ci=0, do=0, co=0, gd=0, gc=0, w=0, r=1):
+    return 1 / (di + 2 * ci + do + 2 * co + gd + 2 * gc + w + r)
+print("\nmodul                              mc   1 - mc")
+for nama, k in (("satu masukan, satu keluaran", dict(di=1, do=1)),
+                ("ditambah dua penanda kendali", dict(di=1, do=1, ci=2)),
+                ("lima global, memanggil 3 modul", dict(di=1, do=1, ci=2, gd=5, w=3))):
+    print(f"{nama:<32}{mc(**k):>6.2f}{1 - mc(**k):>8.2f}")`
+  },
+  output: `modul       fan-out    S     D     C
+kasir            5    25   0.7  25.7
+bayar            2     4   2.0   6.0
+stok             0     0   4.0   4.0
+bank             0     0   4.0   4.0
+ukuran 17, kedalaman 3, garis per simpul 0.89
+
+sekarang: Simpan Saring Sunting Cari Buka | biaya 456
+terbaik : Simpan Sunting Buka Saring Cari | biaya 293
+LA = 64
+
+modul                              mc   1 - mc
+satu masukan, satu keluaran       0.33    0.67
+ditambah dua penanda kendali      0.14    0.86
+lima global, memanggil 3 modul    0.07    0.93`,
+  proyek: [
+    {
+      nama: 'Indeks kematangan GTAVerse setelah perbaikan cacat',
+      isi: `GTAVerse punya 13 controller. Saat kelompokku memperbaiki cacat hasil UAT, catatan perubahannya menunjukkan hanya **satu** controller yang diubah, dan tidak ada yang ditambah atau dihapus. Kalau controller dianggap sebagai modul:
+
+SMI = (13 − 1) / 13 = **0,92**
+
+Perubahannya memang kecil: hitungan kategori dibatasi ke artikel yang sudah terbit. Selain itu, satu pengaturan sesi diganti dan satu tes regresi ditambahkan. Keduanya tidak ikut dihitung karena bukan controller.
+
+Angka 0,92 cocok dengan hasil uji regresinya, yang tidak menemukan kerusakan baru. Tetapi aku tidak punya angka rilis sebelumnya, jadi yang ini baru satu titik. SMI baru bercerita kalau ada beberapa titik.`
+    },
+    {
+      nama: 'Lima tombol, 120 susunan (percobaan untuk catatan ini)',
+      isi: `Lima tombol berjajar punya 120 susunan. Program mencoba semuanya. Tata letak awalnya berbiaya 456, dan yang terbaik 293, jadi **LA-nya 64**.
+
+Yang terbaik urutannya Simpan, Sunting, Buka, Saring, Cari. Itu persis urutan kerjanya: cari, saring, buka, sunting, simpan, hanya saja dari kanan ke kiri.
+
+Susunan sebaliknya punya biaya yang sama persis, karena jaraknya sama. Bagi pembaca yang membaca dari kiri ke kanan, versi yang dimulai dari Cari jelas lebih wajar. Rumusnya tidak tahu itu. Manusialah yang harus memilih di antara keduanya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menata tombol hanya mengikuti LA.',
+      kenapa: 'LA hanya menghitung jarak. Tombol berbahaya bisa berakhir di sebelah tombol yang paling sering ditekan.',
+      benar: 'Pakai LA untuk tombol yang aman, lalu pisahkan tombol yang merusak.'
+    },
+    {
+      salah: 'Membaca mc yang besar sebagai coupling yang tinggi.',
+      kenapa: 'mc adalah kebalikan dari M. Nilainya justru mengecil saat ketergantungannya bertambah.',
+      benar: 'Pakai 1 − mc, atau sebutkan arahnya dengan jelas.'
+    },
+    {
+      salah: 'Menganggap SMI rendah berarti rilisnya buruk.',
+      kenapa: 'Rilis yang memang menambah fitur besar pasti menurunkannya.',
+      benar: 'Bandingkan dengan tujuan rilisnya, dan lihat arahnya selama beberapa rilis.'
+    },
+    {
+      salah: 'Memecah modul hanya supaya fan-out-nya turun.',
+      kenapa: 'Muncul modul perantara yang tidak mengerjakan apa pun, dan pohonnya bertambah dalam.',
+      benar: 'Pecah kalau ada tanggung jawab yang memang berbeda.'
+    }
+  ],
+  analogi: `Memeriksa sebuah kota dari peta, sebelum berjalan di dalamnya.
+
+**Card dan Glass**: persimpangan dengan sembilan jalan pasti macet.
+**Layout appropriateness**: pasar dan terminal yang setiap hari didatangi berurutan terletak di dua ujung kota.
+**Indeks kematangan**: di kota yang baru dibangun, jalannya dibongkar setiap bulan. Di kota yang sudah tua, hanya ada penambalan.
+
+Petanya tidak memberi tahu apakah warganya bahagia. Tetapi tiga masalah itu sudah terlihat sebelum ada yang mengeluh.`,
+  latihan: [
+    'Modul utama memanggil 6 modul dan punya 14 variabel masuk dan keluar. Hitung S, D, dan C. Lalu hitung S keseluruhan kalau pekerjaannya dibagi ke 2 modul perantara yang masing-masing memanggil 3 modul.',
+    'Sebuah rilis punya 940 modul: 90 diubah, 40 ditambah, dan 12 modul lama dihapus. Hitung SMI-nya. Rilis sebelumnya 0,91. Apa yang kamu tanyakan ke tim?',
+    'Tiga tombol A, B, C berjajar dengan jarak 1. Perpindahan A ke B terjadi 10 kali, A ke C 40 kali, dan B ke C 5 kali. Hitung LA susunan A B C dan cari yang terbaik.',
+    'Sebuah kelas punya WMC 60, CBO 14, dan LCOM tinggi. Ceritakan kelas seperti apa itu, dan apa yang kamu lakukan.',
+    'Golongkan jenis perawatannya: memperbaiki hitungan kategori yang salah, pindah ke Laravel versi baru, menambah ekspor PDF, memecah controller 900 baris. Jenis mana yang sebaiknya ditambah kalau perbaikan cacat terus meningkat?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setelah dibagi, jumlahkan fan-out kuadrat dari tiga modul: utama dan dua perantara.',
+      jawab: `- S = 6² = **36**
+- D = 14 / (6 + 1) = **2**
+- C = 36 + 2 = **38**
+
+Setelah dibagi: utama mengatur 2 modul, dan masing-masing perantara mengatur 3 modul. S keseluruhan = 2² + 3² + 3² = **22**.
+
+Turun dari 36 ke 22, tetapi kedalamannya bertambah satu tingkat. Itu sepadan kalau kedua perantara punya tanggung jawab yang jelas, misalnya "pembayaran" dan "pengiriman".`
+    },
+    {
+      petunjuk: 'Jumlahkan ketiga jenis perubahan, lalu kurangkan dari 940.',
+      jawab: `SMI = (940 − (40 + 90 + 12)) / 940 = 798 / 940 = **0,85**
+
+Turun dari 0,91. Yang ditanyakan:
+
+- Apakah rilis ini memang menambah fitur besar? Kalau ya, penurunannya wajar.
+- Dari 90 modul yang diubah, berapa yang karena perbaikan cacat? Kalau banyak, rilis sebelumnya bermasalah.
+- Apakah modul yang sama terus berubah di setiap rilis? Itu calon untuk dirancang ulang.
+- Apakah cakupan uji regresinya sudah sebanding dengan 142 perubahan itu?`
+    },
+    {
+      petunjuk: 'Hitung biaya untuk A B C, A C B, dan B A C. Susunan sebaliknya sama biayanya.',
+      jawab: `- **A B C**: 10 × 1 + 40 × 2 + 5 × 1 = **95**
+- **A C B**: 10 × 2 + 40 × 1 + 5 × 1 = **65**
+- **B A C**: 10 × 1 + 40 × 1 + 5 × 2 = **60**
+
+Yang terbaik B A C. LA susunan A B C = 100 × 60 / 95 = **63**.
+
+Pasangan yang paling sering, yaitu A dan C, harus berdampingan. Lalu B diletakkan di sebelah A, karena A lebih sering menuju B daripada C.`
+    },
+    {
+      petunjuk: 'Baca ketiganya bersama: banyak kerjanya, banyak kenalannya, dan bagian-bagiannya tidak saling berhubungan.',
+      jawab: `Itu **kelas serba bisa**. Method-nya banyak dan rumit, ia memakai 14 kelas lain, dan method-nya tidak berbagi data. Artinya beberapa pekerjaan yang tidak berhubungan ditumpuk di satu tempat. Namanya sering berakhiran Manager atau Helper.
+
+**Yang dilakukan**
+
+1. Tulis dulu uji yang menjaga perilakunya sekarang.
+2. Kelompokkan method menurut data yang dipakainya bersama.
+3. Pindahkan satu kelompok ke kelas baru, lalu jalankan ujinya.
+4. Ulangi, satu kelompok setiap kali.
+
+Setelah selesai, ukur lagi. WMC dan CBO tiap kelas seharusnya turun.`
+    },
+    {
+      petunjuk: 'Tanyakan apa pemicunya: cacat, lingkungan, permintaan, atau pencegahan?',
+      jawab: `- Memperbaiki hitungan kategori: **korektif**
+- Pindah ke Laravel versi baru: **adaptif**
+- Menambah ekspor PDF: **perfektif**
+- Memecah controller 900 baris: **preventif**
+
+Kalau perbaikan cacat terus meningkat, tambah yang **preventif**. Mulai dari modul yang paling sering muncul di laporan cacat, bukan dari yang terlihat paling jelek. Beri juga waktu untuk menulis uji regresinya.`
+    }
   ]
 });
 
