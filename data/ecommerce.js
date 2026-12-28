@@ -587,6 +587,151 @@ Itulah yang sebenarnya dibayar dengan sewa lapak.`,
     'Hitung berapa bagian pendapatan yang hilang bila rak dibatasi seribu judul dari seratus ribu judul.',
     'Jelaskan kenapa keunggulan utama e-commerce bukan harga murah, melainkan ketiadaan batas rak.',
     'Ambil satu produk nyata, telusuri rantainya dari produsen sampai konsumen, dan tentukan siapa yang memegang hubungan dengan pelanggan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lihat siapa yang menjual dan siapa yang membeli. Lalu tanyakan: siapa yang memutuskan, dan berapa lama?',
+      jawab: `| Pola | Contoh | Yang berbeda di sistemnya |
+|---|---|---|
+| B2C | toko sepatu daring | katalog umum, keranjang, bayar langsung |
+| B2B | pemasok bahan untuk kafe | harga khusus per pelanggan, pesanan perlu persetujuan, bayar bertempo |
+| C2C | lapak barang bekas | rekening bersama, penilaian penjual, penanganan sengketa |
+| B2G | pengadaan lewat e-katalog | dokumen resmi, tahapan yang baku, jejak audit |
+
+Perbedaannya datang dari cara memutuskannya. Orang membeli sepatu sendirian dalam beberapa menit. Perusahaan membeli bahan lewat beberapa orang dan beberapa hari, sehingga sistemnya harus bisa menyimpan penawaran dan menunggu persetujuan.`
+    },
+    {
+      petunjuk: 'Marjin per pesanan = harga jual − HPP − komisi atau biaya bayar − iklan.',
+      jawab: 'Contoh kaus seharga Rp 120.000 dengan HPP Rp 65.000. Komisi dan biaya iklannya angka contoh, jadi ganti dengan angkamu.',
+      bahasa: 'python',
+      kode: `harga, hpp = 120_000, 65_000
+kanal = {"Marketplace": (0.08, 0), "Toko sendiri (pembeli baru)": (0.03, 25_000), "Toko sendiri (pembeli lama)": (0.03, 3_000)}
+marjin = {n: harga * (1 - k) - hpp - iklan for n, (k, iklan) in kanal.items()}
+for n, m in marjin.items():
+    print(f"{n:<28} Rp {m:,.0f}".replace(",", "."))
+tetap = 1_500_000
+selisih = marjin["Toko sendiri (pembeli lama)"] - marjin["Marketplace"]
+print(f"pesanan per bulan supaya toko sendiri menyamai: {tetap / selisih:.0f}")`,
+      keluaran: `Marketplace                  Rp 45.400
+Toko sendiri (pembeli baru)  Rp 26.400
+Toko sendiri (pembeli lama)  Rp 48.400
+pesanan per bulan supaya toko sendiri menyamai: 500`,
+      catatan: 'Untuk pembeli baru, marketplace menang jauh. Toko sendiri baru unggul Rp 3.000 per pesanan untuk pembeli lama, dan itu pun harus menutup biaya tetap Rp 1.500.000 sebulan.'
+    },
+    {
+      petunjuk: 'Kalau tidak lewat marketplace, berapa yang harus kamu bayar supaya satu orang datang dan membeli?',
+      jawab: `Komisi 8 persen dari Rp 120.000 adalah Rp 9.600. Untuk uang itu kamu mendapat **pembeli yang sudah datang dan sudah berniat belanja**.
+
+Di toko sendiri tidak ada yang lewat. Kamu membayar iklan supaya orang datang, dan biaya per pembeli barunya sering beberapa kali lipat dari komisi tadi. Jadi komisi adalah **harga trafik**, yang baru dibayar setelah barangnya laku.
+
+**Kapan toko sendiri menang:**
+
+- pembelinya **kembali lagi**, sehingga biaya iklannya terbagi ke banyak pesanan
+- jumlah pesanannya cukup besar untuk menutup biaya tetap
+- orang mencari **merekmu**, bukan sekadar "kaus hitam"
+
+Karena itu banyak penjual memakai keduanya: marketplace untuk berkenalan, toko sendiri untuk yang sudah kenal.`
+    },
+    {
+      petunjuk: 'Laba nol saat pendapatan dari yang membayar sama dengan biaya semua pengguna.',
+      bahasa: 'python',
+      kode: `pengguna, biaya_gratis, harga, biaya_bayar = 50_000, 400, 35_000, 9_000
+
+def laba(k):
+    bayar = pengguna * k
+    return bayar * (harga - biaya_bayar) - (pengguna - bayar) * biaya_gratis
+
+impas = biaya_gratis / (harga - biaya_bayar + biaya_gratis)
+print(f"konversi impas: {impas:.2%}")
+for k in (0.01, impas, 0.03):
+    print(f"konversi {k:.2%}: laba Rp {laba(k):>12,.0f}".replace(",", "."))`,
+      keluaran: `konversi impas: 1.52%
+konversi 1.00%: laba Rp   -6.800.000
+konversi 1.52%: laba Rp            0
+konversi 3.00%: laba Rp   19.600.000`,
+      catatan: `Rumusnya: impas = biaya pengguna gratis / (harga − biaya pengguna berbayar + biaya pengguna gratis).
+
+Jumlah penggunanya tidak muncul di rumus itu. Jadi kalau konversinya di bawah impas, menambah pengguna tidak akan pernah menyelesaikan masalahnya.`
+    },
+    {
+      petunjuk: 'Setiap pengguna gratis menghabiskan biaya. Apa yang ia berikan sebagai gantinya?',
+      jawab: `**Kenapa menambah kerugian:** setiap pengguna gratis tetap memakai server, penyimpanan, dan layanan bantuan. Kalau konversinya di bawah titik impas, setiap 1.000 pengguna baru membawa biaya yang lebih besar daripada pendapatan dari beberapa orang yang membayar.
+
+**Kapan tetap menguntungkan:**
+
+- konversinya **di atas** titik impas
+- pengguna gratis **menarik** pengguna lain, misalnya aplikasi berbagi berkas yang tautannya dikirim ke teman
+- pengguna gratis **menjadi isinya**: penulis ulasan, pengunggah video, atau penjual di lapak
+- biaya melayaninya hampir nol
+
+Kalau tidak satu pun berlaku, batasi yang gratis, misalnya dengan masa coba 14 hari.`
+    },
+    {
+      petunjuk: 'Setiap pembeli bisa bertemu setiap penjual.',
+      jawab: `Pasangan yang mungkin = penjual × pembeli.
+
+| Penjual | Pembeli | Pasangan |
+|---|---|---|
+| 20 | 200 | 4.000 |
+| 40 | 400 | 16.000 |
+| 200 | 2.000 | 400.000 |
+| 2.000 | 20.000 | 40.000.000 |
+
+Dari baris pertama ke kedua, kedua sisinya menjadi dua kali lipat, dan pasangannya menjadi **empat** kali lipat.
+
+Akibatnya, lapak besar jauh lebih berguna daripada lapak kecil, bukan sekadar sedikit lebih berguna. Penjual dan pembeli berkumpul di yang terbesar, sehingga pasarnya cenderung dikuasai satu atau dua pemain.
+
+Angka ini batas atasnya. Penjual sepatu di kota lain mungkin tidak berguna bagimu, jadi nilai sebenarnya tumbuh lebih lambat daripada jumlah pasangannya.`
+    },
+    {
+      petunjuk: 'Pembeli tidak datang kalau belum ada penjual, dan sebaliknya. Sisi mana yang bisa kamu datangkan lebih dulu?',
+      jawab: `| Cara | Contoh nyata |
+|---|---|
+| Mulai dari wilayah yang sangat sempit | Facebook hanya dibuka untuk satu kampus sebelum meluas |
+| Beri alat yang berguna walaupun sisi lainnya masih kosong | OpenTable memberi restoran buku pemesanan digital, lalu pengunjungnya menyusul |
+| Bayar salah satu sisi supaya datang | PayPal memberi bonus uang kepada pendaftar baru di masa awalnya |
+
+Yang paling murah untuk mahasiswa adalah cara pertama. Lapak buku bekas untuk **satu fakultas** dengan 50 penjual lebih berguna daripada lapak se-Indonesia dengan 50 penjual.`
+    },
+    {
+      petunjuk: 'Anggap judul ke-n terjual sebanding dengan 1/n. Jumlahkan sampai 1.000, lalu bagi dengan jumlah semuanya.',
+      bahasa: 'python',
+      kode: `def jumlah(n):
+    return sum(1 / i for i in range(1, n + 1))
+
+semua = jumlah(100_000)
+for rak in (100, 1_000, 10_000):
+    print(f"rak {rak:>6} judul: tertangkap {jumlah(rak) / semua:.1%}, hilang {1 - jumlah(rak) / semua:.1%}")`,
+      keluaran: `rak    100 judul: tertangkap 42.9%, hilang 57.1%
+rak   1000 judul: tertangkap 61.9%, hilang 38.1%
+rak  10000 judul: tertangkap 81.0%, hilang 19.0%`,
+      catatan: `Dengan rak 1.000 judul, **38,1 persen** pendapatan hilang. Padahal tidak satu pun dari 99.000 judul lainnya yang laris kalau dilihat sendiri-sendiri.
+
+Hasil ini bergantung pada anggapan 1/n. Kalau penjualannya lebih terpusat pada beberapa judul, bagian yang hilang akan lebih kecil.`
+    },
+    {
+      petunjuk: 'Barang apa yang pernah kamu beli daring karena memang tidak ada di toko terdekat?',
+      jawab: `Harga murah bisa ditiru besok oleh siapa saja, termasuk toko di sebelah rumah. Biaya kirim juga sering menghabiskan selisih harganya.
+
+Yang tidak bisa ditiru toko fisik adalah **jumlah pilihannya**. Rak punya batas, dan setiap barang harus cukup laku untuk membayar tempatnya. Suku cadang mesin jahit tua hanya dicari satu orang sebulan di satu kota, jadi tidak ada toko yang mau menyimpannya. Secara daring, pencarinya datang dari seluruh Indonesia.
+
+Pada hitungan sebelumnya, 38 persen pendapatan datang dari barang yang tidak muat di rak. Pembelinya juga jarang membandingkan harga, karena pilihannya memang hanya itu.`
+    },
+    {
+      petunjuk: 'Untuk setiap mata rantai tanyakan: siapa yang tahu nama dan nomor telepon pembelinya?',
+      jawab: `Contoh kopi bubuk 200 gram:
+
+1. **Petani** menjual biji kopi ke pengepul.
+2. **Pengepul** menjual ke penyangrai.
+3. **Penyangrai** mengemas dan memberi merek.
+4. **Marketplace** mempertemukan dengan pembeli.
+5. **Kurir** mengantar.
+6. **Pembeli** meminumnya.
+
+Yang memegang hubungan dengan pelanggan adalah **marketplace**. Ia tahu siapa pembelinya, apa saja yang pernah dibeli, dan ia yang memutuskan merek mana yang ditampilkan paling atas. Penyangrai sering hanya melihat nama yang disamarkan.
+
+Akibatnya, marketplace bisa menaikkan komisi atau menampilkan pesaing. Penyangrai yang menyelipkan kartu berisi ajakan memesan langsung sedang berusaha memindahkan hubungan itu. Periksa dulu aturan marketplace-nya, karena sebagian melarangnya.`
+    }
   ]
 });
 
@@ -991,7 +1136,8 @@ for k in (1, 2, 5, 10, 20):
 print("")
 print("  Angka ini batas atas kasar, bukan hitungan tepat --")
 print("  pengintipan berurutan saling berkaitan sehingga")
-print("  angkanya sedikit lebih rendah. Yang nyata ARAHNYA:")
+print("  yang sebenarnya lebih rendah: 20 kali mengintip")
+print("  memberi sekitar 25%. Yang nyata ARAHNYA:")
 print("  makin sering mengintip, makin besar peluang tertipu.")
 print("  Tetapkan ukuran sampel di awal, lalu TUNGGU.")
 
@@ -1111,7 +1257,8 @@ print("  dan keduanya bisa diperbaiki tanpa memotong marjin.")` },
 
   Angka ini batas atas kasar, bukan hitungan tepat --
   pengintipan berurutan saling berkaitan sehingga
-  angkanya sedikit lebih rendah. Yang nyata ARAHNYA:
+  yang sebenarnya lebih rendah: 20 kali mengintip
+  memberi sekitar 25%. Yang nyata ARAHNYA:
   makin sering mengintip, makin besar peluang tertipu.
   Tetapkan ukuran sampel di awal, lalu TUNGGU.
 
@@ -1161,7 +1308,7 @@ Jadi susunannya menentukan. Lima tautan yang setara membuat orang berpikir. Satu
     },
     {
       salah: 'Menjalankan uji A/B lalu memeriksanya tiap hari dan berhenti begitu terlihat signifikan.',
-      kenapa: 'Tiap pemeriksaan adalah kesempatan baru menemukan kebetulan, sehingga peluang menyimpulkan hal yang salah naik jauh di atas lima persen. Setelah sepuluh kali mengintip, peluang temuan palsu sudah mendekati separuh.',
+      kenapa: 'Tiap pemeriksaan adalah kesempatan baru menemukan kebetulan, sehingga peluang menyimpulkan hal yang salah naik jauh di atas lima persen. Setelah sepuluh kali mengintip, peluang temuan palsu sudah hampir 20 persen, dan setelah dua puluh kali sekitar 25 persen.',
       benar: 'Tetapkan ukuran sampel di awal dengan rumus, lalu tunggu sampai tercapai sebelum melihat hasilnya.'
     },
     {
@@ -1221,6 +1368,189 @@ Menggandakan jumlah poster menggandakan penonton — persis sama dengan menggand
     'Hitung ukuran sampel uji A/B untuk mencari kenaikan 50, 20, dan 5 persen, lalu jelaskan akibatnya bagi situs kecil.',
     'Hitung peluang temuan palsu setelah lima, sepuluh, dan dua puluh kali mengintip hasil uji.',
     'Sebutkan enam sebab keranjang ditinggalkan beserta penawarnya, dan jelaskan kenapa hampir semuanya bukan soal harga.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Konversi setiap tahap dihitung terhadap tahap tepat sebelumnya.',
+      bahasa: 'python',
+      kode: `tahap = [("Membuka toko", 8_000), ("Melihat produk", 3_600), ("Masuk keranjang", 720), ("Mulai bayar", 400), ("Selesai bayar", 300)]
+sebelum = None
+for nama, n in tahap:
+    print(f"{nama:<16} {n:>6}" + (f"   lolos {n / sebelum:.0%}" if sebelum else ""))
+    sebelum = n
+print(f"konversi menyeluruh: {tahap[-1][1] / tahap[0][1]:.2%}")`,
+      keluaran: `Membuka toko       8000
+Melihat produk     3600   lolos 45%
+Masuk keranjang     720   lolos 20%
+Mulai bayar         400   lolos 56%
+Selesai bayar       300   lolos 75%
+konversi menyeluruh: 3.75%`,
+      catatan: 'Konversi menyeluruhnya juga sama dengan hasil **perkalian** semua yang lolos: 0,45 × 0,20 × 0,5556 × 0,75 = 3,75 persen.'
+    },
+    {
+      petunjuk: 'Pesanan = pengunjung × a × b × c × d. Apa yang terjadi kalau salah satunya dikali 1,1?',
+      bahasa: 'python',
+      kode: `pengunjung, lolos = 8_000, [0.45, 0.20, 0.5556, 0.75]
+
+def pesanan(l):
+    n = pengunjung
+    for x in l:
+        n *= x
+    return n
+
+awal = pesanan(lolos)
+print(f"awal: {awal:.0f} pesanan")
+for i in range(4):
+    baru = lolos.copy()
+    baru[i] *= 1.1
+    print(f"tahap {i + 1}: {lolos[i]:.0%} menjadi {baru[i]:.1%} -> {pesanan(baru):.0f} pesanan (+{pesanan(baru) - awal:.0f})")`,
+      keluaran: `awal: 300 pesanan
+tahap 1: 45% menjadi 49.5% -> 330 pesanan (+30)
+tahap 2: 20% menjadi 22.0% -> 330 pesanan (+30)
+tahap 3: 56% menjadi 61.1% -> 330 pesanan (+30)
+tahap 4: 75% menjadi 82.5% -> 330 pesanan (+30)`,
+      catatan: `Semuanya memberi tambahan yang sama, karena dalam perkalian tidak ada urutan yang lebih penting.
+
+Hati-hati dengan kata "sepuluh persen". Di sini artinya **dikali 1,1**. Menaikkan tahap kedua dari 20 menjadi 30 persen berarti dikali 1,5, dan dampaknya jauh lebih besar.`
+    },
+    {
+      petunjuk: 'Bandingkan dua pekerjaan: menaikkan 75 persen menjadi 82, atau menaikkan 20 persen menjadi 22.',
+      jawab: `Keduanya sama-sama kenaikan sepersepuluh, jadi dampaknya sama. Tetapi usahanya berbeda.
+
+Tahap yang meloloskan 20 persen biasanya punya **kesalahan yang jelas**: foto buram, ukuran tidak ditulis, atau tombol yang tidak terlihat di ponsel. Satu perbaikan bisa langsung terasa.
+
+Tahap yang sudah meloloskan 75 persen sudah beres di bagian yang mudah. Sisanya butuh banyak percobaan kecil.
+
+Jadi tahap yang paling bocor didahulukan karena **murah diperbaiki**. Ia tidak lebih penting daripada tahap lain, dan ada batasnya juga: tahap "membuka toko sampai melihat produk" wajar kalau rendah, karena banyak orang memang hanya lewat.`
+    },
+    {
+      petunjuk: 'CAC = biaya iklan / pelanggan baru. LTV = marjin per pesanan × frekuensi × lama bertahan.',
+      jawab: `Contoh katering untuk anak kos:
+
+- Iklan sebulan Rp 1.800.000 menghasilkan 30 pelanggan baru: CAC = **Rp 60.000**
+- Marjin per pesanan Rp 8.000, 2 kali sebulan, bertahan 10 bulan: LTV = 8.000 × 2 × 10 = **Rp 160.000**
+- Rasionya 160.000 / 60.000 = **2,7**
+
+Di bawah patokan tiga, jadi **belum sehat**. Sisanya Rp 100.000 per pelanggan harus menutup sewa dapur, gaji, dan bulan yang sepi.
+
+Yang bisa dicoba: menaikkan frekuensi menjadi 3 kali sebulan membuat LTV Rp 240.000 dan rasionya 4. Itu biasanya lebih murah daripada mencari iklan yang lebih hemat.`
+    },
+    {
+      petunjuk: 'Ganti marjin Rp 8.000 dengan harga jual Rp 20.000, lalu bandingkan rasionya dengan patokan.',
+      jawab: `| | Dengan marjin | Dengan harga jual |
+|---|---|---|
+| Per pesanan | Rp 8.000 | Rp 20.000 |
+| LTV | Rp 160.000 | Rp 400.000 |
+| LTV / CAC | 2,7 | 6,7 |
+| Kesimpulan | belum sehat | tampak sangat sehat |
+
+Selisihnya **2,5 kali lipat**, yaitu 20.000 / 8.000. Yang lebih berbahaya, **kesimpulannya terbalik**. Pemiliknya akan menambah iklan, padahal modelnya belum sehat.
+
+Dari harga Rp 20.000, yang Rp 12.000 langsung habis untuk bahan. Uang itu hanya lewat, tidak pernah menjadi milik usahamu.`
+    },
+    {
+      petunjuk: 'CAC dibagi marjin per bulan. Lalu bayangkan ada 30 pelanggan baru setiap bulan.',
+      bahasa: 'python',
+      kode: `import math
+
+cac, marjin_bulan, baru, bertahan = 60_000, 16_000, 30, 10
+print(f"kembali setelah {cac / marjin_bulan:.2f} bulan, jadi di bulan ke-{math.ceil(cac / marjin_bulan)}")
+kas = terendah = 0
+for bulan in range(1, 11):
+    aktif = baru * min(bulan, bertahan)
+    kas += aktif * marjin_bulan - baru * cac
+    terendah = min(terendah, kas)
+    print(f"bulan {bulan:>2}: pelanggan aktif {aktif:>3} | kas Rp {kas:>10,}".replace(",", "."))
+print(f"modal yang harus disiapkan: Rp {-terendah:,}".replace(",", "."))`,
+      keluaran: `kembali setelah 3.75 bulan, jadi di bulan ke-4
+bulan  1: pelanggan aktif  30 | kas Rp -1.320.000
+bulan  2: pelanggan aktif  60 | kas Rp -2.160.000
+bulan  3: pelanggan aktif  90 | kas Rp -2.520.000
+bulan  4: pelanggan aktif 120 | kas Rp -2.400.000
+bulan  5: pelanggan aktif 150 | kas Rp -1.800.000
+bulan  6: pelanggan aktif 180 | kas Rp   -720.000
+bulan  7: pelanggan aktif 210 | kas Rp    840.000
+bulan  8: pelanggan aktif 240 | kas Rp  2.880.000
+bulan  9: pelanggan aktif 270 | kas Rp  5.400.000
+bulan 10: pelanggan aktif 300 | kas Rp  8.400.000
+modal yang harus disiapkan: Rp 2.520.000`,
+      catatan: `Setiap pelanggan baru **mengurangi** kas dulu, baru mengembalikannya empat bulan kemudian. Semakin cepat usahanya tumbuh, semakin dalam lubangnya.
+
+Usaha seperti ini bisa bangkrut saat sedang ramai. Sebelum menambah iklan, pastikan uang di kas cukup untuk melewati titik terendahnya.`
+    },
+    {
+      petunjuk: 'Berhenti membayar hari ini. Apa yang masih tersisa bulan depan?',
+      jawab: `| | SEO | Iklan berbayar |
+|---|---|---|
+| Sifat | **aset** | **sewa** |
+| Hasil pertama | berbulan-bulan | hari itu juga |
+| Kalau berhenti membayar | halamannya masih mendatangkan orang | pengunjungnya langsung hilang |
+| Biaya | besar di awal, turun kemudian | sama terus per klik |
+
+**Kenapa tidak boleh dicampur:** misalkan iklan mendatangkan 100 pelanggan dengan Rp 5 juta, dan SEO 100 pelanggan tanpa biaya bulan itu. CAC gabungannya Rp 25.000 dan tampak bagus. Padahal menambah Rp 5 juta iklan akan mendatangkan pelanggan dengan CAC **Rp 50.000**, bukan Rp 25.000.
+
+Keputusan menambah iklan harus memakai CAC iklan saja. SEO dihitung seperti investasi: biaya menulisnya dibagi pengunjung selama beberapa tahun.`
+    },
+    {
+      petunjuk: 'Untuk 95 persen keyakinan dan daya 80 persen: n = 2 × p̄ × (1 − p̄) × (1,96 + 0,84)² / selisih².',
+      bahasa: 'python',
+      kode: `import math
+
+p, per_hari = 0.02, 300
+for naik in (0.5, 0.2, 0.05):
+    q = p * (1 + naik)
+    r = (p + q) / 2
+    n = math.ceil(2 * r * (1 - r) * 2.8 ** 2 / (q - p) ** 2)
+    print(f"naik {naik:.0%} ({p:.1%} ke {q:.1%}): {n:>7} per kelompok, {2 * n / per_hari:>5.0f} hari")`,
+      keluaran: `naik 50% (2.0% ke 3.0%):    3823 per kelompok,    25 hari
+naik 20% (2.0% ke 2.4%):   21086 per kelompok,   141 hari
+naik 5% (2.0% ke 2.1%):  314851 per kelompok,  2099 hari`,
+      catatan: `Contohnya situs dengan konversi 2 persen dan 300 pengunjung sehari. Untuk menemukan kenaikan 5 persen, ujiannya butuh hampir enam tahun.
+
+**Bagi situs kecil:** jangan menguji warna tombol. Ujilah perubahan besar, misalnya menampilkan ongkir sejak awal. Untuk yang kecil, ikuti kebiasaan yang sudah terbukti di tempat lain, atau bertanya langsung kepada beberapa pembeli.`
+    },
+    {
+      petunjuk: 'Hitungan kasarnya 1 − 0,95 pangkat k. Hitungan jujurnya butuh simulasi, karena data yang diintip saling tumpang tindih.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(7)
+ulang = 20_000
+for k in (1, 5, 10, 20):
+    tertipu = 0
+    for _ in range(ulang):
+        total = 0
+        for i in range(1, k + 1):
+            total += random.gauss(0, 1)                 # tidak ada beda yang sebenarnya
+            if abs(total) > 1.96 * i ** 0.5:
+                tertipu += 1
+                break
+    print(f"mengintip {k:>2} kali: batas atas {1 - 0.95 ** k:>5.1%}, simulasi {tertipu / ulang:.1%}")`,
+      keluaran: `mengintip  1 kali: batas atas  5.0%, simulasi 5.0%
+mengintip  5 kali: batas atas 22.6%, simulasi 14.0%
+mengintip 10 kali: batas atas 40.1%, simulasi 19.5%
+mengintip 20 kali: batas atas 64.2%, simulasi 24.7%`,
+      catatan: `Batas atasnya menganggap setiap intipan memakai data yang benar-benar baru. Kenyataannya, intipan ke-10 masih memuat semua data dari intipan ke-9, sehingga angkanya lebih rendah.
+
+Meski begitu, 20 kali mengintip membuatmu salah sekitar **satu dari empat kali**, padahal kamu mengira hanya satu dari dua puluh.
+
+Jalan keluarnya: tetapkan ukuran sampel di awal lalu tunggu, atau pakai metode *sequential testing* yang memang dirancang untuk diintip.`
+    },
+    {
+      petunjuk: 'Ingat terakhir kali kamu sendiri meninggalkan keranjang. Apa yang membuatmu berhenti?',
+      jawab: `| Sebab | Penawarnya |
+|---|---|
+| Ongkir baru muncul di akhir | tampilkan di halaman produk |
+| Harus membuat akun | izinkan beli sebagai tamu |
+| Cara bayarnya tidak ada | sediakan yang dipakai pembelimu |
+| Situsnya tampak meragukan | HTTPS, alamat, dan kontak yang jelas |
+| Formulirnya terlalu panjang | hapus kolom yang tidak dipakai |
+| Tidak ada ulasan | tampilkan ulasan asli, termasuk yang kurang bagus |
+
+**Kenapa bukan soal harga:** orang yang sudah mengisi keranjang sudah menerima harganya. Yang membuatnya mundur adalah hal yang **baru ia ketahui** setelah itu: biaya tambahan, kerepotan, atau keraguan.
+
+Ongkir memang uang juga. Tetapi yang mengganggu biasanya **kejutannya**. Ongkir yang sama, kalau ditampilkan sejak awal, lebih mudah diterima.`
+    }
   ]
 });
 
@@ -2038,6 +2368,223 @@ Token dari gateway adalah kupon. Nomor kartu adalah kunci brankas.`,
     'Tunjukkan satu urutan kedatangan webhook yang membuat cara naif salah di tengah tetapi benar di akhir, lalu jelaskan kenapa pengujian status akhir saja tidak cukup.',
     'Daftar data kartu yang disimpan dan tidak disimpan oleh toko yang memakai tokenisasi, beserta alasannya.',
     'Hitung laba bersih COD untuk empat tingkat penolakan, lalu tentukan kenaikan konversi minimum yang dibutuhkan agar COD layak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pembeli, toko, gateway, jaringan, bank. Kabar baiknya kembali lewat jalan yang sama.',
+      jawab: `1. **Pembeli** menekan "Bayar" dan mengisi data kartu di formulir milik gateway.
+2. **Toko** membuat pesanan berstatus "menunggu", lalu meminta gateway menagih.
+3. **Payment gateway** meneruskan permintaan ke jaringan kartu.
+4. **Jaringan** meneruskannya ke bank penerbit kartu.
+5. **Bank penerbit** memeriksa limit dan kecurigaan, lalu menyetujui atau menolak.
+6. Jawabannya kembali: bank, jaringan, gateway.
+7. Gateway mengirim **webhook** ke toko, dan toko mengubah status menjadi "lunas".
+8. Satu sampai beberapa hari kemudian, **dananya cair** ke rekening toko setelah dipotong biaya.
+
+Langkah 7 dan 8 berbeda waktu. Setelah langkah 7 barang sudah boleh dikirim, tetapi uangnya belum ada di rekening toko.`
+    },
+    {
+      petunjuk: 'Titik impas: biaya tetap = persentase × nilai belanja.',
+      bahasa: 'python',
+      kode: `cara = {"Virtual account": (0, 4_000), "E-wallet": (0.015, 0), "Kartu kredit": (0.029, 2_000)}
+nilai = [20_000, 75_000, 150_000, 400_000, 1_000_000]
+print(f"{'':<16}" + "".join(f"{v // 1000:>8}rb" for v in nilai))
+for nama, (persen, tetap) in cara.items():
+    print(f"{nama:<16}" + "".join(f"{(persen * v + tetap) / v:>10.1%}" for v in nilai))
+print(f"impas VA lawan e-wallet: Rp {4_000 / 0.015:,.0f}".replace(",", "."))
+print(f"impas VA lawan kartu   : Rp {(4_000 - 2_000) / 0.029:,.0f}".replace(",", "."))`,
+      keluaran: `                      20rb      75rb     150rb     400rb    1000rb
+Virtual account      20.0%      5.3%      2.7%      1.0%      0.4%
+E-wallet              1.5%      1.5%      1.5%      1.5%      1.5%
+Kartu kredit         12.9%      5.6%      4.2%      3.4%      3.1%
+impas VA lawan e-wallet: Rp 266.667
+impas VA lawan kartu   : Rp 68.966`,
+      catatan: `Tarifnya angka contoh. Di bawah titik impasnya yang berbiaya persen lebih murah, dan di atasnya yang berbiaya tetap.
+
+Untuk toko dengan rata-rata belanja Rp 75.000, virtual account memakan 5,3 persen. Kalau marjinnya 20 persen, itu lebih dari seperempat labanya.`
+    },
+    {
+      petunjuk: 'Uang yang tertahan = omzet harian × lama pencairan.',
+      jawab: `Contoh toko dengan omzet Rp 2.000.000 sehari:
+
+| Pencairan | Uang tertahan |
+|---|---|
+| T+1 | Rp 2.000.000 |
+| T+3 | Rp 6.000.000 |
+| T+7 | Rp 14.000.000 |
+
+Uang itu tidak hilang, tetapi **selalu** ada sejumlah itu di luar jangkauan. Dengan T+7, toko ini butuh modal tambahan Rp 14 juta hanya supaya bisa belanja stok seperti biasa.
+
+Kalau modal itu harus dipinjam dengan bunga 1,5 persen sebulan, biayanya Rp 210.000 per bulan. Bandingkan angka itu dengan selisih tarif sebelum memilih gateway yang lebih murah tetapi cairnya lebih lama.`
+    },
+    {
+      petunjuk: 'Di titik mana pesannya bisa hilang: saat pergi, saat diproses, atau saat kembali?',
+      jawab: `1. **Permintaannya tidak pernah sampai.** Dananya tidak ditarik.
+2. **Sampai dan berhasil, tetapi balasannya hilang.** Dananya sudah ditarik.
+3. **Sampai dan masih diproses.** Hasilnya belum ada, bisa berhasil bisa gagal.
+
+Dari sisi toko, ketiganya terlihat sama persis: **tidak ada jawaban**. Tidak ada informasi yang membedakannya.
+
+Karena itu timeout tidak boleh dicatat sebagai gagal, dan juga tidak boleh dicatat sebagai berhasil. Yang benar adalah status "belum pasti", lalu toko **bertanya** ke gateway atau mengulang dengan kunci idempotensi yang sama.`
+    },
+    {
+      petunjuk: 'Kuncinya harus sama di setiap percobaan. Dari mana kamu bisa mendapat nilai yang sama?',
+      bahasa: 'python',
+      kode: `class Gateway:
+    """Gateway tiruan: dana ditarik, tetapi balasan pertama selalu hilang."""
+    def __init__(self):
+        self.ditarik, self.hasil, self.sudah_hilang = 0, {}, set()
+
+    def tagih(self, kunci, jumlah):
+        if kunci not in self.hasil:
+            self.ditarik += jumlah
+            self.hasil[kunci] = {"status": "PAID", "jumlah": jumlah}
+        if kunci not in self.sudah_hilang:
+            self.sudah_hilang.add(kunci)
+            raise TimeoutError
+        return self.hasil[kunci]
+
+def bayar(gw, id_pesanan, jumlah, coba=3):
+    kunci = f"bayar-{id_pesanan}"                    # dibuat sekali, dari id pesanan
+    for ke in range(1, coba + 1):
+        try:
+            return gw.tagih(kunci, jumlah)["status"], ke
+        except TimeoutError:
+            pass
+    return "BELUM PASTI", coba
+
+gw = Gateway()
+for id_pesanan in ("A1", "A2", "A3"):
+    print(id_pesanan, *bayar(gw, id_pesanan, 150_000))
+print("total ditarik:", gw.ditarik, "seharusnya", 3 * 150_000)`,
+      keluaran: `A1 PAID 2
+A2 PAID 2
+A3 PAID 2
+total ditarik: 450000 seharusnya 450000`,
+      catatan: `Setiap pesanan dicoba dua kali, tetapi dananya hanya ditarik sekali. Pada percobaan kedua, gateway mengenali kuncinya dan mengembalikan hasil yang pertama.
+
+Kalau semua percobaan habis, hasilnya "BELUM PASTI", bukan "GAGAL".`
+    },
+    {
+      petunjuk: 'Apa yang dilihat gateway kalau setiap percobaan membawa kunci yang berbeda?',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(3)
+ditarik, hasil, panggilan = 0, set(), 0
+
+def tagih(kunci, jumlah):
+    global ditarik, panggilan
+    panggilan += 1
+    if kunci not in hasil:
+        hasil.add(kunci)
+        ditarik += jumlah
+    if panggilan % 3:                       # dua dari tiga balasan hilang
+        raise TimeoutError
+
+for pesanan in ("A1", "A2", "A3"):
+    for _ in range(3):
+        kunci = f"bayar-{random.randrange(10**9)}"    # SALAH: kunci baru tiap percobaan
+        try:
+            tagih(kunci, 150_000)
+            break
+        except TimeoutError:
+            pass
+print("ditarik:", ditarik, "seharusnya", 3 * 150_000, "->", ditarik // 450_000, "kali lipat")`,
+      keluaran: 'ditarik: 1350000 seharusnya 450000 -> 3 kali lipat',
+      catatan: `Bagi gateway, kunci yang berbeda berarti pembayaran yang berbeda. Perlindungannya ada di kode, tetapi tidak pernah bekerja.
+
+Kesalahan ini sulit ditemukan karena programnya tetap berjalan normal selama jaringannya lancar. Ia baru muncul saat ada timeout, dan yang pertama kali tahu biasanya pembelinya.`
+    },
+    {
+      petunjuk: 'Beri setiap status urutan: PENDING, PAID, REFUNDED. Status baru diterima hanya kalau urutannya lebih tinggi.',
+      bahasa: 'python',
+      kode: `from itertools import permutations
+
+URUT = {"PENDING": 0, "PAID": 1, "REFUNDED": 2}
+
+class Pesanan:
+    def __init__(self):
+        self.status, self.sudah = "BARU", set()
+
+    def webhook(self, id_kejadian, status):
+        if id_kejadian in self.sudah:
+            return "duplikat"
+        self.sudah.add(id_kejadian)
+        if URUT[status] <= URUT.get(self.status, -1):
+            return "mundur, diabaikan"
+        self.status = status
+        return "diterima"
+
+p = Pesanan()
+for k in (("e2", "PAID"), ("e1", "PENDING"), ("e2", "PAID"), ("e3", "REFUNDED")):
+    print(k, "->", p.webhook(*k), "| status", p.status)
+
+akhir, mundur = set(), 0
+for urutan in permutations([("e1", "PENDING"), ("e2", "PAID"), ("e2", "PAID"), ("e3", "REFUNDED")]):
+    p, tinggi = Pesanan(), -1
+    for k in urutan:
+        p.webhook(*k)
+        mundur += URUT[p.status] < tinggi
+        tinggi = max(tinggi, URUT[p.status])
+    akhir.add(p.status)
+print("status akhir dari semua 24 urutan:", akhir, "| pernah mundur:", mundur)`,
+      keluaran: `('e2', 'PAID') -> diterima | status PAID
+('e1', 'PENDING') -> mundur, diabaikan | status PAID
+('e2', 'PAID') -> duplikat | status PAID
+('e3', 'REFUNDED') -> diterima | status REFUNDED
+status akhir dari semua 24 urutan: {'REFUNDED'} | pernah mundur: 0`,
+      catatan: `Yang diuji ada dua: status akhirnya selalu sama, **dan** statusnya tidak pernah mundur di tengah jalan.
+
+Di sistem sungguhan, \`sudah\` disimpan di basis data dengan batasan unik. Kalau hanya di memori, isinya hilang saat server dimulai ulang.`
+    },
+    {
+      petunjuk: 'Cari urutan yang berakhir dengan status tertinggi, tetapi sempat turun di tengahnya.',
+      jawab: `Urutan kedatangan: **PAID, PENDING, REFUNDED**. Cara naif selalu memakai webhook terakhir.
+
+| Webhook ke- | Tiba | Status menurut cara naif | Seharusnya |
+|---|---|---|---|
+| 1 | PAID | PAID | PAID |
+| 2 | PENDING | **PENDING** | PAID |
+| 3 | REFUNDED | REFUNDED | REFUNDED |
+
+Akhirnya benar, tetapi di antara webhook 2 dan 3 toko mengira pesanannya belum dibayar. Selama itu sistem bisa membatalkan pesanan otomatis, melepas stoknya ke orang lain, atau mengirim pengingat bayar kepada orang yang sudah membayar.
+
+Pengujian yang hanya memeriksa status akhir akan **lulus**. Karena itu yang harus diperiksa adalah statusnya setelah **setiap** webhook, seperti pada kode di nomor 7.`
+    },
+    {
+      petunjuk: 'Untuk setiap data tanyakan: kalau bocor, bisakah dipakai belanja?',
+      jawab: `| Data | Disimpan? | Alasan |
+|---|---|---|
+| Nomor kartu lengkap | **tidak** | bisa langsung dipakai belanja |
+| CVV | **tidak pernah** | dilarang disimpan setelah pembayaran disetujui |
+| Token dari gateway | ya | hanya berlaku untuk toko ini |
+| Empat angka terakhir | ya | supaya pembeli mengenali kartunya |
+| Merek dan masa berlaku | ya | untuk ditampilkan dan mengingatkan kartu yang hampir habis |
+| Id transaksi | ya | untuk pengembalian dana dan pencocokan |
+
+Formulir kartunya sebaiknya milik gateway, sehingga nomornya **tidak pernah melewati server toko**. Data yang tidak pernah lewat tidak mungkin tercatat di log secara tidak sengaja.`
+    },
+    {
+      petunjuk: 'Untuk setiap 100 pesanan: yang diterima memberi marjin, yang ditolak memakan ongkir dua kali.',
+      bahasa: 'python',
+      kode: `nilai, marjin, ongkir_pp, pesanan = 150_000, 0.30, 30_000, 1_000
+tanpa_cod = pesanan * nilai * marjin
+print(f"tanpa COD: Rp {tanpa_cod:,.0f}".replace(",", "."))
+for tolak in (0.05, 0.10, 0.20, 0.30):
+    laba = pesanan * ((1 - tolak) * nilai * marjin - tolak * ongkir_pp)
+    print(f"tolak {tolak:.0%}: laba Rp {laba:>10,.0f}".replace(",", ".") + f", pesanan harus naik {tanpa_cod / laba - 1:.0%}")`,
+      keluaran: `tanpa COD: Rp 45.000.000
+tolak 5%: laba Rp 41.250.000, pesanan harus naik 9%
+tolak 10%: laba Rp 37.500.000, pesanan harus naik 20%
+tolak 20%: laba Rp 30.000.000, pesanan harus naik 50%
+tolak 30%: laba Rp 22.500.000, pesanan harus naik 100%`,
+      catatan: `Hitungan ini menganggap **semua** pesanan memakai COD, dan pesanan tambahannya punya tingkat penolakan yang sama.
+
+Dengan penolakan 20 persen, COD baru layak kalau ia menambah pesanan paling sedikit 50 persen. Kalau tambahannya hanya 30 persen, toko menjadi lebih ramai dan labanya turun.
+
+Yang biasanya lebih murah: batasi COD untuk pembeli yang belum pernah menolak, atau untuk nilai belanja tertentu.`
+    }
   ]
 });
 
@@ -2733,6 +3280,187 @@ Obatnya sederhana, dan tidak butuh siapa pun menjadi lebih pintar: **kirim catat
     'Bandingkan stok pengaman dua barang dengan rata-rata permintaan sama tetapi simpangan baku berbeda.',
     'Simulasikan efek cambuk dengan tiga, empat, dan lima tingkat, lalu tunjukkan bagaimana pelipatan ragamnya tumbuh.',
     'Ubah simulasimu sehingga tingkat teratas melihat penjualan ke pembeli secara langsung, lalu bandingkan ragam pesanannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'EOQ = akar(2DS / H). Lalu hitung biaya pesan dan biaya simpannya pada jumlah itu.',
+      jawab: `Contoh kertas A4 di sebuah fotokopian:
+
+- **D**, kebutuhan setahun: 1.200 rim
+- **S**, biaya sekali pesan (ongkir dan waktu): Rp 50.000
+- **H**, biaya simpan per rim setahun: Rp 3.000`,
+      bahasa: 'python',
+      kode: `import math
+
+D, S, H = 1_200, 50_000, 3_000
+q = math.sqrt(2 * D * S / H)
+print(f"EOQ = {q:.0f} rim, {D / q:.0f} kali pesan setahun")
+print(f"biaya pesan  = Rp {D / q * S:,.0f}".replace(",", "."))
+print(f"biaya simpan = Rp {q / 2 * H:,.0f}".replace(",", "."))`,
+      keluaran: `EOQ = 200 rim, 6 kali pesan setahun
+biaya pesan  = Rp 300.000
+biaya simpan = Rp 300.000`,
+      catatan: `Keduanya sama besar, seperti yang seharusnya. Kalau hasil hitunganmu tidak sama, biasanya H dihitung per bulan sedangkan D per tahun.
+
+Biaya simpan memakai **q / 2**, karena stoknya turun perlahan dari penuh sampai habis, sehingga rata-ratanya separuh.`
+    },
+    {
+      petunjuk: 'Hitung totalnya untuk 100, 150, 200, 250, dan 400 rim.',
+      bahasa: 'python',
+      kode: `D, S, H = 1_200, 50_000, 3_000
+terbaik = 600_000
+for q in (100, 150, 200, 250, 400):
+    total = D / q * S + q / 2 * H
+    print(f"{q:>4} rim  Rp {total:>9,.0f}".replace(",", ".") + f"  {total / terbaik - 1:>+6.1%}  " + "#" * round(total / 20_000))`,
+      keluaran: ` 100 rim  Rp   750.000  +25.0%  ######################################
+ 150 rim  Rp   625.000   +4.2%  ###############################
+ 200 rim  Rp   600.000   +0.0%  ##############################
+ 250 rim  Rp   615.000   +2.5%  ###############################
+ 400 rim  Rp   750.000  +25.0%  ######################################`,
+      catatan: `Dasarnya landai. Dari 150 sampai 250 rim, biayanya hanya naik 2,5 sampai 4,2 persen. Baru di 100 dan 400 rim, yaitu separuh dan dua kali EOQ, kenaikannya terasa: 25 persen.
+
+Jadi kalau pemasok menjual per 50 rim, atau memberi potongan untuk 250 rim, ikuti saja. EOQ adalah **daerah**, bukan satu angka keramat.`
+    },
+    {
+      petunjuk: 'S ada di dalam akar. Berapa akar dari 2?',
+      jawab: `Kalau S menjadi 2S, EOQ menjadi akar(2) × EOQ = **1,414 kali**, yaitu naik **41,4 persen**, bukan 100 persen.
+
+Untuk kertas tadi: dari 200 menjadi 283 rim.
+
+Akar kuadrat **meredam** kesalahan masukan. Dan kerugiannya diredam sekali lagi oleh lembah yang landai. Kalau S yang benar Rp 50.000 tetapi kamu memakai Rp 100.000, kamu memesan 283 rim, dan total biayanya hanya naik 6,1 persen dari yang terbaik.
+
+Jadi taksiran yang kasar tetap lebih baik daripada tidak menghitung sama sekali.`
+    },
+    {
+      petunjuk: 'Rata-rata menunjukkan yang biasa. Simpangan baku menunjukkan seberapa jauh harinya bisa meleset.',
+      jawab: 'Contoh penjualan 28 hari, mulai dari hari Senin:',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+jual = [ 9, 11,  8, 12, 14, 19, 17,
+        10,  7, 11, 10, 15, 21, 16,
+         8, 12,  9, 13, 13, 18, 20,
+        11,  9, 10, 12, 16, 20, 15]
+print(f"rata-rata {st.mean(jual):.1f}, simpangan baku {st.stdev(jual):.1f}")
+kerja = [x for i, x in enumerate(jual) if i % 7 < 5]
+akhir = [x for i, x in enumerate(jual) if i % 7 >= 5]
+print(f"Senin-Jumat {st.mean(kerja):.1f} (simpangan {st.stdev(kerja):.1f}), akhir pekan {st.mean(akhir):.1f} (simpangan {st.stdev(akhir):.1f})")`,
+      keluaran: `rata-rata 13.1, simpangan baku 4.0
+Senin-Jumat 11.0 (simpangan 2.4), akhir pekan 18.2 (simpangan 2.1)`,
+      catatan: `Periksa polanya sebelum memakai angkanya. Di sini akhir pekan jauh lebih ramai, sehingga sebagian besar simpangannya berasal dari **hari**, bukan dari ketidakpastian.
+
+Pakai \`stdev\` (pembagi n − 1), karena 28 hari adalah sampel. Hari ketika barangnya habis juga jangan dihitung sebagai "penjualan nol", sebab permintaannya sebenarnya ada.`
+    },
+    {
+      petunjuk: 'Stok pengaman = z × simpangan harian × akar(lama tunggu). Titik pesan ulang = rata-rata × lama tunggu + stok pengaman.',
+      bahasa: 'python',
+      kode: `from math import ceil, sqrt
+from statistics import NormalDist
+
+rata, simpang, tunggu = 13, 4, 4
+for layanan in (0.80, 0.95, 0.99):
+    z = NormalDist().inv_cdf(layanan)
+    aman = z * simpang * sqrt(tunggu)
+    print(f"{layanan:.0%}: z = {z:.2f}, stok pengaman {ceil(aman)}, pesan lagi saat sisa {ceil(rata * tunggu + aman)}")`,
+      keluaran: `80%: z = 0.84, stok pengaman 7, pesan lagi saat sisa 59
+95%: z = 1.64, stok pengaman 14, pesan lagi saat sisa 66
+99%: z = 2.33, stok pengaman 19, pesan lagi saat sisa 71`,
+      catatan: `Lama tunggunya 4 hari, jadi akarnya 2. Simpangannya memakai akar karena hari yang ramai dan hari yang sepi sebagian saling menutupi.
+
+Dari 80 ke 95 persen, stok pengamannya naik 7 unit. Dari 95 ke 99 persen, naik 5 unit lagi, padahal layanannya hanya bertambah 4 poin.`
+    },
+    {
+      petunjuk: 'Dalam satu siklus: jumlahkan permintaan selama masa tunggu, lalu bandingkan dengan titik pesan ulangnya.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(5)
+rata, simpang, tunggu, siklus = 13, 4, 4, 2_000
+for target, titik in ((0.80, 59), (0.95, 66), (0.99, 71)):
+    aman = sum(sum(random.gauss(rata, simpang) for _ in range(tunggu)) <= titik for _ in range(siklus))
+    print(f"target {target:.0%}, titik {titik}: tidak habis di {aman / siklus:.1%} siklus")`,
+      keluaran: `target 80%, titik 59: tidak habis di 81.3% siklus
+target 95%, titik 66: tidak habis di 96.4% siklus
+target 99%, titik 71: tidak habis di 99.3% siklus`,
+      catatan: `Hasilnya dekat dengan target, dan cenderung sedikit di atasnya karena titik pesannya dibulatkan **ke atas**.
+
+Kalau hasil simulasimu jauh di bawah target, periksa dulu apakah simpangannya sudah dikali akar dari lama tunggu.`
+    },
+    {
+      petunjuk: 'Siklus yang kehabisan stok tetap melayani sebagian besar pembelinya.',
+      jawab: `Misalkan ada 100 siklus, dan setiap siklus melayani sekitar 200 pembeli. Pada 5 siklus stoknya habis, dan setiap kali itu terjadi, 6 pembeli tidak kebagian.
+
+- **Per siklus**: 95 dari 100 siklus tidak habis, jadi **95 persen**
+- **Per pembeli**: 5 × 6 = 30 dari 20.000 pembeli tidak terlayani, jadi **99,85 persen**
+
+Keduanya benar, tetapi menjawab pertanyaan yang berbeda. Rumus dengan z memberi ukuran **per siklus**. Kalau atasan meminta "95 persen pembeli terlayani", memakai z = 1,65 akan membuat stoknya jauh lebih banyak dari yang diminta.`
+    },
+    {
+      petunjuk: 'Rata-ratanya sama. Apa yang membuat orang harus berjaga-jaga?',
+      jawab: `Rata-rata keduanya 10 unit sehari, lama tunggu 5 hari, layanan 95 persen (z = 1,645).
+
+| Barang | Simpangan harian | Stok pengaman | Titik pesan ulang |
+|---|---|---|---|
+| Sabun cuci | 2 | 1,645 × 2 × 2,236 = 7,4, jadi **8** | 58 |
+| Payung | 6 | 1,645 × 6 × 2,236 = 22,1, jadi **23** | 73 |
+
+Payung butuh stok pengaman sekitar tiga kali lipat, sama dengan perbandingan simpangannya, walaupun rata-rata penjualannya sama.
+
+Stok pengaman menanggung **ketidakpastian**, bukan banyaknya penjualan. Barang yang laris tetapi teratur justru butuh sedikit cadangan.`
+    },
+    {
+      petunjuk: 'Setiap tingkat memesan sebanyak permintaan yang ia lihat, ditambah separuh selisihnya dari rata-rata terakhir.',
+      bahasa: 'python',
+      kode: `import random
+from statistics import pvariance
+
+random.seed(11)
+jual = [100 + random.gauss(0, 8) for _ in range(520)]
+
+def pesan(minta, jendela=4):
+    hasil = []
+    for i, d in enumerate(minta):
+        lalu = minta[max(0, i - jendela + 1): i + 1]
+        hasil.append(max(0, d + 0.5 * (d - sum(lalu) / len(lalu))))
+    return hasil
+
+aliran, dasar = jual, pvariance(jual)
+for tingkat in range(1, 6):
+    aliran = pesan(aliran)
+    print(f"tingkat {tingkat}: ragam {pvariance(aliran) / dasar:>5.1f} kali, rata-rata {sum(aliran) / len(aliran):.0f}")`,
+      keluaran: `tingkat 1: ragam   2.0 kali, rata-rata 100
+tingkat 2: ragam   4.0 kali, rata-rata 100
+tingkat 3: ragam   8.5 kali, rata-rata 100
+tingkat 4: ragam  18.1 kali, rata-rata 100
+tingkat 5: ragam  37.9 kali, rata-rata 100`,
+      catatan: `Ragamnya kira-kira dua kali lipat di setiap tingkat. Itu pertumbuhan **berlipat**, bukan bertambah. Rantai lima tingkat jauh lebih goyang daripada rantai tiga tingkat.
+
+Rata-ratanya tetap 100. Jadi tidak ada yang salah hitung, dan tidak ada yang rakus. Yang membesar hanya goyangannya.`
+    },
+    {
+      petunjuk: 'Beri tingkat teratas daftar penjualan ke pembeli, bukan daftar pesanan dari tingkat di bawahnya.',
+      bahasa: 'python',
+      kode: `import random
+from statistics import pvariance
+
+random.seed(11)
+jual = [100 + random.gauss(0, 8) for _ in range(520)]
+
+def pesan(minta, jendela=4):
+    return [max(0, d + 0.5 * (d - sum(minta[max(0, i - jendela + 1): i + 1]) / min(i + 1, jendela))) for i, d in enumerate(minta)]
+
+aliran = jual
+for _ in range(4):
+    aliran = pesan(aliran)
+dasar = pvariance(jual)
+print(f"tingkat 4 melihat pesanan tingkat 3 : ragam {pvariance(aliran) / dasar:.1f} kali")
+print(f"tingkat 4 melihat penjualan langsung: ragam {pvariance(pesan(jual)) / dasar:.1f} kali")`,
+      keluaran: `tingkat 4 melihat pesanan tingkat 3 : ragam 18.1 kali
+tingkat 4 melihat penjualan langsung: ragam 2.0 kali`,
+      catatan: `Cara berpikir tingkat empat tidak diubah sedikit pun. Yang berubah hanya **data yang ia lihat**, dan ragamnya langsung turun ke tingkat pertama.
+
+Sulitnya di dunia nyata bukan teknisnya. Toko sering enggan membagi data penjualan, karena data itu juga kekuatan tawar mereka.`
+    }
   ]
 });
 
@@ -3465,6 +4193,173 @@ Kamu tidak butuh fotokopi KTP pelanggan, tanggal lahirnya, atau alamat rumah ora
     'Buat simulasi toko dengan akuisisi naik dan retensi turun, lalu tunjukkan bahwa jumlah aktif tetap naik.',
     'Sebutkan dua contoh di luar e-commerce di mana angka agregat bisa naik sementara setiap bagiannya memburuk.',
     'Tinjau formulir pendaftaran sebuah toko daring, lalu tentukan kolom mana yang tidak punya tujuan yang jelas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'RFM butuh tiga hal: kapan terakhir, seberapa sering, dan seberapa banyak. Kolom apa saja yang menghasilkannya?',
+      jawab: `Tiga kolomnya **id pelanggan**, **tanggal**, dan **nilai belanja**.
+
+| Ukuran | Dihitung dari |
+|---|---|
+| Recency | tanggal terakhir untuk setiap id |
+| Frequency | banyaknya baris untuk setiap id |
+| Monetary | jumlah nilai untuk setiap id |
+
+Kohort juga cukup dari tiga kolom itu: bulan pertama setiap id adalah kohortnya.
+
+Nama, alamat, umur, dan jenis kelamin **tidak menambah apa pun** untuk hitungan ini. Kalau ikut disalin ke berkas analisis, kamu hanya menambah data pribadi yang bisa bocor. Pakai id, dan simpan namanya di sistem asalnya.`
+    },
+    {
+      petunjuk: 'Urutkan pelanggan dari yang belanjanya terbesar, lalu jumlahkan dari atas.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(20)
+belanja = sorted((random.lognormvariate(12, 1.1) for _ in range(1_000)), reverse=True)
+total = sum(belanja)
+for persen in (1, 5, 10, 20, 50):
+    n = len(belanja) * persen // 100
+    print(f"{persen:>2}% teratas: {sum(belanja[:n]) / total:.0%} omzet")`,
+      keluaran: ` 1% teratas: 11% omzet
+ 5% teratas: 31% omzet
+10% teratas: 44% omzet
+20% teratas: 62% omzet
+50% teratas: 87% omzet`,
+      catatan: `Datanya buatan, dengan sebaran yang mirip belanja sungguhan: banyak yang kecil, sedikit yang sangat besar.
+
+Dua puluh persen teratas tidak harus tepat membawa 80 persen. Yang perlu diperhatikan adalah **separuh terbawah**, yang di sini hanya membawa 13 persen omzet.`
+    },
+    {
+      petunjuk: 'Bagi rata-rata belanja satu persen teratas dengan rata-rata belanja separuh terbawah.',
+      jawab: `Dengan data di materi:
+
+- rata-rata satu persen teratas: Rp 2.886.255
+- rata-rata separuh terbawah: Rp 139.749
+- 2.886.255 / 139.749 = **20,7**, jadi sekitar **21 orang**
+
+Artinya kalau satu pelanggan besar pergi, kamu harus mendapatkan 21 pelanggan kecil untuk menggantikannya.
+
+Hitungan ini memakai **omzet**, bukan laba. Kalau pelanggan besar selalu meminta potongan harga, selisih labanya bisa jauh lebih kecil.`
+    },
+    {
+      petunjuk: 'Untuk recency, angka hari yang kecil itu bagus. Jadi skornya harus dibalik.',
+      bahasa: 'python',
+      kode: `pelanggan = {  # nama: (hari sejak belanja terakhir, banyak pesanan, total ribu rupiah)
+    "P01": (3, 14, 2100), "P02": (8, 9, 1500), "P03": (12, 6, 640), "P04": (20, 11, 1900), "P05": (33, 2, 180),
+    "P06": (47, 5, 700), "P07": (75, 8, 1250), "P08": (110, 1, 90), "P09": (160, 3, 260), "P10": (240, 1, 120)}
+
+def skor(kolom, terbalik=False):
+    urut = sorted(pelanggan, key=lambda p: pelanggan[p][kolom], reverse=terbalik)
+    return {p: i * 5 // len(urut) + 1 for i, p in enumerate(urut)}
+
+R, F, M = skor(0, terbalik=True), skor(1), skor(2)
+for p in ("P01", "P04", "P05", "P07", "P10"):
+    print(p, pelanggan[p], f"-> R{R[p]} F{F[p]} M{M[p]}")`,
+      keluaran: `P01 (3, 14, 2100) -> R5 F5 M5
+P04 (20, 11, 1900) -> R4 F5 M5
+P05 (33, 2, 180) -> R3 F2 M2
+P07 (75, 8, 1250) -> R2 F4 M4
+P10 (240, 1, 120) -> R1 F1 M1`,
+      catatan: `Memeriksa dengan mata:
+
+- P01 baru belanja 3 hari lalu dan mendapat **R5**. Benar.
+- P10 terakhir belanja 240 hari lalu dan mendapat **R1**. Benar.
+- P07 sering belanja tetapi sudah 75 hari diam: F tinggi, R rendah. Inilah yang berisiko pergi.
+
+Kalau P01 mendapat R1, arahnya terbalik. Kesalahan ini tidak memunculkan pesan galat, dan akibatnya kamu mengirim pesan "kami rindu" kepada pelanggan yang baru belanja kemarin.`
+    },
+    {
+      petunjuk: 'Tindakan harus berbeda untuk setiap segmen. Kalau sama, segmennya tidak perlu dipisah.',
+      jawab: `| Segmen | Cirinya | Tindakan |
+|---|---|---|
+| Juara | R, F, M tinggi | beri akses lebih awal ke barang baru, jangan beri diskon |
+| Setia | F tinggi, R lumayan | ajak mengulas dan mengajak teman |
+| Baru | R tinggi, F satu | bantu pembelian kedua, misalnya panduan pemakaian |
+| Perlu perhatian | semuanya sedang | tawarkan barang yang melengkapi pembelian terakhir |
+| Berisiko pergi | F tinggi, R rendah | hubungi langsung dan tanyakan apa yang kurang |
+| Sudah hilang | R dan F rendah | cukup satu pesan, lalu berhenti |
+
+Juara tidak diberi diskon karena mereka akan membeli juga tanpa itu. Diskon untuk mereka hanya memotong laba.`
+    },
+    {
+      petunjuk: 'Hitung: dari semua yang masuk segmen hilang, berapa yang banyak pesanannya satu?',
+      jawab: `Pada data di materi: **240 dari 240 orang, yaitu 100 persen**.
+
+Angka setinggi itu sebagian datang dari definisinya. Segmen "sudah hilang" memang berisi yang jarang belanja dan sudah lama tidak datang. Yang sering belanja lalu berhenti masuk ke segmen "berisiko pergi". Pada datamu mungkin bukan 100 persen, tetapi biasanya tetap tinggi.
+
+**Akibatnya bagi strategi:** orang yang membeli sekali belum pernah menjadi pelanggan tetap, jadi tidak ada hubungan yang bisa "dipanggil kembali". Uangnya lebih baik dipakai di dua tempat lain:
+
+- **pembelian kedua**: membuat pembeli baru kembali dalam 30 hari pertama
+- **segmen berisiko pergi**: yang sudah terbukti sering belanja`
+    },
+    {
+      petunjuk: 'Baris = kelompok yang daftar di bulan yang sama. Kolom = berapa bulan setelah mendaftar.',
+      jawab: `| Kohort | Ukuran | +0 | +1 | +2 | +3 |
+|---|---|---|---|---|---|
+| Januari | 60 | 100% | 27% | 23% | 28% |
+| Maret | 72 | 100% | 28% | 25% | 25% |
+| Mei | 84 | 100% | 24% | 32% | 20% |
+| Juli | 96 | 100% | 31% | 28% | 34% |
+
+**Per baris:** perjalanan satu kelompok. Kohort Januari turun tajam di +1, lalu bertahan di sekitar seperempatnya.
+
+**Per kolom:** apakah tokonya membaik. Kolom +1 berisi 27, 28, 24, 31. Kelompok baru bertahan kira-kira sama baiknya dengan kelompok lama.
+
+Kolom +1 yang paling penting, karena di situlah kehilangan terbesarnya. Sel di kanan bawah akan kosong untuk kohort yang masih muda, dan jangan diisi nol.`
+    },
+    {
+      petunjuk: 'Setiap bulan pendaftarnya bertambah, tetapi yang kembali makin sedikit.',
+      bahasa: 'python',
+      kode: `kohort = []
+print("bulan  daftar  retensi  aktif")
+for bulan in range(8):
+    baru = 100 + 60 * bulan
+    retensi = 0.60 - 0.05 * bulan                   # makin baru, makin mudah pergi
+    kohort.append((bulan, baru, retensi))
+    aktif = sum(n * r ** (bulan - b) for b, n, r in kohort)
+    print(f"{bulan:>5} {baru:>7} {retensi:>8.0%} {aktif:>6.0f}")`,
+      keluaran: `bulan  daftar  retensi  aktif
+    0     100      60%    100
+    1     160      55%    220
+    2     220      50%    344
+    3     280      45%    460
+    4     340      40%    561
+    5     400      35%    643
+    6     460      30%    706
+    7     520      25%    754`,
+      catatan: `Kolom terakhir naik setiap bulan, jadi grafiknya tampak sehat. Padahal kolom di sebelahnya memburuk setiap bulan.
+
+Begitu iklannya berhenti dan pendaftar baru berkurang, tidak ada lagi yang menutupi kebocorannya. Karena itu laporkan retensi per kohort berdampingan dengan jumlah aktif.`
+    },
+    {
+      petunjuk: 'Cari keadaan di mana susunan kelompoknya berubah, bukan hanya nilainya.',
+      jawab: `**Rata-rata nilai dua jurusan.** Jurusan A turun dari 80 ke 78, jurusan B dari 60 ke 58. Tetapi porsi mahasiswa A naik dari 20 menjadi 60 persen.
+
+- dulu: 0,2 × 80 + 0,8 × 60 = **64**
+- sekarang: 0,6 × 78 + 0,4 × 58 = **70**
+
+Rata-rata gabungannya naik 6 poin, padahal keduanya memburuk.
+
+**Kesembuhan di rumah sakit.** Pasien ringan sembuh 95 lalu 93 persen, pasien berat 60 lalu 58 persen. Kalau pasien ringannya bertambah dari 40 menjadi 80 persen, kesembuhan gabungannya naik dari 74 menjadi 86 persen.
+
+Ini kerabat dekat **paradoks Simpson**. Penawarnya selalu sama: lihat setiap kelompok sendiri-sendiri sebelum mempercayai angka gabungannya.`
+    },
+    {
+      petunjuk: 'Untuk setiap kolom tanyakan: kapan dan untuk apa data ini akan dipakai?',
+      jawab: `Contoh formulir pendaftaran toko baju:
+
+| Kolom | Tujuannya | Putusan |
+|---|---|---|
+| Email atau nomor telepon | mengirim kabar pesanan | perlu |
+| Kata sandi | masuk kembali | perlu |
+| Nama | menulis alamat kirim | bisa diminta saat memesan |
+| Alamat | mengirim barang | minta **saat memesan**, bukan saat mendaftar |
+| Tanggal lahir lengkap | "promo ulang tahun" | cukup tanggal dan bulan, dan tidak wajib |
+| Jenis kelamin | tidak dijelaskan | hapus |
+| Nomor KTP | tidak ada alasannya | **hapus** |
+
+UU Pelindungan Data Pribadi meminta data dikumpulkan terbatas dan untuk tujuan yang jelas. Untungnya juga ada: setiap kolom yang dihapus membuat lebih banyak orang menyelesaikan pendaftarannya.`
+    }
   ]
 });
 
@@ -4264,6 +5159,186 @@ Brosur yang sama. Hasil penjualan yang sama. Satu rugi, satu untung — dan beda
     'Susun rantai iklan dari tayangan sampai pesanan untuk satu kampanye nyata atau contoh, lalu hitung biaya per klik dan per pesanan.',
     'Hitung ROAS impas untuk setiap produkmu, lalu tunjukkan produk mana yang rugi bila diiklankan dengan target ROAS seragam tiga.',
     'Tambahkan kolom laba iklan ke satu laporan iklan, lalu tandai kampanye yang ROAS-nya tampak baik tetapi merugi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Marjin = (harga − HPP − semua potongan) / harga.',
+      bahasa: 'python',
+      kode: `def rp(x):
+    return f"Rp {x:,.0f}".replace(",", ".")
+
+komisi, bayar = 0.08, 0.02
+barang = [("Kaus", 95_000, 48_000, 2_500), ("Botol minum", 60_000, 38_000, 3_000), ("Buku tulis isi 10", 42_000, 33_000, 2_000),
+          ("Tas", 210_000, 120_000, 5_000), ("Casing ponsel", 35_000, 9_000, 1_500)]
+for nama, harga, hpp, kemas in barang:
+    laba = harga * (1 - komisi - bayar) - hpp - kemas
+    print(f"{nama:<18} tanpa potongan {1 - hpp / harga:>4.0%}, sebenarnya {laba / harga:>4.0%} = {rp(laba)}")`,
+      keluaran: `Kaus               tanpa potongan  49%, sebenarnya  37% = Rp 35.000
+Botol minum        tanpa potongan  37%, sebenarnya  22% = Rp 13.000
+Buku tulis isi 10  tanpa potongan  21%, sebenarnya   7% = Rp 2.800
+Tas                tanpa potongan  43%, sebenarnya  30% = Rp 64.000
+Casing ponsel      tanpa potongan  74%, sebenarnya  60% = Rp 21.000`,
+      catatan: `Buku tulis tampak bermarjin 21 persen. Setelah komisi, biaya pembayaran, dan kemasan, tersisa 7 persen, atau Rp 2.800 per paket. Satu retur saja menghapus laba dari beberapa penjualan.
+
+Komisinya angka contoh. Pakai angka dari akun penjualmu sendiri.`
+    },
+    {
+      petunjuk: 'Kenaikan yang dibutuhkan = diskon / (marjin − diskon).',
+      jawab: `Memakai marjin dari nomor 1 yang dibulatkan:
+
+| Barang | Marjin | Diskon 5% | 10% | 15% | 20% |
+|---|---|---|---|---|---|
+| Kaus | 37% | 16% | 37% | 68% | 118% |
+| Botol minum | 22% | 29% | 83% | 214% | 1.000% |
+| Buku tulis | 7% | 250% | rugi | rugi | rugi |
+| Tas | 30% | 20% | 50% | 100% | 200% |
+| Casing ponsel | 60% | 9% | 20% | 33% | 50% |
+
+Diskon yang sama berarti hal yang sangat berbeda. Casing ponsel sanggup menanggung diskon 20 persen kalau penjualannya naik separuh. Buku tulis tidak boleh didiskon sama sekali, kecuali memang sengaja dipakai untuk menarik orang datang.
+
+Rumus ini menganggap potongannya tidak ikut berubah. Kenyataannya komisi dihitung dari harga setelah diskon, sehingga angkanya sedikit lebih ringan.`
+    },
+    {
+      petunjuk: 'Bandingkan laba per unit × jumlah unit, sebelum dan sesudah.',
+      jawab: `Tas seharga Rp 210.000 dengan laba Rp 64.000 per unit, terjual 100 unit sebulan. Promo diskon 15 persen menaikkan penjualan menjadi 150 unit.
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| Harga | Rp 210.000 | Rp 178.500 |
+| Laba per unit | Rp 64.000 | Rp 35.650 |
+| Terjual | 100 | 150 |
+| Omzet | Rp 21.000.000 | **Rp 26.775.000** |
+| Laba | Rp 6.400.000 | **Rp 5.347.500** |
+
+Laba sesudahnya: 178.500 × 0,9 − 120.000 − 5.000 = 35.650.
+
+Penjualan naik 50 persen, omzet naik 27,5 persen, dan laba **turun 16 persen**. Laporan yang hanya memuat dua angka pertama akan menyebut promonya berhasil.`
+    },
+    {
+      petunjuk: 'Dua titik menentukan satu garis. Dari garis itu, cari harga saat permintaannya habis.',
+      jawab: 'Misalkan pada harga Rp 40.000 terjual 300, dan pada Rp 50.000 terjual 200. Biaya per unit Rp 22.000.',
+      bahasa: 'python',
+      kode: `def rp(x):
+    return f"Rp {x:,.0f}".replace(",", ".")
+
+(h1, n1), (h2, n2), biaya = (40_000, 300), (50_000, 200), 22_000
+b = (n1 - n2) / (h2 - h1)
+a = n1 + b * h1
+habis = a / b
+print(f"unit = {a:.0f} - {b:.2f} x harga, permintaan habis di {rp(habis)}")
+for nama, h in (("omzet terbesar", habis / 2), ("laba terbesar", (habis + biaya) / 2)):
+    unit = a - b * h
+    print(f"{nama:<15} harga {rp(h)}: {unit:.0f} unit, omzet {rp(h * unit)}, laba {rp((h - biaya) * unit)}")`,
+      keluaran: `unit = 700 - 0.01 x harga, permintaan habis di Rp 70.000
+omzet terbesar  harga Rp 35.000: 350 unit, omzet Rp 12.250.000, laba Rp 4.550.000
+laba terbesar   harga Rp 46.000: 240 unit, omzet Rp 11.040.000, laba Rp 5.760.000`,
+      catatan: `Harga dengan laba terbesar lebih mahal dan menjual lebih sedikit, tetapi labanya lebih besar 27 persen.
+
+Dua titik adalah data yang sangat sedikit. Percayai garisnya hanya di sekitar Rp 40.000 sampai Rp 50.000, dan pastikan kedua titiknya diambil di bulan yang sebanding.`
+    },
+    {
+      petunjuk: 'Tulis laba = (p − c)(a − bp), lalu cari puncaknya.',
+      jawab: `Laba = (p − c)(a − bp). Laba bernilai nol di dua harga: **p = c**, saat tidak ada untung per unit, dan **p = a/b**, saat tidak ada yang membeli.
+
+Kurvanya parabola, jadi puncaknya tepat di tengah kedua titik itu:
+
+**p terbaik = (a/b + c) / 2**
+
+Kalau c = 0, puncaknya a/(2b), yaitu harga dengan omzet terbesar. Setiap kenaikan biaya Rp 1.000 menggeser harga terbaik ke atas **Rp 500**.
+
+Jadi biaya ditanggung berdua. Kalau seluruh kenaikan biaya dibebankan ke harga, pembeli yang pergi terlalu banyak. Kalau tidak dibebankan sama sekali, laba per unitnya habis.`
+    },
+    {
+      petunjuk: 'Pisahkan penerima gratis ongkir menjadi dua: yang menambah belanja karena promo, dan yang sudah lewat ambang sejak awal.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(8)
+keranjang = [random.lognormvariate(11.5, 0.5) for _ in range(4_000)]
+ambang, dekat = 150_000, 25_000
+sudah = sum(x >= ambang for x in keranjang)
+menambah = sum(ambang - dekat <= x < ambang for x in keranjang)
+print(f"sudah di atas ambang: {sudah}, menambah belanja: {menambah}")
+print(f"porsi yang sudah di atas ambang: {sudah / (sudah + menambah):.0%}")`,
+      keluaran: `sudah di atas ambang: 776, menambah belanja: 448
+porsi yang sudah di atas ambang: 63%`,
+      catatan: `Pada data di materi porsinya 61 persen: 1.144 dari 1.881 penerima.
+
+Mereka akan membeli juga tanpa promo. Untuk kelompok ini, gratis ongkir hanyalah **potongan laba**. Promonya hanya mengubah perilaku kelompok yang menambah belanja.`
+    },
+    {
+      petunjuk: 'Selisih laba = marjin × tambahan belanja − ongkir × semua penerima.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(8)
+keranjang = [random.lognormvariate(11.5, 0.5) for _ in range(4_000)]
+ongkir, dekat, marjin = 18_000, 25_000, 0.25
+laba_awal = marjin * sum(keranjang)
+for ambang in (150_000, 200_000, 250_000, 300_000):
+    dapat = [x for x in keranjang if x >= ambang - dekat]
+    tambahan = sum(ambang - x for x in dapat if x < ambang)
+    selisih = marjin * tambahan - ongkir * len(dapat)
+    print(f"ambang {ambang // 1000}rb: {len(dapat):>4} penerima | selisih Rp {selisih:>11,.0f}".replace(",", ".")
+          + f", pesanan harus naik {-selisih / (laba_awal + selisih):.1%}")`,
+      keluaran: `ambang 150rb: 1224 penerima | selisih Rp -20.557.454, pesanan harus naik 22.8%
+ambang 200rb:  495 penerima | selisih Rp  -8.157.084, pesanan harus naik 7.9%
+ambang 250rb:  184 penerima | selisih Rp  -3.068.110, pesanan harus naik 2.8%
+ambang 300rb:   78 penerima | selisih Rp  -1.307.245, pesanan harus naik 1.2%`,
+      catatan: `Tidak ada ambang yang untung dari tambahan belanja saja. Yang tertinggi paling kecil ruginya, tetapi juga paling sedikit menarik orang.
+
+Kolom terakhir adalah pertanyaan yang sebenarnya: **apakah promonya menaikkan jumlah pesanan sebanyak itu?** Untuk ambang Rp 200.000 angkanya kecil, jadi masuk akal untuk dicoba. Cara menjawabnya dengan uji A/B, bukan dengan menebak.`
+    },
+    {
+      petunjuk: 'Tayangan, lalu klik, lalu pesanan. Biayanya sama, pembaginya yang mengecil.',
+      jawab: `Contoh kampanye botol minum:
+
+| Tahap | Nilai | Biaya per satuan |
+|---|---|---|
+| Tayangan | 80.000 | Rp 30.000 per seribu |
+| Klik (1,5%) | 1.200 | **Rp 2.000 per klik** |
+| Pesanan (3%) | 36 | **Rp 66.667 per pesanan** |
+
+Biayanya 80 × 30.000 = Rp 2.400.000.
+
+Harga botolnya Rp 60.000, dan laba per unitnya Rp 13.000. Mendapatkan satu pesanan dengan biaya Rp 66.667 berarti rugi besar, walaupun Rp 2.000 per klik terdengar murah.
+
+Jangan berhenti di biaya per klik. Klik tidak membayar apa pun.`
+    },
+    {
+      petunjuk: 'ROAS impas = 1 / marjin.',
+      jawab: `| Barang | Marjin | ROAS impas | Pada ROAS 3 |
+|---|---|---|---|
+| Kaus | 37% | 2,7 | untung |
+| Botol minum | 22% | 4,5 | **rugi** |
+| Buku tulis | 7% | 14,3 | **rugi besar** |
+| Tas | 30% | 3,3 | **rugi tipis** |
+| Casing ponsel | 60% | 1,7 | untung |
+
+Dengan target seragam 3, tiga dari lima barang diiklankan dengan kerugian, dan laporannya tetap berwarna hijau.
+
+Target seragam juga merugikan ke arah sebaliknya. Casing ponsel dengan ROAS 2,5 akan dihentikan karena "di bawah target", padahal masih menghasilkan laba.`
+    },
+    {
+      petunjuk: 'Laba iklan = omzet iklan × marjin − biaya iklan.',
+      bahasa: 'python',
+      kode: `kampanye = [("Kaus", 2_000_000, 7_000_000, 0.37), ("Botol minum", 1_500_000, 5_700_000, 0.22),
+            ("Tas", 3_000_000, 10_800_000, 0.30), ("Casing", 800_000, 1_900_000, 0.60), ("Buku tulis", 500_000, 2_600_000, 0.07)]
+print(f"{'kampanye':<12} {'ROAS':>5} {'laba iklan':>12}")
+for nama, biaya, omzet, marjin in sorted(kampanye, key=lambda k: -k[2] / k[1]):
+    laba = omzet * marjin - biaya
+    tanda = "  <- ROAS baik, tetapi rugi" if laba < 0 and omzet / biaya >= 3 else ""
+    print(f"{nama:<12} {omzet / biaya:>5.1f} {laba:>12,.0f}".replace(",", ".") + tanda)`,
+      keluaran: `kampanye      ROAS   laba iklan
+Buku tulis     5.2     -318.000  <- ROAS baik, tetapi rugi
+Botol minum    3.8     -246.000  <- ROAS baik, tetapi rugi
+Tas            3.6      240.000
+Kaus           3.5      590.000
+Casing         2.4      340.000`,
+      catatan: `Urutan menurut ROAS hampir terbalik dari urutan menurut laba. Buku tulis punya ROAS tertinggi dan merugi, sedangkan casing punya ROAS terendah dan untung.
+
+Satu kolom tambahan sudah cukup untuk mencegah keputusan yang salah.`
+    }
   ]
 });
 
@@ -4518,5 +5593,91 @@ Uang pembeli dititipkan di meja pengelola sampai barangnya dicoba (**rekening be
     'Hitung persen retur maksimum supaya dropship di contoh masih untung.',
     'Perbaiki judul dan deskripsi tiga produk di toko daring mana pun.',
     'Kenapa penyedia rekening bersama tidak boleh memakai uang titipan untuk operasionalnya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dari keadaan mana retur sebagian bisa terjadi, dan ke mana uangnya pergi?',
+      bahasa: 'python',
+      kode: `PINDAH = {("dibayar", "kirim", "penjual"): "dikirim",
+          ("dikirim", "terima", "pembeli"): "dana ke penjual",
+          ("dikirim", "komplain", "pembeli"): "sengketa",
+          ("sengketa", "bukti pembeli kuat", "penengah"): "dana kembali",
+          ("sengketa", "bukti penjual kuat", "penengah"): "dana ke penjual",
+          ("sengketa", "sepakat sebagian", "penengah"): "retur sebagian",      # baru
+          ("retur sebagian", "barang kembali", "penjual"): "dana dibagi",      # baru
+          ("retur sebagian", "tenggat 7 hari", "sistem"): "dana ke penjual"}   # baru
+
+def jalankan(kejadian, total=300_000, kembali=100_000):
+    k = "dibayar"
+    for apa, siapa in kejadian:
+        k = PINDAH.get((k, apa, siapa), k + " (ditolak: " + apa + ")")
+    bagi = {"dana dibagi": (kembali, total - kembali), "dana kembali": (total, 0), "dana ke penjual": (0, total)}.get(k)
+    print(k, "| pembeli, penjual =", bagi)
+    assert bagi is None or sum(bagi) == total
+
+awal = [("kirim", "penjual"), ("komplain", "pembeli"), ("sepakat sebagian", "penengah")]
+jalankan(awal + [("barang kembali", "penjual")])
+jalankan(awal + [("tenggat 7 hari", "sistem")])
+jalankan(awal[:2] + [("sepakat sebagian", "pembeli")])`,
+      keluaran: `dana dibagi | pembeli, penjual = (100000, 200000)
+dana ke penjual | pembeli, penjual = (0, 300000)
+sengketa (ditolak: sepakat sebagian) | pembeli, penjual = None`,
+      catatan: `"Retur sebagian" bukan keadaan akhir. Dananya baru dibagi setelah penjual menerima barangnya. Kalau pembeli tidak mengirim balik dalam 7 hari, dananya dilepas ke penjual.
+
+\`assert\` menjaga satu hal yang tidak boleh dilanggar: jumlah kedua bagian selalu sama dengan uang yang dititipkan.`
+    },
+    {
+      petunjuk: 'Jawab lima hal: berapa hari, keadaan apa, siapa yang menanggung ongkir, bagaimana caranya, dan kapan uangnya kembali.',
+      jawab: `Contoh:
+
+Kamu bisa mengembalikan baju dalam 7 hari setelah diterima, selama belum dicuci dan labelnya masih terpasang. Kalau barangnya cacat atau tidak sesuai pesanan, kami menanggung ongkir pergi dan pulang. Kalau ukurannya tidak pas, kamu cukup membayar ongkir kirim balik, dan penukaran pertama tidak dikenai biaya. Caranya: kirim foto barang dan nomor pesanan lewat obrolan, lalu kami balas paling lama satu hari kerja. Uang kembali dalam 3 hari kerja setelah barang kami terima. Pakaian dalam tidak bisa dikembalikan, kecuali cacat. Hakmu atas barang yang cacat tetap berlaku.
+
+Tidak ada kalimat "barang yang sudah dibeli tidak dapat dikembalikan". Klausula seperti itu dilarang oleh pasal 18 UU Perlindungan Konsumen.`
+    },
+    {
+      petunjuk: 'Cari n yang membuat (100 − n) × 18.000 lebih besar dari n × 45.000.',
+      jawab: `(100 − n) × 18.000 > n × 45.000
+
+1.800.000 > 63.000 n
+
+n < 28,57
+
+Jadi retur paling banyak **28 persen** supaya masih untung.`,
+      bahasa: 'python',
+      kode: `for n in (27, 28, 29):
+    print(f"retur {n}%: hasil bersih {(100 - n) * 18_000 - n * 45_000:>7,}".replace(",", "."))`,
+      keluaran: `retur 27%: hasil bersih  99.000
+retur 28%: hasil bersih  36.000
+retur 29%: hasil bersih -27.000`,
+      catatan: 'Itu baru batas impasnya. Pada 28 persen, 100 pesanan hanya menghasilkan Rp 36.000. Usaha yang wajar harus jauh di bawahnya.'
+    },
+    {
+      petunjuk: 'Judul berisi kata yang dicari orang. Deskripsi menjawab pertanyaan sebelum mereka bertanya.',
+      jawab: `Kerjakan dengan produk yang kamu temukan. Contoh:
+
+| Sebelum | Sesudah |
+|---|---|
+| Tas Keren Murah Promo 05 | Tas Ransel Laptop 15 Inci Tahan Air |
+| Lampu LED BEST SELLER!!! | Lampu Belajar LED Jepit, 3 Tingkat Terang, USB |
+| Baju Baju Baju Wanita Baju Murah | Kemeja Linen Wanita Lengan Panjang, Ukuran S sampai XXL |
+
+Deskripsi untuk lampu belajar:
+
+Lampu jepit untuk meja kos yang sempit. Jepitannya muat untuk meja setebal 4 cm. Terangnya tiga tingkat, dayanya dari USB, dan kabelnya 1,5 meter. Isi kotak: lampu dan kabel. Kepala colokan tidak termasuk.
+
+Kalimat terakhir mencegah retur dan ulasan bintang satu. Jangan menulis "tahan air" kalau hanya tahan percikan, karena informasi yang salah juga melanggar hak konsumen.`
+    },
+    {
+      petunjuk: 'Uang itu milik siapa selama masih dititipkan?',
+      jawab: `Uangnya **bukan milik penyedia**. Selama dititipkan, uang itu milik pembeli atau penjual, tergantung bagaimana transaksinya berakhir. Penyedia hanya memegangnya.
+
+Kalau dipakai untuk gaji atau iklan:
+
+- Pengembalian dana mungkin tidak bisa dibayar, karena uangnya sudah habis.
+- Kewajiban lama dibayar dengan titipan baru. Begitu transaksi baru berkurang, semuanya macet bersamaan.
+- Kalau penyedianya bangkrut, uang titipan ikut terseret menjadi utang perusahaan.
+
+Karena itu dananya harus di **rekening terpisah**, jumlahnya dicocokkan setiap hari, dan kegiatannya diatur serta diawasi. Di Indonesia, penyelenggara jasa pembayaran harus berizin dari Bank Indonesia.`
+    }
   ]
 });

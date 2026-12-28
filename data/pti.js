@@ -273,6 +273,61 @@ Sekarang soal **tepat waktu**, syarat yang paling sering diremehkan. Kalau kerta
     'Sebuah aplikasi kasir mencatat setiap transaksi ke berkas berisi tanggal, kode barang, dan jumlah. Sebutkan tiga informasi berguna yang bisa dihasilkan dari data itu, dan aturan pengetahuan apa yang diperlukan untuk masing-masing.',
     'Jelaskan kenapa laporan yang akurat tetapi terlambat bisa dianggap sama tidak bergunanya dengan laporan yang salah.',
     'Gambarkan piramida DIKW dan jelaskan kenapa bentuknya mengerucut ke atas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari satu angka di hidupmu yang belum berarti apa-apa kalau berdiri sendiri.',
+      jawab: `Contoh dari tagihan listrik:
+
+- **Data**: \`187\`
+- **Informasi**: "Pemakaian listrik kos bulan ini 187 kWh, naik dari 120 kWh bulan lalu."
+- **Pengetahuan**: "Kenaikan sebesar itu biasanya karena AC. Kalau AC dipasang mati otomatis jam 3 pagi, tagihannya turun lagi."
+
+Yang mengubah data menjadi informasi adalah **konteks**: satuannya, milik siapa, dan kapan. Yang mengubah informasi menjadi pengetahuan adalah **pengalaman**, sehingga kamu tahu harus berbuat apa.`
+    },
+    {
+      petunjuk: 'Bayangkan jadwal kuliah yang gagal di setiap syaratnya.',
+      jawab: `| Syarat | Contoh yang gagal |
+|---|---|
+| Akurat | jadwal menulis ruang B2, padahal kelasnya di C1 |
+| Tepat waktu | kabar kelas dibatalkan baru datang setelah kamu sampai di kampus |
+| Relevan | mahasiswa Informatika menerima jadwal jurusan lain |
+| Lengkap | jam dan harinya ada, ruangannya tidak ditulis |
+| Mudah dipahami | jadwalnya berupa daftar kode tanpa keterangan |
+
+Satu syarat yang gagal sudah cukup membuat informasinya tidak berguna. Jadwal yang akurat tetapi tanpa ruangan tetap membuatmu tersesat.`
+    },
+    {
+      petunjuk: 'Tanyakan: pemilik toko ingin memutuskan apa?',
+      jawab: `| Informasi | Cara mengolahnya | Pengetahuan yang diperlukan |
+|---|---|---|
+| Barang terlaris minggu ini | jumlahkan menurut kode barang | barang laris jangan sampai habis, jadi stoknya ditambah sebelum akhir pekan |
+| Hari paling ramai | jumlahkan menurut tanggal, lalu kelompokkan per hari | hari ramai butuh kasir tambahan |
+| Barang yang tidak laku sebulan | cari kode yang jumlahnya nol | barang diam menahan modal, jadi didiskon atau tidak dipesan lagi |
+
+Perhatikan bahwa **keuntungan** belum bisa dihitung. Datanya tidak memuat harga beli dan harga jual. Dari sini terlihat bahwa informasi yang diinginkan menentukan data yang harus dicatat sejak awal.`
+    },
+    {
+      petunjuk: 'Informasi gunanya untuk memutuskan. Apa jadinya kalau keputusannya sudah telanjur diambil?',
+      jawab: `Informasi berharga karena bisa **mengubah keputusan**. Kalau laporannya datang setelah keputusan diambil, isinya tidak bisa mengubah apa-apa lagi. Hasilnya sama saja dengan tidak punya laporan.
+
+Contoh: laporan stok yang tepat 100 persen, tetapi baru jadi setelah pesanan ke pemasok dikirim. Toko tetap salah pesan.
+
+Kadang perkiraan kasar yang datang hari ini lebih berguna daripada angka tepat yang datang minggu depan. Berapa cepat dan berapa teliti yang dibutuhkan bergantung pada keputusannya.`
+    },
+    {
+      petunjuk: 'Banyak data, sedikit informasi, lebih sedikit lagi pengetahuan.',
+      jawab: `Susunannya dari bawah ke atas:
+
+1. **Data**: semua transaksi, jutaan baris
+2. **Informasi**: ringkasannya, puluhan angka
+3. **Pengetahuan**: beberapa aturan yang dipelajari dari ringkasan itu
+4. **Kebijaksanaan**: tahu kapan aturan itu dipakai dan kapan tidak
+
+Bentuknya mengerucut karena setiap naik satu tingkat, isinya **diringkas** dan yang tidak perlu dibuang. Jumlahnya mengecil, sedangkan nilainya per butir membesar.
+
+Bagian bawah yang lebar juga berarti fondasi. Kalau datanya salah, semua yang di atasnya ikut salah.`
+    }
   ]
 });
 
@@ -545,6 +600,67 @@ Itulah kenapa **prosedur dan pengguna dihitung sebagai komponen sistem**, sejaja
     'Gambarkan sebuah sistem informasi perpustakaan dalam bentuk input, proses, output, umpan balik, dan kendali.',
     'Berikan satu contoh nyata kegagalan sistem informasi yang penyebabnya bukan teknologi, lalu jelaskan komponen mana yang bermasalah.',
     'Rancang tiga aturan prosedur untuk sistem pencatatan nilai mahasiswa, dan jelaskan masalah apa yang dicegah oleh masing-masing aturan itu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dua dari lima komponen itu tidak bisa dibeli di toko komputer.',
+      jawab: `| Komponen | Contoh | Teknologi? |
+|---|---|---|
+| Perangkat keras | laptop, server, pemindai kode batang | ya |
+| Perangkat lunak | aplikasi kasir, sistem operasi | ya |
+| Data | daftar barang dan transaksi | bukan alat, tetapi isi |
+| **Prosedur** | "setiap retur harus disetujui kepala toko" | **bukan** |
+| **Pengguna** | kasir, kepala toko | **bukan** |
+
+Proyek sistem informasi paling sering gagal di dua baris terakhir. Alatnya bisa dibeli dalam sehari, sedangkan kebiasaan orang butuh berbulan-bulan untuk berubah.`
+    },
+    {
+      petunjuk: 'Yang satu melayani komputernya, yang lain melayani orangnya.',
+      jawab: `| | Sistem | Aplikasi |
+|---|---|---|
+| Tugas | mengelola perangkat keras dan menjalankan program lain | menyelesaikan pekerjaan pengguna |
+| Contoh | Windows, driver pencetak | peramban, pengolah kata |
+| Kalau tidak ada | aplikasi tidak bisa berjalan | komputer tetap menyala |
+
+Uji cepatnya: "apakah aku membuka program ini untuk mengerjakan tugasku?" Kalau ya, itu aplikasi.
+
+Basis data seperti MySQL berada di tengah. Pengguna jarang membukanya langsung, tetapi aplikasi bergantung padanya. Banyak buku menyebutnya *middleware*.`
+    },
+    {
+      petunjuk: 'Ikuti satu buku yang dipinjam, dari meja petugas sampai laporan bulanan.',
+      jawab: `| Bagian | Isinya |
+|---|---|
+| Input | kartu anggota dan kode buku dipindai |
+| Proses | periksa apakah anggota masih boleh meminjam, catat tanggal kembali |
+| Output | struk berisi tanggal kembali, daftar buku yang sedang dipinjam |
+| Umpan balik | laporan menunjukkan 30 persen buku kembali terlambat |
+| Kendali | aturan diubah: pengingat dikirim dua hari sebelum jatuh tempo |
+
+Umpan balik dan kendali yang membuat sistem bisa memperbaiki diri. Tanpa keduanya, keterlambatan akan terus tercatat tanpa ada yang berubah.`
+    },
+    {
+      petunjuk: 'Cari cerita di mana aplikasinya jalan, tetapi tidak ada yang memakainya dengan benar.',
+      jawab: `Contoh karangan yang sering terjadi:
+
+Sebuah klinik memasang sistem antrean digital. Aplikasinya bekerja baik. Tetapi petugas tetap mencatat di buku karena merasa lebih cepat, lalu memindahkannya ke aplikasi di akhir hari. Layar antrean jadi selalu tertinggal, pasien bingung, dan setelah sebulan semuanya kembali ke kertas.
+
+Komponen yang bermasalah:
+
+- **Pengguna**: petugas tidak dilatih dan tidak dilibatkan sejak awal.
+- **Prosedur**: tidak ada aturan bahwa pencatatan harus langsung di aplikasi.
+
+Membeli server yang lebih cepat tidak akan menolong sama sekali.`
+    },
+    {
+      petunjuk: 'Pikirkan apa saja yang bisa salah dengan sebuah nilai: salah ketik, diubah diam-diam, atau hilang.',
+      jawab: `| Aturan | Masalah yang dicegah |
+|---|---|
+| Nilai diperiksa ulang oleh orang kedua sebelum dikunci | salah ketik, misalnya 87 menjadi 78 |
+| Perubahan setelah dikunci harus disertai alasan dan persetujuan, dan semuanya tercatat | nilai diubah diam-diam |
+| Batas waktu pengisian ditetapkan, dan yang belum terisi dilaporkan otomatis | mahasiswa tidak bisa mengambil mata kuliah berikutnya karena nilainya kosong |
+
+Sebagian aturan bisa dipaksakan oleh aplikasi, misalnya menolak nilai di atas 100. Tetapi aplikasi tidak bisa tahu bahwa 87 seharusnya 78. Untuk itu tetap perlu orang.`
+    }
   ]
 });
 
@@ -850,6 +966,63 @@ Dan soal SPK: kalau modelnya mengatakan menggeser jam masuk akan menurunkan kete
     'Jelaskan kenapa informasi makin ringkas seiring naiknya tingkat manajemen, dan apa akibatnya kalau aturan ini dilanggar.',
     'Berikan satu contoh penggunaan SIG selain yang disebut di materi, dan jelaskan data lokasi apa yang diperlukannya.',
     'Sebuah SPK memperkirakan bahwa menaikkan harga 5 persen akan memberi pendapatan tertinggi. Sebutkan tiga hal yang harus kamu tanyakan sebelum memakai rekomendasi itu untuk mengambil keputusan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'SIM menjawab "apa yang terjadi". SPK menjawab "sebaiknya bagaimana".',
+      jawab: `**SIM** meringkas data menjadi laporan yang bentuknya tetap. **SPK** memakai model untuk membantu keputusan yang jawabannya tidak tunggal.
+
+- (a) Total penjualan bulan lalu: **SIM**. Jawabannya satu angka yang pasti.
+- (b) Cabang mana yang ditutup: **SPK**. Butuh pertimbangan sewa, tren, lokasi, dan karyawan.
+- (c) Stok gudang hari ini: **TPS**. Ini catatan harian, bukan ringkasan untuk manajer.
+
+Soal (c) mudah tertukar dengan SIM. Bedanya ada pada tingkat rincinya: satu catatan yang berlaku sekarang milik TPS, sedangkan "rata-rata stok per bulan" milik SIM.`
+    },
+    {
+      petunjuk: 'Semakin tinggi tingkatnya, semakin jarang keputusannya dan semakin besar akibatnya.',
+      jawab: `| Jenis | Melayani | Contoh |
+|---|---|---|
+| TPS | pelaksana harian | kasir mencatat penjualan |
+| SIM | manajer menengah | laporan penjualan per cabang |
+| SPK | manajer menengah dan atas | simulasi kenaikan harga |
+| SIG | siapa pun yang keputusannya bergantung pada lokasi | peta rawan banjir |
+
+SIG tidak terikat pada satu tingkat. Kurir memakainya untuk mencari rute, sedangkan direktur memakainya untuk memilih lokasi cabang.`
+    },
+    {
+      petunjuk: 'Berapa banyak baris yang sanggup dibaca seorang direktur sebelum rapat?',
+      jawab: `Kasir membutuhkan satu transaksi secara rinci. Manajer cabang butuh jumlah per hari. Direktur butuh arah: naik atau turun dalam setahun. Setiap naik satu tingkat, cakupannya melebar, sehingga rinciannya harus berkurang supaya tetap bisa dibaca.
+
+**Kalau dilanggar:**
+
+- **Direktur diberi rincian**: ia menerima 10.000 baris transaksi. Yang penting tenggelam, dan keputusannya terlambat.
+- **Kasir diberi ringkasan**: ia hanya tahu total harian, sehingga tidak bisa menjawab pelanggan yang menanyakan transaksinya.
+
+Laporan yang baik memberi ringkasan lebih dulu, lalu menyediakan jalan untuk melihat rinciannya kalau diperlukan.`
+    },
+    {
+      petunjuk: 'Cari pertanyaan yang jawabannya berubah kalau tempatnya berubah.',
+      jawab: `**Menentukan letak halte bus kampus.** Data lokasi yang diperlukan:
+
+- titik asrama dan kos mahasiswa, beserta jumlah penghuninya
+- titik gedung kuliah
+- jaringan jalan yang bisa dilewati bus, termasuk arahnya
+- batas jarak jalan kaki, misalnya 300 meter
+
+SIG lalu menghitung berapa mahasiswa yang tercakup dalam 300 meter dari setiap calon halte.
+
+Yang membedakannya dari tabel biasa: jarak, tumpang tindih wilayah, dan rute harus dihitung dari bentuk di peta. Itu tidak bisa dijawab dengan menjumlahkan kolom.`
+    },
+    {
+      petunjuk: 'Rekomendasi itu keluar dari sebuah model. Apa yang dianggap benar oleh model itu?',
+      jawab: `1. **Datanya dari mana dan kapan?** Kalau dari tahun lalu, sebelum pesaing baru membuka toko di sebelah, anggapannya sudah basi.
+2. **Apa yang dianggap tetap oleh modelnya?** Mungkin ia menganggap pesaing tidak ikut mengubah harga, dan pelanggan tidak pindah.
+3. **Berapa besar ketidakpastiannya?** "Naik 2 persen, bisa juga turun 6 persen" adalah rekomendasi yang berbeda dari "hampir pasti naik".
+
+Yang juga perlu ditanyakan: apakah **pendapatan** memang yang dikejar? Harga dengan pendapatan tertinggi belum tentu memberi laba tertinggi.
+
+SPK mendukung keputusan, bukan mengambilnya. Yang bertanggung jawab tetap orangnya.`
+    }
   ]
 });
 
@@ -1172,6 +1345,74 @@ Untuk **topologi**, bayangkan denah jalan sebuah kompleks:
     'Hitung berapa sambungan yang dibutuhkan topologi mesh untuk 10 dan 50 perangkat. Jelaskan kenapa mesh jarang dipakai untuk jaringan kantor biasa.',
     'Jelaskan perbedaan LAN, MAN, dan WAN beserta satu contoh masing-masing.',
     'Jelaskan kenapa protokol dirancang berlapis, dan sebutkan satu keuntungan nyata dari pembagian itu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bayangkan dua orang yang teleponnya tersambung, tetapi bahasanya berbeda.',
+      jawab: `**Protokol** adalah aturan bersama tentang bentuk pesan, urutannya, dan apa yang dilakukan kalau ada yang salah.
+
+Kabel hanya mengantar **sinyal** listrik. Tanpa aturan bersama, penerima tidak tahu:
+
+- di mana satu pesan mulai dan berakhir
+- mana yang alamat dan mana yang isi
+- siapa yang boleh mengirim lebih dulu
+- apa yang harus dilakukan kalau ada bagian yang hilang
+
+Jadi sinyalnya sampai, tetapi tidak ada artinya. Sama seperti menelepon orang yang bahasanya tidak kamu mengerti: sambungannya bagus, percakapannya tidak terjadi.`
+    },
+    {
+      petunjuk: 'IP mengurus alamat. TCP mengurus kelengkapan. Untuk video langsung, apakah gambar yang terlambat masih berguna?',
+      jawab: `- **IP** mengantar paket ke alamat yang benar. Ia tidak menjamin paketnya sampai atau berurutan.
+- **TCP** memberi nomor pada setiap potongan, meminta ulang yang hilang, dan menyusunnya kembali.
+
+**Kenapa panggilan video memilih UDP?** Kalau satu potongan gambar hilang, TCP berhenti dan menunggu kiriman ulangnya. Saat datang, momennya sudah lewat, dan gambar berikutnya ikut tertahan. UDP membiarkan yang hilang tetap hilang. Gambarnya pecah sekejap, lalu percakapan berlanjut.
+
+Untuk mengunduh berkas, pilihannya terbalik. Satu byte yang hilang bisa merusak seluruh berkas, jadi TCP yang dipakai.`
+    },
+    {
+      petunjuk: 'Untuk setiap topologi, tanyakan: apa yang terjadi kalau satu kabel putus?',
+      jawab: `| Topologi | Kelebihan | Kekurangan |
+|---|---|---|
+| Bus | kabelnya sedikit | satu kabel utama putus, semuanya mati |
+| Star | satu kabel putus hanya memengaruhi satu perangkat | alat pusatnya rusak, semuanya mati |
+| Ring | giliran mengirimnya teratur | satu titik putus bisa memutus lingkarannya |
+| Mesh | banyak jalur cadangan | kabelnya sangat banyak dan mahal |
+
+Yang paling umum di rumah dan kantor adalah **star**, dengan switch atau router di tengahnya. Kerusakan kabel mudah dilacak, dan alat pusatnya murah untuk diganti.`
+    },
+    {
+      petunjuk: 'Setiap pasangan perangkat butuh satu sambungan. Berapa pasangannya?',
+      jawab: `Banyaknya sambungan = n(n − 1) / 2.
+
+- 10 perangkat: 10 × 9 / 2 = **45 sambungan**
+- 50 perangkat: 50 × 49 / 2 = **1.225 sambungan**
+
+Perangkatnya 5 kali lipat, sambungannya 27 kali lipat.
+
+Setiap komputer di kantor itu juga butuh **49 lubang jaringan**. Menambah satu komputer berarti menarik 50 kabel baru. Dengan topologi star, 50 komputer cukup 50 kabel.
+
+Mesh tetap dipakai kalau putusnya sambungan tidak boleh terjadi, misalnya antar-router utama penyedia internet. Jumlah titiknya sedikit, dan kerugian saat putus jauh lebih mahal daripada kabelnya.`
+    },
+    {
+      petunjuk: 'Bedakan dari luas wilayahnya dan siapa pemilik kabelnya.',
+      jawab: `| Jenis | Cakupan | Contoh |
+|---|---|---|
+| LAN | satu gedung atau rumah | Wi-Fi di rumah, jaringan laboratorium |
+| MAN | satu kota | jaringan yang menghubungkan kantor dinas di satu kota |
+| WAN | antarkota sampai antarnegara | internet, jaringan bank antarcabang |
+
+Kecepatan dan jedanya ikut berbeda. Di LAN, jedanya di bawah satu milidetik. Di WAN antarbenua bisa lebih dari seratus milidetik, karena sinyalnya memang harus menempuh jarak yang jauh.`
+    },
+    {
+      petunjuk: 'Apa yang harus diubah di peramban kalau kamu pindah dari kabel ke Wi-Fi?',
+      jawab: `Protokol dibuat berlapis supaya setiap lapis hanya mengurus **satu urusan** dan tidak perlu tahu cara kerja lapis lain.
+
+**Keuntungan nyatanya:** satu lapis bisa diganti tanpa mengubah yang lain. Kamu pindah dari kabel ke Wi-Fi, dan peramban tidak perlu diubah sedikit pun. Yang berganti hanya lapis paling bawah.
+
+Keuntungan lain saat mencari kerusakan. Kamu bisa memeriksa dari bawah: apakah kabelnya tersambung, apakah punya alamat IP, apakah server menjawab, baru apakah aplikasinya benar.
+
+Ini gagasan yang sama dengan membagi program menjadi fungsi.`
+    }
   ]
 });
 
@@ -1548,6 +1789,79 @@ Dan soal **gembok HTTPS**: ia seperti **jaminan bahwa telepon kamu tidak disadap
     'Jelaskan pembagian tugas HTML, CSS, dan JavaScript. Untuk masing-masing, sebutkan satu hal yang akan rusak kalau tugasnya dikerjakan oleh lapis yang salah.',
     'Jelaskan kenapa validasi form yang hanya dilakukan di JavaScript tidak bisa dianggap sebagai pengaman.',
     'Sebuah situs memiliki gembok HTTPS tetapi alamatnya contoh-ac-id.xyz. Jelaskan apa yang dijamin dan tidak dijamin oleh gembok itu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu jalan rayanya, yang lain salah satu kendaraan yang lewat.',
+      jawab: `**Internet** adalah jaringan yang menghubungkan komputer di seluruh dunia. **Web** adalah salah satu layanan di atasnya: halaman yang saling bertautan dan dibuka lewat HTTP dengan peramban.
+
+Yang berjalan di internet tetapi bukan web:
+
+- **Email**, dikirim dengan SMTP
+- **Permainan daring**, biasanya dengan UDP dan aturannya sendiri
+
+Contoh lain: panggilan video, transfer berkas lewat FTP, dan masuk ke server lewat SSH.
+
+Buktinya mudah: saat suatu situs mati, email di ponselmu tetap masuk.`
+    },
+    {
+      petunjuk: 'Pecah dari kiri: cara, siapa, di mana, dan keterangan tambahan.',
+      jawab: `| Bagian | Nama | Fungsi |
+|---|---|---|
+| \`https\` | skema | cara berbicara, yaitu HTTP yang disandikan |
+| \`contoh.ac.id\` | nama domain | server mana yang dituju |
+| \`/akademik\` | jalur | halaman mana di server itu |
+| \`?tahun=2024\` | kueri | keterangan tambahan, di sini tahun 2024 |
+
+Nomor portnya tidak ditulis. Untuk \`https\` peramban otomatis memakai 443.
+
+Isi kueri terlihat di riwayat peramban dan di catatan server. Karena itu kata sandi tidak boleh ditaruh di sana.`
+    },
+    {
+      petunjuk: 'Mulai dari nama domain yang belum diketahui alamatnya.',
+      jawab: `1. **DNS**: peramban mencari alamat IP dari nama domainnya.
+2. **TCP**: peramban membuka sambungan ke alamat itu.
+3. **TLS**: keduanya sepakat memakai kunci rahasia, dan sertifikat server diperiksa.
+4. **Permintaan HTTP**: peramban mengirim \`GET /halaman\`.
+5. **Server mengolah**: mungkin mengambil data dari basis data.
+6. **Balasan HTTP**: server mengirim HTML dengan kode 200.
+7. **Peramban membaca HTML**, lalu meminta CSS, JavaScript, dan gambar yang disebut di dalamnya.
+8. **Halaman disusun** dan ditampilkan.
+
+Langkah 1 sampai 3 sering dilewati pada kunjungan kedua, karena hasilnya masih disimpan. Itu sebabnya kunjungan kedua terasa lebih cepat.`
+    },
+    {
+      petunjuk: 'HTML untuk isi, CSS untuk tampilan, JavaScript untuk perilaku.',
+      jawab: `| Lapis | Tugas | Kalau dikerjakan lapis lain |
+|---|---|---|
+| HTML | isi dan maknanya | tombol dibuat dari \`div\` dengan JavaScript: tidak bisa ditekan lewat papan ketik |
+| CSS | tampilan | ukuran diatur JavaScript: halamannya melompat saat dimuat dan tidak menyesuaikan layar |
+| JavaScript | perilaku | isi halaman hanya dibuat JavaScript: halamannya kosong kalau skripnya gagal dimuat |
+
+Cara mengujinya: matikan JavaScript di peramban. Isi halaman sebaiknya masih bisa dibaca. Lalu matikan CSS. Urutan isinya sebaiknya masih masuk akal.`
+    },
+    {
+      petunjuk: 'JavaScript berjalan di komputer siapa?',
+      jawab: `JavaScript berjalan di peramban **milik pengguna**, dan pengguna menguasai komputernya sendiri. Ia bisa:
+
+- mematikan JavaScript
+- mengubah kodenya lewat alat pengembang
+- mengirim permintaan langsung ke server tanpa membuka formulirnya sama sekali
+
+Jadi validasi di peramban hanya berguna untuk **kenyamanan**: pengguna langsung tahu kalau ada yang salah ketik.
+
+Yang menjadi pengaman adalah validasi di **server**, karena server ada di bawah kendalimu. Keduanya dipakai bersama, dan yang di server tidak boleh ditinggalkan.`
+    },
+    {
+      petunjuk: 'Gembok menjawab "apakah percakapannya rahasia?". Ia tidak menjawab "dengan siapa aku berbicara?"',
+      jawab: `**Yang dijamin:** isi yang kamu kirim disandikan di perjalanan, dan kamu memang terhubung ke pemilik nama \`contoh-ac-id.xyz\`.
+
+**Yang tidak dijamin:** pemilik nama itu adalah kampus. Siapa pun bisa mendaftarkan \`contoh-ac-id.xyz\` lalu memperoleh sertifikat secara gratis.
+
+Jadi kata sandimu akan terkirim dengan aman, **langsung ke penipunya**.
+
+Yang harus diperiksa adalah nama domainnya. Baca dari kanan: \`.xyz\` bisa dibeli siapa saja, sedangkan \`.ac.id\` hanya diberikan kepada lembaga pendidikan. Tanda hubung di tengahnya hanya meniru titik.`
+    }
   ]
 });
 
@@ -1931,6 +2245,86 @@ Dan **manusia sebagai celah terlemah**: brankas setebal apa pun tidak menolong k
     'Bandingkan kekuatan sandi P@ssw0rd! dengan kudamerahlompat. Hitung jumlah kemungkinan masing-masing dan jelaskan mana yang lebih kuat beserta alasannya.',
     'Jelaskan kenapa SHA-256 bukan pilihan terbaik untuk menyimpan kata sandi, dan sebutkan tiga alternatif yang lebih tepat beserta alasannya.',
     'Untuk masing-masing sistem berikut, tentukan pilar CIA mana yang paling kritis dan jelaskan alasanmu: basis data nilai mahasiswa, rekam medis rumah sakit, situs berita.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'C dirusak dengan mengintip, I dengan mengubah, A dengan melumpuhkan.',
+      jawab: `| Pilar | Arti | Contoh serangan |
+|---|---|---|
+| Kerahasiaan | hanya yang berhak yang bisa melihat | basis data pelanggan bocor |
+| Integritas | isinya tidak berubah tanpa izin | nilai di basis data diubah diam-diam |
+| Ketersediaan | bisa dipakai saat dibutuhkan | server dibanjiri permintaan (DDoS) |
+
+Satu serangan bisa mengenai beberapa pilar. *Ransomware* membuat berkas tidak bisa dibuka (ketersediaan), dan sering juga mencuri salinannya (kerahasiaan).`
+    },
+    {
+      petunjuk: 'Pikirkan orang yang lupa kata sandi, dan orang yang memakai komputer bersama.',
+      jawab: `**Kerahasiaan naik, ketersediaan turun:** akun dikunci setelah tiga kali salah sandi. Penebak terhalang, tetapi pemilik yang lupa juga terkunci. Lebih buruk lagi, orang iseng bisa mengunci akun siapa pun dengan sengaja salah memasukkan sandinya.
+
+**Ketersediaan naik, kerahasiaan turun:** rumah sakit membuat komputer di ruang gawat darurat selalu masuk, supaya dokter tidak kehilangan waktu. Data pasien jadi bisa dilihat siapa saja yang lewat.
+
+Tidak ada jawaban yang benar untuk semua tempat. Untuk ruang gawat darurat, beberapa detik bisa berarti nyawa, jadi ketersediaan didahulukan, lalu kekurangannya ditutup dengan cara lain, misalnya kartu tempel dan pencatatan siapa membuka apa.`
+    },
+    {
+      petunjuk: 'Anggap basis datanya pasti akan bocor suatu hari. Apa yang ingin kamu temukan di sana?',
+      jawab: `**Kenapa tidak disimpan apa adanya:** kalau basis datanya bocor, semua akun langsung terbuka. Dan karena orang sering memakai sandi yang sama, akun email serta bank mereka ikut terancam.
+
+**Hash** adalah fungsi satu arah. Dari sandi mudah menghitung hash-nya, tetapi dari hash tidak ada cara langsung untuk mendapat sandinya. Saat masuk, server menghitung hash dari yang diketik lalu membandingkannya.
+
+**Garam** adalah teks acak yang berbeda untuk setiap akun, dan digabung dengan sandi sebelum di-hash. Tanpa garam:
+
+- dua orang dengan sandi yang sama punya hash yang sama, sehingga ketahuan
+- penyerang bisa memakai tabel hash yang sudah dihitung sebelumnya untuk semua akun sekaligus
+
+Garam tidak perlu dirahasiakan. Gunanya memaksa penyerang mengerjakan setiap akun satu per satu.`
+    },
+    {
+      petunjuk: 'Hitung dulu dengan n pangkat r. Lalu tanyakan: apakah sandi itu benar-benar dipilih acak?',
+      bahasa: 'python',
+      kode: `import math
+
+for sandi, jenis in (("P@ssw0rd!", 95), ("kudamerahlompat", 26)):
+    ruang = jenis ** len(sandi)
+    print(f"{sandi:<16} {len(sandi):>2} karakter, {jenis}^{len(sandi)} = {ruang:.2e}, {math.log2(ruang):.0f} bit")
+print(f"tiga kata acak dari kamus 20.000 kata: {20000 ** 3:.2e}, {math.log2(20000 ** 3):.0f} bit")`,
+      keluaran: `P@ssw0rd!         9 karakter, 95^9 = 6.30e+17, 59 bit
+kudamerahlompat  15 karakter, 26^15 = 1.68e+21, 71 bit
+tiga kata acak dari kamus 20.000 kata: 8.00e+12, 43 bit`,
+      catatan: `Di atas kertas \`kudamerahlompat\` menang, karena lebih panjang.
+
+Tetapi kedua angka itu menganggap setiap karakternya acak, dan itu tidak benar untuk keduanya:
+
+- \`P@ssw0rd!\` adalah kata "password" dengan penggantian yang sangat umum. Ia ada di daftar sandi bocor, jadi ditebak dalam hitungan detik.
+- \`kudamerahlompat\` adalah tiga kata. Kalau penyerang menebak per **kata**, ruangnya sekitar 43 bit, bukan 71.
+
+Kesimpulannya tetap \`kudamerahlompat\` yang lebih kuat, tetapi tidak sekuat hitungan pertamanya. Empat atau lima kata yang dipilih **acak** jauh lebih baik.`
+    },
+    {
+      petunjuk: 'SHA-256 dibuat supaya cepat. Untuk siapa kecepatan itu menguntungkan?',
+      jawab: `SHA-256 dirancang untuk **cepat**. Itu bagus untuk memeriksa berkas besar, tetapi buruk untuk sandi: penyerang yang mendapat hash-nya bisa mencoba miliaran tebakan per detik dengan kartu grafis.
+
+Yang dibutuhkan adalah fungsi yang **sengaja lambat** dan bisa diatur beratnya:
+
+| Pilihan | Kelebihannya |
+|---|---|
+| **Argon2id** | butuh banyak memori, sehingga sulit dipercepat dengan kartu grafis |
+| **scrypt** | juga menuntut memori |
+| **bcrypt** | sudah lama dipakai dan tersedia di hampir semua bahasa |
+
+Satu kali masuk memakan sekitar 0,1 sampai 0,3 detik. Pengguna tidak merasakannya, sedangkan penyerang harus menanggungnya di setiap tebakan.
+
+Ketiganya sudah membuat garam sendiri.`
+    },
+    {
+      petunjuk: 'Untuk setiap sistem, bayangkan ketiga pilarnya gagal satu per satu. Mana yang paling merugikan?',
+      jawab: `| Sistem | Yang paling kritis | Alasan |
+|---|---|---|
+| Nilai mahasiswa | **integritas** | nilai yang diubah merusak kepercayaan pada semua ijazah |
+| Rekam medis | **integritas dan ketersediaan** saat darurat, **kerahasiaan** setiap saat | golongan darah yang salah atau tidak bisa dibuka membahayakan nyawa |
+| Situs berita | **ketersediaan**, lalu integritas | isinya memang untuk umum, jadi tidak ada yang dirahasiakan |
+
+Rekam medis tidak punya jawaban tunggal, dan itu wajar. Yang penting adalah alasannya: siapa yang dirugikan, dan seberapa parah.`
+    }
   ]
 });
 
@@ -2266,6 +2660,85 @@ Dan untuk **bias algoritma**, bayangkan mesin yang belajar merekrut dengan menon
     'Jelaskan apa itu bias algoritma, kenapa ia lebih berbahaya daripada bias manusia, dan kenapa menghapus kolom sensitif belum tentu menyelesaikannya.',
     'Jelaskan apa itu kesenjangan digital, dan beri satu contoh nyata di mana memindahkan layanan ke daring justru merugikan sebagian orang.',
     'Menurutmu, di mana batas antara belajar dari kode orang lain dan plagiarisme? Rumuskan satu uji sederhana yang bisa kamu pakai untuk membedakannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap kolom tanyakan: kalau dihapus, apakah presensinya masih jalan?',
+      jawab: `| Kolom | Perlu? | Risikonya kalau tetap diminta |
+|---|---|---|
+| Nomor mahasiswa | ya | |
+| Nama | ya, supaya bisa diperiksa mata | |
+| Nomor KTP | **tidak** | bisa dipakai mendaftar pinjaman atas nama orang lain |
+| Alamat rumah | **tidak** | membahayakan orang yang sedang dikuntit |
+| Nama ibu kandung | **tidak** | sering dipakai bank untuk memastikan identitas |
+
+Tiga kolom terakhir kalau digabung sudah cukup untuk menyamar sebagai seseorang. Presensi tidak membutuhkan satu pun.
+
+Aturannya: **data yang tidak dikumpulkan tidak bisa bocor**. UU Pelindungan Data Pribadi juga menuntut data yang diminta terbatas pada tujuannya.`
+    },
+    {
+      petunjuk: 'Keduanya boleh dipakai dalam produk yang dijual. Bedanya ada pada kewajiban yang ikut.',
+      jawab: `| | MIT | GPL |
+|---|---|---|
+| Boleh dipakai di produk berbayar | ya | ya |
+| Kewajiban | sertakan tulisan hak cipta dan lisensinya | kalau disebarkan, kode program gabungannya juga harus dibuka dengan GPL |
+
+Untuk aplikasi yang dijual **dan kodenya ingin ditutup**, pilih pustaka berlisensi **MIT**. Memakai pustaka GPL mewajibkanmu memberikan kode sumber kepada orang yang menerima programnya.
+
+GPL tidak melarang menjual. Yang dilarang adalah menyebarkannya sambil menutup kodenya.
+
+Ada juga **LGPL** di tengahnya, yang biasanya boleh dipakai sebagai pustaka terpisah tanpa membuka kode aplikasimu. Baca lisensinya sampai selesai untuk produk sungguhan.`
+    },
+    {
+      petunjuk: 'Apa yang berlaku kalau pembuatnya tidak mengatakan apa-apa?',
+      jawab: `Hak cipta muncul **otomatis** begitu karya dibuat. Pembuatnya tidak perlu mendaftar atau menulis tanda ©.
+
+Jadi diam berarti **semua hak dipegang pembuatnya**, bukan "silakan pakai". Lisensi adalah surat izin. Kalau suratnya tidak ada, izinnya tidak ada.
+
+Yang bisa dilakukan:
+
+- tanyakan ke pembuatnya, dan minta mereka menambahkan lisensi
+- cari pustaka lain yang lisensinya jelas
+- pelajari **gagasannya**, lalu tulis sendiri dengan caramu
+
+Kode di repositori umum memang boleh dilihat dan biasanya boleh disalin di dalam layanan itu sendiri. Itu berbeda dengan boleh dipakai di produkmu.`
+    },
+    {
+      petunjuk: 'Data latihnya berasal dari keputusan siapa?',
+      jawab: `**Bias algoritma** adalah hasil yang merugikan kelompok tertentu secara teratur, biasanya karena data latihnya merekam ketidakadilan masa lalu. Contoh: penyaring lamaran yang belajar dari sepuluh tahun data penerimaan, ketika yang diterima hampir selalu dari kampus tertentu.
+
+**Kenapa lebih berbahaya daripada bias manusia:**
+
+- **Skalanya**: satu model memutuskan ribuan orang dengan kekeliruan yang sama.
+- **Terlihat netral**: "komputer yang menghitung" membuat orang berhenti bertanya.
+- **Sulit dibantah**: yang ditolak tidak tahu alasannya.
+
+**Kenapa menghapus kolom sensitif belum cukup:** kolom lain bisa menjadi **wakilnya**. Kode pos bisa menunjukkan tingkat ekonomi, dan nama bisa menunjukkan asal daerah. Modelnya menemukan pola itu sendiri.
+
+Yang harus dilakukan adalah mengukur hasilnya **per kelompok**, dan justru untuk itu data sensitifnya kadang perlu disimpan secara terpisah.`
+    },
+    {
+      petunjuk: 'Siapa yang tidak punya ponsel, sinyal, atau orang yang bisa mengajari?',
+      jawab: `**Kesenjangan digital** adalah jarak antara orang yang bisa memanfaatkan teknologi dan yang tidak. Penyebabnya bukan hanya perangkat, tetapi juga sinyal, biaya data, kemampuan, dan disabilitas.
+
+**Contoh:** pendaftaran bantuan dipindahkan seluruhnya ke aplikasi. Bagi sebagian besar orang menjadi lebih mudah. Tetapi warga lanjut usia tanpa ponsel pintar, yang justru paling membutuhkan, tidak bisa mendaftar. Sebagian akhirnya membayar orang lain untuk mendaftarkan, dan data pribadinya ikut diserahkan.
+
+**Jalan keluarnya:** layanan daring menjadi **tambahan**, bukan pengganti. Loket tetap dibuka, aplikasinya bisa dipakai di ponsel lama dan sinyal lemah, dan ada petugas yang membantu.`
+    },
+    {
+      petunjuk: 'Bisakah kamu menjelaskan dan mengubahnya tanpa melihat sumbernya?',
+      jawab: `Ini soal pendapat. Contoh jawaban:
+
+**Uji sederhananya:** tutup sumbernya, lalu tulis ulang dari kepala. Kalau bisa, dan kamu bisa menjelaskan kenapa setiap barisnya ada, itu belajar. Kalau harus membuka sumbernya lagi, kamu masih menyalin.
+
+Uji itu saja belum cukup. Ada tiga hal lain:
+
+- **Kejujuran**: kalau idenya berasal dari orang lain, sebutkan sumbernya, walaupun kodenya kamu tulis sendiri.
+- **Aturan tempatnya**: di tugas kuliah, yang dinilai adalah kemampuanmu. Di pekerjaan, memakai pustaka orang lain malah dianjurkan.
+- **Izinnya**: lisensi tetap berlaku, sejujur apa pun kamu menyebut sumber.
+
+Plagiarisme pada dasarnya adalah **membuat orang percaya itu karyamu**, bukan sekadar menyalin.`
+    }
   ]
 });
 

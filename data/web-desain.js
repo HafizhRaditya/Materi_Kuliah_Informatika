@@ -413,6 +413,119 @@ Dan **uji paling jujur**: **cabut penata letaknya.** Matikan seluruh CSS lalu ba
     'Susun struktur judul untuk halaman berisi satu topik utama, tiga bagian, dan dua sub-bagian di bagian kedua. Jelaskan kenapa tingkatnya tidak boleh melompat.',
     'Ambil salah satu halaman dari proyekmu, matikan seluruh CSS-nya, lalu baca hasilnya. Catat bagian mana yang jadi tidak jelas, dan tag apa yang bisa memperbaikinya.',
     'Jelaskan fungsi atribut data-* dan tunjukkan bagaimana data-matkul dipakai di proyek forum belajar untuk menghubungkan HTML dengan JavaScript.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Empat hal itu berbicara kepada peramban, pembaca layar, dan ponsel.',
+      bahasa: 'html',
+      kode: `<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catatan Kuliah</title>
+</head>
+<body>
+  <h1>Catatan Kuliah</h1>
+  <p>Selamat datang.</p>
+</body>
+</html>`,
+      catatan: `| Kalau dihilangkan | Akibatnya |
+|---|---|
+| \`<!DOCTYPE html>\` | peramban masuk ke mode lama, dan ukuran kotaknya dihitung berbeda |
+| \`lang="id"\` | pembaca layar membaca teks Indonesia dengan logat bahasa lain |
+| \`charset="utf-8"\` | huruf seperti é dan tanda kutip lengkung bisa menjadi \`Ã©\` |
+| \`viewport\` | di ponsel, halamannya tampil seperti versi laptop yang dikecilkan |
+
+Tanpa keempatnya halaman tetap muncul. Itu yang membuat kesalahannya sering tidak disadari.`
+    },
+    {
+      petunjuk: 'Cari tag yang namanya menyebut perannya.',
+      bahasa: 'html',
+      kode: `<header>
+  <h1>Forum Belajar</h1>
+  <nav aria-label="Menu utama">
+    <a href="/">Beranda</a>
+    <a href="/materi">Materi</a>
+  </nav>
+</header>
+<main>
+  <h2>Materi terbaru</h2>
+  <p>Isi halaman.</p>
+</main>
+<footer>
+  <p>Dibuat untuk belajar.</p>
+</footer>`,
+      catatan: `- \`div class="header"\` menjadi \`<header>\`
+- \`div class="menu"\` menjadi \`<nav>\`
+- \`div class="isi"\` menjadi \`<main>\`, dan hanya boleh ada **satu** di setiap halaman
+- \`div class="footer"\` menjadi \`<footer>\`
+
+Tampilannya tidak berubah. Yang berubah: pengguna pembaca layar bisa langsung melompat ke \`<main>\` tanpa mendengarkan seluruh menu.`
+    },
+    {
+      petunjuk: 'Dua di antaranya bermakna, dua lagi hanya soal tampilan.',
+      jawab: `| Tag | Artinya | Contoh |
+|---|---|---|
+| \`strong\` | penting atau mendesak | \`<strong>Jangan cabut kabelnya</strong> saat pembaruan berjalan.\` |
+| \`b\` | menarik perhatian tanpa makna penting | Pilih menu \`<b>Berkas</b>\`, lalu Simpan. |
+| \`em\` | tekanan suara yang mengubah arti | Aku \`<em>tidak</em>\` berkata begitu. |
+| \`i\` | kata yang berbeda nada, misalnya istilah asing | Pelajari cara kerja \`<i>debugger</i>\`. |
+
+Uji untuk \`em\`: baca kalimatnya keras-keras. Kalau suaramu menekan kata itu, pakai \`em\`.`
+    },
+    {
+      petunjuk: 'Judul adalah daftar isi. Bab 2 tidak bisa langsung punya sub-sub-bab tanpa sub-bab.',
+      bahasa: 'html',
+      kode: `<h1>Merawat Laptop</h1>
+
+<h2>Membersihkan</h2>
+
+<h2>Menjaga baterai</h2>
+  <h3>Saat dipakai</h3>
+  <h3>Saat disimpan</h3>
+
+<h2>Memperbarui sistem</h2>`,
+      catatan: `Tingkatnya tidak boleh melompat, misalnya dari \`h2\` ke \`h4\`, karena pembaca layar memakainya sebagai peta halaman. Lompatan membuat orang mengira ada bagian yang hilang atau gagal dimuat.
+
+Kalau kamu memilih \`h4\` hanya karena hurufnya lebih kecil, itu tugas CSS. Pilih tingkat menurut **susunannya**, lalu atur ukurannya dengan CSS.`
+    },
+    {
+      petunjuk: `Di peramban, buka alat pengembang lalu hapus tag \`<link rel="stylesheet">\` di bagian head.`,
+      jawab: `Kerjakan dengan proyekmu sendiri. Yang biasanya ditemukan:
+
+| Yang jadi tidak jelas | Penyebab | Perbaikan |
+|---|---|---|
+| Menu tampak seperti satu kalimat panjang | tautannya di dalam \`div\` | \`<nav>\` berisi \`<ul>\` dan \`<li>\` |
+| Judul sama besar dengan isi | judul dibuat dari \`div\` yang dibesarkan CSS | \`<h1>\` sampai \`<h3>\` |
+| Tidak tahu kolom isian itu untuk apa | hanya ada \`placeholder\` | \`<label for="...">\` |
+| Tombol tidak terlihat seperti tombol | dibuat dari \`div\` dengan \`onclick\` | \`<button>\` |
+| Ikon hilang tanpa jejak | gambar tanpa keterangan | \`alt="..."\` |
+
+Kalau halamannya masih bisa dibaca seperti dokumen biasa, strukturnya sudah baik. Itu pula yang diterima pembaca layar dan mesin pencari.`
+    },
+    {
+      petunjuk: `Tulis di HTML dengan tanda hubung, baca di JavaScript lewat \`dataset\`.`,
+      bahasa: 'html',
+      kode: `<ul id="daftar">
+  <li><button data-matkul="Basis Data" data-sks="3">Basis Data</button></li>
+  <li><button data-matkul="Jaringan" data-sks="3">Jaringan</button></li>
+</ul>
+<p id="info">Pilih mata kuliah.</p>
+<script>
+  document.querySelectorAll('#daftar button').forEach(function (tombol) {
+    tombol.addEventListener('click', function () {
+      document.getElementById('info').textContent =
+        tombol.dataset.matkul + ', ' + tombol.dataset.sks + ' SKS';
+    });
+  });
+</script>`,
+      catatan: `\`data-*\` adalah atribut buatan sendiri untuk menitipkan data pada elemen, tanpa memengaruhi tampilan.
+
+Hubungannya: HTML menyebutkan **data apa** yang dimiliki setiap tombol, dan JavaScript cukup punya **satu** fungsi untuk semua tombol. Menambah mata kuliah berarti menambah satu baris HTML, tanpa mengubah JavaScript.
+
+Semua orang bisa membaca isinya lewat alat pengembang, jadi jangan menaruh rahasia di sana.`
+    }
   ]
 });
 
@@ -830,6 +943,90 @@ Sekarang jebakannya. Kamu memesan bingkai *"ukuran 30 cm"*. Yang datang: **foton
     'Jelaskan kenapa !important sebaiknya dihindari, lalu tuliskan dua cara lain untuk membuat aturanmu menang.',
     'Jelaskan perbedaan nav a dan nav > a, lalu buat contoh HTML yang membuat keduanya memilih elemen berbeda.',
     'Jelaskan kenapa setiap gaya :hover sebaiknya disertai gaya :focus, dan siapa yang dirugikan kalau tidak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung tiga angka: banyaknya id, banyaknya kelas, dan banyaknya tag.',
+      jawab: `| Selector | id, kelas, tag |
+|---|---|
+| \`div p\` | 0, 0, 2 |
+| \`.kartu\` | 0, 1, 0 |
+| \`nav ul li a\` | 0, 0, 4 |
+| \`#utama\` | **1, 0, 0** |
+| \`a:hover\` | 0, 1, 1 |
+
+Urutannya dari yang terkuat: \`#utama\`, \`a:hover\`, \`.kartu\`, \`nav ul li a\`, \`div p\`.
+
+Bandingkan dari kiri. Satu kelas mengalahkan **berapa pun** banyaknya tag. Karena itu \`.kartu\` menang atas \`nav ul li a\`, walaupun yang kedua terlihat lebih panjang.
+
+\`:hover\` adalah pseudo-kelas, sehingga dihitung sebagai kelas.`
+    },
+    {
+      petunjuk: `Margin ada di luar kotak. \`border-box\` mengubah apa yang dimaksud dengan "width".`,
+      jawab: `**Tanpa border-box**, \`width\` hanya untuk isinya:
+
+- lebar kotak: 200 + 2 × 15 + 2 × 3 = **236px**
+- ruang yang terpakai termasuk margin: 236 + 2 × 10 = **256px**
+
+**Dengan border-box**, \`width\` sudah termasuk padding dan border:
+
+- lebar kotak: **200px**, dan ruang untuk isinya tinggal 200 − 30 − 6 = 164px
+- ruang yang terpakai termasuk margin: **220px**
+
+Margin tidak pernah ikut dihitung di \`width\`, dengan cara mana pun.`
+    },
+    {
+      petunjuk: 'Hitung lebar ketiganya setelah padding ditambahkan.',
+      jawab: `Tanpa border-box, padding **ditambahkan** ke lebarnya. Untuk wadah 900px dan padding 20px: setiap kolom 300 + 40 = 340px, dan ketiganya 1.020px. Tidak muat, sehingga kolom ketiga turun.
+
+Perbaikannya satu baris:`,
+      bahasa: 'css',
+      kode: '*, *::before, *::after { box-sizing: border-box; }',
+      catatan: `Sekarang padding dihitung **di dalam** 33,33 persen itu, jadi jumlahnya tetap pas.
+
+Kalau ada \`gap\` atau margin di antara kolom, 33,33 persen tetap terlalu lebar. Untuk itu pakai flexbox atau grid, yang menghitung sisa ruangnya sendiri.`
+    },
+    {
+      petunjuk: 'Apa yang harus kamu lakukan kalau aturan ber-!important itu perlu dikalahkan juga?',
+      jawab: `\`!important\` melompati aturan kekhususan. Satu-satunya cara mengalahkannya adalah \`!important\` lain dengan kekhususan yang lebih tinggi. Lama-lama semuanya memakai \`!important\`, dan tidak ada yang bisa ditebak lagi.
+
+**Dua cara yang lebih baik:**
+
+1. **Tambah satu kelas**: \`.kartu.aktif\` mengalahkan \`.kartu\`.
+2. **Letakkan aturannya lebih akhir** di berkas CSS. Kalau kekhususannya sama, yang ditulis terakhir menang.
+
+\`!important\` masih wajar untuk aturan yang memang tidak boleh ditimpa, misalnya kelas \`.sembunyi { display: none !important; }\`, atau saat menimpa gaya dari pustaka yang tidak bisa kamu ubah.`
+    },
+    {
+      petunjuk: 'Spasi berarti keturunan di tingkat mana pun. Tanda > berarti anak langsung saja.',
+      bahasa: 'html',
+      kode: `<style>
+  nav a   { color: green; }
+  nav > a { font-weight: bold; }
+</style>
+<nav>
+  <a href="#">Beranda</a>
+  <ul>
+    <li><a href="#">Materi</a></li>
+  </ul>
+</nav>`,
+      catatan: `- \`nav a\` memilih **keduanya**, jadi keduanya hijau.
+- \`nav > a\` hanya memilih "Beranda", karena "Materi" adalah anak dari \`li\`, bukan anak langsung \`nav\`.
+
+Hasilnya, Beranda hijau tebal dan Materi hijau biasa.
+
+Pakai \`>\` kalau kamu punya menu bertingkat dan ingin mengatur tingkat pertamanya saja.`
+    },
+    {
+      petunjuk: 'Bagaimana orang yang tidak memakai tetikus tahu tautan mana yang sedang dipilih?',
+      jawab: `\`:hover\` hanya muncul kalau ada **penunjuk** di atas elemen. Orang yang memakai papan ketik berpindah dengan tombol Tab, dan yang aktif adalah \`:focus\`. Tanpa gaya fokus, mereka tidak tahu sedang berada di mana.
+
+**Yang dirugikan:** orang yang tidak bisa memakai tetikus karena keterbatasan gerak, pengguna pembaca layar yang masih bisa melihat sebagian, dan siapa pun yang terbiasa bekerja dengan papan ketik.`,
+      bahasa: 'css',
+      kode: `a:hover, a:focus-visible { text-decoration: underline; }
+a:focus-visible { outline: 3px solid #0b7558; outline-offset: 2px; }`,
+      catatan: `\`:focus-visible\` hanya muncul saat fokusnya memang perlu terlihat, misalnya lewat papan ketik. Jangan pernah menulis \`outline: none\` tanpa penggantinya.`
+    }
   ]
 });
 
@@ -1269,6 +1466,108 @@ Dan **\`gap\`** adalah *"beri jarak setengah meter antar kursi"*. Perhatikan bed
     'Buat tata letak sidebar selebar 250px dengan konten mengisi sisanya. Jelaskan arti flex: 1 dan kenapa sidebar tidak ikut membesar.',
     'Jelaskan kenapa display: flex tidak mempengaruhi cucu, lalu tunjukkan satu struktur HTML yang tata letaknya rusak karena hal ini.',
     'Jelaskan keuntungan gap dibandingkan margin-right untuk memberi jarak antar item, dan masalah apa yang dihindarinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sumbu utama mengikuti arah penataan. Kalau arahnya diputar, sumbunya ikut berputar.',
+      jawab: `- **Main axis**: arah item disusun, diatur oleh \`justify-content\`
+- **Cross axis**: tegak lurus dengannya, diatur oleh \`align-items\`
+
+| | \`row\` | \`column\` |
+|---|---|---|
+| Main axis | mendatar | tegak |
+| \`justify-content\` mengatur | mendatar | **tegak** |
+| \`align-items\` mengatur | tegak | **mendatar** |
+
+Kesalahan yang sering terjadi: memakai \`justify-content: center\` pada \`column\` untuk menengahkan secara mendatar. Tidak ada yang berubah, karena pada \`column\` itu tugas \`align-items\`.`
+    },
+    {
+      petunjuk: `Dua kelompok yang saling menjauh: \`space-between\`.`,
+      bahasa: 'html',
+      kode: `<style>
+  .nav { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; }
+  .nav-tautan { display: flex; gap: 20px; }
+</style>
+<nav class="nav">
+  <a href="#">Logo</a>
+  <div class="nav-tautan">
+    <a href="#">Beranda</a>
+    <a href="#">Materi</a>
+    <a href="#">Tentang</a>
+  </div>
+</nav>`,
+      catatan: `Ketiga tautannya dibungkus dalam satu \`div\`. Tanpa pembungkus, \`space-between\` akan menyebarkan keempat elemen itu merata di sepanjang baris.
+
+\`align-items: center\` menyejajarkannya secara tegak, walaupun logonya lebih tinggi daripada teks tautan.`
+    },
+    {
+      petunjuk: `Berapa tinggi \`body\` kalau isinya cuma satu kotak kecil?`,
+      bahasa: 'html',
+      kode: `<style>
+  body { margin: 0; }
+  .tengah { min-height: 100vh; display: flex; justify-content: center; align-items: center; }
+  .kotak { padding: 24px; border: 1px solid gray; }
+</style>
+<div class="tengah">
+  <div class="kotak">Tepat di tengah</div>
+</div>`,
+      catatan: `Tanpa \`min-height\`, tinggi \`.tengah\` hanya setinggi isinya. Kotaknya memang berada di tengah wadah itu, tetapi wadahnya menempel di bagian atas layar.
+
+\`min-height\` lebih aman daripada \`height\`. Kalau isinya lebih panjang daripada layar, wadahnya ikut memanjang dan tidak ada yang terpotong.`
+    },
+    {
+      petunjuk: 'flex: 1 berarti "ambil semua sisa ruang". Siapa yang diberi aturan itu?',
+      bahasa: 'html',
+      kode: `<style>
+  .tata { display: flex; gap: 20px; }
+  .sisi { flex: 0 0 250px; }
+  .isi  { flex: 1; min-width: 0; }
+</style>
+<div class="tata">
+  <aside class="sisi">Menu</aside>
+  <main class="isi">Konten mengisi sisanya.</main>
+</div>`,
+      catatan: `\`flex: 1\` singkatan dari \`flex: 1 1 0\`: boleh membesar, boleh mengecil, mulai dari nol.
+
+Sidebar memakai \`flex: 0 0 250px\`. Angka 0 yang pertama berarti **tidak ikut membagi** sisa ruang, dan 0 yang kedua berarti **tidak menyusut** saat layarnya sempit. Kalau hanya ditulis \`width: 250px\`, sidebar masih bisa mengecil.
+
+\`min-width: 0\` mencegah tabel atau kode yang lebar mendorong konten keluar dari layar.`
+    },
+    {
+      petunjuk: 'Yang menjadi flex item hanya anak langsungnya.',
+      jawab: `\`display: flex\` hanya mengatur **anak langsung** dari elemen itu. Cucunya tetap ditata seperti biasa oleh orang tuanya sendiri.`,
+      bahasa: 'html',
+      kode: `<style>
+  .baris { display: flex; gap: 12px; }
+</style>
+
+<p>Rusak: kartunya tetap menumpuk ke bawah</p>
+<div class="baris">
+  <div>
+    <article>Kartu 1</article>
+    <article>Kartu 2</article>
+  </div>
+</div>
+
+<p>Benar: flex dipasang pada pembungkus terdekat</p>
+<div>
+  <div class="baris">
+    <article>Kartu 1</article>
+    <article>Kartu 2</article>
+  </div>
+</div>`,
+      catatan: `Pada contoh pertama, \`.baris\` hanya punya **satu** anak, yaitu \`div\`. Kedua kartu adalah cucunya.
+
+Ini sering terjadi setelah kamu menambah satu \`div\` pembungkus di tengah. Tidak ada pesan galat, hanya tata letaknya yang diam-diam berubah.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi pada item terakhir, dan pada item yang turun ke baris berikutnya?',
+      jawab: `\`margin-right\` memberi jarak pada **setiap** item, termasuk yang terakhir. Item terakhir jadi punya jarak yang tidak perlu, sehingga susunannya tidak rata kanan. Biasanya lalu ditambah aturan \`:last-child { margin-right: 0 }\`.
+
+Saat itemnya turun ke baris berikutnya, \`:last-child\` tidak menolong lagi, karena item terakhir di setiap baris bukan anak terakhir.
+
+\`gap\` hanya memberi jarak **di antara** item, ke samping dan ke bawah, berapa pun barisnya. Satu aturan menggantikan tiga.`
+    }
   ]
 });
 
@@ -1728,6 +2027,86 @@ Dan soal **rem lawan px**: bayangkan tamu yang meminta kursi lebih tinggi. Denga
     'Jelaskan kenapa breakpoint sebaiknya ditentukan dari kapan tata letak mulai jelek, bukan dari ukuran perangkat populer.',
     'Tuliskan satu aturan CSS yang membuat semua gambar responsif, dan jelaskan kenapa max-width lebih tepat daripada width.',
     'Ambil satu halaman dari proyekmu, perkecil jendela peramban perlahan, dan catat pada lebar berapa tata letaknya mulai berantakan. Tuliskan media query yang memperbaikinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanpa aturan itu, ponsel menganggap layarnya selebar laptop.',
+      jawab: `\`<meta name="viewport" content="width=device-width, initial-scale=1">\` memberi tahu ponsel: "pakai lebar layarmu yang sebenarnya".
+
+**Kalau dihilangkan**, ponsel menata halaman seolah layarnya selebar sekitar 980px, lalu mengecilkan semuanya supaya muat. Hurufnya jadi sangat kecil.
+
+**Kenapa disangka masalah CSS:** media query-nya tidak pernah aktif, karena menurut peramban lebarnya memang 980px. Orang lalu mengutak-atik CSS yang sebenarnya sudah benar. Di laptop, dengan jendela yang diperkecil, semuanya bekerja, sehingga makin membingungkan.
+
+Jadi kalau media query bekerja di laptop tetapi tidak di ponsel, periksa baris ini lebih dulu.`
+    },
+    {
+      petunjuk: 'Tulis versi satu kolom sebagai dasar, lalu tambahkan kolom saat layarnya cukup lebar.',
+      bahasa: 'html',
+      kode: `<style>
+  /* dasar: layar sempit, satu kolom */
+  .tata { display: grid; gap: 20px; }
+
+  /* layar lebar: dua kolom */
+  @media (min-width: 768px) {
+    .tata { grid-template-columns: 1fr 2fr; }
+  }
+</style>
+<div class="tata">
+  <aside>Samping</aside>
+  <main>Isi</main>
+</div>`,
+      catatan: `Versi *desktop first* menulis dua kolom sebagai dasar, lalu membatalkannya dengan \`max-width: 767px\`. Versi *mobile first* tidak perlu membatalkan apa pun.
+
+Untungnya ada dua: CSS untuk layar kecil lebih sederhana, dan kalau media query-nya gagal dibaca, yang tampil tetap satu kolom yang bisa dibaca di mana saja.`
+    },
+    {
+      petunjuk: 'Siapa yang bisa mengubah ukuran dasarnya: kamu, atau pengguna?',
+      jawab: `| Satuan | Diukur dari |
+|---|---|
+| \`px\` | ukuran tetap |
+| \`rem\` | ukuran huruf elemen \`html\`, biasanya 16px |
+| \`em\` | ukuran huruf elemen itu sendiri atau induknya |
+
+\`em\` menumpuk: elemen 1.2em di dalam elemen 1.2em menjadi 1,44 kali. \`rem\` tidak menumpuk, sehingga lebih mudah ditebak.
+
+**Yang dirugikan kalau semuanya px:** orang yang memperbesar ukuran huruf di pengaturan perambannya, misalnya karena penglihatannya kurang. Pengaturan itu mengubah nilai dasar yang diikuti \`rem\` dan \`em\`, tetapi tidak menyentuh \`px\`. Hurufnya tetap kecil.`
+    },
+    {
+      petunjuk: 'Tahun depan akan ada ponsel dengan ukuran baru. Apakah CSS-mu harus ikut berubah?',
+      jawab: `Ukuran perangkat terus bertambah: ponsel lipat, tablet kecil, jendela yang dibelah dua. Daftar perangkat populer tahun ini sudah usang tahun depan.
+
+Sebaliknya, titik di mana **tata letakmu** mulai jelek tidak berubah oleh perangkat baru. Kalau tiga kartu mulai terlalu sempit di lebar 700px, mereka terlalu sempit di perangkat apa pun yang lebarnya 700px.
+
+Caranya: mulai dari layar tersempit, lebarkan jendela perlahan, dan pasang breakpoint tepat ketika barisnya terlalu panjang atau ruangnya terlalu kosong. Angka seperti 640px dan 940px tidak salah hanya karena tidak sama dengan ukuran ponsel mana pun.`
+    },
+    {
+      petunjuk: `Bayangkan ikon 64px dipasang di wadah 800px. Apa yang dilakukan \`width: 100%\` padanya?`,
+      bahasa: 'css',
+      kode: 'img { max-width: 100%; height: auto; }',
+      catatan: `- \`max-width: 100%\` berarti "jangan pernah lebih lebar dari wadahnya". Gambar besar mengecil, gambar kecil dibiarkan.
+- \`width: 100%\` berarti "selalu selebar wadahnya". Ikon 64px akan dipaksa menjadi 800px dan terlihat pecah.
+
+\`height: auto\` menjaga perbandingan sisinya. Tanpa itu, gambar yang punya atribut \`height\` akan terlihat gepeng saat mengecil.
+
+Tetap tulis atribut \`width\` dan \`height\` di tag \`<img>\`. Peramban memakainya untuk menyiapkan ruang, sehingga halamannya tidak melompat saat gambar selesai dimuat.`
+    },
+    {
+      petunjuk: 'Buka alat pengembang, nyalakan mode perangkat, lalu geser lebarnya pelan-pelan.',
+      jawab: `Kerjakan dengan halamanmu sendiri. Contoh catatan:
+
+| Lebar | Yang terjadi | Perbaikan |
+|---|---|---|
+| 820px | tautan menu turun menjadi dua baris | menu diringkas |
+| 610px | tiga kartu terlalu sempit, judulnya empat baris | dua kolom |
+| 380px | tabel mendorong halaman ke samping | tabel digulir sendiri |`,
+      bahasa: 'css',
+      kode: `.kartu { display: grid; gap: 16px; }
+@media (min-width: 420px) { .kartu { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 620px) { .kartu { grid-template-columns: 1fr 1fr 1fr; } }
+
+.bungkus-tabel { overflow-x: auto; }`,
+      catatan: 'Baris terakhir tidak memakai media query. Tabel yang lebar cukup diberi pembungkus yang bisa digulir, dan itu bekerja di semua ukuran.'
+    }
   ]
 });
 
@@ -2197,6 +2576,121 @@ Dan **\`target\` lawan \`currentTarget\`**: kalau seseorang datang ke pintu samb
     'Tuliskan kode yang menampilkan keterangan mata kuliah saat item diklik, memakai atribut data-* dan classList, bukan style langsung.',
     'Jelaskan apa itu event delegation, kenapa ia diperlukan untuk elemen yang ditambahkan belakangan, dan bagaimana closest() membantu ketika tombol berisi elemen lain.',
     'Jelaskan perbedaan event.target dan event.currentTarget dengan satu contoh HTML yang membuat keduanya menunjuk elemen berbeda.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'DOM adalah pohon objek yang dibuat peramban dari HTML-mu.',
+      jawab: `Saat membaca HTML, peramban membuat **objek** untuk setiap elemen dan menyusunnya sebagai pohon. JavaScript mengubah pohon itu, dan layar mengikutinya.
+
+| Cara | Hasil | Kalau tidak ketemu |
+|---|---|---|
+| \`getElementById('info')\` | satu elemen | \`null\` |
+| \`querySelector('.kartu')\` | elemen **pertama** yang cocok | \`null\` |
+| \`querySelectorAll('.kartu')\` | **semua** yang cocok, berupa NodeList | NodeList kosong |
+
+Karena bisa \`null\`, kesalahan yang paling sering adalah "Cannot read properties of null". Artinya elemennya tidak ada, atau belum ada saat kodenya berjalan.`
+    },
+    {
+      petunjuk: 'Saat skrip di head berjalan, sudah sampai mana HTML dibaca?',
+      jawab: `Peramban membaca HTML dari atas ke bawah. Skrip di \`<head>\` langsung dijalankan ketika ditemui, padahal \`<body>\` belum dibaca. Elemen yang dicari belum ada, sehingga hasilnya \`null\`.
+
+\`DOMContentLoaded\` menunggu sampai seluruh HTML selesai dibaca.
+
+**Dua cara lain:**
+
+1. **\`defer\`**: \`<script src="app.js" defer></script>\` di \`<head>\`. Berkasnya diunduh sambil HTML dibaca, dan dijalankan setelah selesai. Ini yang paling disarankan.
+2. **Letakkan skripnya di akhir \`<body>\`**, tepat sebelum \`</body>\`.
+
+\`defer\` hanya berlaku untuk skrip dari berkas (\`src\`), bukan untuk skrip yang ditulis langsung di halaman.`
+    },
+    {
+      petunjuk: 'Yang satu memperlakukan isinya sebagai tulisan, yang lain sebagai HTML yang harus dijalankan.',
+      bahasa: 'html',
+      kode: `<div id="a"></div>
+<div id="b"></div>
+<script>
+  const komentar = '<img src="x" onerror="document.title = \\'kode penyerang berjalan\\'">';
+  document.getElementById('a').textContent = komentar;   // tampil sebagai tulisan
+  document.getElementById('b').innerHTML = komentar;     // dibuat menjadi elemen sungguhan
+</script>`,
+      catatan: `\`textContent\` menampilkan tanda \`<img ...>\` apa adanya. \`innerHTML\` membuat gambarnya, gambarnya gagal dimuat, lalu \`onerror\` **menjalankan kode**.
+
+\`innerHTML\` berbahaya kalau isinya berasal dari **pengguna**: komentar, nama, atau isi alamat web. Penyerang bisa mencuri sesi orang lain yang membuka halaman itu. Serangan ini bernama **XSS**.
+
+Aman dipakai untuk HTML yang kamu tulis sendiri di dalam kode. Untuk selain itu, pakai \`textContent\`.`
+    },
+    {
+      petunjuk: `Simpan keterangannya di \`data-*\`, lalu tukar kelas pada item yang aktif.`,
+      bahasa: 'html',
+      kode: `<style>
+  .item { cursor: pointer; padding: 8px; }
+  .item.aktif { background: #dff3ec; font-weight: bold; }
+</style>
+<ul id="matkul">
+  <li><button class="item" data-ket="Tabel, SQL, dan normalisasi">Basis Data</button></li>
+  <li><button class="item" data-ket="Alamat IP, routing, dan TCP">Jaringan</button></li>
+</ul>
+<p id="ket">Pilih mata kuliah.</p>
+<script>
+  const semua = document.querySelectorAll('.item');
+  semua.forEach(function (item) {
+    item.addEventListener('click', function () {
+      semua.forEach(function (x) { x.classList.remove('aktif'); });
+      item.classList.add('aktif');
+      document.getElementById('ket').textContent = item.dataset.ket;
+    });
+  });
+</script>`,
+      catatan: `JavaScript hanya menyatakan **keadaannya**: item ini aktif. Bagaimana tampilan item aktif diputuskan oleh CSS.
+
+Kalau warnanya ditulis lewat \`item.style.background\`, mengganti tema berarti mencari warna di dalam JavaScript, dan \`style\` langsung mengalahkan aturan CSS biasa.`
+    },
+    {
+      petunjuk: 'Pasang satu pendengar di induknya, lalu periksa siapa yang sebenarnya diklik.',
+      bahasa: 'html',
+      kode: `<ul id="tugas">
+  <li>Laporan <button class="hapus"><span>x</span></button></li>
+</ul>
+<button id="tambah">Tambah tugas</button>
+<script>
+  const daftar = document.getElementById('tugas');
+  daftar.addEventListener('click', function (e) {
+    const tombol = e.target.closest('.hapus');
+    if (!tombol) return;
+    tombol.closest('li').remove();
+  });
+  document.getElementById('tambah').addEventListener('click', function () {
+    const li = document.createElement('li');
+    li.innerHTML = 'Tugas baru <button class="hapus"><span>x</span></button>';
+    daftar.append(li);
+  });
+</script>`,
+      catatan: `**Event delegation** memanfaatkan kejadian yang merambat naik dari anak ke induknya.
+
+**Kenapa perlu:** pendengar yang dipasang pada setiap tombol hanya berlaku untuk tombol yang **sudah ada** saat itu. Tombol yang ditambahkan kemudian tidak ikut. Induknya selalu ada, jadi pendengar di sana juga menangkap tombol baru.
+
+**Kenapa \`closest()\`:** yang tepat terkena klik adalah \`<span>\` di dalam tombol, bukan tombolnya. \`closest('.hapus')\` naik dari situ sampai menemukan tombolnya.`
+    },
+    {
+      petunjuk: 'target: yang terkena klik. currentTarget: yang memasang pendengarnya.',
+      bahasa: 'html',
+      kode: `<div id="kartu" style="padding: 20px; border: 1px solid gray">
+  <h3>Judul</h3>
+  <p>Klik di mana saja.</p>
+</div>
+<pre id="hasil"></pre>
+<script>
+  document.getElementById('kartu').addEventListener('click', function (e) {
+    document.getElementById('hasil').textContent =
+      'target: ' + e.target.tagName + ', currentTarget: ' + e.currentTarget.tagName;
+  });
+</script>`,
+      catatan: `Klik judulnya: \`target: H3, currentTarget: DIV\`. Klik ruang kosong di tepi kartu: keduanya \`DIV\`.
+
+\`target\` adalah elemen **terdalam** yang terkena klik. \`currentTarget\` adalah elemen tempat pendengarnya dipasang, dan nilainya selalu sama untuk satu pendengar.
+
+Pakai \`currentTarget\` kalau kamu ingin elemen yang kamu pasangi. Pakai \`target\` untuk event delegation.`
+    }
   ]
 });
 
@@ -2513,5 +3007,122 @@ Berkas gayanya juga penuh gerakan: aturan \`transition: transform 0.3s ease\` di
     'Jelaskan bedanya auto-fit dan auto-fill dengan dua kartu di layar lebar.',
     'Buat indikator memuat dengan @keyframes, dan matikan untuk pengguna yang meminta gerakan dikurangi.',
     'Ubah susunan float atau tabel lama menjadi grid-template-areas.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Biarkan grid yang menghitung berapa kolom yang muat: \`repeat(auto-fit, minmax(...))\`.`,
+      bahasa: 'html',
+      kode: `<style>
+  .galeri { max-width: 1000px; margin: auto; display: grid; gap: 12px;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+  .galeri img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: #cfe8df; }
+</style>
+<div class="galeri">
+  <img alt="Foto 1"><img alt="Foto 2"><img alt="Foto 3"><img alt="Foto 4">
+  <img alt="Foto 5"><img alt="Foto 6"><img alt="Foto 7"><img alt="Foto 8">
+</div>`,
+      catatan: `\`minmax(220px, 1fr)\` berarti setiap kolom paling sempit 220px, lalu sisanya dibagi rata.
+
+- wadah 1.000px: 4 kolom, karena 4 × 220 + 3 × 12 = 916 masih muat, sedangkan 5 kolom butuh 1.148
+- wadah 700px: 3 kolom
+- wadah 460px: 2 kolom
+- wadah 360px: 1 kolom
+
+\`max-width: 1000px\` menjaga supaya tidak pernah lebih dari empat. \`min(100%, 220px)\` mencegah gambar melebihi wadah yang lebih sempit dari 220px.`
+    },
+    {
+      petunjuk: 'Susun kotaknya menurut kepentingan. Di ponsel ditumpuk, di laptop dibagi dua kolom.',
+      jawab: `Kotak yang sama: Foto, Nama dan harga, Tombol beli, Keterangan, Ulasan.
+
+**Ponsel**, dari atas ke bawah:
+
+1. Foto
+2. Nama dan harga
+3. Tombol beli
+4. Keterangan
+5. Ulasan
+
+**Laptop**, dua kolom:
+
+| Kiri | Kanan |
+|---|---|
+| Foto | Nama dan harga |
+| Foto (lanjutan) | Tombol beli |
+| Keterangan | Keterangan |
+| Ulasan | Ulasan |
+
+Yang harus sama di keduanya adalah **urutan kepentingannya**: harga dan tombol beli terlihat tanpa menggulir jauh. Di ponsel, tombol beli sering dibuat menempel di bagian bawah layar supaya selalu terjangkau ibu jari.
+
+Gambarnya cukup kotak dan tulisan. Warna dan foto asli malah mengalihkan pembahasan dari susunannya.`
+    },
+    {
+      petunjuk: 'Keduanya membuat kolom sebanyak yang muat. Apa yang terjadi pada kolom yang kosong?',
+      bahasa: 'html',
+      kode: `<style>
+  .g { display: grid; gap: 10px; margin-bottom: 20px; }
+  .fit  { grid-template-columns: repeat(auto-fit,  minmax(200px, 1fr)); }
+  .fill { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .g div { background: #cfe8df; padding: 16px; }
+</style>
+<div class="g fit"><div>fit 1</div><div>fit 2</div></div>
+<div class="g fill"><div>fill 1</div><div>fill 2</div></div>`,
+      catatan: `Pada wadah selebar 1.000px muat empat kolom, tetapi isinya hanya dua kartu.
+
+- **auto-fit** menghapus kolom kosong. Kedua kartu melebar, masing-masing sekitar 495px.
+- **auto-fill** mempertahankan kolom kosong. Kedua kartu tetap sekitar 242px, dan sisi kanannya kosong.
+
+Pakai \`auto-fit\` kalau ingin barisnya selalu penuh. Pakai \`auto-fill\` kalau lebar kartu harus tetap sama, misalnya hasil pencarian yang kadang hanya dua buah.`
+    },
+    {
+      petunjuk: `Putar satu lingkaran yang sebagian tepinya berwarna lain. Lalu matikan lewat \`prefers-reduced-motion\`.`,
+      bahasa: 'html',
+      kode: `<style>
+  .muat { width: 40px; height: 40px; border: 4px solid #cfe8df; border-top-color: #0b7558;
+          border-radius: 50%; animation: putar 1s linear infinite; }
+  @keyframes putar { to { transform: rotate(360deg); } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .muat { animation: none; }
+  }
+</style>
+<div role="status">
+  <div class="muat"></div>
+  <span>Memuat...</span>
+</div>`,
+      catatan: `Bagi sebagian orang, gerakan di layar menyebabkan pusing atau mual. Mereka menyalakan pengaturan "kurangi gerakan" di sistem operasinya, dan media query ini membacanya.
+
+Karena animasinya bisa mati, tulisan "Memuat..." harus tetap ada. \`role="status"\` membuat pembaca layar mengucapkannya.`
+    },
+    {
+      petunjuk: 'Beri nama setiap daerah, lalu gambar susunannya sebagai teks.',
+      jawab: `Versi lama memakai \`float\`, lengkap dengan lebar dan \`clear\` yang dihitung sendiri. Versi barunya:`,
+      bahasa: 'html',
+      kode: `<style>
+  header { grid-area: kepala; }
+  nav    { grid-area: menu; }
+  main   { grid-area: isi; }
+  footer { grid-area: kaki; }
+
+  .halaman { display: grid; gap: 12px;
+    grid-template-areas: "kepala" "isi" "menu" "kaki"; }
+
+  @media (min-width: 700px) {
+    .halaman { grid-template-columns: 220px 1fr;
+      grid-template-areas: "kepala kepala"
+                           "menu   isi"
+                           "kaki   kaki"; }
+  }
+  .halaman > * { background: #eef6f3; padding: 16px; }
+</style>
+<div class="halaman">
+  <header>Kepala</header>
+  <nav>Menu</nav>
+  <main>Isi</main>
+  <footer>Kaki</footer>
+</div>`,
+      catatan: `Susunannya terbaca langsung dari tulisannya. Memindahkan menu ke kanan cukup dengan menukar dua kata dan urutan lebar kolomnya.
+
+Satu hal yang perlu dijaga: urutan di HTML tetap yang dipakai pembaca layar dan tombol Tab. Jangan membuat urutan tampilan jauh berbeda dari urutan HTML-nya.`
+    }
   ]
 });

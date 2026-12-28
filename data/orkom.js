@@ -330,6 +330,59 @@ Untuk **struktur bertingkat**, bayangkan denah restoran: ada ruang makan, dapur,
     'Sebutkan struktur internal komputer dan struktur internal CPU. Jelaskan kenapa keduanya sering tertukar dan bagaimana cara membedakannya.',
     'Sebutkan empat fungsi dasar komputer, lalu beri satu contoh nyata untuk masing-masing yang berbeda dari contoh di materi ini.',
     'Dua prosesor punya arsitektur sama tetapi organisasi berbeda: yang satu punya cache besar, yang lain tidak. Jelaskan apa yang berbeda bagi pemrogram dan apa yang berbeda bagi pengguna.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanya: apakah pemrogram perlu tahu ini supaya programnya benar?',
+      jawab: `| Pertanyaan | Golongan | Alasan |
+|---|---|---|
+| (a) berapa bit alamat memori | **arsitektur** | menentukan berapa banyak memori yang bisa dipakai program |
+| (b) berapa kapasitas cache L2 | **organisasi** | program tetap memberi hasil yang sama, hanya kecepatannya berbeda |
+| (c) apakah ada instruksi pembagian | **arsitektur** | menentukan instruksi apa yang boleh ditulis |
+| (d) teknologi pembuatan register | **organisasi** | cara mewujudkannya, tidak terlihat dari program |
+
+Uji cepatnya: kalau hal itu diubah, apakah program lama masih **berjalan benar**? Kalau ya, itu organisasi.`
+    },
+    {
+      petunjuk: 'Yang tetap sama arsitekturnya. Yang berubah total organisasinya.',
+      jawab: `Program untuk 8086 berisi instruksi seperti MOV, ADD, dan JMP. Prosesor x86 hari ini masih mengenali instruksi itu dengan arti yang sama. **Arsitekturnya** dipertahankan dan hanya ditambah.
+
+**Organisasinya** berubah jauh: ada cache bertingkat, pipeline, beberapa inti, dan miliaran transistor. Program lama tidak tahu semua itu ada. Ia hanya merasakan bahwa hasilnya datang lebih cepat.
+
+Perumpamaannya setir dan pedal mobil. Letaknya sama sejak dulu, sehingga orang yang bisa menyetir mobil lama bisa menyetir mobil baru, walaupun mesinnya sudah berbeda sama sekali.
+
+Satu catatan: sistem operasi modern bisa saja menolak program yang sangat tua. Itu batasan perangkat lunaknya, bukan prosesornya.`
+    },
+    {
+      petunjuk: 'Yang satu dilihat dari luar kotak komputer, yang lain dilihat setelah CPU-nya dibuka.',
+      jawab: `| Tingkat | Isinya |
+|---|---|
+| Komputer | CPU, memori utama, I/O, interkoneksi sistem |
+| CPU | unit kendali, ALU, register, interkoneksi CPU |
+
+Keduanya sering tertukar karena sama-sama berisi empat bagian, dan sama-sama berakhir dengan "interkoneksi".
+
+Cara membedakannya: tanyakan **"apakah benda ini ada di dalam keping CPU?"** Register ada di dalam CPU, sedangkan memori utama di luar. Jadi register milik daftar kedua, dan memori utama milik daftar pertama.`
+    },
+    {
+      petunjuk: 'Ambil contoh dari ponselmu sendiri.',
+      jawab: `| Fungsi | Contoh di ponsel |
+|---|---|
+| Pengolahan data | mengubah foto menjadi hitam putih |
+| Penyimpanan data | menyimpan pesan supaya bisa dibaca besok |
+| Pemindahan data | mengirim lagu ke pengeras suara lewat Bluetooth |
+| Kontrol | menghentikan musik sebentar saat ada telepon masuk |
+
+Satu kegiatan biasanya memakai beberapa fungsi sekaligus. Merekam video, misalnya, memindahkan data dari kamera, mengolahnya, menyimpannya, dan semuanya diatur oleh fungsi kontrol.`
+    },
+    {
+      petunjuk: 'Hasilnya sama, waktunya tidak.',
+      jawab: `**Bagi pemrogram:** tidak ada yang berbeda dalam menulis program. Instruksinya sama, ukuran datanya sama, dan hasilnya sama. Satu berkas program bisa berjalan di keduanya tanpa diubah.
+
+**Bagi pengguna:** prosesor dengan cache besar terasa lebih cepat, terutama saat data yang sama dipakai berulang. Harganya juga lebih mahal.
+
+Ada pengecualian kecil. Pemrogram yang mengejar kecepatan tetap peduli pada cache, misalnya dengan mengatur urutan akses array. Tetapi itu urusan **kecepatan**, bukan kebenaran programnya.`
+    }
   ]
 });
 
@@ -654,6 +707,71 @@ Sisi buruknya juga muncul dari situ. Karena resep dan bahan baku ditaruh di rak 
     'Jelaskan apa itu von Neumann bottleneck, kenapa masalahnya makin terasa dari waktu ke waktu, dan sebutkan tiga teknik untuk menyiasatinya.',
     'Buat tabel empat generasi komputer berisi teknologi, rentang tahun, dan satu contoh mesin untuk masing-masing.',
     'Jelaskan perbedaan CISC dan RISC, sebutkan satu contoh prosesor untuk masing-masing, lalu jelaskan kenapa tidak bisa dikatakan salah satunya mutlak lebih cepat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa yang harus dilakukan orang kalau ingin ENIAC mengerjakan hal lain?',
+      jawab: `**Kelemahannya:** program ENIAC ada di kabel dan sakelar, bukan di memori. Mengganti program berarti memasang ulang kabel dengan tangan, dan itu bisa memakan waktu **berhari-hari**.
+
+**Stored program:** programnya disimpan di memori, sama seperti data. Mengganti program cukup dengan memuat isi memori yang baru.
+
+Waktunya turun dari hitungan **hari menjadi hitungan detik**.
+
+Akibat lainnya lebih besar lagi. Karena program sudah berupa data, program bisa membaca dan membuat program lain. Kompiler dan sistem operasi lahir dari situ.`
+    },
+    {
+      petunjuk: 'Satu menyimpan, satu menghitung, satu mengatur, satu berhubungan dengan luar.',
+      jawab: `| Komponen | Tugas |
+|---|---|
+| Memori utama | menyimpan data **dan** instruksi di ruang yang sama |
+| ALU | menghitung dan membandingkan |
+| Unit kendali | membaca instruksi, menafsirkannya, lalu memerintah bagian lain |
+| Perangkat I/O | memasukkan dan mengeluarkan data |
+
+Yang menjadi ciri khasnya adalah baris pertama. Banyak mesin punya ALU, tetapi menyimpan instruksi bersama data itulah gagasan yang baru.`
+    },
+    {
+      petunjuk: 'Instruksi dan data lewat pintu yang sama. Yang mana yang makin cepat dari tahun ke tahun?',
+      jawab: `**Von Neumann bottleneck** adalah kemacetan di jalur antara CPU dan memori. Instruksi dan data memakai jalur yang sama, sehingga harus bergantian.
+
+**Kenapa makin terasa:** kecepatan CPU meningkat jauh lebih cepat daripada kecepatan memori. Dulu keduanya hampir seimbang. Sekarang satu akses memori bisa menghabiskan ratusan detak CPU.
+
+**Tiga cara menyiasatinya:**
+
+1. **Cache**: simpan data yang sering dipakai di dekat CPU.
+2. **Cache instruksi dan cache data dipisah**: keduanya bisa diambil bersamaan.
+3. **Pipeline dan prefetch**: ambil instruksi berikutnya sebelum diminta.
+
+Ketiganya tidak menghilangkan kemacetannya, hanya membuat CPU jarang harus melewatinya.`
+    },
+    {
+      petunjuk: 'Kata kuncinya: tabung, transistor, IC, mikroprosesor.',
+      jawab: `| Generasi | Teknologi | Tahun | Contoh |
+|---|---|---|---|
+| 1 | tabung vakum | 1946 sampai 1957 | ENIAC |
+| 2 | transistor | 1958 sampai 1964 | IBM 7094 |
+| 3 | IC | 1965 sampai 1971 | IBM System/360 |
+| 4 | LSI dan VLSI | 1972 sampai sekarang | komputer dengan mikroprosesor |
+
+Yang membedakan generasi adalah **bahan sakelarnya**, bukan tahunnya. Setiap generasi membuat sakelarnya lebih kecil, lebih hemat, dan lebih jarang rusak.
+
+Batas tahunnya sedikit berbeda di setiap buku, jadi hafalkan urutan teknologinya lebih dulu.`
+    },
+    {
+      petunjuk: 'CISC: sedikit instruksi yang masing-masing berat. RISC: banyak instruksi yang masing-masing ringan.',
+      jawab: `| | CISC | RISC |
+|---|---|---|
+| Instruksi | banyak jenis, bisa rumit | sedikit jenis, sederhana |
+| Panjangnya | berbeda-beda | umumnya tetap |
+| Akses memori | banyak instruksi boleh | hanya load dan store |
+| Contoh | Intel Pentium | PowerPC, ARM |
+
+**Kenapa tidak ada yang mutlak lebih cepat?** Waktu program = jumlah instruksi × siklus per instruksi × lama satu siklus.
+
+CISC mengecilkan jumlah instruksi, tetapi setiap instruksinya butuh lebih banyak siklus. RISC sebaliknya. Yang menang bergantung pada programnya, kompilernya, dan organisasinya.
+
+Batasnya sekarang juga sudah kabur. Prosesor x86 modern memecah instruksi rumit menjadi operasi kecil yang mirip RISC.`
+    }
   ]
 });
 
@@ -1006,6 +1124,75 @@ Dan kenapa jari langsung digeser sebelum perintahnya selesai dikerjakan? Karena 
     'Jelaskan kenapa PC harus dinaikkan sebelum instruksi dieksekusi, bukan sesudahnya. Gunakan contoh instruksi lompat.',
     'Telusuri jalannya program berikut langkah demi langkah, catat isi PC, IR, dan AC di tiap langkah: LOAD 5, ADD 6, STORE 7, HALT, dengan alamat 5 berisi 8 dan alamat 6 berisi 4.',
     'Jelaskan peran MAR dan MBR saat CPU membaca satu instruksi dari memori, mulai dari isi PC sampai instruksinya berada di IR.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hanya satu dari empat komponen itu yang menghitung.',
+      jawab: `| Komponen | Tugas |
+|---|---|
+| **ALU** | menghitung dan membandingkan |
+| Unit kendali | menafsirkan instruksi dan mengirim sinyal |
+| Register | menyimpan nilai yang sedang dipakai |
+| Interkoneksi CPU | memindahkan nilai di antara ketiganya |
+
+Yang benar-benar menghitung hanya **ALU**. Tiga lainnya memastikan angka yang benar sampai di ALU pada waktu yang tepat, lalu hasilnya disimpan di tempat yang benar.`
+    },
+    {
+      petunjuk: 'Yang satu berisi alamat, yang lain berisi instruksi.',
+      jawab: `| | PC | IR |
+|---|---|---|
+| Isinya | **alamat** | **instruksi** |
+| Waktunya | instruksi berikutnya | instruksi yang sedang dikerjakan |
+| Contoh | 102 | ADD 6 |
+
+Keduanya tertukar karena sama-sama register, sama-sama berhubungan dengan instruksi, dan berubah hampir bersamaan.
+
+Cara mengingatnya: PC seperti **nomor halaman** berikutnya, sedangkan IR adalah **kalimat** yang sedang kamu baca.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau instruksi lompat menulis PC, lalu PC masih ditambah satu sesudahnya?',
+      jawab: `Misalkan di alamat 5 ada \`JUMP 20\`.
+
+**PC dinaikkan sebelum eksekusi (benar):**
+
+1. Ambil instruksi di 5, PC menjadi 6.
+2. Eksekusi JUMP: PC diisi 20.
+3. Instruksi berikutnya diambil dari 20. Benar.
+
+**PC dinaikkan sesudah eksekusi (salah):**
+
+1. Ambil instruksi di 5, PC tetap 5.
+2. Eksekusi JUMP: PC diisi 20.
+3. PC dinaikkan menjadi 21.
+4. Instruksi di alamat 20 terlewat.
+
+Jadi kenaikan PC adalah **tebakan awal** bahwa instruksi berikutnya ada tepat di sebelahnya. Instruksi lompat harus punya kesempatan terakhir untuk mengganti tebakan itu.`
+    },
+    {
+      petunjuk: 'PC naik setiap kali mengambil instruksi. Mulai dari PC = 0.',
+      jawab: `Programnya di alamat 0 sampai 3, dan datanya di alamat 5 dan 6.
+
+| Langkah | IR | PC sesudah ambil | AC sesudah eksekusi | Yang terjadi |
+|---|---|---|---|---|
+| 1 | LOAD 5 | 1 | 8 | isi alamat 5 masuk ke AC |
+| 2 | ADD 6 | 2 | 12 | 8 + 4 |
+| 3 | STORE 7 | 3 | 12 | alamat 7 diisi 12 |
+| 4 | HALT | 4 | 12 | berhenti |
+
+AC tidak berubah di langkah 3. STORE menyalin AC ke memori, tidak mengosongkannya.
+
+Di akhir, alamat 7 berisi **12**, dan PC berisi 4 walaupun alamat itu tidak pernah dijalankan.`
+    },
+    {
+      petunjuk: 'MAR berisi alamat, MBR berisi data. Urutannya: PC, MAR, memori, MBR, IR.',
+      jawab: `1. Isi PC disalin ke **MAR**. Sekarang bus alamat menunjuk ke instruksi yang diinginkan.
+2. Unit kendali mengirim sinyal baca. Memori mencari alamat itu.
+3. Isinya datang lewat bus data dan masuk ke **MBR**.
+4. PC dinaikkan. Ini bisa bersamaan dengan langkah 3, karena keduanya tidak memakai bagian yang sama.
+5. Isi MBR disalin ke **IR**, lalu instruksinya siap ditafsirkan.
+
+Bayangkan memori sebagai gudang yang punya satu loket. **MAR** adalah kertas nomor rak yang kamu serahkan, dan **MBR** adalah baki tempat barangnya diletakkan. CPU tidak pernah masuk ke gudangnya sendiri.`
+    }
   ]
 });
 
@@ -1360,6 +1547,66 @@ Terakhir, soal PC bertambah 2: bayangkan **satu perintah ditulis di dua lembar**
     'Untuk masing-masing instruksi berikut, sebutkan tahap mana yang dilalui dan mana yang dilewati beserta alasannya: ADD R1, R2 dan STORE R1, [500] dan HALT.',
     'Jelaskan kenapa PC harus dinaikkan di antara fetch dan execute, bukan sesudah keduanya selesai.',
     'Jelaskan kenapa prosesor 4 GHz belum tentu lebih cepat daripada prosesor 3 GHz. Sebutkan istilah yang dipakai untuk mengukurnya secara lebih jujur.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kelompokkan: tiga tahap untuk instruksinya, dua untuk operandnya, satu menghitung, satu menyimpan.',
+      jawab: `| Tahap | Kepanjangan | Tugas |
+|---|---|---|
+| IAC | Instruction Address Calculation | menentukan alamat instruksi |
+| IF | Instruction Fetch | mengambil instruksinya |
+| IOD | Instruction Operation Decoding | menafsirkan instruksinya |
+| OAC | Operand Address Calculation | menentukan alamat operand |
+| OF | Operand Fetch | mengambil operand |
+| DO | Data Operation | menghitung di ALU |
+| OS | Operand Store | menyimpan hasil |
+
+Urutannya mudah diingat dengan pola yang berulang: **alamat lalu ambil** (IAC, IF), tafsirkan (IOD), **alamat lalu ambil** (OAC, OF), hitung (DO), simpan (OS).`
+    },
+    {
+      petunjuk: 'Berapa alamat yang ditempati satu instruksi?',
+      jawab: `Setiap alamat memuat 8 bit. Satu instruksi 32 bit menempati 32 / 8 = **4 alamat**.
+
+Jadi PC ditambah **4** setiap kali. Kalau instruksi pertama di alamat 100, berikutnya di 104, 108, dan seterusnya.
+
+"PC bertambah satu" di gambar buku berarti "maju satu **instruksi**", bukan selalu satu alamat.`
+    },
+    {
+      petunjuk: 'Tanyakan untuk setiap instruksi: apakah operandnya di memori? Apakah ada yang dihitung? Apakah hasilnya ke memori?',
+      jawab: `| Tahap | ADD R1, R2 | STORE R1, [500] | HALT |
+|---|---|---|---|
+| IAC, IF, IOD | ya | ya | ya |
+| OAC | tidak | **ya**, alamat 500 | tidak |
+| OF | tidak | tidak | tidak |
+| DO | **ya** | tidak | tidak |
+| OS | tidak | **ya** | tidak |
+
+- **ADD R1, R2**: kedua operandnya sudah di register, dan hasilnya juga ditulis ke register. Memori tidak disentuh lagi.
+- **STORE**: datanya sudah di R1, jadi tidak ada yang diambil dan tidak ada yang dihitung. Yang perlu hanya alamat tujuan dan penulisannya.
+- **HALT**: setelah ditafsirkan, CPU langsung berhenti.`
+    },
+    {
+      petunjuk: 'Siapa yang harus punya kata terakhir tentang isi PC: penambahan otomatis atau instruksi lompat?',
+      jawab: `Saat eksekusi dimulai, PC sudah harus menunjuk ke instruksi **berikutnya**. Ada dua alasan:
+
+- **Instruksi lompat** menimpa PC saat eksekusi. Kalau PC baru dinaikkan sesudahnya, tujuan lompatannya bergeser satu instruksi.
+- **Pemanggilan fungsi** menyimpan alamat pulang, yaitu isi PC saat itu. Kalau PC belum dinaikkan, fungsi akan pulang ke instruksi pemanggilnya sendiri dan memanggil lagi tanpa henti.
+
+Ada keuntungan tambahan: penambahan PC bisa dikerjakan sambil menunggu memori menjawab, sehingga tidak memakan waktu ekstra.`
+    },
+    {
+      petunjuk: 'Detak yang cepat tidak berguna kalau setiap instruksi butuh banyak detak.',
+      jawab: `GHz hanya menghitung **detak**, bukan pekerjaan. Yang menentukan adalah berapa instruksi yang selesai di setiap detak, yaitu **IPC** (*Instructions Per Cycle*). Kebalikannya **CPI**, banyaknya detak per instruksi.
+
+| Prosesor | Detak | IPC | Instruksi per detik |
+|---|---|---|---|
+| A | 4 GHz | 1,5 | 6 miliar |
+| B | 3 GHz | 2,5 | **7,5 miliar** |
+
+Prosesor B menang walaupun detaknya lebih lambat.
+
+Cara yang paling jujur tetap mengukur **waktu menyelesaikan program sungguhan** yang akan kamu pakai. IPC pun berubah dari satu program ke program lain.`
+    }
   ]
 });
 
@@ -1740,6 +1987,93 @@ Dan kalau tugasmu menuntut membuka buku yang letaknya berjauhan secara acak — 
     'Sebutkan enam elemen rancangan cache beserta pilihan yang tersedia untuk masing-masing.',
     'Jelaskan kenapa cache berkapasitas 1 MB bisa memberi kinerja lebih buruk daripada cache 256 KB. Sebutkan contoh prosesor nyata yang disebut di materi.',
     'Tulis dua perulangan yang menjumlahkan seluruh elemen matriks 1000x1000, satu per baris dan satu per kolom. Jelaskan mana yang lebih cepat dan kenapa, tanpa menyebut jumlah operasi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga sifatnya kecepatan, kapasitas, dan harga.',
+      jawab: `Tiga sifat yang bertentangan:
+
+1. Makin **cepat**, makin **mahal** per bit.
+2. Makin **besar**, makin **lambat** aksesnya.
+3. Makin **besar**, makin **murah** per bit.
+
+Jadi tidak ada memori yang cepat, besar, dan murah sekaligus.
+
+**Hierarki memori** menyiasatinya dengan memakai beberapa jenis sekaligus. Yang cepat dan kecil berada di dekat CPU, yang besar dan murah berada jauh. Karena program cenderung memakai data yang itu-itu saja, sebagian besar akses dilayani oleh yang cepat.
+
+Hasil akhirnya terasa **secepat** cache dan **sebesar** memori utama, dengan harga yang mendekati memori utama.`
+    },
+    {
+      petunjuk: 'Pakai rumus (hit × waktu cache) + (miss × waktu memori).',
+      jawab: `- **85 persen**: 0,85 × 5 + 0,15 × 250 = 4,25 + 37,5 = **41,75 detak**
+- **95 persen**: 0,95 × 5 + 0,05 × 250 = 4,75 + 12,5 = **17,25 detak**
+
+Hit ratio naik 10 poin, tetapi aksesnya 2,4 kali lebih cepat.
+
+Sebabnya: hampir seluruh waktunya habis untuk yang **meleset**. Dari 85 ke 95 persen, yang meleset turun dari 15 menjadi 5 persen, yaitu **sepertiganya**. Jadi lihat angka miss-nya, bukan hit-nya.`
+    },
+    {
+      petunjuk: 'Temporal: hal yang sama dipakai lagi. Spasial: tetangganya dipakai sesudahnya.',
+      jawab: `**Temporal**, data yang baru dipakai akan dipakai lagi:
+
+\`for (i = 0; i < n; i++) jumlah = jumlah + 1;\`
+
+Variabel \`jumlah\` dan \`i\` disentuh di setiap putaran.
+
+**Spasial**, data yang bersebelahan akan dipakai berikutnya:
+
+\`for (i = 0; i < n; i++) total = total + a[i];\`
+
+Setelah \`a[0]\`, yang dipakai \`a[1]\`, lalu \`a[2]\`, semuanya bersebelahan di memori.
+
+Cache memanfaatkan keduanya: menyimpan yang baru dipakai (temporal), dan mengambil satu blok utuh sekaligus (spasial).
+
+Instruksi programnya sendiri juga punya kedua sifat itu. Isi perulangan dijalankan berkali-kali, dan instruksinya berurutan.`
+    },
+    {
+      petunjuk: 'Mulai dari yang paling mudah diingat: ukuran, lalu letak, lalu siapa yang dibuang.',
+      jawab: `| Elemen | Pilihannya |
+|---|---|
+| Kapasitas | seberapa besar |
+| Ukuran blok | seberapa besar satuan yang dipindahkan |
+| Pemetaan | langsung, asosiatif, asosiatif set |
+| Algoritma penggantian | LRU, FIFO, LFU, acak |
+| Write policy | write through, write back, write once |
+| Jumlah cache | satu atau beberapa tingkat; unified atau split |
+
+Pilihannya saling memengaruhi. Kalau pemetaannya langsung, misalnya, algoritma penggantian tidak diperlukan sama sekali.`
+    },
+    {
+      petunjuk: 'Apa yang ikut melambat kalau cache-nya diperbesar?',
+      jawab: `Makin besar cache, makin banyak yang harus diperiksa untuk menjawab satu permintaan. Rangkaiannya lebih panjang, sehingga **setiap hit** menjadi lebih lambat.
+
+Contoh hitungannya, dengan memori 200 detak:
+
+| Cache | Waktu hit | Hit ratio | Rata-rata |
+|---|---|---|---|
+| 256 KB | 4 detak | 95 persen | 13,8 detak |
+| 1 MB | 12 detak | 96 persen | 19,5 detak |
+
+Tambahan satu persen hit ratio tidak cukup untuk menutup waktu hit yang tiga kali lebih lama.
+
+Contoh di materi: **AMD K5 dan K6** dengan cache 1 MB tetapi kinerjanya tidak bagus.
+
+Jalan keluarnya adalah cache **bertingkat**: L1 kecil dan sangat cepat, L2 dan L3 lebih besar dan lebih lambat.`
+    },
+    {
+      petunjuk: 'Di C, satu baris matriks tersimpan berurutan di memori. Apa yang terjadi kalau kamu melompat antar-baris?',
+      jawab: `**Per baris:** \`for (i...) for (j...) total += m[i][j];\`
+
+**Per kolom:** \`for (j...) for (i...) total += m[i][j];\`
+
+**Per baris lebih cepat.** Di C, elemen \`m[i][0]\`, \`m[i][1]\`, \`m[i][2]\` bersebelahan di memori. Sekali meleset, satu blok 64 byte ikut terbawa. Kalau elemennya \`int\` 4 byte, 15 elemen berikutnya sudah tersedia di cache.
+
+Per kolom, setiap langkah melompat sejauh satu baris, yaitu 4.000 byte. Blok yang terbawa hanya terpakai satu elemen. Saat elemen sebelahnya dibutuhkan, bloknya mungkin sudah tergusur.
+
+Banyaknya penjumlahan sama persis. Yang berbeda hanya **urutan menyentuh memorinya**.
+
+Di Fortran keadaannya terbalik, karena matriksnya disimpan per kolom. Pada daftar Python bedanya juga lebih kecil, sebab yang bersebelahan cuma penunjuknya.`
+    }
   ]
 });
 
@@ -2164,6 +2498,82 @@ Untuk **write policy**, bayangkan buku catatan di sakumu dan buku besar di kanto
     'Sebutkan kelebihan dan kekurangan pemetaan asosiatif penuh menurut slide kuliah, lalu jelaskan kenapa asosiatif set lebih banyak dipakai di prosesor nyata.',
     'Tunjukkan satu pola akses yang membuat pemetaan langsung menghasilkan hit ratio nol persen padahal sebagian besar cache kosong. Jelaskan kenapa memperbesar cache tidak menyelesaikannya.',
     'Jelaskan perbedaan write through dan write back, lalu jelaskan persoalan apa yang muncul pada write back ketika ada modul I/O yang membaca memori lewat DMA.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Saluran = nomor blok mod banyaknya saluran.',
+      jawab: `- 5 mod 16 = **5**
+- 21 mod 16 = **5**
+- 37 mod 16 = **5**
+
+Ketiganya jatuh di **saluran 5**. Kalau program bergantian memakai ketiga blok itu, mereka terus saling menggusur, padahal 15 saluran lain kosong.
+
+Selisih antarbloknya 16, yaitu tepat banyaknya saluran. Blok yang berjarak kelipatan 16 selalu bertabrakan.`
+    },
+    {
+      petunjuk: 'Banyaknya set = saluran dibagi k. Lalu pakai mod terhadap banyaknya **set**, bukan saluran.',
+      jawab: `Banyaknya set: 32 / 4 = **8 set**, masing-masing berisi 4 saluran.
+
+- Blok 10: 10 mod 8 = **set 2**
+- Blok 18: 18 mod 8 = **set 2**
+
+Keduanya masuk ke set yang sama, tetapi tidak saling menggusur. Set itu punya 4 tempat, jadi baru penuh setelah ada blok kelima, misalnya 26, 34, lalu 42.
+
+Kesalahan yang sering terjadi adalah menghitung 10 mod 32. Itu rumus pemetaan langsung.`
+    },
+    {
+      petunjuk: 'Algoritma penggantian menjawab "yang mana yang dibuang?". Kapan pertanyaan itu ada?',
+      jawab: `Pada **pemetaan langsung**, setiap blok hanya punya **satu** saluran yang mungkin. Kalau saluran itu terisi, isinya pasti yang dibuang. Tidak ada pilihan, jadi tidak ada yang perlu diputuskan.
+
+Pada **asosiatif penuh**, blok boleh di saluran mana saja. Saat penuh, harus dipilih satu dari semua saluran.
+
+Pada **asosiatif set**, blok boleh di salah satu dari k saluran di set-nya. Yang dipilih satu dari k.
+
+Karena itu rangkaian LRU untuk 2-way sangat murah, cukup satu bit per set. Untuk asosiatif penuh dengan ribuan saluran, mencatat urutannya menjadi mahal.`
+    },
+    {
+      petunjuk: 'Kelebihannya di keluwesan, kekurangannya di pencariannya.',
+      jawab: `**Kelebihan asosiatif penuh:** blok boleh diletakkan di mana saja, sehingga tidak ada penggusuran selama masih ada tempat kosong. Hit ratio-nya cenderung paling baik.
+
+**Kekurangannya:** untuk mencari satu blok, tag di **semua** saluran harus diperiksa bersamaan. Itu butuh pembanding sebanyak salurannya, sehingga rangkaiannya rumit dan mahal.
+
+**Kenapa asosiatif set lebih banyak dipakai:** ia mengambil jalan tengah. Dengan 8-way, cukup 8 pembanding, berapa pun besar cache-nya. Tabrakan yang membuat pemetaan langsung buruk juga hampir hilang, karena setiap set punya 8 tempat.`
+    },
+    {
+      petunjuk: 'Cari dua blok yang selalu berebut satu saluran.',
+      jawab: `Dengan 16 saluran, akses bergantian blok **0, 16, 0, 16, 0, 16, …**
+
+Keduanya jatuh di saluran 0. Setiap akses menggusur blok yang justru akan dipakai berikutnya, jadi **hit ratio 0 persen**, padahal 15 saluran kosong.`,
+      bahasa: 'python',
+      kode: `def simulasi(saluran, akses):
+    cache, hit = {}, 0
+    for blok in akses:
+        s = blok % saluran
+        hit += cache.get(s) == blok
+        cache[s] = blok
+    return hit, len(cache)
+
+for saluran, pasangan in ((16, (0, 16)), (32, (0, 16)), (32, (0, 32)), (1024, (0, 1024))):
+    hit, terisi = simulasi(saluran, list(pasangan) * 50)
+    print(f"{saluran:>4} saluran, blok {pasangan}: {hit} hit dari 100, {terisi} saluran terisi")`,
+      keluaran: `  16 saluran, blok (0, 16): 0 hit dari 100, 1 saluran terisi
+  32 saluran, blok (0, 16): 98 hit dari 100, 2 saluran terisi
+  32 saluran, blok (0, 32): 0 hit dari 100, 1 saluran terisi
+1024 saluran, blok (0, 1024): 0 hit dari 100, 1 saluran terisi`,
+      catatan: `Memperbesar cache ke 32 saluran memang menolong pasangan (0, 16). Tetapi pasangan **(0, 32)** langsung menggantikannya. Untuk ukuran berapa pun, selalu ada dua blok yang berjarak tepat sebesar cache-nya.
+
+Yang menyelesaikannya adalah asosiatif set. Dengan 2-way, kedua blok itu bisa tinggal bersama.`
+    },
+    {
+      petunjuk: 'Kapan memori utama ikut diperbarui: setiap kali menulis, atau saat bloknya digusur?',
+      jawab: `**Write through:** setiap penulisan ke cache langsung diteruskan ke memori. Memori selalu mutakhir, tetapi bus-nya ramai.
+
+**Write back:** penulisan hanya di cache dan ditandai *dirty*. Memori baru diperbarui saat blok itu digusur. Lebih cepat, terutama kalau alamat yang sama ditulis berkali-kali.
+
+**Persoalan dengan DMA:** pengendali DMA membaca langsung dari **memori**, tidak lewat cache. Kalau data terbarunya masih di cache, yang terkirim adalah data **lama**. Misalnya dokumen yang baru diubah, tetapi yang tersimpan ke disk versi sebelumnya.
+
+Dua jalan keluarnya: tulis dulu blok yang *dirty* ke memori sebelum DMA dimulai, atau buat perangkat keras yang membuat cache ikut memantau lalu lintas bus.`
+    }
   ]
 });
 
@@ -2311,7 +2721,7 @@ Inilah keindahannya. Kalau C2, C4, dan C8 gagal sementara C1 lolos, sindromnya a
 
 **Berapa bit paritas yang dibutuhkan?**
 
-Slide kuliah memberi tabelnya:
+Jumlahnya dihitung dari \`2^r >= D + r + 1\`, dengan D banyaknya bit data dan r banyaknya bit paritas:
 
 | Bit data | Bit paritas SEC | Bit paritas DEC |
 |---|---|---|
@@ -2320,11 +2730,14 @@ Slide kuliah memberi tabelnya:
 | 32 | 6 | 7 |
 | 64 | 7 | 8 |
 | 128 | 8 | 9 |
-| 512 | 9 | 10 |
+| 256 | 9 | 10 |
+| 512 | 10 | 11 |
+
+Kalau di slide tertulis 9 untuk 512 bit, angka itu sebenarnya milik 256 bit. Periksa: 2^9 = 512, masih kurang dari 512 + 9 + 1 = 522.
 
 **SEC** berarti *Single Error Correction* — sanggup memperbaiki satu bit rusak. Menambah **satu** bit paritas lagi menghasilkan **SEC-DED**, yang bisa memperbaiki satu bit rusak **sekaligus mendeteksi** adanya dua bit rusak (walau tidak bisa memperbaiki yang dua).
 
-Perhatikan polanya: makin besar datanya, **makin kecil persentase biaya paritasnya**. Untuk 8 bit data butuh 4 bit paritas (50%), tetapi untuk 512 bit data cukup 9 bit (kurang dari 2%). Inilah sebabnya koreksi error jadi murah pada memori berukuran besar, dan kenapa **ECC RAM** yang dipakai server memakai prinsip ini.
+Perhatikan polanya: makin besar datanya, **makin kecil persentase biaya paritasnya**. Untuk 8 bit data butuh 4 bit paritas (50%), tetapi untuk 512 bit data cukup 10 bit (kurang dari 2%). Inilah sebabnya koreksi error jadi murah pada memori berukuran besar, dan kenapa **ECC RAM** yang dipakai server memakai prinsip ini.
 `,
 
   logicSyntax: [
@@ -2542,7 +2955,7 @@ Satu hal yang belum kutulis di tabel itu: RAID 0 memang memakai 100% kapasitas d
     },
     {
       salah: 'Menganggap biaya bit paritas selalu berat karena untuk 8 bit data butuh 4 bit paritas.',
-      kenapa: 'Persentasenya menurun tajam seiring bertambahnya data. Untuk 8 bit data memang 50 persen, tetapi untuk 512 bit data cukup 9 bit paritas, kurang dari 2 persen. Menyimpulkan dari kasus terkecil membuat orang mengira koreksi error tidak praktis, padahal justru murah pada memori besar.',
+      kenapa: 'Persentasenya menurun tajam seiring bertambahnya data. Untuk 8 bit data memang 50 persen, tetapi untuk 512 bit data cukup 10 bit paritas, kurang dari 2 persen. Menyimpulkan dari kasus terkecil membuat orang mengira koreksi error tidak praktis, padahal justru murah pada memori besar.',
       benar: 'Lihat tabelnya secara utuh dan perhatikan tren persentasenya. Inilah sebabnya ECC RAM pada server bisa memakai prinsip ini tanpa pemborosan berarti.'
     }
   ],
@@ -2570,6 +2983,84 @@ Dan kenapa dua kesalahan menipunya? Karena kalau posisi 6 dan 11 sama-sama salah
     'Jelaskan kenapa bit paritas harus ditaruh di posisi pangkat dua, bukan di ujung rangkaian.',
     'Berapa bit paritas SEC yang dibutuhkan untuk 32 bit data dan untuk 512 bit data? Hitung persentasenya masing-masing terhadap bit data, lalu jelaskan apa artinya bagi ECC RAM.',
     'Jelaskan apa yang terjadi kalau dua bit rusak sekaligus pada kode Hamming SEC, dan kenapa hasilnya bisa lebih buruk daripada tidak melakukan koreksi sama sekali.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu alatnya rusak, yang lain hanya isinya yang berubah.',
+      jawab: `| | Kesalahan berat | Kesalahan ringan |
+|---|---|---|
+| Yang rusak | sel memorinya | hanya isinya |
+| Sifatnya | tetap, selalu salah di tempat itu | sekali terjadi |
+| Penyebab | cacat produksi, aus | gangguan listrik, partikel radiasi |
+| Bisa dikoreksi | tidak, kepingnya harus diganti | **ya** |
+
+Kalau sel yang isinya berubah ditulis ulang dengan nilai yang benar, ia bekerja seperti semula. Sel yang rusak akan salah lagi pada pembacaan berikutnya.
+
+Kode Hamming tetap bisa menutupi satu sel rusak setiap kali dibaca, tetapi jatah koreksinya langsung habis untuk sel itu.`
+    },
+    {
+      petunjuk: 'Tulis nomor posisi 1 sampai 15 dalam biner empat angka. Setiap angka punya nilai 8, 4, 2, 1.',
+      bahasa: 'python',
+      kode: `for p in (1, 2, 4, 8):
+    print(f"C{p} (biner {p:04b}):", [n for n in range(1, 16) if n & p])
+print("contoh posisi 11 =", f"{11:04b}", "diawasi", [f"C{p}" for p in (8, 4, 2, 1) if 11 & p])`,
+      keluaran: `C1 (biner 0001): [1, 3, 5, 7, 9, 11, 13, 15]
+C2 (biner 0010): [2, 3, 6, 7, 10, 11, 14, 15]
+C4 (biner 0100): [4, 5, 6, 7, 12, 13, 14, 15]
+C8 (biner 1000): [8, 9, 10, 11, 12, 13, 14, 15]
+contoh posisi 11 = 1011 diawasi ['C8', 'C2', 'C1']`,
+      catatan: `Cara membacanya: C2 mengawasi semua posisi yang angka biner bernilai duanya 1. Posisi 6 = 0110, angka bernilai dua dan empatnya menyala, jadi diawasi C2 dan C4.
+
+Tanpa biner pun ada polanya. C1 mengambil satu, melewati satu. C2 mengambil dua, melewati dua. C4 mengambil empat, melewati empat. C8 mengambil delapan.`
+    },
+    {
+      petunjuk: 'Pecah 11 menjadi jumlah pangkat dua.',
+      jawab: `11 = 8 + 2 + 1, jadi yang gagal **C8, C2, dan C1**. C4 lolos.
+
+Bit yang rusak ada di **posisi 11**, dan itu bit data. Cukup dibalik untuk memperbaikinya.
+
+Periksa: posisi 11 = 1011 dalam biner. Ia diawasi tepat oleh C8, C2, dan C1. Tidak ada posisi lain yang diawasi oleh gabungan yang sama.`
+    },
+    {
+      petunjuk: 'Posisi pangkat dua hanya punya satu angka 1 dalam binernya. Siapa yang mengawasinya?',
+      jawab: `Posisi 1, 2, 4, dan 8 dalam biner hanya punya **satu** angka 1. Jadi setiap bit paritas hanya diawasi oleh **dirinya sendiri**, dan nilainya bisa dihitung tanpa bergantung pada bit paritas lain.
+
+Kalau bit paritas ditaruh di posisi 3, ia masuk ke pengawasan C1 dan C2 sekaligus. Menghitung satu paritas jadi butuh paritas lain, dan perhitungannya saling mengunci.
+
+Keuntungan keduanya: kalau yang rusak justru bit paritasnya, sindromnya tetap menunjuk posisi yang benar. C4 rusak memberi sindrom 4.
+
+Kalau paritasnya dikumpulkan di ujung, kodenya masih bisa dibuat, tetapi sindromnya tidak lagi langsung sama dengan nomor posisi. Dibutuhkan tabel untuk menerjemahkannya.`
+    },
+    {
+      petunjuk: 'Cari r terkecil yang memenuhi 2 pangkat r ≥ D + r + 1.',
+      bahasa: 'python',
+      kode: `for d in (8, 32, 64, 256, 512):
+    r = 0
+    while 2 ** r < d + r + 1:
+        r += 1
+    print(f"{d:>3} bit data: {r:>2} bit paritas, {r / d:.1%}")`,
+      keluaran: `  8 bit data:  4 bit paritas, 50.0%
+ 32 bit data:  6 bit paritas, 18.8%
+ 64 bit data:  7 bit paritas, 10.9%
+256 bit data:  9 bit paritas, 3.5%
+512 bit data: 10 bit paritas, 2.0%`,
+      catatan: `- **32 bit**: 6 bit paritas, 18,8 persen
+- **512 bit**: 10 bit paritas, 2,0 persen
+
+Untuk 512, r = 9 belum cukup: 2⁹ = 512, sedangkan yang dibutuhkan 512 + 9 + 1 = 522.
+
+**Bagi ECC RAM:** makin lebar data yang dilindungi sekaligus, makin murah perlindungannya. ECC RAM biasanya melindungi 64 bit dengan 8 bit tambahan, yaitu 7 bit untuk SEC ditambah 1 bit supaya kerusakan dua bit terdeteksi. Karena itu modulnya punya 72 jalur data, bukan 64.`
+    },
+    {
+      petunjuk: 'Setiap bit rusak menyumbang nomor posisinya ke sindrom. Gabungkan keduanya dengan XOR.',
+      jawab: `Sindromnya menjadi XOR dari kedua posisi. Misalnya bit 6 dan 11 rusak: 0110 XOR 1011 = 1101 = **13**.
+
+Dekodernya percaya bahwa yang rusak posisi 13, lalu membalik bit itu. Padahal bit 13 baik-baik saja. Sekarang ada **tiga** bit yang salah, bukan dua.
+
+Itu lebih buruk daripada tidak dikoreksi karena dua hal: kerusakannya bertambah, dan sistemnya melapor "sudah diperbaiki". Kesalahan yang tidak diketahui lebih berbahaya daripada kesalahan yang terlihat.
+
+Obatnya **SEC-DED**: tambah satu bit paritas untuk seluruh rangkaian. Kalau sindromnya bukan nol tetapi paritas keseluruhannya cocok, berarti ada dua bit yang rusak. Sistem lalu melapor gagal, bukan membetulkan bit yang salah.`
+    }
   ]
 });
 
@@ -2912,6 +3403,84 @@ Dari sini batas 4 GB jadi jelas: kalau nomor rumah cuma sampai 4 miliar, membang
     'Jelaskan perbedaan arbitrasi tersentral dan terdistribusi, dan sebutkan persamaan tujuan keduanya.',
     'Jelaskan kenapa pewaktuan sinkron kurang cocok untuk bus yang menghubungkan perangkat dengan kecepatan sangat berbeda, lalu jelaskan bagaimana asinkron mengatasinya.',
     'Sebuah bus data selebar 16 bit dipakai memindahkan berkas 4 MB. Berapa siklus bus yang dibutuhkan? Bandingkan dengan bus 64 bit.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa yang dipindahkan, ke mana, dan kapan.',
+      jawab: `| Saluran | Tugas | Lebarnya menentukan |
+|---|---|---|
+| Bus data | membawa isinya | berapa bit sekali pindah |
+| Bus alamat | menunjuk tujuannya | berapa lokasi yang bisa dijangkau |
+| Bus kontrol | memberi perintah dan aba-aba waktu | jenis perintah yang tersedia |
+
+Perumpamaannya kurir paket: bus data adalah isi paketnya, bus alamat tulisan alamatnya, dan bus kontrol instruksi "antar" atau "jemput".
+
+Bus alamat berjalan **satu arah**, dari CPU atau pengendali DMA. Bus data berjalan dua arah.`
+    },
+    {
+      petunjuk: 'n bit bisa menunjuk 2 pangkat n lokasi.',
+      bahasa: 'python',
+      kode: `for n in (24, 32, 36):
+    print(f"{n} bit: {2 ** n:>14,} lokasi = {2 ** n / 2 ** 30:g} GB")`,
+      keluaran: `24 bit:     16,777,216 lokasi = 0.015625 GB
+32 bit:  4,294,967,296 lokasi = 4 GB
+36 bit: 68,719,476,736 lokasi = 64 GB`,
+      catatan: `24 bit menjangkau **16 MB**, dan 36 bit menjangkau **64 GB**, dengan anggapan setiap lokasi berisi satu byte.
+
+**Kenapa 32 bit terbatas 4 GB:** nomor alamat terbesar yang bisa ditulis dengan 32 angka biner adalah 4.294.967.295. Byte setelahnya tidak punya nomor, jadi tidak bisa diminta, walaupun kepingnya terpasang.
+
+Setiap tambahan **satu bit** alamat menggandakan jangkauannya. Karena itu dari 32 ke 36 bit, jangkauannya menjadi 16 kali lipat.`
+    },
+    {
+      petunjuk: 'Satu jalur untuk satu urusan, atau satu jalur untuk semua urusan secara bergantian.',
+      jawab: `**Dedicated**: setiap jenis informasi punya jalur sendiri. Alamat dan data bisa dikirim bersamaan, jadi cepat, tetapi butuh banyak kabel.
+
+**Multiplexed**: satu jalur dipakai bergantian. Mula-mula alamat, lalu data, dengan sinyal kontrol yang memberi tahu isinya apa.
+
+| Multiplexed | |
+|---|---|
+| Keuntungan | salurannya sedikit, hemat tempat dan biaya |
+| Kerugian | transfernya lebih lambat |
+| Kerugian | butuh rangkaian untuk mengurai isinya |
+
+Banyak bus modern, seperti USB dan PCI Express, malah memakai sangat sedikit jalur. Kecepatannya didapat dari detak yang sangat tinggi, bukan dari banyaknya kabel.`
+    },
+    {
+      petunjuk: 'Siapa yang memutuskan giliran: satu wasit, atau semua pemain bersama-sama?',
+      jawab: `| | Tersentral | Terdistribusi |
+|---|---|---|
+| Yang memutuskan | satu arbiter | setiap modul punya logikanya sendiri |
+| Kelebihan | sederhana dan mudah diatur | tidak ada satu titik yang bisa melumpuhkan semuanya |
+| Kekurangan | kalau arbiternya rusak, bus berhenti | rangkaian setiap modul lebih rumit |
+
+**Persamaannya:** keduanya bertujuan memastikan hanya ada **satu master** dalam satu waktu. Kalau dua modul mengirim bersamaan di jalur yang sama, sinyalnya bercampur dan tidak terbaca.`
+    },
+    {
+      petunjuk: 'Kalau semua orang harus melangkah bersama, siapa yang menentukan kecepatannya?',
+      jawab: `**Sinkron:** semua kejadian mengikuti detak bersama. Detaknya harus cukup lambat supaya perangkat **paling lambat** sempat menjawab. Akibatnya perangkat cepat ikut menunggu.
+
+**Asinkron:** tidak ada detak bersama. Kedua pihak saling memberi tanda:
+
+1. Master: "alamat dan perintahnya sudah siap."
+2. Perangkat: "datanya sudah siap." Ini datang kapan pun ia selesai.
+3. Master: "sudah kuambil."
+4. Perangkat: "baik, jalurnya kulepas."
+
+Perangkat cepat menjawab cepat, perangkat lambat menjawab lambat, dan keduanya bisa memakai bus yang sama.
+
+Harganya: saling memberi tanda memakan waktu. Untuk perangkat yang kecepatannya seragam, sinkron tetap lebih cepat.`
+    },
+    {
+      petunjuk: 'Hitung berapa byte yang dibawa satu siklus.',
+      jawab: `4 MB = 4 × 1024 × 1024 = 4.194.304 byte.
+
+- **16 bit** membawa 2 byte per siklus: 4.194.304 / 2 = **2.097.152 siklus**
+- **64 bit** membawa 8 byte per siklus: 4.194.304 / 8 = **524.288 siklus**
+
+Bus 64 bit butuh seperempat siklusnya, karena lebarnya empat kali lipat.
+
+Hitungan ini menganggap setiap siklus membawa data. Kenyataannya sebagian siklus terpakai untuk mengirim alamat dan menunggu memori.`
+    }
   ]
 });
 
@@ -3198,6 +3767,85 @@ Sedangkan **floating point** seperti menulis jarak di kartu kecil: hanya muat be
     'Tentukan rentang bilangan bertanda dan tidak bertanda untuk 16 bit.',
     'Tanpa menjalankan kode, ramalkan hasil 120 + 10 dalam 8 bit bertanda.',
     'Ubah 0,625 menjadi pecahan biner. Kenapa yang ini bisa tepat sedangkan 0,1 tidak?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi 156 dengan 2 terus-menerus dan catat sisanya, atau pecah menjadi 128 + 16 + 8 + 4.',
+      jawab: `156 = 128 + 16 + 8 + 4, jadi binernya **10011100**.
+
+Kelompokkan empat-empat dari kanan: 1001 dan 1100. Menjadi 9 dan C, sehingga heksadesimalnya **9C**.`,
+      bahasa: 'python',
+      kode: `print(bin(156), hex(156))
+print(int("10011100", 2), int("9C", 16))`,
+      keluaran: `0b10011100 0x9c
+156 156`,
+      catatan: 'Periksa dengan tangan: 9 × 16 + 12 = 144 + 12 = 156.'
+    },
+    {
+      petunjuk: 'Tulis +20, balik semua bitnya, lalu tambah 1.',
+      jawab: `1. +20 = 00010100
+2. Balik semua bit: 11101011
+3. Tambah 1: **11101100**
+
+Penjumlahannya: 00010100 + 11101100 = 1 00000000. Hasilnya 9 bit. Dalam 8 bit, angka 1 paling kiri terbuang, dan tersisa **00000000**.`,
+      bahasa: 'python',
+      kode: `a, b = 0b00010100, 0b11101100
+print(f"{a:08b} + {b:08b} = {a + b:09b}, disimpan 8 bit: {(a + b) & 0xFF:08b}")
+print("11101100 dibaca bertanda:", b - 256)`,
+      keluaran: `00010100 + 11101100 = 100000000, disimpan 8 bit: 00000000
+11101100 dibaca bertanda: -20`,
+      catatan: 'Inilah tujuan komplemen dua: penjumlahan biasa langsung benar untuk bilangan negatif, sehingga ALU tidak perlu rangkaian pengurangan tersendiri.'
+    },
+    {
+      petunjuk: 'Banyaknya pola tetap 2 pangkat 16. Yang berbeda hanya cara membaginya.',
+      jawab: `| Jenis | Rentang |
+|---|---|
+| Tidak bertanda | 0 sampai 65.535, yaitu 2¹⁶ − 1 |
+| Bertanda | −32.768 sampai 32.767, yaitu −2¹⁵ sampai 2¹⁵ − 1 |
+
+Sisi negatifnya punya satu bilangan lebih banyak, karena nol mengambil satu tempat di sisi yang tidak negatif.
+
+Akibat yang jarang disadari: −32.768 tidak punya pasangan positif dalam 16 bit. Mengambil nilai mutlaknya menghasilkan −32.768 lagi.`
+    },
+    {
+      petunjuk: 'Batas atasnya 127. Lewati batas itu, lalu ke mana?',
+      jawab: `120 + 10 = 130, sedangkan batas atas 8 bit bertanda 127. Kelebihannya 3.
+
+Setelah 127, polanya berputar ke −128. Jadi 128 menjadi −128, 129 menjadi −127, dan 130 menjadi **−126**.
+
+Cara cepat: 130 − 256 = **−126**.`,
+      bahasa: 'python',
+      kode: `x = (120 + 10) & 0xFF
+print(f"{x:08b} dibaca bertanda: {x - 256 if x > 127 else x}")`,
+      keluaran: '10000010 dibaca bertanda: -126',
+      catatan: 'Tandanya jelas salah: dua bilangan positif dijumlahkan, hasilnya negatif. Itulah **overflow**, dan prosesor menandainya dengan flag, bukan menghentikan program.'
+    },
+    {
+      petunjuk: 'Kalikan dengan 2 berulang kali dan catat angka di depan koma.',
+      jawab: `1. 0,625 × 2 = **1**,25
+2. 0,25 × 2 = **0**,5
+3. 0,5 × 2 = **1**,0, selesai
+
+Jadi 0,625 = **0,101** biner, yaitu 1/2 + 1/8.`,
+      bahasa: 'python',
+      kode: `def biner(x, batas=20):
+    angka = ""
+    while x and len(angka) < batas:
+        x *= 2
+        angka += str(int(x))
+        x -= int(x)
+    return "0." + angka + ("..." if x else "")
+
+print("0.625 =", biner(0.625))
+print("0.1   =", biner(0.1))
+print(f"0.1 yang tersimpan: {0.1:.20f}")`,
+      keluaran: `0.625 = 0.101
+0.1   = 0.00011001100110011001...
+0.1 yang tersimpan: 0.10000000000000000555`,
+      catatan: `**0,625 tepat** karena penyebutnya pangkat dua: 5/8. **0,1 tidak bisa tepat** karena 1/10 punya faktor 5 di penyebutnya, sehingga pola 0011 berulang tanpa akhir, seperti 1/3 dalam desimal.
+
+Karena itu uang sebaiknya disimpan sebagai bilangan bulat dalam satuan terkecil, bukan sebagai \`float\`.`
+    }
   ]
 });
 
@@ -3483,6 +4131,115 @@ Kelemahannya juga terlihat: anak paling kiri harus menunggu semua teriakan. Pros
     'Rancang multiplexer 2 ke 1: keluarannya A kalau pemilih 0, dan B kalau pemilih 1. Tulis rumusnya.',
     'Bagaimana cara mendeteksi overflow bertanda dari dua carry terakhir?',
     'Hitung berapa gerbang NAND yang dibutuhkan untuk satu full adder.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jumlahkan ketiga masukannya. Hasilnya 0 sampai 3, dan ditulis dalam dua bit.',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+print("A B Cin | Cout S")
+for a, b, c in product((0, 1), repeat=3):
+    s = a ^ b ^ c
+    keluar = (a & b) | (c & (a ^ b))
+    assert 2 * keluar + s == a + b + c
+    print(a, b, c, "  |", keluar, "  ", s)`,
+      keluaran: `A B Cin | Cout S
+0 0 0   | 0    0
+0 0 1   | 0    1
+0 1 0   | 0    1
+0 1 1   | 1    0
+1 0 0   | 0    1
+1 0 1   | 1    0
+1 1 0   | 1    0
+1 1 1   | 1    1`,
+      catatan: 'Cara mengingatnya: **S** bernilai 1 kalau banyaknya angka 1 **ganjil**. **Cout** bernilai 1 kalau angka 1-nya **dua atau lebih**.'
+    },
+    {
+      petunjuk: 'NOR(a, a) memberi apa? Sesudah punya NOT, sisanya mengikuti.',
+      jawab: `- **NOT a** = a NOR a
+- **a OR b** = NOT(a NOR b) = (a NOR b) NOR (a NOR b)
+- **a AND b** = (NOT a) NOR (NOT b) = (a NOR a) NOR (b NOR b), menurut De Morgan`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+nor = lambda a, b: 1 - (a | b)
+tidak = lambda a: nor(a, a)
+atau = lambda a, b: tidak(nor(a, b))
+dan = lambda a, b: nor(tidak(a), tidak(b))
+cocok = all(tidak(a) == 1 - a and atau(a, b) == a | b and dan(a, b) == a & b for a, b in product((0, 1), repeat=2))
+print("cocok untuk semua masukan:", cocok)`,
+      keluaran: 'cocok untuk semua masukan: True',
+      catatan: 'Jadi OR butuh 2 gerbang NOR dan AND butuh 3. Pada NAND kebalikannya: AND butuh 2 dan OR butuh 3.'
+    },
+    {
+      petunjuk: 'Setiap masukan dijaga satu gerbang AND. Pemilihnya membuka satu dan menutup yang lain.',
+      jawab: `**Keluaran = (A · S') + (B · S)**
+
+- S = 0: suku kedua mati, keluarannya A.
+- S = 1: suku pertama mati, keluarannya B.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+mux = lambda a, b, s: (a & (1 - s)) | (b & s)
+print(all(mux(a, b, s) == (b if s else a) for a, b, s in product((0, 1), repeat=3)))`,
+      keluaran: 'True',
+      catatan: `Kebutuhannya: 2 AND, 1 OR, dan 1 NOT.
+
+Multiplexer adalah \`if\` dalam bentuk perangkat keras. Bedanya, kedua sisinya selalu dihitung, lalu satu dipilih.`
+    },
+    {
+      petunjuk: 'Bandingkan carry yang masuk ke bit tanda dengan carry yang keluar darinya.',
+      jawab: '**Overflow = (carry masuk ke bit tanda) XOR (carry keluar dari bit tanda)**',
+      bahasa: 'python',
+      kode: `def tambah(a, b, n=8):
+    a, b, c, hasil = a & 0xFF, b & 0xFF, 0, 0
+    for i in range(n):
+        masuk = c
+        x, y = a >> i & 1, b >> i & 1
+        hasil |= (x ^ y ^ c) << i
+        c = (x & y) | (c & (x ^ y))
+    return (hasil - 256 if hasil > 127 else hasil), masuk, c
+
+for a, b in ((50, 20), (120, 10), (-100, -50), (-5, 10)):
+    h, masuk, keluar = tambah(a, b)
+    print(f"{a:>4} + {b:>3} = {h:>4}   masuk {masuk}, keluar {keluar}, {'OVERFLOW' if masuk ^ keluar else 'aman'}")`,
+      keluaran: `  50 +  20 =   70   masuk 0, keluar 0, aman
+ 120 +  10 = -126   masuk 1, keluar 0, OVERFLOW
+-100 + -50 =  106   masuk 0, keluar 1, OVERFLOW
+  -5 +  10 =    5   masuk 1, keluar 1, aman`,
+      catatan: `Perhatikan −5 + 10: carry keluarnya 1, tetapi hasilnya benar. Jadi **carry keluar saja bukan tanda overflow** untuk bilangan bertanda.
+
+Cara lain yang setara: overflow terjadi kalau dua bilangan bertanda sama menghasilkan jumlah dengan tanda berbeda.`
+    },
+    {
+      petunjuk: 'Satu XOR bisa dibuat dari 4 NAND. Full adder butuh dua XOR. Adakah gerbang yang bisa dipakai bersama?',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+hitung = 0
+def nand(a, b):
+    global hitung
+    hitung += 1
+    return 1 - (a & b)
+
+def full_adder(a, b, c):
+    x = nand(a, b)
+    p = nand(nand(a, x), nand(b, x))        # a XOR b
+    y = nand(p, c)
+    s = nand(nand(p, y), nand(c, y))        # p XOR c
+    return s, nand(x, y)                    # carry memakai ulang x dan y
+
+for a, b, c in product((0, 1), repeat=3):
+    hitung = 0
+    s, k = full_adder(a, b, c)
+    assert 2 * k + s == a + b + c
+print("gerbang NAND per full adder:", hitung)`,
+      keluaran: 'gerbang NAND per full adder: 9',
+      catatan: `Jawabannya **9**: empat untuk XOR pertama, empat untuk XOR kedua, dan satu untuk carry.
+
+Carry hanya butuh satu gerbang karena memakai ulang x dan y, yang sudah dihitung di dalam kedua XOR.`
+    }
   ]
 });
 
@@ -3730,6 +4487,104 @@ Konduktor hardwired hafal satu lagu luar kepala dan memimpin dengan sangat cepat
     'Sebutkan dua alasan prosesor RISC cocok dengan kendali hardwired.',
     'Sebuah papan ketik mengirim 10 karakter per detik. Bandingkan polling dan interupsi kalau satu interupsi memakan 1 mikrodetik.',
     'Tambahkan instruksi JZ (lompat kalau AC nol) ke simulator. Bagian mana yang harus berubah selain tabel resepnya, dan kenapa?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tahap pengambilannya sama untuk semua instruksi. JUMP tidak perlu menyentuh memori data.',
+      jawab: `| Tahap | Langkah |
+|---|---|
+| Ambil | MAR ← PC |
+| | MDR ← M[MAR] dan PC ← PC + 1 |
+| | IR ← MDR |
+| SUB x | MAR ← alamat di IR |
+| | MDR ← M[MAR] |
+| | AC ← AC − MDR |
+| JUMP x | PC ← alamat di IR |
+
+SUB butuh 6 siklus, JUMP hanya 4.
+
+JUMP menimpa PC yang baru saja dinaikkan. Karena itu kenaikan PC harus sudah selesai di tahap pengambilan.`
+    },
+    {
+      petunjuk: 'Tiga siklus untuk mengambil, ditambah langkah miliknya sendiri.',
+      jawab: `| Instruksi | Ambil | Eksekusi | Jumlah |
+|---|---|---|---|
+| LOAD | 3 | 3 | 6 |
+| ADD | 3 | 3 | 6 |
+| ADD | 3 | 3 | 6 |
+| STORE | 3 | 2 | 5 |
+| HALT | 3 | 1 | 4 |
+| **Jumlah** | | | **27** |
+
+Contoh di halaman ini, dengan satu ADD, butuh 21 siklus. Tambahan satu ADD menambah 6, jadi 27.
+
+Separuh lebih waktunya habis untuk **mengambil** instruksi: 15 dari 27 siklus. Itu alasan pipeline mengambil instruksi berikutnya sambil mengerjakan yang sekarang.`
+    },
+    {
+      petunjuk: 'Kendali hardwired menjadi mahal kalau instruksinya banyak dan bentuknya bermacam-macam.',
+      jawab: `1. **Instruksinya sedikit dan sederhana.** Rangkaian gerbangnya tetap kecil, sehingga masih bisa dirancang dan diperiksa.
+2. **Bentuknya seragam.** Panjangnya sama, dan letak kode operasi serta nomor registernya selalu di tempat yang sama. Dekodernya cukup melihat bit yang itu-itu saja.
+
+Keuntungannya kecepatan: tidak ada memori kendali yang harus dibaca di setiap langkah, sehingga satu instruksi bisa dimulai di setiap siklus.
+
+CISC punya ratusan instruksi dengan panjang yang berbeda-beda. Untuk yang rumit, menulis mikrokode jauh lebih mudah daripada menyusun ribuan gerbang.`
+    },
+    {
+      petunjuk: 'Hitung berapa bagian dari satu detik yang terpakai pada setiap cara.',
+      jawab: `**Interupsi:** 10 karakter × 1 mikrodetik = 10 mikrodetik per detik. Itu 10 / 1.000.000 = **0,001 persen** waktu CPU.
+
+**Polling terus-menerus:** CPU berputar menanyakan "sudah ada?" sepanjang waktu, jadi **100 persen** waktunya habis. Di antara dua karakter ada jeda 100.000 mikrodetik, dan semuanya terbuang.
+
+Polling bisa dihemat dengan bertanya sesekali, misalnya 100 kali per detik. Kalau setiap tanya butuh 1 mikrodetik, bebannya 0,01 persen. Tetap sepuluh kali interupsi, dan ada jeda sampai 10 milidetik sebelum karakternya terbaca.
+
+Polling baru unggul kalau datanya datang **sangat** cepat, misalnya kartu jaringan berkecepatan tinggi. Di sana interupsi yang datang terus-menerus malah membebani CPU.`
+    },
+    {
+      petunjuk: 'Resep yang ada selalu menjalankan semua langkahnya. JZ harus bisa memilih.',
+      bahasa: 'python',
+      kode: `AMBIL = ["MAR=PC", "MDR=M;PC+1", "IR=MDR"]
+RESEP = {"LOAD": ["MAR=ALAMAT", "MDR=M", "AC=MDR"], "SUB": ["MAR=ALAMAT", "MDR=M", "AC=AC-MDR"],
+         "JUMP": ["PC=ALAMAT"], "JZ": ["NOL?PC=ALAMAT"], "HALT": ["BERHENTI"]}
+
+def jalankan(memori):
+    r = {"PC": 0, "MAR": 0, "MDR": 0, "IR": None, "AC": 0}
+    jejak = []
+    while True:
+        antre = list(AMBIL)
+        while antre:
+            for mikro in antre.pop(0).split(";"):
+                if mikro.startswith("NOL?"):              # bagian baru: langkah bersyarat
+                    if r["AC"] != 0:
+                        continue
+                    mikro = mikro[4:]
+                if mikro == "PC+1":
+                    r["PC"] += 1
+                elif mikro == "BERHENTI":
+                    return jejak
+                else:
+                    ke, dari = mikro.split("=")
+                    r[ke] = {"M": lambda: memori[r["MAR"]], "ALAMAT": lambda: r["IR"][1],
+                             "AC-MDR": lambda: r["AC"] - r["MDR"]}.get(dari, lambda: r[dari])()
+                    if ke == "IR":
+                        antre = list(RESEP[r["IR"][0]])
+        jejak.append((r["IR"][0], r["AC"], r["PC"]))
+
+program = {0: ("LOAD", 10), 1: ("SUB", 11), 2: ("JZ", 4), 3: ("JUMP", 1), 4: ("HALT", None), 10: 3, 11: 1}
+for op, ac, pc in jalankan(program):
+    print(f"{op:<5} AC = {ac}, PC berikutnya {pc}")`,
+      keluaran: `LOAD  AC = 3, PC berikutnya 1
+SUB   AC = 2, PC berikutnya 2
+JZ    AC = 2, PC berikutnya 3
+JUMP  AC = 2, PC berikutnya 1
+SUB   AC = 1, PC berikutnya 2
+JZ    AC = 1, PC berikutnya 3
+JUMP  AC = 1, PC berikutnya 1
+SUB   AC = 0, PC berikutnya 2
+JZ    AC = 0, PC berikutnya 4`,
+      catatan: `Yang harus berubah selain tabel resep adalah **penjalannya**. Sebelumnya setiap langkah selalu dikerjakan. JZ menuntut langkah yang dikerjakan hanya kalau AC bernilai nol.
+
+Di prosesor sungguhan, itu berarti unit kendali menerima masukan baru: **flag nol** dari ALU. Tanpa flag, unit kendali tidak tahu isi AC, dan tidak bisa memilih.`
+    }
   ]
 });
 
@@ -3956,6 +4811,59 @@ Angkanya sama. Yang berbeda hanya **cara membacanya**. Soal ujian Orkom biasanya
     'Array int mulai dari alamat 2000. Di mana a[7], kalau satu int 4 byte?',
     'Mode apa yang cocok untuk: konstanta, elemen array, pointer, dan percabangan?',
     'Kenapa panjang instruksi yang tetap memudahkan prosesor mengambil instruksi berikutnya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kerjakan satu per satu: apakah angkanya datanya sendiri, alamatnya, atau alamat dari alamatnya?',
+      jawab: `| Penulisan | Mode | Langkah | Data |
+|---|---|---|---|
+| #100 | segera | angkanya sendiri | **100** |
+| 100 | langsung | isi alamat 100 | **250** |
+| (100) | tidak langsung | isi alamat 100 adalah 250, lalu isi alamat 250 | **80** |
+| 100(R1) | berindeks | 100 + 5 = 105, lalu isi alamat 105 | **12** |
+
+Angka 100 yang sama menghasilkan empat data berbeda. Yang membedakan hanya modenya.`
+    },
+    {
+      petunjuk: 'Mengambil instruksinya sendiri tidak dihitung.',
+      jawab: `| Mode | Akses memori data |
+|---|---|
+| #100 | **0**, datanya sudah ada di instruksi |
+| 100 | **1** |
+| (100) | **2**, satu untuk alamatnya dan satu untuk datanya |
+| 100(R1) | **1**, penjumlahannya dikerjakan di CPU |
+
+Mode berindeks lebih lincah daripada mode langsung dengan biaya akses memori yang sama. Itu sebabnya ia dipakai untuk array.`
+    },
+    {
+      petunjuk: 'Alamat = awal + indeks × ukuran elemen.',
+      jawab: `2000 + 7 × 4 = **2028**.
+
+\`a[7]\` menempati alamat 2028 sampai 2031.
+
+Rumus ini juga menjelaskan kenapa indeks mulai dari 0. \`a[0]\` berada tepat di alamat awal, 2000 + 0 × 4, tanpa perlu dikurangi satu.`
+    },
+    {
+      petunjuk: 'Pikirkan apa yang sudah diketahui saat program dikompilasi, dan apa yang baru diketahui saat berjalan.',
+      jawab: `| Kebutuhan | Mode | Alasan |
+|---|---|---|
+| Konstanta | **segera** | nilainya sudah diketahui, tidak perlu ke memori |
+| Elemen array | **berindeks** | alamat awalnya tetap, indeksnya berubah |
+| Pointer | **tidak langsung register** | alamatnya tersimpan di register |
+| Percabangan | **relatif** | tujuannya dekat, dan program bisa dipindahkan ke alamat lain |
+
+Untuk percabangan, "maju 8 dari sini" tetap benar di mana pun programnya dimuat. "Pergi ke alamat 5000" tidak.`
+    },
+    {
+      petunjuk: 'Bagaimana prosesor tahu di mana instruksi berikutnya dimulai?',
+      jawab: `Kalau panjangnya **tetap** 4 byte, instruksi berikutnya selalu di PC + 4. Prosesor tidak perlu melihat isi instruksi yang sekarang. Ia bahkan bisa mengambil empat instruksi sekaligus: PC, PC + 4, PC + 8, dan PC + 12.
+
+Kalau panjangnya **berbeda-beda**, 1 sampai 15 byte seperti x86, prosesor harus menafsirkan instruksi pertama dulu untuk tahu di mana yang kedua dimulai. Pekerjaan yang seharusnya bisa bersamaan jadi harus berurutan.
+
+Keuntungan lainnya: letak nomor register selalu sama, jadi register bisa dibaca sambil menafsirkan instruksinya.
+
+Kerugiannya, programnya lebih besar, karena instruksi sederhana pun tetap memakan 4 byte.`
+    }
   ]
 });
 
@@ -4202,5 +5110,56 @@ Satu orang menerima pesanan, satu memasak, satu mengantar. Kalau mereka saling m
     'Kenapa `load R1` yang diikuti `add R2,R1,R3` tetap butuh satu stall?',
     'CPI ideal 1, 25 persen instruksi adalah cabang, 8 persen salah tebak, hukuman 12 siklus. Hitung CPI sebenarnya.',
     'Masukkan ke taksonomi Flynn: prosesor 8 inti, instruksi AVX, dan mikrokontroler sederhana.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rumusnya k + (n − 1), lalu tambahkan stall-nya.',
+      jawab: `5 + (50 − 1) + 6 = 5 + 49 + 6 = **60 siklus**.
+
+Tanpa pipeline: 50 × 5 = 250 siklus. Jadi percepatannya 250 / 60 = **4,17 kali**, bukan 5 kali.
+
+Yang mengurangi percepatannya dua hal: 4 siklus untuk mengisi pipeline di awal, dan 6 siklus stall.`
+    },
+    {
+      petunjuk: 'Cari register yang ditulis oleh satu instruksi dan dibaca oleh instruksi sesudahnya.',
+      jawab: `R1 ditulis oleh \`add\`, lalu dibaca oleh \`sub\` dan juga oleh \`and\`. Jadi ada **dua** hazard data, keduanya jenis RAW (read after write).
+
+**Dengan forwarding: 0 stall.** Hasil \`add\` sudah ada di akhir tahap EX, lalu diteruskan langsung ke masukan ALU milik \`sub\`. Untuk \`and\`, hasilnya diteruskan satu tahap kemudian.
+
+**Tanpa forwarding: 2 stall.** \`sub\` harus menunggu sampai \`add\` menulis R1 di tahap WB, dengan anggapan register bisa ditulis dan dibaca dalam siklus yang sama. Setelah \`sub\` menunggu, \`and\` tidak perlu menunggu lagi.`
+    },
+    {
+      petunjuk: `Di akhir tahap apa data \`load\` baru tersedia? Di awal tahap apa \`add\` membutuhkannya?`,
+      jawab: `| Siklus | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|
+| load R1 | IF | ID | EX | **MEM** | WB | | |
+| add R2,R1,R3 | | IF | ID | stall | **EX** | MEM | WB |
+
+Data \`load\` baru datang dari memori di **akhir siklus 4**. Tanpa stall, \`add\` masuk EX di siklus 4 juga, dan membutuhkannya di **awal** siklus itu.
+
+Forwarding hanya memindahkan data dari satu tempat ke tempat lain. Ia tidak bisa mengirim data ke masa lalu.
+
+Kompiler sering menghindarinya dengan menyisipkan instruksi lain yang tidak memakai R1 di antara keduanya.`
+    },
+    {
+      petunjuk: 'CPI = 1 + stall rata-rata per instruksi.',
+      jawab: `Stall per instruksi = 0,25 × 0,08 × 12 = **0,24**
+
+CPI = 1 + 0,24 = **1,24**
+
+Artinya program berjalan 24 persen lebih lama daripada keadaan ideal, padahal hanya 2 dari 100 instruksi yang salah tebak.
+
+Kalau tebakannya membaik dari 92 menjadi 96 persen, stall-nya menjadi 0,12 dan CPI 1,12. Karena itu prosesor modern menghabiskan banyak transistor untuk prediksi cabang.`
+    },
+    {
+      petunjuk: 'Hitung aliran instruksi dan aliran datanya: satu atau banyak?',
+      jawab: `| Contoh | Golongan | Alasan |
+|---|---|---|
+| Prosesor 8 inti | **MIMD** | setiap inti menjalankan instruksi sendiri pada data sendiri |
+| Instruksi AVX | **SIMD** | satu instruksi menghitung beberapa angka sekaligus |
+| Mikrokontroler sederhana | **SISD** | satu instruksi, satu data |
+
+Satu mesin bisa masuk ke dua golongan. Prosesor laptopmu adalah MIMD karena punya banyak inti, dan setiap intinya juga punya instruksi SIMD.`
+    }
   ]
 });

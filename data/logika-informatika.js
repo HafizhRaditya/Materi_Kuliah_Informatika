@@ -529,6 +529,102 @@ Cara menguji pemahamanmu sendiri: ambil satu kondisi \`if\` dari kode praktikum 
     'Ambil tiga kondisi `if` dari kode Praktikum Alpro-mu, lalu tuliskan ulang masing-masing dalam notasi logika proposisi.',
     'Negasikan kalimat berikut dengan benar: (a) "Semua mahasiswa hadir", (b) "x > 10", (c) "Saya lulus dan dapat beasiswa", (d) "Hari ini hujan atau mendung".',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri kenapa "Jika 2+2=5 maka saya presiden" bernilai **benar**. Pakai analogi janji, dan jangan menyebut tabel kebenaran sama sekali.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanya satu hal: bisakah kalimat ini dijawab "benar" atau "salah", dan jawabannya cuma satu?',
+      jawab: `| Kalimat | Proposisi? | Alasan |
+|---|---|---|
+| (a) Bandung ada di Jawa Barat | ya, benar | pernyataan yang nilainya pasti |
+| (b) Berapa umurmu? | bukan | pertanyaan |
+| (c) x² = 4 | bukan | nilainya bergantung pada x |
+| (d) Kerjakan tugasmu! | bukan | perintah |
+| (e) 2 + 2 = 5 | ya, **salah** | nilainya pasti, walaupun salah |
+| (f) Semoga lulus | bukan | harapan |
+
+Yang sering keliru adalah (e). Proposisi tidak harus benar, cukup nilainya pasti.
+
+Soal (c) menjadi proposisi begitu x diisi, misalnya "3² = 4" yang bernilai salah, atau diberi kuantor: "ada x sehingga x² = 4".`
+    },
+    {
+      petunjuk: 'Kata "tetapi" secara logika sama dengan "dan".',
+      jawab: `- (a) p ∧ q
+- (b) p → q
+- (c) q ↔ p
+- (d) ¬p ∧ q
+
+Pada (d), "tetapi tetap" memberi kesan heran. Logika tidak mencatat rasa heran itu. Yang dinyatakan cuma dua fakta yang sama-sama benar: tidak belajar, dan lulus.
+
+Perhatikan bahwa (d) tidak bertentangan dengan (b). "Jika belajar maka lulus" tidak berkata apa-apa tentang orang yang tidak belajar.`
+    },
+    {
+      petunjuk: 'Kerjakan kolom ¬p lebih dulu.',
+      jawab: `| p | q | ¬p | ¬p ∨ q | p → q |
+|---|---|---|---|---|
+| B | B | S | B | B |
+| B | S | S | S | S |
+| S | B | B | B | B |
+| S | S | B | B | B |
+
+Dua kolom terakhir sama di keempat baris, jadi **p → q setara dengan ¬p ∨ q**.
+
+Gunanya besar: implikasi selalu bisa dibuang dan diganti dengan ¬ dan ∨. Hampir semua penyederhanaan dimulai dari langkah ini.`
+    },
+    {
+      petunjuk: 'Implikasi hanya salah kalau bagian depannya benar dan bagian belakangnya salah.',
+      jawab: `- (a) Depan salah, belakang salah: **benar**.
+- (b) Depan benar, belakang salah: **salah**.
+- (c) Depan salah, belakang benar: **benar**.
+
+Pada (a) dan (c), syaratnya tidak pernah terjadi. Pernyataannya tidak pernah diuji, jadi tidak pernah dilanggar.
+
+Nilai "benar" di sini **tidak** berarti ada hubungan sebab-akibat antara 2 + 2 dan bentuk bumi. Implikasi logika hanya melihat nilai kebenaran kedua bagiannya.`
+    },
+    {
+      petunjuk: 'Urutannya ¬, lalu ∧, lalu ∨, lalu →, lalu ↔.',
+      jawab: `- (a) ((¬p) ∧ q) ∨ r
+- (b) (p ∨ q) → (¬r)
+- (c) ((¬p) → q) ↔ r
+
+Negasi hanya mengenai huruf tepat di sebelah kanannya. Pada (a), ¬ hanya untuk p, bukan untuk p ∧ q.
+
+Di tulisanmu sendiri, pakai kurung walaupun tidak wajib. Pembaca tidak perlu mengingat urutannya.`
+    },
+    {
+      petunjuk: `Beri nama setiap syarat sederhana dengan satu huruf, lalu ganti \`&&\`, \`||\`, dan \`!\`.`,
+      jawab: `| Kode | Pemisalan | Notasi |
+|---|---|---|
+| \`if (nilai >= 60 && hadir >= 75)\` | p: nilai cukup, q: hadir cukup | p ∧ q |
+| \`if (!(pilihan == 1 or pilihan == 2))\` | p: pilihan 1, q: pilihan 2 | ¬(p ∨ q) |
+| \`if (x > 0 && (x < 10 or genap))\` | p: x > 0, q: x < 10, r: genap | p ∧ (q ∨ r) |
+
+Pada tabel ini "or" berarti \`||\`.
+
+Baris kedua bisa ditulis lebih mudah dibaca dengan De Morgan: ¬p ∧ ¬q, atau \`if (pilihan != 1 && pilihan != 2)\`.
+
+Satu proposisi harus berisi **satu** perbandingan. Kalau kamu memberi satu huruf untuk "nilai cukup dan hadir", strukturnya jadi tersembunyi.`
+    },
+    {
+      petunjuk: 'Negasi harus mencakup semua kemungkinan lain, tidak lebih dan tidak kurang.',
+      jawab: `- (a) **Ada mahasiswa yang tidak hadir.** Bukan "semua mahasiswa tidak hadir".
+- (b) **x ≤ 10.** Bukan x < 10, karena x = 10 akan terlupa.
+- (c) **Saya tidak lulus atau tidak dapat beasiswa.**
+- (d) **Hari ini tidak hujan dan tidak mendung.**
+
+Cara memeriksanya: sebuah kalimat dan negasinya tidak boleh sama-sama benar, dan tidak boleh sama-sama salah. "Semua hadir" dan "semua tidak hadir" bisa sama-sama salah kalau yang hadir separuh. Jadi keduanya bukan pasangan negasi.`
+    },
+    {
+      petunjuk: 'Kapan sebuah janji disebut dilanggar?',
+      jawab: `Contoh penjelasan:
+
+"Bayangkan aku berjanji: *kalau besok hujan, aku jemput kamu*. Besoknya ternyata cerah, dan aku tidak datang. Apakah aku ingkar? Tidak. Janjiku hanya berlaku kalau hujan.
+
+Aku baru ingkar kalau **hujan turun dan aku tidak datang**. Itu satu-satunya cara melanggarnya.
+
+Sekarang, *kalau 2 + 2 = 5 maka saya presiden*. Syaratnya tidak akan pernah terjadi, jadi janjinya tidak akan pernah dilanggar. Pernyataan yang tidak bisa dilanggar kita sebut benar. Tapi itu tidak membuatku jadi presiden, karena syaratnya memang tidak pernah terpenuhi."
+
+Periksa penjelasanmu: apakah pendengarmu bisa menyebutkan sendiri satu-satunya keadaan yang membuat janjinya ingkar?`
+    }
   ]
 });
 
@@ -1024,6 +1120,118 @@ Satu kebiasaan yang sangat membantu saat belajar: setelah mengerjakan tabel seca
     'Susun tabel kebenaran untuk `(p → q) ∧ (q → p)`, lalu bandingkan kolom hasilnya dengan `p ↔ q`. Apa kesimpulanmu?',
     'Kerjakan tabel kebenaran `(p ∨ ¬q) → (p ∧ r)` secara manual, lalu periksa jawabanmu dengan program pada contoh kode. Kalau berbeda, telusuri kolom bantu mana yang meleset.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri kenapa tabel dengan 3 proposisi punya 8 baris, dan kenapa jumlahnya berlipat dua tiap menambah satu proposisi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Banyaknya baris 2 pangkat jumlah proposisinya.',
+      jawab: `**4 baris**, karena ada dua proposisi: 2² = 4. Setiap baris adalah satu gabungan nilai p dan q.
+
+| p | q | ¬p | ¬p ∨ q |
+|---|---|---|---|
+| B | B | S | B |
+| B | S | S | S |
+| S | B | B | B |
+| S | S | B | B |
+
+Kolom ¬p adalah kolom bantu dan tidak menambah baris. Yang menentukan banyaknya baris hanya huruf yang berbeda.`
+    },
+    {
+      petunjuk: 'Tiga proposisi, delapan baris. Isi p ∧ q dulu.',
+      jawab: `| p | q | r | p ∧ q | (p ∧ q) → r |
+|---|---|---|---|---|
+| B | B | B | B | B |
+| B | B | S | B | **S** |
+| B | S | B | S | B |
+| B | S | S | S | B |
+| S | B | B | S | B |
+| S | B | S | S | B |
+| S | S | B | S | B |
+| S | S | S | S | B |
+
+Hanya satu baris yang salah: p dan q benar, tetapi r salah.
+
+Jalan pintas untuk memeriksa: cari dulu baris yang p ∧ q-nya benar. Hanya dua baris. Baris lain pasti B, karena bagian depannya salah.`
+    },
+    {
+      petunjuk: 'Hitung huruf yang berbeda, bukan panjang ekspresinya.',
+      jawab: `- (a) Hanya p: 2¹ = **2 baris**
+- (b) p, q, r: 2³ = **8 baris**
+- (c) Hanya p dan q: 2² = **4 baris**
+
+Ekspresi (c) paling panjang, tetapi barisnya lebih sedikit daripada (b). Panjang ekspresi menambah **kolom** bantu, sedangkan jumlah huruf menambah **baris**.`
+    },
+    {
+      petunjuk: 'Buat kolom untuk kedua ekspresi, lalu bandingkan.',
+      jawab: `| p | q | p ∨ q | ¬(p ∨ q) | ¬p | ¬q | ¬p ∧ ¬q |
+|---|---|---|---|---|---|---|
+| B | B | B | **S** | S | S | **S** |
+| B | S | B | **S** | S | B | **S** |
+| S | B | B | **S** | B | S | **S** |
+| S | S | S | **B** | B | B | **B** |
+
+Kolom keempat dan ketujuh sama di semua baris, jadi keduanya setara.
+
+Dibaca dalam bahasa sehari-hari: "tidak benar bahwa aku minum kopi atau teh" sama artinya dengan "aku tidak minum kopi dan tidak minum teh".`
+    },
+    {
+      petunjuk: 'Cari baris yang membuat p dan q berbeda nilai.',
+      jawab: `Ambil p = B dan q = S:
+
+- p → q = B → S = **S**
+- q → p = S → B = **B**
+
+Nilainya berbeda, jadi keduanya tidak setara.
+
+Satu baris cukup karena "setara" berarti sama di **semua** baris. Satu pengecualian sudah menggugurkan kata "semua". Contoh sehari-hari: "kalau kucing maka hewan" benar, "kalau hewan maka kucing" salah.`
+    },
+    {
+      petunjuk: 'Isi kolom kedua implikasi, lalu gabungkan dengan ∧.',
+      jawab: `| p | q | p → q | q → p | (p → q) ∧ (q → p) | p ↔ q |
+|---|---|---|---|---|---|
+| B | B | B | B | B | B |
+| B | S | S | B | S | S |
+| S | B | B | S | S | S |
+| S | S | B | B | B | B |
+
+Dua kolom terakhir sama, jadi **p ↔ q adalah dua implikasi yang berlawanan arah**.
+
+Itu juga cara membuktikan pernyataan "jika dan hanya jika": buktikan arah maju, lalu buktikan arah balik. Satu arah saja belum cukup.`
+    },
+    {
+      petunjuk: 'Kolom bantunya: ¬q, lalu p ∨ ¬q, lalu p ∧ r, baru implikasinya.',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+H = lambda x: "B" if x else "S"
+print("p q r | ~q  p v ~q  p ^ r | hasil")
+for p, q, r in product((True, False), repeat=3):
+    kiri, kanan = p or not q, p and r
+    print(H(p), H(q), H(r), "|", H(not q), "    " + H(kiri), "     " + H(kanan), " |  ", H(not kiri or kanan))`,
+      keluaran: `p q r | ~q  p v ~q  p ^ r | hasil
+B B B | S     B      B  |   B
+B B S | S     B      S  |   S
+B S B | B     B      B  |   B
+B S S | B     B      S  |   S
+S B B | S     S      S  |   B
+S B S | S     S      S  |   B
+S S B | B     B      S  |   S
+S S S | B     B      S  |   S`,
+      catatan: `Hasilnya benar kalau r benar bersama p, atau kalau p salah dan q benar.
+
+Tempat yang paling sering meleset adalah baris dengan p salah dan q salah. Di sana ¬q benar, sehingga p ∨ ¬q ikut benar, padahal p-nya salah. Bagian belakangnya salah, jadi hasilnya S.`
+    },
+    {
+      petunjuk: 'Bayangkan menambah satu sakelar lampu ke panel yang sudah ada.',
+      jawab: `Contoh penjelasan:
+
+"Satu sakelar punya dua keadaan: nyala atau mati. Tambahkan sakelar kedua. Setiap keadaan tadi sekarang bercabang dua: sakelar baru nyala, atau sakelar baru mati. Jadi 2 menjadi 4.
+
+Tambahkan sakelar ketiga. Keempat keadaan tadi masing-masing bercabang dua lagi, menjadi 8.
+
+Setiap proposisi adalah satu sakelar. Tabel kebenaran mendaftar semua keadaan panelnya, jadi menambah satu proposisi berarti menyalin seluruh tabel lama dua kali: sekali dengan yang baru benar, sekali dengan yang baru salah."
+
+Akibatnya: 10 proposisi butuh 1.024 baris, dan 20 proposisi lebih dari satu juta. Karena itu ada hukum aljabar dan aturan inferensi.`
+    }
   ]
 });
 
@@ -1461,6 +1669,113 @@ Cara menguji pemahamanmu sendiri: ambil beberapa ekspresi dari contoh kode, teba
     'Ambil tiga ekspresi kontingensi, negasikan masing-masing, lalu tentukan golongan hasilnya. Apa polanya?',
     'Buktikan `p → q` setara dengan `¬q → ¬p` dengan dua cara: membandingkan dua kolom, dan membuktikan biimplikasinya tautologi.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri kenapa untuk membantah tautologi cukup satu baris, tetapi untuk membuktikannya harus semua baris.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tautologi benar di semua baris, kontradiksi salah di semua baris, kontingensi campuran.',
+      jawab: `| Ekspresi | Nilai di tiap baris | Golongan |
+|---|---|---|
+| (a) p ∨ ¬p | B, B | tautologi |
+| (b) p ∧ ¬p | S, S | kontradiksi |
+| (c) p → ¬p | S, B | kontingensi |
+| (d) (p → q) ∨ (q → p) | B, B, B, B | tautologi |
+
+Soal (d) mengejutkan. Untuk dua pernyataan apa pun, paling sedikit satu dari kedua implikasinya benar. Alasannya: kalau p → q salah, maka p benar dan q salah, sehingga q → p pasti benar.`
+    },
+    {
+      petunjuk: 'Cari baris yang bisa membuatnya salah: p ∧ q benar tetapi p salah. Mungkinkah?',
+      jawab: `| p | q | p ∧ q | (p ∧ q) → p |
+|---|---|---|---|
+| B | B | B | B |
+| B | S | S | B |
+| S | B | S | B |
+| S | S | S | B |
+
+Semua barisnya B, jadi tautologi.
+
+Dalam bahasa sehari-hari: "Kalau kamu punya kopi **dan** gula, maka kamu punya kopi." Tidak mungkin salah. Kalau kedua-duanya benar, salah satunya pasti benar.
+
+Tanpa tabel pun terlihat: agar implikasi ini salah, p ∧ q harus benar dan p harus salah. Itu mustahil. Aturan ini bernama **simplifikasi**.`
+    },
+    {
+      petunjuk: 'Lihat bagian kedua: p ∧ ¬q. Hukum apa yang menghubungkannya dengan p → q?',
+      jawab: `| p | q | p → q | p ∧ ¬q | gabungan |
+|---|---|---|---|---|
+| B | B | B | S | S |
+| B | S | S | B | S |
+| S | B | B | S | S |
+| S | S | B | S | S |
+
+Semua barisnya S: **kontradiksi**.
+
+p ∧ ¬q adalah **negasi** dari p → q. Jadi ekspresinya berbentuk "X dan tidak X", yang tidak akan pernah benar.
+
+Contohnya: "Kalau aku lulus, aku traktir. Aku sudah lulus dan tidak mentraktir." Kedua kalimat itu tidak bisa sama-sama benar.`
+    },
+    {
+      petunjuk: 'Pada baris mana implikasi menjadi benar tanpa syarat?',
+      jawab: `| p | ¬p | p → ¬p |
+|---|---|---|
+| B | S | S |
+| S | B | **B** |
+
+Kalau p salah, bagian depannya salah, sehingga implikasinya benar. Karena ada satu baris yang benar, ekspresi ini **kontingensi**, bukan kontradiksi.
+
+Dengan aljabar: p → ¬p setara dengan ¬p ∨ ¬p, yaitu **¬p**. Jadi ekspresi yang terlihat aneh itu hanya cara berputar untuk berkata "p salah".
+
+Yang benar-benar kontradiksi adalah p **∧** ¬p, atau p **↔** ¬p.`
+    },
+    {
+      petunjuk: 'Isi kolom p → q, gabungkan dengan p, lalu lihat apakah q bisa salah.',
+      jawab: `| p | q | p → q | p ∧ (p → q) | hasil |
+|---|---|---|---|---|
+| B | B | B | B | B |
+| B | S | S | S | B |
+| S | B | B | S | B |
+| S | S | B | S | B |
+
+Semuanya B. Yang dibuktikan adalah **modus ponens**: dari "jika p maka q" dan "p", boleh disimpulkan q.
+
+Inilah hubungan antara argumen dan tautologi: sebuah argumen sahih **tepat ketika** (semua premis digabung dengan ∧) → kesimpulan adalah tautologi.`
+    },
+    {
+      petunjuk: 'Negasi menukar B dan S di setiap baris. Apa akibatnya untuk campuran?',
+      jawab: `| Ekspresi | Kolomnya | Negasinya | Golongan negasi |
+|---|---|---|---|
+| p ∧ q | B S S S | S B B B | kontingensi |
+| p → q | B S B B | S B S S | kontingensi |
+| p ↔ q | B S S B | S B B S | kontingensi |
+
+Polanya: **negasi kontingensi selalu kontingensi**. Kolom yang berisi campuran B dan S tetap campuran setelah ditukar.
+
+Dua golongan lainnya bertukar tempat: negasi tautologi adalah kontradiksi, dan sebaliknya.`
+    },
+    {
+      petunjuk: 'Buat kolom p → q, ¬q → ¬p, lalu kolom ↔ di antara keduanya.',
+      jawab: `| p | q | p → q | ¬q → ¬p | (p → q) ↔ (¬q → ¬p) |
+|---|---|---|---|---|
+| B | B | B | B | B |
+| B | S | S | S | B |
+| S | B | B | B | B |
+| S | S | B | B | B |
+
+- **Cara 1**: kolom ketiga dan keempat sama di semua baris.
+- **Cara 2**: kolom kelima seluruhnya B, jadi biimplikasinya tautologi.
+
+Keduanya sebenarnya satu cara. ↔ bernilai B tepat ketika kedua sisinya sama, sehingga "sama di semua baris" dan "biimplikasinya B di semua baris" adalah kalimat yang sama.`
+    },
+    {
+      petunjuk: 'Pakai contoh "semua lampu di gedung ini menyala".',
+      jawab: `Contoh penjelasan:
+
+"Aku berkata: *semua lampu di gedung ini menyala*. Untuk membantahku, kamu cukup menemukan **satu** lampu yang mati. Selesai, tidak perlu memeriksa yang lain.
+
+Tetapi untuk membuktikan aku benar, kamu harus mendatangi **setiap** lampu. Memeriksa 99 dari 100 belum cukup, karena yang mati bisa saja yang terakhir.
+
+Tautologi adalah pernyataan *benar di semua baris*. Satu baris yang salah menggugurkannya. Untuk membuktikannya, tidak boleh ada baris yang dilewati."
+
+Ini sebabnya menguji program bisa menemukan bug, tetapi tidak bisa membuktikan program bebas bug, kecuali semua masukannya benar-benar dicoba.`
+    }
   ]
 });
 
@@ -1984,6 +2299,121 @@ Satu kebiasaan yang membantu saat belajar sendiri: setelah menyederhanakan secar
     'Kerjakan penyederhanaan `¬(¬p ∧ q) ∨ (p ∧ q)` secara aljabar, lalu **periksa hasilnya dengan tabel kebenaran**. Kalau berbeda, telusuri langkah mana yang salah.',
     'Tulis ulang kondisi program ini agar lebih mudah dibaca memakai De Morgan: `if (!(umur >= 17 && punyaKTP))`.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri kenapa De Morgan mengharuskan operatornya ditukar, bukan cuma negasinya dibagikan. Pakai contoh kalimat sehari-hari.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dorong negasinya ke dalam kurung lebih dulu.',
+      jawab: `1. ¬(p ∨ ¬q)
+2. ¬p ∧ ¬(¬q), hukum **De Morgan**
+3. **¬p ∧ q**, hukum **negasi ganda**
+
+Jangan lupa menukar ∨ menjadi ∧ di langkah 2. Itu kesalahan yang paling sering terjadi.`
+    },
+    {
+      petunjuk: 'Ganti setiap a → b dengan ¬a ∨ b.',
+      jawab: `**Ruas kiri:**
+
+1. p → (q → r)
+2. ¬p ∨ (¬q ∨ r), definisi implikasi dua kali
+3. (¬p ∨ ¬q) ∨ r, asosiatif
+
+**Ruas kanan:**
+
+1. (p ∧ q) → r
+2. ¬(p ∧ q) ∨ r, definisi implikasi
+3. (¬p ∨ ¬q) ∨ r, De Morgan
+
+Keduanya sampai di bentuk yang sama, jadi setara.
+
+Di kode, artinya \`if (p) { if (q) { r } }\` sama dengan \`if (p && q) { r }\`, selama tidak ada \`else\`.`
+    },
+    {
+      petunjuk: 'Kedua suku sama-sama punya p. Keluarkan p dari kurung.',
+      jawab: `1. (p ∧ q) ∨ (p ∧ ¬q)
+2. p ∧ (q ∨ ¬q), **distributif** dibaca dari kanan ke kiri
+3. p ∧ B, hukum **komplemen**
+4. **p**, hukum **identitas**
+
+Artinya nilai q tidak berpengaruh. "Aku ikut kalau hujan, dan aku ikut kalau tidak hujan" sama dengan "aku ikut".`
+    },
+    {
+      petunjuk: 'Uraikan ↔ menjadi dua kemungkinan sama: sama-sama benar atau sama-sama salah.',
+      jawab: `1. ¬(p ↔ q)
+2. ¬((p → q) ∧ (q → p)), definisi biimplikasi
+3. ¬(p → q) ∨ ¬(q → p), De Morgan
+4. (p ∧ ¬q) ∨ (q ∧ ¬p), negasi implikasi
+
+Bentuk terakhir berkata: "p benar dan q salah, atau q benar dan p salah". Itu tepat arti **p ⊕ q**, yaitu nilainya berbeda.
+
+Periksa cepat: ↔ bernilai benar kalau nilainya sama. Lawannya, benar kalau nilainya berbeda, dan itu XOR.`
+    },
+    {
+      petunjuk: 'Ingat bahwa X sama dengan ¬¬X. Pasang negasi ganda di luar, lalu dorong satu ke dalam.',
+      jawab: `1. p → q
+2. ¬p ∨ q, definisi implikasi
+3. ¬¬(¬p ∨ q), negasi ganda
+4. ¬(¬¬p ∧ ¬q), De Morgan
+5. **¬(p ∧ ¬q)**, negasi ganda
+
+Dibaca: "tidak mungkin p terjadi sedangkan q tidak". Itu cara lain menyebut janji yang tidak dilanggar.
+
+Karena ∨, →, dan ↔ semuanya bisa ditulis dengan ¬ dan ∧, dua operator itu sudah cukup untuk semua ekspresi logika.`
+    },
+    {
+      petunjuk: 'Buang kedua implikasinya, lalu keluarkan ¬p dari kurung.',
+      jawab: `1. (p → q) ∧ (p → ¬q)
+2. (¬p ∨ q) ∧ (¬p ∨ ¬q), definisi implikasi
+3. ¬p ∨ (q ∧ ¬q), distributif
+4. ¬p ∨ S, komplemen
+5. **¬p**, identitas
+
+Artinya: "Kalau aku pergi, aku bawa payung. Kalau aku pergi, aku tidak bawa payung." Kedua janji itu hanya bisa ditepati bersama kalau **aku tidak pergi**.
+
+Ini inti dari bukti dengan kontradiksi: kalau suatu anggapan menghasilkan q dan juga ¬q, anggapannya pasti salah.`
+    },
+    {
+      petunjuk: 'De Morgan dulu untuk bagian kiri, lalu lihat apakah ada hukum penyerapan.',
+      jawab: `1. ¬(¬p ∧ q) ∨ (p ∧ q)
+2. (p ∨ ¬q) ∨ (p ∧ q), De Morgan dan negasi ganda
+3. ¬q ∨ (p ∨ (p ∧ q)), komutatif dan asosiatif
+4. ¬q ∨ p, **penyerapan**
+
+Hasilnya **p ∨ ¬q**.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+awal = lambda p, q: not (not p and q) or (p and q)
+akhir = lambda p, q: p or not q
+for p, q in product((True, False), repeat=2):
+    print(f"p={p!s:<5} q={q!s:<5}  awal={awal(p, q)!s:<5}  akhir={akhir(p, q)!s:<5}  {'cocok' if awal(p, q) == akhir(p, q) else 'BEDA'}")`,
+      keluaran: `p=True  q=True   awal=True   akhir=True   cocok
+p=True  q=False  awal=True   akhir=True   cocok
+p=False q=True   awal=False  akhir=False  cocok
+p=False q=False  awal=True   akhir=True   cocok`,
+      catatan: 'Tabelnya cocok di keempat baris. Selalu lakukan pemeriksaan ini, karena kesalahan tanda di tengah jalan tidak terlihat dari bentuk akhirnya.'
+    },
+    {
+      petunjuk: `Balik setiap perbandingan, dan tukar \`&&\` menjadi \`||\`.`,
+      jawab: `\`if (umur < 17 || !punyaKTP)\`
+
+- \`!(umur >= 17)\` menjadi \`umur < 17\`, bukan \`umur <= 17\`
+- \`&&\` menjadi \`||\`
+- \`punyaKTP\` menjadi \`!punyaKTP\`
+
+Sekarang syaratnya terbaca langsung: "di bawah 17 tahun, atau tidak punya KTP". Orang yang gagal salah satu saja sudah masuk ke cabang ini.`
+    },
+    {
+      petunjuk: 'Apa yang harus terjadi supaya "kopi dan gula ada" menjadi tidak benar?',
+      jawab: `Contoh penjelasan:
+
+"Ibu berkata: *di dapur ada kopi dan gula*. Kapan kalimat itu salah? Tidak perlu dua-duanya habis. Cukup **salah satu** yang habis. Jadi lawannya: *tidak ada kopi **atau** tidak ada gula*.
+
+Sekarang sebaliknya: *di dapur ada kopi atau teh*. Kapan itu salah? Satu habis belum cukup, karena yang lain masih ada. **Dua-duanya** harus habis. Jadi lawannya: *tidak ada kopi **dan** tidak ada teh*.
+
+Itu sebabnya operatornya bertukar. *Dan* mudah dirusak: satu saja cukup. *Atau* sulit dirusak: semuanya harus gagal."
+
+Kalau negasinya hanya dibagikan tanpa menukar operator, "tidak ada kopi dan tidak ada gula" akan melewatkan keadaan ketika yang habis cuma gula.`
+    }
   ]
 });
 
@@ -2476,6 +2906,106 @@ Cara menguji pemahamanmu sendiri: ambil satu kalimat "jika... maka..." dari cata
     'Tuliskan negasi dari "Jika saya lulus, maka saya traktir kamu". Petunjuk: hasilnya bukan implikasi lagi.',
     'Ambil tiga kalimat "jika... maka..." dari iklan atau berita, lalu periksa apakah kesimpulan yang ditarik memakai bentuk yang sah atau sesat pikir.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri kenapa "jika jalanan basah maka hujan" itu salah, sementara "jika jalanan tidak basah maka tidak hujan" itu benar.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Konvers menukar, invers menegasikan, kontraposisi melakukan keduanya.',
+      jawab: `| Bentuk | Kalimatnya | Nilai |
+|---|---|---|
+| Asal | jika habis dibagi 4 maka habis dibagi 2 | benar |
+| Konvers | jika habis dibagi 2 maka habis dibagi 4 | **salah**, contohnya 6 |
+| Invers | jika tidak habis dibagi 4 maka tidak habis dibagi 2 | **salah**, contohnya 6 |
+| Kontraposisi | jika tidak habis dibagi 2 maka tidak habis dibagi 4 | benar |
+
+Bilangan 6 menggugurkan konvers dan invers sekaligus. Itu bukan kebetulan: keduanya kontraposisi satu sama lain, jadi nilainya selalu sama.`
+    },
+    {
+      petunjuk: 'Empat kolom: p → q, q → p, ¬p → ¬q, ¬q → ¬p.',
+      jawab: `| p | q | asal | konvers | invers | kontraposisi |
+|---|---|---|---|---|---|
+| B | B | B | B | B | B |
+| B | S | S | B | B | S |
+| S | B | B | S | S | B |
+| S | S | B | B | B | B |
+
+Pasangan yang identik: **asal dengan kontraposisi**, dan **konvers dengan invers**.
+
+Kedua pasangan itu berbeda di dua baris tengah, yaitu saat p dan q tidak sama nilainya.`
+    },
+    {
+      petunjuk: 'Mulai dari ¬q → ¬p, lalu buang implikasinya.',
+      jawab: `1. ¬q → ¬p
+2. ¬(¬q) ∨ ¬p, **definisi implikasi**
+3. q ∨ ¬p, **negasi ganda**
+4. ¬p ∨ q, **komutatif**
+5. p → q, **definisi implikasi** dibaca balik
+
+Jadi kontraposisi selalu setara dengan pernyataan asalnya, apa pun isi p dan q.`
+    },
+    {
+      petunjuk: 'Cari orang yang memenuhi bagian depan konversnya, tetapi tidak memenuhi bagian belakangnya.',
+      jawab: `**Konversnya**: "Jika seseorang mahasiswa, maka ia mahasiswa Informatika."
+
+**Penyangkalnya**: seorang mahasiswa Kedokteran. Ia mahasiswa, tetapi bukan mahasiswa Informatika.
+
+Satu orang sudah cukup. Penyangkal untuk "jika A maka B" selalu berupa sesuatu yang A-nya benar dan B-nya salah.`
+    },
+    {
+      petunjuk: 'Tulis dulu bentuknya: p → q, lalu apa yang diketahui, lalu apa yang disimpulkan.',
+      jawab: `**(a) Menegaskan konsekuen.** Bentuknya: kucing → berekor, berekor, jadi kucing. Ini memakai konvers. Penyangkalnya: anjing juga berekor.
+
+**(b) Mengingkari anteseden.** Bentuknya: rajin → lulus, tidak rajin, jadi tidak lulus. Ini memakai invers. Penyangkalnya: orang yang tidak rajin tetapi sudah menguasai materinya bisa saja lulus.
+
+Keduanya sering terjadi karena kalimat "jika" sehari-hari terdengar seperti "jika dan hanya jika".`
+    },
+    {
+      petunjuk: 'Kontraposisinya: jika n genap maka n² genap.',
+      jawab: `**Bukti.** Andaikan n genap. Maka n = 2k untuk suatu bilangan bulat k.
+
+n² = (2k)² = 4k² = 2(2k²)
+
+Jadi n² genap. Terbukti "n genap → n² genap", dan itu setara dengan "n² ganjil → n ganjil".
+
+**Kenapa lebih mudah?** Kalau dibuktikan langsung, kita mulai dari n² = 2k + 1 dan harus menarik akarnya. √(2k + 1) tidak memberi petunjuk apa pun. Dengan kontraposisi, kita mulai dari n sendiri lalu mengkuadratkannya, dan itu jauh lebih mudah.
+
+Pakai cara ini kalau bagian belakangnya lebih sederhana daripada bagian depannya.`
+    },
+    {
+      petunjuk: 'Kapan tepatnya janji ini dilanggar?',
+      jawab: `**"Saya lulus dan saya tidak mentraktir kamu."**
+
+¬(p → q) = ¬(¬p ∨ q) = **p ∧ ¬q**
+
+Negasinya memakai "dan", bukan "jika". Yang membuktikan janji itu ingkar adalah satu kejadian nyata: lulus, lalu tidak mentraktir.
+
+"Jika saya lulus maka saya tidak traktir kamu" **bukan** negasinya. Kalau aku tidak lulus, kalimat itu dan kalimat aslinya sama-sama benar.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah kesimpulannya memakai asal, kontraposisi, konvers, atau invers?',
+      jawab: `Contoh karangan yang meniru gaya iklan:
+
+| Kalimat | Kesimpulan yang diharapkan | Sah? |
+|---|---|---|
+| "Orang sukses bangun pagi." | bangun pagi supaya sukses | tidak, konvers |
+| "Pakai produk ini dan kulitmu cerah." | tanpa produk ini kulitmu kusam | tidak, invers |
+| "Kalau servernya mati, situs tidak bisa dibuka." Situs bisa dibuka, jadi server hidup | server hidup | **ya**, kontraposisi |
+
+Iklan jarang mengucapkan kesimpulannya. Mereka menyebut yang benar, lalu membiarkanmu menarik konversnya sendiri. Jadi yang perlu diperiksa adalah kesimpulan **yang muncul di kepalamu**.`
+    },
+    {
+      petunjuk: 'Cari penyebab lain yang membuat jalanan basah.',
+      jawab: `Contoh penjelasan:
+
+"Kita sepakat: *kalau hujan, jalanan basah*.
+
+Aku lihat jalanan basah. Pasti hujan? Belum tentu. Bisa jadi ada yang menyiram, pipa bocor, atau mobil tangki lewat. Banyak jalan menuju basah.
+
+Sekarang aku lihat jalanan **kering**. Mungkinkah baru saja hujan? Tidak, karena kalau hujan, jalanan pasti basah. Padahal ini kering.
+
+Jadi akibat yang **ada** tidak menunjuk ke satu penyebab. Tetapi akibat yang **tidak ada** menyingkirkan penyebabnya."
+
+Ini juga cara mencari bug: "program lambat" belum tentu karena basis data, tetapi "kuerinya cepat" menyingkirkan basis data dari daftar tersangka.`
+    }
   ]
 });
 
@@ -3038,6 +3568,122 @@ Cara paling efektif menguasai topik ini: **kumpulkan sesat pikir dari kehidupan 
     'Diberikan premis `¬p ∨ q`, `q → r`, dan `p`. Kesimpulan apa yang bisa ditarik? Petunjuk: ubah premis pertama menjadi implikasi lebih dulu.',
     'Kumpulkan tiga contoh sesat pikir dari iklan, berita, atau media sosial. Tentukan jenisnya dan jelaskan cara membantahnya.',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri beda modus tollens dan menegaskan konsekuen. Pakai satu contoh nyata untuk masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Premis keduanya menegaskan bagian depan, atau mengingkari bagian belakang?',
+      jawab: `**(a) Modus ponens.** p → q, p, jadi q.
+
+**(b) Modus tollens.** p → q, ¬q, jadi ¬p.
+
+Keduanya sahih. Yang tidak sahih adalah dua bentuk lain yang mirip: menyimpulkan p dari q, dan menyimpulkan ¬q dari ¬p.`
+    },
+    {
+      petunjuk: 'Cari baris yang kedua premisnya benar, lalu lihat kesimpulannya.',
+      jawab: `| p | q | p → q | q | kesimpulan p |
+|---|---|---|---|---|
+| B | B | B | B | B |
+| B | S | S | S | B |
+| **S** | **B** | **B** | **B** | **S** |
+| S | S | B | S | S |
+
+**Tidak sahih.** Penyangkalnya baris ketiga: p salah, q benar. Kedua premisnya benar, tetapi kesimpulannya salah.
+
+Contohnya: "Kalau hujan, jalanan basah. Jalanan basah. Jadi hujan." Baris ketiga adalah jalanan yang basah karena disiram. Sesat pikir ini bernama **menegaskan konsekuen**.`
+    },
+    {
+      petunjuk: 'Bisa dengan modus ponens tiga kali, atau gabungkan dulu ketiga implikasinya.',
+      jawab: `**Cara 1:**
+
+1. a (premis)
+2. a → b (premis), jadi b, **modus ponens** dari 1
+3. b → c (premis), jadi c, **modus ponens** dari 2
+4. c → d (premis), jadi **d**, **modus ponens** dari 3
+
+**Cara 2:**
+
+1. a → b dan b → c, jadi a → c, **silogisme hipotetis**
+2. a → c dan c → d, jadi a → d, **silogisme hipotetis**
+3. a → d dan a, jadi **d**, **modus ponens**
+
+Cara 2 lebih berguna kalau a belum diketahui. Kamu tetap mendapat a → d.`
+    },
+    {
+      petunjuk: '"p atau q" di logika boleh berarti keduanya.',
+      jawab: `**Tidak sahih.** Penyangkalnya p = B dan q = B. Premis p ∨ q benar, premis p benar, tetapi kesimpulan ¬q salah.
+
+∨ bersifat **inklusif**: benar kalau salah satu atau kedua-duanya benar. Mengetahui p tidak memberi tahu apa pun tentang q.
+
+Contohnya: "Ia pandai atau rajin. Ia pandai. Jadi ia tidak rajin." Padahal orang bisa pandai sekaligus rajin.
+
+Yang sahih adalah **silogisme disjungtif**: p ∨ q, ¬p, jadi q. Yang diketahui harus bahwa salah satunya **salah**.`
+    },
+    {
+      petunjuk: 'Sahih berbicara tentang bentuknya. Benar berbicara tentang isinya.',
+      jawab: `**Sahih tetapi tidak benar:**
+
+- Semua burung bisa terbang.
+- Penguin adalah burung.
+- Jadi penguin bisa terbang.
+
+Bentuknya sempurna. Kesimpulannya salah karena premis pertamanya salah.
+
+**Premisnya benar tetapi tidak sahih:**
+
+- Semua kucing adalah hewan.
+- Anjing adalah hewan.
+- Jadi anjing adalah kucing.
+
+Kedua premisnya benar, tetapi kesimpulannya tidak mengikuti dari sana.
+
+Untuk membantah argumen ada dua jalan: tunjukkan premisnya salah, atau tunjukkan bentuknya tidak sahih. Sebutkan dengan jelas yang mana.`
+    },
+    {
+      petunjuk: 'Tulis bentuk p → q-nya, lalu lihat apa yang disimpulkan.',
+      jawab: `**(a) Menegaskan konsekuen.** Juara → rajin membaca. Andi rajin membaca, jadi juara. Banyak orang yang rajin membaca tanpa menjadi juara kelas.
+
+**(b) Mengingkari anteseden.** Makan teratur → tidak sakit maag. Tidak makan teratur, jadi sakit maag. Premisnya tidak berkata apa-apa tentang orang yang makannya tidak teratur. Bisa saja ia tetap sehat.
+
+Kesimpulan (b) mungkin saja benar secara medis. Yang salah adalah alasannya: kesimpulan itu tidak bisa ditarik **dari premis ini**.`
+    },
+    {
+      petunjuk: '¬p ∨ q sama dengan p → q.',
+      jawab: `1. ¬p ∨ q (premis), jadi p → q, **definisi implikasi**
+2. p (premis), jadi **q**, **modus ponens** dari 1
+3. q → r (premis), jadi **r**, **modus ponens** dari 2
+
+Kesimpulannya q dan **r**.
+
+Langkah pertama bisa juga tanpa mengubah bentuk: dari ¬p ∨ q dan p, silogisme disjungtif langsung memberi q.`
+    },
+    {
+      petunjuk: 'Cari kata "jadi", "maka", "terbukti", atau "makanya". Tulis bentuk argumennya.',
+      jawab: `Contoh karangan:
+
+| Kalimat | Jenis | Cara membantah |
+|---|---|---|
+| "Jutaan orang sudah beli, jadi pasti bagus." | banding ke orang banyak | tanyakan hasil ujinya, bukan jumlah pembelinya |
+| "Kamu tidak setuju? Berarti kamu mendukung lawan." | pilihan palsu | sebutkan pilihan ketiga |
+| "Sejak pakai jimat ini daganganku laris." | setelah itu, maka karena itu | tanyakan apa lagi yang berubah pada waktu yang sama |
+
+Bantah **alasannya**, bukan orangnya. "Kesimpulan itu belum mengikuti dari buktinya" lebih kuat daripada "kamu salah".
+
+Ingat juga: argumen yang sesat bisa punya kesimpulan yang kebetulan benar. Membantah alasannya tidak otomatis membuktikan kesimpulannya salah.`
+    },
+    {
+      petunjuk: 'Yang satu melihat akibatnya tidak ada. Yang lain melihat akibatnya ada.',
+      jawab: `Contoh penjelasan:
+
+"Aturannya: *kalau baterai habis, ponsel mati*.
+
+**Modus tollens**: ponselku menyala. Jadi baterainya tidak habis. Ini pasti benar, karena kalau habis, ponselnya sudah mati.
+
+**Menegaskan konsekuen**: ponselku mati. Jadi baterainya habis. Ini belum tentu. Bisa jadi kumatikan sendiri, atau rusak karena jatuh.
+
+Bedanya ada di apa yang kulihat. Kalau akibatnya **tidak ada**, penyebabnya pasti tidak ada. Kalau akibatnya **ada**, penyebabnya bisa macam-macam."
+
+Uji pendengarmu: minta mereka memberi contoh sendiri. Kalau contohnya tertukar, ulangi bagian "macam-macam penyebab".`
+    }
   ]
 });
 
@@ -3575,6 +4221,117 @@ Cara paling cepat menguasai topik ini kalau kamu sudah terbiasa Python: **anggap
     'Pada semesta kosong, tentukan nilai `∀x P(x)` dan `∃x P(x)`. Buktikan jawabanmu dengan `all([])` dan `any([])` di Python.',
     'Terjemahkan pernyataan matematika ini ke bahasa Indonesia: `∀x ∃y (y > x ∧ prima(y))`, dengan semesta bilangan asli. Apakah pernyataannya benar?',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri kenapa lawan dari "semua mahasiswa lulus" adalah "ada yang tidak lulus", bukan "semua tidak lulus".'
+  ],
+  kunci: [
+    {
+      petunjuk: '"Semua A adalah B" memakai →. "Ada A yang B" memakai ∧.',
+      jawab: `Misalkan M(x): x mahasiswa, R(x): x rajin, dan L(x): x malas.
+
+- (a) ∀x (M(x) → R(x))
+- (b) ∃x (M(x) ∧ ¬R(x))
+- (c) ¬∃x (M(x) ∧ L(x)), atau sama dengan ∀x (M(x) → ¬L(x))
+
+Perhatikan (a) dan (b) saling bernegasi. Kalau (b) benar, (a) pasti salah.`
+    },
+    {
+      petunjuk: 'Tukar ∀ dengan ∃, lalu negasikan bagian dalamnya.',
+      jawab: `- (a) ∃x (x ≤ 0)
+- (b) ∀x (x² ≠ 4)
+- (c) ∃x (M(x) ∧ ¬R(x))
+
+Pada (c), bagian dalamnya implikasi. Negasi dari M(x) → R(x) adalah M(x) ∧ ¬R(x), bukan M(x) → ¬R(x).
+
+Dibaca: "tidak semua mahasiswa rajin" berarti "**ada** mahasiswa yang tidak rajin".`
+    },
+    {
+      petunjuk: 'Cari satu nilai yang menggagalkannya di setiap semesta. Coba 0, 1, dan 1/2.',
+      jawab: `| Semesta | Nilai | Penyangkal |
+|---|---|---|
+| Bilangan asli | **salah** | x = 1, karena 1 > 1 salah |
+| Bilangan bulat | **salah** | x = 0 dan x = 1 |
+| Bilangan real | **salah** | x = 1/2, karena 1/4 > 1/2 salah |
+
+Ketiganya salah, tetapi banyaknya penyangkal berbeda. Di bilangan bulat hanya 0 dan 1. Di bilangan real, semua x dari 0 sampai 1 menggagalkannya.
+
+Kalau semestanya diganti menjadi "bilangan asli yang lebih besar dari 1", pernyataannya menjadi **benar**. Jadi nilai pernyataan berkuantor tidak bisa ditentukan sebelum semestanya disebutkan.`
+    },
+    {
+      petunjuk: 'Pada yang pertama, y boleh dipilih setelah x diketahui. Pada yang kedua, y harus dipilih lebih dulu.',
+      jawab: `**∀x ∃y (x + y = 0)**: untuk setiap x, ada pasangannya. **Benar**, pilih y = −x. Setiap x boleh punya y sendiri.
+
+**∃y ∀x (x + y = 0)**: ada **satu** y yang cocok untuk semua x. **Salah**. Kalau y = −3, ia cocok untuk x = 3, tetapi gagal untuk x = 4.
+
+Bandingkan dengan kalimat sehari-hari: "setiap orang punya ibu" dan "ada satu orang yang menjadi ibu semua orang". Hanya urutan kuantornya yang bertukar.`
+    },
+    {
+      petunjuk: 'Coba baca kalimatnya untuk sesuatu yang bukan A.',
+      jawab: `∀x (A(x) ∧ B(x)) berarti "**semua hal** di semesta ini adalah A dan sekaligus B".
+
+Ambil semesta manusia dengan kalimat "semua dokter pernah kuliah". Kalau ditulis ∀x (Dokter(x) ∧ Kuliah(x)), artinya "setiap manusia adalah dokter dan pernah kuliah". Satu petani saja sudah membuatnya salah.
+
+Dengan →, seorang petani tidak menjadi masalah. Dokter(petani) salah, sehingga implikasinya benar dengan sendirinya. Yang diperiksa hanya para dokter.
+
+Kebalikannya juga berlaku. "Ada dokter yang kaya" harus memakai ∧. Kalau ditulis ∃x (Dokter(x) → Kaya(x)), satu petani sudah membuatnya benar.`
+    },
+    {
+      petunjuk: 'Coba pada banyak daftar, termasuk daftar kosong.',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+syarat = lambda x: x > 0
+diperiksa = 0
+for panjang in range(5):
+    for d in product((-1, 0, 1, 2), repeat=panjang):
+        assert (not all(syarat(x) for x in d)) == any(not syarat(x) for x in d)
+        diperiksa += 1
+print(diperiksa, "daftar diperiksa, semuanya sama")
+
+for d in ([1, 2], [1, -1], []):
+    print(d, " not all:", not all(syarat(x) for x in d), " any not:", any(not syarat(x) for x in d))`,
+      keluaran: `341 daftar diperiksa, semuanya sama
+[1, 2]  not all: False  any not: False
+[1, -1]  not all: True  any not: True
+[]  not all: False  any not: False`,
+      catatan: `Yang diperiksa adalah **De Morgan untuk kuantor**: ¬∀x P(x) setara dengan ∃x ¬P(x).
+
+\`all\` adalah ∀ dan \`any\` adalah ∃. Pemeriksaan pada ratusan daftar ini mendukung aturannya, tetapi yang membuktikannya untuk semua daftar adalah penalaran: "tidak semuanya lolos" memang berarti "ada yang tidak lolos".`
+    },
+    {
+      petunjuk: 'Adakah unsur yang bisa menggagalkan ∀? Adakah unsur yang bisa memenuhi ∃?',
+      bahasa: 'python',
+      kode: `print("all([]) =", all([]))
+print("any([]) =", any([]))`,
+      keluaran: `all([]) = True
+any([]) = False`,
+      catatan: `- ∀x P(x) pada semesta kosong bernilai **benar**. Tidak ada satu pun unsur yang melanggarnya.
+- ∃x P(x) pada semesta kosong bernilai **salah**. Tidak ada satu pun unsur yang bisa ditunjuk.
+
+Hati-hati di kode. \`if all(n >= 60 for n in nilai): print("semua lulus")\` akan mencetak "semua lulus" untuk kelas tanpa murid. Kalau itu tidak diinginkan, tulis \`if nilai and all(...)\`.`
+    },
+    {
+      petunjuk: 'Baca dari kiri: untuk setiap x, ada y yang …',
+      jawab: `**"Untuk setiap bilangan asli, ada bilangan prima yang lebih besar darinya."** Atau lebih singkat: bilangan prima tidak ada habisnya.
+
+Pernyataannya **benar**. Euclid membuktikannya begini:
+
+1. Ambil sembarang x. Hitung N = (1 × 2 × 3 × … × x) + 1.
+2. N dibagi 2, 3, …, sampai x selalu bersisa 1. Jadi tidak ada satu pun dari mereka yang membagi N.
+3. N punya paling sedikit satu faktor prima. Faktor itu tidak mungkin ≤ x, jadi pasti lebih besar dari x.
+
+Kalau urutan kuantornya dibalik, ∃y ∀x (y > x ∧ prima(y)), artinya "ada prima yang lebih besar dari semua bilangan". Itu salah.`
+    },
+    {
+      petunjuk: 'Bayangkan 30 orang, dan hanya satu yang tidak lulus.',
+      jawab: `Contoh penjelasan:
+
+"Kelasku berisi 30 orang. Aku berkata: *semua lulus*. Ternyata Budi tidak lulus, sedangkan 29 lainnya lulus.
+
+Apakah kalimatku salah? Ya, sudah salah. Apakah *semua tidak lulus*? Jelas tidak, 29 orang lulus.
+
+Jadi untuk membuat *semua lulus* salah, cukup **satu** orang. Karena itu lawannya adalah *ada yang tidak lulus*.
+
+*Semua lulus* dan *semua tidak lulus* bukan lawan, tetapi dua ujung yang berjauhan. Di antara keduanya masih ada keadaan sebagian lulus, dan di situ kedua kalimat itu sama-sama salah."`
+    }
   ]
 });
 
@@ -4327,6 +5084,142 @@ Dan karena Python punya tipe \`set\` bawaan dengan operator yang mirip notasi ma
     'Terjemahkan tiap operasi himpunan ke operator logika yang sesuai, lalu tuliskan hukum logika pasangannya untuk `A ∩ (B ∪ C) = (A∩B) ∪ (A∩C)`.',
     'Kerjakan soal nomor 1 secara manual, lalu periksa jawabanmu dengan tipe `set` di Python. Kalau berbeda, telusuri operasi mana yang keliru.',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri kenapa `|A ∪ B|` tidak sama dengan `|A| + |B|`, memakai contoh pendataan anggota organisasi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kerjakan irisan dulu. Hasilnya membantu hampir semua yang lain.',
+      jawab: `| Operasi | Hasil |
+|---|---|
+| A ∩ B | {4, 5} |
+| A ∪ B | {1, 2, 3, 4, 5, 6, 7} |
+| Aᶜ | {6, 7, 8, 9, 10} |
+| A − B | {1, 2, 3} |
+| B − A | {6, 7} |
+| A ⊕ B | {1, 2, 3, 6, 7} |
+
+Aᶜ bergantung pada S. Kalau S diganti menjadi {1, …, 20}, isi Aᶜ berubah, sedangkan lima yang lain tetap.`
+    },
+    {
+      petunjuk: 'Hitung |A|, |B|, dan irisannya, lalu bandingkan dengan |A ∪ B|.',
+      jawab: `|A| = 5, |B| = 4, |A ∩ B| = 2.
+
+5 + 4 − 2 = **7**, dan A ∪ B memang berisi 7 unsur.
+
+Irisannya dikurangi karena 4 dan 5 terhitung dua kali: sekali saat menghitung A, sekali saat menghitung B. Padahal di gabungan keduanya hanya muncul sekali.
+
+Kalau irisannya kosong, rumusnya menjadi |A| + |B| saja.`
+    },
+    {
+      petunjuk: 'Arsir kedua bulan sabitnya, biarkan bagian tengahnya kosong.',
+      jawab: `Gambarnya: dua lingkaran yang bertumpang tindih. Yang diarsir adalah bagian **kiri** (hanya A) dan bagian **kanan** (hanya B). Bagian tengah dibiarkan kosong.
+
+- **(A ∪ B) − (A ∩ B)**: arsir semuanya, lalu hapus bagian tengah.
+- **(A − B) ∪ (B − A)**: arsir bagian kiri, lalu arsir bagian kanan.
+
+Keduanya sampai di gambar yang sama.
+
+Dengan angka dari soal nomor 1: {1, …, 7} − {4, 5} = {1, 2, 3, 6, 7}, dan {1, 2, 3} ∪ {6, 7} = {1, 2, 3, 6, 7}.`
+    },
+    {
+      petunjuk: 'Untuk cara kedua, terjemahkan ∪ menjadi "atau" dan komplemen menjadi "tidak".',
+      jawab: `**Dengan diagram Venn.** Ruas kiri: arsir semua yang di luar kedua lingkaran. Ruas kanan: Aᶜ adalah semua yang di luar A, Bᶜ semua yang di luar B, dan irisannya adalah yang di luar keduanya. Daerahnya sama.
+
+**Dengan definisi keanggotaan.** Ambil sembarang x.
+
+1. x ∈ (A ∪ B)ᶜ
+2. ¬(x ∈ A ∪ B), definisi komplemen
+3. ¬(x ∈ A ∨ x ∈ B), definisi gabungan
+4. x ∉ A ∧ x ∉ B, De Morgan pada logika
+5. x ∈ Aᶜ ∧ x ∈ Bᶜ, definisi komplemen
+6. x ∈ Aᶜ ∩ Bᶜ, definisi irisan
+
+Setiap langkah berlaku dua arah, jadi kedua himpunan punya anggota yang sama persis.
+
+Diagram Venn membantu **melihat**. Cara kedua yang **membuktikan**.`
+    },
+    {
+      petunjuk: '{∅} adalah kotak yang berisi kotak kosong. Apakah kotak luarnya kosong?',
+      jawab: `- (a) |∅| = **0**
+- (b) |{∅}| = **1**, karena berisi satu unsur, yaitu himpunan kosong
+- (c) |{1, 2, 2, 3, 3, 3}| = **3**, karena himpunan tidak menghitung unsur kembar
+- (d) |A × B| = 3 × 4 = **12**
+
+Di kode: \`len([])\` adalah 0, sedangkan \`len([[]])\` adalah 1. Bedanya sama dengan (a) dan (b).`
+    },
+    {
+      petunjuk: 'Ambil setiap unsur himpunan pertama, pasangkan dengan semua unsur himpunan kedua.',
+      jawab: `**X × Y** = {(a,1), (a,2), (a,3), (b,1), (b,2), (b,3)}
+
+**Y × X** = {(1,a), (1,b), (2,a), (2,b), (3,a), (3,b)}
+
+Keduanya berisi 6 pasangan, tetapi pasangannya berbeda. Pada pasangan terurut, letak menentukan arti: (a, 1) ≠ (1, a).
+
+Bayangkan X nama kolom dan Y nomor baris. Pasangan (kolom, baris) dan (baris, kolom) menunjuk hal yang sama hanya kalau semua orang sepakat urutannya.`
+    },
+    {
+      petunjuk: 'Untuk setiap huruf ada dua pilihan: ikut atau tidak ikut.',
+      jawab: `Ada **8**:
+
+- tanpa unsur: ∅
+- satu unsur: {p}, {q}, {r}
+- dua unsur: {p, q}, {p, r}, {q, r}
+- tiga unsur: {p, q, r}
+
+Setiap unsur punya dua pilihan, ikut atau tidak. Tiga unsur memberi 2 × 2 × 2 = 2³ = 8. Untuk n unsur, 2ⁿ.
+
+Yang sering terlupa: ∅ dan himpunan itu sendiri juga termasuk himpunan bagian.`
+    },
+    {
+      petunjuk: 'x ∈ A menjadi p, x ∈ B menjadi q, x ∈ C menjadi r.',
+      jawab: `| Himpunan | Logika |
+|---|---|
+| ∩ | ∧ |
+| ∪ | ∨ |
+| komplemen | ¬ |
+| ⊆ | → |
+| = | ↔ |
+| ⊕ | ⊕ (XOR) |
+| S (semesta) | benar |
+| ∅ | salah |
+
+A ∩ (B ∪ C) = (A ∩ B) ∪ (A ∩ C) menjadi
+
+**p ∧ (q ∨ r) ≡ (p ∧ q) ∨ (p ∧ r)**, yaitu hukum distributif.
+
+Jadi hukum himpunan tidak perlu dihafal ulang. Setiap hukum logika sudah punya pasangannya.`
+    },
+    {
+      petunjuk: `Operatornya \`&\`, \`|\`, \`-\`, dan \`^\`. Komplemen ditulis \`S - A\`.`,
+      bahasa: 'python',
+      kode: `S = set(range(1, 11))
+A, B = {1, 2, 3, 4, 5}, {4, 5, 6, 7}
+for nama, hasil in (("A irisan B", A & B), ("A gabung B", A | B), ("komplemen A", S - A),
+                    ("A - B", A - B), ("B - A", B - A), ("beda setangkup", A ^ B)):
+    print(f"{nama:<15} {sorted(hasil)}")`,
+      keluaran: `A irisan B      [4, 5]
+A gabung B      [1, 2, 3, 4, 5, 6, 7]
+komplemen A     [6, 7, 8, 9, 10]
+A - B           [1, 2, 3]
+B - A           [6, 7]
+beda setangkup  [1, 2, 3, 6, 7]`,
+      catatan: `Semuanya cocok dengan jawaban manual di soal nomor 1.
+
+Kalau jawabanmu berbeda, biasanya karena dua hal: A − B tertukar dengan B − A, atau komplemen dihitung tanpa melihat S.`
+    },
+    {
+      petunjuk: 'Pakai dua organisasi kampus dengan beberapa orang yang ikut keduanya.',
+      jawab: `Contoh penjelasan:
+
+"Himpunan mahasiswa punya 30 anggota, klub robotik punya 20 anggota. Berapa nasi kotak yang harus dipesan untuk acara bersama? Kalau kita jawab 50, akan ada sisa.
+
+Kenapa? Ternyata 8 orang ikut keduanya. Nama mereka ada di daftar pertama **dan** di daftar kedua. Kita memesan dua kotak untuk orang yang sama.
+
+Jadi yang benar 30 + 20 − 8 = 42.
+
+Kita mengurangi 8 **sekali** saja, bukan dua kali. Mereka tetap datang dan tetap makan satu kotak. Yang dibuang cuma hitungan yang kembar."
+
+Di basis data, inilah beda \`COUNT(*)\` dengan \`COUNT(DISTINCT id_anggota)\`.`
+    }
   ]
 });
 
@@ -4598,5 +5491,86 @@ Ia tidak menebak pelakunya. Ia berkata, "Anggap si koki **tidak** bersalah," lal
     'Buktikan dengan resolusi: p ∨ q, p → r, q → r, maka r.',
     'Kenapa DNF mudah diperiksa bisa dipenuhi atau tidak, sedangkan CNF sulit?',
     'Tulis "jika lapar dan punya uang maka beli makan" sebagai klausa Horn dan sebagai aturan Prolog.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Buang implikasinya, lalu sebarkan ∨ ke dalam ∧.',
+      jawab: `1. p → (q ∧ r)
+2. ¬p ∨ (q ∧ r), definisi implikasi
+3. **(¬p ∨ q) ∧ (¬p ∨ r)**, distributif`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+awal = lambda p, q, r: not p or (q and r)
+cnf = lambda p, q, r: (not p or q) and (not p or r)
+semua = list(product((True, False), repeat=3))
+print("cocok di", sum(awal(*v) == cnf(*v) for v in semua), "dari", len(semua), "baris")`,
+      keluaran: 'cocok di 8 dari 8 baris',
+      catatan: 'CNF-nya punya dua klausa. Dibaca: "jika p maka q, **dan** jika p maka r". Itu memang arti kalimat asalnya.'
+    },
+    {
+      petunjuk: 'DNF diambil dari baris yang bernilai benar. CNF diambil dari baris yang bernilai salah.',
+      jawab: `| p | q | p ⊕ q |
+|---|---|---|
+| B | B | S |
+| B | S | B |
+| S | B | B |
+| S | S | S |
+
+**DNF**, dari dua baris yang benar: (p ∧ ¬q) ∨ (¬p ∧ q)
+
+**CNF**, dari dua baris yang salah, dengan setiap hurufnya dibalik:
+
+- baris B B memberi (¬p ∨ ¬q)
+- baris S S memberi (p ∨ q)
+
+Jadi **(p ∨ q) ∧ (¬p ∨ ¬q)**. Dibaca: "paling sedikit satu benar, dan tidak keduanya".`
+    },
+    {
+      petunjuk: 'Negasikan kesimpulannya, lalu cari klausa kosong.',
+      jawab: `Ubah semuanya menjadi klausa:
+
+1. p ∨ q
+2. ¬p ∨ r, dari p → r
+3. ¬q ∨ r, dari q → r
+4. ¬r, **negasi kesimpulan**
+
+Resolusinya:
+
+5. ¬p, dari 2 dan 4
+6. ¬q, dari 3 dan 4
+7. q, dari 1 dan 5
+8. **klausa kosong**, dari 6 dan 7
+
+Kita mendapat pertentangan, jadi anggapan ¬r salah. Terbukti **r**.
+
+Ini namanya bukti per kasus: ada dua kemungkinan, dan keduanya berakhir di r.`
+    },
+    {
+      petunjuk: 'Di DNF, satu suku saja yang bisa benar sudah cukup. Di CNF, semua klausa harus benar bersamaan.',
+      jawab: `**DNF** adalah gabungan ATAU: (p ∧ ¬q) ∨ (q ∧ r) ∨ … Ia bisa dipenuhi kalau **satu** suku saja bisa dipenuhi. Sebuah suku bisa dipenuhi asalkan tidak memuat huruf bersama negasinya, seperti p ∧ ¬p. Cukup satu kali jalan.
+
+**CNF** adalah gabungan DAN: (p ∨ q) ∧ (¬p ∨ r) ∧ … **Semua** klausa harus benar bersamaan. Memilih p untuk memuaskan klausa pertama bisa merusak klausa kedua. Pilihannya saling memengaruhi, dan belum ada cara cepat yang diketahui untuk semua kasus. Inilah persoalan **SAT**, yang termasuk NP-lengkap.
+
+Kalau begitu, kenapa tidak mengubah CNF ke DNF saja? Karena ukurannya bisa meledak: n klausa berisi dua huruf bisa menjadi 2ⁿ suku. Kesulitannya hanya berpindah tempat.`
+    },
+    {
+      petunjuk: 'Klausa Horn punya paling banyak satu huruf tanpa negasi.',
+      jawab: `**Klausa Horn:** ¬lapar ∨ ¬punya_uang ∨ beli_makan
+
+Asalnya: (lapar ∧ punya_uang) → beli_makan = ¬(lapar ∧ punya_uang) ∨ beli_makan. Huruf tanpa negasi hanya satu, jadi termasuk Horn.
+
+**Aturan Prolog:** \`beli_makan :- lapar, punya_uang.\`
+
+Tanda \`:-\` dibaca "kalau", dan koma dibaca "dan". Arahnya terbalik dari kalimat biasa: kesimpulannya ditulis di depan.
+
+Lengkap dengan faktanya:
+
+- \`lapar.\`
+- \`punya_uang.\`
+- \`?- beli_makan.\` dijawab \`true\`
+
+Kalimat "jika lapar maka beli makan **atau** masak" bukan Horn, karena punya dua huruf tanpa negasi.`
+    }
   ]
 });

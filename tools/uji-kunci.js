@@ -1,7 +1,7 @@
 /* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript) dan
    membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
    ditulis dan tidak diulang di sini karena butuh server MySQL. Bash juga
-   dilewati.
+   dilewati, begitu juga contoh HTML dan CSS yang tidak punya keluaran teks.
    Program yang hasilnya memang berubah tiap dijalankan diberi field berubah:
    'urutan' (hanya urutan barisnya), atau regex untuk bagian yang berubah.
    Semua kode berjalan di folder sementara, jadi berkas yang ditulisnya tidak
@@ -55,7 +55,7 @@ async function uji({ nama, k, berkas }) {
   await Promise.all(Array.from({ length: Math.max(2, os.cpus().length >> 1) }, async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   salah.forEach(s => console.log('! ' + s));
-  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, dan yang bertanda belum dijalankan).');
+  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, HTML, CSS, dan yang bertanda belum dijalankan).');
   console.log(salah.length ? 'GAGAL: ' + salah.length : 'BERSIH');
   process.exit(salah.length ? 1 : 0);
 })();
