@@ -685,6 +685,186 @@ Kalau dari sepuluh bagian yang kamu periksa ada satu yang bermasalah, kesimpulan
     'Susun lima bukti yang bisa kamu peroleh untuk satu kriteria, lalu urutkan dari yang paling kuat dan jelaskan alasan urutannya.',
     'Ambil satu log sistem yang bisa kamu akses, lalu tentukan siapa saja yang bisa mengubahnya dan apakah perubahannya tercatat.',
     'Tulis satu temuan lengkap dengan lima bagian kriteria, kondisi, sebab, akibat, dan saran, lalu periksa apakah bagian sebabnya benar-benar menjelaskan penyebabnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap kriteria, bayangkan bukti yang membuatmu harus menulis "tidak sesuai". Kalau tidak ada, itu harapan.',
+      jawab: `**Contoh, aplikasi peminjaman ruang:**
+
+| Kriteria | Kapan dinyatakan gagal? |
+|---|---|
+| Setiap peminjaman yang disetujui mencatat siapa yang menyetujui dan kapan | ada satu baris yang kolomnya kosong |
+| Akun pengurus lama dinonaktifkan paling lambat 7 hari setelah pergantian | ada akun yang masih aktif di hari ke-8 |
+| Cadangan dibuat setiap hari dan dipulihkan sebagai percobaan minimal sekali per 3 bulan | ada hari tanpa berkas, atau tidak ada catatan percobaan |
+| Kata sandi disimpan sebagai hash bcrypt atau argon2 | isi kolomnya tidak diawali \`$2\` atau \`$argon2\` |
+| Anggota biasa tidak bisa membuka data peminjam lain | halamannya terbuka saat dicoba dengan akun anggota |
+
+**Bandingkan dengan harapan:** "sistemnya aman", "datanya terjaga". Tidak ada temuan yang bisa membantahnya.`
+    },
+    {
+      petunjuk: 'DR = AR / (IR × CR).',
+      jawab: `**Prosesnya:** mengubah nilai di sistem akademik.
+
+- **IR = 0,8.** Ada yang diuntungkan kalau nilainya diubah, dan prosesnya melibatkan banyak orang.
+- **CR = 0,5.** Ada hak akses per dosen, tetapi catatan perubahannya jarang diperiksa.
+
+DR = 0,05 / (0,8 × 0,5) = 0,05 / 0,4 = **0,125**
+
+Artinya auditor hanya boleh punya peluang 12,5% untuk melewatkan kesalahan yang ada, atau dengan kata lain ujinya harus bisa menemukan 87,5%-nya.
+
+IR dan CR adalah **taksiran**, jadi tuliskan alasannya. Angka tanpa alasan tidak bisa diperiksa orang lain.`
+    },
+    {
+      petunjuk: 'Ukuran sampelnya sebanding dengan −ln(DR). Bandingkan keduanya.',
+      bahasa: 'python',
+      kode: `from math import ceil, log
+AR, IR, TOLERANSI = 0.05, 0.8, 0.05
+for nama, cr in (("kendali kuat", 0.2), ("kendali lemah", 0.9)):
+    dr = AR / (IR * cr)
+    print(f"{nama:<14} CR {cr}: DR {dr:.3f}, sampel {ceil(-log(dr) / TOLERANSI)}")`,
+      keluaran: `kendali kuat   CR 0.2: DR 0.312, sampel 24
+kendali lemah  CR 0.9: DR 0.069, sampel 54`,
+      catatan: `Dari kendali kuat ke kendali lemah, DR yang boleh turun dari 31% ke 7%, dan sampelnya menjadi sekitar **2,2 kali lipat**.
+
+DR-nya turun 4,5 kali, tetapi sampelnya hanya naik 2,2 kali. Sebabnya, sampel bertambah menurut **logaritma** dari DR.
+
+Penambahan sampel bukan satu-satunya akibat. Di tempat yang kendalinya lemah, jenis ujinya juga berubah: dari menguji kendalinya menjadi memeriksa transaksinya langsung.`
+    },
+    {
+      petunjuk: 'n = −ln(1 − keyakinan) / toleransi, dibulatkan ke atas.',
+      bahasa: 'python',
+      kode: `from math import ceil, log
+sebelum = None
+for k in (0.90, 0.95, 0.99, 0.999):
+    n = ceil(-log(1 - k) / 0.05)
+    print(f"{100 * k:g}%  n = {n}" + (f"  (+{n - sebelum})" if sebelum else ""))
+    sebelum = n`,
+      keluaran: `90%  n = 47
+95%  n = 60  (+13)
+99%  n = 93  (+33)
+99.9%  n = 139  (+46)`,
+      catatan: `**Kenapa tidak lurus:** yang menentukan bukan keyakinannya, melainkan **sisa keraguannya**.
+
+| Keyakinan | Sisa keraguan |
+|---|---|
+| 90% | 10% |
+| 95% | 5% (setengahnya) |
+| 99% | 1% (sepersepuluhnya) |
+
+Dari 90% ke 99% terlihat seperti naik 9 angka, padahal keraguannya dipotong menjadi sepersepuluh. Setiap pemotongan sepersepuluh membutuhkan tambahan sampel yang **sama banyaknya**, sekitar 46. Karena itu keyakinan 100% tidak pernah tercapai lewat sampel.`
+    },
+    {
+      petunjuk: 'Mencicipi sup: apakah sendoknya harus lebih besar kalau pancinya lebih besar?',
+      jawab: `**Karena yang diukur adalah proporsi, dan setiap pengambilan membawa informasi yang sama.**
+
+Kalau 5% transaksinya salah, peluang satu sampel acak mengenai yang salah adalah 5%, entah populasinya 10.000 atau 10 juta. Peluang 60 sampel semuanya meleset adalah 0,95 pangkat 60, dan ukuran populasinya **tidak muncul** di rumus itu.
+
+Syaratnya sampelnya benar-benar **acak**. Kalau yang diambil 60 transaksi terbaru, tidak ada ukuran sampel yang bisa memperbaikinya.
+
+**Pengecualiannya:** kalau populasinya kecil, misalnya 100 transaksi, mengambil 60 berarti sudah memeriksa lebih dari separuhnya. Di sini ada koreksi yang membuat sampelnya boleh lebih kecil.`
+    },
+    {
+      petunjuk: 'Catat: populasinya apa, dari mana, berapa barisnya, benih acaknya, dan cara mengambilnya.',
+      bahasa: 'python',
+      kode: `import random
+populasi = [f"PJM-{i:04d}" for i in range(1, 421)]       # 420 peminjaman, urut nomor
+BENIH = 20261229
+sampel = sorted(random.Random(BENIH).sample(populasi, 20))
+print(len(populasi), "baris, benih", BENIH)
+for i in range(0, 20, 5):
+    print("  ".join(sampel[i:i + 5]))
+print("diulang sama:", sampel == sorted(random.Random(BENIH).sample(populasi, 20)))`,
+      keluaran: `420 baris, benih 20261229
+PJM-0016  PJM-0028  PJM-0039  PJM-0063  PJM-0092
+PJM-0096  PJM-0098  PJM-0116  PJM-0184  PJM-0243
+PJM-0252  PJM-0269  PJM-0290  PJM-0294  PJM-0326
+PJM-0339  PJM-0346  PJM-0349  PJM-0364  PJM-0410
+diulang sama: True`,
+      catatan: `**Catatan yang membuatnya bisa diulang:**
+
+- **Populasi:** peminjaman berstatus "selesai", 1 Juli sampai 31 Desember 2026, 420 baris, diurutkan menurut nomor
+- **Diambil:** 29 Desember 2026, dengan kueri yang disimpan di lampiran
+- **Cara:** \`random.Random(20261229).sample\`, Python 3
+- **Yang tidak ditemukan** tetap dicatat. Jangan diganti dengan sampel lain, karena dokumen yang hilang itu sendiri adalah temuan
+
+Tanpa benih, orang lain hanya bisa percaya kepadamu. Dengan benih, mereka bisa memeriksanya.`
+    },
+    {
+      petunjuk: 'Proyeksi = salah / 60 × 12.000. Untuk nol temuan, tanyakan juga batas atasnya.',
+      bahasa: 'python',
+      kode: `from math import comb
+def batas_atas(salah, n=60, yakin=0.95):
+    lo, hi = 0.0, 1.0
+    for _ in range(60):
+        p = (lo + hi) / 2
+        lolos = sum(comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(salah + 1))
+        lo, hi = (p, hi) if lolos > 1 - yakin else (lo, p)
+    return p
+for s in range(4):
+    print(f"{s} salah: taksiran {s / 60 * 12000:4.0f} transaksi, paling banyak {batas_atas(s) * 12000:5.0f} (yakin 95%)")`,
+      keluaran: `0 salah: taksiran    0 transaksi, paling banyak   584 (yakin 95%)
+1 salah: taksiran  200 transaksi, paling banyak   920 (yakin 95%)
+2 salah: taksiran  400 transaksi, paling banyak  1215 (yakin 95%)
+3 salah: taksiran  600 transaksi, paling banyak  1490 (yakin 95%)`,
+      catatan: `**Perhatikan baris pertama.** Nol temuan tidak berarti nol masalah. Yang bisa dikatakan: "dengan keyakinan 95%, transaksi yang salah tidak lebih dari sekitar 5%", yaitu hampir 600 transaksi.
+
+Taksirannya juga hanya titik tengah. Satu kesalahan menaksir 200, tetapi kenyataannya bisa mencapai lebih dari 900.`
+    },
+    {
+      petunjuk: 'Siapa yang membuatnya, siapa yang bisa mengubahnya, dan apakah kamu melihatnya sendiri?',
+      jawab: `**Kriterianya:** cadangan dibuat setiap hari dan bisa dipulihkan. Dari yang paling kuat:
+
+1. **Menyaksikan sendiri** satu cadangan dipulihkan ke komputer lain, lalu jumlah barisnya dicocokkan. Tidak ada perantara.
+2. **Catatan dari penyedia penyimpanan** tentang berkas yang diterima setiap malam. Dari pihak luar.
+3. **Log pencadangan** di peladen yang tidak bisa diubah pengelolanya.
+4. **Lembar periksa** yang diisi petugas setiap pagi. Dokumen internal, dan bisa diisi sekaligus di akhir bulan.
+5. **Pernyataan admin**: "tenang, setiap malam jalan kok."
+
+Kalau log di nomor 3 bisa disunting orang yang bertugas mencadangkan, ia turun ke tingkat nomor 4.
+
+Yang lemah tetap berguna sebagai **petunjuk**: pernyataan admin memberi tahu di mana harus mencari.`
+    },
+    {
+      petunjuk: 'Lihat pemilik dan izinnya. Siapa yang punya hak tulis? Apa yang tercatat kalau berkasnya disunting?',
+      bahasa: 'bash',
+      kode: `mkdir -p uji-log && cd uji-log
+printf '08:01 masuk rina\\n08:07 hapus-data budi\\n08:09 keluar budi\\n' > akses.log
+sha256sum akses.log > akses.sha256
+periksa() { sha256sum -c akses.sha256 >/dev/null 2>&1 && echo cocok || echo berubah; }
+echo "sebelum: $(wc -l < akses.log) baris, $(periksa)"
+sed -i '/hapus-data/d' akses.log
+echo "sesudah: $(wc -l < akses.log) baris, $(periksa)"
+cat akses.log`,
+      keluaran: `sebelum: 3 baris, cocok
+sesudah: 2 baris, berubah
+08:01 masuk rina
+08:09 keluar budi`,
+      catatan: `Satu baris hilang tanpa meninggalkan jejak apa pun di berkasnya. Yang menunjukkan perubahannya hanya **sidik jari yang disimpan sebelumnya**.
+
+**Pertanyaan untuk log milikmu:**
+
+- akun apa saja yang punya hak tulis? Biasanya: akun aplikasinya sendiri, dan setiap orang yang bisa \`sudo\`
+- apakah sidik jarinya disimpan di **tempat lain** yang tidak bisa dijangkau orang yang sama?
+- apakah ada salinan yang dikirim ke mesin lain saat kejadiannya berlangsung?
+
+Kalau jawabannya "bisa diubah dan tidak tercatat", tulis itu sebagai temuan, dan anggap lognya setara dokumen internal.`
+    },
+    {
+      petunjuk: 'Uji bagian sebab dengan bertanya "kenapa?" sekali lagi.',
+      jawab: `**Temuan: pengurus lama masih bisa menyetujui peminjaman**
+
+| Bagian | Isi |
+|---|---|
+| Kriteria | akun pengurus dinonaktifkan paling lambat 7 hari setelah pergantian (aturan himpunan pasal akses) |
+| Kondisi | 3 dari 11 akun pengurus lama masih aktif 74 hari setelah pergantian; satu di antaranya menyetujui 2 peminjaman |
+| Sebab | daftar serah terima jabatan tidak memuat butir akun, dan pengelola aplikasi tidak diberi tahu saat pengurus berganti |
+| Akibat | orang yang tidak lagi berwenang bisa menyetujui dan melihat nomor telepon peminjam |
+| Saran | tambahkan butir "akun lama dinonaktifkan" yang ditandatangani di berita acara serah terima; akun pengurus kedaluwarsa otomatis setiap akhir masa jabatan |
+
+**Memeriksa sebabnya:** kalau tertulis "karena akunnya belum dinonaktifkan", itu hanya mengulang kondisinya. "Pengurus lalai" juga bukan sebab, karena sarannya hanya bisa berupa "lebih teliti".
+
+Sebab yang baik langsung menunjuk ke sesuatu yang bisa diubah.`
+    }
   ]
 });
 
@@ -694,7 +874,7 @@ TOPICS.push({
   judul: 'Pengendalian Internal & Pengendalian Aplikasi',
   kategori: 'audit',
   tag: ['pengendalian internal', 'preventif detektif korektif', 'general control', 'application control', 'check digit', 'pemisahan tugas'],
-  ringkas: 'NIK yang beda satu angka lolos semua uji format — yang menangkapnya cuma check digit.',
+  ringkas: 'Nomor yang beda satu angka lolos semua uji format — yang menangkapnya cuma check digit.',
 
   fungsi: `**Merancang dan menguji kendali yang benar-benar menahan sesuatu, bukan yang cuma tertulis di prosedur.**
 
@@ -708,7 +888,7 @@ Terpakai di:
 
 Yang paling langsung berguna bagi programmer: **validasi di peramban bukan kendali.** Ia bisa dilewati sepenuhnya oleh siapa pun yang mengirim permintaan langsung ke peladen. Auditor yang menerima "sudah divalidasi di form" sebagai bukti sedang menerima bukti yang salah — dan pengembang yang menyerahkannya sedang mengira sistemnya terlindungi.
 
-Dan satu teknik yang jarang dipakai padahal murah: **check digit.** Salah ketik satu angka pada NIK atau nomor rekening lolos setiap uji panjang dan uji format. Cuma check digit yang menangkapnya.`,
+Dan satu teknik yang jarang dipakai padahal murah: **check digit.** Salah ketik satu angka pada nomor kartu atau nomor rekening lolos setiap uji panjang dan uji format. Cuma check digit yang menangkapnya.`,
   feynman: {
     inti: `Kendali itu seperti **pengamanan sebuah toko**.
 
@@ -846,7 +1026,7 @@ Alasannya lurus. Kalau administrator bisa mengubah program sesukanya, maka appli
 
 Empat yang pertama biasa dipakai. **Yang kelima hampir selalu dilupakan**, dan justru yang menangkap kesalahan paling berbahaya.
 
-Bayangkan NIK yang benar berakhiran 9, dan operator mengetik 8. Panjangnya masih 16. Semuanya masih angka. Kodenya masih dari daftar sah. **Setiap uji format lolos.**
+Bayangkan nomor anggota yang benar berakhiran 9, dan operator mengetik 8. Panjangnya masih 16. Semuanya masih angka. Kodenya masih dari daftar sah. **Setiap uji format lolos.**
 
 Data itu masuk sebagai data yang tampak sah sepenuhnya, dan baru ketahuan berbulan kemudian saat dicocokkan dengan sumber lain — kalau memang pernah dicocokkan.
 
@@ -884,10 +1064,10 @@ Yang sulit bukan kodenya, melainkan **menyusun daftar pasangan terlarangnya** �
   logicSyntax: [
     {
       bahasa: 'python',
-      kode: 'def cek_digit_luhn(nomor):\n    """Menangkap salah ketik SATU angka."""\n    digit = [int(c) for c in str(nomor) if c.isdigit()]\n    jumlah = 0\n    for i, d in enumerate(reversed(digit)):\n        if i % 2 == 1:          # posisi genap dari belakang\n            d *= 2\n            if d > 9:\n                d -= 9\n        jumlah += d\n    return jumlah % 10 == 0\n\n# 3301234567890129  -> True   (sah)\n# 3301234567890128  -> False  (beda SATU angka)\n#\n# Panjang sama. Semuanya angka. Lolos SETIAP uji format.',
+      kode: 'def cek_digit_luhn(nomor):\n    """Menangkap salah ketik SATU angka."""\n    digit = [int(c) for c in str(nomor) if c.isdigit()]\n    jumlah = 0\n    for i, d in enumerate(reversed(digit)):\n        if i % 2 == 1:          # posisi genap dari belakang\n            d *= 2\n            if d > 9:\n                d -= 9\n        jumlah += d\n    return jumlah % 10 == 0\n\n# 2001202600040049  -> True   (sah)\n# 2001202600040048  -> False  (beda SATU angka)\n#\n# Panjang sama. Semuanya angka. Lolos SETIAP uji format.',
       penjelasan: `Delapan baris yang menangkap jenis kesalahan yang tidak bisa ditangkap oleh pemeriksaan lain mana pun.
 
-Mulai dari masalahnya. Operator mengetik NIK 16 angka. Satu angka salah — bukan hilang, bukan tertukar tempat, cuma **salah**. Sekarang periksa: panjangnya masih 16, semuanya masih angka, dua digit pertamanya masih kode provinsi yang sah.
+Mulai dari masalahnya. Operator mengetik nomor anggota 16 angka. Satu angka salah — bukan hilang, bukan tertukar tempat, cuma **salah**. Sekarang periksa: panjangnya masih 16, semuanya masih angka, dua digit pertamanya masih kode cabang yang sah.
 
 Tidak ada satu pun uji format yang bisa menolaknya, karena secara format ia **memang sah**. Yang salah bukan bentuknya, melainkan isinya — dan bentuk tidak menyimpan informasi tentang isi.
 
@@ -917,7 +1097,9 @@ Masalahnya muncul enam bulan kemudian, ketika data itu dicocokkan dengan sumber 
 
 Inilah bentuk umum dari kendali detektif yang hilang: **biayanya tidak nol, ia cuma ditunda.**
 
-Terakhir, di mana ini terpakai selain NIK. Nomor kartu kredit memakai Luhn persis seperti ini. ISBN, IMEI, nomor rekening di banyak bank, kode barang di gudang besar — semuanya menaruh satu angka pengaman di ujung. Kalau kamu merancang sistem yang punya nomor identitas sendiri, **satu angka tambahan** memberimu jaminan yang tidak bisa dibeli dengan cara lain.`
+Terakhir, di mana ini terpakai. Nomor kartu kredit memakai Luhn persis seperti ini. ISBN, IMEI, nomor rekening di banyak bank, kode barang di gudang besar — semuanya menaruh satu angka pengaman di ujung. Kalau kamu merancang sistem yang punya nomor identitas sendiri, **satu angka tambahan** memberimu jaminan yang tidak bisa dibeli dengan cara lain.
+
+**NIK tidak termasuk.** Enam belas angkanya terdiri atas 6 angka kode wilayah, 6 angka tanggal lahir (tanggalnya ditambah 40 untuk perempuan), dan 4 angka nomor urut. Tidak ada angka pengamannya. Kalau NIK diperiksa dengan Luhn, sebagian besar NIK yang sah akan tertolak. Untuk NIK, periksa panjangnya, kode wilayahnya, dan kecocokannya dengan tanggal lahir.`
     },
     {
       bahasa: 'python',
@@ -1058,14 +1240,14 @@ def validasi(baris):
     """Kembalikan daftar alasan penolakan; kosong berarti diterima."""
     salah = []
     # 1. kelengkapan
-    for k in ("nik", "nama", "jumlah", "kode_akun"):
+    for k in ("nomor", "nama", "jumlah", "kode_akun"):
         if not baris.get(k):
             salah.append("field " + k + " kosong")
     if salah:
         return salah
     # 2. tipe & format
-    if not str(baris["nik"]).isdigit() or len(str(baris["nik"])) != 16:
-        salah.append("NIK harus 16 angka")
+    if not str(baris["nomor"]).isdigit() or len(str(baris["nomor"])) != 16:
+        salah.append("nomor harus 16 angka")
     # 3. jangkauan
     if not (0 < baris["jumlah"] <= 100_000_000):
         salah.append("jumlah di luar batas 0-100 juta")
@@ -1073,32 +1255,32 @@ def validasi(baris):
     if baris["kode_akun"] not in ("5101", "5102", "5201"):
         salah.append("kode akun tidak terdaftar")
     # 5. check digit
-    if str(baris["nik"]).isdigit() and not cek_digit_luhn(baris["nik"]):
-        salah.append("check digit NIK tidak cocok")
+    if str(baris["nomor"]).isdigit() and not cek_digit_luhn(baris["nomor"]):
+        salah.append("check digit nomor tidak cocok")
     return salah
 
-SAH = "3301234567890129"          # check digit-nya cocok
-SALAH_KETIK = "3301234567890128"   # beda SATU angka di akhir
+SAH = "2001202600040049"          # check digit-nya cocok
+SALAH_KETIK = "2001202600040048"   # beda SATU angka di akhir
 UJI = [
-    {"nik": SAH,         "nama": "Ani",  "jumlah": 2_500_000, "kode_akun": "5101"},
-    {"nik": SALAH_KETIK, "nama": "Ani",  "jumlah": 2_500_000, "kode_akun": "5101"},
-    {"nik": "33012345",  "nama": "Budi", "jumlah": 1_000_000, "kode_akun": "5102"},
-    {"nik": SAH,         "nama": "",     "jumlah": 1_000_000, "kode_akun": "5101"},
-    {"nik": SAH,         "nama": "Dewi", "jumlah": -50_000,   "kode_akun": "5101"},
-    {"nik": SAH,         "nama": "Eka",  "jumlah": 3_000_000, "kode_akun": "9999"},
+    {"nomor": SAH,         "nama": "Ani",  "jumlah": 2_500_000, "kode_akun": "5101"},
+    {"nomor": SALAH_KETIK, "nama": "Ani",  "jumlah": 2_500_000, "kode_akun": "5101"},
+    {"nomor": "20012026",  "nama": "Budi", "jumlah": 1_000_000, "kode_akun": "5102"},
+    {"nomor": SAH,         "nama": "",     "jumlah": 1_000_000, "kode_akun": "5101"},
+    {"nomor": SAH,         "nama": "Dewi", "jumlah": -50_000,   "kode_akun": "5101"},
+    {"nomor": SAH,         "nama": "Eka",  "jumlah": 3_000_000, "kode_akun": "9999"},
 ]
-print("  " + "NIK".ljust(18) + "nama".ljust(10) + "jumlah".rjust(12)
+print("  " + "nomor anggota".ljust(18) + "nama".ljust(10) + "jumlah".rjust(12)
       + "  hasil")
 for b in UJI:
     salah = validasi(b)
-    print("  " + str(b["nik"]).ljust(18)
+    print("  " + str(b["nomor"]).ljust(18)
           + (b["nama"] or "(kosong)").ljust(10)
           + f"{b['jumlah']:>12,}".replace(",", ".")
           + "  " + ("DITERIMA" if not salah else "DITOLAK"))
     if salah:
         print("      alasan: " + salah[0])
 print("")
-print("  Bandingkan dua baris pertama. NIK-nya beda SATU angka")
+print("  Bandingkan dua baris pertama. Nomornya beda SATU angka")
 print("  terakhir, panjangnya sama, semuanya angka -- lolos")
 print("  setiap uji format. Yang menangkapnya cuma CHECK DIGIT.")
 print("")
@@ -1249,20 +1431,20 @@ print("  memahami prosesnya, bukan memahami kodenya.")` },
   -- karena ia bisa dimatikan tanpa jejak.
 
 --- uji pengendalian masukan ---
-  NIK               nama            jumlah  hasil
-  3301234567890129  Ani          2.500.000  DITERIMA
-  3301234567890128  Ani          2.500.000  DITOLAK
-      alasan: check digit NIK tidak cocok
-  33012345          Budi         1.000.000  DITOLAK
-      alasan: NIK harus 16 angka
-  3301234567890129  (kosong)     1.000.000  DITOLAK
+  nomor anggota     nama            jumlah  hasil
+  2001202600040049  Ani          2.500.000  DITERIMA
+  2001202600040048  Ani          2.500.000  DITOLAK
+      alasan: check digit nomor tidak cocok
+  20012026          Budi         1.000.000  DITOLAK
+      alasan: nomor harus 16 angka
+  2001202600040049  (kosong)     1.000.000  DITOLAK
       alasan: field nama kosong
-  3301234567890129  Dewi           -50.000  DITOLAK
+  2001202600040049  Dewi           -50.000  DITOLAK
       alasan: jumlah di luar batas 0-100 juta
-  3301234567890129  Eka          3.000.000  DITOLAK
+  2001202600040049  Eka          3.000.000  DITOLAK
       alasan: kode akun tidak terdaftar
 
-  Bandingkan dua baris pertama. NIK-nya beda SATU angka
+  Bandingkan dua baris pertama. Nomornya beda SATU angka
   terakhir, panjangnya sama, semuanya angka -- lolos
   setiap uji format. Yang menangkapnya cuma CHECK DIGIT.
 
@@ -1431,6 +1613,220 @@ Kendali yang paling murah selalu **yang bekerja saat datanya masuk.**`,
     'Susun daftar lima pasangan wewenang terlarang untuk satu organisasi nyata, masing-masing dengan alasan bahayanya.',
     'Tulis skrip yang mendeteksi pelanggaran pemisahan tugas dari daftar peran, lalu jalankan pada data peran yang kamu susun sendiri.',
     'Cari satu peran di sistem nyata yang di dalamnya sudah mengandung dua wewenang terlarang sekaligus, lalu usulkan pemecahannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap kendali, kapan ia bekerja: sebelum, sesudah, atau saat memulihkan?',
+      jawab: `**Proses:** menerima pembayaran di aplikasi kasir.
+
+| Kendali | Jenis |
+|---|---|
+| Jumlah tidak boleh nol atau negatif | preventif |
+| Hanya akun kasir yang bisa menerima pembayaran | preventif |
+| Potongan di atas 20% butuh persetujuan pemilik | preventif |
+| Uang di laci dicocokkan dengan catatan setiap tutup kasir | **detektif** |
+| Setiap pembatalan tercatat dengan nama dan alasan | **detektif** |
+| Pembatalan membuat baris baru, bukan menghapus baris lama | korektif |
+| Cadangan malam yang bisa dipulihkan | korektif |
+
+Biasanya daftarmu penuh di bagian preventif dan kosong di dua lainnya. Itu yang dicari di soal berikutnya.`
+    },
+    {
+      petunjuk: 'Kalau kendali preventifnya ditembus hari ini, siapa yang akan tahu, dan kapan?',
+      jawab: `**Yang hilang:** tidak ada yang membandingkan **stok menurut catatan** dengan **barang di rak**.
+
+**Kegagalan diam-diamnya:** ada kesalahan di kode yang tidak mengurangi stok saat dua kasir menjual barang yang sama bersamaan. Tidak ada pesan galat, penjualannya tercatat, dan uangnya cocok. Selisihnya bertambah satu atau dua barang per pekan.
+
+Enam bulan kemudian pemilik memesan ulang berdasarkan stok di aplikasi, lalu heran kenapa barangnya sering habis. Saat itu tidak ada yang bisa memastikan apakah sebabnya kode, pencurian, atau salah catat, karena tidak ada titik waktu yang bisa ditunjuk.
+
+**Kendali yang dipasang:** hitung 10 barang acak setiap pekan, dan catat selisihnya. Kalau selisihnya muncul, kamu tahu terjadinya **pekan ini**.`
+    },
+    {
+      petunjuk: 'Bandingkan biaya per tahun dengan peluang × kerugian.',
+      bahasa: 'python',
+      kode: `KENDALI = [("hitung stok 10 barang per pekan", 1_300_000, 0.40, 9_000_000), ("persetujuan potongan harga", 600_000, 0.25, 12_000_000), ("catatan semua perubahan data", 2_000_000, 0.02, 15_000_000)]
+rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+for nama, biaya, p, rugi in KENDALI:
+    print(f"{nama:<32}{rp(biaya):>12} vs {rp(p * rugi):>12}  {'layak' if biaya < p * rugi else 'butuh alasan lain'}")`,
+      keluaran: `hitung stok 10 barang per pekan  Rp1.300.000 vs  Rp3.600.000  layak
+persetujuan potongan harga         Rp600.000 vs  Rp3.000.000  layak
+catatan semua perubahan data     Rp2.000.000 vs    Rp300.000  butuh alasan lain`,
+      catatan: `Dua yang pertama layak menurut uang.
+
+Yang ketiga tidak, dan alasannya bukan uang: tanpa catatan perubahan, kejadian apa pun **tidak bisa direkonstruksi**. Kerugian Rp15 juta itu juga hanya menghitung uangnya. Kalau datanya data pribadi, ada kewajiban menjelaskan kepada orang yang datanya diubah.
+
+Cari juga cara yang lebih murah. Mencatat perubahan hanya di tabel harga dan pembayaran mungkin cukup dengan sepertiga biayanya.`
+    },
+    {
+      petunjuk: 'Kelengkapan dulu. Kalau ada yang kosong, berhenti di sana, karena pemeriksaan berikutnya tidak punya bahan.',
+      bahasa: 'python',
+      kode: `AKUN = {"5101", "5102", "5201"}
+def luhn(n):
+    t = 0
+    for i, c in enumerate(reversed(n)):
+        d = int(c) * (2 if i % 2 else 1)
+        t += d - 9 if d > 9 else d
+    return t % 10 == 0
+def periksa(f):
+    kosong = [k for k in ("anggota", "jumlah", "akun") if not str(f.get(k, "")).strip()]
+    if kosong:
+        return ["1 kelengkapan: " + ", ".join(kosong)]
+    salah = []
+    if not (f["anggota"].isdigit() and len(f["anggota"]) == 8):
+        salah.append("2 format: nomor anggota harus 8 angka")
+    try:
+        jumlah = int(f["jumlah"])
+        if not 1_000 <= jumlah <= 50_000_000:
+            salah.append("3 jangkauan: jumlah Rp1.000 sampai Rp50 juta")
+    except ValueError:
+        salah.append("2 format: jumlah harus angka")
+    if f["akun"] not in AKUN:
+        salah.append("4 daftar sah: akun tidak dikenal")
+    if not salah and not luhn(f["anggota"]):
+        salah.append("5 check digit: nomor anggota salah ketik")
+    return salah
+UJI = [{"anggota": "10023455", "jumlah": "250000", "akun": "5101"}, {"anggota": "10023456", "jumlah": "250000", "akun": "5101"}, {"anggota": "1002345", "jumlah": "dua ratus", "akun": "9999"},
+       {"anggota": "10023455", "jumlah": "", "akun": "9999"}, {"anggota": "10023455", "jumlah": "-5", "akun": "5101"}]
+for f in UJI:
+    print(list(f.values()), "->", periksa(f) or "diterima")`,
+      keluaran: `['10023455', '250000', '5101'] -> diterima
+['10023456', '250000', '5101'] -> ['5 check digit: nomor anggota salah ketik']
+['1002345', 'dua ratus', '9999'] -> ['2 format: nomor anggota harus 8 angka', '2 format: jumlah harus angka', '4 daftar sah: akun tidak dikenal']
+['10023455', '', '9999'] -> ['1 kelengkapan: jumlah']
+['10023455', '-5', '5101'] -> ['3 jangkauan: jumlah Rp1.000 sampai Rp50 juta']`,
+      catatan: `**Dua keputusan dalam urutannya:**
+
+- **Kelengkapan berhenti di tempat.** Kasus keempat hanya melaporkan jumlahnya kosong, bukan juga akun yang salah. Orangnya akan melihat itu di percobaan berikutnya.
+- **Format, jangkauan, dan daftar sah dikumpulkan**, supaya orang tidak harus mengirim lima kali untuk menemukan lima kesalahan.
+
+*Check digit* dihitung terakhir, karena hanya bermakna kalau formatnya benar.`
+    },
+    {
+      petunjuk: 'Dari belakang, setiap angka kedua digandakan. Kalau hasilnya lebih dari 9, kurangi 9. Jumlahnya harus kelipatan 10.',
+      bahasa: 'python',
+      kode: `def luhn(n):
+    t = 0
+    for i, c in enumerate(reversed(n)):
+        d = int(c) * (2 if i % 2 else 1)
+        t += d - 9 if d > 9 else d
+    return t % 10 == 0
+SAH = next(n for n in (f"4096137{i}" for i in range(10)) if luhn(n))
+print("sah:", SAH, luhn(SAH))
+ubah = [SAH[:i] + d + SAH[i + 1:] for i in range(8) for d in "0123456789" if d != SAH[i]]
+print(f"ubah satu angka : {sum(not luhn(n) for n in ubah)} dari {len(ubah)} tertangkap")
+tukar = [SAH[:i] + SAH[i + 1] + SAH[i] + SAH[i + 2:] for i in range(7) if SAH[i] != SAH[i + 1]]
+print(f"tukar dua angka : {sum(not luhn(n) for n in tukar)} dari {len(tukar)} tertangkap, lolos: {[n for n in tukar if luhn(n)]}")`,
+      keluaran: `sah: 40961377 True
+ubah satu angka : 72 dari 72 tertangkap
+tukar dua angka : 5 dari 6 tertangkap, lolos: ['49061377']`,
+      catatan: `Perubahan satu angka **selalu** tertangkap.
+
+Pertukaran dua angka hampir selalu tertangkap, dengan satu pengecualian: **09 dan 90**. Angka 0 digandakan tetap 0, dan 9 digandakan menjadi 18 − 9 = 9. Keduanya menyumbang jumlah yang sama di posisi mana pun, sehingga pertukarannya tidak mengubah apa-apa.
+
+Kalau kesalahan tukar harus tertangkap semuanya, pakai Verhoeff atau Damm.`
+    },
+    {
+      petunjuk: 'Kalau semua angka bobotnya sama, berapa jumlah untuk 12 dan untuk 21?',
+      bahasa: 'python',
+      kode: `def tanpa_ganda(n):
+    return sum(map(int, n)) % 10
+def luhn(n):
+    t = 0
+    for i, c in enumerate(reversed(n)):
+        d = int(c) * (2 if i % 2 else 1)
+        t += d - 9 if d > 9 else d
+    return t % 10
+for n in ("79927398713", "79927398731", "97927398713"):
+    print(f"{n}  tanpa penggandaan: sisa {tanpa_ganda(n)}   Luhn: sisa {luhn(n)}")`,
+      keluaran: `79927398713  tanpa penggandaan: sisa 5   Luhn: sisa 0
+79927398731  tanpa penggandaan: sisa 5   Luhn: sisa 2
+97927398713  tanpa penggandaan: sisa 5   Luhn: sisa 8`,
+      catatan: `Tanpa penggandaan, ketiga nomor punya sisa yang **sama**, karena penjumlahan tidak peduli urutan. Menukar angka tidak pernah ketahuan.
+
+Dengan penggandaan bergantian, posisi ikut menentukan. Nomor pertama sah (sisa 0), dan dua lainnya ditolak.
+
+Ini penting karena menukar dua angka yang bersebelahan adalah salah satu kesalahan ketik yang paling umum pada orang yang mengetik cepat.`
+    },
+    {
+      petunjuk: 'Lewati halamannya. Kirim data langsung ke alamat yang dituju formulir, misalnya dengan curl.',
+      jawab: 'Coba hanya pada aplikasimu sendiri di komputermu. Contoh ini memakai peladen kecil yang memeriksa di dua tempat berbeda:',
+      bahasa: 'python',
+      kode: `import json, threading, urllib.request, urllib.error
+from http.server import BaseHTTPRequestHandler, HTTPServer
+class Aplikasi(BaseHTTPRequestHandler):
+    def do_POST(self):
+        d = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        ditolak = self.path == "/dengan-kendali" and not (isinstance(d.get("jumlah"), int) and 0 < d["jumlah"] <= 100)
+        isi = b"jumlah harus 1 sampai 100" if ditolak else f"tersimpan: {d['jumlah']}".encode()
+        self.send_response(422 if ditolak else 201); self.send_header("Content-Length", str(len(isi))); self.end_headers(); self.wfile.write(isi)
+    def log_message(self, *a): pass
+srv = HTTPServer(("127.0.0.1", 0), Aplikasi)
+threading.Thread(target=srv.serve_forever, daemon=True).start()
+for jalur in ("/hanya-di-formulir", "/dengan-kendali"):
+    r = urllib.request.Request(f"http://127.0.0.1:{srv.server_port}{jalur}", data=b'{"jumlah": -500}')
+    try:
+        j = urllib.request.urlopen(r); print(jalur, j.status, j.read().decode())
+    except urllib.error.HTTPError as e:
+        print(jalur, e.code, e.read().decode())
+srv.shutdown()`,
+      keluaran: `/hanya-di-formulir 201 tersimpan: -500
+/dengan-kendali 422 jumlah harus 1 sampai 100`,
+      catatan: `Di alamat pertama, formulirnya memakai \`min="1"\` dan JavaScript, tetapi keduanya tidak ikut berjalan karena halamannya **tidak pernah dibuka**. Data −500 tersimpan.
+
+**Yang dicatat di percobaanmu:** data yang dikirim, kode statusnya, dan isi tabelnya setelah itu. Status 200 dengan pesan galat di halaman belum berarti datanya tidak masuk. Periksa tabelnya.`
+    },
+    {
+      petunjuk: 'Cari dua wewenang yang kalau dipegang satu orang membuatnya bisa berbuat salah **sekaligus** menutupinya.',
+      jawab: `**Contoh, koperasi mahasiswa:**
+
+| Pasangan terlarang | Bahayanya |
+|---|---|
+| Mencatat penjualan + menghitung uang laci | kekurangan uangnya bisa ditutup dengan mengubah catatan |
+| Memesan barang + menerima barang | bisa memesan 10, menerima 8, lalu mencatat 10 |
+| Menambah anggota + menyetujui pinjaman | bisa membuat anggota palsu dan memberinya pinjaman |
+| Membatalkan transaksi + memegang kasir | pembayaran tunai bisa dibatalkan setelah pelanggan pergi |
+| Mengatur hak akses + memeriksa catatan akses | bisa memberi diri sendiri hak lalu menghapus jejaknya |
+
+Kalau orangnya hanya dua, pemisahan penuh tidak mungkin. Penggantinya: pengawas atau pembina memeriksa catatan pembatalan sebulan sekali, dan catatannya tidak bisa dihapus dari aplikasi.`
+    },
+    {
+      petunjuk: 'Peran sebagai himpunan. Pasangan terlarang dilanggar kalau ia himpunan bagian dari peran seseorang.',
+      bahasa: 'python',
+      kode: `TERLARANG = {frozenset({"catat_jual", "hitung_kas"}): "kekurangan kas bisa ditutup", frozenset({"pesan_barang", "terima_barang"}): "barang kurang tidak ketahuan",
+             frozenset({"batal_transaksi", "catat_jual"}): "uang tunai bisa dibatalkan", frozenset({"atur_akses", "periksa_log"}): "jejak bisa dihapus"}
+PERAN = {"kasir": {"catat_jual"}, "gudang": {"terima_barang"}, "pembelian": {"pesan_barang"}, "bendahara": {"hitung_kas", "batal_transaksi"}, "admin": {"atur_akses"}, "pengawas": {"periksa_log"}}
+ORANG = {"Anggota 1": ["kasir"], "Anggota 2": ["gudang", "pembelian"], "Anggota 3": ["bendahara"], "Anggota 4": ["kasir", "bendahara"], "Anggota 5": ["admin"], "Anggota 6": ["pengawas"]}
+for o, daftar in ORANG.items():
+    hak = set().union(*(PERAN[p] for p in daftar))
+    kena = [b for t, b in TERLARANG.items() if t <= hak]
+    print(f"{o}  {' + '.join(daftar):<20} {'; '.join(kena) or 'aman'}")`,
+      keluaran: `Anggota 1  kasir                aman
+Anggota 2  gudang + pembelian   barang kurang tidak ketahuan
+Anggota 3  bendahara            aman
+Anggota 4  kasir + bendahara    kekurangan kas bisa ditutup; uang tunai bisa dibatalkan
+Anggota 5  admin                aman
+Anggota 6  pengawas             aman`,
+      catatan: `**Yang diperiksa haknya, bukan nama perannya.** Peran kasir dan bendahara masing-masing aman, tetapi gabungannya melanggar dua pasangan sekaligus.
+
+Jalankan setiap kali perannya berubah, bukan setahun sekali. Pelanggaran biasanya muncul karena seseorang "sementara" menggantikan temannya, dan hak sementaranya tidak pernah dicabut.`
+    },
+    {
+      petunjuk: 'Jalankan pemeriksaan yang sama untuk setiap **peran**, sebelum diberikan kepada siapa pun.',
+      jawab: `**Yang paling sering ditemukan: peran "admin".** Di banyak aplikasi, satu peran ini bisa membuat pengguna, mengubah data transaksi, dan menghapus catatan aktivitas. Siapa pun yang diberi peran itu langsung melanggar, walaupun hanya memegang satu peran.
+
+**Pemecahannya:**
+
+| Peran baru | Boleh | Tidak boleh |
+|---|---|---|
+| Pengelola pengguna | membuat akun, mengatur peran | melihat isi transaksi |
+| Pengelola aplikasi | mengubah pengaturan | mengubah data transaksi |
+| Pemeriksa | membaca semua catatan aktivitas | mengubah apa pun |
+
+- **Tidak ada** yang bisa menghapus catatan aktivitas dari aplikasinya.
+- Untuk keadaan darurat, sediakan satu akun khusus. Pemakaiannya otomatis memberi tahu dua orang.
+
+Contoh lain di luar komputer: bendahara yang memegang uang, mencatatnya, sekaligus menyusun laporannya.`
+    }
   ]
 });
 
@@ -2151,6 +2547,160 @@ Sesudah itu, cara yang benar jadi lebih mudah daripada cara yang salah — dan k
     'Cari satu ukuran nyata untuk tiap sudut IT Balanced Scorecard pada organisasi yang kamu nilai, lalu tunjukkan sudut mana yang paling sulit diisi.',
     'Tulis tiga temuan lengkap lima bagian, lalu uji tiap bagian sebab dengan menanyakan kenapa sekali lagi.',
     'Ubah tiga saran berbentuk imbauan menjadi saran yang memindahkan kendali ke alat, dan bandingkan kemungkinan keberhasilannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu memutuskan **apa** dan **kenapa**. Yang satu lagi memutuskan **bagaimana** dan **kapan**.',
+      jawab: `**Contoh, sebuah fakultas:**
+
+| Tata kelola | Manajemen |
+|---|---|
+| Menetapkan bahwa data mahasiswa tidak boleh disimpan di layanan luar tanpa izin dekan | Memilih produk enkripsi untuk laptop staf |
+| Memutuskan satu sistem akademik dipakai semua program studi | Menjadwalkan pemindahan data setiap program studi |
+| Menetapkan siapa yang berwenang menyetujui anggaran TI di atas Rp50 juta | Menyusun anggaran perawatan tahun depan |
+
+**Pembedanya bukan jabatannya**, melainkan pertanyaannya. Keputusan di kiri menjawab "apakah ini hal yang benar, dan siapa yang berhak memutuskan?". Keputusan di kanan menjawab "bagaimana menjalankannya dengan baik?".
+
+Kepala TI yang memutuskan sendiri untuk mengganti sistem akademik mungkin mengambil keputusan yang bagus, tetapi tata kelolanya gagal: itu bukan wewenangnya.`
+    },
+    {
+      petunjuk: 'Pilih menurut akibat kalau gagal, bukan menurut mudahnya dinilai.',
+      jawab: `| Proses | Alasan dipilih |
+|---|---|
+| Hak akses | menyentuh data semua orang; paling sering bermasalah |
+| Pencadangan dan pemulihan | kalau gagal, tidak ada yang bisa diperbaiki |
+| Perubahan program | sumber sebagian besar gangguan |
+| Penanganan gangguan | langsung dirasakan pengguna |
+| Pengelolaan penyedia | sebagian data ada di tangan mereka |
+| Pengukuran kinerja | tanpa ini, perbaikan yang lain tidak bisa dibuktikan |
+| Kelangsungan layanan | pengisian rencana studi hanya terjadi dua kali setahun |
+
+**Yang sengaja tidak dipilih:** pengelolaan inventaris komputer. Penting, tetapi kegagalannya jarang menghentikan layanan. Tulis juga yang tidak dipilih beserta alasannya, supaya pembaca tahu itu keputusan, bukan kelupaan.
+
+Tujuh proses dengan bukti lebih berguna daripada 40 proses yang dinilai lewat kuesioner.`
+    },
+    {
+      petunjuk: 'Tingkat 3 berarti tertulis, dilatihkan, dan dipatuhi. Bukti apa yang menunjukkan **ketiganya**?',
+      jawab: `| Proses | Kini | Bukti |
+|---|---|---|
+| Hak akses | 2 | polanya sama, tetapi tidak ada prosedur tertulis |
+| Pencadangan | 3 | dokumen prosedur bertanggal, daftar hadir pelatihan, log 30 hari berturut-turut |
+| Perubahan program | 1 | setiap orang punya cara sendiri |
+| Penanganan gangguan | 3 | prosedur, 45 tiket dengan kategori yang konsisten, notulen evaluasi bulanan |
+| Pengelolaan penyedia | 2 | kontrak ada, evaluasinya tidak |
+| Pengukuran kinerja | 1 | dihitung kalau diminta |
+| Kelangsungan layanan | 1 | tidak ada rencana tertulis |
+
+**Aturan yang menjaga nilainya jujur:** kalau buktinya hanya dokumen, nilainya **2**, bukan 3. Dokumen membuktikan bahwa aturannya ditulis. Yang membuktikan dipatuhi adalah jejak pelaksanaannya.
+
+Kalau kamu ragu antara dua nilai, tulis yang lebih rendah dan sebutkan bukti apa yang kurang.`
+    },
+    {
+      petunjuk: 'Apa akibatnya kalau proses ini hanya "cukup baik"?',
+      jawab: `| Proses | Kini | Target | Alasan |
+|---|---|---|---|
+| Hak akses | 2 | 4 | harus bisa dibuktikan setiap saat, dengan angka |
+| Pencadangan | 3 | 4 | keberhasilan pemulihannya harus diukur |
+| Perubahan program | 1 | 3 | cukup baku dan dipatuhi |
+| Penanganan gangguan | 3 | 3 | sudah memadai, dipertahankan |
+| Pengelolaan penyedia | 2 | 3 | hanya tiga penyedia |
+| Pengukuran kinerja | 1 | 3 | dasar untuk memperbaiki yang lain |
+| Kelangsungan layanan | 1 | 3 | dipakai dua kali setahun |
+
+**Kenapa tidak ada yang 5:** biaya dari 4 ke 5 lebih besar daripada seluruh biaya dari 1 ke 4, dan tambahan manfaatnya kecil untuk organisasi seukuran ini. Tingkat 5 berarti punya orang yang pekerjaannya terus-menerus memperbaiki proses itu.
+
+Target yang sama dengan kondisi kini, seperti penanganan gangguan, adalah keputusan yang sah.`
+    },
+    {
+      petunjuk: 'Urutkan dua kali, lalu lihat siapa yang berpindah tempat.',
+      bahasa: 'python',
+      kode: `P = {"hak akses": (2, 4, 5), "pencadangan": (3, 4, 5), "perubahan program": (1, 3, 4), "penanganan gangguan": (3, 3, 3), "penyedia": (2, 3, 2), "pengukuran kinerja": (1, 3, 2), "kelangsungan": (1, 3, 4)}
+gap = {n: t - k for n, (k, t, _) in P.items()}
+kali = {n: gap[n] * P[n][2] for n in P}
+A = sorted(P, key=lambda n: -gap[n]); B = sorted(P, key=lambda n: -kali[n])
+print("no  gap saja                   gap x bobot")
+for i, (a, b) in enumerate(zip(A, B), 1):
+    print(f"{i:>2}  {a:<21}{gap[a]:>3}   {b:<21}{kali[b]:>3}")`,
+      keluaran: `no  gap saja                   gap x bobot
+ 1  hak akses              2   hak akses             10
+ 2  perubahan program      2   perubahan program      8
+ 3  pengukuran kinerja     2   kelangsungan           8
+ 4  kelangsungan           2   pencadangan            5
+ 5  pencadangan            1   pengukuran kinerja     4
+ 6  penyedia               1   penyedia               2
+ 7  penanganan gangguan    0   penanganan gangguan    0`,
+      catatan: `**Yang paling berpindah:** pengukuran kinerja turun dari urutan 3 ke 5. Ia dilewati pencadangan, yang kesenjangannya hanya setengahnya.
+
+Daftar kiri menjawab "mana yang paling tertinggal". Daftar kanan menjawab "mana yang paling perlu dikerjakan". Kalau tertulis hanya satu di laporan, tulis yang kanan, dan sertakan kolom bobotnya supaya bisa diperdebatkan.`
+    },
+    {
+      petunjuk: 'Cari dua proses dengan gap yang sama di daftar no. 5.',
+      jawab: `**Hak akses** dan **pengukuran kinerja** sama-sama tertinggal 2 tingkat.
+
+| | Gap | Bobot | Prioritas |
+|---|---|---|---|
+| Hak akses | 2 | 5 | **10** |
+| Pengukuran kinerja | 2 | 2 | **4** |
+
+**Akibat praktisnya:** kalau hanya melihat gap, keduanya mendapat perhatian yang sama. Dengan satu orang dan satu semester, ada kemungkinan tim memilih pengukuran kinerja karena lebih mudah: tinggal membuat dasbor.
+
+Selama semester itu, akun mantan pegawai tetap aktif. Kalau terjadi kebocoran, laporan menunjukkan bahwa organisasinya **tahu** tentang masalahnya dan mengerjakan yang lain lebih dulu.`
+    },
+    {
+      petunjuk: 'Apa yang tersisa kalau orang yang mengerjakannya pindah besok?',
+      jawab: `**Karena di situlah pengetahuannya berpindah dari orang ke organisasi.**
+
+Di tingkat 2, prosesnya bisa berjalan baik sekali. Tetapi ia berjalan baik **karena orangnya**. Kalau orang itu pindah, tidak ada yang tertinggal selain kebiasaan yang setengah diingat orang lain. Tingkatnya bisa jatuh dari 2 ke 1 dalam sehari, tanpa ada keputusan apa pun.
+
+Di tingkat 3, penggantinya bisa membaca, dilatih, dan menghasilkan kerja yang sama.
+
+**Akibat lainnya:** semua tingkat di atasnya bergantung pada batas ini. Kamu tidak bisa mengukur kepatuhan (tingkat 4) terhadap aturan yang tidak pernah ditulis, dan tidak bisa memperbaiki (tingkat 5) hal yang tidak pernah diukur.
+
+Batas-batas lainnya adalah peningkatan. Batas ini adalah **ketahanan**.`
+    },
+    {
+      petunjuk: 'Untuk setiap sudut, cari angka yang sudah tercatat, bukan yang harus dibuat dulu.',
+      jawab: `| Sudut | Ukuran | Sumbernya |
+|---|---|---|
+| Kontribusi organisasi | lama rata-rata dari pengajuan surat sampai terbit | cap waktu di sistem surat |
+| Orientasi pengguna | jam rata-rata sampai tiket dijawab | sistem tiket |
+| Keunggulan operasional | persentase waktu sistem hidup selama sebulan | alat pemantau |
+| Orientasi masa depan | jumlah staf TI yang menguasai sistem inti | tidak tercatat, harus ditanyakan |
+
+**Yang paling sulit biasanya kontribusi organisasi.** Tiga sudut lain mengukur pekerjaan bagian TI sendiri, jadi datanya ada di tangan mereka. Sudut pertama mengukur **perubahan di bagian lain**, dan keadaan sebelum sistemnya dipasang jarang dicatat.
+
+Contohnya, tidak ada yang tahu berapa lama surat terbit **sebelum** ada sistem. Tanpa angka awal itu, manfaatnya tidak bisa dibuktikan. Saran yang berguna: catat angka awalnya **sebelum** proyek berikutnya dimulai.`
+    },
+    {
+      petunjuk: 'Tulis kriteria, kondisi (dengan angka), sebab, akibat, saran. Lalu tanyakan "kenapa?" pada bagian sebab.',
+      jawab: `| | Temuan 1 | Temuan 2 | Temuan 3 |
+|---|---|---|---|
+| **Kriteria** | perubahan program disetujui tertulis | kinerja dilaporkan tiap semester | penyedia dievaluasi tiap tahun |
+| **Kondisi** | 9 dari 25 perubahan tanpa persetujuan | laporan terakhir 3 semester lalu | 0 dari 3 penyedia pernah dievaluasi |
+| **Sebab** | alat pemasangannya tidak meminta persetujuan | datanya dikumpulkan dengan tangan dari 4 sistem | tidak ada pemilik kontrak yang ditunjuk |
+| **Akibat** | kesalahan masuk tanpa ada yang memeriksa | pimpinan memutuskan anggaran tanpa data | penurunan layanan tidak bisa ditagih |
+| **Saran** | alat menolak pemasangan tanpa persetujuan kedua | pengumpulan data dijadwalkan otomatis | tetapkan satu pemilik per kontrak |
+
+**Uji sebabnya:**
+
+- *Kenapa alatnya tidak meminta persetujuan?* Fiturnya ada, tetapi tidak dinyalakan. Sebabnya sudah cukup dalam, karena sarannya langsung bisa dikerjakan.
+- *Kenapa dikumpulkan dengan tangan?* Karena keempat sistemnya tidak punya ekspor. Mungkin sarannya perlu ditambah.
+- *Kenapa tidak ada pemilik kontrak?* Karena pengadaannya dilakukan bagian lain. Ini mengubah sarannya: bagian pengadaan harus dilibatkan.
+
+Berhenti bertanya kalau jawabannya sudah menunjuk ke sesuatu yang bisa diubah.`
+    },
+    {
+      petunjuk: 'Ganti "harap" dan "agar lebih" dengan sesuatu yang dilakukan alatnya.',
+      jawab: `| Imbauan | Dipindahkan ke alat | Kemungkinan berhasil |
+|---|---|---|
+| "Harap setiap perubahan disetujui dulu" | repositori menolak penggabungan tanpa persetujuan satu orang lain | hampir pasti; jalan lain ditutup |
+| "Agar kata sandi diganti berkala" | aplikasi menolak kata sandi yang ada di daftar bocor, dan masuk dua langkah diwajibkan | tinggi; orang tidak perlu mengingat |
+| "Mohon menonaktifkan akun pegawai yang keluar" | tanggal akhir kontrak di data kepegawaian menonaktifkan akunnya otomatis | tinggi, selama datanya benar |
+
+**Kenapa imbauan sering gagal:** ia bergantung pada orang yang sibuk untuk mengingat, setiap kali, selamanya. Biasanya berhasil dua bulan, lalu kembali seperti semula, dan temuannya muncul lagi tahun depan.
+
+**Batasnya:** alat hanya menegakkan aturan yang bisa ditulis. Ia bisa memastikan **ada** persetujuan, tetapi tidak bisa memastikan orangnya benar-benar membaca. Alat juga harus punya jalan darurat yang tercatat, karena tanpa itu orang akan mencari cara melewatinya.`
+    }
   ]
 });
 
@@ -2871,6 +3421,236 @@ Dua alat yang berbeda untuk dua jenis masalah yang berbeda — dan memakai yang 
     'Sisipkan sendiri tiga puluh baris anomali ke datamu, jalankan uji Benford, lalu ulangi dengan enam ratus baris dan bandingkan hasilnya.',
     'Jelaskan kenapa hukum Benford tidak berlaku pada nomor urut, dengan alasan yang berangkat dari sifat pertumbuhan.',
     'Tulis tiga uji murah lain untuk datamu, lalu jelaskan pengetahuan proses bisnis apa yang dibutuhkan agar tiap uji bermakna.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis arti kolom dan rentang wajarnya dulu. Setelah itu bandingkan dengan isi yang sebenarnya.',
+      jawab: `**Contoh, data penjualan kasir satu bulan:**
+
+| Kolom | Arti | Rentang wajar |
+|---|---|---|
+| \`no_nota\` | nomor urut per hari | 1 sampai sekitar 200, tidak melompat |
+| \`waktu\` | saat dibayar, bukan saat dipesan | jam buka, 08.00 sampai 21.00 |
+| \`kasir\` | kode yang masuk ke aplikasi | salah satu dari 4 kode |
+| \`total\` | rupiah setelah potongan | Rp3.000 sampai sekitar Rp500.000 |
+| \`potongan\` | rupiah | 0 sampai 20% dari total sebelum potongan |
+
+**Kenapa ditulis sebelum menjalankan uji:** begitu kamu melihat data, kamu cenderung menyesuaikan "yang wajar" dengan yang ada. Kalau ada nota bernilai Rp4 juta, mudah sekali menganggapnya pesanan katering.
+
+Tanyakan arti kolomnya kepada orang yang mengisinya. Kolom \`waktu\` ternyata waktu **dibayar** adalah hal yang tidak bisa ditebak dari datanya.`
+    },
+    {
+      petunjuk: 'Kelompokkan menurut (pihak, nilai, tanggal), lalu hitung kelompok yang isinya lebih dari satu.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+def data():
+    r = random.Random(8)
+    d = [(i, f"V{r.randint(1, 40):02}", r.randint(20, 900) * 1000, r.randint(1, 90), f"F{i:05}") for i in range(1, 3001)]
+    d += [(3000 + i, "V07", r.choice([4_900_000, 4_950_000, 4_800_000]), r.randint(30, 50), f"F{3000 + i:05}") for i in range(1, 121)]
+    d += [(3121, *d[99][1:4], d[99][4]), (3122, *d[499][1:4], d[499][4])]       # dibayar dua kali
+    return d                                                                     # id, vendor, nilai, hari, faktur
+D = data()
+k = Counter((v, n, h) for _, v, n, h, _ in D)
+ganda = {x: c for x, c in k.items() if c > 1}
+print(len(D), "baris,", len(ganda), "kelompok kembar")
+print("paling sering:", Counter(v for v, _, _ in ganda).most_common(3))`,
+      keluaran: `3122 baris, 40 kelompok kembar
+paling sering: [('V07', 36), ('V23', 2), ('V27', 1)]`,
+      catatan: `**Terlalu longgar.** Hampir semuanya milik satu vendor yang nilainya memang hanya berkisar di tiga angka. Kelompok sebanyak ini tidak bisa ditanyakan satu per satu, dan dua pembayaran ganda yang sungguhan tenggelam di antaranya.
+
+**Pegangan praktis:** kalau daftarnya lebih dari yang bisa kamu telusuri dalam sehari, kuncinya perlu diperketat.
+
+Vendor yang mendominasi itu sendiri layak dicatat. Kenapa nilainya selalu sama?`
+    },
+    {
+      petunjuk: 'Tambahkan nomor faktur ke kuncinya. Dua pembayaran untuk **faktur yang sama** jauh lebih sulit dijelaskan.',
+      bahasa: 'python',
+      kode: `import random
+from collections import defaultdict
+r = random.Random(8)
+D = [(i, f"V{r.randint(1, 40):02}", r.randint(20, 900) * 1000, r.randint(1, 90), f"F{i:05}") for i in range(1, 3001)]
+D += [(3000 + i, "V07", r.choice([4_900_000, 4_950_000, 4_800_000]), r.randint(30, 50), f"F{3000 + i:05}") for i in range(1, 121)]
+D += [(3121, *D[99][1:5]), (3122, *D[499][1:5])]
+def kembar(kunci):
+    g = defaultdict(list)
+    for b in D:
+        g[kunci(b)].append(b[0])
+    return {k: v for k, v in g.items() if len(v) > 1}
+print("vendor + nilai + hari          :", len(kembar(lambda b: b[1:4])), "kelompok")
+ketat = kembar(lambda b: b[1:5])
+print("vendor + nilai + hari + faktur :", len(ketat), "kelompok")
+for k, v in ketat.items():
+    print("  ", k, "id", v)`,
+      keluaran: `vendor + nilai + hari          : 40 kelompok
+vendor + nilai + hari + faktur : 2 kelompok
+   ('V27', 270000, 47, 'F00100') id [100, 3121]
+   ('V23', 395000, 6, 'F00500') id [500, 3122]`,
+      catatan: `Tinggal **dua kelompok**, dan keduanya memang pembayaran ganda.
+
+**Harganya:** kunci yang ketat melewatkan pembayaran ganda yang fakturnya diketik berbeda, misalnya \`F00100\` dan \`F-00100\`. Karena itu jalankan keduanya: yang ketat ditelusuri semuanya, dan yang longgar dipakai untuk mencari pola. Kesalahan ketik ditangkap uji di soal berikutnya.`
+    },
+    {
+      petunjuk: 'Setiap baris harus dibandingkan dengan baris lain, karena "mirip" tidak bisa dijadikan kunci.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(3)
+D = [(i, f"V{r.randint(1, 30):02}", r.randint(100, 9000) * 1000, r.randint(1, 365)) for i in range(1, 2001)]
+D.append((2001, D[41][1], D[41][2] + 2500, D[41][3] + 2))        # nilai dan tanggalnya sedikit berbeda
+def mirip(a, b):
+    return a[1] == b[1] and abs(a[2] - b[2]) <= 0.005 * a[2] and abs(a[3] - b[3]) <= 3
+langkah = temu = 0
+for i in range(len(D)):
+    for j in range(i + 1, len(D)):
+        langkah += 1
+        temu += mirip(D[i], D[j])
+print(f"semua pasangan      : {langkah:>9} perbandingan, {temu} pasangan mirip")
+D.sort(key=lambda b: (b[1], b[2]))
+langkah = temu2 = 0
+for i in range(len(D)):
+    for j in range(i + 1, len(D)):
+        langkah += 1
+        if D[j][1] != D[i][1] or D[j][2] > 1.005 * D[i][2]:
+            break
+        temu2 += mirip(D[i], D[j])
+print(f"diurutkan lebih dulu: {langkah:>9} perbandingan, {temu2} pasangan mirip")`,
+      keluaran: `semua pasangan      :   2001000 perbandingan, 12 pasangan mirip
+diurutkan lebih dulu:      2326 perbandingan, 12 pasangan mirip`,
+      catatan: `**Kenapa mahal:** kecocokan persis cukup dicari di kamus, satu langkah per baris. Kemiripan tidak punya kunci, sehingga setiap baris dibandingkan dengan semua baris lain: n(n − 1) / 2. Data dua kali lebih banyak berarti empat kali lebih lama.
+
+**Jalan keluarnya:** urutkan menurut vendor dan nilai, lalu berhenti membandingkan begitu nilainya sudah terlalu jauh. Hasilnya sama, dengan pekerjaan yang jauh lebih sedikit.`
+    },
+    {
+      petunjuk: 'Hitung transaksi di 95% sampai 100% ambang dan di 100% sampai 105%. Kalau wajar, jumlahnya kira-kira sama.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(11)
+AMBANG = 10_000_000
+D = [int(r.lognormvariate(14.8, 1.1)) for _ in range(4000)] + [r.randint(9_550_000, 9_990_000) for _ in range(70)]
+def pita(a, b):
+    return sum(a * AMBANG <= x < b * AMBANG for x in D)
+for a in (0.85, 0.90, 0.95, 1.00, 1.05, 1.10):
+    n = pita(a, a + 0.05)
+    print(f"{100 * a:>4.0f}% - {100 * (a + 0.05):.0f}%  {n:>4}  {'#' * (n // 2)}{'  <- tepat di bawah ambang' if a == 0.95 else ''}")`,
+      keluaran: `  85% - 90%    45  ######################
+  90% - 95%    40  ####################
+  95% - 100%   103  ###################################################  <- tepat di bawah ambang
+ 100% - 105%    27  #############
+ 105% - 110%    30  ###############
+ 110% - 115%    35  #################`,
+      catatan: `Pita-pita lainnya saling berdekatan dan turun perlahan. Satu pita menonjol, tepat di bawah ambang.
+
+**Mencari ambangnya:** biasanya ada di surat keputusan tentang pendelegasian wewenang, atau di peraturan pengadaan. Tanyakan juga apakah ambangnya pernah berubah. Kalau tahun lalu Rp5 juta dan sekarang Rp10 juta, ujinya harus dipisah menurut tahun.
+
+Penumpukan bukan bukti pemecahan. Bisa saja ada barang yang memang harganya Rp9,9 juta. Langkah berikutnya: lihat apakah dalam satu pekan ada beberapa pembelian ke vendor yang sama.`
+    },
+    {
+      petunjuk: 'Harapan = log10(1 + 1/d). Selisihnya dihitung dalam poin persen.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+from math import log10
+r = random.Random(11)
+D = [int(10 ** r.uniform(4, 8)) for _ in range(4000)] + [r.choice([9_500_000, 9_750_000, 9_900_000]) for _ in range(300)]
+c = Counter(int(str(x)[0]) for x in D)
+beda = {}
+for d in range(1, 10):
+    ada, harap = 100 * c[d] / len(D), 100 * log10(1 + 1 / d)
+    beda[d] = ada - harap
+    print(f"{d}  ada {ada:5.1f}%  harapan {harap:5.1f}%  selisih {beda[d]:+5.1f}")
+print("kelebihan terbesar: digit", max(beda, key=beda.get))`,
+      keluaran: `1  ada  28.5%  harapan  30.1%  selisih  -1.6
+2  ada  16.3%  harapan  17.6%  selisih  -1.3
+3  ada  11.6%  harapan  12.5%  selisih  -0.9
+4  ada   8.3%  harapan   9.7%  selisih  -1.4
+5  ada   7.0%  harapan   7.9%  selisih  -1.0
+6  ada   6.3%  harapan   6.7%  selisih  -0.4
+7  ada   5.7%  harapan   5.8%  selisih  -0.1
+8  ada   5.1%  harapan   5.1%  selisih  +0.0
+9  ada  11.3%  harapan   4.6%  selisih  +6.7
+kelebihan terbesar: digit 9`,
+      catatan: `Digit 9 seharusnya paling jarang, tetapi di sini jauh di atas harapannya. Hampir semua digit lain **terdorong turun** sedikit, karena jumlahnya harus tetap 100%.
+
+Karena itu yang dicari adalah **kelebihan** terbesar, bukan selisih terbesar ke arah mana pun. Kekurangan di digit lain biasanya hanya akibat.
+
+Sebelum percaya hasilnya, periksa syaratnya: datanya melintasi beberapa orde besaran, tidak punya batas atas yang sempit, dan jumlahnya cukup banyak.`
+    },
+    {
+      petunjuk: 'Saring baris yang digit pertamanya menyimpang, lalu kelompokkan menurut rentang nilai dan menurut pihak.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+r = random.Random(11)
+D = [(f"V{r.randint(1, 60):02}", int(10 ** r.uniform(4, 8))) for _ in range(4000)] + [("V23", r.choice([9_500_000, 9_750_000, 9_900_000])) for _ in range(300)]
+S = [(v, n) for v, n in D if str(n)[0] == "9"]
+print(len(S), "baris berdigit awal 9")
+rentang = Counter(10 ** (len(str(n)) - 1) * 9 for _, n in S)
+for a, j in sorted(rentang.items()):
+    print(f"  mulai Rp{a:>11,}".replace(",", "."), f"{j:>4}")
+print("menurut vendor:", Counter(v for v, _ in S).most_common(3))`,
+      keluaran: `498 baris berdigit awal 9
+  mulai Rp     90.000   46
+  mulai Rp    900.000   53
+  mulai Rp  9.000.000  341
+  mulai Rp 90.000.000   58
+menurut vendor: [('V23', 302), ('V49', 8), ('V42', 7)]`,
+      catatan: `Kelebihannya **mengelompok** di satu rentang (Rp9 jutaan) dan di satu vendor (V23). Tiga rentang lainnya berisi jumlah yang wajar.
+
+Kalau kelebihannya tersebar rata di semua rentang dan semua vendor, sebabnya kemungkinan bukan kecurangan, melainkan sifat datanya, misalnya banyak harga yang berakhiran 9.900.
+
+Yang ditulis di laporan bukan "digit 9 terlalu banyak", melainkan "300 pembayaran ke satu vendor bernilai Rp9,5 juta sampai Rp9,9 juta, tepat di bawah ambang Rp10 juta".`
+    },
+    {
+      petunjuk: 'Buat data yang bersih dulu, ukur penyimpangan alaminya, lalu sisipkan 30 dan 600 baris.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+from math import log10
+def selisih4(anomali):
+    r = random.Random(42)
+    D = [int(10 ** r.uniform(4, 8)) for _ in range(5000)] + [r.randint(48_000_000, 49_900_000) for _ in range(anomali)]
+    c = Counter(str(x)[0] for x in D)
+    return 100 * c["4"] / len(D) - 100 * log10(1 + 1 / 4)
+wajar = max(abs(100 * sum(str(int(10 ** random.Random(s * 7919 + i).uniform(4, 8)))[0] == "4" for i in range(5000)) / 5000 - 100 * log10(1.25)) for s in range(20))
+print(f"penyimpangan digit 4 pada 20 data bersih: paling besar {wajar:.1f} poin")
+for n in (0, 30, 600):
+    print(f"{n:>3} baris disisipkan ({100 * n / (5000 + n):4.1f}%): digit 4 {selisih4(n):+.1f} poin")`,
+      keluaran: `penyimpangan digit 4 pada 20 data bersih: paling besar 0.9 poin
+  0 baris disisipkan ( 0.0%): digit 4 +0.0 poin
+ 30 baris disisipkan ( 0.6%): digit 4 +0.6 poin
+600 baris disisipkan (10.7%): digit 4 +9.7 poin`,
+      catatan: `Dengan **30 baris**, penyimpangannya masih di dalam rentang yang juga muncul pada data bersih. Uji ini tidak bisa membedakannya. Dengan **600 baris**, penyimpangannya berkali-kali lipat di atas rentang itu.
+
+**Kesimpulannya:** Benford menangkap pola yang meluas. Tiga puluh faktur palsu akan lolos, dan hasil "sesuai Benford" tidak boleh ditulis sebagai "tidak ada kecurangan". Untuk yang sedikit tetapi besar, periksa langsung transaksi dengan nilai terbesar.`
+    },
+    {
+      petunjuk: 'Berapa lama nilai yang tumbuh 7% per tahun berada di angka 1-an, dan berapa lama di 9-an? Apakah nomor urut tumbuh seperti itu?',
+      jawab: `Benford muncul pada besaran yang tumbuh **secara berlipat**. Dari 100 ke 200 harus tumbuh 100%, sedangkan dari 900 ke 1000 hanya 11%. Jadi nilainya lebih lama berada di angka awal 1.
+
+Nomor urut tumbuh **satu demi satu**. Dari 100 ke 200 ada 100 nomor, dan dari 900 ke 1000 juga 100 nomor. Setiap angka awal mendapat jumlah yang sama.`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+awal = lambda xs: [round(100 * Counter(str(int(x))[0] for x in xs)[d] / len(xs)) for d in "123456789"]
+print("nomor urut 1-999 :", awal(range(1, 1000)))
+print("tumbuh 7%        :", awal([100 * 1.07 ** t for t in range(340)]))
+print("nomor urut 1-1999:", awal(range(1, 2000)))`,
+      keluaran: `nomor urut 1-999 : [11, 11, 11, 11, 11, 11, 11, 11, 11]
+tumbuh 7%        : [30, 18, 12, 10, 8, 6, 6, 6, 6]
+nomor urut 1-1999: [56, 6, 6, 6, 6, 6, 6, 6, 6]`,
+      catatan: 'Baris ketiga adalah jebakan. Nomor urut yang berhenti di 1999 juga penuh angka 1, tetapi sebabnya hanya karena **titik berhentinya**, bukan karena ada pertumbuhan. Kalau berhenti di 9999, kelebihannya hilang.'
+    },
+    {
+      petunjuk: 'Untuk setiap uji: apa yang dicari, dan pengetahuan apa yang membuat hasilnya punya arti?',
+      jawab: `| Uji | Yang dicari | Yang harus kamu ketahui dulu |
+|---|---|---|
+| Pembatalan per kasir per 100 transaksi | kasir dengan pembatalan jauh di atas yang lain | siapa yang menjaga kasir cepat, karena salah tekan memang lebih sering di sana |
+| Transaksi di luar jam buka | ada yang masuk setelah tutup | jam tutup sebenarnya, dan apakah pesanan katering dicatat malam hari |
+| Nomor nota yang melompat | nota yang hilang atau dihapus | apakah aplikasi melewatkan nomor saat pembayaran gagal |
+
+**Ketiganya murah**, masing-masing hanya beberapa baris kode. Yang mahal adalah pengetahuan di kolom terakhir.
+
+Tanpa pengetahuan itu, kasir cepat akan dituduh dan katering dianggap mencurigakan. Habiskan satu jam bertanya kepada orang yang bekerja di sana **sebelum** menjalankan ujinya.`
+    }
   ]
 });
 
@@ -3596,6 +4376,189 @@ Kendali logik seketat apa pun tidak berlaku bagi orang yang **memegang barangnya
     'Periksa di mana cadanganmu disimpan dan di mana kunci enkripsinya, lalu tentukan kejadian apa yang bisa menghabiskan keduanya.',
     'Cocokkan daftar akun satu sistem dengan daftar orang yang berhak, lalu kelompokkan temuannya menjadi sudah keluar, yatim, dan lama tidak dipakai.',
     'Minta daftar pemegang kunci atau kartu akses ruang peladen di satu organisasi, lalu tentukan berapa yang benar-benar membutuhkannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'RTO: berapa lama boleh mati? RPO: berapa banyak data boleh hilang? Tanyakan "apa yang terjadi pada jam ke-…?"',
+      jawab: `**Contoh, aplikasi kasir sebuah warung:**
+
+- **RTO 2 jam.** Tanpa aplikasi, kasir bisa mencatat di kertas. Setelah sekitar dua jam, antreannya terlalu panjang dan catatannya mulai salah.
+- **RPO 15 menit.** Penjualan yang hilang tidak bisa diingat kembali. Lima belas menit berarti sekitar 10 nota, dan itu masih bisa dicocokkan dengan salinan nota.
+
+**Bandingkan dengan situs profil himpunan:** RTO 3 hari dan RPO 1 pekan sudah cukup. Isinya jarang berubah, dan tidak ada yang rugi kalau mati semalam.
+
+Kesalahan yang umum adalah menulis "secepat mungkin". Angka itu menentukan **biayanya**, jadi harus ada alasannya.`
+    },
+    {
+      petunjuk: 'Jumlah hilang terburuk = laju × jarak antar cadangan.',
+      bahasa: 'python',
+      kode: `LAJU = 40       # nota per jam, jam sibuk
+for nama, jam in (("15 menit", 0.25), ("1 jam", 1), ("6 jam", 6), ("tiap malam", 13), ("tiap pekan", 13 * 7)):
+    print(f"{nama:<11}{LAJU * jam:>6.0f} nota")`,
+      keluaran: `15 menit       10 nota
+1 jam          40 nota
+6 jam         240 nota
+tiap malam    520 nota
+tiap pekan   3640 nota`,
+      catatan: `"Tiap malam" dihitung 13 jam, bukan 24, karena warungnya hanya buka dari pukul 08.00 sampai 21.00. Pakai jam yang benar-benar menghasilkan data.
+
+Tanyakan juga apakah datanya bisa **dibuat ulang**. Kehilangan 520 nota yang ada salinan kertasnya hanya menghabiskan waktu. Kehilangan 520 nota tanpa salinan berarti laporan hari itu tidak pernah bisa dibetulkan.`
+    },
+    {
+      petunjuk: 'Kapan paling buruk kegagalannya bisa terjadi?',
+      jawab: `**Karena yang direncanakan adalah kejadian terburuk, dan kegagalan tidak memilih waktu yang nyaman.**
+
+Kalau cadangannya setiap 6 jam, rata-rata data yang hilang memang 3 jam. Tetapi kegagalan bisa terjadi di menit ke-359, dan yang hilang hampir 6 jam penuh.
+
+RPO adalah **janji**: "kita tidak akan kehilangan lebih dari X". Memakai rata-rata berarti janjinya dilanggar pada separuh kejadian.
+
+**Tambahkan juga waktu mencadangkannya.** Kalau membuat cadangan butuh 40 menit, cadangan terakhir yang utuh bisa berumur 6 jam 40 menit. Dan kalau cadangan terakhirnya ternyata rusak, jaraknya menjadi dua kali lipat.`
+    },
+    {
+      petunjuk: 'Pendapatan yang hilang hanya satu bagian. Apa lagi yang tetap berjalan, dan apa yang datang setelahnya?',
+      bahasa: 'python',
+      kode: `BAGIAN = {"penjualan yang hilang (60% dari Rp900 ribu)": 0.6 * 900_000 * 0.45,      # hanya labanya, 45%
+          "gaji 5 orang yang menunggu": 5 * 15_000, "lembur memasukkan nota kertas": 40_000, "bahan yang terbuang": 25_000}
+rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+for n, b in BAGIAN.items():
+    print(f"{n:<46}{rp(b):>10}")
+print(f"{'per jam':<46}{rp(sum(BAGIAN.values())):>10}")`,
+      keluaran: `penjualan yang hilang (60% dari Rp900 ribu)    Rp243.000
+gaji 5 orang yang menunggu                      Rp75.000
+lembur memasukkan nota kertas                   Rp40.000
+bahan yang terbuang                             Rp25.000
+per jam                                        Rp383.000`,
+      catatan: `**Tiga hal yang sering keliru:**
+
+- Yang hilang adalah **laba**, bukan omzet. Bahan yang tidak jadi dipakai masih bisa dijual besok.
+- **Tidak semua penjualan hilang.** Sebagian pembeli tetap menunggu atau membayar tunai.
+- Yang tidak masuk angka tetap harus **ditulis**: pelanggan yang tidak kembali, dan kepercayaan.
+
+Kerugiannya juga tidak tetap per jam. Satu jam saat makan siang tidak sama dengan satu jam di pukul 15.00.`
+    },
+    {
+      petunjuk: 'Total = biaya strategi + kerugian per jam × RTO.',
+      bahasa: 'python',
+      kode: `STRATEGI = [("pita cadangan", 48, 5), ("siaga dingin", 24, 40), ("awan, pulih manual", 8, 60), ("siaga hangat", 4, 180), ("siaga panas", 0.5, 600)]
+RUGI = 25          # juta rupiah per jam
+for nama, rto, biaya in STRATEGI:
+    total = biaya + RUGI * rto
+    print(f"{nama:<20}{rto:>5} jam  {biaya:>4} + {RUGI * rto:>6.1f} = {total:>7.1f} jt  {'#' * round(total / 30)}")`,
+      keluaran: `pita cadangan          48 jam     5 + 1200.0 =  1205.0 jt  ########################################
+siaga dingin           24 jam    40 +  600.0 =   640.0 jt  #####################
+awan, pulih manual      8 jam    60 +  200.0 =   260.0 jt  #########
+siaga hangat            4 jam   180 +  100.0 =   280.0 jt  #########
+siaga panas           0.5 jam   600 +   12.5 =   612.5 jt  ####################`,
+      catatan: `**Titik baliknya di 8 jam.** Sebelum itu, setiap percepatan menghemat lebih banyak daripada biayanya. Setelah itu terbalik: dari 8 jam ke 4 jam kerugiannya turun Rp100 juta, tetapi biayanya naik Rp120 juta.
+
+**Strategi tercepat kalah** karena yang bisa dihemat ada batasnya. Kerugian dari 4 jam terakhir hanya Rp100 juta, jadi membayar tambahan Rp420 juta untuk menghilangkannya tidak masuk akal.`
+    },
+    {
+      petunjuk: 'Ganti 25 menjadi 250, lalu cari total terkecilnya.',
+      bahasa: 'python',
+      kode: `STRATEGI = [("pita cadangan", 48, 5), ("siaga dingin", 24, 40), ("awan, pulih manual", 8, 60), ("siaga hangat", 4, 180), ("siaga panas", 0.5, 600)]
+total = lambda s, rugi: s[2] + rugi * s[1]
+for rugi in (25, 250):
+    m = min(STRATEGI, key=lambda s: total(s, rugi))
+    print(f"rugi Rp{rugi} jt/jam -> {m[0]}, total Rp{total(m, rugi):.0f} jt")
+lama = None
+for rugi in range(1, 400):
+    m = min(STRATEGI, key=lambda s: total(s, rugi))[0]
+    if m != lama:
+        print(f"mulai Rp{rugi} jt/jam: {m}")
+        lama = m`,
+      keluaran: `rugi Rp25 jt/jam -> awan, pulih manual, total Rp260 jt
+rugi Rp250 jt/jam -> siaga panas, total Rp725 jt
+mulai Rp1 jt/jam: pita cadangan
+mulai Rp2 jt/jam: awan, pulih manual
+mulai Rp31 jt/jam: siaga hangat
+mulai Rp121 jt/jam: siaga panas`,
+      catatan: `Sekarang **siaga panas** yang menang: total Rp725 juta, dibandingkan Rp1.180 juta untuk siaga hangat.
+
+Bagian bawahnya menunjukkan kapan jawabannya berganti. Siaga hangat menang di rentang tengah, dan siaga dingin tidak pernah menang di angka berapa pun: ia lebih murah Rp20 juta daripada awan, tetapi tiga kali lebih lama.
+
+**Pelajarannya:** tidak ada strategi yang terbaik secara umum. Yang menentukan adalah kerugian per jammu.`
+    },
+    {
+      petunjuk: 'Pulihkan ke tempat yang **berbeda**, jangan menimpa yang asli. Lalu hitung barisnya.',
+      bahasa: 'bash',
+      kode: `mkdir -p uji-pulih/asli && cd uji-pulih
+for i in 1 2 3 4 5; do printf 'nota %s\\n' $(seq 1 $((i * 20))) > asli/hari-$i.txt; done
+tar -czf cadangan.tgz asli
+(cd asli && sha256sum *.txt) > daftar.sha256
+mkdir pulih && tar -xzf cadangan.tgz -C pulih
+echo "berkas: asli $(ls asli | wc -l), pulih $(ls pulih/asli | wc -l)"
+echo "baris : asli $(cat asli/* | wc -l), pulih $(cat pulih/asli/* | wc -l)"
+(cd pulih/asli && sha256sum --quiet -c ../../daftar.sha256) && echo "isi sama persis"`,
+      keluaran: `berkas: asli 5, pulih 5
+baris : asli 300, pulih 300
+isi sama persis`,
+      catatan: `**Yang dicatat di percobaanmu:** jam mulai, jam datanya bisa dipakai, dan setiap hal yang membuatmu berhenti.
+
+Biasanya waktu yang sebenarnya **tiga sampai lima kali** dugaan awal. Penyebabnya jarang proses penyalinannya, melainkan mencari berkasnya, mengingat kata sandinya, memasang versi yang cocok, dan menyadari ada satu folder unggahan yang tidak ikut dicadangkan.
+
+Kalau lebih lama dari RTO-nya, ada dua pilihan jujur: percepat pemulihannya, atau ubah RTO-nya.`
+    },
+    {
+      petunjuk: 'Di mana cadangannya, di mana kuncinya, dan kejadian apa yang bisa mengenai keduanya sekaligus?',
+      jawab: `| Yang diperiksa | Contoh jawaban | Yang bisa menghabiskan keduanya |
+|---|---|---|
+| Cadangan 1 | cakram kedua di laptop yang sama | laptop hilang, ransomware |
+| Cadangan 2 | penyimpanan awan, akun pribadi | akunnya terkunci, ponsel untuk kode masuknya hilang |
+| Kunci enkripsi | di pengelola kata sandi, di laptop itu juga | laptop hilang |
+
+**Yang ditemukan:** kalau laptopnya hilang, cadangan di awan masih ada, tetapi **tidak bisa dibuka**, karena kuncinya ikut hilang.
+
+**Perbaikannya:** cetak kunci pemulihannya di kertas dan simpan di rumah orang tua atau orang lain yang dipercaya. Simpan juga kode pemulihan akunnya.
+
+Pegangannya aturan **3-2-1**: tiga salinan, dua jenis penyimpanan, satu di lokasi lain. Kuncinya tidak boleh berada di tempat yang sama dengan ketiga salinan itu.`
+    },
+    {
+      petunjuk: 'Tiga kelompok: ada di daftar orang tetapi sudah keluar, tidak ada di daftar sama sekali, dan aktif tetapi tidak dipakai.',
+      bahasa: 'python',
+      kode: `from datetime import date
+HARI = date(2026, 12, 29)
+ORANG = {"rini": None, "tomo": date(2026, 6, 30), "wati": None, "joko": None}          # nilai = tanggal keluar
+AKUN = [("rini", "staf", date(2026, 12, 28)), ("tomo", "admin", date(2026, 12, 2)), ("wati", "staf", date(2026, 4, 11)), ("magang2", "staf", date(2026, 1, 9)), ("joko", "admin", date(2026, 12, 27)), ("backup", "layanan", date(2026, 12, 29))]
+LAYANAN = {"backup": "Unit TI"}
+for nama, hak, masuk in AKUN:
+    diam = (HARI - masuk).days
+    if nama in LAYANAN:
+        s = f"akun layanan, pemilik {LAYANAN[nama]}"
+    elif nama not in ORANG:
+        s = "YATIM"
+    elif ORANG[nama]:
+        s = "SUDAH KELUAR" + (f", masuk {(masuk - ORANG[nama]).days} hari setelah keluar" if masuk > ORANG[nama] else "")
+    else:
+        s = f"lama tidak dipakai, {diam} hari" if diam > 90 else "wajar"
+    print(f"{nama:<8}{hak:<8} {s}" + ("  <- hak istimewa" if hak == "admin" and s != "wajar" else ""))`,
+      keluaran: `rini    staf     wajar
+tomo    admin    SUDAH KELUAR, masuk 155 hari setelah keluar  <- hak istimewa
+wati    staf     lama tidak dipakai, 262 hari
+magang2 staf     YATIM
+joko    admin    wajar
+backup  layanan  akun layanan, pemilik Unit TI`,
+      catatan: `**Urutan menanganinya:** \`tomo\` dulu. Akunnya admin, orangnya sudah keluar, dan akunnya **masih dipakai** lima bulan kemudian. Itu bukan lagi soal kebersihan daftar, melainkan kejadian yang harus diselidiki. Simpan lognya sebelum akunnya dinonaktifkan.
+
+Akun layanan harus punya pemilik yang tercatat. Tanpa itu, ia sama saja dengan akun yatim.`
+    },
+    {
+      petunjuk: 'Untuk setiap pemegang kartu, tanyakan: kapan terakhir kali masuk, dan untuk apa?',
+      jawab: `**Contoh hasil di satu kantor kecil:**
+
+| Pemegang | Terakhir masuk | Butuh? |
+|---|---|---|
+| 2 staf TI | pekan ini | ya |
+| Kepala bagian TI | 8 bulan lalu | tidak rutin; pinjam saat perlu |
+| Petugas kebersihan | setiap hari | tidak sendirian; dampingi, dua kali sepekan |
+| Teknisi pendingin ruangan | 3 bulan lalu | kartu tamu saat datang |
+| Mantan staf TI | tidak ada catatan | **tidak**, dan kartunya belum dikembalikan |
+| Satpam | tidak pernah | kunci darurat bersegel di pos |
+
+Dari 7 kartu, yang benar-benar perlu memegangnya setiap hari hanya **2**.
+
+**Cara memintanya:** jelaskan tujuannya ("latihan audit, tidak ada nama yang dicantumkan"), dan minta jumlah dan jabatannya saja kalau daftar namanya tidak boleh keluar. Kalau tidak ada yang bisa memberikan daftarnya, itu sendiri sudah menjadi temuan.`
+    }
   ]
 });
 
@@ -4020,6 +4983,130 @@ Dokter yang hanya menulis "tekanan darah tinggi, minum obat" menambal gejala. Do
     'Susun kerangka laporan audit sepuluh bagian untuk audit pengelolaan akun di "Dinas X" rekaan.',
     'Auditee menolak temuan T-02 dengan alasan "akunnya tidak pernah dipakai". Apa yang kamu lakukan di rapat penutup, dan apa yang ditulis di laporan akhir?',
     'Buat register tindak lanjut untuk lima temuan, dengan kolom kode, prioritas, penanggung jawab, tenggat, status, dan bukti penutupan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kriteria, kondisi, sebab, akibat, rekomendasi. Kondisi harus berisi angka.',
+      jawab: `**Temuan: akun admin dipakai bersama**
+
+| Unsur | Isi |
+|---|---|
+| **Kriteria** | setiap tindakan di sistem harus bisa ditelusuri ke satu orang (kebijakan akses butir 4) |
+| **Kondisi** | 1 akun \`admin\` dipakai 3 pegawai; dalam 30 hari ada 212 tindakan yang tidak bisa dihubungkan dengan orangnya |
+| **Sebab** | aplikasinya hanya menyediakan satu akun admin, dan permintaan penambahan akun ke penyedia belum pernah diajukan |
+| **Akibat** | kalau data diubah atau dihapus, pelakunya tidak bisa ditentukan; kata sandinya juga tidak bisa diganti tanpa mengganggu yang lain |
+| **Rekomendasi** | minta penyedia membuka akun per orang dalam 30 hari; sementara itu catat pemakaian akun \`admin\` di buku jaga, dan aktifkan masuk dua langkah |
+
+Rekomendasinya punya dua bagian: yang menutup **sebabnya**, dan yang mengurangi risikonya selama menunggu.`
+    },
+    {
+      petunjuk: 'Tambahkan angka di kondisi, lalu tanyakan kenapa kata sandinya tidak diganti saat pemasangan.',
+      jawab: `| Unsur | Lama | Diperbaiki |
+|---|---|---|
+| **Kondisi** | Kata sandi router cabang masih bawaan | **4 dari 9** router cabang yang diperiksa pada 12 sampai 14 Januari masih memakai kata sandi bawaan pabrik |
+| **Sebab** | (kosong) | daftar periksa pemasangan perangkat tidak memuat butir penggantian kata sandi, dan pemasangannya dikerjakan pihak ketiga tanpa serah terima |
+| **Rekomendasi** | Ganti kata sandi | ganti kata sandi 4 router dalam 7 hari; tambahkan butir itu ke daftar periksa pemasangan; tolak serah terima yang butirnya belum dicentang |
+
+**Yang berubah:** rekomendasi lama hanya memperbaiki 4 router itu. Router kesepuluh yang dipasang bulan depan akan bermasalah lagi. Rekomendasi baru menutup sumbernya.
+
+Status T-03 di contoh kode sudah "selesai". Setelah sebabnya ditemukan, statusnya perlu dibuka lagi sampai daftar periksanya diubah.`
+    },
+    {
+      petunjuk: 'Yang satu soal **jumlah**. Yang satu lagi soal **mutu**: relevan, valid, dan andal.',
+      jawab: `- **Kecukupan:** ukuran **kuantitas** bukti. Apakah jumlahnya cukup untuk mendukung kesimpulan?
+- **Ketepatan:** ukuran **kualitas** bukti. Apakah relevan dengan yang diuji, valid, dan bisa diandalkan?
+
+**Cukup tetapi tidak tepat:** untuk menguji apakah cadangan **bisa dipulihkan**, auditee menyerahkan 365 tangkapan layar pesan "backup berhasil". Jumlahnya lebih dari cukup, setahun penuh. Tetapi tidak satu pun membuktikan pemulihannya berhasil.
+
+**Sebaliknya, tepat tetapi tidak cukup:** auditor menyaksikan sendiri satu pemulihan, tetapi hanya untuk satu dari 14 basis data.
+
+Menambah bukti yang tidak tepat tidak memperbaiki apa pun. Kalau ketepatannya kurang, yang harus diganti jenis buktinya.`
+    },
+    {
+      petunjuk: 'Cari kombinasi (memadai, tidak sesuai, belum efektif) di tabel Pasal 32. Kalau tidak ada di dua kelompok pertama, jatuhnya ke mana?',
+      jawab: '**Konklusinya: tidak memadai.**',
+      bahasa: 'python',
+      kode: `MEMADAI = {("memadai", "sesuai", "efektif"), ("memadai", "sesuai", "perlu peningkatan"), ("perlu peningkatan", "sesuai", "efektif")}
+PERLU = {("memadai", "sesuai", "belum efektif"), ("memadai", "tidak sesuai", "efektif"), ("perlu peningkatan", "sesuai", "perlu peningkatan")}
+def konklusi(*k):
+    return "memadai" if k in MEMADAI else "perlu peningkatan" if k in PERLU else "tidak memadai"
+for e in ("efektif", "perlu peningkatan", "belum efektif"):
+    print(f"desain memadai, implementasi tidak sesuai, {e:<18} -> {konklusi('memadai', 'tidak sesuai', e)}")`,
+      keluaran: `desain memadai, implementasi tidak sesuai, efektif            -> perlu peningkatan
+desain memadai, implementasi tidak sesuai, perlu peningkatan  -> tidak memadai
+desain memadai, implementasi tidak sesuai, belum efektif      -> tidak memadai`,
+      catatan: `**Alasannya:** rancangannya memang baik, tetapi tidak dijalankan sesuai rancangan, **dan** tujuannya tidak tercapai. Yang bagus hanya dokumennya.
+
+Bandingkan dengan baris pertama. Tidak dijalankan sesuai rancangan tetapi tujuannya tetap tercapai masih "perlu peningkatan", karena ada cara lain yang menahannya. Kalau hasilnya pun tidak tercapai, tidak ada lagi yang menahannya.`
+    },
+    {
+      petunjuk: 'Kalau rancangannya saja salah, apa artinya "dijalankan sesuai rancangan"?',
+      jawab: `**Menurut Pasal 29**, kalau desain kontrolnya tidak memadai, auditor **langsung mengevaluasi efektivitasnya** untuk mengidentifikasi risiko.
+
+**Kenapa implementasinya dilewati:** evaluasi implementasi bertanya "apakah dijalankan sesuai rancangan?". Kalau rancangannya tidak memadai, jawaban "ya, sesuai" tidak berarti apa-apa. Rancangan yang salah dan dijalankan dengan patuh tetap menghasilkan kendali yang salah.
+
+**Contoh:** kebijakannya berkata "log dihapus setiap 3 hari", padahal penyusupan biasanya baru ketahuan setelah berpekan-pekan. Memeriksa apakah lognya benar dihapus setiap 3 hari hanya membuang waktu.
+
+Yang lebih berguna adalah melihat **akibatnya**: pernahkah ada kejadian yang tidak bisa ditelusuri karena lognya sudah hilang? Itulah evaluasi efektivitasnya, dan hasilnya menunjukkan besarnya risiko.`
+    },
+    {
+      petunjuk: 'Ikuti sepuluh bagian di materi, lalu isi setiap bagian dengan satu baris yang khusus untuk audit ini.',
+      jawab: `1. **Judul:** Laporan Audit Pengelolaan Akun Sistem Layanan, Dinas X, nomor LHA-07/2026, 20 Desember 2026
+2. **Pihak:** auditee Dinas X; pemberi tugas kepala inspektorat; tim: ketua, dua anggota, pengendali mutu (jabatan saja)
+3. **Ringkasan eksekutif:** konklusi "perlu peningkatan"; 5 temuan (2 tinggi, 2 sedang, 1 rendah); risiko utama akun pegawai mutasi masih aktif
+4. **Tujuan, lingkup, kriteria:** pemberian, peninjauan, dan pencabutan akun; 3 aplikasi; Januari sampai Juni 2026; kebijakan akses Dinas X; sampel 15 SK mutasi dan seluruh 120 akun
+5. **Keterbatasan:** log sebelum 1 Maret tidak tersedia
+6. **Temuan rinci:** T-01 sampai T-05
+7. **Konklusi** per area
+8. **Pembatasan:** hanya untuk Dinas X dan inspektorat
+9. **Tanda tangan** dan kontak
+10. **Lampiran:** daftar bukti berkode, narasumber menurut jabatan
+
+Bagian 3 dibaca semua orang, dan bagian 6 dibaca oleh yang harus memperbaiki. Tulis bagian 3 paling akhir, setelah yang lain selesai.`
+    },
+    {
+      petunjuk: 'Apakah "tidak pernah dipakai" bisa dibuktikan? Dan kalau benar, apakah kriterianya tetap dilanggar?',
+      jawab: `**Di rapat penutup:**
+
+1. Dengarkan, dan catat alasannya apa adanya.
+2. Minta **buktinya**: "Bisa kita lihat catatan masuknya sekarang?" Kalau lognya ada, periksa bersama saat itu juga.
+3. Kembali ke **kriteria**: aturannya menyebut akun dicabut dalam 1 hari kerja. Aturan itu tidak bergantung pada dipakai atau tidaknya.
+4. Kalau terbukti memang tidak pernah dipakai, **akibatnya** boleh diturunkan: dari "akses tanpa hak terjadi" menjadi "akses tanpa hak mungkin terjadi". Temuannya tetap ada.
+
+**Di laporan akhir**, tulis keduanya berdampingan:
+
+- *Tanggapan auditee:* tidak sependapat, dengan alasan ketiga akun tidak pernah dipakai.
+- *Tanggapan auditor:* log menunjukkan tidak ada akses pada dua akun, dan 1 akses pada akun ketiga. Kriteria pencabutan 1 hari kerja tidak terpenuhi pada ketiganya. Temuan dipertahankan.
+
+**Jangan** menghapus temuannya karena suasananya tidak enak, dan jangan menyembunyikan penolakannya. Pembaca laporan berhak melihat keduanya.`
+    },
+    {
+      petunjuk: 'Bukti penutupan harus sesuatu yang bisa diperiksa orang lain, bukan pernyataan "sudah".',
+      bahasa: 'python',
+      kode: `from datetime import date
+HARI = date(2026, 3, 15)
+REG = [("T-01", "tinggi", "Kasi Infrastruktur", date(2026, 3, 31), "proses", ""), ("T-02", "tinggi", "Kasubbag Kepegawaian", date(2026, 2, 28), "terbuka", ""),
+       ("T-03", "sedang", "Kasi Infrastruktur", date(2026, 1, 31), "selesai", "berita acara penggantian 4 router"), ("T-04", "sedang", "Kasi Aplikasi", date(2026, 4, 15), "terbuka", ""),
+       ("T-05", "rendah", "Sekretaris", date(2026, 4, 30), "selesai", "")]
+for kode, prio, pj, tenggat, status, bukti in REG:
+    if status == "selesai":
+        ket = f"ditutup, bukti: {bukti}" if bukti else "BELUM BOLEH DITUTUP: tidak ada bukti"
+    else:
+        sisa = (tenggat - HARI).days
+        ket = f"sisa {sisa} hari" if sisa >= 0 else f"LEWAT {-sisa} hari"
+    print(f"{kode}  {prio:<7}{pj:<21}{tenggat}  {status:<8} {ket}")`,
+      keluaran: `T-01  tinggi Kasi Infrastruktur   2026-03-31  proses   sisa 16 hari
+T-02  tinggi Kasubbag Kepegawaian 2026-02-28  terbuka  LEWAT 15 hari
+T-03  sedang Kasi Infrastruktur   2026-01-31  selesai  ditutup, bukti: berita acara penggantian 4 router
+T-04  sedang Kasi Aplikasi        2026-04-15  terbuka  sisa 31 hari
+T-05  rendah Sekretaris           2026-04-30  selesai  BELUM BOLEH DITUTUP: tidak ada bukti`,
+      catatan: `**Dua aturan yang dijaga register ini:**
+
+- **Tanpa bukti tidak boleh ditutup.** T-05 dilaporkan selesai, tetapi tidak ada yang bisa diperiksa.
+- **Yang lewat tenggat dan prioritasnya tinggi** naik ke pimpinan. T-02 sudah terlambat 15 hari.
+
+Penanggung jawabnya jabatan, bukan nama. Orangnya bisa pindah, dan temuannya tetap harus ada yang mengurus.`
+    }
   ]
 });
 
@@ -4369,6 +5456,132 @@ Dua bus yang tidak sempat diperiksa harus dilaporkan ke kepala armada, lengkap d
     'Tulis paragraf alasan penundaan audit Jaringan yang akan kamu sampaikan kepada pimpinan.',
     'Susun semesta audit enam sistem untuk organisasi rekaan, pilih bobotmu sendiri, dan buat jadwal kuartalnya.',
     'Tulis bagian lingkup dan kriteria Audit Engagement Plan untuk audit pengelolaan akun di "Dinas X" rekaan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu mengatur fungsi audit selamanya. Yang satu lagi mengatur satu pekerjaan.',
+      jawab: `| | Piagam audit | Surat tugas |
+|---|---|---|
+| **Cakupan** | seluruh fungsi audit di organisasi | satu penugasan |
+| **Isi** | tujuan, wewenang mengakses dokumen dan orang, posisi, jalur lapor | siapa auditornya, perannya, siapa yang diaudit, lingkupnya |
+| **Menyetujui** | dewan atau pimpinan tertinggi | pimpinan fungsi audit |
+| **Berlaku** | sampai direvisi | sampai penugasan selesai |
+
+**Kegunaannya saat ada masalah:** kalau auditee menolak menyerahkan data, surat tugas membuktikan bahwa **kamu** memang ditugaskan. Piagam membuktikan bahwa fungsi auditnya **berhak** meminta data itu. Surat tugas tanpa piagam tidak punya sandaran.`
+    },
+    {
+      petunjuk: 'Empat hal: apa yang diperiksa, apa yang bisa salah, apa patokannya, bagaimana mengujinya.',
+      jawab: `1. **Lingkup**, yang disepakati dengan klien: objek, organisasi, lokasi, dan **periode**.
+2. **Analisis risiko** yang relevan dengan lingkup itu.
+3. **Kriteria**: pemetaan kontrol yang menjadi patokan.
+4. **Rencana pengujian**: prosedur uji, alokasi waktu, personel, dan alat bantu.
+
+Urutannya masuk akal. Tanpa lingkup, risikonya tidak bisa dibatasi. Tanpa risiko, kriterianya menjadi daftar panjang yang tidak berprioritas. Dan tanpa kriteria, tidak ada yang bisa diuji.
+
+**Periode** yang paling sering lupa ditulis. Tanpa periode, "15 SK mutasi" bisa berarti yang bulan ini atau yang sepanjang masa.`
+    },
+    {
+      petunjuk: 'Skor = 0,35 × dampak + 0,25 × data + 0,25 × perubahan + 0,15 × lama.',
+      jawab: `Kepegawaian: dampak 3, data 4, perubahan 2, terakhir diaudit Maret 2025.
+
+Skor "lama": 2027 − 2025 + 1 = 3
+
+- 0,35 × 3 = 1,05
+- 0,25 × 4 = 1,00
+- 0,25 × 2 = 0,50
+- 0,15 × 3 = 0,45
+
+Jumlahnya **3,00**, sama dengan keluaran programnya.
+
+Bobot 0,35 untuk dampak berarti kenaikan satu angka di dampak menambah 0,35, lebih dari dua kali pengaruh kenaikan satu angka di "lama" (0,15).`
+    },
+    {
+      petunjuk: 'Jam yang tersedia menjadi 2.400 × 0,9. Cukupkah sisanya untuk Jaringan (450) atau Situs web (300)?',
+      bahasa: 'python',
+      kode: `URUT = [("Keuangan", 500), ("SIAKAD", 600), ("E-learning", 400), ("Kepegawaian", 350), ("Jaringan", 450), ("Situs web", 300)]
+for cadangan in (0.20, 0.10):
+    sedia, pakai, masuk, tunda = round(2400 * (1 - cadangan)), 0, [], []
+    for nama, jam in URUT:
+        if pakai + jam <= sedia:
+            pakai += jam; masuk.append(nama)
+        else:
+            tunda.append(nama)
+    print(f"cadangan {cadangan:.0%}: tersedia {sedia}, masuk {', '.join(masuk)}; tunda {', '.join(tunda)}; sisa {sedia - pakai} jam")`,
+      keluaran: `cadangan 20%: tersedia 1920, masuk Keuangan, SIAKAD, E-learning, Kepegawaian; tunda Jaringan, Situs web; sisa 70 jam
+cadangan 10%: tersedia 2160, masuk Keuangan, SIAKAD, E-learning, Kepegawaian, Situs web; tunda Jaringan; sisa 10 jam`,
+      catatan: `Yang masuk sekarang **Situs web**, bukan Jaringan. Jaringan skornya lebih tinggi, tetapi butuh 450 jam dan sisanya hanya 310.
+
+**Dua risikonya:**
+
+- **Cadangannya hampir tidak ada.** Kalau ada permintaan audit mendadak atau satu auditor sakit dua pekan, satu audit harus dibatalkan di tengah tahun.
+- **Yang dipilih bukan yang paling berisiko.** Situs web masuk hanya karena muat. Kalau ada pilihan, lebih baik mencari 140 jam lagi untuk Jaringan, atau mempersempit lingkup Jaringan.`
+    },
+    {
+      petunjuk: 'Lihat kolom "wajib" di tabelnya.',
+      jawab: `**Karena audit Keuangan wajib.** Programnya mengurutkan audit yang wajib dulu, baru sisanya menurut skor. SIAKAD (4,60) skornya lebih tinggi daripada Keuangan (3,95), tetapi kewajiban tidak bersaing dengan skor.
+
+**Alasannya:** audit wajib berasal dari peraturan atau keputusan pimpinan. Melewatkannya adalah pelanggaran, serendah apa pun risikonya.
+
+**Akibatnya pada perencanaan:** audit wajib menghabiskan jam lebih dulu, dan hanya **sisanya** yang benar-benar bisa dialokasikan menurut risiko. Kalau yang wajib sudah memakan 80% jamnya, "rencana berbasis risiko" itu sebagian besar hanya namanya. Itu perlu disampaikan kepada pimpinan.`
+    },
+    {
+      petunjuk: 'Tiga hal: berapa skornya, kenapa tidak masuk, dan apa yang dilakukan selama menunggu.',
+      jawab: `"Audit Jaringan (skor risiko 2,95, urutan kelima dari enam) belum masuk rencana 2027. Kapasitas tim 1.920 jam sudah terpakai 1.850 jam untuk empat audit yang skornya lebih tinggi atau diwajibkan, sedangkan audit Jaringan membutuhkan 450 jam. Sistem ini terakhir diaudit pada Februari 2026.
+
+Selama ditunda, risikonya tetap ada. Kami mengusulkan Unit TI mengirimkan daftar perubahan aturan firewall dan hasil pemindaian kerentanan setiap triwulan, dan kami akan meninjaunya. Audit dijadwalkan pada triwulan pertama 2028. Kalau ada gangguan jaringan besar atau perubahan rancangan jaringan, audit ini akan kami usulkan untuk dimajukan.
+
+Pimpinan dapat memilih menambah 380 jam auditor supaya audit ini masuk ke rencana 2027."
+
+**Yang membuatnya baik:** pimpinan bisa **memutuskan** sesuatu. Kalimat "karena keterbatasan sumber daya" saja tidak memberi pilihan apa pun.`
+    },
+    {
+      petunjuk: 'Tentukan bobotmu dulu dan tulis alasannya, baru hitung skornya. Jangan mengubah bobot sampai urutannya sesuai keinginanmu.',
+      bahasa: 'python',
+      kode: `BOBOT = {"dampak": 0.40, "data": 0.30, "perubahan": 0.20, "lama": 0.10}       # klinik: data pasien paling peka
+SISTEM = {"rekam medis": (5, 5, 3, 3, 400), "pendaftaran": (4, 4, 4, 5, 250), "kasir": (4, 3, 2, 2, 200), "apotek": (4, 3, 3, 4, 250), "situs web": (2, 1, 3, 5, 100), "absensi": (1, 3, 1, 5, 100)}
+skor = {n: sum(b * v for b, v in zip(BOBOT.values(), s)) for n, s in SISTEM.items()}
+SEDIA, pakai, q = 1000, 0, {1: [], 2: [], 3: [], 4: []}
+beban = dict.fromkeys(q, 0)
+for n in sorted(SISTEM, key=lambda n: -skor[n]):
+    jam = SISTEM[n][4]
+    if pakai + jam > SEDIA:
+        print(f"{n:<12} {skor[n]:.2f}  {jam} jam  DITUNDA"); continue
+    k = min(beban, key=lambda k: (beban[k], k))
+    beban[k] += jam; pakai += jam; q[k].append(n)
+    print(f"{n:<12} {skor[n]:.2f}  {jam} jam  triwulan {k}")
+print("terpakai", pakai, "dari", SEDIA, "jam; beban", beban)`,
+      keluaran: `rekam medis  4.40  400 jam  triwulan 1
+pendaftaran  4.10  250 jam  triwulan 2
+apotek       3.50  250 jam  triwulan 3
+kasir        3.10  200 jam  DITUNDA
+situs web    2.20  100 jam  triwulan 4
+absensi      2.00  100 jam  DITUNDA
+terpakai 1000 dari 1000 jam; beban {1: 400, 2: 250, 3: 250, 4: 100}`,
+      catatan: `**Alasan bobotnya:** organisasinya klinik, jadi kepekaan data diberi bobot besar. Untuk toko daring, "perubahan" mungkin lebih penting karena aplikasinya diperbarui setiap pekan.
+
+Jadwalnya masih kasar. Setelah jadi, periksa masa sibuk setiap bagian: mengaudit kasir di akhir tahun hampir pasti ditolak.`
+    },
+    {
+      petunjuk: 'Lingkup menjawab apa, siapa, di mana, dan **kapan**. Kriteria menyebut nomor aturannya.',
+      jawab: `**3. Lingkup**
+
+- **Objek:** pemberian, peninjauan, dan pencabutan akun pada tiga aplikasi: layanan perizinan, kepegawaian, dan persuratan
+- **Unit:** Subbagian Kepegawaian, Seksi Aplikasi, Seksi Infrastruktur
+- **Lokasi:** kantor pusat Dinas X; kantor cabang diperiksa jarak jauh
+- **Periode:** 1 Januari sampai 30 Juni 2026
+- **Di luar lingkup:** akun surel, dan akun masyarakat di layanan perizinan
+
+**4. Kriteria**
+
+| Kode | Kriteria | Sumber |
+|---|---|---|
+| K1 | akun dibuat atas permintaan tertulis atasan | Kebijakan Akses Dinas X, butir 3 |
+| K2 | hak akses ditinjau setiap 6 bulan | Kebijakan Akses butir 7; ISO/IEC 27001:2022 kontrol 5.18 |
+| K3 | akun dicabut paling lambat 1 hari kerja setelah mutasi atau berhenti | Kebijakan Akses butir 9; kontrol 5.18 dan 6.5 |
+| K4 | akun berhak istimewa dibatasi dan dicatat | kontrol 8.2 |
+
+Bagian **di luar lingkup** melindungi kedua pihak. Kalau setelah audit selesai ternyata akun surelnya bermasalah, tidak ada yang bisa berkata auditornya lalai.`
+    }
   ]
 });
 
@@ -4722,6 +5935,122 @@ Kesalahan arah adalah ingin tahu siapa yang tidak tercatat, tetapi hanya membaca
     'Lengkapi kertas kerja KK-D-04 di contoh kode dengan isian yang masuk akal.',
     'Tulis dua CSV kecil (SK mutasi dan ekspor akun), lalu ubah contoh kode supaya membaca keduanya.',
     'Auditee menyatakan "SOP cadangan ada, tapi sedang direvisi" dan tidak bisa menunjukkannya. Bagaimana kamu mencatatnya di kertas kerja?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kecukupan: berapa banyak? Ketepatan: seberapa baik?',
+      jawab: `**Kecukupan** adalah ukuran **kuantitas** bukti. Jumlah yang dibutuhkan dipengaruhi penilaian auditor atas risiko dan mutu buktinya: makin tinggi risikonya, makin banyak yang dibutuhkan.
+
+**Ketepatan** adalah ukuran **kualitas**: relevan dengan yang diuji, valid, dan andal.
+
+**Hubungannya satu arah.** Bukti yang sangat tepat bisa mengurangi jumlah yang dibutuhkan. Tetapi jumlah yang banyak **tidak bisa** menggantikan ketepatan: seratus tangkapan layar tanpa tanggal tetap tidak menunjukkan kapan kejadiannya.`
+    },
+    {
+      petunjuk: 'Inspeksi, observasi, permintaan keterangan, konfirmasi, prosedur analitis.',
+      jawab: `| Teknik | Contoh untuk audit pengelolaan akun |
+|---|---|
+| **Inspeksi** | memeriksa formulir permintaan akun dan daftar akun aktif |
+| **Observasi** | melihat admin mencabut satu akun dari awal sampai akhir |
+| **Permintaan keterangan** | bertanya kepada admin bagaimana ia tahu ada pegawai yang pindah |
+| **Konfirmasi** | meminta bagian kepegawaian menyatakan tertulis daftar pegawai aktif |
+| **Prosedur analitis** | membandingkan jumlah akun dengan jumlah pegawai: 120 akun untuk 115 pegawai |
+
+Prosedur analitis paling murah dan sebaiknya dikerjakan **pertama**. Selisih 5 akun langsung menunjukkan ke mana auditor harus mencari.`
+    },
+    {
+      petunjuk: 'Yang dicari adalah yang **tidak** tercatat. Kalau sampelnya diambil dari sistem, apakah yang tidak tercatat bisa terpilih?',
+      jawab: `**Tracing**: dari dokumen sumber ke catatan. Yang diuji adalah **kelengkapan**.
+
+**Sampelnya dari luar sistem:** faktur dari pemasok, surat jalan, atau catatan penerimaan barang di gudang. Setiap dokumen dicari pasangannya di sistem. Yang tidak ketemu berarti pembelian yang tidak tercatat.
+
+**Kenapa bukan vouching:** vouching mulai dari catatan di sistem. Pembelian yang tidak tercatat **tidak ada** di sana, jadi tidak akan pernah terpilih sebagai sampel. Hasilnya akan selalu "semua cocok".
+
+Sumber terbaik adalah yang dibuat pihak lain, misalnya rekapitulasi tagihan yang diminta langsung ke pemasok. Faktur yang disimpan bagian pembelian bisa saja sudah disaring.`
+    },
+    {
+      petunjuk: 'Tracing mulai dari SK mutasi. Apakah tmp01 pernah punya SK mutasi?',
+      jawab: `**Karena keduanya tidak punya dokumen sumber.** Tracing berangkat dari daftar SK mutasi dan bertanya "apakah akun orang ini sudah dicabut?". \`tmp01\` dan \`vendor9\` tidak pernah menjadi pegawai, sehingga tidak pernah punya SK. Tidak ada titik berangkat yang menuju ke sana.
+
+Keduanya baru muncul lewat **vouching**, yang berangkat dari daftar akun dan bertanya "siapa pemiliknya?".
+
+**Pelajarannya:** kedua arah menangkap masalah yang berbeda, dan tidak saling menggantikan.
+
+- Tracing menemukan akun yang **seharusnya sudah hilang**.
+- Vouching menemukan akun yang **seharusnya tidak pernah ada**.
+
+Akun sementara seperti \`tmp01\` biasanya dibuat terburu-buru oleh seseorang yang berniat menghapusnya nanti.`
+    },
+    {
+      petunjuk: 'Siapa yang membuatnya, dan apakah pembuatnya punya kepentingan pada hasilnya?',
+      jawab: `Dari yang paling andal:
+
+1. **Kueri yang dijalankan auditor sendiri** (4): langsung, independen, tertulis, bertanggal
+2. **Konfirmasi tertulis dari SDM** (3)
+3. **Ekspor akun oleh admin** (2)
+4. **Tangkapan layar dari auditee** (1)
+5. **Keterangan lisan admin** (0)
+
+**Kenapa konfirmasi SDM lebih andal daripada ekspor admin:** sumbernya **independen** dari yang diperiksa. Yang diaudit adalah pekerjaan admin, dan admin yang mengekspor datanya bisa saja, sengaja atau tidak, membuang akun yang bermasalah. Bagian SDM tidak punya kepentingan pada hasilnya.
+
+Ekspor admin bisa dinaikkan keandalannya dengan cara murah: **saksikan** admin menjalankannya, lalu catat jumlah barisnya saat itu juga.`
+    },
+    {
+      petunjuk: 'Kode programnya menyebut empat isian yang kosong. Siapa yang meninjau, dan bolehkah orang yang sama dengan pembuatnya?',
+      jawab: `| Isian | Isi |
+|---|---|
+| Kode | KK-D-04 |
+| Tujuan | Uji keabsahan akun aktif |
+| Sumber | ekspor akun aktif **tanggal 30 Juni 2026 pukul 14.10, 120 baris, disaksikan auditor** |
+| **Periode** | keadaan per 30 Juni 2026 |
+| Prosedur | Vouching setiap akun ke data SDM |
+| Hasil | 2 akun yatim: tmp01, vendor9 |
+| Kesimpulan | Usulkan temuan |
+| Pembuat | AN |
+| **Tanggal dibuat** | 3 Juli 2026 |
+| **Peninjau** | KT |
+| **Tanggal ditinjau** | 5 Juli 2026 |
+
+- **Peninjaunya harus orang lain.** Kalau AN meninjau pekerjaannya sendiri, tinjauannya tidak ada gunanya.
+- **Tanggal tinjau tidak boleh sebelum** tanggal dibuat. Terdengar jelas, tetapi ini kesalahan yang sering muncul saat kertas kerja dilengkapi belakangan.
+- Kolom sumbernya dirinci supaya orang lain bisa memastikan mereka melihat data yang sama.`
+    },
+    {
+      petunjuk: `Baca dengan \`csv.DictReader\`, ambil kolom kodenya, lalu jadikan himpunan.`,
+      bahasa: 'python',
+      kode: `import csv
+from pathlib import Path
+Path("sk.csv").write_text("kode,tanggal\\nm01,2026-02-03\\nm02,2026-03-11\\nm03,2026-05-20\\n", encoding="utf-8")
+Path("akun.csv").write_text("kode,hak\\np001,staf\\np002,staf\\nM02 ,staf\\ntmp01,admin\\n", encoding="utf-8")
+Path("pegawai.csv").write_text("kode\\np001\\np002\\n", encoding="utf-8")
+def baca(nama):
+    with open(nama, newline="", encoding="utf-8") as f:
+        return {b["kode"].strip().lower() for b in csv.DictReader(f)}
+sk, akun, pegawai = baca("sk.csv"), baca("akun.csv"), baca("pegawai.csv")
+print(f"SK {len(sk)}, akun {len(akun)}, pegawai {len(pegawai)}")
+print("tracing, belum dicabut :", sorted(sk & akun))
+print("vouching, akun yatim   :", sorted(akun - pegawai - sk))`,
+      keluaran: `SK 3, akun 4, pegawai 2
+tracing, belum dicabut : ['m02']
+vouching, akun yatim   : ['tmp01']`,
+      catatan: `Isi \`akun.csv\` sengaja memuat \`M02 \` dengan huruf besar dan spasi. Tanpa \`strip().lower()\`, akun itu dianggap berbeda dari \`m02\`: tracing tidak menemukannya, dan vouching salah menyebutnya akun yatim.
+
+**Cetak jumlah barisnya** sebelum membandingkan apa pun. Berkas yang terpotong menghasilkan "tidak ada masalah" yang sangat meyakinkan.`
+    },
+    {
+      petunjuk: 'Tulis apa yang dikatakan, siapa (jabatannya), kapan, dan apa yang **tidak** kamu terima. Jangan menulis kesimpulan dulu.',
+      jawab: `**Di kertas kerja:**
+
+| Isian | Isi |
+|---|---|
+| Prosedur | meminta SOP pencadangan yang berlaku |
+| Hasil | Kepala Seksi Infrastruktur menyatakan (lisan, 14 Juli 2026) bahwa SOP ada dan sedang direvisi. Dokumen **tidak diterima** sampai kertas kerja ini dibuat. |
+| Tindak lanjut | permintaan tertulis dikirim 14 Juli, tenggat 18 Juli: versi yang berlaku sebelum revisi, dan draf revisinya |
+| Kesimpulan sementara | keberadaan SOP **belum dapat dibuktikan** |
+
+**Kalau sampai tenggat tidak ada:** temuannya ditulis "tidak ada SOP yang dapat ditunjukkan", bukan "tidak ada SOP". Yang pertama adalah fakta yang kamu saksikan, dan yang kedua adalah kesimpulan yang bisa dibantah.
+
+**Pertanyaan yang berguna:** "Kalau hari ini ada pegawai baru, dokumen apa yang diberikan kepadanya?" SOP yang sedang direvisi tetap punya versi lama yang berlaku. Kalau versi lamanya pun tidak ada, revisinya kemungkinan adalah penulisan pertama.`
+    }
   ]
 });
 
@@ -5094,6 +6423,119 @@ for kontrol, langkah in UJI.items():
     'Susun uji desain, implementasi, dan efektivitas untuk kontrol 8.15 (pencatatan kejadian).',
     'Ambil satu artikel jurnal audit berbasis ISO 27001, lalu periksa apakah nomor kontrolnya sesuai edisi yang diklaim.',
     'Pilih tiga kontrol baru edisi 2022 dan jelaskan risiko apa yang ditangani masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu berisi "harus". Yang satu lagi berisi "bagaimana". Mana yang bisa menghasilkan sertifikat?',
+      jawab: `| | ISO/IEC 27001 | ISO/IEC 27002 |
+|---|---|---|
+| Isi | **persyaratan** sistem manajemen keamanan informasi | **panduan** menerapkan setiap kontrol |
+| Bahasanya | "organisasi harus…" | "organisasi sebaiknya…" |
+| Sertifikasi | bisa | tidak bisa |
+| Dipakai untuk | menilai apakah sistemnya memenuhi syarat | memahami cara menerapkan kontrolnya |
+
+Daftar kontrol di Annex A 27001 sama dengan daftar di 27002. Di 27001 setiap kontrol hanya satu kalimat, dan di 27002 dijelaskan berhalaman-halaman.
+
+Kalimat "perusahaan kami bersertifikat ISO 27002" adalah tanda bahwa penulisnya belum memeriksanya.`
+    },
+    {
+      petunjuk: 'Konteks, kepemimpinan, perencanaan, dukungan, operasi, evaluasi, peningkatan.',
+      jawab: `| Klausul | Isi pokok |
+|---|---|
+| 4 Konteks | isu, pihak berkepentingan, ruang lingkup |
+| 5 Kepemimpinan | komitmen, kebijakan, peran |
+| 6 Perencanaan | penilaian dan penanganan risiko, SoA, sasaran |
+| 7 Dukungan | sumber daya, kompetensi, kesadaran, dokumentasi |
+| 8 Operasi | menjalankan penilaian dan penanganan risiko |
+| 9 Evaluasi kinerja | pemantauan, **audit internal**, tinjauan manajemen |
+| 10 Peningkatan | ketidaksesuaian dan tindakan korektif |
+
+Audit internal ada di **klausul 9.2**.
+
+Urutannya mengikuti pola rencanakan, kerjakan, periksa, perbaiki: 4 sampai 7 menyiapkan, 8 mengerjakan, 9 memeriksa, 10 memperbaiki. Klausul 1 sampai 3 berisi ruang lingkup, acuan, dan istilah, jadi tidak diaudit.`
+    },
+    {
+      petunjuk: 'Nomor temanya 5, 6, 7, dan 8. Jumlahnya 93.',
+      jawab: `| Tema | Jumlah | Contoh |
+|---|---|---|
+| 5 Organisasi | 37 | 5.15 kendali akses |
+| 6 Orang | 8 | 6.3 kesadaran dan pelatihan |
+| 7 Fisik | 14 | 7.4 pemantauan keamanan fisik |
+| 8 Teknologi | 34 | 8.13 cadangan informasi |
+
+37 + 8 + 14 + 34 = **93**.
+
+Edisi 2013 punya 114 kontrol dalam 14 domain. Jumlahnya turun karena banyak kontrol lama digabung, bukan karena persyaratannya dikurangi. Ada 11 kontrol yang benar-benar baru.`
+    },
+    {
+      petunjuk: 'Nomor kontrol Annex A 2022 dimulai dari 5, 6, 7, atau 8. Nomor klausul?',
+      jawab: `**Karena tema Annex A edisi 2022 hanya 5 sampai 8.** Tidak ada tema 9, jadi 9.2 pasti bukan kontrol Annex A.
+
+9.2 adalah **klausul persyaratan** di badan standarnya, yaitu audit internal.
+
+**Akibatnya berbeda:** kontrol Annex A boleh dikecualikan kalau ada alasannya di SoA. Klausul 4 sampai 10 **tidak boleh** dikecualikan. Organisasi yang tidak melakukan audit internal tidak memenuhi standar, apa pun alasannya.
+
+**Yang bisa membingungkan:** nomor 5 sampai 8 ada di **keduanya**. "8.2" bisa berarti klausul 8.2 (penilaian risiko) atau kontrol 8.2 (hak akses istimewa). Tulis "Annex A 8.2" atau "klausul 8.2" supaya jelas.`
+    },
+    {
+      petunjuk: 'Baris mana yang dikecualikan tanpa alasan? Baris mana yang "diterapkan" tanpa bukti?',
+      jawab: `| Baris | Masalahnya | Yang diminta |
+|---|---|---|
+| **7.4 Pemantauan fisik** | dikecualikan **tanpa alasan** | alasan tertulis yang terhubung ke penilaian risiko, misalnya "tidak ada ruang peladen sendiri, semua layanan di pusat data penyedia, lihat laporan SOC penyedia" |
+| **8.28 Pengodean aman** | ditulis "diterapkan" **tanpa bukti** | pedoman pengodeannya, contoh catatan peninjauan kode dari tiga bulan terakhir, dan hasil alat pemindai |
+
+**Kenapa keduanya serius:** SoA adalah dokumen yang dijadikan pegangan pihak lain. Pengecualian tanpa alasan bisa berarti kontrolnya **terlupa**, dan "diterapkan" tanpa bukti berarti tidak ada yang tahu apakah benar.
+
+Kalau alasannya masuk akal dan buktinya ada, keduanya bisa langsung ditutup. Yang salah mungkin hanya dokumennya, bukan kontrolnya.`
+    },
+    {
+      petunjuk: 'Desain: apakah aturannya cukup? Implementasi: apakah dijalankan? Efektivitas: kalau ada kejadian, apakah lognya menolong?',
+      jawab: `**Kontrol 8.15, pencatatan kejadian:**
+
+| Lapis | Uji | Bukti |
+|---|---|---|
+| **Desain** | ada aturan tentang kejadian apa yang dicatat (masuk, gagal masuk, perubahan hak, penghapusan data), berapa lama disimpan, dan siapa yang boleh membacanya | kebijakan pencatatan bertanggal |
+| **Implementasi** | ambil 5 sistem; di setiap sistem, lakukan satu percobaan masuk yang gagal, lalu cari catatannya | waktu percobaan dan baris log yang cocok |
+| | periksa siapa yang punya hak menghapus log | daftar izin berkas |
+| **Efektivitas** | pilih satu gangguan enam bulan terakhir, lalu coba susun ulang kejadiannya **hanya dari log** | garis waktu yang bisa atau tidak bisa disusun |
+
+Uji implementasinya sengaja **membuat** kejadian sendiri. Itu lebih kuat daripada melihat contoh log yang disodorkan auditee.
+
+Uji efektivitas paling sering gagal karena jam di setiap sistem berbeda. Periksa sinkronisasi waktunya (kontrol 8.17).`
+    },
+    {
+      petunjuk: 'Cari pola nomornya: "A.12.3.1" (tiga tingkat) milik edisi 2013, "8.13" (dua tingkat) milik edisi 2022.',
+      jawab: `**Cara memeriksanya:**
+
+1. Catat edisi yang **diklaim** di judul, abstrak, atau metodenya.
+2. Kumpulkan semua nomor kontrol di tabel hasilnya.
+3. Cocokkan dengan pola:
+
+| Yang tertulis | Artinya |
+|---|---|
+| A.5 sampai A.18, tiga tingkat | edisi 2013 |
+| 5.1 sampai 8.34, dua tingkat | edisi 2022 |
+| "14 domain" atau "114 kontrol" | edisi 2013 |
+| "4 tema" atau "93 kontrol" | edisi 2022 |
+
+4. Periksa juga nomor yang tidak ada di edisi mana pun, misalnya "A.19.1".
+
+**Yang sering ditemukan:** artikel yang terbit setelah 2022 mengaku memakai ISO 27001:2022, tetapi tabelnya berisi A.9.2.6. Kemungkinan templatnya disalin dari penelitian lama.
+
+**Cara menulis temuannya dengan adil:** "Tabel 3 memakai penomoran edisi 2013, sedangkan bagian metode menyebut edisi 2022." Hasil penilaiannya belum tentu salah, tetapi pembaca tidak bisa memastikan kontrol mana yang dinilai.`
+    },
+    {
+      petunjuk: 'Kontrol baru muncul karena ada kebiasaan yang tidak ada pada 2013. Kebiasaan apa?',
+      jawab: `| Kontrol | Risiko yang ditangani |
+|---|---|
+| **5.23 Keamanan layanan awan** | data dipindah ke penyedia awan, dan tidak ada yang jelas bertanggung jawab atas pengaturannya; penyimpanan yang terbuka untuk umum adalah contoh terkenalnya |
+| **8.28 Pengodean yang aman** | celah seperti *SQL injection* masuk sejak kodenya ditulis, dan baru ditemukan setelah dipakai |
+| **8.12 Pencegahan kebocoran data** | pegawai mengirim data pelanggan ke surel pribadi, dengan sengaja atau tidak |
+
+**Pilihan lain yang menarik:** 5.7 intelijen ancaman (serangan yang sudah dikenal orang lain tetapi belum kita ketahui) dan 8.10 penghapusan informasi (data lama yang tidak lagi dibutuhkan tetapi masih bisa bocor).
+
+Sebelas kontrol itu bukan hal yang benar-benar baru di lapangan. Yang baru adalah **keharusan mempertimbangkannya** secara tertulis di SoA.`
+    }
   ]
 });
 
@@ -5407,6 +6849,118 @@ Hasilnya bukan satu angka, melainkan **profil**: dasar kuat, formasi cukup, anal
     'Untuk kampus rekaan dengan lanskap ancaman tinggi dan banyak aplikasi buatan sendiri, objektif apa yang kamu prioritaskan? Jelaskan dari design factor.',
     'Tetapkan target capability untuk lima objektif dengan skor kepentingan 85, 70, 45, 30, dan 10.',
     'Ambil satu artikel audit COBIT 2019, lalu periksa apakah capability-nya dinilai dari bukti per aktivitas atau dari kuesioner.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu domain tata kelola, empat domain manajemen. Jumlahnya 40.',
+      jawab: `| Domain | Kepanjangan | Jenis | Objektif |
+|---|---|---|---|
+| **EDM** | Evaluate, Direct and Monitor | tata kelola | 5 |
+| **APO** | Align, Plan and Organise | manajemen | 14 |
+| **BAI** | Build, Acquire and Implement | manajemen | 11 |
+| **DSS** | Deliver, Service and Support | manajemen | 6 |
+| **MEA** | Monitor, Evaluate and Assess | manajemen | 4 |
+
+5 + 14 + 11 + 6 + 4 = **40**.
+
+**Cara mengingatnya:** EDM memutuskan arahnya, APO merencanakan, BAI membangun, DSS menjalankan, dan MEA memeriksa.`
+    },
+    {
+      petunjuk: 'COBIT 5 punya 37 proses. Yang ditambahkan menyangkut data, proyek, dan pemeriksaan.',
+      jawab: `1. **APO14 Data terkelola:** data diperlakukan sebagai aset yang punya aturan sendiri.
+2. **BAI11 Proyek terkelola:** dipisah dari pengelolaan program (BAI01), karena keduanya butuh cara yang berbeda.
+3. **MEA04 Asurans terkelola:** memastikan pemeriksaan dan auditnya sendiri direncanakan dan dijalankan dengan baik.
+
+37 + 3 = 40.
+
+Kalau sebuah laporan mengaku memakai COBIT 2019 tetapi menyebut "37 proses" dan tidak memuat ketiga kode ini, kemungkinan besar isinya masih COBIT 5.`
+    },
+    {
+      petunjuk: 'Empat yang pertama menentukan titik awal. Tujuh sisanya menggeser hasilnya.',
+      jawab: `| Lingkup awal (4) | Penyempurnaan (7) |
+|---|---|
+| strategi perusahaan | lanskap ancaman |
+| tujuan perusahaan | persyaratan kepatuhan |
+| profil risiko | peran TI |
+| isu terkait TI | model sumber TI |
+| | metode implementasi TI |
+| | strategi adopsi teknologi |
+| | ukuran perusahaan |
+
+**Bedanya dalam pemakaian:** empat yang pertama menjawab "organisasi ini mau ke mana dan apa masalahnya sekarang?", lalu menghasilkan daftar objektif prioritas yang pertama. Tujuh berikutnya menjawab "dalam keadaan seperti apa ia bekerja?", lalu menaikkan atau menurunkan prioritas itu.
+
+Contohnya, dua kampus dengan strategi yang sama akan punya daftar awal yang mirip. Setelah lanskap ancamannya dimasukkan, kampus yang pernah diretas akan menaikkan DSS05 dan APO12.`
+    },
+    {
+      petunjuk: 'Rata-ratakan keempat aktivitasnya, lalu cocokkan dengan batas ratingnya.',
+      jawab: `(40 + 50 + 60 + 50) / 4 = **50%**
+
+Batas P adalah lebih dari 15% **sampai** 50%, dan L **lebih dari** 50%. Jadi 50% tepat jatuh di **P (Partially)**.
+
+**Dibandingkan contoh kode:** di sana aktivitasnya 60, 75, 50, 70 dengan rata-rata 63,8% dan rating L. Di sini turun satu tingkat menjadi P, sehingga level 3 belum bisa dianggap tercapai dengan aturan mana pun yang lazim.
+
+Hasil tepat di batas seperti ini layak ditulis apa adanya: "50%, tepat di batas atas P". Satu aktivitas yang naik 5 angka akan mengubahnya menjadi L, jadi pembaca perlu tahu bahwa angkanya rapuh.`
+    },
+    {
+      petunjuk: 'Apa yang diukur kuesioner? Apa yang dinilai capability level?',
+      jawab: `**Karena keduanya mengukur hal yang berbeda.**
+
+- **Tidak dinilai per aktivitas.** Rating L diberikan pada aktivitas-aktivitas di **satu** level tertentu. Kuesioner bertanya secara umum.
+- **Tidak menunjukkan levelnya.** Dari mana angka 3 di "level 3" berasal? Tidak ada pertanyaan yang memisahkan level 2 dari level 3.
+- **Persepsi bukan bukti.** Sepuluh orang yang merasa prosesnya baik tidak membuktikan prosesnya dijalankan.
+- **Skala 1 sampai 5 bukan persentase pemenuhan.** Orang yang menjawab 1 untuk semuanya menghasilkan "20%", padahal artinya tidak ada sama sekali.
+
+**Kuesionernya masih berguna** untuk menemukan bagian yang dirasakan bermasalah, atau untuk menunjukkan jurang antara persepsi dan kenyataan. Tulis sebagai "persepsi pengguna 3,3 dari 5", tanpa kata "capability level".`
+    },
+    {
+      petunjuk: 'Dua faktor: ancaman tinggi, dan aplikasi buatan sendiri. Objektif apa yang langsung menyentuh keduanya?',
+      jawab: `| Prioritas | Objektif | Faktor yang mendorongnya |
+|---|---|---|
+| 1 | **DSS05** layanan keamanan terkelola | lanskap ancaman tinggi |
+| 2 | **APO12** risiko terkelola | lanskap ancaman, profil risiko |
+| 3 | **BAI03** identifikasi dan pembuatan solusi | aplikasinya dibuat sendiri (model sumber TI) |
+| 4 | **BAI06** perubahan TI | makin banyak aplikasi sendiri, makin banyak perubahan |
+| 5 | **APO13** keamanan terkelola | lanskap ancaman, kepatuhan data pribadi mahasiswa |
+
+**Yang justru turun:** APO10 (penyedia terkelola), karena sedikit yang dibeli dari luar.
+
+**Hubungannya:** aplikasi buatan sendiri berarti tidak ada penyedia yang menambal celahnya. Kampus itu sendiri yang harus menemukan dan memperbaikinya. Karena itu BAI03 dan BAI06 naik bersama DSS05.`
+    },
+    {
+      petunjuk: `Pakai fungsi \`target\` di contoh kode: 75 ke atas level 4, 50 ke atas level 3, 25 ke atas level 2, sisanya level 1.`,
+      bahasa: 'python',
+      kode: `def target(s):
+    return 4 if s >= 75 else 3 if s >= 50 else 2 if s >= 25 else 1
+for obj, s in {"DSS05 Keamanan": 85, "BAI06 Perubahan": 70, "APO14 Data": 45, "APO10 Penyedia": 30, "MEA04 Asurans": 10}.items():
+    print(f"{obj:<17}{s:>3} -> level {target(s)}")`,
+      keluaran: `DSS05 Keamanan    85 -> level 4
+BAI06 Perubahan   70 -> level 3
+APO14 Data        45 -> level 2
+APO10 Penyedia    30 -> level 2
+MEA04 Asurans     10 -> level 1`,
+      catatan: `Nama objektifnya contoh; yang ditentukan soal hanya skornya.
+
+**Tidak ada yang bertarget 5**, dan itu disengaja. Skor 85 berarti sangat penting, tetapi level 4 sudah berarti dijalankan dan **diukur**.
+
+Batas 75, 50, dan 25 adalah aturan contoh. Kalau kamu memakainya di laporan, tulis aturannya. Skor 70 yang mendapat level 3 bisa dipertanyakan, dan jawabannya harus lebih baik dari "karena programnya begitu".`
+    },
+    {
+      petunjuk: 'Buka bagian metodenya. Apakah ada tabel aktivitas dengan bukti, atau tabel responden dengan skala 1 sampai 5?',
+      jawab: `**Yang dicari di artikelnya:**
+
+| Tanda | Dinilai dari bukti | Dinilai dari kuesioner |
+|---|---|---|
+| Sumber data | dokumen, log, observasi, wawancara per aktivitas | 20 sampai 50 responden |
+| Tabel hasil | aktivitas DSS05.01.1, 05.01.2, … dengan persentase | rata-rata skor per objektif |
+| Hasil akhir | "level 2 F, level 3 L" | "3,27" atau "capability 65%" |
+| Aturan naik level | disebutkan | tidak disebutkan |
+
+**Tanda paling jelas adalah angka desimal.** Capability level 3,27 tidak ada di COBIT 2019. Levelnya bilangan bulat, dan pencapaian di setiap levelnya diberi rating.
+
+**Cara menulis penilaianmu:** "Artikel ini menilai lima objektif dengan kuesioner kepada 30 responden, sehingga hasilnya menggambarkan persepsi. Klaim capability level-nya tidak didukung penilaian per aktivitas."
+
+Sebutkan juga yang baik, misalnya pemilihan objektifnya memakai design factor. Tujuannya membaca dengan kritis, bukan mencari kesalahan.`
+    }
   ]
 });
 
@@ -5635,5 +7189,61 @@ Kamu bisa mencicipi satu piring (**kendali aplikasi**). Tetapi lebih masuk akal 
     'Kenapa akun bersama melemahkan semua kendali lain?',
     'Tim TI hanya berisi dua orang. Kendali pengganti apa untuk pemisahan pembuat dan pemasang?',
     'Petakan lima kontrol ISO/IEC 27001 yang kamu kenal ke empat area ITGC.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Empat area: akses, perubahan, pengembangan, operasi. Setiap uji menyebut sampel dan buktinya.',
+      jawab: `| Area | Uji | Bukti |
+|---|---|---|
+| **Akses** | cocokkan semua akun yang bisa mengubah nilai dengan daftar dosen dan staf aktif | selisih dua daftar |
+| | ambil 15 perubahan nilai, lalu periksa siapa yang mengubah dan apakah ia pengampunya | log perubahan |
+| **Perubahan program** | ambil 10 perubahan terakhir, lalu periksa persetujuan, hasil uji, dan siapa yang memasang | tiket dan riwayat repositori |
+| | bandingkan kode yang berjalan dengan kode di repositori | sidik jari berkasnya |
+| **Pengembangan** | periksa berita acara uji penerimaan modul terbaru | dokumen bertanda tangan |
+| | cocokkan jumlah dan rata-rata nilai sebelum dan sesudah pemindahan data | dua kueri |
+| **Operasi** | saksikan satu cadangan dipulihkan, lalu hitung barisnya | catatan auditor |
+| | periksa pekerjaan terjadwal yang gagal dalam 30 hari, dan apa tindakannya | log dan tiket |
+
+Uji kedua di baris perubahan paling jarang dilakukan. Kalau kode yang berjalan berbeda dari repositorinya, ada orang yang mengubahnya langsung di peladen, dan semua persetujuan di atasnya tidak ada artinya.`
+    },
+    {
+      petunjuk: 'Kendali lain bertanya "siapa yang melakukannya?". Apa jawabannya kalau akunnya dipakai lima orang?',
+      jawab: `**Karena semua kendali lain mengandalkan jawaban atas "siapa".**
+
+- **Catatan kejadian** menulis \`gudang menghapus 12 baris\`. Itu lima orang, jadi tidak seorang pun bisa dimintai penjelasan.
+- **Pemisahan tugas** tidak bisa ditegakkan. Orang yang sama bisa memakai akun \`gudang\` untuk mencatat dan akun sendiri untuk menyetujui.
+- **Pencabutan akses** tidak berjalan. Saat satu orang keluar, akunnya tidak bisa ditutup karena empat lainnya masih memakai. Kata sandinya seharusnya diganti, dan itu jarang terjadi.
+- **Masuk dua langkah** tidak bisa dipasang, karena ponselnya siapa?
+- **Peninjauan hak akses** kehilangan arti, karena tidak ada yang tahu siapa pemakainya.
+
+Akun bersama juga membuat orang yang jujur tidak terlindungi. Kalau terjadi sesuatu, kelimanya sama-sama dicurigai.`
+    },
+    {
+      petunjuk: 'Kalau mencegah tidak bisa, buat **ketahuan**. Siapa di luar tim yang bisa melihat?',
+      jawab: `Dengan dua orang, A menulis dan B memasang masih bisa dilakukan. Masalahnya muncul saat salah satunya cuti.
+
+**Kendali pengganti:**
+
+1. **Persetujuan silang di repositori.** Setiap perubahan ditinjau orang satunya. Kalau ia sedang cuti, ditinjau setelahnya dan ditandai "darurat".
+2. **Pemasangan lewat alat, bukan dengan tangan.** Kodenya hanya bisa sampai ke peladen lewat repositori, sehingga setiap pemasangan meninggalkan jejak.
+3. **Pemberitahuan ke luar tim.** Setiap pemasangan otomatis mengirim surel ke atasan: siapa, kapan, dan apa yang berubah.
+4. **Tinjauan berkala oleh orang di luar tim.** Sebulan sekali, atasan mengambil 3 perubahan secara acak dan meminta penjelasannya.
+
+**Yang membuatnya sah** adalah tertulis: risikonya diakui, alasannya disebutkan, dan penggantinya ditentukan. Auditor bisa menerima tim yang kecil. Yang sulit diterima adalah tim kecil yang tidak menyadari risikonya.`
+    },
+    {
+      petunjuk: 'Untuk setiap kontrol, tanyakan: ini soal siapa yang masuk, apa yang diubah, apa yang dibangun, atau bagaimana dijalankan?',
+      jawab: `| Kontrol ISO/IEC 27001:2022 | Area ITGC |
+|---|---|
+| 5.18 Hak akses | akses ke program dan data |
+| 8.2 Hak akses istimewa | akses ke program dan data |
+| 8.32 Manajemen perubahan | perubahan program |
+| 8.28 Pengodean yang aman | pengembangan program |
+| 8.13 Cadangan informasi | operasi komputer |
+
+**Yang terlihat dari pemetaannya:** satu bukti bisa dipakai untuk dua kebutuhan. Hasil pencocokan akun dengan daftar pegawai menjawab uji ITGC untuk audit keuangan, dan sekaligus menjawab kontrol 5.18.
+
+**Yang tidak punya pasangan di ITGC:** kontrol fisik dan orang, misalnya 6.3 (kesadaran dan pelatihan). ITGC dirancang untuk memastikan laporan keuangannya bisa dipercaya, sedangkan ISO 27001 mencakup semua informasi. Karena itu lulus uji ITGC tidak berarti memenuhi ISO 27001.`
+    }
   ]
 });

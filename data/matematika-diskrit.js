@@ -3232,7 +3232,7 @@ Terpakai di:
 
 - **Aritmetika modulo** yang muncul di mana-mana: indeks melingkar, tabel hash, jam, penjadwalan berulang
 - **Memahami RSA** dari dalam, bukan sebagai kotak hitam — dan program di topik ini menjalankannya sungguhan
-- **Check digit** pada NIK, kartu kredit, dan ISBN, yang seluruhnya aritmetika modulo
+- **Check digit** pada kartu kredit, IMEI, dan ISBN, yang seluruhnya aritmetika modulo
 - **Menghindari bug lintas bahasa** pada operasi modulo bilangan negatif — Python dan C memberi jawaban berbeda
 - **Membangkitkan bilangan acak semu**, yang inti pembangkitnya adalah kongruensi linear
 
