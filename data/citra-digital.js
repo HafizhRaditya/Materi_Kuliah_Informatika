@@ -287,6 +287,100 @@ Menyetel ulang supaya bagian pelan dan keras sama-sama terdengar jelas mirip den
     'Citra 8 piksel bernilai 1, 1, 1, 1, 2, 2, 3, 7 dengan 8 tingkat (0–7). Hitung hasil ekualisasinya.',
     'Buat tabel gamma 0,4 dan 2,5. Mana yang cocok untuk foto yang terlalu terang?',
     'Ubah program menjadi ekualisasi per petak 16 × 16. Masalah apa yang terlihat di batas petaknya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Geser dulu supaya nilai terkecilnya menjadi 0, lalu regangkan rentangnya.',
+      jawab: `(75 − 50) × 255 / (100 − 50) = 25 × 5,1 = 127,5 → **128** (dibulatkan)
+
+**Masuk akal:** 75 tepat di tengah 50 dan 100, jadi hasilnya juga tepat di tengah 0 dan 255.
+
+**Yang tidak bertambah: banyaknya tingkat.** Semula ada paling banyak 51 nilai berbeda. Setelah diregangkan tetap 51, hanya jaraknya sekarang sekitar 5. Peregangan membuat perbedaannya terlihat, tetapi tidak menciptakan detail baru.`
+    },
+    {
+      petunjuk: 'Untuk setiap nilai, hitung berapa bagian piksel yang nilainya sama atau lebih kecil. Kalikan dengan 7.',
+      jawab: `| Nilai | Banyak | Kumulatif | Bagian × 7 | Menjadi |
+|---|---|---|---|---|
+| 1 | 4 | 4 | 3,5 | 4 |
+| 2 | 2 | 6 | 5,25 | 5 |
+| 3 | 1 | 7 | 6,125 | 6 |
+| 7 | 1 | 8 | 7 | 7 |
+
+Hasilnya: **4, 4, 4, 4, 5, 5, 6, 7**`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+p = [1, 1, 1, 1, 2, 2, 3, 7]; h = Counter(p); k = 0; tabel = {}
+for v in sorted(h): k += h[v]; tabel[v] = int(k / len(p) * 7 + .5)
+print("tabel", tabel, "| hasil", [tabel[v] for v in p])`,
+      keluaran: 'tabel {1: 4, 2: 5, 3: 6, 7: 7} | hasil [4, 4, 4, 4, 5, 5, 6, 7]',
+      catatan: `**Yang terjadi:** nilai 3 dan 7 yang semula berjauhan kini bersebelahan, karena pikselnya sedikit. Tempatnya diberikan ke nilai yang banyak penghuninya.
+
+**Kenapa tidak benar-benar rata:** empat piksel bernilai 1 tidak bisa dipisah. Semuanya harus menjadi nilai yang sama.
+
+**Hati-hati dengan pembulatan 3,5.** Di Python, \`round(3.5)\` menjadi 4, tetapi \`round(2.5)\` menjadi 2. Buku teks biasanya selalu membulatkan ke atas.`
+    },
+    {
+      petunjuk: 'Coba untuk satu nilai terang, misalnya 200. Gamma mana yang membuatnya lebih gelap?',
+      bahasa: 'python',
+      kode: `print("masuk   gamma 0,4   gamma 2,5")
+for v in (0, 32, 64, 128, 192, 224, 255): print(f"{v:>5} {255 * (v / 255) ** .4:>11.0f} {255 * (v / 255) ** 2.5:>11.0f}")
+for g in (.4, 2.5): f = lambda v: 255 * (v / 255) ** g; print(f"gamma {g}: rentang 192-255 menjadi selebar {f(255) - f(192):.0f}, rentang 0-64 menjadi selebar {f(64) - f(0):.0f}")`,
+      keluaran: `masuk   gamma 0,4   gamma 2,5
+    0           0           0
+   32         111           1
+   64         147           8
+  128         194          46
+  192         228         125
+  224         242         184
+  255         255         255
+gamma 0.4: rentang 192-255 menjadi selebar 27, rentang 0-64 menjadi selebar 147
+gamma 2.5: rentang 192-255 menjadi selebar 130, rentang 0-64 menjadi selebar 8`,
+      catatan: `**Untuk foto yang terlalu terang: gamma 2,5.**
+
+Nilai 192–255 yang semula berdesakan dalam 63 tingkat kini tersebar dalam lebih dari 100 tingkat. Awan yang tadinya putih semua mulai terlihat bentuknya. Bayarannya, daerah gelap hampir hitam semua.
+
+**Gamma 0,4 kebalikannya,** cocok untuk foto yang diambil di dalam ruangan gelap.
+
+**Yang tidak bisa diselamatkan:** piksel yang sudah 255 di mana-mana. Kalau langitnya benar-benar putih di berkas aslinya, tidak ada gamma yang bisa mengembalikan awannya.`
+    },
+    {
+      petunjuk: 'Dua piksel yang bersebelahan dan sama terangnya, tetapi di petak yang berbeda. Apakah hasilnya sama?',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(2); N = 64; P = 16
+citra = [[min(255, max(0, round(60 + 1.8 * x + 12 * math.sin(y / 5) + r.gauss(0, 3)))) for x in range(N)] for y in range(N)]
+def tabel(nilai):
+    h = [0] * 256
+    for v in nilai: h[v] += 1
+    k, t = 0, []
+    for j in h: k += j; t.append(round(255 * k / len(nilai)))
+    return t
+def petak(c):
+    h = [[0] * N for _ in range(N)]
+    for a in range(0, N, P):
+        for b in range(0, N, P):
+            t = tabel([c[y][x] for y in range(a, a + P) for x in range(b, b + P)])
+            for y in range(a, a + P):
+                for x in range(b, b + P): h[y][x] = t[c[y][x]]
+    return h
+T = tabel([v for b in citra for v in b]); utuh = [[T[v] for v in b] for b in citra]
+def lompat(c, batas): d = [abs(c[y][x] - c[y][x - 1]) for y in range(N) for x in range(1, N) if (x % P == 0) == batas]; return sum(d) / len(d)
+for nama, c in (("asli", citra), ("ekualisasi seluruhnya", utuh), ("ekualisasi per petak", petak(citra))):
+    print(f"{nama:<22}: beda dengan tetangga kiri {lompat(c, False):5.1f} di dalam petak, {lompat(c, True):5.1f} di batas petak")`,
+      keluaran: `asli                  : beda dengan tetangga kiri   3.7 di dalam petak,   3.4 di batas petak
+ekualisasi seluruhnya : beda dengan tetangga kiri   7.4 di dalam petak,   7.6 di batas petak
+ekualisasi per petak  : beda dengan tetangga kiri  26.9 di dalam petak, 197.5 di batas petak`,
+      catatan: `**Muncul garis kotak-kotak.** Di batas petak, bedanya melonjak, padahal di gambar aslinya tidak ada apa-apa di sana.
+
+**Sebabnya:** setiap petak punya tabel sendiri. Nilai 100 bisa menjadi 250 di petak yang gelap dan 5 di petak sebelahnya yang terang.
+
+**Dua perbaikan yang dipakai bersama di CLAHE:**
+
+1. **Interpolasi:** setiap piksel memakai campuran tabel dari empat petak terdekat, menurut jaraknya. Batasnya menjadi mulus
+2. **Pembatasan kontras:** histogram yang terlalu tinggi dipotong, supaya derau di daerah polos tidak ikut membesar
+
+Di OpenCV: \`cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))\`.`
+    }
   ]
 });
 
@@ -552,6 +646,101 @@ Penajaman lain lagi. Itu seperti **karikatur**: ciri yang berbeda dari wajah rat
     'Tunjukkan bahwa kernel [1, 2, 1] tegak dikalikan [1, 2, 1] mendatar menghasilkan kernel 3 × 3. Berapa pembaginya?',
     'Naikkan garam-lada menjadi 40%. Apakah median 3 × 3 masih cukup? Coba dijalankan dua kali.',
     'Buat tapis bilateral sederhana, lalu bandingkan PSNR-nya pada derau Gauss.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Urutkan dulu untuk mencari mediannya. Untuk rata-rata, dua nilai ekstrem ikut dihitung.',
+      jawab: `- **Rata-rata:** (10 + 12 + 11 + 255 + 13 + 12 + 10 + 0 + 11) / 9 = 334 / 9 = **37,1**
+- **Median:** 0, 10, 10, 11, **11**, 12, 12, 13, 255 → **11**
+
+**Tujuh dari sembilan pikselnya bernilai 10–13.** Rata-ratanya 37, nilai yang tidak dimiliki siapa pun. Mediannya 11, tepat seperti lingkungannya.
+
+**Karena itu median cocok untuk garam-lada:** nilai rusaknya selalu di ujung urutan, jadi tidak pernah terpilih selama jumlahnya kurang dari separuh jendela.`
+    },
+    {
+      petunjuk: 'Kalikan setiap angka tegak dengan setiap angka mendatar. Lalu jumlahkan semuanya untuk mendapat pembaginya.',
+      jawab: `| | 1 | 2 | 1 |
+|---|---|---|---|
+| **1** | 1 | 2 | 1 |
+| **2** | 2 | 4 | 2 |
+| **1** | 1 | 2 | 1 |
+
+**Pembaginya 16,** yaitu 4 × 4. Jumlah satu sisi 1 + 2 + 1 = 4.`,
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1); c = [[r.randrange(256) for _ in range(8)] for _ in range(8)]; k = [1, 2, 1]
+langsung = [[sum(k[a] * k[b] * c[y + a - 1][x + b - 1] for a in range(3) for b in range(3)) / 16 for x in range(1, 7)] for y in range(1, 7)]
+datar = [[sum(k[b] * c[y][x + b - 1] for b in range(3)) / 4 for x in range(1, 7)] for y in range(8)]
+dua = [[sum(k[a] * datar[y + a - 1][x] for a in range(3)) / 4 for x in range(6)] for y in range(1, 7)]
+print("sama persis:", langsung == dua, "| perkalian per piksel: 9 lawan 6")`,
+      keluaran: 'sama persis: True | perkalian per piksel: 9 lawan 6',
+      catatan: `**Gunanya:** untuk kernel 3 × 3, penghematannya kecil. Untuk 31 × 31, dari 961 perkalian menjadi 62.
+
+**Tidak semua kernel bisa dipecah.** Syaratnya: setiap barisnya kelipatan dari baris yang lain. Kernel Laplacian [0 1 0], [1 −4 1], [0 1 0] tidak memenuhinya.`
+    },
+    {
+      petunjuk: 'Dalam jendela berisi 9 piksel, median gagal kalau 5 atau lebih rusak ke arah yang sama.',
+      bahasa: 'python',
+      kode: `import math, random
+N = 48; r = random.Random(8)
+bersih = [[200 if 12 <= x < 36 and 12 <= y < 36 else 60 for x in range(N)] for y in range(N)]
+def rusak(p): return [[(0 if (q := r.random()) < p / 2 else 255 if q > 1 - p / 2 else v) for v in b] for b in bersih]
+def median(c, s=1): return [[sorted(c[min(N - 1, max(0, y + a))][min(N - 1, max(0, x + b))] for a in range(-s, s + 1) for b in range(-s, s + 1))[(2 * s + 1) ** 2 // 2] for x in range(N)] for y in range(N)]
+def psnr(c): return 10 * math.log10(255 ** 2 / (sum((a - b) ** 2 for p, q in zip(c, bersih) for a, b in zip(p, q)) / N ** 2))
+def sisa(c): return sum(v in (0, 255) for b in c for v in b)
+print("rusak   tanpa tapis   3x3 sekali   3x3 dua kali   5x5 sekali   (dB, lalu piksel hitam/putih tersisa)")
+for p in (.1, .4, .6):
+    c = rusak(p); m = median(c); h = (c, m, median(m), median(c, 2))
+    print(f"{p:>4.0%}  " + "".join(f"{psnr(a):>8.1f} ({sisa(a):>4})" for a in h))`,
+      keluaran: `rusak   tanpa tapis   3x3 sekali   3x3 dua kali   5x5 sekali   (dB, lalu piksel hitam/putih tersisa)
+ 10%      14.5 ( 234)    29.3 (   0)    30.4 (   0)    27.7 (   0)
+ 40%       8.7 ( 939)    15.9 ( 147)    19.2 (  34)    20.1 (  10)
+ 60%       7.0 (1420)    10.6 ( 552)    12.6 ( 305)    13.8 ( 183)`,
+      catatan: `**Pada 40%, sekali tidak cukup.** Masih ada lebih dari seratus bintik yang lolos. Setelah dua kali, tinggal 34: jauh lebih baik, tetapi belum bersih.
+
+**Median 5 × 5 lebih kuat lagi,** karena dari 25 piksel, lebih kecil peluangnya 13 rusak ke arah yang sama. Bayarannya: sudut kotaknya menjadi tumpul.
+
+**Cara yang lebih baik untuk kerusakan berat: median adaptif.** Piksel yang bernilai 0 atau 255 saja yang diganti, dan jendelanya diperbesar hanya di tempat yang membutuhkan. Piksel yang sehat tidak disentuh.`
+    },
+    {
+      petunjuk: 'Bobot setiap tetangga dikali dengan bobot kedua: seberapa mirip terangnya dengan piksel tengah.',
+      bahasa: 'python',
+      kode: `import math, random
+N = 48; r = random.Random(8)
+bersih = [[200 if 12 <= x < 36 and 12 <= y < 36 else 60 for x in range(N)] for y in range(N)]
+derau = [[min(255, max(0, round(v + r.gauss(0, 20)))) for v in b] for b in bersih]
+def saring(c, s_jarak, s_terang=None, R=2):
+    h = [[0] * N for _ in range(N)]
+    for y in range(N):
+        for x in range(N):
+            w = t = 0
+            for a in range(-R, R + 1):
+                for b in range(-R, R + 1):
+                    v = c[min(N - 1, max(0, y + a))][min(N - 1, max(0, x + b))]
+                    k = math.exp(-(a * a + b * b) / (2 * s_jarak ** 2)) * (math.exp(-(v - c[y][x]) ** 2 / (2 * s_terang ** 2)) if s_terang else 1)
+                    w += k; t += k * v
+            h[y][x] = t / w
+    return h
+def psnr(c): return 10 * math.log10(255 ** 2 / (sum((a - b) ** 2 for p, q in zip(c, bersih) for a, b in zip(p, q)) / N ** 2))
+print(f"tanpa tapis {psnr(derau):.1f} dB | Gauss s=1 {psnr(saring(derau, 1)):.1f} | Gauss s=2 {psnr(saring(derau, 2)):.1f}")
+for t in (10, 30, 60, 120): print(f"bilateral, toleransi terang {t:>3}: {psnr(saring(derau, 2, t)):.1f} dB")
+h = saring(derau, 2, 60); print("melintasi tepi kiri kotak, rata-rata 20 baris:", [round(sum(h[y][x] for y in range(14, 34)) / 20) for x in range(9, 15)])`,
+      keluaran: `tanpa tapis 22.3 dB | Gauss s=1 25.4 | Gauss s=2 23.5
+bilateral, toleransi terang  10: 23.4 dB
+bilateral, toleransi terang  30: 29.6 dB
+bilateral, toleransi terang  60: 32.3 dB
+bilateral, toleransi terang 120: 27.3 dB
+melintasi tepi kiri kotak, rata-rata 20 baris: [62, 63, 67, 191, 197, 199]`,
+      catatan: `**Bilateral dengan toleransi yang tepat mengalahkan keduanya,** karena tepinya tetap tajam: dari 67 langsung ke 191.
+
+**Toleransinya menentukan segalanya:**
+
+- **10** (lebih kecil dari deraunya): hampir tidak ada tetangga yang dianggap mirip, jadi tidak menghaluskan
+- **60** (tiga kali deraunya): derau dirata-ratakan, tepinya aman
+- **120** (mendekati tinggi tepinya): kembali menjadi tapis Gauss biasa
+
+**Kelemahannya: lambat.** Bobotnya berbeda di setiap piksel, jadi tidak bisa dipecah menjadi dua lintasan.`
+    }
   ]
 });
 
@@ -864,6 +1053,126 @@ Noda kopi di tengah sawah tidak menyambung ke mana-mana, jadi kamu abaikan. Itul
     'Hapus penipisan dari program. Apa yang terjadi pada hasil ambang ganda?',
     'Tambahkan derau bersimpangan baku 20, lalu bandingkan hasil dengan dan tanpa penghalusan.',
     'Bagaimana cara memilih ambang tinggi secara otomatis dari sebaran gradien?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kernel gx mengurangi kolom kiri dari kolom kanan. Baris atas dan bawahnya sama, jadi berapa gy?',
+      jawab: `- **gx** = (80 − 10) × 1 + (80 − 10) × 2 + (80 − 10) × 1 = **280**
+- **gy** = (10 + 2×10 + 80) − (10 + 2×10 + 80) = **0**
+- **Besar** = √(280² + 0²) = **280**
+- **Arah** = atan2(0, 280) = **0°**
+
+**Membacanya:** terangnya naik ke kanan. Garis tepinya sendiri **tegak**, yaitu tegak lurus terhadap arah gradien.
+
+**Periksa dengan rumus di halaman ini:** tepi tegak setinggi 70 memberi 4 × 70 = 280.`
+    },
+    {
+      petunjuk: 'Tepi hasil Sobel tebalnya tiga atau empat piksel. Siapa yang biasanya merampingkannya?',
+      jawab: '**Tepinya tetap tebal.** Ambang ganda hanya memilih piksel yang cukup kuat atau yang tersambung ke yang kuat. Ia tidak memeriksa apakah piksel itu berada di puncaknya.',
+      bahasa: 'python',
+      kode: `import math, random
+T, L = 14, 30; r = random.Random(6)
+citra = [[(170 if (x - 9) ** 2 + ((y - 7) * 1.6) ** 2 < 60 else 95 if x >= 21 and 3 <= y <= 10 else 60) + r.gauss(0, 4) for x in range(L)] for y in range(T)]
+at = lambda c, y, x: c[min(T - 1, max(0, y))][min(L - 1, max(0, x))]
+K = ((-1, 0, 1), (-2, 0, 2), (-1, 0, 1)); M = [[0] * L for _ in range(T)]; A = [[0] * L for _ in range(T)]
+for y in range(T):
+    for x in range(L):
+        gx, gy = (sum(K[a][b] * at(citra, y + (a if d else b) - 1, x + (b if d else a) - 1) for a in range(3) for b in range(3)) for d in (1, 0))
+        M[y][x], A[y][x] = math.hypot(gx, gy), math.degrees(math.atan2(gy, gx)) % 180
+def tipis():
+    h = [[0] * L for _ in range(T)]
+    for y in range(T):
+        for x in range(L):
+            dy, dx = [(0, 1), (1, 1), (1, 0), (1, -1)][round(A[y][x] / 45) % 4]
+            if M[y][x] >= at(M, y + dy, x + dx) and M[y][x] > at(M, y - dy, x - dx): h[y][x] = M[y][x]
+    return h
+def ganda(m, rendah=60, tinggi=200):
+    antre = [(y, x) for y in range(T) for x in range(L) if m[y][x] >= tinggi]; s = set(antre)
+    while antre:
+        y, x = antre.pop()
+        for p in ((y + a, x + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            if p not in s and 0 <= p[0] < T and 0 <= p[1] < L and m[p[0]][p[1]] >= rendah: s.add(p); antre.append(p)
+    return s
+a, b = ganda(tipis()), ganda(M)
+print(f"dengan penipisan {len(a)} piksel, tanpa penipisan {len(b)} piksel")
+for y in range(2, 12): print("".join(".#"[(y, x) in a] for x in range(20)), "  ", "".join(".#"[(y, x) in b] for x in range(20)))`,
+      keluaran: `dengan penipisan 40 piksel, tanpa penipisan 96 piksel
+......#...###.......    ....###########.....
+....##.###...##.....    ..###############...
+..##...........##...    .#####.......#####..
+..#.............#...    .###...........###..
+.#..............#...    .##.............##..
+..#.............#...    .##.............##..
+..#.............#...    .##.............##..
+..#.............#...    .###...........###..
+..##...........##...    .#####.......#####..
+....##.#####.##.....    ..###############...`,
+      catatan: `**Akibat lainnya:** letak tepinya menjadi kabur. Kalau garis ini dipakai untuk mengukur lebar sebuah baut, kesalahannya bisa beberapa piksel di setiap sisi.
+
+**Kebocoran juga lebih mudah terjadi.** Pita yang tebal lebih gampang menyentuh pita tetangganya, sehingga dua benda bisa tersambung.`
+    },
+    {
+      petunjuk: 'Derau yang besar membuat perbedaan antarpiksel di daerah yang rata. Apa yang dilihat Sobel di sana?',
+      bahasa: 'python',
+      kode: `import math, random
+N = 40
+bersih = [[100 if 12 <= x < 28 and 12 <= y < 28 else 60 for x in range(N)] for y in range(N)]
+r = random.Random(3); kotor = [[v + r.gauss(0, 20) for v in b] for b in bersih]
+at = lambda c, y, x: c[min(N - 1, max(0, y))][min(N - 1, max(0, x))]
+def gauss(c, s):
+    R = math.ceil(2 * s); k = [math.exp(-i * i / (2 * s * s)) for i in range(-R, R + 1)]; j = sum(k)
+    c = [[sum(w * at(c, y, x + i - R) for i, w in enumerate(k)) / j for x in range(N)] for y in range(N)]
+    return [[sum(w * at(c, y + i - R, x) for i, w in enumerate(k)) / j for x in range(N)] for y in range(N)]
+def sobel(c):
+    K = ((-1, 0, 1), (-2, 0, 2), (-1, 0, 1))
+    return [[math.hypot(sum(K[a][b] * at(c, y + a - 1, x + b - 1) for a in range(3) for b in range(3)), sum(K[b][a] * at(c, y + a - 1, x + b - 1) for a in range(3) for b in range(3))) for x in range(N)] for y in range(N)]
+S = sobel(bersih); benar = {(y, x) for y in range(N) for x in range(N) if S[y][x] > 60}
+print("banyak piksel tepi diambil sama dengan kunci:", len(benar))
+for nama, c in (("tanpa derau", bersih), ("derau, langsung Sobel", kotor), ("derau, Gauss 1", gauss(kotor, 1)), ("derau, Gauss 2", gauss(kotor, 2)), ("derau, Gauss 4", gauss(kotor, 4))):
+    m = sobel(c); t = sorted((m[y][x] for y in range(N) for x in range(N)), reverse=True)[len(benar) - 1]
+    h = {(y, x) for y in range(N) for x in range(N) if m[y][x] >= t}
+    datar = [m[y][x] for y in range(N) for x in range(N) if (y, x) not in benar]
+    print(f"{nama:<22}: tepat {len(h & benar) / len(h):4.0%} | gradien di daerah polos, rata-rata {sum(datar) / len(datar):5.1f}")`,
+      keluaran: `banyak piksel tepi diambil sama dengan kunci: 124
+tanpa derau           : tepat 100% | gradien di daerah polos, rata-rata   0.2
+derau, langsung Sobel : tepat  41% | gradien di daerah polos, rata-rata  85.0
+derau, Gauss 1        : tepat  77% | gradien di daerah polos, rata-rata  32.8
+derau, Gauss 2        : tepat  72% | gradien di daerah polos, rata-rata  16.4
+derau, Gauss 4        : tepat  57% | gradien di daerah polos, rata-rata  11.4`,
+      catatan: `**Derau membuat gradien di daerah yang seharusnya nol.** Penghalusan mengecilkannya lebih banyak daripada mengecilkan tepi yang sebenarnya.
+
+**Ada titik terbaiknya.** Gauss 1 atau 2 menolong. Gauss 4 terlalu kuat: tepinya melebar dan bergeser, terutama di sudut-sudutnya.
+
+**Karena itu Canny selalu dimulai dengan penghalusan,** dan besarnya menjadi pengaturan pertama yang dicari.`
+    },
+    {
+      petunjuk: 'Sebagian besar piksel bukan tepi. Kira-kira berapa persen piksel yang memang tepi?',
+      jawab: `**Dua cara yang umum:**
+
+1. **Persentil.** Anggap sekitar 80% piksel bukan tepi, lalu pakai persentil ke-80 dari besar gradiennya sebagai ambang tinggi. Ambang rendahnya 40% dari ambang tinggi. MATLAB memakai cara yang mirip
+2. **Otsu pada gradiennya.** Biarkan Otsu memisahkan gradien menjadi dua kelompok`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(1)
+def sebaran(kuat, porsi=.06): return [abs(r.gauss(kuat, kuat * .2)) if r.random() < porsi else abs(r.gauss(0, 12)) for _ in range(5000)]
+def otsu(d):
+    h = [0] * 512
+    for v in d: h[min(511, int(v))] += 1
+    n, total, w, s, best = len(d), sum(i * k for i, k in enumerate(h)), 0, 0, (-1, 0)
+    for t, k in enumerate(h):
+        w += k; s += t * k
+        if 0 < w < n: best = max(best, (w * (n - w) * (s / w - (total - s) / (n - w)) ** 2, t))
+    return best[1]
+for kuat in (80, 200, 400):
+    d = sebaran(kuat); p = sorted(d)[int(.94 * len(d))]
+    print(f"tepi sekuat {kuat}: persentil 80 = {sorted(d)[4000]:3.0f}, persentil 94 = {p:3.0f}, Otsu = {otsu(d)}")`,
+      keluaran: `tepi sekuat 80: persentil 80 =  17, persentil 94 =  55, Otsu = 45
+tepi sekuat 200: persentil 80 =  17, persentil 94 =  38, Otsu = 113
+tepi sekuat 400: persentil 80 =  17, persentil 94 = 273, Otsu = 225`,
+      catatan: `**Yang terlihat:** persentil 80 selalu jatuh di dalam derau, karena di sini tepinya hanya 6%. Persentil 94 pas untuk dua di antaranya dan meleset untuk yang tengah, karena porsi tepinya kebetulan sedikit di bawah 6%. Padahal di sini kita **sudah tahu** porsinya. Otsu mengikuti kekuatan tepinya sendiri.
+
+**Tidak ada yang selalu benar.** Foto langit punya sedikit tepi, foto dedaunan banyak. Uji pada beberapa puluh gambar dari sumber yang sama, lalu lihat hasilnya dengan mata.`
+    }
   ]
 });
 
@@ -1161,6 +1470,135 @@ Sekarang sebagian murid berdiri di tanah yang miring. Yang di atas tampak tinggi
     'Ganti ketetanggaan-4 dengan ketetanggaan-8. Gambar seperti apa yang hasilnya berbeda?',
     'Pada bagian 2, kecilkan jendela lokal menjadi r = 2. Apa yang terjadi pada kotak besarnya?',
     'Rancang cara menghitung koin yang saling menempel di sebuah foto.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Piksel yang sama dengan t atau lebih kecil masuk kelompok pertama. Pakai w₀ · w₁ · (μ₀ − μ₁)².',
+      jawab: `**t = 12:** kelompok pertama {10, 12, 11}, kelompok kedua {200, 210, 205}
+
+3 × 3 × (11 − 205)² = 9 × 37.636 = **338.724**
+
+**t = 200:** kelompok pertama {10, 12, 11, 200}, kelompok kedua {210, 205}
+
+μ₀ = 58,25 dan μ₁ = 207,5 → 4 × 2 × (149,25)² = 8 × 22.275,6 = **178.204,5**
+
+**t = 12 menang,** sesuai dengan mata: tiga piksel gelap dan tiga piksel terang.
+
+**Kenapa hasilnya sama untuk t = 12 sampai 199:** pembagiannya tidak berubah di sepanjang rentang itu. Pustaka biasanya mengembalikan yang pertama. Nilai di tengah rentang (sekitar 106) lebih aman kalau gambar berikutnya sedikit berbeda terangnya.`
+    },
+    {
+      petunjuk: 'Dengan ketetanggaan-8, piksel yang bersentuhan di sudutnya juga dianggap tersambung.',
+      bahasa: 'python',
+      kode: `teks = """
+#......##..
+.#.....##..
+..#......##
+...#.....##
+.......#...
+......#.#..
+.......#...""".strip().split("\\n")
+def hitung(arah, isi="#"):
+    s = {(y, x) for y, b in enumerate(teks) for x, c in enumerate(b) if c == isi}; ukuran = []
+    while s:
+        antre = [s.pop()]; n = 0
+        while antre:
+            y, x = antre.pop(); n += 1
+            for p in ((y + a, x + b) for a, b in arah):
+                if p in s: s.remove(p); antre.append(p)
+        ukuran.append(n)
+    return len(ukuran), sorted(ukuran, reverse=True)
+E4 = [(0, 1), (0, -1), (1, 0), (-1, 0)]; E8 = E4 + [(1, 1), (1, -1), (-1, 1), (-1, -1)]
+print("ketetanggaan-4:", hitung(E4)); print("ketetanggaan-8:", hitung(E8))
+print("latar dengan ketetanggaan-4:", hitung(E4, ".")[0], "daerah | dengan ketetanggaan-8:", hitung(E8, ".")[0])`,
+      keluaran: `ketetanggaan-4: (10, [4, 4, 1, 1, 1, 1, 1, 1, 1, 1])
+ketetanggaan-8: (3, [8, 4, 4])
+latar dengan ketetanggaan-4: 3 daerah | dengan ketetanggaan-8: 1`,
+      catatan: `**Gambar yang hasilnya berbeda:**
+
+- **Garis miring setebal satu piksel:** satu garis, atau empat titik terpisah
+- **Dua kotak yang bersentuhan di sudut:** satu benda, atau dua
+- **Belah ketupat kecil:** satu cincin, atau empat titik
+
+**Aturan yang menjaga hasilnya masuk akal: pakai yang berlawanan untuk benda dan latarnya.** Kalau bendanya 8, latarnya 4. Dengan begitu, cincin belah ketupat tadi benar-benar mengurung satu piksel di dalamnya.`
+    },
+    {
+      petunjuk: 'Bayangkan jendela 5 × 5 yang seluruhnya berada di dalam kotak besar. Berapa rata-ratanya dibanding piksel tengahnya?',
+      bahasa: 'python',
+      kode: `import random
+T, L = 16, 24; r = random.Random(12)
+benda = [[4 <= x <= 14 and 2 <= y <= 12 for x in range(L)] for y in range(T)]
+foto = [[(90 if benda[y][x] else 200) - 60 * x / L + r.gauss(0, 6) for x in range(L)] for y in range(T)]
+def lokal(R, c0=12):
+    h = []
+    for y in range(T):
+        b = []
+        for x in range(L):
+            w = [foto[p][q] for p in range(max(0, y - R), min(T, y + R + 1)) for q in range(max(0, x - R), min(L, x + R + 1))]
+            b.append(foto[y][x] < sum(w) / len(w) - c0)
+        h.append(b)
+    return h
+for R in (2, 5, 12):
+    h = lokal(R); isi = sum(a and b for p, q in zip(h, benda) for a, b in zip(p, q)); gab = sum(a or b for p, q in zip(h, benda) for a, b in zip(p, q))
+    print(f"r = {R:>2}: {isi} dari {sum(map(sum, benda))} piksel kotak ditemukan, IoU {isi / gab:.2f}")
+for b in lokal(2)[1:14]: print("  " + "".join(".#"[v] for v in b))`,
+      keluaran: `r =  2: 73 dari 121 piksel kotak ditemukan, IoU 0.58
+r =  5: 117 dari 121 piksel kotak ditemukan, IoU 0.93
+r = 12: 121 dari 121 piksel kotak ditemukan, IoU 1.00
+  .......................#
+  ....###########.........
+  ....###########..#......
+  ....##.......##.........
+  ....##....#..##.........
+  ....##.......##.........
+  ....##.......##.........
+  ....##.......##.........
+  ....##.......##.........
+  ....##.......##.........
+  ....###########.........
+  ....###########.......##
+  ........................`,
+      catatan: `**Kotaknya menjadi berlubang.** Hanya bingkainya yang tersisa.
+
+**Sebabnya:** di tengah kotak, semua tetangganya sama gelapnya. Rata-rata jendelanya sama dengan pikselnya sendiri, jadi tidak ada yang "lebih gelap daripada sekitarnya".
+
+**Aturannya:** jendelanya harus lebih lebar daripada bagian tertebal dari benda yang dicari. Untuk tulisan, lebih lebar daripada tebal goresannya. Karena itu cara ini cocok untuk teks dan kurang cocok untuk benda besar.`
+    },
+    {
+      petunjuk: 'Dua koin yang menempel berbentuk seperti angka 8. Di bagian mana jarak ke latarnya paling besar?',
+      jawab: `**Rancangannya, memakai jarak ke latar:**
+
+1. Ambang dengan Otsu, lalu tutup lubang kecil akibat pantulan cahaya
+2. Hitung jarak setiap piksel koin ke latar terdekat. Bagian tengah setiap koin menjadi puncaknya, dan bagian yang menempel menjadi lembah
+3. Ambil piksel yang jaraknya lebih dari sekitar 60% jarak terbesar. Koin-koinnya menjadi terpisah
+4. Hitung komponennya`,
+      bahasa: 'python',
+      kode: `import math
+T, L = 22, 50; pusat = [(8, 9, 6), (19, 10, 6), (29, 12, 5), (40, 10, 6)]
+g = {(y, x) for y in range(T) for x in range(L) if any((x - a) ** 2 + (y - b) ** 2 <= r * r for a, b, r in pusat)}
+latar = [(y, x) for y in range(T) for x in range(L) if (y, x) not in g]
+jarak = {p: min(math.dist(p, q) for q in latar) for p in g}
+def komponen(s):
+    s, n = set(s), 0
+    while s:
+        antre = [s.pop()]; n += 1
+        while antre:
+            y, x = antre.pop()
+            for p in ((y + a, x + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+                if p in s: s.remove(p); antre.append(p)
+    return n
+print("koin sebenarnya", len(pusat), "| komponen langsung", komponen(g))
+for f in (.2, .4, .6, .9): print(f"inti di atas {f:.0%} jarak terbesar: {komponen(p for p in g if jarak[p] > f * max(jarak.values()))} koin")`,
+      keluaran: `koin sebenarnya 4 | komponen langsung 1
+inti di atas 20% jarak terbesar: 2 koin
+inti di atas 40% jarak terbesar: 2 koin
+inti di atas 60% jarak terbesar: 4 koin
+inti di atas 90% jarak terbesar: 3 koin`,
+      catatan: `**Kelemahannya terlihat di baris terakhir:** pada ambang 90%, koin yang lebih kecil hilang. Kalau ukurannya sangat berbeda, tidak ada satu ambang yang cocok untuk semua. Pakai **puncak setempat** sebagai penanda, lalu watershed.
+
+**Pemeriksaan sederhana yang sering cukup:** kalau semua koinnya sejenis, bagi luas setiap gumpalan dengan luas satu koin.
+
+**Kalau boleh mengatur fotonya, itu lebih murah daripada semua program:** goyangkan nampannya supaya koinnya terpisah.`
+    }
   ]
 });
 
@@ -1477,6 +1915,108 @@ Membiarkannya tumbuh lebat lalu memangkas ke tinggi semula: celah kecil di tenga
     'Buktikan dengan contoh bahwa erosi lalu dilasi tidak selalu mengembalikan bentuk semula.',
     'Hitung kebulatan persegi panjang 1 × 16 dan 4 × 4. Kenapa berbeda padahal luasnya sama?',
     'Ciri apa yang bisa membedakan huruf O dari huruf C, dan dari angka 8?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Erosi: piksel bertahan hanya kalau seluruh tetangganya juga benda. Dilasi: setiap piksel menyalakan seluruh tetangganya.',
+      jawab: `- **Erosi:** 4 × 4 menjadi **2 × 2**. Satu lapis dikikis dari setiap sisi
+- **Dilasi:** 4 × 4 menjadi **6 × 6**. Satu lapis ditambahkan di setiap sisi`,
+      bahasa: 'python',
+      kode: `E = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+A = {(y, x) for y in range(2, 6) for x in range(2, 6)}
+erosi = lambda s: {p for p in s if all((p[0] + a, p[1] + b) in s for a, b in E)}
+dilasi = lambda s: {(y + a, x + b) for y, x in s for a, b in E}
+for y in range(8): print("   ".join("".join(".#"[(y, x) in s] for x in range(8)) for s in (A, erosi(A), dilasi(A))))
+print("luas:", len(A), len(erosi(A)), len(dilasi(A)))`,
+      keluaran: `........   ........   ........
+........   ........   .######.
+..####..   ........   .######.
+..####..   ...##...   .######.
+..####..   ...##...   .######.
+..####..   ........   .######.
+........   ........   .######.
+........   ........   ........
+luas: 16 4 36`,
+      catatan: `**Rumus cepatnya** untuk persegi n × n dengan elemen 3 × 3: erosi menjadi (n − 2)², dilasi menjadi (n + 2)².
+
+**Persegi 2 × 2 lenyap sama sekali saat dierosi.** Sifat itulah yang dipakai untuk membuang bintik.`
+    },
+    {
+      petunjuk: 'Cari bentuk yang punya bagian setipis satu piksel.',
+      bahasa: 'python',
+      kode: `teks = """
+...........
+.####......
+.####......
+.########..
+.####......
+.####...#..
+...........""".strip().split("\\n")
+E = [(a, b) for a in (-1, 0, 1) for b in (-1, 0, 1)]
+A = {(y, x) for y, b in enumerate(teks) for x, c in enumerate(b) if c == "#"}
+erosi = lambda s: {p for p in s if all((p[0] + a, p[1] + b) in s for a, b in E)}
+dilasi = lambda s: {(y + a, x + b) for y, x in s for a, b in E}
+B = dilasi(erosi(A)); C = erosi(dilasi(A))
+for y in range(7): print("   ".join("".join(".#"[(y, x) in s] for x in range(11)) for s in (A, B, C)))
+print(f"asli {len(A)}, dibuka {len(B)}, ditutup {len(C)} | dibuka dua kali sama saja: {dilasi(erosi(B)) == B}")`,
+      keluaran: `...........   ...........   ...........
+.####......   .####......   .####......
+.####......   .####......   .####......
+.########..   .####......   .########..
+.####......   .####......   .####...#..
+.####...#..   .####......   .####...#..
+...........   ...........   ...........
+asli 25, dibuka 20, ditutup 26 | dibuka dua kali sama saja: True`,
+      catatan: `**Tangkai yang tipis dan bintiknya hilang untuk selamanya** (gambar tengah). Erosi menghapusnya sampai habis, dan dilasi tidak punya apa-apa lagi untuk ditebalkan.
+
+**Badannya kembali utuh,** karena masih ada sisa untuk ditumbuhkan lagi.
+
+**Ini bukan cacat, melainkan gunanya.** Kalau erosi lalu dilasi selalu mengembalikan bentuk semula, pembukaan tidak akan berguna sama sekali.`
+    },
+    {
+      petunjuk: 'Kebulatan = 4π × luas / keliling². Luasnya sama-sama 16. Berapa kelilingnya?',
+      jawab: `| Bentuk | Luas | Keliling | Kebulatan |
+|---|---|---|---|
+| 1 × 16 | 16 | 34 | 4π × 16 / 1.156 = **0,17** |
+| 4 × 4 | 16 | 16 | 4π × 16 / 256 = **0,79** |
+
+**Kenapa berbeda:** kebulatan mengukur seberapa **hemat** sebuah bentuk memakai kelilingnya. Bentuk yang memanjang butuh pagar dua kali lebih panjang untuk luas yang sama.
+
+**Lingkaran paling hemat,** jadi nilainya 1. Tidak ada bentuk yang lebih tinggi.
+
+**Dipakai untuk apa:** membedakan kerikil dari ranting, sel darah normal dari sel sabit, atau mur dari baut. Satu angka, tidak peduli ukuran dan arahnya.`
+    },
+    {
+      petunjuk: 'Hitung lubangnya. O punya berapa, C berapa, 8 berapa?',
+      jawab: `**Banyaknya lubang** (bilangan Euler = banyak benda − banyak lubang).
+
+| Huruf | Lubang | Bilangan Euler |
+|---|---|---|
+| C | 0 | 1 |
+| O | 1 | 0 |
+| 8 | 2 | −1 |`,
+      bahasa: 'python',
+      kode: `huruf = {"C": ["#####", "#....", "#....", "#....", "#####"], "O": ["#####", "#...#", "#...#", "#...#", "#####"], "8": ["#####", "#...#", "#####", "#...#", "#####"], "O putus": ["#####", "#...#", "#....", "#...#", "#####"]}
+def lubang(g):
+    g = ["." * 7] + ["." + b + "." for b in g] + ["." * 7]; s = {(y, x) for y in range(7) for x in range(7) if g[y][x] == "."}; n = 0
+    while s:
+        antre = [s.pop()]; n += 1
+        while antre:
+            y, x = antre.pop()
+            for p in ((y, x + 1), (y, x - 1), (y + 1, x), (y - 1, x)):
+                if p in s: s.remove(p); antre.append(p)
+    return n - 1                                          # latar luar tidak dihitung
+for n, g in huruf.items(): print(f"{n:<8}: {lubang(g)} lubang")`,
+      keluaran: `C       : 0 lubang
+O       : 1 lubang
+8       : 2 lubang
+O putus : 0 lubang`,
+      catatan: `**Kelebihannya:** tidak berubah walaupun hurufnya diputar, diperbesar, atau dimiringkan.
+
+**Kelemahannya ada di baris terakhir:** satu piksel yang hilang di pinggir O mengubahnya menjadi C. Tutup dulu celah kecilnya dengan penutupan.
+
+**Ciri ini tidak cukup sendirian:** A, D, O, P, dan R sama-sama punya satu lubang. Gabungkan dengan letak lubangnya dan perbandingan sisinya.`
+    }
   ]
 });
 
@@ -1746,6 +2286,103 @@ Transformasinya bisa dibalik tanpa kehilangan apa pun, jadi "memanggang ulang" s
     'Pola 20 gelombang dicuplik 32 kali. Pola berapa yang terlihat?',
     'Ganti potongan tajam di bagian 3 dengan bobot Gauss. Apakah nilainya masih melewati 70–180?',
     'Tambahkan dua gangguan dengan arah berbeda, lalu temukan dan hapus keduanya secara otomatis.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'F[k] = Σ x[t] · e^(−2πi·k·t/4). Untuk N = 4, faktornya hanya 1, −i, −1, atau i.',
+      jawab: `- F[0] = 1 + 0 − 1 + 0 = **0**
+- F[1] = 1·1 + 0·(−i) + (−1)·(−1) + 0·(i) = **2**
+- F[2] = 1·1 + 0·(−1) + (−1)·(1) + 0·(−1) = **0**
+- F[3] = 1·1 + 0·(i) + (−1)·(−1) + 0·(−i) = **2**
+
+**Yang kuat: frekuensi 1** (dan pasangannya, 3). Datanya memang satu gelombang kosinus penuh: 1, 0, −1, 0.`,
+      bahasa: 'python',
+      kode: `import cmath, math
+x = [1, 0, -1, 0]
+for k in range(4): F = sum(v * cmath.exp(-2j * math.pi * k * t / 4) for t, v in enumerate(x)); print(f"F[{k}] = {F.real:.0f}, besarnya {abs(F):.0f}")`,
+      keluaran: `F[0] = 0, besarnya 0
+F[1] = 2, besarnya 2
+F[2] = 0, besarnya 0
+F[3] = 2, besarnya 2`,
+      catatan: `**F[0] = 0** berarti rata-ratanya nol.
+
+**F[3] bukan frekuensi baru.** Untuk data biasa (bukan bilangan kompleks), F[N − k] selalu cermin dari F[k]. Yang perlu dilihat hanya separuh pertamanya.`
+    },
+    {
+      petunjuk: 'Batas Nyquist-nya 32 / 2 = 16. Yang melebihinya terlipat kembali.',
+      jawab: '32 − 20 = **12 gelombang**',
+      bahasa: 'python',
+      kode: `import math
+a = [math.cos(2 * math.pi * 20 * t / 32) for t in range(32)]; b = [math.cos(2 * math.pi * 12 * t / 32) for t in range(32)]
+print("selisih terbesar antara pola 20 dan pola 12:", round(max(abs(p - q) for p, q in zip(a, b)), 9))
+for f in (10, 16, 20, 31, 32, 33): m = f % 32; print(f"{f} gelombang terlihat sebagai {min(m, 32 - m)}")`,
+      keluaran: `selisih terbesar antara pola 20 dan pola 12: 0.0
+10 gelombang terlihat sebagai 10
+16 gelombang terlihat sebagai 16
+20 gelombang terlihat sebagai 12
+31 gelombang terlihat sebagai 1
+32 gelombang terlihat sebagai 0
+33 gelombang terlihat sebagai 1`,
+      catatan: `**Ke-32 cuplikannya sama persis.** Dari angkanya saja, tidak ada cara apa pun untuk membedakan keduanya.
+
+**Pada 32 gelombang, yang terlihat 0:** polanya hilang sama sekali. Itulah sebabnya roda mobil di film kadang terlihat diam.
+
+**Karena itu penghalusan harus dilakukan sebelum pencuplikan,** bukan sesudahnya. Setelah menyamar, polanya tidak bisa dipisahkan lagi dari pola yang asli.`
+    },
+    {
+      petunjuk: 'Riak muncul karena potongannya mendadak. Bobot Gauss turun perlahan.',
+      bahasa: 'python',
+      kode: `import cmath, math
+N = 32; W = [cmath.exp(-2j * math.pi * k / N) for k in range(N)]
+dft = lambda x: [sum(v * W[k * t % N] for t, v in enumerate(x)) for k in range(N)]
+def dft2(c): a = [dft(b) for b in c]; return [list(b) for b in zip(*[dft(k) for k in zip(*a)])]
+def balik(F): h = dft2([[v.conjugate() for v in b] for b in F]); return [[v.real / N ** 2 for v in b] for b in h]
+asli = [[180 if 8 <= x < 24 and 8 <= y < 24 else 70 for x in range(N)] for y in range(N)]; F = dft2(asli)
+def saring(bobot): return balik([[v * bobot(math.hypot(min(y, N - y), min(x, N - x))) for x, v in enumerate(b)] for y, b in enumerate(F)])
+def psnr(c): return 10 * math.log10(255 ** 2 / (sum((p - q) ** 2 for a, b in zip(c, asli) for p, q in zip(a, b)) / N ** 2))
+for R in (4, 8):
+    for nama, w in (("tajam", lambda d: d <= R), ("Gauss", lambda d: math.exp(-d * d / (2 * R * R)))):
+        h = saring(w); s = [v for b in h for v in b]; print(f"jari-jari {R}, {nama}: PSNR {psnr(h):.1f} dB, nilai {min(s):6.1f} .. {max(s):6.1f}")`,
+      keluaran: `jari-jari 4, tajam: PSNR 23.6 dB, nilai   56.1 ..  200.6
+jari-jari 4, Gauss: PSNR 25.1 dB, nilai   70.0 ..  180.0
+jari-jari 8, tajam: PSNR 27.3 dB, nilai   59.9 ..  196.5
+jari-jari 8, Gauss: PSNR 30.2 dB, nilai   69.7 ..  180.6`,
+      catatan: `**Dengan bobot Gauss, nilainya praktis tetap di 70–180.** Tidak ada riak di sekitar tepinya. Kelebihan 0,6 pada jari-jari 8 muncul karena bobotnya terpotong di batas Nyquist sebelum sempat habis.
+
+**Kenapa:** menyaring dengan Gauss sama dengan merata-ratakan tetangga dengan bobot yang semuanya positif. Rata-rata seperti itu tidak mungkin melebihi nilai terbesarnya.
+
+Potongan tajam setara dengan bobot yang bergelombang, sebagian **negatif**. Bobot negatif itulah yang membuat hasilnya bisa lebih gelap dari 70 dan lebih terang dari 180.`
+    },
+    {
+      petunjuk: 'Gangguan yang berulang menjadi puncak yang tajam di ranah frekuensi. Bagaimana membedakannya dari isi gambar?',
+      jawab: '**Caranya:** bandingkan setiap frekuensi dengan **tetangganya**. Isi gambar berubah perlahan, sedangkan gangguan berupa satu titik yang menonjol sendirian.',
+      bahasa: 'python',
+      kode: `import cmath, math
+N = 32; W = [cmath.exp(-2j * math.pi * k / N) for k in range(N)]
+dft = lambda x: [sum(v * W[k * t % N] for t, v in enumerate(x)) for k in range(N)]
+def dft2(c): a = [dft(b) for b in c]; return [list(b) for b in zip(*[dft(k) for k in zip(*a)])]
+def balik(F): h = dft2([[v.conjugate() for v in b] for b in F]); return [[v.real / N ** 2 for v in b] for b in h]
+asli = [[180 if 8 <= x < 24 and 8 <= y < 24 else 70 for x in range(N)] for y in range(N)]
+ganggu = [[v + 30 * math.sin(2 * math.pi * 9 * x / N) + 20 * math.cos(2 * math.pi * (5 * x + 7 * y) / N) for x, v in enumerate(b)] for y, b in enumerate(asli)]
+F = dft2(ganggu); besar = [[abs(v) for v in b] for b in F]; temuan = []
+jauh = lambda v, u: math.hypot(min(v, N - v), min(u, N - u)) > 3
+batas = .3 * max(besar[v][u] for v in range(N) for u in range(N) if jauh(v, u))
+for v in range(N):
+    for u in range(N):
+        t = sorted(besar[(v + a) % N][(u + b) % N] for a in range(-2, 3) for b in range(-2, 3) if a or b)
+        if jauh(v, u) and besar[v][u] > max(batas, 5 * t[12]): temuan.append((v, u))
+print("puncak yang menonjol (tegak, mendatar):", temuan)
+for v, u in temuan: F[v][u] = (F[v - 1][u] + F[(v + 1) % N][u]) / 2
+def psnr(c): return 10 * math.log10(255 ** 2 / (sum((p - q) ** 2 for a, b in zip(c, asli) for p, q in zip(a, b)) / N ** 2))
+print(f"PSNR sebelum {psnr(ganggu):.1f} dB, sesudah {psnr(balik(F)):.1f} dB")`,
+      keluaran: `puncak yang menonjol (tegak, mendatar): [(0, 9), (0, 23), (7, 5), (25, 27)]
+PSNR sebelum 20.0 dB, sesudah 33.9 dB`,
+      catatan: `**Yang ditemukan empat titik, bukan dua.** Setiap gangguan selalu berpasangan dengan cerminnya, dan keduanya harus dibuang. Kalau hanya satu, hasilnya bukan bilangan biasa lagi.
+
+**Bagian tengah dilewati** (jarak ≤ 3), karena di sanalah isi utama gambarnya. Puncak di situ bukan gangguan.
+
+**Kapan cara ini gagal:** kalau gambarnya sendiri berisi pola berulang, misalnya kemeja bergaris atau pagar. Programnya tidak bisa tahu mana yang diinginkan.`
+    }
   ]
 });
 
@@ -2063,6 +2700,125 @@ Sebelum mencoba, kukira restorasi adalah tombol "perbaiki". Sekarang aku melihat
     'Cari K terbaik saat deraunya 0,05.',
     'Hapus sudut antara 60° dan 120° pada Bagian 4. Bagian benda mana yang rusak?',
     'Jelaskan kenapa CT scan lebih banyak radiasinya daripada satu foto sinar-X.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kotak selebar 7 pada 64 piksel. H-nya nol saat gelombangnya muat tepat beberapa kali di dalam kotak itu.',
+      jawab: '**H bernilai nol di k = 64/7, 2 × 64/7, dan 3 × 64/7,** yaitu sekitar 9,1; 18,3; dan 27,4. Tidak ada yang bulat, jadi pada frekuensi yang benar-benar dihitung, H hanya **mendekati** nol.',
+      bahasa: 'python',
+      kode: `import cmath, math
+N = 64
+def H(lebar): return [abs(sum(cmath.exp(-2j * math.pi * k * t / N) for t in range(-(lebar // 2), lebar - lebar // 2)) / lebar) for k in range(N // 2 + 1)]
+for lebar in (7, 8):
+    h = H(lebar); print(f"kotak {lebar}: terkecil di k =", [(k, round(h[k], 3)) for k in range(1, 32) if h[k] < h[k - 1] and h[k] < h[k + 1]])`,
+      keluaran: `kotak 7: terkecil di k = [(9, 0.016), (18, 0.018), (27, 0.022)]
+kotak 8: terkecil di k = [(8, 0.0), (16, 0.0), (24, 0.0)]`,
+      catatan: `**Kotak selebar 8 lebih buruk:** 64 habis dibagi 8, jadi nolnya jatuh tepat di k = 8, 16, 24. Frekuensi itu hilang seluruhnya, dan membagi dengan nol tidak mungkin.
+
+**Kenapa nol:** gelombang yang muat tepat satu kali di dalam kotak punya bagian atas dan bawah yang sama besar. Rata-ratanya nol.
+
+**Bedanya dengan kabur Gauss:** kabur Gauss mengecil terus tanpa pernah menyentuh nol. Kabur karena goyangan tangan berbentuk kotak, dan meninggalkan garis-garis gelap di spektrumnya. Dari jarak antargaris itu, panjang goyangannya bisa dihitung.`
+    },
+    {
+      petunjuk: 'Coba banyak nilai K, lalu ukur galatnya. Apakah K terbaiknya lebih besar atau lebih kecil daripada untuk derau 0,02?',
+      bahasa: 'python',
+      kode: `import cmath, math, random
+N = 64; asli = [1.0 if 10 <= i < 22 or 30 <= i < 33 or 44 <= i < 58 else 0.0 for i in range(N)]
+def dft(x, tanda=-1):
+    w = [cmath.exp(tanda * 2j * math.pi * k / N) for k in range(N)]; h = [sum(x[t] * w[k * t % N] for t in range(N)) for k in range(N)]
+    return h if tanda < 0 else [v / N for v in h]
+inti = [math.exp(-min(i, N - i) ** 2 / (2 * 1.6 ** 2)) for i in range(N)]; H = dft([v / sum(inti) for v in inti]); F = dft(asli)
+galat = lambda x: math.sqrt(sum((a - b) ** 2 for a, b in zip(asli, x)) / N)
+def rata(derau, K):
+    t = 0
+    for s in range(20):
+        r = random.Random(s); G = dft([v.real + r.gauss(0, derau) for v in dft([a * b for a, b in zip(F, H)], 1)])
+        t += galat([v.real for v in dft([a * b.conjugate() / (abs(b) ** 2 + K) for a, b in zip(G, H)], 1)]) / 20
+    return t
+NILAI = [.0001, .0003, .001, .003, .01, .03, .1, .3]
+for d in (.005, .02, .05, .15):
+    h = [rata(d, K) for K in NILAI]; print(f"derau {d:<5}: K terbaik {NILAI[h.index(min(h))]:<6} galat {min(h):.3f} | " + " ".join(f"{v:.2f}" for v in h))`,
+      keluaran: `derau 0.005: K terbaik 0.001  galat 0.113 | 0.13 0.12 0.11 0.12 0.13 0.14 0.18 0.25
+derau 0.02 : K terbaik 0.01   galat 0.132 | 0.38 0.24 0.16 0.14 0.13 0.14 0.18 0.25
+derau 0.05 : K terbaik 0.03   galat 0.157 | 0.92 0.55 0.32 0.22 0.16 0.16 0.18 0.25
+derau 0.15 : K terbaik 0.1    galat 0.215 | 2.74 1.62 0.92 0.56 0.35 0.25 0.21 0.26`,
+      catatan: `**Untuk derau 0,05, K terbaiknya sekitar 0,03.** Lebih besar daripada untuk derau 0,02.
+
+**Polanya:** makin besar deraunya, makin besar K, dan makin banyak detail yang dilepaskan. Galat terbaiknya pun ikut naik.
+
+**Dasar teorinya:** K = kekuatan derau / kekuatan isi gambar, pada setiap frekuensi. Karena isi gambar tidak diketahui, orang memakai satu angka untuk semuanya.
+
+**Di dunia nyata tidak ada aslinya untuk dibandingkan.** Deraunya ditaksir dari daerah yang seharusnya polos, misalnya langit atau dinding.`
+    },
+    {
+      petunjuk: 'Sudut 60° sampai 120° melihat bendanya dari arah mana? Tepi yang mana yang hanya terlihat dari sana?',
+      bahasa: 'python',
+      kode: `import math
+M = 25; c = M // 2
+gbr = [[1.0 if math.hypot(x - 8, y - 9) < 4 or (15 <= x < 20 and 13 <= y < 19) else 0.0 for x in range(M)] for y in range(M)]
+def tembak(s):
+    b = [0.0] * (2 * M)
+    for y in range(M):
+        for x in range(M): p = (x - c) * math.cos(s) + (y - c) * math.sin(s) + M; i = int(p); b[i] += gbr[y][x] * (1 - p + i); b[i + 1] += gbr[y][x] * (p - i)
+    return b
+h = lambda n: .25 if n == 0 else 0 if n % 2 == 0 else -1 / (math.pi * n) ** 2
+def bangun(sudut):
+    g = [[0.0] * M for _ in range(M)]
+    for d in sudut:
+        s = math.radians(d); b = tembak(s); b = [sum(b[k] * h(i - k) for k in range(2 * M)) for i in range(2 * M)]
+        for y in range(M):
+            for x in range(M): p = (x - c) * math.cos(s) + (y - c) * math.sin(s) + M; i = int(p); g[y][x] += (b[i] * (1 - p + i) + b[i + 1] * (p - i)) * math.pi / 60
+    return g
+penuh, kurang = bangun(range(0, 180, 3)), bangun(d for d in range(0, 180, 3) if not 60 <= d <= 120)
+print("semua sudut                tanpa 60-120")
+for y in range(4, 21): print("".join("#" if v > .5 else "." for v in penuh[y]), " ", "".join("#" if v > .5 else "." for v in kurang[y]))
+tajam = lambda g, tegak: max(abs(g[y][17] - g[y - 1][17]) for y in range(11, 16)) if tegak else max(abs(g[16][x] - g[16][x - 1]) for x in range(13, 18))
+for nama, g in (("semua sudut", penuh), ("tanpa 60-120", kurang)): print(f"{nama:<13}: ketajaman sisi kiri kotak {tajam(g, False):.2f}, sisi atas kotak {tajam(g, True):.2f}")`,
+      keluaran: `semua sudut                tanpa 60-120
+.........................   .........................
+.........................   .........................
+......#####..............   ......#####..............
+.....#######.............   ......#####..............
+.....#######.............   .....#######.............
+.....#######.............   ......######.............
+.....#######.............   ......######.............
+.....#######.............   ......#####..............
+......#####..............   .........................
+...............#####.....   .........................
+...............#####.....   ...............####......
+...............#####.....   ...............#####.....
+...............#####.....   ...............#####.....
+...............#####.....   ...............#####.....
+...............#####.....   ...............####......
+.........................   .........................
+.........................   .........................
+semua sudut  : ketajaman sisi kiri kotak 0.75, sisi atas kotak 0.61
+tanpa 60-120 : ketajaman sisi kiri kotak 0.72, sisi atas kotak 0.20`,
+      catatan: `**Yang rusak: tepi yang mendatar,** yaitu sisi atas dan bawah bendanya. Sisi kiri dan kanannya hampir tidak berubah.
+
+**Kenapa:** sebuah tepi hanya terlihat tajam kalau sinarnya berjalan **sejajar** dengannya. Pada sudut 90° di program ini, bayangannya dijumlahkan sepanjang arah mendatar. Itulah satu-satunya arah yang melihat sisi atas dan bawah dengan jelas, dan arah itu yang dihapus.
+
+**Kejadian nyatanya:** mamografi 3D dan pemeriksaan gigi hanya bisa berputar sebagian. Dokternya tahu ke arah mana gambarnya kabur, dan tidak mempercayai ukuran di arah itu.`
+    },
+    {
+      petunjuk: 'Berapa kali satu irisan ditembak? Lalu berapa banyak irisan dalam satu pemeriksaan?',
+      jawab: `**Karena satu gambar CT dibuat dari ratusan bayangan.** Dari contoh di halaman ini, dua sudut tidak cukup. Alat yang sebenarnya memakai sekitar seribu arah untuk setiap putaran, dan seluruh dada terdiri dari banyak irisan.
+
+**Alasan kedua: deraunya diperkuat.** Penyaringan sebelum disebarkan kembali menguatkan detail halus, termasuk deraunya. Supaya hasilnya masih terbaca, setiap tembakannya tidak boleh terlalu lemah.
+
+**Perkiraan besarnya:**
+
+| Pemeriksaan | Dosis kira-kira | Setara radiasi alam selama |
+|---|---|---|
+| Foto dada satu arah | 0,02–0,1 mSv | beberapa hari |
+| CT dada | sekitar 5–7 mSv | sekitar 2 tahun |
+
+Angkanya berbeda-beda menurut alat dan pengaturannya.
+
+**Cara menguranginya:** jumlah sudut dan tegangannya dikurangi, lalu gambarnya dibangun dengan cara berulang (*iterative reconstruction*) yang tidak membesarkan derau sebanyak penyaringan biasa.
+
+**Ini bukan alasan untuk menolak CT.** Kalau dokter memang membutuhkannya, manfaatnya jauh lebih besar. Yang dihindari adalah mengulanginya tanpa alasan.`
+    }
   ]
 });
 
@@ -2368,6 +3124,126 @@ Aku belum mencobanya. Tetapi sekarang aku tahu apa yang mau dicoba, dan itu yang
     'Buat latar bergradasi. Berapa ketepatan tiga ciri sekarang?',
     'Hitung ketepatan per kelas dari matriks di "Dari Proyekku".',
     'Ubah jendela tetangga menjadi 7 × 7. Apa yang hilang dari peta?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lihat tiga cirinya: isi kotak, keliling kuadrat dibagi luas, dan letak titik tengah. Bintang punya keliling yang panjang.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(5); S = 20; NAMA = ("lingkaran", "kotak", "segitiga", "bintang")
+def gambar(j):
+    a = r.uniform(4.5, 6.5); cx, cy = (r.uniform(a + 1, S - a - 1) for _ in range(2)); t = r.uniform(.4, 1); G = []
+    for y in range(S):
+        for x in range(S):
+            dx, dy = x - cx, y - cy; sudut = (math.atan2(dx, -dy) % (2 * math.pi / 5)) / (2 * math.pi / 5)
+            isi = (math.hypot(dx, dy) < a, max(abs(dx), abs(dy)) < a * .9, abs(dy) < a and abs(dx) < (dy + a) / 2, math.hypot(dx, dy) < a * (.4 + .75 * abs(2 * sudut - 1)))[j]
+            G.append((t if isi else 0) + r.gauss(0, .06))
+    return G
+def ciri(G):
+    m = max(G); P = {(i % S, i // S) for i, v in enumerate(G) if v > m / 2}; X, Y = [p[0] for p in P], [p[1] for p in P]; lb, tg = max(X) - min(X) + 1, max(Y) - min(Y) + 1
+    tepi = sum((x + a, y + b) not in P for x, y in P for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    return [len(P) / lb / tg, tepi ** 2 / len(P) / 20, (sum(Y) / len(P) - min(Y)) / tg]
+latih = [(ciri(gambar(k)), k) for k in range(4) for _ in range(40)]; uji = [(ciri(gambar(k)), k) for k in range(4) for _ in range(40)]
+print("rata-rata      isi kotak   keliling²/luas   letak tengah")
+for k in range(4): m = [sum(f[i] for f, c in latih if c == k) / 40 for i in range(3)]; print(f"{NAMA[k]:<11} {m[0]:>12.2f} {m[1]:>16.2f} {m[2]:>14.2f}")
+tebak = lambda x: Counter(c for _, c in sorted((sum((a - b) ** 2 for a, b in zip(x, y)), c) for y, c in latih)[:5]).most_common(1)[0][0]
+C = Counter((k, tebak(f)) for f, k in uji); print("ketepatan:", f"{sum(C[k, k] for k in range(4)) / 160:.0%}", "| bintang dijawab:", [C[3, j] for j in range(4)])`,
+      keluaran: `rata-rata      isi kotak   keliling�/luas   letak tengah
+lingkaran           0.79             1.06           0.45
+kotak               1.00             0.83           0.45
+segitiga            0.55             1.47           0.60
+bintang             0.47             2.58           0.50
+ketepatan: 98% | bintang dijawab: [0, 0, 0, 40]`,
+      catatan: `**Yang paling membedakan: keliling² dibagi luas.** Lekukan di antara lengannya membuat keliling bintang jauh lebih panjang untuk luas yang sama. Isi kotaknya juga paling kecil.
+
+**Ciri lain yang bisa ditambahkan:** kepadatan, yaitu luas dibagi luas selubung cembungnya. Untuk tiga bentuk yang pertama nilainya mendekati 1, karena tidak ada lekukannya. Untuk bintang jauh di bawah 1.
+
+**Inilah kelemahan ciri buatan tangan:** setiap ada bentuk baru, manusia harus memikirkan ciri baru.`
+    },
+    {
+      petunjuk: 'Program menganggap benda adalah piksel yang lebih terang dari separuh nilai terbesar. Bagaimana kalau latarnya sendiri terang di satu sisi?',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(5); S = 20
+def gambar(j, gradasi):
+    a = r.uniform(4, 6.5); cx, cy = (r.uniform(a + 1, S - a - 1) for _ in range(2)); t = r.uniform(.4, 1); G = []
+    for y in range(S):
+        for x in range(S):
+            dx, dy = x - cx, y - cy
+            isi = (math.hypot(dx, dy) < a, max(abs(dx), abs(dy)) < a * .9, abs(dy) < a and abs(dx) < (dy + a) / 2)[j]
+            G.append((t if isi else 0) + gradasi * x / S + r.gauss(0, .06))
+    return G
+def ratakan(G):                                           # kurangi garis lurus yang ditaksir dari pinggir gambar
+    kiri = sorted(G[y * S] for y in range(S))[S // 2]; kanan = sorted(G[y * S + S - 1] for y in range(S))[S // 2]
+    return [v - kiri - (kanan - kiri) * (i % S) / (S - 1) for i, v in enumerate(G)]
+def ciri(G):
+    m = max(G); P = {(i % S, i // S) for i, v in enumerate(G) if v > m / 2}; X, Y = [p[0] for p in P], [p[1] for p in P]; lb, tg = max(X) - min(X) + 1, max(Y) - min(Y) + 1
+    tepi = sum((x + a, y + b) not in P for x, y in P for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+    return [len(P) / lb / tg, tepi ** 2 / len(P) / 20, (sum(Y) / len(P) - min(Y)) / tg]
+latih = [(ciri(gambar(k, 0)), k) for k in range(3) for _ in range(40)]
+tebak = lambda x: Counter(c for _, c in sorted((sum((a - b) ** 2 for a, b in zip(x, y)), c) for y, c in latih)[:5]).most_common(1)[0][0]
+for g in (0, .2, .5, .8):
+    U = [(gambar(k, g), k) for k in range(3) for _ in range(40)]
+    print(f"gradasi {g}: apa adanya {sum(tebak(ciri(G)) == k for G, k in U) / 120:4.0%}, latarnya diratakan dulu {sum(tebak(ciri(ratakan(G))) == k for G, k in U) / 120:4.0%}")`,
+      keluaran: `gradasi 0: apa adanya  99%, latarnya diratakan dulu  99%
+gradasi 0.2: apa adanya  97%, latarnya diratakan dulu  97%
+gradasi 0.5: apa adanya  63%, latarnya diratakan dulu  94%
+gradasi 0.8: apa adanya  35%, latarnya diratakan dulu  97%`,
+      catatan: `**Ketepatannya jatuh** begitu latarnya lebih terang daripada separuh nilai bendanya. Sisi kanan gambar ikut dianggap benda, dan ketiga cirinya mengukur bentuk yang salah.
+
+**Yang rusak bukan pengklasifikasinya, melainkan langkah sebelumnya.** Meratakan latarnya lebih dulu mengembalikan hampir semua ketepatannya, tanpa contoh latih baru.
+
+**Cara lainnya:** ambang lokal, atau membagi gambarnya dengan foto latar kosong yang diambil dengan lampu yang sama.`
+    },
+    {
+      petunjuk: 'Untuk setiap baris: yang benar dibagi jumlah barisnya.',
+      jawab: `| Kelas | Hitungan | Recall |
+|---|---|---|
+| Kertas | 76 / 124 | **61%** |
+| Batu | 81 / 124 | **65%** |
+| Gunting | 84 / 124 | **68%** |`,
+      bahasa: 'python',
+      kode: `M = {"kertas": [76, 48, 0], "batu": [26, 81, 17], "gunting": [2, 38, 84]}
+nama = list(M); kolom = list(zip(*M.values()))
+for i, k in enumerate(nama):
+    r, p = M[k][i] / sum(M[k]), M[k][i] / sum(kolom[i]); print(f"{k:<8}: recall {r:.0%}, presisi {p:.0%}, F1 {2 * r * p / (r + p):.0%}")
+print(f"keseluruhan: {sum(M[k][i] for i, k in enumerate(nama)) / sum(map(sum, M.values())):.1%}")`,
+      keluaran: `kertas  : recall 61%, presisi 73%, F1 67%
+batu    : recall 65%, presisi 49%, F1 56%
+gunting : recall 68%, presisi 83%, F1 75%
+keseluruhan: 64.8%`,
+      catatan: `**Recall-nya hampir sama untuk ketiganya, sekitar dua pertiga.** Dari sini saja tidak terlihat ada yang aneh.
+
+**Presisinya yang bercerita.** Kalau modelnya menjawab "batu", hanya separuh yang benar. Kalau menjawab "gunting", lebih dari 80% benar.
+
+**Batu menjadi jawaban cadangannya:** setiap kali ragu, model menjawab batu. Persoalan seperti ini tidak pernah terlihat dari ketepatan per baris saja.`
+    },
+    {
+      petunjuk: 'Suara 49 tetangga lebih kuat daripada suara 9 tetangga. Apa yang terjadi pada benda yang lebarnya tiga piksel?',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+r = random.Random(5); n = 40
+peta = [["J" if 19 <= x <= 20 else "P" if (x - 8) ** 2 + (y - 9) ** 2 <= 5 else "A" if y > 30 else "S" for x in range(n)] for y in range(n)]
+kotor = [[c if r.random() > .12 else r.choice("JPAS") for c in b] for b in peta]
+def suara(c, s): return [[Counter(c[b][a] for b in range(max(0, y - s), min(n, y + s + 1)) for a in range(max(0, x - s), min(n, x + s + 1))).most_common(1)[0][0] for x in range(n)] for y in range(n)]
+NAMA = {"S": "sawah", "A": "air", "J": "jalan selebar 2", "P": "pulau kecil"}
+print("tetap benar          " + "".join(f"{v:>17}" for v in NAMA.values()) + "   keseluruhan")
+for nama, h in (("tanpa tetangga", kotor), ("jendela 3 x 3", suara(kotor, 1)), ("jendela 7 x 7", suara(kotor, 3))):
+    b = {k: [h[y][x] == k for y in range(n) for x in range(n) if peta[y][x] == k] for k in NAMA}
+    print(f"{nama:<21}" + "".join(f"{sum(v) / len(v):>17.0%}" for v in b.values()) + f"{sum(map(sum, b.values())) / n / n:>14.1%}")`,
+      keluaran: `tetap benar                      sawah              air  jalan selebar 2      pulau kecil   keseluruhan
+tanpa tetangga                     91%              89%              89%              86%         90.2%
+jendela 3 x 3                     100%              99%              98%              76%         99.2%
+jendela 7 x 7                     100%             100%               0%               0%         93.7%`,
+      catatan: `**Yang hilang: jalan dan pulau kecilnya.** Di jendela 7 × 7, jalan selebar 2 piksel hanya punya 14 suara dari 49. Ia selalu kalah.
+
+**Angka keseluruhannya menyembunyikan itu.** Daerah yang luas menjadi hampir sempurna, sehingga nilai totalnya tetap terlihat baik, sementara satu kelas lenyap dari peta.
+
+**Aturannya:** separuh lebar jendelanya harus lebih kecil daripada lebar benda terkecil yang masih penting. Kalau jalan penting, periksa ketepatan jalan, bukan ketepatan total.`
+    }
   ]
 });
 
@@ -2613,6 +3489,106 @@ Untuk rotasi, inversnya gratis. Matriksnya ortogonal, jadi inversnya cukup denga
     'Tulis matriks untuk memutar 90 derajat terhadap titik (5, 5), bukan titik nol.',
     'Apa yang terjadi pada akumulator kalau dua garis sejajar?',
     'Ubah programnya supaya mencari lingkaran dengan jari-jari yang sudah diketahui.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Di (0,5; 0,5) keempat tetangganya sama jauhnya. Jadi berapa bobot setiap tetangga?',
+      jawab: `Bobot masing-masing 0,5 × 0,5 = 0,25.
+
+0,25 × 100 + 0,25 × 100 + 0,25 × 200 + 0,25 × 200 = **150**`,
+      bahasa: 'python',
+      kode: `def bilinear(a, b, c, d, x, y): return (a * (1 - x) + b * x) * (1 - y) + (c * (1 - x) + d * x) * y
+for x, y in ((.5, .5), (0, 0), (.5, .25), (.9, .9)): print(f"({x}; {y}) = {bilinear(100, 100, 200, 200, x, y):.0f}")`,
+      keluaran: `(0.5; 0.5) = 150
+(0; 0) = 100
+(0.5; 0.25) = 125
+(0.9; 0.9) = 190`,
+      catatan: `**Cara menghitungnya bertahap:** gabungkan dua yang atas menurut x (100), gabungkan dua yang bawah menurut x (200), lalu gabungkan keduanya menurut y (150).
+
+**Di sini x tidak berpengaruh,** karena kiri dan kanannya sama. Nilainya hanya berubah kalau bergerak ke bawah.
+
+**Untuk gambar label, 150 adalah bencana.** Kalau 100 berarti "sawah" dan 200 berarti "jalan", lalu apa arti 150? Pakai tetangga terdekat.`
+    },
+    {
+      petunjuk: 'Geser titik (5, 5) ke titik nol, putar, lalu geser kembali.',
+      jawab: `M = Geser(5, 5) × Putar(90°) × Geser(−5, −5)
+
+Dengan cos 90° = 0 dan sin 90° = 1:
+
+| | | |
+|---|---|---|
+| 0 | −1 | **10** |
+| 1 | 0 | **0** |
+| 0 | 0 | 1 |`,
+      bahasa: 'python',
+      kode: `def kali(A, B): return [[sum(a * b for a, b in zip(r, k)) for k in zip(*B)] for r in A]
+geser = lambda x, y: [[1, 0, x], [0, 1, y], [0, 0, 1]]; putar = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+M = kali(geser(5, 5), kali(putar, geser(-5, -5))); print("M =", M)
+pakai = lambda M, x, y: tuple(sum(a * b for a, b in zip(r, (x, y, 1))) for r in M[:2])
+for p in ((5, 5), (7, 5), (5, 8)): print(p, "->", pakai(M, *p))
+print("urutannya dibalik:", (5, 5), "->", pakai(kali(geser(-5, -5), kali(putar, geser(5, 5))), 5, 5))`,
+      keluaran: `M = [[0, -1, 10], [1, 0, 0], [0, 0, 1]]
+(5, 5) -> (5, 5)
+(7, 5) -> (5, 7)
+(5, 8) -> (2, 5)
+urutannya dibalik: (5, 5) -> (-15, 5)`,
+      catatan: `**Pemeriksaan pertama:** titik (5, 5) harus tetap di (5, 5). Itu ciri titik pusatnya.
+
+**Dibaca dari kanan ke kiri.** Yang paling kanan dikerjakan lebih dulu. Kalau urutannya dibalik, pusatnya menjadi titik yang salah.
+
+**Arah putarnya:** pada gambar, y bertambah ke **bawah**. Jadi 90° yang di buku matematika berlawanan arah jarum jam akan terlihat **searah** jarum jam di layar.`
+    },
+    {
+      petunjuk: 'Dua garis sejajar punya θ yang sama. Yang berbeda apanya?',
+      jawab: '**Muncul dua puncak pada θ yang sama, dengan ρ yang berbeda.** Selisih ρ-nya adalah **jarak** antara kedua garis.',
+      bahasa: 'python',
+      kode: `import math
+from collections import Counter
+titik = [(x, 10 + x) for x in range(30)] + [(x, 24 + x) for x in range(30)] + [(x, 50 - 2 * x) for x in range(20)]
+A = Counter((round(x * math.cos(math.radians(t)) + y * math.sin(math.radians(t))), t) for x, y in titik for t in range(180))
+hasil = []
+for (rho, t), n in A.most_common():
+    if all(abs(rho - a) > 3 or abs(t - b) > 8 for a, b, _ in hasil): hasil.append((rho, t, n))
+    if len(hasil) == 3: break
+for rho, t, n in hasil: print(f"rho {rho:>3}, theta {t:>3} derajat, {n} suara")
+print("jarak sebenarnya antara y = x + 10 dan y = x + 24:", round(14 / math.sqrt(2), 1))`,
+      keluaran: `rho   7, theta 135 derajat, 30 suara
+rho  17, theta 135 derajat, 30 suara
+rho  22, theta  26 derajat, 21 suara
+jarak sebenarnya antara y = x + 10 dan y = x + 24: 9.9`,
+      catatan: `**Gunanya:** mencari pasangan garis sejajar. Tepi jalan, rel, pinggir kertas, dan batang tulangan semuanya muncul sebagai puncak yang berjajar pada θ yang sama.
+
+**Yang perlu dijaga:** penekanan puncak di sekitarnya jangan terlalu lebar. Kalau ρ dalam jarak 15 dibuang semua, garis keduanya ikut hilang.`
+    },
+    {
+      petunjuk: 'Untuk setiap titik tepi, pusatnya pasti berjarak r darinya. Jadi setiap titik memberi suara di sepanjang sebuah lingkaran.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(3); R = 8; pusat = [(15, 14), (34, 20)]
+titik = {(round(a + R * math.cos(t / 20 * math.pi)), round(b + R * math.sin(t / 20 * math.pi))) for a, b in pusat for t in range(0, 40)}
+titik = {p for p in titik if r.random() > .3} | {(r.randrange(50), r.randrange(35)) for _ in range(60)}   # 30% hilang, 60 titik asal
+def cari(titik, R, n):
+    A = Counter()
+    for x, y in titik: A.update({(round(x - R * math.cos(math.radians(t))), round(y - R * math.sin(math.radians(t)))) for t in range(0, 360, 4)})
+    hasil = []
+    for p, s in A.most_common():
+        if all(math.dist(p, q) > R / 2 for q, _ in hasil): hasil.append((p, s))
+        if len(hasil) == n: return hasil
+print("pusat sebenarnya", pusat, "| titik tepi", len(titik))
+for p, s in cari(titik, R, 3): print(f"  ditemukan {p}, {s} suara")
+print("jari-jarinya salah tebak (6):", [s for _, s in cari(titik, 6, 3)], "suara")`,
+      keluaran: `pusat sebenarnya [(15, 14), (34, 20)] | titik tepi 116
+  ditemukan (34, 20), 33 suara
+  ditemukan (15, 14), 30 suara
+  ditemukan (31, 14), 13 suara
+jari-jarinya salah tebak (6): [10, 10, 10] suara`,
+      catatan: `**Dua puncak pertamanya tepat, atau meleset paling banyak satu piksel,** walaupun 30% tepinya hilang dan ada 60 titik pengganggu. Suara yang ketiga jauh lebih sedikit, jadi bukan lingkaran.
+
+**Kalau jari-jarinya tidak diketahui,** ulangi untuk setiap kemungkinan dan ambil suara terbanyak. Akumulatornya menjadi tiga dimensi, dan jauh lebih lambat.
+
+**Penghematan besarnya: pakai arah gradien.** Di tepi lingkaran, gradiennya menunjuk ke pusat. Jadi setiap titik cukup memberi suara di dua tempat, bukan di seluruh lingkaran. OpenCV memakai cara itu di \`HoughCircles\`.`
+    }
   ]
 });
 
@@ -2755,7 +3731,7 @@ print("dibalik:", [v for a, b in zip(r, d) for v in (a + b, a - b)] == x)`,
 
 Itulah kunci kompresi: nol yang banyak bisa disimpan sangat ringkas. Buang detail yang kecil, dan gambarnya hampir tidak berubah.
 
-Lompatan dari 10 ke 80 tidak muncul di tingkat ini, karena jatuh di antara dua pasangan. Ia akan muncul saat rata-ratanya dipecah **sekali lagi**.`
+Lompatan dari 10 ke 80 tidak muncul di tingkat ini, karena jatuh di antara dua pasangan. Letaknya persis di tengah data, jadi ia baru muncul setelah rata-ratanya dipecah **dua kali lagi**.`
     }
   ],
   kode: {
@@ -2875,7 +3851,129 @@ Dilihat dari atas, itu satu benda. Tetapi **bagian tengahnya** paling tebal, dan
   latihan: [
     'Hitung GLCM mendatar untuk [[0,0,1],[1,1,0]].',
     'Tambahkan lingkaran ketiga. Apakah hasilnya tiga?',
-    'Pecah hasil rata-rata pada contoh Haar kecil sekali lagi. Di mana lompatan 10 ke 80 muncul?',
+    'Pecah terus hasil rata-rata pada contoh Haar kecil sampai tersisa satu angka. Di tingkat berapa lompatan 10 ke 80 muncul?',
     'Kapan region growing lebih cocok daripada Otsu?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Daftar semua pasangan bersebelahan, lalu hitung dua arah: (i, j) dan (j, i).',
+      jawab: `Pasangan mendatar: baris pertama (0,0), (0,1). Baris kedua (1,1), (1,0).
+
+Dihitung dua arah, jadi 8 pasangan:
+
+| | 0 | 1 |
+|---|---|---|
+| **0** | 2 | 2 |
+| **1** | 2 | 2 |
+
+Dibagi 8, setiap selnya **0,25**.`,
+      bahasa: 'python',
+      kode: `g = [[0, 0, 1], [1, 1, 0]]; P = [[0, 0], [0, 0]]
+for b in g:
+    for i, j in zip(b, b[1:]): P[i][j] += 1; P[j][i] += 1
+n = sum(map(sum, P)); P = [[v / n for v in b] for b in P]; print(P)
+print("kontras", sum(P[i][j] * (i - j) ** 2 for i in (0, 1) for j in (0, 1)), "| homogenitas", sum(P[i][j] / (1 + abs(i - j)) for i in (0, 1) for j in (0, 1)), "| energi", sum(v * v for b in P for v in b) ** .5)`,
+      keluaran: `[[0.25, 0.25], [0.25, 0.25]]
+kontras 0.5 | homogenitas 0.75 | energi 0.5`,
+      catatan: '**Semua selnya sama besar** berarti mengetahui satu piksel tidak membantu menebak tetangganya. Energinya pun yang terendah untuk dua tingkat, yaitu 0,5.'
+    },
+    {
+      petunjuk: 'Penandanya berasal dari puncak jarak. Apakah lingkaran ketiga menghasilkan puncak sendiri?',
+      bahasa: 'python',
+      kode: `from collections import deque
+T, L = 13, 40; E = ((0, 1), (1, 0), (0, -1), (-1, 0))
+def watershed(pusat):
+    g = [[any((k - a) ** 2 + (b - c) ** 2 <= q for a, c, q in pusat) for k in range(L)] for b in range(T)]
+    def banjir(benih, boleh, urut=False):
+        h = dict(benih); antre = deque(h)
+        while antre:
+            b, k = antre.popleft()
+            for p in ((b + y, k + x) for y, x in E):
+                if 0 <= p[0] < T and 0 <= p[1] < L and p not in h and boleh(p): h[p] = h[(b, k)] + (0 if urut else 1); antre.append(p)
+        return h
+    J = banjir({(b, k): 0 for b in range(T) for k in range(L) if not g[b][k]}, lambda p: g[p[0]][p[1]])
+    sisa = {p for p, v in J.items() if v > 0 and all(J.get((p[0] + y, p[1] + x), 0) <= v for y in (-2, -1, 0, 1, 2) for x in (-2, -1, 0, 1, 2))}; tanda = {}; n = 0
+    while sisa:                                           # puncak yang bersentuhan menjadi satu penanda
+        n += 1; antre = [min(sisa, key=lambda p: p[1])]; sisa.remove(antre[0])
+        while antre:
+            b, k = antre.pop(); tanda[b, k] = n
+            for p in [q for q in sisa if abs(q[0] - b) <= 1 and abs(q[1] - k) <= 1]: sisa.remove(p); antre.append(p)
+    return n, banjir(tanda, lambda p: g[p[0]][p[1]], True)
+for nama, pusat in (("ketiganya sama besar", [(8, 6, 30), (17, 6, 30), (26, 6, 30)]), ("yang ketiga hampir tertelan", [(8, 6, 30), (17, 6, 30), (22, 6, 12)])):
+    n, h = watershed(pusat); print(f"{nama}: {n} bagian")
+    for b in range(1, 12, 2): print("  " + "".join(str(h.get((b, k), ".")) for k in range(34)))`,
+      keluaran: `ketiganya sama besar: 3 bagian
+  ......11111....22222....33333.....
+  ....111111111222222222333333333...
+  ...11111111112222222223333333333..
+  ...11111111112222222223333333333..
+  ....111111111222222222333333333...
+  ......11111....22222....33333.....
+yang ketiga hampir tertelan: 2 bagian
+  ......11111....22222..............
+  ....11111111122222222222..........
+  ...11111111112222222222222........
+  ...11111111112222222222222........
+  ....11111111122222222222..........
+  ......11111....22222..............`,
+      catatan: `**Ya, tiga,** selama setiap lingkaran punya puncak jaraknya sendiri.
+
+**Yang kedua gagal.** Lingkaran kecil itu sebagian besar tertelan tetangganya. Jarak ke latar tidak punya puncak baru di sana, jadi tidak ada penandanya, dan ia dianggap bagian dari yang kedua.
+
+**Watershed tidak menemukan benda.** Ia hanya membagi daerah menurut penanda yang diberikan. Kalau penandanya salah, hasilnya salah.`
+    },
+    {
+      petunjuk: 'Rata-rata tingkat pertamanya empat angka. Pasangkan lagi dan lihat selisihnya.',
+      bahasa: 'python',
+      kode: `def haar(x): return [(a + b) / 2 for a, b in zip(x[::2], x[1::2])], [(a - b) / 2 for a, b in zip(x[::2], x[1::2])]
+x = [10, 10, 10, 10, 80, 90, 80, 80]; tingkat = 0
+while len(x) > 1: x, d = haar(x); tingkat += 1; print(f"tingkat {tingkat}: rata {x} | detail {d}")`,
+      keluaran: `tingkat 1: rata [10.0, 10.0, 85.0, 80.0] | detail [0.0, 0.0, -5.0, 0.0]
+tingkat 2: rata [10.0, 82.5] | detail [0.0, 2.5]
+tingkat 3: rata [46.25] | detail [-36.25]`,
+      catatan: `**Di tingkat ketiga,** bukan di tingkat kedua. Detailnya −36,25: separuh kiri rata-ratanya 10, separuh kanan 82,5.
+
+**Kenapa baru sejauh itu:** di tingkat kedua, pasangannya adalah (10, 10) dan (85, 80). Lompatannya jatuh tepat di antara dua pasangan lagi, karena letaknya persis di tengah data.
+
+**Ini kelemahan Haar:** besar detailnya bergantung pada letak lompatannya. Kalau datanya digeser satu piksel saja, lompatan yang sama muncul di tingkat pertama. Wavelet yang lebih panjang mengurangi masalah itu.`
+    },
+    {
+      petunjuk: 'Otsu melihat terangnya saja. Region growing juga melihat apakah pikselnya tersambung.',
+      jawab: `**Pakai region growing kalau:**
+
+- Hanya **satu** benda yang dicari, dan letaknya bisa ditunjuk. Misalnya dokter mengeklik satu tumor
+- Benda lain punya terang yang sama, tetapi tidak tersambung
+- Terangnya berubah perlahan di dalam benda, sehingga satu ambang untuk seluruh gambar tidak cocok`,
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1); T, L = 11, 36
+def nilai(y, x): return 100 + 2 * x if (y - 5) ** 2 + (x - 9) ** 2 <= 16 else 130 if (y - 5) ** 2 + (x - 26) ** 2 <= 16 else 30
+g = [[nilai(y, x) + r.gauss(0, 3) for x in range(L)] for y in range(T)]
+def tumbuh(benih, toleransi):
+    s, antre = {benih}, [benih]
+    while antre:
+        y, x = antre.pop()
+        for p in ((y, x + 1), (y, x - 1), (y + 1, x), (y - 1, x)):
+            if p not in s and 0 <= p[0] < T and 0 <= p[1] < L and abs(g[p[0]][p[1]] - g[y][x]) < toleransi: s.add(p); antre.append(p)
+    return s
+s = tumbuh((5, 9), 20)
+print("ambang 80 (seperti Otsu)               tumbuh dari titik (5, 9)")
+for y in range(1, 10): print("".join(".#"[v > 80] for v in g[y]), " ", "".join(".#"[(y, x) in s] for x in range(L)))
+print("toleransi 90:", len(tumbuh((5, 9), 90)), "piksel dari", T * L, "- bocor ke mana-mana" if len(tumbuh((5, 9), 90)) > 200 else "")`,
+      keluaran: `ambang 80 (seperti Otsu)               tumbuh dari titik (5, 9)
+.........#................#.........   .........#..........................
+.......#####............#####.......   .......#####........................
+......#######..........#######......   ......#######.......................
+......#######..........#######......   ......#######.......................
+.....#########........#########.....   .....#########......................
+......#######..........#######......   ......#######.......................
+......#######..........#######......   ......#######.......................
+.......#####............#####.......   .......#####........................
+.........#................#.........   .........#..........................
+toleransi 90: 347 piksel dari 396 - bocor ke mana-mana`,
+      catatan: `**Tetap pakai Otsu kalau** semua benda ingin ditemukan sekaligus dan tidak ada yang menunjuk titik awalnya.
+
+**Bahaya region growing: bocor.** Satu celah kecil di tepinya sudah cukup untuk mengalir ke seluruh gambar. Batasi luasnya, dan periksa hasilnya kalau terlalu besar.`
+    }
   ]
 });

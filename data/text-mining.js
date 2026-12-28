@@ -320,6 +320,121 @@ Tidak ada cara menyiapkan yang benar untuk semua masakan. Yang keliru adalah mem
     'Tambahkan aturan supaya "memperbaiki" menjadi "baik". Kata lain apa yang ikut berubah?',
     'Buat daftar 10 singkatan chat beserta bentuk bakunya, lalu pasang sebelum tahap tokenisasi.',
     'Kata umum apa yang justru penting untuk membedakan gaya tulisan dua orang?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tentukan dulu untuk setiap bagian yang aneh: satu token, dipecah, atau dibuang? Harga, singkatan, dan kata ulang.',
+      jawab: `| Bagian | Keputusan | Alasan |
+|---|---|---|
+| \`Rp1.500.000,-\` | satu token \`rp1500000\` | kalau dipecah, harganya menjadi 1, 500, dan 000 |
+| \`(nego)\` | \`nego\` | tanda kurungnya tidak berarti, katanya berarti |
+| \`utk\` | \`untuk\` | dinormalkan, supaya terhitung sama |
+| \`2\` | tetap | jumlah barang berguna |
+| \`&\` | \`dan\` | nanti dibuang sebagai kata umum |
+| \`meja-meja\` | \`meja\` | kata ulang; bentuk dasarnya yang dihitung |`,
+      bahasa: 'python',
+      kode: `import re
+NORMAL = {"utk": "untuk", "&": "dan"}
+def token(s):
+    h = []
+    for k in re.findall(r"rp\\s?[\\d.]+|[a-z]+-[a-z]+|[a-z]+|\\d+|&", s.lower()):
+        if k.startswith("rp"): k = "rp" + re.sub(r"\\D", "", k)
+        elif "-" in k and k.split("-")[0] == k.split("-")[1]: k = k.split("-")[0]
+        h.append(NORMAL.get(k, k))
+    return h
+print(token("Harga Rp1.500.000,- (nego) utk 2 kursi & meja-meja"))
+print(token("sayur-mayur, warna-warni, kupu-kupu"))`,
+      keluaran: `['harga', 'rp1500000', 'nego', 'untuk', '2', 'kursi', 'dan', 'meja']
+['sayur-mayur', 'warna-warni', 'kupu']`,
+      catatan: `**Urutan polanya penting.** Pola harga harus dicoba lebih dulu daripada pola huruf. Kalau tidak, "Rp" sudah terambil sendiri.
+
+**Baris kedua menunjukkan batasnya:** "sayur-mayur" dan "warna-warni" dibiarkan utuh karena kedua bagiannya berbeda. "Kupu-kupu" menjadi "kupu", padahal kata dasarnya memang "kupu-kupu". Pengecualian seperti itu perlu kamus.`
+    },
+    {
+      petunjuk: 'Awalan "memper-" tidak ada di daftarnya. Setelah ditambahkan, kata apa saja yang dimulai dengan "memper"?',
+      bahasa: 'python',
+      kode: `KAMUS = set("baik kaya cepat besar tajam sulit kara perban percaya pergok perkara".split())
+LAMA = [("meng", "k"), ("mem", "p"), ("me", "")]
+def dasar(k, awalan):
+    calon = [k] + [k[:-len(a)] for a in ("kan", "an", "i") if k.endswith(a)]
+    for a, luluh in awalan:                               # awalan terpanjang dicoba lebih dulu
+        for c in calon:
+            if c.startswith(a):
+                for h in (c[len(a):], luluh + c[len(a):]):
+                    if h in KAMUS: return h
+    return k
+BARU = [("memper", ""), ("diper", "")] + LAMA
+print("kata             sebelum          sesudah")
+for k in ("memperbaiki", "diperbaiki", "memperkaya", "mempercepat", "mempersulit", "memperkarakan", "memperban", "mempercayai", "memergoki"): print(f"{k:<16} {dasar(k, LAMA):<16} {dasar(k, BARU)}")`,
+      keluaran: `kata             sebelum          sesudah
+memperbaiki      memperbaiki      baik
+diperbaiki       diperbaiki       baik
+memperkaya       memperkaya       kaya
+mempercepat      mempercepat      cepat
+mempersulit      mempersulit      sulit
+memperkarakan    perkara          kara
+memperban        perban           perban
+mempercayai      percaya          percaya
+memergoki        pergok           pergok`,
+      catatan: `**Yang ikut berubah menjadi benar:** memperkaya, mempercepat, mempersulit.
+
+**Yang menjadi rusak: "memperkarakan".** Tadinya benar, "perkara". Sekarang menjadi "kara", kata yang dipakai di "sebatang kara". Aturan baru yang memperbaiki satu kata bisa merusak kata lain yang sudah benar.
+
+**"Mempercayai" dan "memperban" selamat** karena "cayai" dan "ban" tidak ada di kamus ini. Begitu "ban" ditambahkan, misalnya untuk toko onderdil, "memperban" berubah menjadi "ban".
+
+**Pelajarannya:** setiap aturan baru perlu diuji pada **semua** kata yang terkena, bukan hanya pada kata yang ingin diperbaiki. Sastrawi mengatasinya dengan daftar pengecualian dan aturan urutan yang panjang.`
+    },
+    {
+      petunjuk: 'Kerjakan sebagai penggantian per kata. Hati-hati dengan singkatan yang artinya lebih dari satu.',
+      jawab: `| Singkatan | Baku | Singkatan | Baku |
+|---|---|---|---|
+| gk, ga, gak | tidak | yg | yang |
+| bgt | banget | dgn | dengan |
+| udh, dah | sudah | krn | karena |
+| blm | belum | tp | tapi |
+| brp | berapa | sm | sama |`,
+      bahasa: 'python',
+      kode: `import re
+BAKU = dict(gk="tidak", ga="tidak", gak="tidak", bgt="banget", udh="sudah", dah="sudah", blm="belum", brp="berapa", yg="yang", dgn="dengan", krn="karena", tp="tapi", sm="sama")
+def normal(s):
+    s = re.sub(r"([a-z])\\1{2,}", r"\\1", s.lower())        # baguuus -> bagus
+    return re.sub(r"[a-z]+", lambda m: BAKU.get(m[0], m[0]), s)
+for s in ("Barangnya baguuuus bgt tp blm smpe", "gk jadi beli krn mahal", "Udah brp lama dah?"): print(f"{s:<38} -> {normal(s)}")`,
+      keluaran: `Barangnya baguuuus bgt tp blm smpe     -> barangnya bagus banget tapi belum smpe
+gk jadi beli krn mahal                 -> tidak jadi beli karena mahal
+Udah brp lama dah?                     -> udah berapa lama sudah?`,
+      catatan: `**Dipasang sebelum tokenisasi** supaya tahap berikutnya hanya melihat bentuk bakunya. "gk" yang menjadi "tidak" sangat penting untuk analisis sentimen.
+
+**"smpe" dan "Udah" lolos,** karena tidak ada di daftar. Daftar seperti ini tidak pernah selesai. Tambahkan dari kata tak dikenal yang **paling sering** muncul di datamu, bukan dari ingatan.
+
+**Yang ambigu:** "bs" bisa berarti "bisa" atau "bekas". "dah" di akhir kalimat hanya penegas, atau malah "selamat tinggal", dan di baris ketiga terlihat akibatnya. Jangan masukkan yang seperti itu, kecuali konteksnya diperiksa.`
+    },
+    {
+      petunjuk: 'Kata umum dipakai tanpa sadar. Itulah sebabnya kata itu sulit dipalsukan.',
+      jawab: `**Kata tugas:** "yang", "dan", "tetapi" atau "namun", "karena" atau "sebab", "sangat" atau "sekali", "itu", "pun", "sih", "kok".
+
+**Kenapa justru itu:** kata isi mengikuti **topiknya**. Dua orang yang sama-sama menulis tentang sepak bola akan memakai "gol". Tetapi pilihan antara "namun" dan "tapi", atau seberapa sering memakai "yang", adalah kebiasaan orangnya.`,
+      bahasa: 'python',
+      kode: `import re
+from collections import Counter
+A = "Pertandingan itu berat, namun tim kami menang. Pelatih puas, namun ia tetap waspada. Resep ini mudah, namun butuh waktu."
+B = "Timnya menang sih, tapi capek banget. Pelatihnya seneng, tapi masih takut. Resepnya gampang kok, tapi lama."
+TUGAS = "namun tapi itu ini ia sih kok banget".split()
+def profil(t): k = re.findall(r"[a-z]+", t.lower()); c = Counter(k); return [round(100 * c[w] / len(k), 1) for w in TUGAS]
+print("per 100 kata:", TUGAS); print("penulis A   :", profil(A)); print("penulis B   :", profil(B))
+baru = "Harga naik, namun penjualan ini tetap baik."
+jarak = lambda p, q: sum(abs(a - b) for a, b in zip(p, q))
+print("tulisan baru lebih dekat ke", min("AB", key=lambda n: jarak(profil(baru), profil({"A": A, "B": B}[n]))))`,
+      keluaran: `per 100 kata: ['namun', 'tapi', 'itu', 'ini', 'ia', 'sih', 'kok', 'banget']
+penulis A   : [15.8, 0.0, 5.3, 5.3, 5.3, 0.0, 0.0, 0.0]
+penulis B   : [0.0, 18.8, 0.0, 0.0, 0.0, 6.2, 6.2, 6.2]
+tulisan baru lebih dekat ke A`,
+      catatan: `Kedua orang ini menulis tentang hal yang sama. Yang membedakannya hanya kata tugasnya.
+
+**Jadi membuang kata umum tidak selalu benar.** Untuk mencari topik, buang. Untuk mengenali penulis, pertahankan. Untuk sentimen, pertahankan setidaknya "tidak", "bukan", dan "tapi".
+
+**Contoh sejarahnya:** penulis beberapa makalah *Federalist Papers* yang diperdebatkan ditelusuri pada tahun 1964 lewat kata seperti "upon" dan "while".`
+    }
   ]
 });
 
@@ -620,6 +735,100 @@ Dan menyebut "kandang burung" dua puluh kali tidak membuatnya dua puluh kali leb
     'Hasil pencarian: relevan, tidak, relevan, tidak, tidak, dengan total 3 dokumen relevan. Hitung P@5, Recall@5, dan AP.',
     'Tambahkan kamus sinonim ke program supaya "notebook" menemukan "laptop".',
     'Rancang pencarian yang tahan salah ketik, misalnya "lapotp".'
+  ],
+  kunci: [
+    {
+      petunjuk: 'IDF = ln(1.000 / banyak dokumen yang memuatnya).',
+      jawab: `| Ada di | IDF |
+|---|---|
+| 1 dokumen | ln 1.000 = **6,91** |
+| 10 dokumen | ln 100 = **4,61** |
+| 500 dokumen | ln 2 = **0,69** |
+| 1.000 dokumen | ln 1 = **0** |
+
+**Kata yang ada di semua dokumen bernilai nol.** Ia tidak membantu memilih apa pun. Karena itu "yang" dan "di" hilang sendiri tanpa perlu daftar kata umum.
+
+**Setiap dokumen 10 kali lebih jarang, IDF-nya bertambah 2,3.** Penambahannya tetap, bukan berlipat. Tanpa logaritma, kata yang muncul di satu dokumen akan 500 kali lebih berat daripada kata yang muncul di separuhnya.`
+    },
+    {
+      petunjuk: 'P@5 dibagi 5. Recall@5 dibagi 3. AP merata-ratakan presisi di setiap tempat yang relevan ditemukan.',
+      jawab: `- **P@5** = 2 / 5 = **0,40**
+- **Recall@5** = 2 / 3 = **0,67**
+- **AP** = (1/1 + 2/3 + 0) / 3 = 1,667 / 3 = **0,56**`,
+      bahasa: 'python',
+      kode: `def ap(hasil, total):
+    benar = jumlah = 0
+    for i, r in enumerate(hasil, 1):
+        if r: benar += 1; jumlah += benar / i
+    return jumlah / total
+for h in ([1, 0, 1, 0, 0], [1, 1, 0, 0, 0], [0, 0, 0, 1, 1]): print(h, "P@5 = 0.40, AP =", round(ap(h, 3), 2))`,
+      keluaran: `[1, 0, 1, 0, 0] P@5 = 0.40, AP = 0.56
+[1, 1, 0, 0, 0] P@5 = 0.40, AP = 0.67
+[0, 0, 0, 1, 1] P@5 = 0.40, AP = 0.22`,
+      catatan: `**Kenapa dibagi 3, bukan 2:** dokumen ketiga yang tidak ditemukan ikut dihitung sebagai nol. Kalau dibagi 2, mesin yang hanya menampilkan satu hasil benar akan mendapat nilai sempurna.
+
+**Ketiga urutan itu P@5-nya sama.** Hanya AP yang membedakan "yang benar ada di atas" dari "yang benar ada di bawah".`
+    },
+    {
+      petunjuk: 'Ada dua tempat untuk memasangnya: saat mengindeks, atau saat mencari.',
+      bahasa: 'python',
+      kode: `import math, re
+from collections import Counter
+dok = {"D1": "cara mengatasi laptop panas saat main game", "D2": "laptop murah untuk mahasiswa informatika", "D3": "resep ayam panas pedas untuk makan malam", "D4": "membersihkan kipas laptop supaya laptop tidak panas", "D5": "game ringan untuk laptop murah", "D6": "cara memasak ayam goreng"}
+SINONIM = {"notebook": ["laptop"], "overheat": ["panas"], "gim": ["game"]}
+tok = {d: re.findall(r"[a-z]+", t) for d, t in dok.items()}; idf = {k: math.log(6 / sum(k in t for t in tok.values())) for t in tok.values() for k in t}
+def vektor(b): v = {k: f * idf[k] for k, f in b.items() if k in idf}; z = math.sqrt(sum(x * x for x in v.values())) or 1; return {k: x / z for k, x in v.items()}
+V = {d: vektor(Counter(t)) for d, t in tok.items()}
+def cari(q, sinonim=True):
+    b = Counter()
+    for k in q.split():
+        b[k] += 1
+        for s in SINONIM.get(k, []) if sinonim else []: b[s] += .8        # sinonim sedikit lebih ringan
+    a = vektor(b); h = {d: sum(x * v.get(k, 0) for k, x in a.items()) for d, v in V.items()}
+    return [(d, round(s, 2)) for d, s in sorted(h.items(), key=lambda t: -t[1]) if s > 0][:3]
+for q in ("notebook overheat", "notebook murah", "laptop panas"): print(f"{q:<18} tanpa {cari(q, False)} | dengan {cari(q)}")`,
+      keluaran: `notebook overheat  tanpa [] | dengan [('D4', 0.27), ('D1', 0.23), ('D3', 0.15)]
+notebook murah     tanpa [('D5', 0.44), ('D2', 0.38)] | dengan [('D5', 0.47), ('D2', 0.41), ('D4', 0.06)]
+laptop panas       tanpa [('D4', 0.27), ('D1', 0.23), ('D3', 0.15)] | dengan [('D4', 0.27), ('D1', 0.23), ('D3', 0.15)]`,
+      catatan: `**Dipasang di kuerinya, bukan di indeksnya.** Kamusnya bisa diubah kapan saja tanpa mengindeks ulang semua dokumen.
+
+**Diberi bobot 0,8** supaya dokumen yang memuat kata aslinya tetap menang kalau ada.
+
+**Bahayanya: sinonim yang bergantung pada konteks.** Kalau "panas" dianggap sama dengan "pedas", resep ayam akan muncul di pencarian laptop. Mulai dari yang pasti, lalu tambahkan dari kueri yang **tidak menghasilkan apa-apa**.`
+    },
+    {
+      petunjuk: 'Pecah kata menjadi potongan tiga huruf. Berapa potongan "lapotp" yang sama dengan "laptop"? Lalu periksa dengan jarak edit.',
+      jawab: `**Dua langkah:**
+
+1. **Saring cepat** dengan potongan dua huruf: kata mana yang banyak potongannya sama?
+2. **Urutkan** calonnya dengan jarak edit yang menghitung **tukar huruf** sebagai satu kesalahan`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+KATA = Counter({"laptop": 40, "lapor": 12, "lampu": 25, "lap": 9, "panas": 30, "kipas": 14, "game": 22, "murah": 35})
+def potong(k): k = "_" + k + "_"; return {k[i:i + 2] for i in range(len(k) - 1)}
+def jarak(a, b):
+    D = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            D[i][j] = min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]: D[i][j] = min(D[i][j], D[i - 2][j - 2] + 1)
+    return D[-1][-1]
+def perbaiki(k):
+    if k in KATA: return k, []
+    calon = [w for w in KATA if len(potong(k) & potong(w)) >= 2]
+    h = sorted((jarak(k, w), -KATA[w], w) for w in calon); return (h[0][2] if h and h[0][0] <= 1 + (len(k) > 5) else None), [(w, d) for d, _, w in h[:3]]
+for k in ("lapotp", "laptop", "murh", "kpas", "xyzzy"): print(f"{k:<7} -> {perbaiki(k)}")`,
+      keluaran: `lapotp  -> ('laptop', [('laptop', 1), ('lapor', 2), ('lap', 3)])
+laptop  -> ('laptop', [])
+murh    -> ('murah', [('murah', 1)])
+kpas    -> ('kipas', [('kipas', 1), ('panas', 3)])
+xyzzy   -> (None, [])`,
+      catatan: `**Kalau jaraknya seri, pilih yang lebih sering dicari.** Itu tebakan yang paling mungkin benar.
+
+**Batas jaraknya mengikuti panjang kata.** Satu kesalahan untuk kata pendek, dua untuk kata panjang. Kalau tidak, "lap" akan cocok dengan apa saja.
+
+**Tampilkan, jangan diam-diam diganti:** "Menampilkan hasil untuk **laptop**. Cari **lapotp** saja?" Siapa tahu itu memang nama merek.`
+    }
   ]
 });
 
@@ -917,6 +1126,99 @@ Kalau suatu bunyi belum pernah kamu dengar, orang yang wajar berkata, "Hmm, aneh
     'Kenapa "tidak terlalu mahal" tetap gagal dengan pengikatan satu kata? Usulkan perbaikannya.',
     'Tambahkan kelas ketiga, "netral". Bagian mana dari program yang perlu diubah?',
     'Dua pelabel sepakat pada 80 dari 100 ulasan. Apa artinya bagi akurasi tertinggi yang wajar?'
+  ],
+  kunci: [
+    {
+      petunjuk: '(hitungan + α) / (total kata di kelas + α × kosakata).',
+      jawab: `P(murah | A) = (2 + 1) / (10 + 1 × 20) = 3 / 30 = **0,1**
+
+**Tanpa penghalusan:** 2 / 10 = 0,2. Jadi penghalusan memotongnya menjadi separuh.
+
+**Kata yang belum pernah muncul di A:** (0 + 1) / 30 = 0,033. Kecil, tetapi tidak nol.
+
+**Kenapa potongannya sebesar itu:** hanya ada 10 kata nyata, tetapi ditambah 20 hitungan bayangan. Kalau kelasnya berisi 10.000 kata, tambahan 20 hampir tidak terasa. Untuk data kecil, coba α = 0,1 atau 0,5.`
+    },
+    {
+      petunjuk: 'Pengikatan satu kata menghasilkan token apa? Kata mana yang sebenarnya diingkari?',
+      jawab: `"tidak terlalu mahal" menjadi **\`tidak_terlalu\`** dan **\`mahal\`**. Kata "mahal" tetap berdiri sendiri, dan nilainya tetap negatif. Padahal kalimatnya memuji.
+
+**Perbaikannya: lewati kata penguat, atau ikat sampai batas tertentu.**`,
+      bahasa: 'python',
+      kode: `import re
+LEWATI = {"terlalu", "begitu", "sangat", "terlampau", "pernah", "akan"}; BATAS = {"tapi", "dan", "namun", "karena"}
+def satu(s): return re.sub(r"\\b(tidak|bukan) (\\w+)", r"\\1_\\2", s).split()
+def lewati(s):
+    h, ingkar = [], False
+    for k in re.findall(r"\\w+|[.,]", s):
+        if k in ("tidak", "bukan", "kurang"): ingkar = True
+        elif k in BATAS or k in ".,": ingkar = False; h += [k] if k not in ".," else []
+        elif k in LEWATI and ingkar: h.append(k)
+        else: h.append("tidak_" + k if ingkar else k); ingkar = False
+    return h
+for s in ("tidak terlalu mahal", "tidak begitu bagus tapi murah", "tidak akan pernah kecewa", "tidak hanya murah"): print(f"{s:<31} satu kata: {satu(s)}\\n{'':<31} lewati   : {lewati(s)}")`,
+      keluaran: `tidak terlalu mahal             satu kata: ['tidak_terlalu', 'mahal']
+                                lewati   : ['terlalu', 'tidak_mahal']
+tidak begitu bagus tapi murah   satu kata: ['tidak_begitu', 'bagus', 'tapi', 'murah']
+                                lewati   : ['begitu', 'tidak_bagus', 'tapi', 'murah']
+tidak akan pernah kecewa        satu kata: ['tidak_akan', 'pernah', 'kecewa']
+                                lewati   : ['akan', 'pernah', 'tidak_kecewa']
+tidak hanya murah               satu kata: ['tidak_hanya', 'murah']
+                                lewati   : ['tidak_hanya', 'murah']`,
+      catatan: `**Baris terakhir masih salah kalau dibaca sebagai ingkaran:** "tidak hanya murah, tetapi juga bagus" adalah pujian. Untungnya di sini "murah" tidak ikut terikat, karena "hanya" tidak ada di daftar yang dilewati.
+
+**Aturan buatan tangan selalu punya pengecualian berikutnya.** Kalau contohnya cukup banyak, bigram dan trigram bisa mempelajari sebagian polanya sendiri. Model bahasa terlatih menanganinya jauh lebih baik.`
+    },
+    {
+      petunjuk: 'Cari semua tempat yang menulis angka 0 dan 1 secara langsung.',
+      jawab: `**Empat bagian yang berubah:**
+
+1. Data latihnya: tambah contoh berlabel netral
+2. \`latih\`: \`{0: Counter(), 1: Counter()}\` dibuat dari label yang ada
+3. \`skor\`: \`for y in (0, 1)\` menjadi \`for y in kelas\`
+4. Keputusannya: \`z[1] > z[0]\` menjadi "ambil yang terbesar"
+
+Rumusnya sendiri tidak berubah.`,
+      bahasa: 'python',
+      kode: `import math
+from collections import Counter
+DATA = [("barang bagus cepat", "positif"), ("puas kualitas bagus", "positif"), ("penjual ramah barang rapi", "positif"), ("barang rusak kecewa", "negatif"), ("pengiriman lambat jelek", "negatif"), ("jelek tidak puas", "negatif"), ("barang sudah sampai", "netral"), ("belum dicoba barang sampai kemarin", "netral"), ("warna hitam ukuran besar", "netral")]
+def latih(data):
+    c = {y: Counter() for _, y in data}; n = Counter(y for _, y in data)
+    for s, y in data: c[y].update(s.split())
+    return c, n, {k for h in c.values() for k in h}
+def skor(m, s):
+    c, n, V = m
+    return {y: math.log(n[y] / sum(n.values())) + sum(math.log((c[y][k] + 1) / (sum(c[y].values()) + len(V))) for k in s.split() if k in V) for y in c}
+m = latih(DATA)
+for s in ("barang sampai", "bagus puas", "rusak jelek", "barang bagus sampai"): z = skor(m, s); print(f"{s:<22} -> {max(z, key=z.get):<8}", {y: round(v, 2) for y, v in z.items()})`,
+      keluaran: `barang sampai          -> netral   {'positif': -6.99, 'negatif': -7.34, 'netral': -6.01}
+bagus puas             -> positif  {'positif': -6.3, 'negatif': -7.34, 'netral': -8.21}
+rusak jelek            -> negatif  {'positif': -8.09, 'negatif': -6.24, 'netral': -8.21}
+barang bagus sampai    -> positif  {'positif': -9.39, 'negatif': -10.8, 'netral': -9.57}`,
+      catatan: `**Bagian tersulitnya bukan programnya, melainkan labelnya.** Apakah "barang sampai" netral? Apakah "bagus sih, tapi mahal" netral atau campuran? Tulis aturan pelabelannya dulu, dengan contoh, sebelum mulai melabeli.
+
+**Netral dan campuran itu dua hal yang berbeda.** Netral tidak berpendapat. Campuran punya dua pendapat.`
+    },
+    {
+      petunjuk: 'Kalau dua manusia saja berbeda pada 20 ulasan, apa arti "jawaban yang benar" untuk ulasan itu?',
+      jawab: `**Akurasi yang wajar paling tinggi sekitar 80–90%.** Model yang mendapat 95% terhadap label satu orang kemungkinan besar meniru kebiasaan orang itu, bukan memahami sentimennya.
+
+**Kesepakatan 80% juga belum tentu baik.** Sebagian terjadi secara kebetulan. Ukurannya adalah kappa Cohen.`,
+      bahasa: 'python',
+      kode: `def kappa(pp, pn, np, nn):                                # pelabel 1 positif/negatif, lalu pelabel 2
+    n = pp + pn + np + nn; po = (pp + nn) / n
+    pe = ((pp + pn) * (pp + np) + (np + nn) * (pn + nn)) / n ** 2; return po, pe, (po - pe) / (1 - pe)
+for nama, t in (("separuh positif", (40, 10, 10, 40)), ("90% positif", (80, 10, 10, 0))): print(f"{nama:<16}: sepakat {kappa(*t)[0]:.0%}, kebetulan {kappa(*t)[1]:.0%}, kappa {kappa(*t)[2]:.2f}")`,
+      keluaran: `separuh positif : sepakat 80%, kebetulan 50%, kappa 0.60
+90% positif     : sepakat 80%, kebetulan 82%, kappa -0.11`,
+      catatan: `Kesepakatannya sama-sama 80%, tetapi yang kedua **lebih buruk daripada kebetulan**.
+
+**Yang dilakukan dengan 20 ulasan itu:**
+
+1. Baca bersama, lalu perbaiki aturan pelabelannya
+2. Minta pelabel ketiga untuk yang masih berbeda
+3. Yang tetap diperdebatkan, simpan sebagai kelompok "ambigu", dan laporkan akurasinya terpisah`
+    }
   ]
 });
 
@@ -1206,6 +1508,122 @@ Lama-lama terlihat ada "set mobil" dan "set taman". Tidak ada yang memberitahumu
     'Tambahkan kata "panas" ke tema masak dan komputer. Di topik mana kata itu berakhir?',
     'Ubah alfa menjadi 5. Bagaimana campuran topik setiap dokumen berubah?',
     'Rancang cara memeriksa apakah topik dari dua benih "sama", walau nomornya berbeda.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalikan dua faktor untuk setiap topik: seberapa sering topik itu di dokumennya, dan seberapa sering kata itu di topiknya.',
+      jawab: `- **A:** (2 + 0,1) × (8 + 0,05) / (100 + 0,05 × 18) = 2,1 × 8,05 / 100,9 = **0,1675**
+- **B:** (6 + 0,1) × (1 + 0,05) / (50 + 0,9) = 6,1 × 1,05 / 50,9 = **0,1258**
+
+**Topik A lebih mungkin:** 0,1675 / (0,1675 + 0,1258) = **57%**`,
+      bahasa: 'python',
+      kode: `a = (2 + .1) * (8 + .05) / (100 + .05 * 18); b = (6 + .1) * (1 + .05) / (50 + .05 * 18)
+print(f"A {a:.4f}, B {b:.4f}, peluang A = {a / (a + b):.0%}")
+for n in (2, 1, 0): x = (n + .1) * 8.05 / 100.9; print(f"kalau dokumennya berisi {n} kata A: peluang A = {x / (x + b):.0%}")`,
+      keluaran: `A 0.1675, B 0.1258, peluang A = 57%
+kalau dokumennya berisi 2 kata A: peluang A = 57%
+kalau dokumennya berisi 1 kata A: peluang A = 41%
+kalau dokumennya berisi 0 kata A: peluang A = 6%`,
+      catatan: `**Dua suara yang bertentangan:** katanya lebih cocok di A, dokumennya lebih condong ke B. Di sini katanya menang tipis.
+
+**Gibbs tidak langsung memilih A.** Ia mengundi: 57% A, 43% B. Undian itulah yang membuatnya bisa keluar dari pembagian awal yang buruk.`
+    },
+    {
+      petunjuk: 'Kata itu milik dua tema sekaligus. Apakah LDA harus memilih salah satu?',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+TEMA = {"olahraga": "gol tim pemain liga pelatih stadion".split(), "masak": "resep bumbu goreng panci garam pedas panas".split(), "komputer": "kode server data program memori jaringan panas".split()}
+r = random.Random(3); nama = list(TEMA); dok = [[r.choice(TEMA[nama[i % 3]]) for _ in range(20)] for i in range(45)]; V = {k for d in dok for k in d}
+def lda(dok, K, benih, putaran=100, alfa=.1, beta=.05):
+    r = random.Random(benih); z = [[r.randrange(K) for _ in d] for d in dok]; nd = [Counter(a) for a in z]; nk = [Counter() for _ in range(K)]
+    for d, a in zip(dok, z):
+        for k, t in zip(d, a): nk[t][k] += 1
+    tot = [sum(c.values()) for c in nk]
+    for _ in range(putaran):
+        for i, d in enumerate(dok):
+            for j, k in enumerate(d):
+                t = z[i][j]; nd[i][t] -= 1; nk[t][k] -= 1; tot[t] -= 1
+                t = r.choices(range(K), [(nd[i][s] + alfa) * (nk[s][k] + beta) / (tot[s] + beta * len(V)) for s in range(K)])[0]
+                z[i][j] = t; nd[i][t] += 1; nk[t][k] += 1; tot[t] += 1
+    return z, nk
+z, nk = lda(dok, 3, 1)
+for t in range(3): print(f"topik {t}: {' '.join(sorted(k for k, n in nk[t].most_common(7) if n))} | 'panas' {nk[t]['panas']} kali")
+for i, d in enumerate(dok):
+    if i in (1, 2): print(f"dokumen {nama[i % 3]}: 'panas' diberi topik", sorted({t for k, t in zip(d, z[i]) if k == "panas"}))`,
+      keluaran: `topik 0: data jaringan kode memori panas program server | 'panas' 45 kali
+topik 1: gol liga pelatih pemain stadion tim | 'panas' 0 kali
+topik 2: bumbu garam goreng panas panci pedas resep | 'panas' 46 kali
+dokumen masak: 'panas' diberi topik [2]
+dokumen komputer: 'panas' diberi topik [0]`,
+      catatan: `**Di keduanya.** LDA tidak menaruh **kata** di satu topik. Ia menaruh **setiap kemunculannya**. "Panas" di dokumen resep masuk ke topik masak, "panas" di dokumen server masuk ke topik komputer.
+
+**Yang menentukan adalah teman-temannya** di dokumen yang sama. Faktor pertama di rumusnya bekerja di sini.
+
+**Ini kelebihan LDA dibanding klasterisasi kata,** yang memaksa setiap kata memilih satu kelompok.`
+    },
+    {
+      petunjuk: 'α adalah hitungan bayangan yang ditambahkan ke setiap topik di setiap dokumen. Dokumennya berisi 20 kata. Seberapa besar 5 itu?',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+TEMA = ["gol tim pemain liga pelatih stadion".split(), "resep bumbu goreng panci garam pedas".split(), "kode server data program memori jaringan".split()]
+r = random.Random(3); dok = [[r.choice(TEMA[i % 3]) for _ in range(20)] for i in range(45)]; V = 18
+def lda(alfa, K=3, beta=.05, putaran=100):
+    r = random.Random(1); z = [[r.randrange(K) for _ in d] for d in dok]; nd = [Counter(a) for a in z]; nk = [Counter() for _ in range(K)]
+    for d, a in zip(dok, z):
+        for k, t in zip(d, a): nk[t][k] += 1
+    tot = [sum(c.values()) for c in nk]
+    for _ in range(putaran):
+        for i, d in enumerate(dok):
+            for j, k in enumerate(d):
+                t = z[i][j]; nd[i][t] -= 1; nk[t][k] -= 1; tot[t] -= 1
+                t = r.choices(range(K), [(nd[i][s] + alfa) * (nk[s][k] + beta) / (tot[s] + beta * V) for s in range(K)])[0]
+                z[i][j] = t; nd[i][t] += 1; nk[t][k] += 1; tot[t] += 1
+    return [[(n[t] + alfa) / (20 + K * alfa) for t in range(K)] for n in nd]
+for a in (.01, .1, 5, 50): h = lda(a); print(f"alfa {a:<5}: topik terbesar di setiap dokumen, rata-rata {sum(map(max, h)) / 45:.0%} | dokumen pertama", sorted((round(v, 2) for v in h[0]), reverse=True))`,
+      keluaran: `alfa 0.01 : topik terbesar di setiap dokumen, rata-rata 100% | dokumen pertama [1.0, 0.0, 0.0]
+alfa 0.1  : topik terbesar di setiap dokumen, rata-rata 99% | dokumen pertama [0.99, 0.0, 0.0]
+alfa 5    : topik terbesar di setiap dokumen, rata-rata 71% | dokumen pertama [0.71, 0.14, 0.14]
+alfa 50   : topik terbesar di setiap dokumen, rata-rata 38% | dokumen pertama [0.41, 0.29, 0.29]`,
+      catatan: `**Campurannya menjadi lebih rata.** Padahal setiap dokumen di sini benar-benar dibuat dari satu tema.
+
+**Kenapa:** α = 5 berarti "sebelum membaca dokumennya, anggap sudah ada 5 kata dari setiap topik". Untuk dokumen berisi 20 kata, tambahan 15 kata bayangan itu sangat besar. Pada α = 50, isi dokumennya hampir tidak terdengar lagi.
+
+**Kapan α besar cocok:** dokumen yang panjang dan memang membahas banyak hal, misalnya buku. Untuk ulasan dan berita pendek, pakai yang kecil.
+
+**Patokan yang sering dipakai:** 1/K untuk setiap topik.`
+    },
+    {
+      petunjuk: 'Nomornya acak, tetapi isinya tidak. Bandingkan 10 kata teratasnya.',
+      jawab: `**Caranya:**
+
+1. Ambil kata teratas setiap topik dari kedua benih
+2. Hitung kesamaan setiap pasangan dengan Jaccard: irisan dibagi gabungan
+3. Pasangkan satu-satu, yang jumlah kesamaannya terbesar
+4. Topik yang kesamaannya di atas 0,6 disebut **stabil**`,
+      bahasa: 'python',
+      kode: `from itertools import permutations
+benih1 = [{"program", "server", "data", "kode", "memori"}, {"tim", "gol", "liga", "pemain", "pelatih"}, {"pedas", "resep", "garam", "panci", "bumbu"}]
+benih2 = [{"tim", "liga", "gol", "stadion", "pemain"}, {"garam", "bumbu", "resep", "goreng", "pedas"}, {"data", "program", "resep", "liga", "jaringan"}]
+J = lambda a, b: len(a & b) / len(a | b)
+print("kesamaan setiap pasangan:")
+for i, a in enumerate(benih1): print(f"  topik {i} benih 1:", [round(J(a, b), 2) for b in benih2])
+p = max(permutations(range(3)), key=lambda p: sum(J(benih1[i], benih2[j]) for i, j in enumerate(p)))
+for i, j in enumerate(p): s = J(benih1[i], benih2[j]); print(f"topik {i} <-> topik {j}: {s:.2f} {'stabil' if s >= .6 else 'TIDAK stabil, jangan diberi nama dulu'}")`,
+      keluaran: `kesamaan setiap pasangan:
+  topik 0 benih 1: [0.0, 0.0, 0.25]
+  topik 1 benih 1: [0.67, 0.0, 0.11]
+  topik 2 benih 1: [0.0, 0.67, 0.11]
+topik 0 <-> topik 2: 0.25 TIDAK stabil, jangan diberi nama dulu
+topik 1 <-> topik 0: 0.67 stabil
+topik 2 <-> topik 1: 0.67 stabil`,
+      catatan: `**Kenapa harus satu-satu:** kalau setiap topik bebas memilih pasangan terbaiknya, dua topik bisa memilih pasangan yang sama, dan topik yang hilang tidak ketahuan.
+
+**Untuk banyak topik,** mencoba semua permutasi terlalu lama. Pakai algoritma Hungarian.
+
+**Lakukan dengan lima benih atau lebih.** Topik yang muncul di semuanya boleh dilaporkan. Yang hanya muncul sekali kemungkinan besar kebetulan.`
+    }
   ]
 });
 
@@ -1491,6 +1909,123 @@ Orang yang punya dua peran, misalnya penyanyi sekaligus sepupu mempelai, akan ta
     'Tambahkan kalimat tentang "bisa ular" dan "bisa berenang". Kata apa yang menjadi tetangga "bisa"?',
     'Ubah jendela menjadi 1, lalu bandingkan kemiripan kucing–budi. Jelaskan perubahannya.',
     'Bagaimana cara memakai gagasan ini untuk merekomendasikan barang dari riwayat belanja?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bandingkan peluang muncul bersama dengan perkalian peluang masing-masing. Lalu ambil logaritma basis 2.',
+      jawab: `P(A, B) = 20 / 10.000 = 0,002
+
+P(A) × P(B) = 0,01 × 0,005 = 0,00005
+
+PMI = log₂(0,002 / 0,00005) = log₂(40) = **5,32**
+
+**Artinya:** keduanya muncul bersama 40 kali lebih sering daripada kalau tidak ada hubungannya.`,
+      bahasa: 'python',
+      kode: `import math
+def pmi(a, b, ab, n): return math.log2((ab / n) / (a / n * b / n))
+print("soal ini            :", round(pmi(100, 50, 20, 10_000), 2))
+print("bebas, tak ada hubungan:", round(pmi(100, 500, 5, 10_000), 2))
+print("dua kata langka, bertemu sekali:", round(pmi(1, 1, 1, 10_000), 2))`,
+      keluaran: `soal ini            : 5.32
+bebas, tak ada hubungan: 0.0
+dua kata langka, bertemu sekali: 13.29`,
+      catatan: '**Baris terakhir adalah kelemahannya.** Dua salah ketik yang kebetulan bertemu sekali mendapat PMI tertinggi. Karena itu kata yang muncul kurang dari, misalnya, lima kali dibuang dulu.'
+    },
+    {
+      petunjuk: '"Bisa" sebagai racun ditemani "ular". "Bisa" sebagai mampu ditemani kata kerja. Tetapi vektornya hanya satu.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(10); hewan = ["ular", "kobra", "kalajengking"]; orang = ["budi", "sari", "andi"]
+pola = [lambda: [r.choice(hewan), "punya", "bisa", "mematikan"], lambda: ["racun", r.choice(hewan), "sangat", "mematikan"], lambda: [r.choice(orang), "bisa", r.choice(["berenang", "memasak", "menyanyi"])], lambda: [r.choice(orang), "mampu", r.choice(["berenang", "memasak", "menyanyi"])], lambda: [r.choice(orang), "melihat", r.choice(hewan)], lambda: [r.choice(hewan), "punya", "racun", "mematikan"]]
+def ppmi(korpus, j=2):
+    c, n = Counter(), Counter()
+    for k in korpus:
+        for i, a in enumerate(k):
+            for b in k[max(0, i - j):i] + k[i + 1:i + j + 1]: c[a, b] += 1; n[a] += 1
+    t = sum(n.values()); v = {a: {} for a in n}
+    for (a, b), f in c.items():
+        p = math.log2(f * t / n[a] / n[b])
+        if p > 0: v[a][b] = p
+    return v
+kos = lambda a, b: sum(x * b.get(k, 0) for k, x in a.items()) / math.sqrt(sum(x * x for x in a.values()) * sum(x * x for x in b.values()))
+V = ppmi([r.choice(pola)() for _ in range(4000)])
+print("muncul di sekitar 'bisa':", sorted(k for k, x in V["bisa"].items() if x > .3))
+for k in ("mampu", "racun"): print(f"kemiripan bisa - {k}: {kos(V['bisa'], V[k]):.2f}")
+print(f"kemiripan mampu - racun: {kos(V['mampu'], V['racun']):.2f}")`,
+      keluaran: `muncul di sekitar 'bisa': ['andi', 'berenang', 'budi', 'memasak', 'mematikan', 'menyanyi', 'punya', 'sari']
+kemiripan bisa - mampu: 0.93
+kemiripan bisa - racun: 0.15
+kemiripan mampu - racun: 0.00`,
+      catatan: `**Tetangganya bercampur:** ada kata tentang racun, ada kata tentang kemampuan. Vektornya sangat mirip dengan "mampu", tetapi masih membawa sedikit kemiripan dengan "racun". Padahal "mampu" dan "racun" sendiri tidak punya kemiripan sama sekali.
+
+**Makna yang lebih sering dipakai menang.** Di teks biasa, "bisa" hampir selalu berarti mampu, sehingga makna racunnya nyaris tidak terlihat.
+
+**Penyelesaiannya: vektor per kemunculan,** bukan per kata. Itulah yang dilakukan BERT dan sejenisnya: "bisa" di kedua kalimat mendapat vektor yang berbeda.`
+    },
+    {
+      petunjuk: 'Dengan jendela 1, hanya kata yang tepat di sebelahnya yang dihitung. Teman bersama apa yang hilang?',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(10); hewan = ["kucing", "anjing", "kelinci"]; minum = ["kopi", "teh", "susu"]; orang = ["budi", "sari", "andi"]
+pola = [lambda: [r.choice(orang), "memberi", "makan", r.choice(hewan)], lambda: [r.choice(hewan), "tidur", "di", "sofa"], lambda: [r.choice(hewan), "berlari", "di", "taman"], lambda: [r.choice(orang), "minum", r.choice(minum), "panas"], lambda: ["segelas", r.choice(minum), "di", "meja"], lambda: [r.choice(orang), "membeli", r.choice(minum)], lambda: [r.choice(orang), "tidur", "di", "kamar"]]
+korpus = [r.choice(pola)() for _ in range(3000)]
+def ppmi(j):
+    c, n = Counter(), Counter()
+    for k in korpus:
+        for i, a in enumerate(k):
+            for b in k[max(0, i - j):i] + k[i + 1:i + j + 1]: c[a, b] += 1; n[a] += 1
+    t = sum(n.values()); v = {a: {} for a in n}
+    for (a, b), f in c.items():
+        p = math.log2(f * t / n[a] / n[b])
+        if p > 0: v[a][b] = p
+    return v
+kos = lambda a, b: sum(x * b.get(k, 0) for k, x in a.items()) / math.sqrt(sum(x * x for x in a.values()) * sum(x * x for x in b.values()))
+for j in (1, 2):
+    V = ppmi(j); print(f"jendela {j}: kucing-budi {kos(V['kucing'], V['budi']):.2f}, kucing-anjing {kos(V['kucing'], V['anjing']):.2f} | teman bersama kucing dan budi: {sorted(set(V['kucing']) & set(V['budi']))}")`,
+      keluaran: `jendela 1: kucing-budi 0.13, kucing-anjing 1.00 | teman bersama kucing dan budi: ['tidur']
+jendela 2: kucing-budi 0.45, kucing-anjing 1.00 | teman bersama kucing dan budi: ['makan', 'memberi', 'tidur']`,
+      catatan: `**Kemiripannya turun.** Dengan jendela 2, "budi memberi makan kucing" membuat keduanya berbagi "memberi" dan "makan". Dengan jendela 1, Budi hanya bertetangga dengan "memberi", kucing hanya dengan "makan". Yang tersisa hanya "tidur".
+
+**Kucing dan anjing tetap sama miripnya,** karena keduanya berada di posisi yang persis sama.
+
+**Aturan umumnya:**
+
+- **Jendela kecil:** kata yang bisa **saling menggantikan** (kucing dan anjing)
+- **Jendela besar:** kata yang **satu topik** (kucing dan makan)`
+    },
+    {
+      petunjuk: 'Ganti "kalimat" dengan "keranjang", dan "kata" dengan "barang".',
+      jawab: `**Satu keranjang belanja = satu kalimat.** Barang yang dibeli bersama = kata yang bertetangga. Dari sana muncul dua macam rekomendasi:
+
+| Yang dihitung | Artinya | Dipakai di |
+|---|---|---|
+| PMI langsung | sering dibeli **bersama** | halaman keranjang: "jangan lupa..." |
+| Kemiripan vektor | bisa **menggantikan** | halaman barang habis: "coba yang ini" |`,
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(4); B = []
+for _ in range(3000):
+    k = [r.choice(["kopi A", "kopi B"]), "gula"] if r.random() < .5 else [r.choice(["sampo X", "sampo Y"]), "sabun"]
+    B.append(k + (["kantong"] if r.random() < .8 else []))
+n = Counter(b for k in B for b in k); c = Counter((a, b) for k in B for a in k for b in k if a != b); t = sum(c.values()); m = Counter()
+for (a, b), f in c.items(): m[a] += f
+V = {a: {b: max(0, math.log2(c[a, b] * t / m[a] / m[b])) for b in n if c[a, b]} for a in n}
+kos = lambda a, b: sum(x * b.get(k, 0) for k, x in a.items()) / (math.sqrt(sum(x * x for x in a.values()) * sum(x * x for x in b.values())) or 1)
+for x in ("kopi A", "sampo X"):
+    print(f"{x}: dibeli bersama -> {max(V[x], key=V[x].get)}, penggantinya -> {max((b for b in V if b != x), key=lambda b: kos(V[x], V[b]))}")
+print("'kantong' paling sering dibeli bersama kopi A?", c["kopi A", "kantong"], "kali, tetapi PMI-nya", round(V["kopi A"]["kantong"], 2))`,
+      keluaran: `kopi A: dibeli bersama -> gula, penggantinya -> kopi B
+sampo X: dibeli bersama -> sabun, penggantinya -> sampo Y
+'kantong' paling sering dibeli bersama kopi A? 613 kali, tetapi PMI-nya 0.55`,
+      catatan: `**Kopi A dan kopi B hampir tidak pernah dibeli bersama,** tetapi vektornya hampir sama, karena keduanya ditemani gula.
+
+**PPMI juga menyingkirkan kantong belanja,** yang ada di mana-mana dan tidak berguna sebagai rekomendasi.
+
+**Barang baru tidak punya riwayat,** jadi tidak punya vektor. Untuk itu, pakai kategorinya dulu.`
+    }
   ]
 });
 
@@ -1768,6 +2303,115 @@ Untuk surat tanpa kode pos, ia harus **membaca** alamatnya dan memakai pengetahu
     'Tulis regex untuk plat nomor kendaraan Indonesia, beserta tiga contoh yang harus ditolak.',
     'Tambahkan pemeriksaan supaya tanggal 31/02/2026 ditolak.',
     'Bandingkan ringkasan TextRank dua kalimat dengan ringkasan buatanmu sendiri. Apa yang hilang?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tambahkan satuan "juta" dan "k", serta koma desimal. Untuk menolak "3 ribu lembar", lihat kata sesudahnya.',
+      bahasa: 'python',
+      kode: `import re
+SATUAN = {"rb": 1e3, "ribu": 1e3, "k": 1e3, "jt": 1e6, "juta": 1e6}
+UANG = re.compile(r"rp\\s?(\\d{1,3}(?:\\.\\d{3})+|\\d+)(?:\\s?(rb|ribu|k|jt|juta)\\b)?|(\\d+(?:,\\d+)?)\\s?(rb|ribu|k|jt|juta)\\b(?!\\s*(?:lembar|buah|pcs|orang|kali|km|meter|kg)\\b)")
+def uang(s):
+    m = UANG.search(s.lower())
+    if not m: return None
+    if m[1]: return int(float(m[1].replace(".", "")) * SATUAN.get(m[2], 1))
+    return int(float(m[3].replace(",", ".")) * SATUAN[m[4]])
+UJI = [("total 50rb", 50000), ("Rp 1.250.000 lunas", 1250000), ("harganya 1,5 juta", 1500000), ("kirim 3 ribu lembar", None), ("dp 100k dulu ya", 100000), ("Rp 75 ribu aja", 75000), ("lari 5k tiap pagi", None), ("3 ribu lembar, total 90rb", 90000)]
+for s, y in UJI: print(f"{'ok   ' if uang(s) == y else 'SALAH'} {s:<28} -> {uang(s)}")`,
+      keluaran: `ok    total 50rb                   -> 50000
+ok    Rp 1.250.000 lunas           -> 1250000
+ok    harganya 1,5 juta            -> 1500000
+ok    kirim 3 ribu lembar          -> None
+ok    dp 100k dulu ya              -> 100000
+ok    Rp 75 ribu aja               -> 75000
+SALAH lari 5k tiap pagi            -> 5000
+ok    3 ribu lembar, total 90rb    -> 90000`,
+      catatan: `**\`(?!…)\` berarti "asalkan sesudahnya bukan ini".** Jadi "3 ribu" hanya diterima kalau tidak diikuti lembar, buah, dan sejenisnya.
+
+**Satu masih salah: "lari 5k".** Angkanya memang mirip uang. Untuk memutuskannya, program harus tahu bahwa "lari" bukan pembelian. Di sinilah regex mulai kalah dari model.
+
+**Simpan daftar \`UJI\` itu.** Setiap kali polanya diubah, jalankan lagi. Regex sangat mudah rusak di tempat lain saat diperbaiki di satu tempat.`
+    },
+    {
+      petunjuk: 'Susunannya: 1–2 huruf wilayah, 1–4 angka tanpa nol di depan, lalu 0–3 huruf.',
+      bahasa: 'python',
+      kode: `import re
+PLAT = re.compile(r"[A-Z]{1,2}\\s?[1-9]\\d{0,3}(?:\\s?[A-Z]{1,3})?")
+UJI = {"B 1234 ABC": True, "AB 12 CD": True, "d1234xy": True, "L 9": True,
+       "ABC 123 D": False, "B 0123 AB": False, "D 12345 XY": False, "B 1234 ABCD": False}
+for s, y in UJI.items(): h = bool(PLAT.fullmatch(s.upper())); print(f"{'ok   ' if h == y else 'SALAH'} {s:<13} {'diterima' if h else 'ditolak'}")
+print("dicari di dalam kalimat:", re.findall(r"\\b" + PLAT.pattern + r"\\b", "Mobil B 1234 ABC parkir di sebelah AB 12 CD"))`,
+      keluaran: `ok    B 1234 ABC    diterima
+ok    AB 12 CD      diterima
+ok    d1234xy       diterima
+ok    L 9           diterima
+ok    ABC 123 D     ditolak
+ok    B 0123 AB     ditolak
+ok    D 12345 XY    ditolak
+ok    B 1234 ABCD   ditolak
+dicari di dalam kalimat: ['B 1234 ABC', 'AB 12 CD']`,
+      catatan: `**Tiga yang harus ditolak dan alasannya:**
+
+- \`ABC 123 D\`: kode wilayah paling banyak dua huruf
+- \`B 0123 AB\`: nomor tidak diawali nol
+- \`D 12345 XY\`: angkanya paling banyak empat
+
+**\`fullmatch\` penting untuk validasi.** Dengan \`search\`, "B 1234 ABCD" akan diterima, karena sebagian isinya cocok.
+
+**Yang belum diperiksa:** apakah kode wilayahnya benar-benar ada. "QX 12 A" lolos dari pola ini. Untuk itu perlu daftar kode, bukan regex.
+
+**Nomor kendaraan termasuk data yang bisa mengarah ke seseorang.** Jangan dikumpulkan kalau tidak perlu.`
+    },
+    {
+      petunjuk: 'Regex hanya melihat bentuknya. Siapa yang tahu Februari punya berapa hari?',
+      bahasa: 'python',
+      kode: `import re
+from datetime import date
+def tanggal(s):
+    for h, b, t in re.findall(r"\\b(\\d{1,2})[/-](\\d{1,2})[/-](\\d{4})\\b", s):
+        try: yield date(int(t), int(b), int(h))
+        except ValueError as e: print(f"   {h}/{b}/{t} ditolak: {e}")
+for s in ("bayar 31/02/2026", "tgl 29-2-2028", "tgl 29-2-2026", "3/12/2026 dan 04-12-2026", "12/25/2026"): print(s, "->", [str(d) for d in tanggal(s)])`,
+      keluaran: `   31/02/2026 ditolak: day is out of range for month
+bayar 31/02/2026 -> []
+tgl 29-2-2028 -> ['2028-02-29']
+   29/2/2026 ditolak: day is out of range for month
+tgl 29-2-2026 -> []
+3/12/2026 dan 04-12-2026 -> ['2026-12-03', '2026-12-04']
+   12/25/2026 ditolak: month must be in 1..12
+12/25/2026 -> []`,
+      catatan: `**Serahkan pada pustaka tanggalnya.** Aturan tahun kabisat dan jumlah hari sudah ada di sana. Menulisnya dengan regex menghasilkan pola yang panjang dan hampir pasti salah.
+
+**Yang terakhir ditolak karena bulannya 25.** Itu tanggal gaya Amerika. Yang lebih berbahaya adalah **4/12/2026**: di sini berarti 4 Desember, di sana 12 April, dan keduanya sah. Tidak ada pemeriksaan yang bisa menangkapnya. Formatnya harus diketahui dari sumber datanya.
+
+**Pembagian tugasnya:** regex menemukan kandidat, program memeriksa kebenarannya.`
+    },
+    {
+      petunjuk: 'TextRank memilih kalimat yang paling mirip dengan kalimat lain. Apakah itu sama dengan kalimat yang paling penting?',
+      jawab: `**TextRank mengambil dua kalimat teratas:**
+
+- "Tanpa kunci tamu, basis data bisa menyimpan baris yang kehilangan induknya."
+- "Indeks membuat pencarian baris di tabel basis data menjadi cepat."
+
+**Ringkasanku:** "Basis data menyimpan data dalam tabel. Kunci utama membedakan baris, kunci tamu menghubungkan tabel, dan indeks mempercepat pencarian."
+
+**Yang hilang dari TextRank:**
+
+1. **Definisinya.** Pembaca tidak pernah diberi tahu apa itu basis data
+2. **Kunci utama** sama sekali tidak disebut
+3. **Alurnya.** Kalimat pertama dimulai dengan "Tanpa kunci tamu", padahal belum dijelaskan apa itu kunci tamu`,
+      bahasa: 'python',
+      kode: `import re
+gagasan = {"basis data menyimpan tabel": ["data", "tabel"], "kunci utama": ["utama"], "kunci tamu": ["tamu"], "indeks": ["indeks"]}
+R = {"TextRank": "Tanpa kunci tamu, basis data bisa menyimpan baris yang kehilangan induknya. Indeks membuat pencarian baris di tabel basis data menjadi cepat.", "ringkasanku": "Basis data menyimpan data dalam tabel. Kunci utama membedakan baris, kunci tamu menghubungkan tabel, dan indeks mempercepat pencarian.", "dua kalimat pertama": "Basis data menyimpan data dalam tabel yang saling terhubung. Kunci utama membedakan setiap baris di dalam tabel."}
+for n, t in R.items(): k = set(re.findall(r"[a-z]+", t.lower())); print(f"{n:<20}: {len(t.split())} kata, gagasan:", [g for g, w in gagasan.items() if set(w) <= k])`,
+      keluaran: `TextRank            : 21 kata, gagasan: ['basis data menyimpan tabel', 'kunci tamu', 'indeks']
+ringkasanku         : 18 kata, gagasan: ['basis data menyimpan tabel', 'kunci utama', 'kunci tamu', 'indeks']
+dua kalimat pertama : 17 kata, gagasan: ['basis data menyimpan tabel', 'kunci utama']`,
+      catatan: `**Ada satu kelemahan pada pemeriksaan ini:** TextRank dianggap memuat "basis data menyimpan tabel" hanya karena kedua katanya ada, padahal maksudnya lain. Menghitung kata bukan memeriksa makna.
+
+**Yang benar dari TextRank:** ia tidak pernah mengarang, dan dengan tepat membuang kalimat tentang kopi. Ringkasan buatan model bahasa lebih enak dibaca, tetapi setiap kalimatnya perlu dicocokkan dengan aslinya.`
+    }
   ]
 });
 
@@ -2041,5 +2685,111 @@ Aku dulu mengira skor BLEU mengukur benar-salahnya terjemahan. Ternyata ia hanya
     'Buat trigram dari korpus yang sama. Apa untung dan ruginya?',
     'Tulis satu contoh kalimat dengan kata "bulan" yang berkelas sama tetapi bermakna beda. Bisakah penanda kelas kata membedakannya?',
     'Hitung ROUGE-L untuk kunci dan jawaban kedua di atas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung berapa kali "nasi" muncul, dan berapa di antaranya diikuti "goreng". Kosakatanya 12, termasuk tanda akhir kalimat.',
+      jawab: `"nasi" muncul dua kali: "nasi goreng" dan "nasi hangat".
+
+- **Tanpa Laplace:** 1 / 2 = **0,50**
+- **Dengan Laplace:** (1 + 1) / (2 + 12) = 2 / 14 = **0,143**`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+K = ["saya makan nasi goreng", "saya makan mi goreng", "saya minum teh hangat", "ibu makan nasi hangat", "ibu minum kopi hangat", "adik makan mi hangat"]
+dua = Counter(p for k in K for w in [["<s>"] + k.split() + ["</s>"]] for p in zip(w, w[1:])); satu = Counter()
+for (a, _), n in dua.items(): satu[a] += n
+V = len({w for k in K for w in k.split()} | {"</s>"}); print("kosakata", V)
+for w in ("goreng", "hangat", "teh"): print(f"P({w} | nasi) = {dua['nasi', w]}/{satu['nasi']} tanpa, {(dua['nasi', w] + 1) / (satu['nasi'] + V):.3f} dengan Laplace, {(dua['nasi', w] + .1) / (satu['nasi'] + .1 * V):.3f} dengan tambah 0,1")`,
+      keluaran: `kosakata 12
+P(goreng | nasi) = 1/2 tanpa, 0.143 dengan Laplace, 0.344 dengan tambah 0,1
+P(hangat | nasi) = 1/2 tanpa, 0.143 dengan Laplace, 0.344 dengan tambah 0,1
+P(teh | nasi) = 0/2 tanpa, 0.071 dengan Laplace, 0.031 dengan tambah 0,1`,
+      catatan: `**Laplace terlalu dermawan di sini.** Sebelas dari dua belas kata mendapat satu hitungan cuma-cuma, sehingga yang benar-benar pernah terlihat turun dari 50% ke 14%.
+
+**Menambah 0,1 lebih masuk akal** untuk data sekecil ini. Kneser-Ney lebih baik lagi, karena ia melihat berapa **macam** kata yang bisa mendahului "goreng".`
+    },
+    {
+      petunjuk: 'Pakai dua kata sebelumnya sebagai konteks. Berapa kali setiap konteks itu pernah muncul?',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter, defaultdict
+K = ["saya makan nasi goreng", "saya makan mi goreng", "saya minum teh hangat", "ibu makan nasi hangat", "ibu minum kopi hangat", "adik makan mi hangat"]
+def latih(n):
+    m = defaultdict(Counter)
+    for k in K:
+        w = ["<s>"] * (n - 1) + k.split() + ["</s>"]
+        for i in range(n - 1, len(w)): m[tuple(w[i - n + 1:i])][w[i]] += 1
+    return m
+def buat(m, n, r):
+    w = ["<s>"] * (n - 1)
+    while w[-1] != "</s>": c = m[tuple(w[len(w) - n + 1:])]; w.append(r.choices(list(c), c.values())[0])
+    return " ".join(w[n - 1:-1])
+for n in (2, 3, 4):
+    m = latih(n); r = random.Random(1); h = {buat(m, n, r) for _ in range(500)}
+    print(f"{n}-gram: {len(m)} konteks, {sum(len(c) == 1 for c in m.values())} di antaranya hanya punya satu lanjutan | {len(h)} kalimat berbeda, {len(h - set(K))} di antaranya baru")
+m = latih(3); print("setelah 'saya makan':", dict(m["saya", "makan"])); print("setelah 'adik minum':", dict(m.get(("adik", "minum"), {})) or "belum pernah terlihat")`,
+      keluaran: `2-gram: 12 konteks, 5 di antaranya hanya punya satu lanjutan | 16 kalimat berbeda, 10 di antaranya baru
+3-gram: 19 konteks, 13 di antaranya hanya punya satu lanjutan | 10 kalimat berbeda, 4 di antaranya baru
+4-gram: 21 konteks, 17 di antaranya hanya punya satu lanjutan | 6 kalimat berbeda, 0 di antaranya baru
+setelah 'saya makan': {'nasi': 1, 'mi': 1}
+setelah 'adik minum': belum pernah terlihat`,
+      catatan: `**Untungnya:** lebih tepat. Setelah "saya makan", hanya "nasi" dan "mi" yang mungkin.
+
+**Ruginya:**
+
+- Banyak konteks yang tidak pernah terlihat, seperti "adik minum"
+- Hampir semua konteks hanya punya satu lanjutan, jadi modelnya **menghafal**. Makin besar n, makin sedikit kalimat baru yang bisa dibuatnya
+
+**Jalan tengahnya: backoff.** Coba trigram dulu. Kalau konteksnya belum pernah ada, mundur ke bigram, lalu ke unigram.`
+    },
+    {
+      petunjuk: '"Bulan" bisa berarti benda langit atau satuan waktu. Apa kelas katanya di kedua kalimat?',
+      jawab: `- "**Bulan** bersinar terang malam ini." (benda langit)
+- "Gajiku habis di akhir **bulan**." (satuan waktu)
+
+**Keduanya kata benda (N).** Jadi penanda kelas kata **tidak bisa** membedakannya. Ia memang tidak dirancang untuk itu.
+
+**Bandingkan dengan "bisa":** racun adalah kata benda, mampu adalah kata bantu. Di situ penanda kelas kata menolong, karena kelasnya berbeda.
+
+**Yang dibutuhkan: penentuan makna kata** (*word sense disambiguation*). Cara paling sederhana: hitung kata di sekitarnya yang cocok dengan penjelasan setiap makna.`,
+      bahasa: 'python',
+      kode: `import re
+MAKNA = {"benda langit": "langit malam bersinar purnama bintang terang gerhana matahari", "satuan waktu": "gaji akhir awal tahun minggu tanggal hari bayar lalu depan"}
+def makna(s):
+    k = set(re.sub(r"(ku|mu|nya)$", "", w) for w in re.findall(r"[a-z]+", s.lower())); n = {m: len(k & set(t.split())) for m, t in MAKNA.items()}
+    return max(n, key=n.get) if max(n.values()) else "tidak tahu", n
+for s in ("Bulan bersinar terang malam ini", "Gajiku habis di akhir bulan", "Aku menunggu bulan"): print(f"{s:<33} -> {makna(s)}")`,
+      keluaran: `Bulan bersinar terang malam ini   -> ('benda langit', {'benda langit': 3, 'satuan waktu': 0})
+Gajiku habis di akhir bulan       -> ('satuan waktu', {'benda langit': 0, 'satuan waktu': 2})
+Aku menunggu bulan                -> ('tidak tahu', {'benda langit': 0, 'satuan waktu': 0})`,
+      catatan: '**Kalimat ketiga tidak bisa diputuskan,** bahkan oleh manusia, tanpa kalimat sebelumnya.'
+    },
+    {
+      petunjuk: 'Cari urutan kata bersama yang terpanjang, tanpa harus bersebelahan. Lalu hitung presisi dan recall-nya.',
+      jawab: `**Kunci:** dia tidak datang ke rapat pagi ini (7 kata)
+
+**Jawaban kedua:** dia datang ke rapat pagi ini (6 kata)
+
+Urutan bersama terpanjang: "dia datang ke rapat pagi ini" = **6 kata**
+
+- Recall = 6 / 7 = 0,857
+- Presisi = 6 / 6 = 1
+- F1 = 2 × 1 × 0,857 / 1,857 = **0,92**`,
+      bahasa: 'python',
+      kode: `def lcs(a, b):
+    D = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a):
+        for j, y in enumerate(b): D[i + 1][j + 1] = D[i][j] + 1 if x == y else max(D[i][j + 1], D[i + 1][j])
+    return D[-1][-1]
+def rouge_l(c, r): c, r = c.split(), r.split(); n = lcs(c, r); p, q = n / len(c), n / len(r); return n, round(p, 2), round(q, 2), round(2 * p * q / (p + q), 2) if n else 0
+K = "dia tidak datang ke rapat pagi ini"
+for c in ("dia datang ke rapat pagi ini", "pagi ini dia tidak datang ke rapat", "pagi ini ia absen dari pertemuan"): print(f"{c:<37} (panjang, presisi, recall, F1) = {rouge_l(c, K)}")`,
+      keluaran: `dia datang ke rapat pagi ini          (panjang, presisi, recall, F1) = (6, 1.0, 0.86, 0.92)
+pagi ini dia tidak datang ke rapat    (panjang, presisi, recall, F1) = (5, 0.71, 0.71, 0.71)
+pagi ini ia absen dari pertemuan      (panjang, presisi, recall, F1) = (2, 0.33, 0.29, 0.31)`,
+      catatan: `**Nilai 0,92 untuk jawaban yang artinya terbalik.** Dan jawaban ketiga, yang artinya **benar**, mendapat nilai terendah.
+
+**Karena itu angka ini dipakai untuk membandingkan sistem,** bukan untuk memutuskan apakah satu ringkasan benar. Untuk fakta penting, periksa hal lain: apakah kata ingkarnya sama, apakah angka dan namanya cocok.`
+    }
   ]
 });
