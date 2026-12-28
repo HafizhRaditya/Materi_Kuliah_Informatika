@@ -299,7 +299,7 @@ KRITERIA = [
      "bisa diukur, bisa gagal"),
 ]
 for isi, nilai in KRITERIA:
-    tanda = "BAIK " if "bisa gagal" in nilai else "buruk"
+    tanda = "BAIK " if nilai.startswith("bisa") else "buruk"
     print("  " + tanda + " " + isi)
     print("        " + nilai)
 print("")
@@ -480,7 +480,7 @@ print("  dengan pengembalian terbesar di seluruh proyek.")` },
   terasa seperti sudah termasuk sejak awal.
 
 --- kriteria keberhasilan ---
-  BAIK  Sistem berjalan dengan baik
+  buruk Sistem berjalan dengan baik
         tidak bisa diperiksa, tidak bisa gagal
   buruk Pengguna merasa puas
         puas menurut siapa, diukur bagaimana
@@ -676,6 +676,164 @@ Papan itu tidak menolak apa pun. Ia cuma **membuat harganya terlihat**.`,
     'Jelaskan bentuk kegagalan yang datang dari pihak berkuasa rendah tetapi berminat tinggi, dan kenapa ia tidak muncul di laporan.',
     'Tulis kamus WBS untuk tiga paket kerja, termasuk kriteria kapan tiap paket dianggap selesai.',
     'Jelaskan kenapa waktu yang dihabiskan memperjelas kebutuhan di awal bukan penundaan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Enam pertanyaan: kenapa, apa, berhasil, siapa, kapan, berapa. Bagian "tidak diserahkan" ditulis paling teliti.',
+      jawab: `**Piagam: aplikasi peminjaman ruang himpunan** (contoh, ganti dengan proyekmu)
+
+| Bagian | Isi |
+|---|---|
+| **Kenapa** | Dalam satu semester ada 9 peminjaman yang bentrok, karena jadwalnya dicatat di buku dan di grup chat |
+| **Diserahkan** | aplikasi web untuk mengajukan, menyetujui, dan melihat jadwal 4 ruang; panduan 2 halaman; satu kali pelatihan |
+| **Tidak diserahkan** | aplikasi ponsel, pembayaran, peminjaman alat, pemindahan data lama, perawatan setelah 30 hari |
+| **Berhasil** | lihat jawaban no. 2 |
+| **Siapa** | sponsor: ketua himpunan; manajer proyek: Mahasiswa 1, berwenang mengatur tugas dan menolak perubahan di bawah 1 hari |
+| **Kapan** | rancangan disetujui pekan 2, uji pengguna pekan 7, serah terima pekan 9 |
+| **Berapa** | Rp1,5 juta, dengan asumsi peladennya memakai paket gratis |
+
+Baris "tidak diserahkan" memuat hal yang **paling mungkin diminta nanti**. Menulis "tidak membuat roket" tidak ada gunanya.`
+    },
+    {
+      petunjuk: 'Untuk setiap kriteria, bayangkan rapat di akhir proyek. Apakah ada angka yang membuatmu harus berkata "gagal"?',
+      jawab: `| Kriteria | Kapan dinyatakan gagal? |
+|---|---|
+| Tidak ada dua peminjaman yang disetujui di ruang dan jam yang sama selama 2 bulan pertama | ada satu saja yang bentrok |
+| 80% peminjaman masuk lewat aplikasi pada bulan kedua | di bawah 80%, dihitung dari buku penjaga ruang |
+| Pengajuan dijawab dalam 1 hari kerja untuk 9 dari 10 pengajuan | lebih dari 1 dari 10 terlambat |
+| Pengurus baru bisa mengajukan tanpa bantuan dalam 3 menit | lebih dari 1 dari 5 orang yang dicoba gagal |
+
+Keempatnya bisa gagal, dan sumber angkanya disebutkan. Bandingkan dengan "aplikasi mudah dipakai": tidak ada kejadian apa pun yang bisa membuktikannya salah.`
+    },
+    {
+      petunjuk: 'Tulis hari dan biaya setiap permintaan, lalu jumlahkan berjalan. Bagi dengan ukuran proyek awalnya.',
+      bahasa: 'python',
+      kode: `PROYEK = 45     # hari kerja
+MINTA = [("warna status dibedakan", 0.5), ("kolom nomor telepon", 0.5), ("unduh jadwal ke CSV", 1.5), ("pengingat sehari sebelumnya", 2),
+         ("foto ruang", 1), ("riwayat perubahan", 2.5), ("ruang kelima", 0.5), ("peran bendahara", 2), ("cetak surat izin", 2.5), ("tampilan kalender", 3)]
+jumlah = 0
+for i, (nama, hari) in enumerate(MINTA, 1):
+    jumlah += hari
+    print(f"{i:>2} {nama:<29}{hari:>4} hari ({100 * hari / PROYEK:4.1f}%)   kumulatif {jumlah:>4} hari = {100 * jumlah / PROYEK:4.1f}%")
+print("yang terbesar hanya", max(h for _, h in MINTA), "hari")`,
+      keluaran: ` 1 warna status dibedakan        0.5 hari ( 1.1%)   kumulatif  0.5 hari =  1.1%
+ 2 kolom nomor telepon           0.5 hari ( 1.1%)   kumulatif  1.0 hari =  2.2%
+ 3 unduh jadwal ke CSV           1.5 hari ( 3.3%)   kumulatif  2.5 hari =  5.6%
+ 4 pengingat sehari sebelumnya     2 hari ( 4.4%)   kumulatif  4.5 hari = 10.0%
+ 5 foto ruang                      1 hari ( 2.2%)   kumulatif  5.5 hari = 12.2%
+ 6 riwayat perubahan             2.5 hari ( 5.6%)   kumulatif  8.0 hari = 17.8%
+ 7 ruang kelima                  0.5 hari ( 1.1%)   kumulatif  8.5 hari = 18.9%
+ 8 peran bendahara                 2 hari ( 4.4%)   kumulatif 10.5 hari = 23.3%
+ 9 cetak surat izin              2.5 hari ( 5.6%)   kumulatif 13.0 hari = 28.9%
+10 tampilan kalender               3 hari ( 6.7%)   kumulatif 16.0 hari = 35.6%
+yang terbesar hanya 3 hari`,
+      catatan: `Permintaan terbesar hanya 3 hari, jadi tidak ada satu pun yang terasa pantas ditolak. Jumlahnya **lebih dari sepertiga** proyek.
+
+Sengaja ditulis kolom kumulatifnya. Tanpa kolom itu, daftar ini terlihat tidak berbahaya.`
+    },
+    {
+      petunjuk: 'Pertanyaan yang dijawab setiap kali adalah "apakah ini masuk akal?". Pertanyaan apa yang tidak pernah diajukan?',
+      jawab: `Setiap permintaan dinilai **sendirian**, dan jawabannya memang "ya, cuma setengah hari". Tidak ada yang menanyakan "apakah kita mau proyeknya menjadi 36% lebih besar?".
+
+- **Orangnya bisa berbeda-beda.** Permintaan pertama disetujui programmer, yang kedua ketua, yang ketiga lewat chat. Tidak ada yang melihat jumlahnya.
+- **Pembandingnya salah.** Yang dibandingkan adalah permintaan ini dengan permintaan sebelumnya, bukan dengan rencana awal.
+- **Menolak terasa kejam.** "Kemarin permintaan dia diterima, kok punya saya tidak?"
+
+**Obatnya bukan menolak semuanya**, melainkan membuat jumlahnya terlihat: satu daftar, satu orang yang memutuskan, dan kolom kumulatif yang dibaca setiap kali.`
+    },
+    {
+      petunjuk: 'Biaya sekali bayar ditambah biaya per tahun dikali lima.',
+      bahasa: 'python',
+      kode: `rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+KODE = 10_000_000
+SEKALI = {"menulis kode": KODE, "pengujian": 0.40 * KODE, "dokumentasi": 0.10 * KODE, "pelatihan": 0.15 * KODE}
+PER_TAHUN = 0.20 * KODE          # perbaikan, penyesuaian, pertanyaan pengguna
+for nama, b in SEKALI.items():
+    print(f"{nama:<14}{rp(b):>13}")
+jumlah = sum(SEKALI.values())
+for tahun in range(6):
+    total = jumlah + tahun * PER_TAHUN
+    print(f"setelah {tahun} tahun {rp(total):>13} = {total / KODE:.2f} kali harga kodenya")`,
+      keluaran: `menulis kode   Rp10.000.000
+pengujian       Rp4.000.000
+dokumentasi     Rp1.000.000
+pelatihan       Rp1.500.000
+setelah 0 tahun  Rp16.500.000 = 1.65 kali harga kodenya
+setelah 1 tahun  Rp18.500.000 = 1.85 kali harga kodenya
+setelah 2 tahun  Rp20.500.000 = 2.05 kali harga kodenya
+setelah 3 tahun  Rp22.500.000 = 2.25 kali harga kodenya
+setelah 4 tahun  Rp24.500.000 = 2.45 kali harga kodenya
+setelah 5 tahun  Rp26.500.000 = 2.65 kali harga kodenya`,
+      catatan: `Persentasenya **contoh**. Ganti dengan catatan proyekmu, lalu lihat apakah kesimpulannya masih sama.
+
+Pada hitungan ini, setelah lima tahun fiturnya menghabiskan lebih dari dua setengah kali perkiraan awalnya, dan pemeliharaannya saja sudah sama dengan harga membuatnya.
+
+**Akibatnya untuk keputusan:** fitur yang jarang dipakai bukan "gratis karena sudah jadi". Ia terus ditagih setiap tahun.`
+    },
+    {
+      petunjuk: 'Tulis, nilai dampaknya, putuskan, perbarui, catat. Apa yang terjadi kalau disetujui tetapi rencananya tidak diubah?',
+      jawab: `1. Permintaannya **ditulis**.
+2. **Dampaknya dinilai**: waktu, biaya, risiko, dan fitur lain yang tergeser.
+3. **Diputuskan** oleh yang berwenang.
+4. Kalau disetujui, **jadwal dan anggaran diperbarui**.
+5. Kalau ditolak, **alasannya dicatat**.
+
+**Kalau langkah keempat dilewatkan:** pekerjaannya bertambah, tetapi tanggal dan uangnya tetap. Selisihnya harus diambil dari suatu tempat, dan biasanya dari mutu: ujinya dipotong, atau orangnya lembur.
+
+Laporannya juga menjadi salah. Tim terlihat "terlambat 6 hari", padahal mereka mengerjakan 6 hari pekerjaan tambahan yang sudah disetujui. Yang disalahkan akhirnya timnya, bukan keputusannya.`
+    },
+    {
+      petunjuk: 'Siapa yang bisa menghentikan proyeknya? Siapa yang hidupnya berubah karenanya?',
+      jawab: `| Pihak | Kuasa | Minat | Strategi |
+|---|---|---|---|
+| Ketua himpunan (sponsor) | tinggi | tinggi | libatkan setiap keputusan penting |
+| Dosen pembina | tinggi | rendah | jaga tetap puas, satu ringkasan per bulan |
+| Bagian perlengkapan fakultas | tinggi | rendah | minta persetujuan aturannya di awal |
+| Penjaga ruang | rendah | **tinggi** | ajak mencoba sejak rancangan |
+| Pengurus divisi | rendah | tinggi | kabari rutin, ajak uji pengguna |
+| Anggota biasa | rendah | rendah | satu pengumuman saat dipakai |
+| Himpunan jurusan lain | rendah | rendah | pantau saja |
+
+Letaknya bisa berubah. Dosen pembina yang minatnya rendah bisa mendadak sangat berminat setelah ada satu acara yang bentrok.`
+    },
+    {
+      petunjuk: 'Mereka tidak bisa membatalkan proyeknya. Apa yang bisa mereka lakukan setiap hari?',
+      jawab: `**Bentuknya: diam-diam tidak dipakai.** Penjaga ruang tetap mencatat di buku karena lebih cepat, lalu mengisi aplikasinya seminggu sekali, atau tidak sama sekali. Aplikasinya menunjukkan ruang kosong, padahal sedang dipakai. Setelah dua kali tertipu, orang lain pun berhenti percaya.
+
+**Kenapa tidak muncul di laporan:**
+
+- laporan proyek berhenti di serah terima, dan yang ini terjadi **setelahnya**
+- semua butir di daftar serah terima memang selesai
+- tidak ada yang mengeluh, sebab orang yang punya cara lain tidak perlu mengeluh
+- yang membaca laporan bukan orang yang memakainya
+
+**Cara membuatnya terlihat:** ukur pemakaiannya, bukan penyerahannya. Bandingkan jumlah peminjaman di aplikasi dengan jumlah di buku penjaga.`
+    },
+    {
+      petunjuk: 'Untuk setiap paket: apa isinya, apa yang tidak termasuk, dan bukti apa yang menunjukkan ia selesai.',
+      jawab: `| Paket | Isi | Tidak termasuk | Selesai apabila |
+|---|---|---|---|
+| **3.2 Pengajuan** | formulir, penyimpanan, daftar pengajuan sendiri | persetujuan, notifikasi | 8 kasus uji lulus; pengajuan muncul di akun pengurus; kodenya sudah ditinjau satu orang lain |
+| **3.3 Cek bentrok** | menolak jadwal yang bertumpuk, menampilkan jadwal yang menghalangi | usulan jam lain | 6 kasus batas lulus, termasuk "selesai 12.00 lalu mulai 12.00"; dua pengajuan bersamaan hanya lolos satu |
+| **5.2 Pelatihan** | satu sesi 60 menit, panduan 2 halaman | pelatihan ulang | penjaga ruang dan 3 pengurus berhasil mengajukan sendiri; panduannya sudah dikirim |
+
+Perhatikan bahwa "selesai" selalu berupa sesuatu yang bisa **ditunjukkan**. "Kodenya sudah ditulis" tidak muncul di kolom itu.`
+    },
+    {
+      petunjuk: 'Bandingkan biaya mengubah satu kalimat dengan biaya mengubah kode, data, dan kebiasaan orang.',
+      jawab: `Karena biaya memperbaiki kekeliruan naik di setiap tahap berikutnya:
+
+| Ketahuan saat | Yang harus diubah |
+|---|---|
+| wawancara | satu kalimat |
+| perancangan | kalimat dan gambarnya |
+| pembuatan | ditambah kode dan ujinya |
+| setelah dipakai | ditambah data yang sudah masuk, panduan, dan kebiasaan pengguna |
+
+Dua hari tambahan di awal **menggantikan** pekerjaan yang jauh lebih besar di belakang. Penundaan yang sebenarnya adalah membangun hal yang salah dengan cepat.
+
+**Batasnya:** memperjelas ada titik cukupnya. Kalau tiga pertemuan terakhir tidak mengubah apa pun, mulailah membangun. Sebagian pertanyaan hanya bisa dijawab setelah orang melihat sesuatu yang bisa dicoba.`
+    }
   ]
 });
 
@@ -1396,6 +1554,232 @@ Yang jujur: *"kira-kira 100 menit, dan hampir pasti sebelum 120."*`,
     'Hitung peluang selesai pada lima tanggal berbeda, lalu tentukan tanggal untuk keyakinan delapan puluh lima persen.',
     'Jelaskan kenapa sebaran durasi melenceng ke kanan, dengan alasan bukan contoh.',
     'Cari kegiatan dengan ragam terbesar di jaringanmu, lalu usulkan satu cara mempersempit rentangnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Maju: ES = EF terbesar pendahulunya. Mundur: LF = LS terkecil penerusnya. Float = LS − ES.',
+      bahasa: 'python',
+      kode: `K = {"A": ("kebutuhan", 4, ""), "B": ("rancang data", 3, "A"), "C": ("rancang tampilan", 5, "A"), "D": ("masuk dan peran", 4, "B"),
+     "E": ("pengajuan", 6, "BC"), "F": ("cek bentrok", 3, "D"), "G": ("rekap", 2, "E"), "H": ("uji", 4, "FE"), "I": ("panduan", 2, "C"), "J": ("serah terima", 1, "GHI")}
+def cpm(k):
+    es, lf = {}, {}
+    for a, (_, d, p) in k.items():
+        es[a] = max((es[x] + k[x][1] for x in p), default=0)
+    akhir = max(es[a] + k[a][1] for a in k)
+    for a in reversed(k):
+        lf[a] = min((lf[b] - k[b][1] for b in k if a in k[b][2]), default=akhir)
+    return es, lf, akhir
+es, lf, akhir = cpm(K)
+print("id kegiatan          d  ES  EF  LS  LF  float")
+for a, (n, d, p) in K.items():
+    f = lf[a] - d - es[a]
+    print(f"{a}  {n:<17}{d:>2}{es[a]:>4}{es[a] + d:>4}{lf[a] - d:>4}{lf[a]:>4}{f:>5}  {'kritis' if f == 0 else ''}".rstrip())
+print("durasi", akhir, "hari")`,
+      keluaran: `id kegiatan          d  ES  EF  LS  LF  float
+A  kebutuhan         4   0   4   0   4    0  kritis
+B  rancang data      3   4   7   5   8    1
+C  rancang tampilan  5   4   9   4   9    0  kritis
+D  masuk dan peran   4   7  11   8  12    1
+E  pengajuan         6   9  15   9  15    0  kritis
+F  cek bentrok       3  11  14  12  15    1
+G  rekap             2  15  17  17  19    2
+H  uji               4  15  19  15  19    0  kritis
+I  panduan           2   9  11  17  19    8
+J  serah terima      1  19  20  19  20    0  kritis
+durasi 20 hari`,
+      catatan: `**Contoh dengan tangan, kegiatan H:** pendahulunya F (EF = 14) dan E (EF = 15). ES mengikuti yang **terbesar**, yaitu 15, dan EF-nya 15 + 4 = 19. Saat mundur, penerusnya hanya J dengan LS = 19, jadi LF = 19 dan LS = 15. Float-nya 0.
+
+Kerjakan dengan tangan dulu, baru cocokkan dengan programnya.`
+    },
+    {
+      petunjuk: 'Ikuti kegiatan yang float-nya nol dari awal sampai akhir, lalu jumlahkan durasinya.',
+      jawab: `Dari jaringan no. 1, float nol ada di **A → C → E → H → J**.
+
+4 + 5 + 6 + 4 + 1 = **20 hari**, sama dengan durasi proyeknya.
+
+**Kenapa selalu sama:** durasi proyek adalah panjang jalur **terpanjang**. Jalur kritis adalah jalur terpanjang itu sendiri, dan karena tidak ada kelonggaran di dalamnya, setiap kegiatan mulai tepat saat pendahulunya selesai. Jadi jumlah durasinya persis sama dengan waktu dari awal sampai akhir.
+
+**Periksa satu jalur lain** sebagai pembanding: A → B → D → F → H → J = 4 + 3 + 4 + 3 + 4 + 1 = 19. Lebih pendek satu hari, dan itulah float di jalur itu.`
+    },
+    {
+      petunjuk: 'Kurangi durasinya 3 hari (tidak boleh di bawah 1), lalu hitung ulang seluruh jaringannya.',
+      bahasa: 'python',
+      kode: `K = {"A": (4, ""), "B": (3, "A"), "C": (5, "A"), "D": (4, "B"), "E": (6, "BC"), "F": (3, "D"), "G": (2, "E"), "H": (4, "FE"), "I": (2, "C"), "J": (1, "GHI")}
+def durasi(k):
+    ef = {}
+    for a, (d, p) in k.items():
+        ef[a] = d + max((ef[x] for x in p), default=0)
+    return max(ef.values())
+awal = durasi(K)
+for a, (d, p) in K.items():
+    baru = max(1, d - 3)
+    print(f"{a}  {d} -> {baru}  proyek {durasi({**K, a: (baru, p)})} hari, hemat {awal - durasi({**K, a: (baru, p)})}")`,
+      keluaran: `A  4 -> 1  proyek 17 hari, hemat 3
+B  3 -> 1  proyek 20 hari, hemat 0
+C  5 -> 2  proyek 19 hari, hemat 1
+D  4 -> 1  proyek 20 hari, hemat 0
+E  6 -> 3  proyek 19 hari, hemat 1
+F  3 -> 1  proyek 20 hari, hemat 0
+G  2 -> 1  proyek 20 hari, hemat 0
+H  4 -> 1  proyek 18 hari, hemat 2
+I  2 -> 1  proyek 20 hari, hemat 0
+J  1 -> 1  proyek 20 hari, hemat 0`,
+      catatan: `**Yang nol** adalah kegiatan di luar jalur kritis (B, D, F, G, I). Mempercepatnya hanya menambah float.
+
+**J juga nol** walaupun kritis, karena durasinya sudah 1 hari dan tidak bisa dipangkas.
+
+**C dan E hanya menghemat 1 hari**, walaupun dipangkas 3. Setelah turun sehari, jalur A-B-D-F-H-J yang panjangnya 19 hari menjadi penentunya.
+
+**H menghemat 2 hari**, karena setelah itu rekap (G) yang selesai paling akhir. Hanya **A** yang menghemat penuh, sebab semua jalur melewatinya.`
+    },
+    {
+      petunjuk: 'Kurangi E satu hari demi satu hari, dan cetak jalur kritisnya setiap kali.',
+      bahasa: 'python',
+      kode: `K = {"A": (4, ""), "B": (3, "A"), "C": (5, "A"), "D": (4, "B"), "E": (6, "BC"), "F": (3, "D"), "G": (2, "E"), "H": (4, "FE"), "I": (2, "C"), "J": (1, "GHI")}
+def semua_jalur(k, a="J"):
+    p = k[a][1]
+    return [a] if not p else [j + a for x in p for j in semua_jalur(k, x)]
+for e in range(6, 1, -1):
+    k = {**K, "E": (e, "BC")}
+    panjang = {j: sum(k[x][0] for x in j) for j in semua_jalur(k)}
+    n = max(panjang.values())
+    print(f"E = {e} hari: proyek {n} hari, jalur kritis {', '.join('-'.join(j) for j, p in panjang.items() if p == n)}")`,
+      keluaran: `E = 6 hari: proyek 20 hari, jalur kritis A-C-E-H-J
+E = 5 hari: proyek 19 hari, jalur kritis A-B-D-F-H-J, A-C-E-H-J
+E = 4 hari: proyek 19 hari, jalur kritis A-B-D-F-H-J
+E = 3 hari: proyek 19 hari, jalur kritis A-B-D-F-H-J
+E = 2 hari: proyek 19 hari, jalur kritis A-B-D-F-H-J`,
+      catatan: `**Berpindah pada pemangkasan pertama.** Saat E menjadi 5 hari, ada **dua** jalur kritis sekaligus. Mulai pemangkasan kedua, E tidak lagi kritis dan proyeknya berhenti di 19 hari.
+
+Memangkas E dari 5 ke 2 hari menghabiskan uang untuk tiga hari yang tidak menghasilkan apa-apa. Itulah sebabnya jaringannya harus dihitung ulang setelah **setiap** pemangkasan.`
+    },
+    {
+      petunjuk: 'Setiap langkah: cari pangkasan termurah yang benar-benar memendekkan proyek. Kalau ada dua jalur kritis, mungkin perlu dua kegiatan sekaligus.',
+      bahasa: 'python',
+      kode: `from itertools import combinations
+K = {"A": (4, ""), "B": (3, "A"), "C": (5, "A"), "D": (4, "B"), "E": (6, "BC"), "F": (3, "D"), "G": (2, "E"), "H": (4, "FE"), "I": (2, "C"), "J": (1, "GHI")}
+BIAYA = {"A": 900, "B": 500, "C": 400, "D": 450, "E": 600, "F": 700, "H": 800}      # ribu rupiah per hari
+MIN = {"A": 3, "B": 2, "C": 3, "D": 2, "E": 4, "F": 2, "H": 3}
+def durasi(k):
+    ef = {}
+    for a, (d, p) in k.items():
+        ef[a] = d + max((ef[x] for x in p), default=0)
+    return max(ef.values())
+total, k = 0, dict(K)
+print("mulai", durasi(k), "hari, target 16")
+while durasi(k) > 16:
+    bisa = [a for a in BIAYA if k[a][0] > MIN[a]]
+    pilihan = []
+    for n in (1, 2):
+        for g in combinations(bisa, n):
+            coba = {**k, **{a: (k[a][0] - 1, k[a][1]) for a in g}}
+            if durasi(coba) < durasi(k):
+                pilihan.append((sum(BIAYA[a] for a in g), g, coba))
+    harga, g, k = min(pilihan, key=lambda x: x[0])
+    total += harga
+    print(f"pangkas {'+'.join(g):<4} Rp{harga} ribu -> {durasi(k)} hari, kumulatif Rp{total} ribu")`,
+      keluaran: `mulai 20 hari, target 16
+pangkas C    Rp400 ribu -> 19 hari, kumulatif Rp400 ribu
+pangkas H    Rp800 ribu -> 18 hari, kumulatif Rp1200 ribu
+pangkas C+D  Rp850 ribu -> 17 hari, kumulatif Rp2050 ribu
+pangkas A    Rp900 ribu -> 16 hari, kumulatif Rp2950 ribu`,
+      catatan: `Langkah pertama murah karena hanya satu jalur yang perlu dipendekkan. Setelah kedua jalur sama panjang, pilihannya: memangkas kegiatan **bersama** (H atau A), atau memangkas **satu di setiap jalur** (C dan D).
+
+Biaya per harinya terus naik, dari Rp400 ribu menjadi Rp900 ribu. Ini pola yang umum: hari pertama yang dihemat selalu paling murah.`
+    },
+    {
+      petunjuk: 'Yang satu menambah biaya. Yang satu lagi menambah risiko.',
+      jawab: `| | Crashing | Fast tracking |
+|---|---|---|
+| Caranya | menambah orang, lembur, atau alat | menjalankan bersamaan kegiatan yang tadinya berurutan |
+| Yang bertambah | **biaya** | **risiko pengerjaan ulang** |
+| Contoh | menambah satu programmer di modul inti | mulai menulis kode sebelum rancangannya disetujui |
+| Gagal kalau | pekerjaannya tidak bisa dibagi | bagian pertama ternyata berubah |
+
+**Risiko crashing:** orang baru perlu diajari, sehingga hasilnya bisa lebih lambat dulu. Lembur yang lama juga menurunkan mutu.
+
+**Risiko fast tracking:** kalau rancangannya berubah 30%, sebagian kode yang sudah ditulis dibuang.
+
+**Pilih fast tracking** kalau bagian pertamanya sudah cukup pasti. **Pilih crashing** kalau ada uang dan pekerjaannya memang bisa dibagi. Keduanya hanya berguna di jalur kritis.`
+    },
+    {
+      petunjuk: 'te = (o + 4m + p) / 6 dan ragam = ((p − o) / 6)². Simpangan baku = akar dari jumlah ragam, bukan jumlah simpangan baku.',
+      bahasa: 'python',
+      kode: `from math import sqrt
+JALUR = {"A": (3, 4, 8), "C": (4, 5, 9), "E": (4, 6, 14), "H": (3, 4, 8), "J": (1, 1, 2), "K": (2, 3, 6)}
+te_total = ragam_total = 0
+for a, (o, m, p) in JALUR.items():
+    te, ragam = (o + 4 * m + p) / 6, ((p - o) / 6) ** 2
+    te_total += te
+    ragam_total += ragam
+    print(f"{a}  {o:>2} {m:>2} {p:>3}   te {te:5.2f}   ragam {ragam:5.2f}")
+print("jumlah nilai paling mungkin:", sum(m for _, m, _ in JALUR.values()), "hari")
+print(f"durasi harapan {te_total:.2f} hari, simpangan baku {sqrt(ragam_total):.2f} hari")
+print(f"kalau simpangan bakunya dijumlahkan langsung: {sum((p - o) / 6 for o, _, p in JALUR.values()):.2f} (salah)")`,
+      keluaran: `A   3  4   8   te  4.50   ragam  0.69
+C   4  5   9   te  5.50   ragam  0.69
+E   4  6  14   te  7.00   ragam  2.78
+H   3  4   8   te  4.50   ragam  0.69
+J   1  1   2   te  1.17   ragam  0.03
+K   2  3   6   te  3.33   ragam  0.44
+jumlah nilai paling mungkin: 23 hari
+durasi harapan 26.00 hari, simpangan baku 2.31 hari
+kalau simpangan bakunya dijumlahkan langsung: 5.00 (salah)`,
+      catatan: `Kegiatan K ditambahkan supaya ada enam, misalnya "perbaikan setelah uji pengguna".
+
+**Dua hal yang perlu diperhatikan:**
+
+- Durasi harapannya **lebih besar** daripada jumlah nilai paling mungkin, karena setiap rentangnya lebih panjang ke arah pesimis.
+- Yang dijumlahkan adalah **ragamnya**. Menjumlahkan simpangan baku berarti menganggap semuanya terlambat bersamaan.`
+    },
+    {
+      petunjuk: 'z = (tanggal − harapan) / simpangan baku. Untuk 85%, cari z yang luas di kirinya 0,85.',
+      bahasa: 'python',
+      kode: `from math import ceil, sqrt
+from statistics import NormalDist
+JALUR = {"A": (3, 4, 8), "C": (4, 5, 9), "E": (4, 6, 14), "H": (3, 4, 8), "J": (1, 1, 2), "K": (2, 3, 6)}
+rata = sum((o + 4 * m + p) / 6 for o, m, p in JALUR.values())
+sd = sqrt(sum(((p - o) / 6) ** 2 for o, _, p in JALUR.values()))
+N = NormalDist(rata, sd)
+for hari in (23, 25, 26, 28, 30):
+    print(f"{hari} hari: z = {(hari - rata) / sd:+.2f}, peluang {100 * N.cdf(hari):.1f}%")
+p85 = N.inv_cdf(0.85)
+print(f"85% yakin: {p85:.1f} hari, dibulatkan ke atas menjadi {ceil(p85)} hari")`,
+      keluaran: `23 hari: z = -1.30, peluang 9.7%
+25 hari: z = -0.43, peluang 33.3%
+26 hari: z = +0.00, peluang 50.0%
+28 hari: z = +0.87, peluang 80.7%
+30 hari: z = +1.73, peluang 95.8%
+85% yakin: 28.4 hari, dibulatkan ke atas menjadi 29 hari`,
+      catatan: `Tanggal 23 hari, yaitu jumlah nilai paling mungkin, hanya punya peluang sekitar **10%**.
+
+**Kalimat yang bisa kamu sampaikan:** "Kemungkinan besar selesai dalam 26 hari. Untuk janji yang 85% aman, pakai 29 hari."
+
+Hitungannya hanya memakai satu jalur dan menganggap setiap kegiatan bebas satu sama lain. Peluang sebenarnya biasanya **lebih rendah**, karena jalur lain juga bisa terlambat.`
+    },
+    {
+      petunjuk: 'Seberapa cepat paling cepatnya? Seberapa lama paling lamanya?',
+      jawab: `**Karena ke kiri ada batas, ke kanan tidak ada.**
+
+- **Ada waktu minimum yang tidak bisa dilewati.** Mengetik, menunggu persetujuan, dan menjalankan uji tetap butuh waktu. Pekerjaan 5 hari tidak bisa menjadi −1 hari, tetapi bisa menjadi 20 hari.
+- **Yang membuat lambat bermacam-macam, yang membuat cepat sedikit.** Satu penghambat saja cukup untuk menunda. Untuk selesai lebih cepat, hampir semuanya harus lancar bersamaan.
+- **Keterlambatan menular.** Satu kegiatan yang terlambat menunda yang menunggunya. Kegiatan yang selesai lebih cepat jarang diteruskan, karena orang berikutnya belum siap.
+- **Waktu yang tersisa dipakai.** Orang yang selesai lebih awal sering memakainya untuk merapikan, bukan menyerahkannya.
+
+Tiga alasan pertama berlaku walaupun semua orang bekerja dengan baik. Itu sebabnya keterlambatan bukan bukti timnya malas.`
+    },
+    {
+      petunjuk: 'Ragam terbesar = rentang (p − o) terbesar. Apa yang belum diketahui di kegiatan itu?',
+      jawab: `Di no. 7, yang terbesar adalah **E (pengajuan)**: rentangnya 4 sampai 14 hari dan ragamnya 2,78, sekitar separuh dari seluruh ragam jalurnya.
+
+**Usul: buat purwarupa 1 hari** untuk bagian yang paling tidak pasti, yaitu aturan bentrok dan pengajuan berulang ("setiap Selasa selama satu semester"). Setelah itu, perkirakan ulang.
+
+Kalau rentangnya menjadi 5, 6, 9, ragamnya turun dari 2,78 ke 0,44. Simpangan baku jalurnya turun dari 2,31 ke 1,73 hari, dan tanggal untuk keyakinan 85% maju dari 28,4 menjadi sekitar 27,1 hari.
+
+**Kenapa yang ini dulu:** mempersempit kegiatan J tidak ada pengaruhnya, karena ragamnya hanya 0,03. Satu hari purwarupa di E membeli kepastian lebih banyak daripada tempat lain mana pun.
+
+**Cara lain:** pecah kegiatannya. Biasanya hanya satu bagian kecil yang benar-benar tidak pasti.`
+    }
   ]
 });
 
@@ -2081,6 +2465,173 @@ Jadi tahun buruk bukan cuma tahun yang kebetulan sial — ia tahun di mana **sat
     'Jelaskan kenapa cadangan sebesar EMV total tidak cukup pada separuh kemungkinan.',
     'Jelaskan beda cadangan kontinjensi dan cadangan manajemen, dan apa yang terjadi kalau keduanya digabung.',
     'Cari dua risiko di daftarmu yang bisa saling memicu, lalu usulkan cara memotong rantainya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis kejadiannya, bukan topiknya. "Integrasi" bukan risiko; "API penyedia berubah tanpa pemberitahuan" adalah risiko.',
+      jawab: `| Risiko | Peluang | Dampak | Pemilik | Tanggapan |
+|---|---|---|---|---|
+| R1 API pihak ketiga berubah | 0,30 | Rp12 jt | Mahasiswa 2 | kurangi: bungkus di satu modul |
+| R2 kebutuhan berubah | 0,70 | Rp6 jt | Ketua proyek | terima: cadangan 5 hari |
+| R3 satu programmer berhalangan 2 pekan | 0,25 | Rp10 jt | Ketua proyek | kurangi: setiap modul dikenal 2 orang |
+| R4 data lama kotor | 0,60 | Rp4 jt | Mahasiswa 3 | kurangi: periksa contoh datanya di pekan 1 |
+| R5 peladen terlambat tersedia | 0,20 | Rp3 jt | Mahasiswa 2 | alihkan: tulis di perjanjian dengan penyedia |
+| R6 pengguna menolak memakai | 0,20 | Rp20 jt | Ketua proyek | kurangi: libatkan sejak rancangan |
+| R7 data pribadi bocor saat uji | 0,05 | Rp60 jt | Mahasiswa 3 | hindari: pakai data rekaan |
+| R8 persetujuan rancangan molor | 0,40 | Rp3 jt | Ketua proyek | kurangi: tetapkan batas menjawab 3 hari |
+| R9 laptop utama rusak | 0,10 | Rp5 jt | semua | kurangi: kode didorong setiap hari |
+| R10 uji pengguna sepi peserta | 0,35 | Rp2 jt | Mahasiswa 4 | terima: siapkan 2 jadwal |
+
+Angkanya contoh. Yang tidak boleh kosong adalah kolom **pemilik**, dan isinya satu orang. "Semua" di R9 sebenarnya contoh yang buruk: ganti dengan satu nama yang memeriksa setiap Jumat.`
+    },
+    {
+      petunjuk: 'Kalikan peluang dengan dampak, lalu urutkan. Untuk matriks, ubah keduanya menjadi 1, 2, 3 dulu.',
+      bahasa: 'python',
+      kode: `R = {"R1 API berubah": (0.30, 12), "R2 kebutuhan berubah": (0.70, 6), "R3 programmer berhalangan": (0.25, 10), "R4 data lama kotor": (0.60, 4), "R5 peladen terlambat": (0.20, 3),
+     "R6 pengguna menolak": (0.20, 20), "R7 data bocor": (0.05, 60), "R8 persetujuan molor": (0.40, 3), "R9 laptop rusak": (0.10, 5), "R10 uji sepi": (0.35, 2)}
+pita_p = lambda p: 1 if p < 0.2 else 2 if p < 0.5 else 3
+pita_d = lambda d: 1 if d < 5 else 2 if d < 15 else 3
+emv = {n: p * d for n, (p, d) in R.items()}
+urut_emv = sorted(R, key=lambda n: -emv[n])
+print("risiko                      EMV    matriks")
+for n in urut_emv:
+    p, d = R[n]
+    print(f"{n:<27}{emv[n]:5.2f}   {pita_p(p)} x {pita_d(d)} = {pita_p(p) * pita_d(d)}")
+print(f"total EMV Rp{sum(emv.values()):.1f} juta")`,
+      keluaran: `risiko                      EMV    matriks
+R2 kebutuhan berubah        4.20   3 x 2 = 6
+R6 pengguna menolak         4.00   2 x 3 = 6
+R1 API berubah              3.60   2 x 2 = 4
+R7 data bocor               3.00   1 x 3 = 3
+R3 programmer berhalangan   2.50   2 x 2 = 4
+R4 data lama kotor          2.40   3 x 1 = 3
+R8 persetujuan molor        1.20   2 x 1 = 2
+R10 uji sepi                0.70   2 x 1 = 2
+R5 peladen terlambat        0.60   2 x 1 = 2
+R9 laptop rusak             0.50   1 x 2 = 2
+total EMV Rp22.7 juta`,
+      catatan: `**Urutannya mirip, tetapi tidak sama.** R7 (data bocor) ada di urutan keempat menurut EMV, dan nilainya di matriks hanya 3, sama dengan R4. Padahal penanganannya sama sekali berbeda.
+
+Matriks hanya memberi beberapa nilai, sehingga banyak yang seri. EMV memberi urutan yang jelas, tetapi menghapus keterangan apakah nilainya berasal dari peluang atau dari dampak. Pakai EMV untuk mengurutkan, dan matriks untuk memilih cara menanganinya.`
+    },
+    {
+      petunjuk: 'Bandingkan "hampir pasti terjadi tetapi kecil" dengan "hampir tidak mungkin tetapi menghancurkan".',
+      jawab: `Dari no. 1: **R4** (data lama kotor) EMV-nya Rp2,4 juta, dan **R7** (data bocor) Rp3 juta. Angkanya mirip.
+
+- **R4: peluang 60%, dampak Rp4 juta.** Kemungkinan besar terjadi, dan proyeknya tetap hidup. Siapkan **prosesnya**: skrip pembersih, dua hari di jadwal, dan orang yang mengerjakannya.
+- **R7: peluang 5%, dampak Rp60 juta.** Kemungkinan besar tidak terjadi. Tetapi menyediakan cadangan Rp3 juta tidak ada gunanya: kalau tidak terjadi, uangnya menganggur, dan kalau terjadi, uangnya tidak cukup. Yang dibutuhkan **pencegahan** (pakai data rekaan) dan rencana darurat.
+
+**Sebabnya:** EMV adalah rata-rata dari banyak kali kejadian. Proyekmu hanya berjalan **satu kali**, jadi yang kamu alami bukan rata-ratanya, melainkan salah satu ujungnya.`
+    },
+    {
+      petunjuk: 'Satu risiko yang sama bisa ditanggapi dengan empat cara. Coba dengan "pembayaran daring gagal".',
+      jawab: `**Risikonya:** layanan pembayaran daring tidak siap saat aplikasi dirilis.
+
+| Tanggapan | Yang dilakukan |
+|---|---|
+| **Hindari** | rilis pertama hanya menerima bayar tunai, sehingga layanannya tidak dibutuhkan |
+| **Alihkan** | pakai penyedia yang menjamin ketersediaan di kontrak dan membayar ganti rugi |
+| **Kurangi** | uji sambungannya di pekan pertama, bukan di pekan terakhir |
+| **Terima** | catat di daftar risiko, siapkan dua hari cadangan dan pesan "bayar di tempat" |
+
+Dua hal yang sering keliru:
+
+- **Alihkan tidak menghilangkan akibatnya.** Penyedia membayar ganti rugi, tetapi pelangganmu tetap marah kepadamu.
+- **Terima harus tercatat.** Kalau tidak ditulis, itu bukan menerima, melainkan lupa.`
+    },
+    {
+      petunjuk: 'Penurunan EMV = EMV sebelum − EMV sesudah. Bandingkan dengan biaya tindakannya.',
+      bahasa: 'python',
+      kode: `TINDAKAN = [("R1 bungkus API di satu modul", (0.30, 12), (0.30, 4), 1.5),
+            ("R3 setiap modul dikenal 2 orang", (0.25, 10), (0.25, 3), 1.0),
+            ("R9 beli laptop cadangan", (0.10, 5), (0.10, 1), 6.0)]
+for nama, (p0, d0), (p1, d1), biaya in TINDAKAN:
+    turun = p0 * d0 - p1 * d1
+    print(f"{nama:<33} EMV {p0 * d0:.2f} -> {p1 * d1:.2f}, turun {turun:.2f} jt, biaya {biaya:.1f} jt, {'sepadan' if turun > biaya else 'tidak sepadan'}")`,
+      keluaran: `R1 bungkus API di satu modul      EMV 3.60 -> 1.20, turun 2.40 jt, biaya 1.5 jt, sepadan
+R3 setiap modul dikenal 2 orang   EMV 2.50 -> 0.75, turun 1.75 jt, biaya 1.0 jt, sepadan
+R9 beli laptop cadangan           EMV 0.50 -> 0.10, turun 0.40 jt, biaya 6.0 jt, tidak sepadan`,
+      catatan: `Dua yang pertama menurunkan **dampaknya**, bukan peluangnya. API-nya tetap bisa berubah, tetapi yang harus diperbaiki hanya satu berkas.
+
+Yang ketiga tidak sepadan. Dorong kode ke repositori setiap hari hampir tidak ada biayanya dan memberi perlindungan yang serupa. Sebelum menyimpulkan "tidak sepadan, jadi biarkan", cari dulu tindakan yang lebih murah.`
+    },
+    {
+      petunjuk: 'Kapan kerugiannya tidak bisa diukur dengan uang, atau tidak bisa ditanggung walaupun hanya terjadi sekali?',
+      jawab: `**Contoh: dua orang memeriksa skrip pemindahan data sebelum dijalankan di data asli.**
+
+Peluang skripnya merusak data 2%, dan kerugiannya diperkirakan Rp30 juta, jadi EMV-nya Rp600 ribu. Biaya memeriksanya, termasuk latihan di salinan data, Rp2 juta. Menurut hitungan uang: tidak sepadan.
+
+**Tetap layak dikerjakan karena:**
+
+- **Kerugiannya tidak bisa dibatalkan.** Data yang hilang tanpa cadangan tidak bisa dibeli kembali.
+- **Proyeknya hanya sekali.** EMV adalah rata-rata dari banyak proyek. Kamu tidak punya 50 proyek lain untuk menutup satu yang gagal.
+- **Kepercayaan tidak masuk hitungan.** Angka Rp30 juta hanya memuat biaya perbaikannya.
+- **Orang lain yang menanggung.** Kalau yang rusak data pasien atau nilai mahasiswa, menghitungnya dari kantong sendiri sudah keliru.`
+    },
+    {
+      petunjuk: 'Undi setiap risiko: terjadi atau tidak. Jumlahkan dampaknya. Ulangi ribuan kali, lalu urutkan.',
+      bahasa: 'python',
+      kode: `import random
+R = [(0.30, 12), (0.70, 6), (0.25, 10), (0.60, 4), (0.20, 3), (0.20, 20), (0.05, 60), (0.40, 3), (0.10, 5), (0.35, 2)]
+random.seed(7)
+hasil = sorted(sum(d for p, d in R if random.random() < p) for _ in range(20000))
+ambil = lambda q: hasil[int(q * len(hasil))]
+emv = sum(p * d for p, d in R)
+print(f"total EMV      Rp{emv:.1f} jt")
+print(f"rata-rata      Rp{sum(hasil) / len(hasil):.1f} jt")
+print(f"median         Rp{ambil(0.5)} jt")
+print(f"persentil 80   Rp{ambil(0.8)} jt")
+print(f"terburuk       Rp{hasil[-1]} jt")
+print(f"cadangan sebesar EMV cukup pada {100 * sum(h <= emv for h in hasil) / len(hasil):.0f}% putaran")`,
+      keluaran: `total EMV      Rp22.7 jt
+rata-rata      Rp22.9 jt
+median         Rp19 jt
+persentil 80   Rp32 jt
+terburuk       Rp120 jt
+cadangan sebesar EMV cukup pada 60% putaran`,
+      catatan: `**Rata-ratanya sama dengan total EMV**, dan memang harus begitu. Ini cara yang bagus untuk memeriksa bahwa simulasinya benar.
+
+**Mediannya lebih rendah** daripada rata-ratanya, karena beberapa putaran yang sangat mahal (R7 atau R6 terjadi) menarik rata-ratanya ke atas.
+
+**Persentil 80 jauh di atas EMV.** Itu angka yang dipakai kalau kamu ingin cadangannya cukup pada 8 dari 10 kemungkinan.`
+    },
+    {
+      petunjuk: 'EMV total adalah rata-rata. Berapa peluang hasil yang melebihi rata-ratanya?',
+      jawab: `EMV total adalah **titik tengah berat** dari semua kemungkinan, bukan batas atasnya. Kira-kira separuh kemungkinan ada di bawahnya, dan separuh lagi di atasnya.
+
+Pada simulasi no. 7, cadangan sebesar EMV cukup pada sekitar 6 dari 10 putaran. Persisnya tidak selalu 50%, karena sebarannya tidak simetris.
+
+**Cara merasakannya:** satu risiko dengan peluang 40% dan dampak Rp10 juta punya EMV Rp4 juta. Yang benar-benar terjadi hanya dua kemungkinan: Rp0 atau Rp10 juta. Cadangan Rp4 juta tidak pernah pas untuk keduanya: berlebih pada 60% kemungkinan, dan kurang Rp6 juta pada 40% sisanya.
+
+Kalau kamu ingin cadangan yang cukup dengan keyakinan tertentu, tanyakan **persentilnya**, bukan rata-ratanya.`
+    },
+    {
+      petunjuk: 'Yang satu untuk hal yang sudah ada di daftar. Yang satu lagi untuk hal yang tidak terpikirkan.',
+      jawab: `| | Kontinjensi | Manajemen |
+|---|---|---|
+| Untuk | risiko yang sudah dikenali | kejutan yang belum terpikirkan |
+| Dipegang | manajer proyek | sponsor atau pimpinan |
+| Memakainya | langsung, lalu dicatat | butuh persetujuan |
+| Letaknya | di dalam baseline | di luar baseline |
+
+**Kalau keduanya digabung** dan dipegang manajer proyek, uangnya akan terpakai untuk hal yang sudah diduga, sedikit demi sedikit. Saat kejutan yang sebenarnya datang, cadangannya sudah habis.
+
+Sponsor juga kehilangan peringatan dini. Permintaan memakai cadangan manajemen adalah tanda bahwa ada sesuatu yang tidak dikenali di awal. Tanpa pemisahan, tanda itu tidak pernah muncul.`
+    },
+    {
+      petunjuk: 'Kalau R8 terjadi, apakah peluang risiko lain ikut naik?',
+      jawab: `**Rantai di daftar no. 1:** R8 (persetujuan rancangan molor) → R2 (kebutuhan berubah).
+
+Makin lama persetujuannya menunggu, makin banyak orang yang membaca rancangannya dan mengusulkan hal baru. Tim yang tidak sabar juga mulai membangun dari rancangan yang belum disetujui, sehingga perubahannya menjadi mahal.
+
+**Memotongnya:**
+
+- **Tetapkan aturan diam:** kalau dalam 3 hari kerja tidak ada tanggapan, rancangannya dianggap disetujui. Tulis ini di piagam supaya disepakati sejak awal.
+- **Setujui per bagian.** Rancangan data bisa disetujui duluan, sehingga timnya bekerja pada bagian yang sudah pasti.
+- Usulan baru yang datang selama menunggu masuk ke **daftar perubahan**, bukan ke rancangannya.
+
+**Kenapa ini penting untuk hitungan:** simulasi di no. 7 mengundi setiap risiko sendiri-sendiri. Kalau dua risiko saling memicu, hasil terburuknya lebih sering terjadi daripada yang ditunjukkan simulasinya.`
+    }
   ]
 });
 
@@ -2739,6 +3290,169 @@ Yang kedua bisa diputuskan. Yang pertama cuma bikin tukangnya tersinggung dan ke
     'Hitung TCPI, bandingkan dengan CPI yang sudah tercapai, dan simpulkan apakah targetnya masih mungkin.',
     'Bandingkan aturan 0/100, 50/50, dan persentase pada satu paket kerja yang sama, lalu jelaskan kenapa aturannya harus disepakati lebih dulu.',
     'Jelaskan kenapa SPI kembali ke satu di akhir proyek, dan apa yang harus dipakai sebagai gantinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang bisa memeriksanya? Ada biayanya? Ada tanggalnya?',
+      jawab: `1. **Tidak bisa diperiksa.** "80% selesai" menurut siapa? Dua orang yang melihat pekerjaan yang sama bisa menyebut 60% dan 90%, dan tidak ada yang bisa dibuktikan salah.
+2. **Tidak menyebut biaya.** Pekerjaan yang 80% selesai dengan menghabiskan 150% anggarannya terdengar sama baiknya.
+3. **Tidak menyebut jadwal.** Seharusnya hari ini sudah berapa persen?
+
+Ada akibat lain yang lebih halus: angkanya cenderung **menempel di 90%**. Bagian yang mudah dikerjakan duluan, dan sisa 10% berisi semua yang sulit. Orang yang melaporkan 90% selama empat pekan biasanya tidak berbohong. Ia memang terus merasa hampir selesai.`
+    },
+    {
+      petunjuk: 'Jumlahkan sampai periode itu, bukan per periode. SV = EV − PV dan CV = EV − AC.',
+      bahasa: 'python',
+      kode: `PV = [4, 10, 18, 27, 34, 40]      # juta, kumulatif
+EV = [4, 9, 15, 22, 28, 34]
+AC = [3.5, 9, 16, 25, 32.5, 40]
+print("periode   PV    EV    AC     SV     CV")
+for i, (p, e, a) in enumerate(zip(PV, EV, AC), 1):
+    print(f"{i:>4}{p:>8}{e:>6}{a:>7}{e - p:>7}{e - a:>7}")`,
+      keluaran: `periode   PV    EV    AC     SV     CV
+   1       4     4    3.5      0    0.5
+   2      10     9      9     -1      0
+   3      18    15     16     -3     -1
+   4      27    22     25     -5     -3
+   5      34    28   32.5     -6   -4.5
+   6      40    34     40     -6     -6`,
+      catatan: `Anggaran totalnya Rp50 juta, dan proyeknya berlangsung delapan periode.
+
+**Yang terbaca:** periode 1 lancar dan sedikit lebih hemat. Mulai periode 2 terlambat, dan mulai periode 3 juga boros.
+
+Kedua selisihnya melebar hampir di setiap periode. Satu periode yang buruk bisa kebetulan, tetapi empat periode berturut-turut dengan arah yang sama adalah pola.`
+    },
+    {
+      petunjuk: 'SPI = EV / PV dan CPI = EV / AC. Di bawah 1 berarti buruk untuk keduanya.',
+      bahasa: 'python',
+      kode: `PV = [4, 10, 18, 27, 34, 40]
+EV = [4, 9, 15, 22, 28, 34]
+AC = [3.5, 9, 16, 25, 32.5, 40]
+def arti(spi, cpi):
+    s = "tepat waktu" if abs(spi - 1) < 0.005 else "lebih cepat" if spi > 1 else "terlambat"
+    c = "sesuai biaya" if abs(cpi - 1) < 0.005 else "hemat" if cpi > 1 else "boros"
+    return f"{s}, {c}"
+for i, (p, e, a) in enumerate(zip(PV, EV, AC), 1):
+    print(f"periode {i}: SPI {e / p:.2f}  CPI {e / a:.2f}  {arti(e / p, e / a)}")`,
+      keluaran: `periode 1: SPI 1.00  CPI 1.14  tepat waktu, hemat
+periode 2: SPI 0.90  CPI 1.00  terlambat, sesuai biaya
+periode 3: SPI 0.83  CPI 0.94  terlambat, boros
+periode 4: SPI 0.81  CPI 0.88  terlambat, boros
+periode 5: SPI 0.82  CPI 0.86  terlambat, boros
+periode 6: SPI 0.85  CPI 0.85  terlambat, boros`,
+      catatan: `**Empat kombinasinya:**
+
+| SPI | CPI | Artinya |
+|---|---|---|
+| di atas 1 | di atas 1 | lebih cepat dan hemat; periksa apakah ada yang belum diuji |
+| di atas 1 | di bawah 1 | cepat karena dibayar mahal, misalnya lembur |
+| di bawah 1 | di atas 1 | lambat tetapi hemat; sering berarti orangnya kurang |
+| di bawah 1 | di bawah 1 | lambat dan boros; penyebabnya harus dicari, bukan ditunggu |
+
+Kombinasi ketiga sering keliru dibaca sebagai kabar baik. Hematnya terjadi karena pekerjaannya memang belum dikerjakan.`
+    },
+    {
+      petunjuk: 'Kalau EV memakai biaya sebenarnya, apa hasil EV − AC?',
+      jawab: `**Supaya ada yang bisa dibandingkan.** Kalau EV diukur dengan biaya sebenarnya, EV akan selalu sama dengan AC. CV selalu nol dan CPI selalu 1, seboros apa pun proyeknya.
+
+**Contoh:** paket kerja beranggaran Rp10 juta selesai dengan biaya Rp25 juta.
+
+- **EV dengan harga rencana** = Rp10 juta. CV = 10 − 25 = −15 juta. Terlihat.
+- **EV dengan harga sebenarnya** = Rp25 juta. CV = 0. Tidak terlihat.
+
+Dengan harga rencana, nilai pekerjaannya tetap, berapa pun biaya membuatnya. Mengeluarkan uang lebih banyak **tidak membuat pekerjaannya lebih bernilai**.
+
+Harga rencana juga membuat EV bisa dibandingkan dengan PV, karena keduanya memakai harga yang sama.`
+    },
+    {
+      petunjuk: 'Lihat CPI dari periode ke periode. Apakah pernah naik?',
+      jawab: `Di no. 3, CPI-nya berjalan **1,14 → 1,00 → 0,94 → 0,88 → 0,86 → 0,85**. Tidak pernah naik.
+
+**Artinya bagi janji "akan dikejar":** sisa pekerjaannya bernilai 50 − 34 = Rp16 juta, dan uang yang tersisa 50 − 40 = Rp10 juta. Supaya tepat, setiap rupiah harus menghasilkan Rp1,60 pekerjaan, padahal selama enam periode paling tinggi hanya Rp1,14, dan sekarang Rp0,85.
+
+**Yang perlu ditanyakan** kepada orang yang berjanji: "Apa yang akan **berbeda** mulai pekan depan?" Kalau jawabannya "kami akan lebih giat", CPI-nya tidak akan berubah. Kalau jawabannya "bagian pembayaran dikeluarkan dari lingkup", itu masuk akal.
+
+CPI awal juga jangan terlalu dipercaya. Periode 1 terlihat hemat, tetapi pekerjaannya baru 8% dari proyek.`
+    },
+    {
+      petunjuk: 'Sesuai anggaran, borosnya berlanjut, atau borosnya dan terlambatnya berlanjut?',
+      bahasa: 'python',
+      kode: `BAC, PV, EV, AC = 50, 40, 34, 40
+CPI, SPI = EV / AC, EV / PV
+CARA = {"sisanya sesuai anggaran": AC + (BAC - EV), "borosnya berlanjut": BAC / CPI, "boros dan terlambat berlanjut": AC + (BAC - EV) / (CPI * SPI)}
+for nama, eac in CARA.items():
+    print(f"{nama:<31} EAC Rp{eac:.1f} jt")`,
+      keluaran: `sisanya sesuai anggaran         EAC Rp56.0 jt
+borosnya berlanjut              EAC Rp58.8 jt
+boros dan terlambat berlanjut   EAC Rp62.1 jt`,
+      catatan: `| Cara | Andaian | Pakai kalau |
+|---|---|---|
+| AC + (BAC − EV) | masalahnya sudah lewat dan tidak terulang | sebabnya kejadian tunggal, misalnya laptop rusak |
+| BAC / CPI | sisa pekerjaannya seboros yang sudah berjalan | tidak ada yang berubah; ini pilihan awal yang wajar |
+| AC + (BAC − EV) / (CPI × SPI) | borosnya berlanjut dan jadwalnya dikejar | tanggalnya tidak boleh mundur |
+
+Di halaman materi ada cara keempat yang lebih buruk: EAC = BAC, yaitu mengabaikan semua yang sudah terjadi. Di sini hasilnya Rp50 juta, padahal Rp40 juta sudah terpakai dan sisa pekerjaannya bernilai Rp16 juta.`
+    },
+    {
+      petunjuk: 'ETC = EAC − AC. VAC = BAC − EAC. Bagi VAC dengan BAC untuk persentasenya.',
+      jawab: `Memakai EAC = BAC / CPI = Rp58,8 juta dari no. 6:
+
+- **ETC** = 58,8 − 40 = **Rp18,8 juta** yang masih harus dikeluarkan
+- **VAC** = 50 − 58,8 = **−Rp8,8 juta**
+- persentase: −8,8 / 50 = **−17,6%**, artinya kekurangan 17,6% dari anggaran
+
+**Cara menyampaikannya:** "Kalau tidak ada yang berubah, proyek ini butuh Rp8,8 juta lagi di luar anggaran. Uang yang tersisa Rp10 juta, sedangkan yang dibutuhkan Rp18,8 juta."
+
+Kalimat kedua biasanya lebih mudah dipahami daripada persentasenya, karena menunjukkan **kapan uangnya habis**.`
+    },
+    {
+      petunjuk: 'TCPI = (BAC − EV) / (BAC − AC). Bandingkan dengan CPI terakhir.',
+      jawab: `TCPI = (50 − 34) / (50 − 40) = 16 / 10 = **1,60**
+
+CPI yang sudah tercapai **0,85**. Supaya anggarannya terpenuhi, efisiensinya harus naik menjadi 1,60 / 0,85 = **1,9 kali** lipat mulai besok.
+
+**Kesimpulannya: tidak mungkin.** Memaksa timnya hanya akan menghasilkan laporan yang indah dan pekerjaan yang tidak diuji.
+
+**Yang harus diubah** adalah targetnya:
+
+- **kurangi lingkup** sebesar sekitar Rp7,5 juta. Dengan CPI 0,85, sisa uang Rp10 juta hanya cukup untuk 8,5 juta pekerjaan, sedangkan sisanya 16 juta.
+- **atau tambah anggaran** Rp8,8 juta
+
+Kalau targetnya diganti menjadi EAC, TCPI-nya menjadi 16 / 18,8 = 0,85, sama dengan CPI sekarang. Itulah target yang masuk akal.`
+    },
+    {
+      petunjuk: 'Ambil satu paket Rp10 juta selama 4 pekan, lalu hitung EV-nya setiap pekan dengan tiga aturan.',
+      bahasa: 'python',
+      kode: `NILAI, PERSEN = 10, [30, 70, 90, 100]
+print("pekan  0/100  50/50  persen")
+for i, p in enumerate(PERSEN, 1):
+    print(f"{i:>4}{NILAI if p == 100 else 0:>8}{NILAI if p == 100 else NILAI / 2:>7}{NILAI * p / 100:>8}")`,
+      keluaran: `pekan  0/100  50/50  persen
+   1       0    5.0     3.0
+   2       0    5.0     7.0
+   3       0    5.0     9.0
+   4      10     10    10.0`,
+      catatan: `Pekerjaannya **sama persis**, tetapi di pekan ketiga EV-nya bisa Rp0, Rp5 juta, atau Rp9 juta. Dengan AC Rp8 juta, CPI-nya 0, 0,63, atau 1,13. Satu proyek yang sama bisa disebut gagal total atau hemat.
+
+**Karena itu aturannya disepakati sebelum mulai.** Kalau dipilih setelah angkanya ada, orang akan memilih yang hasilnya paling enak dilihat.
+
+**Pilihan yang aman:** 0/100 dengan paket kerja yang kecil, paling lama satu atau dua pekan. Angkanya sedikit terlambat, tetapi tidak bisa diperdebatkan.`
+    },
+    {
+      petunjuk: 'Saat semua pekerjaan selesai, berapa EV? Berapa PV?',
+      jawab: `Di akhir proyek semua pekerjaan selesai, jadi **EV = BAC**. PV juga berhenti di **BAC** pada tanggal rencana. SPI = BAC / BAC = **1,0**, walaupun proyeknya terlambat setahun.
+
+**Contohnya** proyek 8 bulan yang selesai di bulan ke-14: PV berhenti naik di bulan 8, dan EV terus mengejar. SPI-nya merangkak dari 0,6 ke 1,0, padahal keterlambatannya justru bertambah setiap bulan.
+
+SV dan SPI mengukur keterlambatan dalam **rupiah**, bukan dalam hari.
+
+**Penggantinya:**
+
+- **tanggal di jalur kritis**: berapa hari lagi pekerjaan yang tersisa?
+- **earned schedule**: cari kapan seharusnya EV sebesar ini tercapai menurut rencana. Kalau EV sekarang seharusnya tercapai di akhir bulan 5, padahal ini akhir bulan 9, keterlambatannya 4 bulan.
+
+Kira-kira sejak dua pertiga proyek berjalan, jangan lagi mengandalkan SPI sendirian.`
+    }
   ]
 });
 
@@ -3439,6 +4153,171 @@ Papan itu tidak mempercepat tukangnya sedikit pun. Ia cuma memastikan orang **pu
     'Hitung waktu tuntas dengan hukum Little untuk empat nilai WIP berbeda pada laju yang sama.',
     'Jelaskan tiga alasan kenapa pekerjaan yang berjalan bersamaan lebih merugikan daripada antrean di kasir.',
     'Tetapkan batas WIP untuk papan kerja timmu, lalu jelaskan apa yang harus dilakukan orang yang selesai ketika tahap berikutnya penuh.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Seberapa pasti kebutuhannya? Seberapa mahal memperbaiki arah yang salah?',
+      jawab: `1. **Seberapa pasti kebutuhannya.**
+2. **Seberapa mahal memperbaiki** kalau arahnya salah.
+
+**Diterapkan pada aplikasi peminjaman ruang:** pengurusnya sendiri belum sepakat bagaimana persetujuannya berjalan, jadi kebutuhannya **belum pasti**. Mengubah halaman web hanya butuh beberapa jam, jadi salah arah **murah**. Keduanya menunjuk ke **agile**: buat pengajuan sederhana dalam dua pekan, lalu lihat bagaimana orang memakainya.
+
+**Pembandingnya, pemindahan data nilai ke sistem baru:** kebutuhannya jelas (semua nilai harus pindah tanpa berubah), dan salah arahnya **mahal** (nilai mahasiswa rusak). Yang ini lebih cocok berurutan, dengan latihan dan pemeriksaan sebelum hari pemindahannya.
+
+Satu proyek boleh memakai keduanya untuk bagian yang berbeda.`
+    },
+    {
+      petunjuk: 'Tugas yang sama selesai 4 jam oleh Mahasiswa 2 dan 12 jam oleh Mahasiswa 3. Mana yang harus ditulis?',
+      jawab: `Estimasi jam menyatukan **besarnya pekerjaan** dan **kecepatan orangnya**.
+
+- **Besar** adalah sifat pekerjaannya. Ia tidak berubah siapa pun yang mengerjakan.
+- **Kecepatan** berbeda antar orang, dan berbeda antar hari pada orang yang sama.
+
+Kalau tertulis "12 jam", kamu tidak tahu apakah tugasnya besar atau orangnya baru. Begitu tugasnya dipindahkan ke orang lain, angkanya salah.
+
+**Setelah dipisah:** tim sepakat tugasnya 5 titik, karena kira-kira dua kali tugas yang 3 titik. Kecepatannya diukur dari kenyataan, misalnya 24 titik per sprint. Ramalannya datang dari pembagian keduanya.
+
+Ada keuntungan lain: menyebut "8 titik" tidak terdengar seperti janji "selesai Selasa".`
+    },
+    {
+      petunjuk: '(angka berikutnya − angka ini) / angka ini.',
+      bahasa: 'python',
+      kode: `DERET = [1, 2, 3, 5, 8, 13, 21]
+for a, b in zip(DERET, DERET[1:]):
+    print(f"{a:>2} -> {b:<2}  selisih {b - a}, naik {100 * (b - a) / a:.0f}%")`,
+      keluaran: ` 1 -> 2   selisih 1, naik 100%
+ 2 -> 3   selisih 1, naik 50%
+ 3 -> 5   selisih 2, naik 67%
+ 5 -> 8   selisih 3, naik 60%
+ 8 -> 13  selisih 5, naik 62%
+13 -> 21  selisih 8, naik 62%`,
+      catatan: `Setelah angka-angka awal, kenaikannya menetap di sekitar **60%**. Yang melebar adalah selisihnya, bukan perbandingannya.
+
+**Kenapa dibuat begitu:** ketelitian orang menaksir juga relatif. Kamu bisa membedakan pekerjaan 1 hari dari 2 hari, tetapi tidak bisa membedakan 20 hari dari 21 hari. Deret ini hanya menyediakan pilihan yang perbedaannya benar-benar bisa dirasakan.
+
+Akibat lainnya, perdebatan menjadi pendek. Tidak ada yang bisa berdebat antara 9 dan 10, karena pilihannya hanya 8 atau 13.`
+    },
+    {
+      petunjuk: 'Bagi 200 dengan velocity tertinggi, rata-rata, dan terendah. Bulatkan ke atas.',
+      bahasa: 'python',
+      kode: `from math import ceil
+V = [22, 26, 18, 30, 24, 21, 27, 24]
+SISA = 200
+for nama, v in (("optimis", max(V)), ("rata-rata", sum(V) / len(V)), ("pesimis", min(V))):
+    print(f"{nama:<10} velocity {v:>4.1f}: {SISA / v:.2f} -> {ceil(SISA / v)} sprint")
+urut = sorted(V)
+print("tanpa yang tertinggi dan terendah:", ceil(SISA / urut[-2]), "sampai", ceil(SISA / urut[1]), "sprint")`,
+      keluaran: `optimis    velocity 30.0: 6.67 -> 7 sprint
+rata-rata  velocity 24.0: 8.33 -> 9 sprint
+pesimis    velocity 18.0: 11.11 -> 12 sprint
+tanpa yang tertinggi dan terendah: 8 sampai 10 sprint`,
+      catatan: `Selisih antara optimis dan pesimis 5 sprint. Dengan sprint dua pekan, itu 10 pekan.
+
+Memakai nilai paling ujung agak berlebihan, karena tidak mungkin semua sprint seburuk yang terburuk. Baris terakhir membuang satu nilai di setiap ujung, dan rentangnya lebih masuk akal untuk dijanjikan.
+
+Dibulatkan ke atas, karena sprint yang baru terisi sepertiga tetap memakan satu sprint penuh.`
+    },
+    {
+      petunjuk: 'Sebutkan rentangnya, dasarnya, dan syaratnya.',
+      jawab: `"Dengan kecepatan delapan sprint terakhir, sisa 200 titik selesai dalam **8 sampai 10 sprint**, paling mungkin 9. Kalau mulai awal Januari, itu berarti antara akhir April dan akhir Mei, selama tidak ada pekerjaan baru yang masuk."
+
+**Yang membuatnya jujur:**
+
+- **rentang**, bukan satu angka
+- **dasarnya** disebutkan, sehingga bisa diperiksa
+- **syaratnya** disebutkan. Kalau ada tambahan 40 titik, ramalannya memang harus berubah
+- diterjemahkan ke **tanggal**, karena pendengarnya tidak berpikir dalam sprint
+
+**Bandingkan dengan:** "Tenang, April pasti selesai." Kalimat ini terdengar lebih meyakinkan, dan justru lebih sering salah.`
+    },
+    {
+      petunjuk: 'Apa cara termudah menaikkan angkanya tanpa bekerja lebih banyak?',
+      jawab: `**Angkanya akan naik, dan pekerjaannya tidak.** Tugas yang dulu 3 titik ditaksir 5 titik. Tidak ada yang merasa berbohong, karena titik memang tidak punya satuan yang pasti.
+
+**Akibatnya:**
+
+- **Ramalannya rusak.** Velocity naik 60%, tetapi sisa pekerjaannya juga membengkak 60%.
+- **Data lama tidak bisa dibandingkan** dengan data baru.
+- **Orang berhenti membantu.** Menolong teman tidak menambah titik milikmu.
+- **Pekerjaan penting yang tidak bertitik ditinggalkan**, misalnya merapikan kode.
+- **Membandingkan dua tim menjadi tidak masuk akal**, karena arti "5 titik" di setiap tim berbeda.
+
+Ini contoh dari **hukum Goodhart**: ukuran yang dijadikan sasaran berhenti menjadi ukuran yang baik.
+
+Kalau atasan butuh angka kinerja, tawarkan yang tidak bisa digelembungkan: jumlah kesalahan setelah rilis, atau lama dari permintaan sampai dipakai pengguna.`
+    },
+    {
+      petunjuk: 'Bandingkan sisa nyata dengan garis ideal. Berapa hari kerja nilainya?',
+      bahasa: 'python',
+      kode: `TITIK, HARI = 30, 10
+SISA = [30, 28, 27, 25, 24, 20, 16, 12, 9, 5, 2]
+print("hari  ideal  nyata  tertinggal")
+for h, s in enumerate(SISA):
+    ideal = TITIK - TITIK / HARI * h
+    beda = s - ideal
+    print(f"{h:>3}{ideal:>8.0f}{s:>7}{beda:>7.0f} = {beda / (TITIK / HARI):.1f} hari  {'#' * s}")`,
+      keluaran: `hari  ideal  nyata  tertinggal
+  0      30     30      0 = 0.0 hari  ##############################
+  1      27     28      1 = 0.3 hari  ############################
+  2      24     27      3 = 1.0 hari  ###########################
+  3      21     25      4 = 1.3 hari  #########################
+  4      18     24      6 = 2.0 hari  ########################
+  5      15     20      5 = 1.7 hari  ####################
+  6      12     16      4 = 1.3 hari  ################
+  7       9     12      3 = 1.0 hari  ############
+  8       6      9      3 = 1.0 hari  #########
+  9       3      5      2 = 0.7 hari  #####
+ 10       0      2      2 = 0.7 hari  ##`,
+      catatan: `**Hari ketiga** sudah cukup. Sisanya 25 dan seharusnya 21, jadi tertinggal lebih dari satu hari kerja, dan penurunannya baru 5 titik dari 9 yang direncanakan.
+
+Di hari ketiga masih ada tujuh hari untuk bertindak: memindahkan satu tugas ke backlog, atau dua orang mengerjakan hal yang sama.
+
+Ketertinggalan terbesarnya ada di hari keempat, 6 titik atau dua hari kerja. Setelah itu timnya mengejar, dan tetap berakhir dengan 2 titik yang belum selesai. Dua titik itu **kembali ke backlog**. Sprintnya tidak diperpanjang.`
+    },
+    {
+      petunjuk: 'Waktu tuntas = WIP / laju.',
+      bahasa: 'python',
+      kode: `LAJU = 4      # butir per pekan
+for wip in (4, 8, 16, 32):
+    print(f"{wip:>2} butir berjalan -> {wip / LAJU:.0f} pekan, {'#' * wip}")`,
+      keluaran: ` 4 butir berjalan -> 1 pekan, ####
+ 8 butir berjalan -> 2 pekan, ########
+16 butir berjalan -> 4 pekan, ################
+32 butir berjalan -> 8 pekan, ################################`,
+      catatan: `Lajunya sama di keempat baris. Tim yang mengerjakan 32 hal sekaligus menyelesaikan **sama banyaknya** setiap pekan dengan tim yang mengerjakan 4. Bedanya, setiap permintaan menunggu 8 pekan, bukan 1.
+
+Bagi orang yang meminta, bedanya besar sekali. Permintaan yang selesai 8 pekan kemudian mungkin sudah tidak dibutuhkan lagi.
+
+Hukum Little berlaku untuk **rata-rata jangka panjang** pada keadaan yang cukup stabil, yaitu yang masuk kira-kira sama banyak dengan yang keluar.`
+    },
+    {
+      petunjuk: 'Di kasir, orang yang menunggu hanya berdiri. Apa yang terjadi pada pekerjaan yang menunggu?',
+      jawab: `1. **Pekerjaannya sudah memakan biaya.** Orang di antrean kasir belum menghabiskan apa pun. Pekerjaan setengah jadi sudah menghabiskan waktu, dan belum memberi manfaat kepada siapa pun.
+2. **Konteksnya hilang.** Kasir tidak perlu mengingat apa-apa dari pelanggan sebelumnya. Programmer yang kembali ke pekerjaan tiga pekan lalu harus membaca ulang kodenya sendiri.
+3. **Pekerjaannya basi.** Kode yang tidak kunjung digabungkan makin jauh dari kode utamanya, dan penggabungannya makin sulit. Kebutuhannya juga bisa sudah berubah.
+
+Ada yang keempat: kesalahan **ketahuan lebih lambat**. Kalau pola yang salah dipakai di 10 pekerjaan yang berjalan bersamaan, kesepuluhnya harus diperbaiki.`
+    },
+    {
+      petunjuk: 'Mulai dari jumlah orang di setiap tahap, kurangi sedikit. Lalu jawab: kalau tahap Tinjau penuh, siapa yang meninjau?',
+      jawab: `**Tim 4 orang:**
+
+| Tahap | Batas | Alasannya |
+|---|---|---|
+| Dikerjakan | 3 | kurang dari jumlah orang, supaya ada yang selalu bebas membantu |
+| Ditinjau | 2 | peninjauan yang menumpuk adalah hambatan paling umum |
+| Diuji | 2 | |
+
+**Kalau kamu selesai dan tahap berikutnya penuh, jangan mengambil pekerjaan baru.** Yang dilakukan, berurutan:
+
+1. **bantu mengosongkan** tahap yang penuh: tinjau kode orang lain, atau jalankan ujinya
+2. bantu orang yang sedang tersendat di tahapmu sendiri
+3. kerjakan hal kecil yang tidak masuk papan, misalnya memperbaiki uji yang rapuh
+
+**Batas yang terasa mengganggu itu sedang bekerja.** Ia menunjukkan di mana hambatannya. Kalau tahap Tinjau selalu penuh, masalahnya bukan batasnya, melainkan tidak ada yang meninjau.
+
+Batasnya boleh diubah, tetapi di retrospective, bukan setiap kali terasa sempit.`
+    }
   ]
 });
 
@@ -3787,6 +4666,117 @@ Angka 71 hari kerja inilah yang masuk ke proposal dan kontrak. Dokumennya menuli
     'B ditandai kritis di bagian 3. Apakah mempercepat B membantu memenuhi tenggat 10 hari? Jelaskan.',
     'Jelaskan perbedaan total float dan free float dengan contoh dari tugas CPM-mu.',
     'Buat jadwal proyek kelompokmu di ProjectLibre dengan minimal satu relasi SS dan satu FF, lalu bandingkan hasilnya dengan contoh kode.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'FS: selesai lalu mulai. SS: mulai bersama. FF: selesai bersama. SF: penerus baru boleh selesai setelah pendahulunya mulai.',
+      jawab: `| Relasi | Contoh |
+|---|---|
+| **FS** | menulis kode baru dimulai setelah skema basis datanya disetujui |
+| **SS +2** | menulis kasus uji dimulai 2 hari setelah pembuatan fiturnya dimulai, karena sudah ada bagian yang bisa diuji |
+| **FF +1** | panduan pengguna selesai paling cepat 1 hari setelah tampilannya selesai, supaya gambarnya cocok |
+| **SF** | sistem lama baru boleh dimatikan setelah sistem baru **mulai** dipakai |
+
+SF jarang dipakai, dan orang sering keliru membaca arahnya. Contoh di atas bisa ditulis ulang sebagai FS: "sistem baru mulai dipakai" menjadi tonggak, lalu "matikan sistem lama" mengikutinya.`
+    },
+    {
+      petunjuk: 'FF mengatur kapan penerus **selesai**, sedangkan yang dicari kapan ia **mulai**.',
+      jawab: `**ES penerus ≥ EF pendahulu + lag − durasi penerus**
+
+**Kenapa durasinya dikurangkan:** relasi FF berkata EF penerus ≥ EF pendahulu + lag. Itu syarat untuk **selesainya**. Karena EF = ES + durasi, maka ES = EF − durasi.
+
+**Contoh di materi:** D selesai hari ke-10, FF +1, dan E berdurasi 4 hari. E harus selesai paling cepat hari ke-11, jadi mulainya paling cepat hari ke-11 − 4 = **7**.
+
+Makin panjang durasi penerusnya, makin awal ia boleh mulai. Itu masuk akal: pekerjaan yang panjang harus dimulai lebih dulu supaya selesai di waktu yang sama.`
+    },
+    {
+      petunjuk: `Ganti satu relasi di \`CAMPUR\`, lalu hitung maju lagi dari D.`,
+      bahasa: 'python',
+      kode: `DURASI = {"A": 4, "B": 2, "C": 3, "D": 5, "E": 4}
+def maju(relasi):
+    es = {}
+    for a in DURASI:
+        batas = [0]
+        for p, s, j, lag in relasi:
+            if s == a:
+                ef_p = es[p] + DURASI[p]
+                batas.append({"FS": ef_p + lag, "SS": es[p] + lag, "FF": ef_p + lag - DURASI[a]}[j])
+        es[a] = max(batas)
+    return es
+CAMPUR = [("A", "B", "SS", 2), ("A", "C", "FS", 0), ("B", "D", "FS", 0), ("C", "D", "SS", 1), ("D", "E", "SS", 2), ("D", "E", "FF", 1)]
+BARU = [("C", "D", "FS", 0) if r[:2] == ("C", "D") else r for r in CAMPUR]
+for nama, r in (("C -> D SS +1", CAMPUR), ("C -> D FS", BARU)):
+    es = maju(r)
+    print(f"{nama:<13}", "  ".join(f"{a} {es[a]}-{es[a] + DURASI[a]}" for a in DURASI), f"  durasi {max(es[a] + DURASI[a] for a in DURASI)} hari")`,
+      keluaran: `C -> D SS +1  A 0-4  B 2-4  C 4-7  D 5-10  E 7-11   durasi 11 hari
+C -> D FS     A 0-4  B 2-4  C 4-7  D 7-12  E 9-13   durasi 13 hari`,
+      catatan: `**13 hari**, naik 2 hari dari 11. Implementasi (D) sekarang harus menunggu desain basis datanya selesai di hari ke-7, bukan mulai di hari ke-5.
+
+Dibandingkan versi semua-FS (16 hari), masih lebih cepat 3 hari, karena pengujiannya (E) tetap berjalan bersamaan dengan implementasi.`
+    },
+    {
+      petunjuk: 'E mulai 2 hari setelah D mulai, dan durasinya hanya 2 hari. Berapa lama D?',
+      jawab: `D berjalan dari hari ke-5 sampai ke-10. Hanya tersisa relasi SS +2, jadi E mulai di hari ke-7 dan selesai di hari ke-**9**.
+
+**E selesai satu hari sebelum D.** E adalah pengujian dan D adalah implementasi. Artinya pengujiannya selesai **sebelum** kode yang diuji selesai ditulis. Kode yang ditulis di hari terakhir tidak pernah diuji.
+
+**Sebabnya:** SS hanya mengikat **awal** kedua kegiatan. Setelah mulai, tidak ada yang mencegah penerusnya selesai duluan.
+
+Karena itu SS sering dipasangkan dengan FF. SS berkata "jangan mulai terlalu cepat", dan FF berkata "jangan selesai sebelum yang kamu tunggu". Setiap kali menulis SS, tanyakan: bolehkah penerusnya selesai lebih dulu?`
+    },
+    {
+      petunjuk: 'Total float = tenggat − tanggal selesai hasil hitung maju, untuk kegiatan di jalur kritis.',
+      jawab: `9 − 11 = **−2**
+
+Jalur A, C, D, E semuanya bernilai −2. Artinya ada **dua hari** yang harus dipulihkan dari jalur itu.
+
+Untuk B, float-nya menjadi −1. Di tenggat 10 hari float B masih 0. Sekarang B ikut menghalangi: supaya D bisa mulai dua hari lebih awal, B pun harus selesai sehari lebih cepat.
+
+**Yang bisa dilakukan:** mempercepat kegiatan di jalur itu, mengubah relasi, mengurangi lingkup, atau meminta tenggat baru. Mengecilkan durasi di lembar kerjanya sampai angkanya nol tidak termasuk.`
+    },
+    {
+      petunjuk: 'Float B nol, sedangkan jalur yang lain −1. Kalau B dipercepat, apakah D bisa mulai lebih awal?',
+      jawab: `**Tidak.** B selesai di hari ke-4, sedangkan D baru bisa mulai di hari ke-5 karena menunggu C (SS +1 dari hari ke-4). Mempercepat B hanya membuat ia menunggu lebih lama. Tanggal selesainya tetap 11.
+
+B ditandai kritis hanya karena perangkat lunaknya memakai aturan "float **nol atau kurang**". Aturan itu berguna saat tenggatnya sama dengan tanggal selesai. Begitu tenggatnya lebih pendek, yang perlu dilihat adalah float yang **terkecil**: A, C, D, dan E dengan −1.
+
+**Cara mengingatnya:** float −1 berarti "jalur ini terlambat satu hari". Float 0 berarti "jalur ini pas". Yang pas tidak perlu dipercepat.`
+    },
+    {
+      petunjuk: 'Bandingkan apa yang tergeser: tanggal akhir proyek, atau tugas berikutnya?',
+      jawab: `- **Total float:** berapa lama boleh terlambat tanpa menggeser **akhir proyek**.
+- **Free float:** berapa lama boleh terlambat tanpa menggeser **tugas berikutnya**.
+
+**Contoh dari jaringan di kunci no. 1 topik Jadwal:** B (rancang data) → D (masuk dan peran) → F (cek bentrok) → H (uji). Ketiganya punya total float 1.
+
+- **B:** total float 1, free float **0**. Kalau B terlambat sehari, akhir proyeknya aman, tetapi D ikut mundur sehari.
+- **F:** total float 1, free float **1**. Kalau F terlambat sehari, tidak ada yang terganggu, karena H memang menunggu E.
+
+Float 1 hari itu **milik bersama**. Kalau B sudah memakainya, D dan F tidak punya kelonggaran lagi. Karena itu, sebelum memakai total float, beri tahu orang yang mengerjakan tugas sesudahnya. Memakai free float tidak perlu memberi tahu siapa pun.`
+    },
+    {
+      petunjuk: 'Di ProjectLibre, isi kolom Predecessors dengan nomor tugas, jenis relasi, lalu lag-nya.',
+      jawab: `**Langkahnya**, memakai jaringan di materi:
+
+1. Buat 5 tugas dengan durasi 4, 2, 3, 5, dan 4 hari.
+2. Isi kolom **Predecessors** dengan nomor baris:
+
+| Tugas | Predecessors |
+|---|---|
+| 2 (B) | \`1SS+2 days\` |
+| 3 (C) | \`1\` |
+| 4 (D) | \`2;3SS+1 days\` |
+| 5 (E) | \`4SS+2 days;4FF+1 day\` |
+
+Pemisah antar pendahulu bisa berupa titik koma atau koma, tergantung pengaturan bahasa di komputermu. Relasinya juga bisa diatur dengan mengeklik dua kali garis panahnya di diagram.
+
+**Yang perlu dicocokkan:** urutan harinya dan durasi 11 hari kerja. Tanggalnya akan terlihat berbeda karena dua hal:
+
+- ProjectLibre melompati Sabtu dan Minggu
+- contoh kode memulai dari hari **0**, sedangkan kalender memulai dari hari pertama
+
+Sebagian perangkat lunak hanya mengizinkan **satu** relasi antara dua tugas yang sama. Kalau tugas E menolak dua relasi ke tugas 4, buat tonggak berdurasi 0 di antaranya, atau pilih relasi yang lebih menentukan. Tulis pilihanmu di catatan.`
+    }
   ]
 });
 
@@ -4117,6 +5107,148 @@ Langkah lanjutan yang bisa dihitung dari angka rencananya sendiri adalah arus ka
     'Bila aturan enkripsi ternyata butuh Rp7 juta, apa yang terjadi dengan cadangan manajemen? Langkah apa yang harus diambil?',
     'Susun cost baseline dan kurva S untuk proyek kelompokmu, lalu tandai minggu dengan pengeluaran terbesar.',
     'Hubungkan kurva S proyekmu dengan PV di topik Earned Value: berapa PV di minggu ke-6?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baseline dipakai untuk mengukur kinerja. Anggaran adalah seluruh uang yang disetujui. Cadangan mana yang di luar baseline?',
+      jawab: `**Cost baseline** = estimasi semua paket kerja + **cadangan kontinjensi**. Ini pembanding untuk menilai apakah proyeknya boros.
+
+**Anggaran proyek** = cost baseline + **cadangan manajemen**. Ini batas uang yang disetujui sponsor.
+
+| Cadangan | Letaknya | Untuk | Dipegang |
+|---|---|---|---|
+| Kontinjensi | di dalam baseline | risiko yang sudah dikenali | manajer proyek |
+| Manajemen | di luar baseline | yang belum terpikirkan | sponsor |
+
+**Kenapa cadangan manajemen tidak dimasukkan ke baseline:** kalau dimasukkan, PV-nya ikut membesar, dan proyek yang boros akan terlihat hemat.`
+    },
+    {
+      petunjuk: 'Berapa orang yang bekerja di pekan pertama? Di tengah? Di pekan terakhir?',
+      jawab: `Karena **jumlah orang yang bekerja** berubah sepanjang proyek:
+
+- **awal:** satu atau dua orang mewawancarai dan merancang. Kurvanya landai.
+- **tengah:** hampir semua orang membangun bersamaan. Kurvanya curam.
+- **akhir:** tinggal menguji, memperbaiki, dan menyerahkan. Kurvanya landai lagi.
+
+Kurva itu **kumulatif**, jadi ia tidak pernah turun. Yang berubah hanya kemiringannya. Bagian yang paling curam adalah pekan dengan pengeluaran terbesar.
+
+Kalau kurva rencanamu berupa garis lurus, kemungkinan besar biayanya dibagi rata per bulan tanpa melihat jadwalnya. Kalau curamnya ada di akhir, periksa lagi: biasanya itu berarti pengujian dan integrasinya ditumpuk di belakang.`
+    },
+    {
+      petunjuk: 'Hanya satu angka yang berubah. Cadangannya tetap.',
+      jawab: `WP3 naik dari Rp40 juta menjadi Rp52 juta, jadi semuanya naik **Rp12 juta**:
+
+| | Lama | Baru |
+|---|---|---|
+| Estimasi paket kerja | Rp112 jt | Rp124 jt |
+| + kontinjensi | Rp9 jt | Rp9 jt |
+| = **cost baseline** | Rp121 jt | **Rp133 jt** |
+| + cadangan manajemen | Rp6 jt | Rp6 jt |
+| = **anggaran proyek** | Rp127 jt | **Rp139 jt** |
+
+Dengan kontrak Rp150 juta, sisa untuk laba dan kejutan lain turun dari Rp23 juta menjadi Rp11 juta.
+
+Tanyakan juga apakah kontinjensinya masih cukup. Kalau WP3 naik karena pekerjaannya ternyata lebih rumit, risikonya mungkin juga ikut naik.`
+    },
+    {
+      petunjuk: 'Hitung kasnya pekan demi pekan. Termin kedua masuk di akhir pekan 6.',
+      bahasa: 'python',
+      kode: `KONTRAK = 150
+BIAYA = [6, 6, 8, 8, 23.25, 23.25, 11.25, 11.25, 7, 7, 10]     # juta per pekan, dari materi
+def kas(termin):
+    masuk = dict(zip((0, 6, 11), (t * KONTRAK / 100 for t in termin)))
+    saldo = masuk[0]
+    rendah = (saldo, 0)
+    for m, b in enumerate(BIAYA, 1):
+        saldo -= b
+        rendah = min(rendah, (saldo, m))
+        saldo += masuk.get(m, 0)
+    return rendah, saldo
+for t in ((30, 40, 30), (20, 50, 30), (10, 30, 60)):
+    (r, m), akhir = kas(t)
+    print("/".join(map(str, t)), f" terendah {r:6.1f} jt di minggu {m:>2}, akhir {akhir:.1f} jt")`,
+      keluaran: `30/40/30  terendah  -29.5 jt di minggu  6, akhir 29.0 jt
+20/50/30  terendah  -44.5 jt di minggu  6, akhir 29.0 jt
+10/30/60  terendah  -61.0 jt di minggu 11, akhir 29.0 jt`,
+      catatan: `Terendahnya **−Rp44,5 juta di minggu ke-6**, tepat sebelum termin kedua masuk.
+
+Laba akhirnya sama di ketiga skema, Rp29 juta. Yang berbeda adalah uang yang harus kamu siapkan sendiri. Uang muka yang lebih kecil Rp15 juta langsung memperdalam kas terendahnya sebesar Rp15 juta.`
+    },
+    {
+      petunjuk: 'Kalau float-nya 1, versi LS memulai WP4 satu minggu lebih lambat, bukan dua.',
+      bahasa: 'python',
+      kode: `PAKET = [(0, 2, 12, 0), (2, 2, 16, 0), (4, 4, 45, 0), (4, 2, 24, None), (8, 2, 14, 0), (10, 1, 10, 0)]   # mulai, lama, biaya + kontinjensi, float
+def kumulatif(geser):
+    per = [0] * 11
+    for mulai, lama, biaya, f in PAKET:
+        m0 = mulai + (geser if f is None else 0)
+        for m in range(m0, m0 + lama):
+            per[m] += biaya / lama
+    return [sum(per[:i + 1]) for i in range(11)]
+es = kumulatif(0)
+for f in (2, 1):
+    beda = [a - b for a, b in zip(es, kumulatif(f))]
+    print(f"float {f}:", "  ".join(f"mg {i + 1} {b:.0f}" for i, b in enumerate(beda) if b), " juta")`,
+      keluaran: `float 2: mg 5 12  mg 6 24  mg 7 12  juta
+float 1: mg 5 12  mg 6 12  juta`,
+      catatan: `Dengan float 1 minggu, selisihnya **Rp12 juta di minggu ke-5 dan ke-6**, lalu kembali nol di minggu ke-7.
+
+Dengan float 2 minggu, selisihnya memuncak Rp24 juta di minggu ke-6, yaitu seluruh biaya WP4.
+
+Makin kecil float-nya, makin berimpit kedua kurvanya. Kalau semua kegiatan kritis, kurva ES dan LS menjadi satu garis, dan tidak ada pilihan kapan uangnya dikeluarkan.`
+    },
+    {
+      petunjuk: 'Cadangan manajemennya hanya Rp6 juta. Enkripsi tidak ada di daftar risiko, jadi bolehkah memakai kontinjensi?',
+      jawab: `**Cadangan manajemennya tidak cukup:** 6 − 7 = **kurang Rp1 juta**. Setelah R1 terjadi, sisa kontinjensinya Rp4 juta, tetapi itu disediakan untuk risiko yang sudah dikenali (R2, data lama kotor), bukan untuk aturan baru.
+
+**Langkahnya:**
+
+1. **Laporkan ke sponsor sekarang**, bersama pilihannya. Jangan menutup kekurangannya diam-diam dari kontinjensi.
+2. Ajukan **perubahan** secara tertulis: aturan baru, biaya Rp7 juta, dan akibatnya pada jadwal.
+3. Pilihannya: sponsor menambah dana Rp1 juta, lingkup lain dikurangi senilai itu, atau enkripsinya dikerjakan bertahap (data pribadi dulu).
+4. Setelah disetujui, **perbarui baseline** menjadi Rp128 juta, supaya kinerja biayanya diukur terhadap angka yang baru.
+5. Sadari bahwa cadangan manajemennya sekarang **nol**. Kejutan berikutnya tidak punya penyangga.
+
+Kalau kontraknya menyebut perubahan aturan sebagai tanggungan klien, tagihkan lewat adendum. Baca kontraknya dulu.`
+    },
+    {
+      petunjuk: `Ganti isi \`PAKET\` dengan proyekmu, lalu cari pekan dengan pengeluaran terbesar.`,
+      bahasa: 'python',
+      kode: `PAKET = [("analisis", 1, 2, 2.0), ("rancangan", 3, 1, 1.5), ("masuk dan peran", 4, 2, 2.4), ("pengajuan", 4, 3, 4.5), ("cek bentrok", 6, 1, 1.2), ("uji", 7, 2, 2.0), ("serah terima", 9, 1, 0.8)]
+PEKAN = 9                                    # nama, pekan mulai, lama, biaya (juta, termasuk kontinjensi)
+per = [sum(b / l for _, m, l, b in PAKET if m <= p < m + l) for p in range(1, PEKAN + 1)]
+kum = 0
+for p, x in enumerate(per, 1):
+    kum += x
+    print(f"pekan {p}  {x:4.2f}  kumulatif {kum:5.2f}  {'#' * round(kum * 2)}{'  <- terbesar' if x == max(per) else ''}")`,
+      keluaran: `pekan 1  1.00  kumulatif  1.00  ##
+pekan 2  1.00  kumulatif  2.00  ####
+pekan 3  1.50  kumulatif  3.50  #######
+pekan 4  2.70  kumulatif  6.20  ############  <- terbesar
+pekan 5  2.70  kumulatif  8.90  ##################  <- terbesar
+pekan 6  2.70  kumulatif 11.60  #######################  <- terbesar
+pekan 7  1.00  kumulatif 12.60  #########################
+pekan 8  1.00  kumulatif 13.60  ###########################
+pekan 9  0.80  kumulatif 14.40  #############################`,
+      catatan: `**Yang perlu dilihat setelah jadi:**
+
+- Pekan terbesarnya jatuh sebelum atau sesudah uang dari klien masuk?
+- Apakah jumlah orang di pekan itu masuk akal? Pengeluaran besar biasanya berarti banyak orang bekerja bersamaan.
+- Kalau biayamu kebanyakan tenaga sendiri yang tidak dibayar, pakai **orang-jam** sebagai satuannya. Kurvanya tetap berguna.`
+    },
+    {
+      petunjuk: 'Kurva S cost baseline **adalah** PV. Baca nilai kumulatifnya di pekan ke-6.',
+      jawab: `Dari proyek no. 7, PV di pekan ke-6 adalah kumulatifnya: **Rp11,60 juta** dari Rp14,40 juta, atau sekitar 81%.
+
+**Cara memakainya:** di akhir pekan 6, hitung EV dan AC, lalu bandingkan.
+
+- EV Rp9,9 juta karena pengajuan dan cek bentroknya belum selesai: SPI = 9,9 / 11,6 = **0,85**
+- AC Rp11 juta: CPI = 9,9 / 11 = **0,90**
+
+Tanpa kurva S, kalimat "sudah habis Rp11 juta" tidak bisa dinilai. Dengan PV, kamu tahu rencananya memang mengeluarkan Rp11,6 juta pada saat itu. Dan dengan EV, kamu tahu pekerjaannya tertinggal walaupun uangnya terlihat aman.
+
+Satu syarat: baselinenya **tidak boleh diubah diam-diam** setiap kali terlambat. Kalau PV digeser mengikuti kenyataan, SPI akan selalu 1.`
+    }
   ]
 });
 
@@ -4489,6 +5621,179 @@ Kalau satu kompor rusak, sup sendiri sudah memakai dua kompor yang tersisa, jadi
     'Berapa saluran komunikasi di tim 20 orang? Usulkan cara mengatur komunikasinya.',
     'Buat histogram sumber daya untuk proyek kelompokmu, lalu tandai hari-hari dengan beban berlebih.',
     'Susun matriks komunikasi proyekmu: informasi, penerima, waktu, saluran, dan pengirim.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu tentang jumlah di satu hari. Yang satu lagi tentang akibatnya pada tanggal selesai.',
+      jawab: `- **Over-allocation:** kebutuhan pada suatu hari melebihi yang tersedia. Contoh di materi: hari ke-3 butuh 4 programmer, padahal hanya ada 3. Sering bisa diselesaikan dengan menggeser kegiatan yang punya float.
+- **Sumber daya kritis:** sumber daya yang kalau tidak tersedia **memundurkan proyeknya**. Contoh: saat kapasitasnya turun menjadi 2 programmer, proyeknya mundur 2 hari.
+
+**Hubungannya:** over-allocation adalah gejala. Ia menjadi masalah sumber daya kritis kalau setelah semua float dipakai pun bebannya masih berlebih.
+
+Di tim mahasiswa, sumber daya kritisnya biasanya satu orang tertentu, misalnya satu-satunya yang bisa memasang ke peladen. Jumlah orangnya cukup, tetapi keahliannya tidak.`
+    },
+    {
+      petunjuk: 'Siapa yang terganggu kalau ia digeser?',
+      jawab: `**Karena menggesernya tidak mengganggu siapa pun.** Free float adalah kelonggaran sebelum tugas berikutnya. Selama pergeserannya masih di dalam free float, tidak ada tugas lain yang ikut mundur.
+
+**Bandingkan:**
+
+- Menggeser kegiatan ber-free float 0 langsung mendorong penerusnya, lalu penerus dari penerusnya, dan setiap pergeseran bisa membuat beban berlebih baru di hari lain.
+- Menggeser kegiatan kritis langsung memundurkan tanggal selesai.
+
+Kalau ada dua kegiatan dengan free float yang sama, geser yang **orangnya lebih sedikit**. Memindahkan jadwal satu orang lebih mudah daripada memindahkan jadwal tiga orang.`
+    },
+    {
+      petunjuk: 'Dengan D butuh 2 orang, hitung beban hari ke-3 sampai ke-6: B memakai 2, lalu siapa yang muat?',
+      bahasa: 'python',
+      kode: `def ratakan(akt, kap):
+    es, ef = {}, {}
+    for a, (d, o, p) in akt.items():
+        es[a] = max((ef[x] for x in p), default=0); ef[a] = es[a] + d
+    akhir = max(ef.values())
+    lf = {}
+    for a in reversed(akt):
+        lf[a] = min((lf[b] - akt[b][0] for b in akt if a in akt[b][2]), default=akhir)
+    mulai, beban = {}, {}
+    for a in sorted(akt, key=lambda a: (es[a], lf[a] - ef[a], akt[a][1])):
+        d, o, p = akt[a]
+        m = max((mulai[x] + akt[x][0] for x in p), default=0)
+        while any(beban.get(h, 0) + o > kap for h in range(m, m + d)):
+            m += 1
+        mulai[a] = m
+        for h in range(m, m + d):
+            beban[h] = beban.get(h, 0) + o
+    return {a: f"{mulai[a] + 1}-{mulai[a] + akt[a][0]}" for a in akt}, [beban[h] for h in range(max(beban) + 1)], akhir
+LAMA = {"A": (2, 1, ""), "B": (4, 2, "A"), "C": (2, 1, "A"), "D": (2, 1, "A"), "E": (3, 2, "BCD")}
+for nama, akt in (("D 1 orang", LAMA), ("D 2 orang", {**LAMA, "D": (2, 2, "A")})):
+    jadwal, beban, cpm = ratakan(akt, 3)
+    print(nama, jadwal, "beban", beban, f"selesai hari {len(beban)} (CPM {cpm})")`,
+      keluaran: `D 1 orang {'A': '1-2', 'B': '3-6', 'C': '3-4', 'D': '5-6', 'E': '7-9'} beban [1, 1, 3, 3, 3, 3, 2, 2, 2] selesai hari 9 (CPM 9)
+D 2 orang {'A': '1-2', 'B': '3-6', 'C': '3-4', 'D': '7-8', 'E': '9-11'} beban [1, 1, 3, 3, 2, 2, 2, 2, 2, 2, 2] selesai hari 11 (CPM 9)`,
+      catatan: `**Mundur 2 hari, menjadi 11 hari.** B memakai 2 orang dari hari ke-3 sampai ke-6, jadi hanya tersisa 1 orang. D yang butuh 2 orang harus menunggu B selesai, lalu E menunggu D.
+
+**Yang bisa dicoba sebelum menerima mundurnya:** pecah D menjadi pekerjaan 1 orang selama 4 hari. Jumlah pekerjaannya sama, dan ia muat di samping B, asal C juga bisa dititipkan di tempat lain.`
+    },
+    {
+      petunjuk: 'C berjalan 4 hari dan butuh 1 orang. Di mana D bisa diletakkan?',
+      jawab: '**Tidak bisa.** B (2 orang) dan C (1 orang) sama-sama berjalan di hari ke-3 sampai ke-6 dan menghabiskan ketiga programmernya. D baru bisa mulai di hari ke-7.',
+      bahasa: 'python',
+      kode: `KAP = 3
+beban = {h: 1 for h in (1, 2)}                         # A
+def pasang(nama, mulai, lama, orang):
+    while any(beban.get(h, 0) + orang > KAP for h in range(mulai, mulai + lama)):
+        mulai += 1
+    for h in range(mulai, mulai + lama):
+        beban[h] = beban.get(h, 0) + orang
+    print(f"{nama}: hari {mulai}-{mulai + lama - 1}, {orang} orang")
+    return mulai + lama
+b = pasang("B", 3, 4, 2)
+c = pasang("C", 3, 4, 1)
+d = pasang("D", 3, 2, 1)
+print("selesai hari", pasang("E", max(b, c, d), 3, 2) - 1, "- jadwal CPM hari 9")`,
+      keluaran: `B: hari 3-6, 2 orang
+C: hari 3-6, 1 orang
+D: hari 7-8, 1 orang
+E: hari 9-11, 2 orang
+selesai hari 11 - jadwal CPM hari 9`,
+      catatan: `Mundur menjadi hari ke-**11**.
+
+Di hari ke-7 dan ke-8 hanya satu orang yang bekerja, sedangkan dua lainnya menunggu. Itu petunjuk untuk mencari jalan lain:
+
+- bisakah E dimulai **sebelum** laporan PDF (D) selesai? Mungkin integrasinya hanya butuh B dan C.
+- bisakah satu orang luar mengerjakan D selama 2 hari?`
+    },
+    {
+      petunjuk: 'Setiap baris harus punya tepat satu A dan setidaknya satu R. Jangan hanya menambah huruf sampai lolos; tanyakan siapa orangnya.',
+      bahasa: 'python',
+      kode: `PERAN = ["PM", "Analis", "Prog", "Klien"]
+RACI = {"SRS": "ARCI",
+        "desain basis data": "ICRI",      # diganti, lihat catatan
+        "rilis ke produksi": "ICRA",
+        "laporan mingguan": "AIII"}
+def periksa(isi):
+    m = [] if isi.count("A") == 1 else [f"{isi.count('A')} A"]
+    return "; ".join(m + ([] if "R" in isi else ["tidak ada R"])) or "ok"
+for nama, isi in RACI.items():
+    print(f"{nama:<19}{' '.join(isi)}  {periksa(isi)}")
+print("--- diperbaiki ---")
+RACI.update({"desain basis data": "IARC", "laporan mingguan": "AR-I"})
+for nama, isi in RACI.items():
+    print(f"{nama:<19}{' '.join(isi)}  {periksa(isi)}")`,
+      keluaran: `SRS                A R C I  ok
+desain basis data  I C R I  0 A
+rilis ke produksi  I C R A  ok
+laporan mingguan   A I I I  tidak ada R
+--- diperbaiki ---
+SRS                A R C I  ok
+desain basis data  I A R C  ok
+rilis ke produksi  I C R A  ok
+laporan mingguan   A R - I  ok`,
+      catatan: `**Alasan setiap baris:**
+
+- **Desain basis data:** programmer mengerjakan, **analis** menyetujui karena ia yang memahami kebutuhannya. Dua R di awal dikurangi supaya jelas siapa yang mengerjakan.
+- **Rilis ke produksi:** hanya **klien** yang menyetujui. Dua A berarti tidak jelas siapa yang bisa berkata "jangan dulu".
+- **Laporan mingguan:** analis menulis, manajer proyek menanggung hasilnya, klien membaca.
+
+Percobaan pertama di kode sengaja masih salah. Matriksnya mudah dibuat lolos dengan menambah huruf, tetapi hurufnya harus sesuai dengan orang yang benar-benar melakukannya.`
+    },
+    {
+      petunjuk: 'n(n − 1) / 2 dengan n = 20.',
+      jawab: `20 × 19 / 2 = **190 saluran**. Tim 5 orang hanya punya 10. Orangnya 4 kali lipat, salurannya 19 kali lipat.
+
+**Usul pengaturannya:**
+
+- **pecah menjadi 4 tim kecil** berisi 5 orang. Di dalam setiap tim ada 10 saluran, dan antar tim cukup lewat 4 perwakilan (6 saluran). Jumlahnya 4 × 10 + 6 = **46**.
+- **tulis di tempat bersama.** Keputusan ditulis di catatan yang bisa dicari, bukan disampaikan satu per satu.
+- **tetapkan satu orang yang memutuskan** untuk setiap hal, supaya 20 orang tidak perlu sepakat.
+- **kurangi ketergantungannya**: kalau batas antar bagian programnya jelas, timnya tidak perlu sering bertanya.
+
+Rapat 20 orang selama satu jam menghabiskan 20 orang-jam. Biasanya yang perlu bicara hanya 4.`
+    },
+    {
+      petunjuk: 'Untuk setiap hari, jumlahkan orang dari semua kegiatan yang sedang berjalan.',
+      bahasa: 'python',
+      kode: `KEGIATAN = [("rancang data", 1, 3, 1), ("rancang tampilan", 1, 4, 1), ("masuk dan peran", 4, 4, 1), ("pengajuan", 5, 6, 2), ("cek bentrok", 8, 3, 1), ("panduan", 8, 2, 1), ("uji", 11, 4, 2)]
+TERSEDIA = 3                               # nama, hari mulai, lama, orang per hari
+akhir = max(m + l - 1 for _, m, l, _ in KEGIATAN)
+for h in range(1, akhir + 1):
+    jalan = [(n, o) for n, m, l, o in KEGIATAN if m <= h < m + l]
+    beban = sum(o for _, o in jalan)
+    print(f"hari {h:>2}  {'#' * beban:<5}{beban}" + (f"  LEBIH: {', '.join(n for n, _ in jalan)}" if beban > TERSEDIA else ""))`,
+      keluaran: `hari  1  ##   2
+hari  2  ##   2
+hari  3  ##   2
+hari  4  ##   2
+hari  5  ###  3
+hari  6  ###  3
+hari  7  ###  3
+hari  8  #### 4  LEBIH: pengajuan, cek bentrok, panduan
+hari  9  #### 4  LEBIH: pengajuan, cek bentrok, panduan
+hari 10  ###  3
+hari 11  ##   2
+hari 12  ##   2
+hari 13  ##   2
+hari 14  ##   2`,
+      catatan: `**Cara memperbaiki contoh ini:** panduan (1 orang, 2 hari) digeser ke hari ke-11 dan ke-12, saat bebannya hanya 2. Setelah itu tidak ada hari yang melebihi 3, dan tanggal selesainya tetap.
+
+**Yang perlu diperhatikan di proyekmu:** ganti juga \`TERSEDIA\` per hari. Hari dengan ujian atau kuliah penuh tidak sama dengan hari kosong. Beban yang terlihat aman bisa berlebih kalau dua orang sedang ujian.`
+    },
+    {
+      petunjuk: 'Untuk setiap informasi: siapa yang membutuhkannya, kapan, lewat apa, dan siapa yang mengirimkannya?',
+      jawab: `| Informasi | Penerima | Waktu | Saluran | Pengirim |
+|---|---|---|---|---|
+| Hambatan harian | tim | setiap hari kerja, sebelum 09.00 | utas di grup tim | setiap anggota |
+| Status pekan ini | klien dan dosen | Jumat sore | surel, paling panjang setengah halaman | ketua proyek |
+| Keputusan rancangan | tim | pada hari diputuskan | berkas catatan di repositori | yang memutuskan |
+| Permintaan perubahan | klien dan ketua proyek | saat muncul | formulir perubahan | siapa saja |
+| Gangguan di peladen | tim dan klien | dalam 30 menit | telepon, lalu ditulis di grup | yang menemukan |
+| Demo hasil | klien dan pengguna | setiap dua pekan | tatap muka atau panggilan video | bergiliran |
+
+**Dua hal yang membuatnya berguna:**
+
+- **Pengirimnya satu orang.** Tanpa itu, setiap orang mengira orang lain sudah mengirimnya.
+- **Yang mendesak punya saluran berbeda.** Kalau gangguan peladen dikirim di grup yang sama dengan stiker, ia akan terlewat.`
+    }
   ]
 });
 
@@ -4809,6 +6114,119 @@ Beberapa pasal lain melindungi klien dari ketergantungan. Akun hosting, domain, 
     'Hitung denda untuk keterlambatan 45 hari dengan klausul di contoh kode.',
     'Tambahkan CR-04 "notifikasi WhatsApp", 40 orang-jam dan 3 hari. Berapa persen total perubahan sekarang?',
     'Cari dokumen kontrak proyek kelompokmu, lalu tandai jenis kontrak, syarat termin, denda, dan prosedur perubahannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalau biaya membuatnya membengkak dua kali lipat, siapa yang membayar kelebihannya?',
+      jawab: `| Kontrak | Pembeli membayar | Kalau biaya membengkak |
+|---|---|---|
+| **FFP** | harga tetap | **penjual** yang menanggung |
+| **CPFF** | biaya sebenarnya + fee tetap | **pembeli** yang menanggung |
+| **T&M** | jam × tarif, biasanya dengan plafon | pembeli sampai plafon, setelah itu penjual |
+
+**Akibatnya pada perilaku:**
+
+- Di FFP, penjual berusaha hemat, dan setiap tambahan kecil diperdebatkan.
+- Di CPFF, penjual tidak punya alasan kuat untuk berhemat, jadi pembeli harus rajin memeriksa catatannya.
+- Di T&M, makin lama dikerjakan makin besar tagihannya. Plafonnya yang menjaga pembeli.
+
+Tidak ada yang paling baik. Yang menanggung risiko seharusnya pihak yang **paling bisa mengendalikannya**.`
+    },
+    {
+      petunjuk: 'Kalau belum ada yang tahu apa yang akan dibuat, berapa harga tetap yang akan diminta penjual?',
+      jawab: `**Karena lingkupnya memang belum bisa dipastikan.**
+
+Kalau dipaksa memakai harga tetap, ada dua kemungkinan, dan keduanya buruk:
+
+- penjual menaikkan harganya untuk menutup ketidakpastian, sehingga pembeli membayar risiko yang belum tentu terjadi
+- penjual menawar terlalu rendah, lalu mengurangi mutu atau berhenti di tengah jalan
+
+Dengan biaya plus fee, pembeli membayar **pekerjaan yang benar-benar dilakukan**. Kalau purwarupanya menunjukkan idenya tidak berhasil di bulan kedua, proyeknya bisa dihentikan tanpa membayar sisanya.
+
+**Syaratnya:** catatan biayanya boleh diperiksa, ada batas atas, dan ada titik keputusan "lanjut atau berhenti". Setelah purwarupanya jadi dan lingkupnya jelas, kontrak tahap berikutnya bisa memakai harga tetap.`
+    },
+    {
+      petunjuk: 'fee = target fee + bagian penjual × (target biaya − biaya aktual). Harga = biaya + fee, paling tinggi sebesar plafon.',
+      bahasa: 'python',
+      kode: `def fpif(biaya, target=100, fee=10, plafon=120, penjual=0.2):
+    f = fee + penjual * (target - biaya)
+    harga = min(biaya + f, plafon)
+    return harga, harga - biaya
+for b in (95, 100, 105):
+    harga, laba = fpif(b)
+    print(f"biaya {b}: harga {harga:.1f}, laba {laba:.1f} juta")`,
+      keluaran: `biaya 95: harga 106.0, laba 11.0 juta
+biaya 100: harga 110.0, laba 10.0 juta
+biaya 105: harga 114.0, laba 9.0 juta`,
+      catatan: `Penjual menghemat Rp5 juta dari target. Pembeli menikmati 80% dari penghematan itu (membayar Rp4 juta lebih murah), dan penjual 20%-nya (labanya naik Rp1 juta).
+
+Jadi **harga Rp106 juta, laba Rp11 juta**. Keduanya untung dari penghematan, dan itulah tujuan kontrak ini.`
+    },
+    {
+      petunjuk: 'PTA = target biaya + (plafon − target harga) / bagian pembeli.',
+      jawab: `100 + (120 − 110) / 0,7 = 100 + 14,29 = **Rp114,3 juta**
+
+Naik dari Rp112,5 juta. **Sebabnya:** bagian pembeli mengecil dari 80% menjadi 70%, jadi harganya naik lebih lambat dan plafonnya baru tersentuh pada biaya yang lebih tinggi.
+
+**Bagi penjual:** titik di mana ia menanggung semuanya sendirian menjadi lebih jauh. Tetapi sebelum titik itu, setiap kelebihan biaya memotong labanya 30%, bukan 20%.
+
+Periksa di titik itu: fee = 10 + 0,3 × (100 − 114,29) = 5,71, dan harga = 114,29 + 5,71 = 120. Tepat di plafon.`
+    },
+    {
+      petunjuk: 'T&M: tagihan = jam × tarif, tetapi berhenti di plafon. Hitung lagi ketiga kolomnya.',
+      jawab: 'Di materi, tagihan T&M adalah 1,25 kali biaya: 90 menjadi 112,5, sedangkan 110 seharusnya 137,5 tetapi berhenti di plafon 130. Dengan plafon Rp120 juta:',
+      bahasa: 'python',
+      kode: `for biaya in (90, 110, 125):
+    tagihan = 1.25 * biaya
+    baris = [f"plafon {p}: {min(tagihan, p):.1f} / {min(tagihan, p) - biaya:.1f}" for p in (130, 120)]
+    print(f"biaya {biaya}  " + "   ".join(baris))`,
+      keluaran: `biaya 90  plafon 130: 112.5 / 22.5   plafon 120: 112.5 / 22.5
+biaya 110  plafon 130: 130.0 / 20.0   plafon 120: 120.0 / 10.0
+biaya 125  plafon 130: 130.0 / 5.0   plafon 120: 120.0 / -5.0`,
+      catatan: `Pada biaya Rp125 juta, penjual **rugi Rp5 juta**. Sebelumnya ia masih untung Rp5 juta.
+
+Baris T&M dengan plafon yang rendah mulai mirip harga tetap: setelah tagihannya menyentuh plafon di biaya Rp96 juta, semua risikonya pindah ke penjual. Kalau kamu di pihak penjual, plafonnya adalah angka yang paling perlu ditawar, bukan tarif per jamnya.`
+    },
+    {
+      petunjuk: '0,1% dari nilai kontrak per hari. Periksa dulu apakah sudah menyentuh batas 5%.',
+      jawab: `45 × 0,1% = 4,5%, masih di bawah batas 5%.
+
+4,5% × Rp150 juta = **Rp6,75 juta**
+
+Batasnya tercapai pada hari ke-50 (Rp7,5 juta). Setelah itu dendanya tidak bertambah, jadi ia tidak lagi mendorong siapa pun untuk cepat. Karena itu kontrak biasanya memberi hak kepada pembeli untuk **memutus** kontrak setelah batasnya tercapai.
+
+Angka 0,1% dan 5% adalah klausul rekaan di materi. Untuk kontrak nyata, baca pasalnya sendiri.`
+    },
+    {
+      petunjuk: 'Biaya = orang-jam × Rp150.000. Jumlahkan dengan tiga perubahan sebelumnya, lalu bagi dengan nilai kontraknya.',
+      jawab: `CR-04 = 40 × Rp150.000 = **Rp6 juta**, +3 hari
+
+- jumlah baru: 13,2 + 6 = **Rp19,2 juta**
+- terhadap kontrak: 19,2 / 150 = **12,8%**
+- tambahan waktu: 5 + 3 = **8 hari** (kalau dikerjakan berurutan)
+
+**Yang perlu diperhatikan:** sudah lebih dari sepersepuluh nilai kontraknya, dan semuanya datang sebagai permintaan kecil. Sebagian kontrak menetapkan batas jumlah perubahan, dan di atasnya butuh persetujuan yang lebih tinggi. Cari batas itu sebelum menyetujui CR berikutnya.
+
+Notifikasi lewat aplikasi pesan juga punya **biaya berulang** per pesan yang tidak ada di hitungan 40 orang-jam. Tanyakan siapa yang membayarnya.`
+    },
+    {
+      petunjuk: 'Cari kata kunci: "jangka waktu", "cara pembayaran", "denda", "perubahan". Kalau tidak ada, itu temuan.',
+      jawab: `**Daftar periksa** untuk dokumenmu:
+
+| Yang dicari | Yang harus tertulis | Kalau tidak ada |
+|---|---|---|
+| Jenis kontrak | harga tetap, biaya plus fee, atau per jam | anggap harga tetap, lalu tuliskan |
+| Lingkup | yang diserahkan **dan yang tidak** | setiap permintaan baru bisa dianggap termasuk |
+| Termin | persentase, dan **syarat** setiap pembayaran | kapan uangnya cair akan diperdebatkan |
+| Denda | tarif, batas, dan kejadian yang dikecualikan | penundaan karena klien pun bisa ditagih |
+| Perubahan | siapa menyetujui, dalam berapa hari, dan hitungannya | tambahan pekerjaan menjadi gratis |
+| Penerimaan | cara menguji, dan batas waktu klien menjawab | serah terimanya bisa menggantung |
+| Hak cipta | kodenya milik siapa setelah lunas | pemakaian ulang kodenya bisa menjadi sengketa |
+
+**Yang paling sering hilang di proyek mahasiswa:** batas waktu klien menjawab saat penerimaan. Tulis "kalau dalam 7 hari kerja tidak ada tanggapan tertulis, hasilnya dianggap diterima".
+
+Kalau proyekmu tugas kuliah tanpa kontrak, buat satu halaman kesepakatan dengan isi yang sama. Untuk kontrak yang bernilai besar, minta orang hukum membacanya.`
+    }
   ]
 });
 
@@ -5124,6 +6542,131 @@ Kalau seminggu kemudian pemilik menemukan keran yang kamu rusakkan, itu tanggung
     'Ubah masa garansi menjadi 45 hari. Bagaimana pemilahan laporan di bagian 4 berubah?',
     'Buat daftar kesiapan penutupan untuk proyek kelompokmu, lalu tandai yang belum selesai.',
     'Hitung rasio estimasi per paket kerja proyek kelompokmu dan tulis tiga lessons learned yang bisa ditindaklanjuti.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Butir mana yang kalau belum ada membuat klien belum bisa menerima hasilnya, atau belum bisa merawatnya sendiri?',
+      jawab: `1. **UAT ditandatangani**: klien sudah mencoba dan menyatakan hasilnya sesuai.
+2. **Tidak ada cacat kritis atau tinggi yang masih terbuka.**
+3. **BAST ditandatangani**: bukti resmi bahwa hasilnya diterima. Termin terakhir biasanya bergantung pada ini.
+4. **Kode, kredensial, dan dokumentasi diserahkan**: tanpa ini klien tidak bisa merawat sistemnya.
+5. **Akses tim ke sistem klien dicabut.**
+
+Arsip dan catatan pelajaran juga penting, tetapi proyeknya masih bisa ditutup tanpa itu. Kelima butir di atas tidak.`
+    },
+    {
+      petunjuk: 'Setelah proyek selesai, siapa yang tahu ada akun yang masih aktif? Siapa yang memantaunya?',
+      jawab: `**Karena akun yang tertinggal adalah pintu yang tidak dijaga siapa pun.**
+
+- **Tidak ada yang memperhatikannya.** Anggota tim yang akunnya dicuri enam bulan kemudian tidak akan sadar, karena ia tidak pernah lagi masuk ke sana.
+- **Tanggung jawabnya kabur.** Kalau datanya bocor, akunmu ada di daftar yang punya akses. Mencabutnya juga **melindungi dirimu sendiri**.
+- **Orangnya bisa berganti pekerjaan**, sedangkan aksesnya tetap.
+
+**Yang perlu dicabut bukan hanya akun:** kunci SSH, token API, akses ke repositori dan panel hosting, keanggotaan grup, dan kata sandi bersama yang harus **diganti**.
+
+Urutannya penting. Pastikan klien bisa masuk dengan akunnya sendiri dulu, baru cabut akun tim. Setelah itu minta klien memeriksa daftarnya.`
+    },
+    {
+      petunjuk: 'Estimasi terkoreksi = estimasi baru × rasio historis untuk jenis pekerjaan itu.',
+      jawab: `Rasio backend = 40 / 30 = 1,33.
+
+36 × 1,33 = **48 orang-hari**
+
+**Pakai rasio backend, bukan rasio total.** Dengan rasio total (1,22) hasilnya 43,8, dan itu mengabaikan hal yang justru sudah kamu ketahui: timmu selalu meremehkan backend.
+
+Satu proyek masih data yang sangat sedikit. Sebutkan sebagai "48, berdasarkan satu proyek sebelumnya", dan perbarui rasionya setiap kali satu proyek selesai.`
+    },
+    {
+      petunjuk: 'Hitung ulang satu rasio, urutkan keenamnya, ambil tengahnya. Rasio total = jumlah aktual / jumlah estimasi.',
+      bahasa: 'python',
+      kode: `import statistics
+DATA = {"analisis": (10, 11), "desain": (12, 11), "backend": (30, 40), "frontend": (20, 24), "pengujian": (10, 10), "serah terima": (6, 6)}
+rasio = {n: a / e for n, (e, a) in DATA.items()}
+print("terurut:", [round(r, 2) for r in sorted(rasio.values())])
+e, a = (sum(x) for x in zip(*DATA.values()))
+print(f"median {statistics.median(rasio.values()):.2f}, total {a}/{e} = {a / e:.2f}")`,
+      keluaran: `terurut: [0.92, 1.0, 1.0, 1.1, 1.2, 1.33]
+median 1.05, total 102/88 = 1.16`,
+      catatan: `**Median turun dari 1,15 ke 1,05, dan rasio total dari 1,22 ke 1,16.**
+
+Mediannya hanya bergantung pada dua nilai tengah (1,00 dan 1,10). Rasio totalnya masih tinggi karena backend adalah paket terbesar, dan 10 hari kelebihannya ikut dihitung penuh.
+
+Keduanya menjawab pertanyaan berbeda. Median: "paket kerja yang **biasa** meleset berapa?" Total: "proyeknya secara keseluruhan meleset berapa?"`
+    },
+    {
+      petunjuk: 'Pelajaran yang berguna punya: apa yang terjadi, kenapa, apa yang diubah, siapa, dan mulai kapan.',
+      jawab: `**Sebelum:** "server uji sering mati"
+
+**Sesudah:**
+
+| Bagian | Isi |
+|---|---|
+| Yang terjadi | server uji mati 6 kali dalam 8 pekan, dan setiap kali tim menunggu sekitar 2 jam |
+| Penyebab | memorinya habis karena catatan log tidak pernah dihapus |
+| Aksi | pasang penghapus log otomatis (simpan 7 hari) dan peringatan saat ruangnya tinggal 20% |
+| Pemilik | Mahasiswa 2 |
+| Berlaku mulai | pekan pertama proyek berikutnya, masuk ke daftar periksa pemasangan server |
+
+**Yang membuatnya berguna:** proyek berikutnya bisa langsung mengerjakannya tanpa bertanya. Kalimat "server harus lebih stabil" tidak bisa dikerjakan siapa pun.
+
+Angka 6 kali dan 2 jam juga penting. Angka itu yang meyakinkan orang bahwa setengah hari memasang peringatan memang sepadan.`
+    },
+    {
+      petunjuk: 'Hanya laporan di hari ke-41 yang bisa berubah. Kenapa yang di hari ke-12 tidak?',
+      jawab: `| Hari | Laporan | Garansi 30 hari | Garansi 45 hari |
+|---|---|---|---|
+| 5 | total salah saat filter kosong | perbaiki | perbaiki |
+| 12 | tambah kolom NIK | CR berbayar | **tetap** CR berbayar |
+| 26 | ekspor PDF gagal | perbaiki | perbaiki |
+| 41 | login gagal setelah ganti sandi | kontrak pemeliharaan | **perbaiki, dalam garansi** |
+
+Laporan di hari ke-12 tidak terpengaruh, karena itu **permintaan baru**, bukan cacat. Garansi sepanjang apa pun tidak membuat fitur baru menjadi gratis.
+
+Yang perlu dipertegas di kontrak bukan hanya lamanya, tetapi juga **siapa yang memutuskan** sebuah laporan itu cacat atau permintaan. Pegangannya: apakah perilaku yang diminta tertulis di spesifikasi yang disetujui?`
+    },
+    {
+      petunjuk: 'Salin daftarnya, ubah statusnya, lalu cetak hanya yang belum selesai.',
+      bahasa: 'python',
+      kode: `DAFTAR = [("uji pengguna ditandatangani", True, True), ("tidak ada cacat berat terbuka", True, True), ("serah terima ditandatangani", False, True),
+          ("kode dan panduan diserahkan", True, True), ("kata sandi awal diganti pemilik baru", False, True), ("akses tim dicabut", False, True),
+          ("pelatihan pengguna", True, False), ("catatan pelajaran", False, False), ("arsip diberi nama dan tanggal", False, False)]
+for wajib in (True, False):
+    isi = [(n, s) for n, s, w in DAFTAR if w == wajib]
+    print("WAJIB" if wajib else "tambahan", f"{sum(s for _, s in isi)} dari {len(isi)} selesai")
+    for n, s in isi:
+        if not s:
+            print("  [ ]", n)`,
+      keluaran: `WAJIB 3 dari 6 selesai
+  [ ] serah terima ditandatangani
+  [ ] kata sandi awal diganti pemilik baru
+  [ ] akses tim dicabut
+tambahan 1 dari 3 selesai
+  [ ] catatan pelajaran
+  [ ] arsip diberi nama dan tanggal`,
+      catatan: `**Untuk tugas kuliah**, "klien" bisa berarti dosen atau organisasi yang memakainya. Butir yang tetap berlaku: kodenya bisa dijalankan orang lain dari README, kata sandi contoh sudah diganti, data percobaan sudah dihapus, dan tidak ada nama asli di data contoh.
+
+Kerjakan daftarnya sebelum hari pengumpulan. "Akses dicabut" dan "kata sandi diganti" adalah dua butir yang paling sering terlupa, karena programnya tetap berjalan tanpa itu.`
+    },
+    {
+      petunjuk: 'Rasio = aktual / estimasi. Tulis pelajaran dari paket dengan rasio terbesar.',
+      bahasa: 'python',
+      kode: `PAKET = {"analisis": (12, 14), "rancangan data": (6, 5), "tampilan": (16, 27), "logika peminjaman": (24, 30), "pengujian": (12, 9), "laporan": (10, 19)}   # orang-jam
+for n, (e, a) in sorted(PAKET.items(), key=lambda x: -x[1][1] / x[1][0]):
+    print(f"{n:<18}{e:>3} -> {a:<3} rasio {a / e:.2f}  selisih {a - e:+d} jam")`,
+      keluaran: `laporan            10 -> 19  rasio 1.90  selisih +9 jam
+tampilan           16 -> 27  rasio 1.69  selisih +11 jam
+logika peminjaman  24 -> 30  rasio 1.25  selisih +6 jam
+analisis           12 -> 14  rasio 1.17  selisih +2 jam
+rancangan data      6 -> 5   rasio 0.83  selisih -1 jam
+pengujian          12 -> 9   rasio 0.75  selisih -3 jam`,
+      catatan: `**Tiga pelajaran dari contoh ini:**
+
+1. **Laporan hampir dua kali lipat** (1,90), karena ditulis di tiga hari terakhir dan gambarnya harus diambil ulang. *Aksi:* setiap fitur yang selesai langsung ditulis satu paragraf dan satu gambar. Pemilik: Mahasiswa 3.
+2. **Tampilan 1,69**, karena rancangannya berubah setelah kodenya jadi. *Aksi:* rancangan harus disetujui sebelum ditulis kodenya. Pemilik: ketua.
+3. **Pengujian 0,75 bukan kabar baik.** Waktunya kurang dari rencana karena dipotong, bukan karena cepat. *Aksi:* pengujian mendapat jadwal sendiri yang tidak boleh dipakai. Pemilik: Mahasiswa 4.
+
+Yang ketiga menunjukkan bahwa rasio di bawah 1 juga perlu ditanyakan sebabnya.`
+    }
   ]
 });
 
@@ -5396,6 +6939,128 @@ Kalau kategori "kesehatan" kosong di tahap perencanaan, itu pertanyaan penting, 
     'Untuk proyek kelompok tiga orang, celah mana di bagian 3 yang menurutmu cukup diisi satu bagian di rencana manajemen proyek? Jelaskan.',
     'Petakan dokumen proyek kelompokmu ke matriks area × kelompok proses.',
     'Periksa edisi PMBOK yang dipakai templat tugas MPI-mu, lalu cari istilah yang berbeda dengan edisi 6.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lima kata kerja dari awal sampai akhir. Sepuluh area: satu yang menyatukan, lalu sembilan hal yang dikelola.',
+      jawab: `**Lima kelompok proses:** inisiasi, perencanaan, eksekusi, pemantauan dan pengendalian, penutupan.
+
+**Sepuluh area pengetahuan:** integrasi, lingkup, jadwal, biaya, mutu, sumber daya, komunikasi, risiko, pengadaan, dan pemangku kepentingan.
+
+Dua sumbu ini membentuk tabel. Setiap proses di edisi 6 menempati satu sel, misalnya "mengidentifikasi risiko" ada di risiko × perencanaan.`
+    },
+    {
+      petunjuk: 'Bisakah dua kelompok proses berjalan pada hari yang sama?',
+      jawab: `**Fase** adalah potongan waktu yang berurutan: perancangan, lalu pembuatan, lalu pengujian. **Kelompok proses** adalah jenis pekerjaan manajemennya.
+
+- **Berjalan bersamaan.** Pemantauan berlangsung sejak hari pertama sampai hari terakhir, bersamaan dengan perencanaan dan eksekusi.
+- **Berulang.** Setiap fase bisa menjalani kelimanya: fase perancangan punya inisiasi, rencana, pelaksanaan, pemantauan, dan penutupannya sendiri. Di Scrum, satu sprint pun bisa dilihat seperti itu.
+- **Bolak-balik.** Kalau pemantauan menemukan masalah, kamu kembali ke perencanaan.
+
+Membacanya sebagai fase membuat orang berhenti merencanakan setelah "fase perencanaan" lewat. Itulah kesalahan yang ingin dihindari.`
+    },
+    {
+      petunjuk: 'Dua area. Lihat juga kenapa namanya diganti.',
+      jawab: `| Edisi 5 | Edisi 6 | Kenapa |
+|---|---|---|
+| Manajemen **waktu** | Manajemen **jadwal** | waktunya sendiri tidak bisa dikelola, yang dikelola adalah jadwalnya |
+| Manajemen **sumber daya manusia** | Manajemen **sumber daya** | mencakup alat, bahan, dan tempat, bukan hanya orang |
+
+Delapan area lainnya tetap. Kalau tugasmu memakai istilah "manajemen waktu proyek", kemungkinan besar templatnya mengikuti edisi 5 atau yang lebih lama.`
+    },
+    {
+      petunjuk: 'Yang tadinya disusun menurut proses, sekarang disusun menurut apa?',
+      jawab: `**Dari proses ke prinsip.** Edisi 6 disusun sebagai 49 proses di dalam 10 area × 5 kelompok. Edisi 7 menggantinya dengan **12 prinsip** dan **8 domain kinerja**.
+
+Bedanya terasa saat dipakai:
+
+- Edisi 6 menjawab "**langkah apa** yang harus dilakukan, dengan masukan dan keluaran apa?"
+- Edisi 7 menjawab "**hal apa** yang harus dijaga supaya proyeknya memberi hasil?"
+
+**Alasannya:** daftar proses yang rinci cocok untuk proyek berurutan, dan sulit diterapkan pada proyek agile. Prinsip berlaku untuk keduanya.
+
+Proses di edisi 6 tidak menjadi salah. Banyak organisasi masih memakainya sebagai daftar periksa.`
+    },
+    {
+      petunjuk: 'Tentukan dulu area dan kelompoknya: rencana komunikasi ada di komunikasi × perencanaan. Laporan akhir?',
+      bahasa: 'python',
+      kode: `AREA = ["integrasi", "lingkup", "jadwal", "biaya", "mutu", "sumber daya", "komunikasi", "risiko", "pengadaan", "pemangku kepentingan"]
+DOKUMEN = {"piagam": ("integrasi", "Ini"), "daftar pemangku": ("pemangku kepentingan", "Ini"), "rencana manajemen proyek": ("integrasi", "Ren"), "WBS": ("lingkup", "Ren"),
+           "jadwal": ("jadwal", "Ren"), "RAB": ("biaya", "Ren"), "RACI": ("sumber daya", "Ren"), "daftar risiko": ("risiko", "Ren"), "kontrak hosting": ("pengadaan", "Eks"),
+           "laporan mingguan": ("integrasi", "Pan"), "log perubahan": ("integrasi", "Pan"), "earned value": ("biaya", "Pan")}
+def celah(d):
+    ada = set(d.values())
+    print("  tanpa rencana:", ", ".join(a for a in AREA if (a, "Ren") not in ada))
+    print("  kelompok kosong:", ", ".join(k for k in ("Ini", "Ren", "Eks", "Pan", "Tut") if k not in {x for _, x in ada}) or "tidak ada")
+print("sebelum"); celah(DOKUMEN)
+DOKUMEN.update({"rencana komunikasi": ("komunikasi", "Ren"), "laporan akhir proyek": ("integrasi", "Tut")})
+print("sesudah"); celah(DOKUMEN)`,
+      keluaran: `sebelum
+  tanpa rencana: mutu, komunikasi, pengadaan, pemangku kepentingan
+  kelompok kosong: Tut
+sesudah
+  tanpa rencana: mutu, pengadaan, pemangku kepentingan
+  kelompok kosong: tidak ada`,
+      catatan: `Tersisa **tiga area** tanpa dokumen perencanaan: mutu, pengadaan, dan pemangku kepentingan. Kelompok penutupannya sudah terisi.
+
+Pemeriksaan ini hanya menghitung **ada atau tidak**. Laporan akhir yang isinya satu paragraf pun dianggap mengisi celahnya.`
+    },
+    {
+      petunjuk: 'Untuk setiap celah, tanyakan: kalau tidak ditulis, apa yang salah? Lalu: berapa panjang tulisannya?',
+      jawab: `**Ketiganya cukup satu bagian** di rencana manajemen proyek, tidak perlu dokumen sendiri:
+
+| Celah | Isinya untuk tim tiga orang |
+|---|---|
+| **Mutu** | lima baris: setiap kode ditinjau satu orang lain, kasus uji wajib untuk logika utama, kapan dianggap selesai |
+| **Komunikasi** | satu tabel kecil: grup untuk harian, repositori untuk keputusan, Jumat untuk laporan ke dosen |
+| **Pemangku kepentingan** | tambahkan kolom "cara melibatkan" di daftar yang sudah ada |
+
+**Pengadaan** hanya perlu satu kalimat kalau yang dibeli cuma domain dan hosting: siapa yang membayar, dan atas nama siapa akunnya.
+
+**Kenapa tidak dokumen terpisah:** dokumen yang tidak pernah dibuka lagi hanya menambah pekerjaan. PMBOK sendiri menyebut penyesuaian dengan ukuran proyek (*tailoring*) sebagai bagian dari praktik yang baik.
+
+**Yang tetap perlu dokumen sendiri** walaupun timnya kecil adalah WBS, jadwal, dan daftar risiko, karena ketiganya diperbarui terus.`
+    },
+    {
+      petunjuk: 'Tulis semua dokumen yang sudah kamu punya, lalu tanyakan untuk masing-masing: mengelola apa, dan di kegiatan apa?',
+      jawab: `**Contoh pemetaan** untuk proyek aplikasi peminjaman ruang:
+
+| Area | Inisiasi | Perencanaan | Eksekusi | Pemantauan | Penutupan |
+|---|---|---|---|---|---|
+| Integrasi | proposal | rencana proyek | | catatan bimbingan | laporan akhir |
+| Lingkup | | SRS, WBS | | daftar perubahan | |
+| Jadwal | | Gantt | | Gantt yang diperbarui | |
+| Biaya | | RAB satu halaman | | | |
+| Mutu | | | peninjauan kode | hasil uji | |
+| Sumber daya | | pembagian tugas | | | |
+| Komunikasi | | | grup, notulen | | |
+| Risiko | | daftar risiko | | | |
+| Pengadaan | | | bukti beli domain | | |
+| Pemangku | hasil wawancara | | | uji pengguna | berita acara |
+
+**Yang terbaca:** daftar risikonya hanya dibuat sekali dan tidak pernah dipantau. Ini celah yang paling umum. Obatnya murah: tambahkan 5 menit "risiko apa yang berubah?" di setiap pertemuan.
+
+Kalau satu dokumen cocok di dua sel, pilih tempat ia paling sering dipakai.`
+    },
+    {
+      petunjuk: 'Buka daftar isi templatnya. Apakah ada "manajemen waktu"? Atau "prinsip" dan "domain kinerja"?',
+      jawab: `**Cara mengenali edisinya dari istilahnya:**
+
+| Yang tertulis | Edisi |
+|---|---|
+| manajemen waktu proyek, manajemen SDM proyek | 5 atau lebih lama |
+| manajemen jadwal, manajemen sumber daya, 49 proses | 6 |
+| 12 prinsip, 8 domain kinerja | 7 |
+| 6 prinsip, 7 domain kinerja | 8 |
+
+**Istilah lain yang sering berbeda dari edisi 6** di templat lama:
+
+- "manajemen waktu" menjadi **manajemen jadwal**
+- "SDM" menjadi **sumber daya**
+- "control communications" menjadi **monitor communications**, dan "control risks" menjadi **monitor risks**
+
+**Yang ditulis di laporan:** "Dokumen ini mengikuti struktur PMBOK Guide edisi ke-6 (PMI, 2017)." Satu kalimat itu sudah menghilangkan kebingungannya. Kalau templat dari dosenmu memakai edisi 5, ikuti templatnya, dan sebutkan edisinya.`
+    }
   ]
 });
 
@@ -5635,5 +7300,89 @@ Kalau hanya satu orang yang hafal jalannya, harta itu hilang bersama orangnya. M
     'Tulis satu catatan keputusan untuk pilihan teknologi di tugasmu, lengkap dengan alternatifnya.',
     'Beri satu contoh dari kuliahmu untuk setiap proses SECI.',
     'Sebuah tim punya 200 halaman wiki, tetapi semua orang tetap bertanya di grup. Sebutkan tiga kemungkinan penyebab dan cara memeriksanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bisakah orang lain mempelajarinya hanya dengan membaca?',
+      jawab: `| Contoh | Jenis | Alasannya |
+|---|---|---|
+| Diagram ERD | eksplisit | sudah tergambar, bisa dibaca siapa saja |
+| Firasat bahwa kueri itu akan lambat | **tacit** | datang dari pengalaman, orangnya pun sulit menjelaskan |
+| README | eksplisit | tertulis langkah demi langkah |
+| Cara menenangkan klien yang marah | **tacit** | nada dan waktunya tidak bisa ditulis lengkap |
+
+Yang tacit bisa **sebagian** ditulis. Firasat tentang kueri tadi bisa menjadi: "hati-hati dengan \`LIKE '%kata%'\` di tabel yang barisnya jutaan". Yang tertulis itu berguna, tetapi tidak menggantikan pengalaman orangnya.
+
+Karena itu dua cara dipakai bersama: tulis yang bisa ditulis, dan duduk berdampingan untuk sisanya.`
+    },
+    {
+      petunjuk: 'Bus factor = jumlah paling sedikit orang yang kalau pergi membuat satu topik penting tidak dikuasai siapa pun.',
+      bahasa: 'python',
+      kode: `from itertools import combinations
+TAHU = {"masuk dan peran": {"Mhs 1"}, "logika peminjaman": {"Mhs 1", "Mhs 2"}, "tampilan": {"Mhs 3"}, "pasang ke peladen": {"Mhs 1"}, "laporan": {"Mhs 2", "Mhs 3"}}
+ORANG = sorted(set().union(*TAHU.values()))
+print(f"{'topik':<19}" + "".join(o.center(7) for o in ORANG))
+for t, o in TAHU.items():
+    print(f"{t:<19}" + "".join(("x" if p in o else ".").center(7) for p in ORANG) + ("  <- satu orang" if len(o) == 1 else ""))
+for n in range(1, len(ORANG) + 1):
+    kena = [g for g in combinations(ORANG, n) if any(o <= set(g) for o in TAHU.values())]
+    if kena:
+        print("bus factor", n, "-", ", ".join("+".join(g) for g in kena))
+        break`,
+      keluaran: `topik               Mhs 1  Mhs 2  Mhs 3 
+masuk dan peran       x      .      .     <- satu orang
+logika peminjaman     x      x      .   
+tampilan              .      .      x     <- satu orang
+pasang ke peladen     x      .      .     <- satu orang
+laporan               .      x      x   
+bus factor 1 - Mhs 1, Mhs 3`,
+      catatan: `Bus factor-nya **1**, dan ada dua orang yang bisa menyebabkannya. Mhs 1 lebih berbahaya karena dua topik hilang sekaligus.
+
+**Yang dikerjakan lebih dulu:** memasang ke peladen. Itu yang paling mudah ditulis (satu halaman perintah) dan paling menyakitkan kalau tidak ada yang bisa, karena biasanya dibutuhkan di hari pengumpulan.`
+    },
+    {
+      petunjuk: 'Empat bagian: keadaan, keputusan, alternatif, akibat. Bagian akibat juga memuat yang buruk.',
+      jawab: `**Keputusan 3: memakai SQLite, bukan MySQL** (12 November)
+
+**Keadaan.** Aplikasi dipakai satu himpunan, sekitar 40 pengguna, dan jarang lebih dari 5 orang bersamaan. Tidak ada yang bertugas merawat peladen basis data.
+
+**Keputusan.** Memakai SQLite, dan semua akses data lewat satu modul.
+
+**Alternatif:**
+
+- *MySQL di peladen sendiri*: lebih kuat untuk banyak penulis, tetapi harus dipasang, dijaga, dan dicadangkan.
+- *Layanan basis data daring*: tidak perlu dirawat, tetapi ada biaya bulanan dan data anggota keluar dari kampus.
+
+**Akibat:**
+
+- mencadangkan cukup menyalin satu berkas
+- tulisan bersamaan akan antre; dengan 40 pengguna ini tidak terasa
+- kalau kelak dipakai seluruh fakultas, keputusan ini harus ditinjau ulang
+
+**Kenapa alternatifnya ditulis:** setahun lagi, orang baru akan bertanya "kenapa tidak MySQL?". Tanpa catatan ini mereka akan mengulang perdebatan yang sama, atau menggantinya tanpa tahu alasan awalnya.`
+    },
+    {
+      petunjuk: 'Dari kepala ke kepala, dari kepala ke tulisan, dari tulisan ke tulisan, dari tulisan ke kepala.',
+      jawab: `| Proses | Contoh dari kuliah |
+|---|---|
+| **Sosialisasi** (tacit → tacit) | duduk di sebelah asisten praktikum dan melihat caranya mencari sebab program galat |
+| **Eksternalisasi** (tacit → eksplisit) | setelah berhasil memasang peladen, menulis langkahnya untuk teman sekelompok |
+| **Kombinasi** (eksplisit → eksplisit) | menyatukan salindia, buku, dan catatan teman menjadi satu ringkasan ujian |
+| **Internalisasi** (eksplisit → tacit) | mengerjakan 30 soal normalisasi sampai bisa melihat ketergantungannya tanpa menulis langkahnya |
+
+Kebanyakan orang berhenti di **kombinasi**: ringkasannya rapi, tetapi tidak pernah dilatih. Yang membuat pengetahuannya menjadi milikmu adalah langkah terakhir.`
+    },
+    {
+      petunjuk: 'Apakah mereka tidak bisa menemukannya, tidak percaya isinya, atau lebih cepat bertanya?',
+      jawab: `| Kemungkinan | Cara memeriksanya |
+|---|---|
+| **Tidak bisa ditemukan.** Pencariannya buruk, atau judulnya memakai istilah yang tidak dipakai orang | ambil 10 pertanyaan terakhir di grup, lalu minta seseorang mencari jawabannya di wiki dalam 2 menit. Berapa yang ketemu? |
+| **Tidak dipercaya.** Isinya pernah salah atau sudah usang | lihat tanggal pembaruan terakhir setiap halaman, dan ikuti satu panduan persis seperti yang tertulis. Apakah berhasil? |
+| **Bertanya lebih cepat.** Selalu ada orang yang menjawab dalam semenit | hitung berapa pertanyaan yang jawabannya sudah ada di wiki, dan siapa yang selalu menjawab |
+
+**Perbaikannya berbeda untuk setiap sebab.** Yang pertama: ganti judulnya dengan kalimat pertanyaan orang. Yang kedua: hapus halaman yang usang, karena 40 halaman yang benar lebih berguna daripada 200 yang meragukan. Yang ketiga: jawab dengan **tautan** ke halamannya, dan kalau halamannya belum ada, tulis dulu.
+
+Jangan langsung menambah halaman. Kalau masalahnya pencarian atau kepercayaan, halaman baru justru memperburuknya.`
+    }
   ]
 });
