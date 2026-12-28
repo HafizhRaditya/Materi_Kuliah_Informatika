@@ -675,6 +675,111 @@ Ia tidak pernah menganggapnya berharga, **justru karena ia tidak pernah harus be
     'Tulis tiga pertanyaan tentang gagasan usahamu yang lebih murah dijawab dengan mencoba daripada didebatkan.',
     'Jelaskan apa itu Faktor X beserta empat cirinya, lalu sebutkan dua kemampuanmu yang terasa biasa tetapi mungkin langka.',
     'Hitung nilai seorang pelanggan yang berbelanja 200 ribu per bulan selama 18 bulan dan merujuk 2 orang, lalu bandingkan dengan keuntungan sesaat 500 ribu dari jalan pintas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baca dua kata terakhir definisinya. Siapa yang menanggung kalau hasilnya buruk?',
+      jawab: `**Kewirausahaan** adalah kemampuan menciptakan nilai dari sumber daya yang ada, **dengan menanggung risiko dan ketidakpastian**.
+
+Bagian yang tebal itulah pembedanya. Karyawan juga menciptakan nilai: tukang roti di pabrik membuat roti yang dibeli orang. Tetapi kalau rotinya tidak laku, gajinya tetap dibayar. Yang menanggung ruginya pemilik pabrik.
+
+Pertanyaan yang memisahkannya: **"Kalau ini salah, siapa yang kehilangan sesuatu?"** Yang hilang tidak selalu uang. Bisa juga waktu, nama baik, atau kesempatan lain.`
+    },
+    {
+      petunjuk: 'Cari pemilik yang hanya meneruskan pola lama, dan karyawan yang merintis sesuatu.',
+      jawab: `**Punya usaha, tidak berwirausaha:** pewaris toko alat tulis yang menjual barang yang sama, dari pemasok yang sama, dengan cara yang sama seperti 15 tahun lalu. Tokonya bisa saja untung. Ia menjalankan usaha, dan itu pekerjaan yang terhormat, tetapi tidak ada yang diciptakannya.
+
+**Berwirausaha tanpa memiliki usaha:** pustakawan yang mengusulkan layanan antar buku ke desa, meminta izin mencoba tiga bulan, dan mempertaruhkan namanya kalau gagal. Orang seperti ini disebut *intrapreneur*.
+
+Status di kartu nama tidak menentukan apa-apa. Yang menentukan adalah ada tidaknya **hal baru** dan **risiko yang ditanggung**.`
+    },
+    {
+      petunjuk: 'Cari sesuatu yang berubah dua tahun terakhir, lalu tanyakan: siapa yang sekarang kerepotan karenanya?',
+      jawab: `**Berpikir perubahan** berarti melihat perubahan sebagai munculnya kebutuhan yang belum dilayani, bukan sebagai gangguan.
+
+**Contoh:** pembayaran tunai makin jarang, dan hampir semua orang memakai QRIS.
+
+- **Yang kerepotan:** pedagang pasar yang harus mencocokkan puluhan notifikasi dengan barang yang terjual di penghujung hari.
+- **Peluangnya:** jasa pencatatan yang mencocokkan pembayaran dengan penjualan, dan mengirim ringkasannya lewat WhatsApp setiap malam.
+
+**Langkahnya bisa diulang untuk perubahan apa pun:** apa yang berubah, siapa yang kerepotan, dan apa yang mereka lakukan sekarang untuk mengatasinya.
+
+Mulailah dari yang kerepotan. Kalau dimulai dari teknologinya, yang didapat biasanya solusi yang mencari masalah.`
+    },
+    {
+      petunjuk: 'Lihat daftar di materi. Untuk nomor empat, bayangkan rapat yang setiap usulannya langsung dikomentari.',
+      jawab: `1. Merasa tidak kreatif
+2. Takut salah dan ditertawakan
+3. Terpaku pada satu jawaban benar
+4. **Terlalu cepat menilai**
+5. Menganggap bermain itu tidak serius
+
+**Kenapa nomor 4 paling merugikan saat curah gagasan:** empat yang lain mengurangi gagasan **satu orang**. Nomor 4 mengurangi gagasan **semua orang di ruangan**.
+
+Satu komentar "itu sudah pernah dicoba" membuat orang itu diam, dan membuat empat orang lain menimbang dulu sebelum bicara. Di contoh kode, cara itu menghasilkan 14 gagasan, sedangkan menunda penilaian menghasilkan 67.
+
+Obatnya sederhana: pisahkan waktunya. Dua puluh menit pertama hanya menulis, dan penilaian baru dimulai setelahnya.`
+    },
+    {
+      petunjuk: 'Menggagas butuh melebar, menilai butuh menyempit. Apa yang terjadi kalau keduanya dilakukan bergantian setiap menit?',
+      jawab: `**Karena keduanya memakai cara berpikir yang berlawanan.** Menggagas mencari kemungkinan sebanyak-banyaknya. Menilai mencari alasan untuk membuang. Berpindah bolak-balik membuat keduanya setengah jadi.
+
+**Dua sebab gagasan baik hilang:**
+
+1. **Gagasan baik sering lahir dari gagasan buruk.** "Kirim cucian pakai drone" tidak masuk akal, tetapi memancing "kenapa harus diambil ke rumah? Taruh saja lokernya di kos". Kalau yang pertama langsung ditertawakan, yang kedua tidak pernah muncul.
+2. **Orangnya berhenti bicara.** Setelah ditolak dua kali, usul ketiganya disimpan sendiri. Bisa jadi itulah yang terbaik.
+
+Kerugiannya tidak terlihat. Rapatnya terasa efisien, dan tidak ada yang tahu apa yang tidak jadi diucapkan.`
+    },
+    {
+      petunjuk: 'Cari pertanyaan yang jawabannya ada pada orang lain, bukan pada kelompokmu.',
+      jawab: `**Contoh, gagasan jasa cetak foto antar ke kos:**
+
+| Pertanyaan | Kalau didebatkan | Kalau dicoba |
+|---|---|---|
+| Apakah mahasiswa mau membayar ongkos antar Rp3.000? | dua kali rapat | tawarkan ke 15 orang di grup angkatan, sore ini |
+| Berapa lama mencetak dan mengantar 10 pesanan? | tebak-tebakan | kerjakan 10 pesanan, catat waktunya |
+| Apakah mereka lebih suka memesan lewat formulir atau chat? | selera masing-masing | sediakan keduanya selama sepekan, hitung |
+
+**Tanda pertanyaannya cocok dicoba:** jawabannya ada di luar ruangan, biaya mencobanya di bawah Rp100 ribu, dan hasilnya datang dalam beberapa hari.
+
+Yang **tidak** cocok dicoba langsung: hal yang kalau salah tidak bisa dibatalkan, misalnya menandatangani sewa dua tahun.`
+    },
+    {
+      petunjuk: 'Yang terasa biasa bagimu justru petunjuknya. Apa yang sering ditanyakan orang kepadamu?',
+      jawab: `**Faktor X** adalah potensi yang dimiliki setiap orang dan bisa berkembang menjadi keunggulan.
+
+**Empat cirinya:** dimiliki setiap orang walaupun tidak semua menemukannya; tersembunyi dan sering baru terlihat saat diuji keadaan; berkembang kalau diasah; dan berbeda-beda antar orang.
+
+**Contoh dua kemampuan yang terasa biasa:**
+
+- **Menjelaskan hal teknis tanpa istilah.** Kalau keluargamu selalu menelepon *kamu* saat ponselnya bermasalah, itu bukan karena kamu satu-satunya yang mengerti, melainkan karena penjelasanmu bisa dimengerti.
+- **Merapikan data yang berantakan.** Bagi mahasiswa Informatika itu pekerjaan sejam. Bagi pemilik toko, itu masalah yang sudah dibiarkan dua tahun.
+
+**Cara mencarinya:** ingat tiga hal yang membuat orang berkata "kok bisa cepat?", sementara kamu merasa tidak melakukan apa-apa.`
+    },
+    {
+      petunjuk: 'Belanja per bulan × lama × (1 + yang dirujuk). Lalu tanyakan: itu omzet atau keuntungan?',
+      bahasa: 'python',
+      kode: `BELANJA, BULAN, RUJUK = 200_000, 18, 2
+rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+satu = BELANJA * BULAN
+print("satu pelanggan    :", rp(satu))
+print("dengan 2 rujukan  :", rp(satu * (1 + RUJUK)))
+for marjin in (1.0, 0.3, 0.1):
+    nilai = satu * (1 + RUJUK) * marjin
+    print(f"marjin {marjin:>4.0%}: {rp(nilai):>12} = {nilai / 500_000:.1f} x jalan pintas")`,
+      keluaran: `satu pelanggan    : Rp3.600.000
+dengan 2 rujukan  : Rp10.800.000
+marjin 100%: Rp10.800.000 = 21.6 x jalan pintas
+marjin  30%:  Rp3.240.000 = 6.5 x jalan pintas
+marjin  10%:  Rp1.080.000 = 2.2 x jalan pintas`,
+      catatan: `Nilai belanjanya **Rp10,8 juta**, atau 21,6 kali keuntungan sesaatnya.
+
+**Hati-hati membandingkan.** Rp10,8 juta adalah omzet, sedangkan Rp500 ribu adalah keuntungan. Yang adil adalah membandingkan keuntungan dengan keuntungan. Dengan marjin 30%, nilainya Rp3,24 juta, atau 6,5 kali. Dengan marjin 10% pun masih dua kali lipat.
+
+Kesimpulannya tetap sama, dan sekarang bisa dipertahankan kalau ada yang menyanggah.`
+    }
   ]
 });
 
@@ -1360,6 +1465,126 @@ Dan yang paling penting: kamu bisa mengetahui semua itu **sebelum membuat satu k
     'Jelaskan kenapa pertanyaan "apakah kamu mau memakai ini" tidak memberi informasi, dan tulis tiga pertanyaan pengganti yang ada biayanya.',
     'Jelaskan kenapa pertanyaan tentang cara mengatasi masalah sekarang lebih jujur daripada pertanyaan tentang niat, dan tafsirkan empat kemungkinan jawabannya.',
     'Sebutkan empat langkah menguji gagasan secara berurutan, dan jelaskan kenapa kebanyakan orang mulai dari langkah keempat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dadu dan produk yang belum pernah ada: mana yang peluangnya bisa ditulis sebagai angka?',
+      jawab: `- **Risiko:** hasilnya belum pasti, tetapi peluangnya bisa diperkirakan. Contohnya membuka warung kopi kelima di jalan yang sama, karena ada data empat warung lain.
+- **Ketidakpastian:** peluangnya pun tidak diketahui. Contohnya menjual sesuatu yang belum pernah ada.
+
+**Wirausaha lebih banyak menghadapi yang kedua.**
+
+**Akibatnya:** menghitung lebih teliti tidak menolong, karena tidak ada angka yang bisa dihitung. Rencana 40 halaman untuk produk yang belum pernah ada berisi 40 halaman tebakan. Satu-satunya cara mendapat angkanya adalah **mencoba dalam skala kecil**, dan setelah itu ketidakpastiannya berubah menjadi risiko.`
+    },
+    {
+      petunjuk: 'Menghindar, menghitung, atau bertaruh. Apa yang dilakukan masing-masing **sebelum** melangkah?',
+      jawab: `- **Penghindar risiko:** memilih yang pasti walaupun hasilnya kecil
+- **Pengambil risiko terukur:** menghitung, memperkecil, lalu melangkah
+- **Penjudi:** menanggung risiko besar tanpa mengukurnya
+
+**Pembedanya bukan keberaniannya.** Keduanya bisa mempertaruhkan jumlah yang sama. Bedanya ada pada jawaban tiga pertanyaan ini:
+
+1. Berapa yang hilang kalau gagal, dan apakah aku masih bisa melanjutkan hidup?
+2. Apa yang sudah kulakukan untuk memperkecilnya?
+3. Kapan aku akan berhenti?
+
+Penjudi tidak punya jawaban untuk nomor 3. Satu kegagalan menghabiskannya, dan ia tidak punya kesempatan kedua.`
+    },
+    {
+      petunjuk: 'Perkecil taruhan, perkecil kerugian, perbanyak informasi, percepat kegagalan.',
+      jawab: `1. **Perkecil taruhannya:** mulai dengan modal yang kalau hilang tidak mematikan
+2. **Perkecil kerugiannya:** sewa dulu, jangan beli
+3. **Perbanyak informasinya:** tanya calon pembeli sebelum membuat
+4. **Buat kegagalannya cepat dan murah**
+
+**Kenapa nomor 4 sering paling menentukan:** tiga yang pertama mengurangi peluang atau besarnya kegagalan. Nomor 4 menerima bahwa kegagalan **pasti** terjadi pada sebagian gagasan, lalu mengatur harganya.
+
+Dengan tabungan Rp10 juta, orang yang setiap percobaannya Rp10 juta hanya punya satu kesempatan. Orang yang setiap percobaannya Rp1 juta punya sepuluh. Kalau peluang berhasil setiap percobaan 20%, peluang setidaknya satu berhasil adalah 20% untuk yang pertama, dan sekitar **89%** untuk yang kedua (1 − 0,8 pangkat 10).`
+    },
+    {
+      petunjuk: 'Pertanyaan biasa: "berapa untungnya?" Pertanyaan yang dibalik?',
+      jawab: `**Affordable loss**: tentukan lebih dulu berapa kerugian yang sanggup ditanggung, lalu batasi taruhannya sampai angka itu.
+
+| | Cara biasa | Affordable loss |
+|---|---|---|
+| Pertanyaan | "berapa keuntungan yang mungkin?" | "berapa yang rela kuhilangkan?" |
+| Yang dibutuhkan | ramalan pasar | keadaan dompetmu sendiri |
+| Bisa diketahui sekarang | tidak | **ya** |
+
+**Contoh:** "Aku punya tabungan Rp4 juta. Yang rela hilang Rp1,5 juta dan 6 akhir pekan." Dari situ bentuk percobaannya mengikuti: tidak bisa menyewa tempat, tetapi bisa menerima 20 pesanan dari kamar kos.
+
+Batas waktunya sama pentingnya. Uangnya mungkin masih ada, tetapi enam bulan yang hilang tidak bisa kembali.`
+    },
+    {
+      petunjuk: 'Masalah sendiri, keluhan orang, ketidakefisienan, perubahan, menyalin, menggabungkan.',
+      jawab: `1. Masalah yang kamu alami sendiri
+2. Keluhan orang di sekitarmu
+3. Ketidakefisienan yang diterima begitu saja
+4. Perubahan aturan, teknologi, atau kebiasaan
+5. Menyalin dengan penyesuaian
+6. Menggabungkan dua hal yang sudah ada
+
+**Contoh dari masalah sendiri:** setiap tanggal tua, kelompok tugas menagih uang cetak ke lima orang lewat chat, dan selalu ada yang lupa. Gagasannya: satu tautan yang berisi daftar siapa yang sudah membayar, dan mengingatkan sendiri setiap Senin.
+
+**Kelebihan sumber ini:** kamu tahu masalahnya nyata, dan kamu bisa menilai sendiri apakah solusinya enak dipakai.
+
+**Jebakannya:** masalahmu belum tentu masalah orang banyak. Tanyakan kepada sepuluh orang di luar kelompokmu sebelum membangun apa pun.`
+    },
+    {
+      petunjuk: 'Apa yang kamu dapat dari merahasiakannya, dan apa yang hilang?',
+      jawab: `**Yang didapat hampir tidak ada.** Gagasan itu murah. Orang lain kemungkinan sudah memikirkannya, dan yang jarang ada adalah orang yang mau mengerjakannya selama setahun. Pesaing besar juga tidak sedang mengintip gagasan mahasiswa.
+
+**Yang hilang besar:** masukan. Orang pertama yang kamu ceritai mungkin berkata "oh, itu sudah ada di aplikasi X, tapi aku berhenti memakainya karena …". Satu kalimat itu bernilai tiga bulan kerja.
+
+**Kapan merahasiakan masih masuk akal:**
+
+- ada sesuatu yang bisa **dipatenkan** dan belum didaftarkan
+- ada rahasia yang bukan gagasan, misalnya resep, daftar pelanggan, atau data
+
+Ceritakan masalahnya dan solusinya. Simpan datanya.`
+    },
+    {
+      petunjuk: 'Berapa biaya bagi orang itu untuk menjawab "ya"?',
+      jawab: `**Karena menjawab "ya" gratis dan menyenangkan.** Orang tidak ingin mengecewakanmu, dan tidak ada akibat apa pun kalau ternyata ia tidak jadi memakainya.
+
+**Tiga pengganti yang ada biayanya:**
+
+1. "Pesanan pertama dibuka hari ini, Rp15.000, dibayar sekarang. Mau yang mana?" Biayanya **uang**.
+2. "Boleh minta nomor WhatsApp-mu? Sabtu pagi aku kabari untuk mencobanya selama 20 menit." Biayanya **waktu dan nomor pribadi**.
+3. "Siapa satu temanmu yang juga butuh ini? Boleh kamu kenalkan sekarang?" Biayanya **nama baiknya**.
+
+Yang dihitung hanya yang benar-benar dilakukan. "Nanti aku kabari ya" dihitung sebagai **tidak**.`
+    },
+    {
+      petunjuk: 'Masa lalu bisa diperiksa. Niat tidak bisa.',
+      jawab: `**Pertanyaan tentang niat** ("apakah kamu akan memakai ini?") meminta orang meramalkan dirinya sendiri, dan orang selalu optimistis tentang itu.
+
+**Pertanyaan tentang cara sekarang** ("terakhir kali ini terjadi, apa yang kamu lakukan?") meminta orang menceritakan sesuatu yang sudah terjadi. Ceritanya punya rincian yang bisa diperiksa.
+
+| Jawabannya | Artinya |
+|---|---|
+| "Aku bayar orang untuk mengurusnya" | masalahnya nyata, dan **sudah ada uangnya** |
+| "Aku buat sendiri di Excel, repot sih" | masalahnya nyata. Kamu harus jauh lebih enak daripada Excel |
+| "Ya dibiarkan saja" | terganggu, tetapi tidak cukup untuk berbuat sesuatu |
+| "Hmm, jarang terjadi sih" | **bukan masalah**. Ucapkan terima kasih, lalu pindah |
+
+Jawaban ketiga paling sering disalahartikan. Orangnya mengeluh dengan sungguh-sungguh, dan tetap tidak akan membayar.`
+    },
+    {
+      petunjuk: 'Masalahnya nyata? Cukup menyakitkan? Mau membayar? Bisa kamu layani?',
+      jawab: `1. **Apakah masalahnya nyata?** Tanya sepuluh orang tanpa menyebut solusimu
+2. **Apakah cukup menyakitkan?** Apa yang mereka lakukan sekarang
+3. **Maukah mereka membayar?** Tawarkan
+4. **Bisakah kamu melayaninya?** Baru di sini bicara teknologi
+
+**Kenapa banyak yang mulai dari langkah 4:**
+
+- itu yang **dikuasai**. Mahasiswa Informatika nyaman menulis kode, dan tidak nyaman menyapa orang asing
+- hasilnya **terlihat**. Sepekan menulis kode menghasilkan layar yang bisa ditunjukkan. Sepekan bertanya menghasilkan catatan yang mungkin berkata "jangan dibuat"
+- langkah 1 sampai 3 bisa **mematikan** gagasannya, dan tidak ada yang senang dengan itu
+
+Itulah gunanya. Gagasan yang mati di langkah 1 menghabiskan dua hari, dan gagasan yang mati setelah langkah 4 menghabiskan satu semester.`
+    }
   ]
 });
 
@@ -2153,6 +2378,149 @@ Sampai suatu pagi, pemilik perahu datang menagih, dan kamu **tidak punya uang** 
     'Sebutkan lima cara memperbaiki keadaan kas, dan jelaskan kenapa tidak satu pun berkaitan dengan menaikkan keuntungan.',
     'Hitung biaya mendapatkan pelanggan untuk promosi berbiaya 4 juta yang mendatangkan 80 pelanggan, lalu tentukan apakah sepadan bila tiap pelanggan membeli 2 kali sebulan selama 5 bulan dengan marjin 12 ribu.',
     'Tulis ulang proyeksi "kami memperkirakan 800 pelanggan per bulan" menjadi bentuk yang asumsinya bisa dibantah satu per satu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mana yang dimulai dari barangnya, dan mana yang dimulai dari orangnya?',
+      jawab: `- **Penjualan** membujuk orang membeli apa yang **sudah** kamu buat.
+- **Pemasaran** mencari tahu apa yang ingin dibeli orang, lalu menyediakannya.
+
+**Kenapa urutannya penting:** kalau pemasaran dikerjakan lebih dulu, barang yang dibuat memang dicari orang, dan penjualannya tinggal memberi tahu. Kalau dibalik, kamu punya 200 kaus dengan desain yang kamu sukai, dan tugas penjualannya membujuk 200 orang yang tidak mencarinya.
+
+Tanda bahwa urutannya terbalik: rapatnya terus membahas diskon dan iklan, dan tidak ada yang pernah bertanya kepada calon pembeli.`
+    },
+    {
+      petunjuk: 'Empat P: apa, berapa, di mana, bagaimana orang tahu.',
+      jawab: `| Unsur | Pertanyaannya | Contoh, katering kos |
+|---|---|---|
+| **Product** | apa yang ditawarkan, dan masalah apa yang diselesaikan? | makan malam yang diantar pukul 18.30, untuk yang malas keluar |
+| **Price** | berapa, dan atas dasar apa? | Rp15.000, sama dengan makan di luar tanpa ongkos |
+| **Place** | di mana orang mendapatkannya? | pesan lewat WhatsApp, diantar ke pagar kos |
+| **Promotion** | bagaimana orang tahu ini ada? | brosur di papan pengumuman kos, dan satu porsi gratis untuk ketua kos |
+
+**Keempatnya harus cocok satu sama lain.** Harga murah dengan kemasan mewah membuat marjinnya habis. Produk untuk orang tua yang hanya dipromosikan di TikTok tidak sampai ke pembelinya.`
+    },
+    {
+      petunjuk: 'Biaya, pesaing, nilai. Apa yang diabaikan masing-masing?',
+      jawab: `| Dasar | Caranya | Kelemahannya |
+|---|---|---|
+| **Biaya** | biaya ditambah marjin | mengabaikan berapa yang sebenarnya mau dibayar orang. Bisa terlalu murah, dan bisa juga tidak laku |
+| **Pesaing** | mengikuti harga pasar | menjebak ke perang harga. Lagi pula biaya pesaing mungkin lebih rendah daripada biayamu |
+| **Nilai** | sebesar nilai masalah yang diselesaikan | paling sulit diketahui, dan harus bisa dijelaskan |
+
+**Contoh bedanya:** membuat situs sederhana butuh 10 jam. Menurut biaya, harganya Rp500 ribu. Kalau situs itu menghemat Rp400 ribu per bulan bagi pemiliknya, menurut nilai harganya bisa Rp2 juta, dan pembelinya tetap untung dalam lima bulan.
+
+Dalam praktik ketiganya dipakai bersama. Biaya menentukan **batas bawah**, nilai menentukan **batas atas**, dan harga pesaing menunjukkan apa yang dianggap wajar.`
+    },
+    {
+      petunjuk: 'Kalau bulan depan tidak ada satu pun penjualan, mana yang tetap harus dibayar?',
+      jawab: `| Pos | Golongan | Alasannya |
+|---|---|---|
+| Sewa kios | tetap | dibayar walaupun tidak ada yang laku |
+| Kemasan | variabel | satu untuk setiap barang |
+| Gaji pegawai tetap | tetap | sama setiap bulan |
+| Ongkos kirim | variabel | mengikuti jumlah pesanan |
+| Langganan peladen | tetap | sama setiap bulan, selama paketnya tidak berubah |
+| Komisi penjualan | variabel | hanya dibayar kalau ada penjualan |
+
+**Yang bisa menipu:** "tetap" hanya berlaku dalam rentang tertentu. Kalau pesanannya naik sepuluh kali lipat, kiosnya terlalu kecil dan peladennya perlu paket lebih besar. Biaya seperti itu naik **bertingkat**.
+
+Upah lembur pegawai tetap termasuk variabel, walaupun orangnya sama.`
+    },
+    {
+      petunjuk: 'Marjin = harga − biaya variabel. Titik impas = biaya tetap ÷ marjin.',
+      jawab: `**Marjin kontribusi** = 25.000 − 9.000 = **Rp16.000** per unit
+
+**Titik impas** = 6.000.000 / 16.000 = **375 unit** per bulan
+
+Kalau buka 25 hari sebulan, itu **15 unit per hari**. Angka per hari lebih mudah dinilai: apakah 15 orang akan lewat dan membeli?
+
+Omzet di titik impas = 375 × 25.000 = Rp9.375.000. Omzet di bawah angka itu berarti rugi, walaupun setiap barangnya dijual dengan untung.`
+    },
+    {
+      petunjuk: 'Biaya variabelnya tetap Rp9.000. Berapa yang tersisa dari Rp18.000?',
+      bahasa: 'python',
+      kode: `from math import ceil
+TETAP, VAR = 6_000_000, 9_000
+awal = None
+for harga in (25_000, 21_500, 18_000, 12_000):
+    m = harga - VAR
+    awal = awal or (harga, m)
+    print(f"harga {harga:>6}: marjin {m:>6}, impas {ceil(TETAP / m):>5} unit   harga {harga / awal[0] - 1:+.0%}, marjin {m / awal[1] - 1:+.0%}")`,
+      keluaran: `harga  25000: marjin  16000, impas   375 unit   harga +0%, marjin +0%
+harga  21500: marjin  12500, impas   480 unit   harga -14%, marjin -22%
+harga  18000: marjin   9000, impas   667 unit   harga -28%, marjin -44%
+harga  12000: marjin   3000, impas  2000 unit   harga -52%, marjin -81%`,
+      catatan: `Titik impasnya menjadi **667 unit**, dari 375. Penjualannya harus naik 78% hanya untuk kembali tidak rugi.
+
+**Kenapa marjinnya turun lebih tajam:** potongan Rp7.000 itu **seluruhnya** diambil dari marjin. Biaya variabel Rp9.000 tidak ikut turun. Tujuh ribu adalah 28% dari harga, tetapi 44% dari marjin.
+
+Makin tipis marjinnya, makin berbahaya diskonnya. Usaha dengan marjin 20% yang memberi diskon 20% menjual tanpa sisa sama sekali.`
+    },
+    {
+      petunjuk: 'Kapan untung dicatat, dan kapan uangnya datang? Siapa yang harus dibayar lebih dulu?',
+      jawab: `- **Untung**: pendapatan dikurangi biaya, dicatat saat transaksinya terjadi.
+- **Kas**: uang yang benar-benar ada sekarang.
+
+**Kenapa usaha yang tumbuh pesat lebih rawan:** pertumbuhan berarti membeli bahan untuk pesanan **bulan depan** dengan uang dari penjualan **bulan lalu**, yang jumlahnya lebih kecil dan mungkin belum dibayar.`,
+      bahasa: 'python',
+      kode: `kas, pesanan = 5_000_000, 20
+print("bulan pesanan   untung  kas akhir")
+masuk = 0
+for bulan in range(1, 6):
+    keluar = pesanan * 200_000                  # bahan dibayar di muka
+    kas += masuk - keluar                       # pembayaran datang sebulan kemudian
+    print(f"{bulan:>5}{pesanan:>8}{pesanan * 100_000:>9}{kas:>11}{'  <- tidak bisa membeli bahan' if kas < 0 else ''}")
+    masuk, pesanan = pesanan * 300_000, pesanan * 2`,
+      keluaran: `bulan pesanan   untung  kas akhir
+    1      20  2000000    1000000
+    2      40  4000000   -1000000  <- tidak bisa membeli bahan
+    3      80  8000000   -5000000  <- tidak bisa membeli bahan
+    4     160 16000000  -13000000  <- tidak bisa membeli bahan
+    5     320 32000000  -29000000  <- tidak bisa membeli bahan`,
+      catatan: 'Setiap bulan **untung**, dan untungnya berlipat ganda. Kasnya tetap habis, karena yang dibayar di muka juga berlipat ganda.'
+    },
+    {
+      petunjuk: 'Percepat uang masuk, perlambat uang keluar. Tidak ada yang menyentuh harga jualnya.',
+      jawab: `1. **Minta uang muka**, misalnya 50% saat memesan
+2. **Tagih lebih cepat**: kirim tagihan di hari barang selesai, bukan di akhir bulan
+3. **Minta tempo ke pemasok**: bayar 30 hari setelah barang diterima
+4. **Kurangi stok**: beli sesuai pesanan
+5. **Sewa, jangan beli** alat yang mahal
+
+**Kenapa tidak ada yang menaikkan keuntungan:** masalahnya bukan jumlah uangnya, melainkan **waktunya**. Kelima cara itu memindahkan uang masuk lebih awal atau uang keluar lebih lambat.
+
+Beberapa malah **mengurangi** keuntungan: sewa lebih mahal dalam jangka panjang, dan membeli sedikit-sedikit tidak mendapat potongan harga. Itu harga yang wajar untuk tetap hidup.`
+    },
+    {
+      petunjuk: 'Biaya per pelanggan = biaya promosi ÷ pelanggan baru. Bandingkan dengan marjin seumur hubungannya.',
+      jawab: `- **Biaya mendapatkan satu pelanggan** = 4.000.000 / 80 = **Rp50.000**
+- **Nilai satu pelanggan** = 2 kali × 5 bulan × Rp12.000 = **Rp120.000**
+
+Nilainya 2,4 kali biayanya, dan setiap pelanggan menyisakan **Rp70.000**. Jadi sepadan.
+
+**Dua hal yang tetap harus dilihat:**
+
+- **Kapan kembali modalnya?** Per bulan setiap pelanggan memberi Rp24.000, sehingga Rp50.000 baru tertutup di bulan ketiga. Selama itu Rp4 juta harus ditalangi.
+- **Seberapa yakin dengan 5 bulan?** Kalau ternyata rata-rata hanya 2 bulan, nilainya Rp48.000 dan promosinya **rugi**.
+
+Pegangan yang sering dipakai adalah nilai pelanggan setidaknya tiga kali biayanya, supaya ada ruang untuk salah tebak.`
+    },
+    {
+      petunjuk: 'Pecah 800 menjadi beberapa angka yang dikalikan. Setiap angka harus punya sumber.',
+      jawab: `"Dalam radius 1 km ada sekitar **2.500** kamar kos (dihitung dari peta dan ditanyakan ke 12 pemilik kos). Dari 50 penghuni yang kami tanya, **16 orang** (32%) mencuci di luar minimal sekali sepekan. Kami menargetkan **seperempatnya** beralih dalam enam bulan, karena waktu selesai kami sehari lebih cepat. Jadi 2.500 × 32% × 25% = **200 pelanggan**, yang masing-masing datang 4 kali sebulan, atau **800 kedatangan** per bulan."
+
+**Yang sekarang bisa dibantah:**
+
+| Asumsi | Cara membantahnya |
+|---|---|
+| 2.500 kamar | hitung ulang |
+| 32% mencuci di luar | tanya 50 orang lain |
+| 25% beralih | **paling lemah**: belum ada buktinya. Buka uji coba dua pekan |
+| 4 kali sebulan | lihat catatan pelanggan pertama |
+
+Ada satu hal lagi yang terungkap: "800 pelanggan" ternyata 200 orang yang datang 4 kali. Itu dua usaha yang sangat berbeda.`
+    }
   ]
 });
 
@@ -2674,6 +3042,156 @@ Itu bukan kebaikan hati. **Itu kepala yang kosong untuk memikirkan hal lain** �
     'Jelaskan kenapa cerita buruk menyebar lebih cepat daripada cerita baik, dan apa akibatnya bagi satu keputusan curang.',
     'Sebutkan empat pertanyaan uji etika, lalu terapkan pada satu keputusan nyata yang pernah kamu ragukan.',
     'Sebutkan empat persoalan etika yang khusus dihadapi orang Informatika, dan jelaskan kenapa menyanggupi jadwal yang mustahil termasuk di dalamnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sumber kewenangan, pertanyaan pokok, cara menggerakkan, ukuran berhasil.',
+      jawab: `| Hal | Manajer | Pemimpin |
+|---|---|---|
+| Sumber kewenangan | jabatan | kepercayaan |
+| Pertanyaan pokok | bagaimana | kenapa dan ke mana |
+| Cara menggerakkan | menugaskan | meyakinkan |
+| Ukuran berhasil | rencananya jalan | orangnya mau ikut |
+
+**Kenapa kepercayaan tidak bisa diberikan lewat surat keputusan:** surat bisa mengatur apa yang **harus** dilakukan orang, dan tidak bisa mengatur apa yang mereka **yakini**. Kepercayaan tumbuh dari melihat janji ditepati berkali-kali, termasuk saat menepatinya merugikan.
+
+Ketua kelompok yang baru ditunjuk sudah punya jabatan. Kepercayaannya baru dimulai saat ia berkata "bagianku terlambat, maaf, aku selesaikan malam ini", dan malam itu benar-benar selesai.`
+    },
+    {
+      petunjuk: 'Dua sumbu: mampu dan mau.',
+      jawab: `| Gaya | Cocok untuk anggota yang | Yang dilakukan |
+|---|---|---|
+| **Mengarahkan** | baru, semangatnya tinggi | beri tahu apa dan bagaimana |
+| **Melatih** | sudah mencoba, mulai patah semangat | arahkan sekaligus kuatkan |
+| **Mendukung** | mampu, tetapi ragu | dampingi, jangan diambil alih |
+| **Mendelegasikan** | mampu dan percaya diri | serahkan, lalu menyingkir |
+
+**Yang perlu diingat:** keadaan itu melekat pada **tugasnya**, bukan pada orangnya. Teman yang mahir membuat tampilan mungkin baru pertama kali menulis laporan. Ia butuh didelegasikan untuk yang satu, dan diarahkan untuk yang lain.`
+    },
+    {
+      petunjuk: 'Nilai untuk satu tugas tertentu, bukan untuk orangnya secara umum. Samarkan namanya.',
+      jawab: `**Contoh, tugas: membuat halaman daftar produk**
+
+| Orang | Mampu | Mau | Gaya |
+|---|---|---|---|
+| Rekan A | tinggi, sudah pernah membuat dua kali | tinggi | mendelegasikan. Sepakati tenggat, dan jangan menanyakan setiap hari |
+| Rekan B | sedang | rendah, karena kodenya pernah ditulis ulang orang lain tanpa bicara | melatih. Kerjakan berdua satu jam, dan jelaskan kenapa bagiannya penting |
+| Rekan C | tinggi | sedang, selalu bertanya "ini benar tidak ya?" | mendukung. Jawab dengan "menurutmu bagaimana?", lalu setujui keputusannya |
+
+**Yang sering terungkap dari latihan ini:** selama ini ketiganya diperlakukan sama. Biasanya dengan gaya yang **kamu** sukai kalau dipimpin orang lain.
+
+Periksa juga penilaianmu untuk kolom "mau". Orang yang terlihat malas sering kali sebenarnya tidak tahu harus mulai dari mana, dan itu masalah di kolom "mampu".`
+    },
+    {
+      petunjuk: 'Samakan 3n dengan 8 + 1n.',
+      jawab: '3n = 8 + n, jadi 2n = 8, dan **n = 4 tugas**.',
+      bahasa: 'python',
+      kode: `SENDIRI, AJAR, PERIKSA = 3, 8, 1
+for n in (1, 2, 4, 6, 10, 20):
+    s, d = SENDIRI * n, AJAR + PERIKSA * n
+    print(f"tugas ke-{n:<3} sendiri {s:>3} jam, delegasi {d:>3} jam, selisih {s - d:+d}")`,
+      keluaran: `tugas ke-1   sendiri   3 jam, delegasi   9 jam, selisih -6
+tugas ke-2   sendiri   6 jam, delegasi  10 jam, selisih -4
+tugas ke-4   sendiri  12 jam, delegasi  12 jam, selisih +0
+tugas ke-6   sendiri  18 jam, delegasi  14 jam, selisih +4
+tugas ke-10  sendiri  30 jam, delegasi  18 jam, selisih +12
+tugas ke-20  sendiri  60 jam, delegasi  28 jam, selisih +32`,
+      catatan: `Di tugas keempat keduanya sama-sama 12 jam. Mulai tugas kelima, setiap tugas menghemat 2 jam. Setelah 20 tugas, yang dihemat 32 jam.
+
+**Yang tidak masuk hitungan:** jam yang dipakai rekanmu mengerjakannya. Kalau dihitung sebagai satu tim, jamnya tidak hilang, hanya berpindah. Yang didapat adalah **dua orang** yang bisa mengerjakannya, dan pekerjaanmu tidak berhenti saat kamu sakit.`
+    },
+    {
+      petunjuk: 'Lihat selisih di tugas pertama dan kedua. Apa yang dirasakan orang saat itu?',
+      jawab: `**Karena kerugiannya terasa sekarang, dan keuntungannya baru datang nanti.**
+
+Di tugas pertama, mendelegasikan menghabiskan 9 jam untuk pekerjaan 3 jam. Di tugas kedua masih 10 jam berbanding 6. Semua pengalaman yang dimiliki sampai saat itu berkata "ini tidak berhasil".
+
+Kesimpulannya, "lebih cepat kukerjakan sendiri", **benar untuk hari itu**. Yang salah adalah memakainya untuk memutuskan setahun ke depan.
+
+**Yang menolong:**
+
+- **Hitung titik impasnya di awal**, lalu tulis: "sampai tugas keempat memang akan terasa rugi". Rasa ruginya menjadi sesuatu yang sudah diperkirakan.
+- **Pilih tugas yang berulang.** Kalau hanya terjadi dua kali, mengerjakannya sendiri memang lebih baik.
+- **Catat waktu memeriksanya.** Kalau tidak turun setelah beberapa tugas, yang bermasalah cara mengajarinya.`
+    },
+    {
+      petunjuk: 'Orang dan masalah, posisi dan kepentingan, kriteria sebelum jawaban.',
+      jawab: `1. **Pisahkan orangnya dari masalahnya.** "Bagian ini belum selesai" berbeda dengan "kamu selalu terlambat".
+2. **Cari kepentingan di balik posisinya.** Dua orang berebut mengerjakan tampilan. Yang satu ingin menambah portofolio, dan yang lain hanya takut dengan bagian basis data. Kepentingannya tidak bertabrakan.
+3. **Sepakati kriterianya dulu**, baru bahas jawabannya. "Kita pilih yang bisa selesai sebelum Jumat dan bisa dijelaskan semua orang."
+
+**Kenapa yang dipendam lebih berbahaya:** konflik yang terbuka punya waktu selesai. Yang dipendam tidak, dan ia berubah bentuk: pesan yang dibalas lama, pekerjaan yang dikerjakan asal, sindiran di grup.
+
+Saat akhirnya keluar, biasanya mendekati tenggat, yang diperdebatkan sudah bukan masalah awalnya. Yang keluar adalah daftar semua kekesalan selama dua bulan, dan waktu untuk memperbaikinya sudah tidak ada.`
+    },
+    {
+      petunjuk: 'Marjin per pembelian × pembelian per tahun × lama tahun × (1 + rujukan).',
+      jawab: '**Contoh, fotokopi langganan mahasiswa:** marjin Rp1.500 per kunjungan, 3 kunjungan sepekan selama 40 pekan kuliah, bertahan 3 tahun, dan mengajak 2 teman.',
+      bahasa: 'python',
+      kode: `marjin, kunjungan, tahun, rujukan = 1_500, 3 * 40, 3, 2
+satu = marjin * kunjungan * tahun
+print("satu pelanggan :", f"Rp{satu:,}".replace(",", "."))
+print("dengan rujukan :", f"Rp{satu * (1 + rujukan):,}".replace(",", "."))
+curang = 5_000
+print(f"curang sekali Rp5.000 = {curang / satu / (1 + rujukan):.2%} dari nilai itu")
+print("harus tidak ketahuan", satu * (1 + rujukan) // curang, "kali untuk setara")`,
+      keluaran: `satu pelanggan : Rp540.000
+dengan rujukan : Rp1.620.000
+curang sekali Rp5.000 = 0.31% dari nilai itu
+harus tidak ketahuan 324 kali untuk setara`,
+      catatan: `Menagih 20 lembar untuk 15 lembar menghasilkan beberapa ribu rupiah. Kalau ketahuan, yang hilang Rp1,62 juta.
+
+Angkanya boleh kamu ganti. Bahkan kalau rujukannya nol dan pelanggannya hanya bertahan setahun, nilainya masih Rp180 ribu, atau 36 kali lipat dari kecurangannya.`
+    },
+    {
+      petunjuk: 'Cerita mana yang lebih enak diceritakan: "fotokopinya bagus", atau "aku ditipu tukang fotokopi"?',
+      jawab: `**Karena cerita baik adalah sesuatu yang memang diharapkan.** "Aku memesan, dan barangnya datang" tidak layak diceritakan. "Aku memesan, dan yang datang batu bata" diceritakan berkali-kali.
+
+Ada dua sebab lagi. Kemarahan mendorong orang bicara lebih kuat daripada kepuasan. Dan memperingatkan teman terasa seperti berbuat baik.
+
+**Akibatnya bagi satu keputusan curang:**
+
+- yang mendengar bukan satu orang, melainkan grup angkatan
+- yang mendengar **tidak pernah menjadi pelangganmu**, jadi kamu tidak melihat kehilangannya
+- ulasannya tertulis, dan masih terbaca tiga tahun kemudian
+
+Karena itu hitungan di soal sebelumnya sebenarnya terlalu ramah. Ia hanya menghitung pelanggan yang pergi, dan bukan yang tidak pernah datang.`
+    },
+    {
+      petunjuk: 'Legal, terbuka, bertukar, berulang.',
+      jawab: `**Empat pertanyaannya:**
+
+1. **Legal:** apakah melanggar hukum atau aturan?
+2. **Terbuka:** sanggupkah aku menjelaskannya di depan umum?
+3. **Bertukar:** kalau aku di posisi mereka, apakah aku terima?
+4. **Berulang:** kalau semua orang melakukannya, apakah masih jalan?
+
+**Contoh keputusan:** satu anggota kelompok tidak mengerjakan apa pun, dan namanya tetap dicantumkan di laporan.
+
+| Uji | Jawabannya |
+|---|---|
+| Legal | tergantung aturan mata kuliahnya. Banyak yang meminta pembagian tugas ditulis |
+| Terbuka | tidak nyaman kalau dosennya bertanya "bagian dia yang mana?" |
+| Bertukar | kalau aku yang bekerja sendirian semalam, aku kesal |
+| Berulang | kalau semua kelompok begitu, nilai kelompok tidak berarti apa-apa |
+
+**Yang diputuskan sesudahnya:** bicara dulu dengan orangnya dan tawarkan satu bagian yang masih bisa dikerjakan. Kalau tetap tidak, tulis pembagian tugasnya apa adanya.
+
+Uji kedua biasanya sudah cukup. Kalau kamu sudah menyiapkan alasan sebelum ditanya, jawabannya sudah kamu ketahui.`
+    },
+    {
+      petunjuk: 'Data pengguna, lisensi, keamanan, estimasi.',
+      jawab: `1. **Data pengguna:** apa yang dikumpulkan, berapa lama disimpan, siapa yang boleh melihat
+2. **Lisensi:** memakai pustaka tanpa mematuhi syaratnya adalah pelanggaran
+3. **Keamanan:** mengetahui ada lubang dan diam adalah keputusan
+4. **Estimasi:** menyanggupi jadwal yang kamu tahu mustahil
+
+**Kenapa yang keempat termasuk etika:** orang lain mengambil keputusan berdasarkan jawabanmu. Klien memesan tempat, mencetak undangan, atau memberhentikan sistem lama karena kamu berkata "bisa, dua pekan".
+
+Kalau kamu tahu itu tidak mungkin, "bisa" adalah kebohongan, walaupun niatnya menyenangkan orang. Yang menanggung akibatnya bukan kamu saja.
+
+**Jawaban yang jujur dan tetap menolong:** "Dua pekan cukup untuk pendaftaran dan pembayaran. Laporannya butuh dua pekan lagi. Mana yang harus ada di hari pertama?"`
+    }
   ]
 });
 
@@ -2941,6 +3459,93 @@ Di BMC, yang berubah hanya dua kotak: segmen pelanggan dan saluran. Produk, sapi
     'Buat MVP tanpa menulis kode untuk aplikasi titip makan di kampus.',
     'Ubah SWOT sebuah usaha menjadi empat strategi TOWS.',
     'Tulis pitch 60 detik, rekam, lalu hapus semua kata sifatnya. Apa yang tersisa?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari segmen dan proposisi nilai. Struktur biaya biasanya bisa ditebak dengan melihat dari luar.',
+      jawab: `**Contoh, penjual jus di depan gerbang:**
+
+| Kotak | Isi |
+|---|---|
+| Segmen pelanggan | mahasiswa yang keluar kelas pukul 10 sampai 14 |
+| Proposisi nilai | segar, 3 menit jadi, tidak perlu masuk kantin yang antre |
+| Saluran | gerobak di gerbang |
+| Hubungan pelanggan | hafal pesanan langganan |
+| Arus pendapatan | Rp8.000 sampai Rp12.000 per gelas |
+| Sumber daya utama | gerobak, blender, tempat di gerbang |
+| Kegiatan utama | belanja buah subuh, mengupas, melayani |
+| Mitra utama | pedagang buah di pasar, pengelola tempat |
+| Struktur biaya | buah, es, gelas, iuran tempat, buah yang busuk |
+
+**Yang paling sulit ditebak** biasanya **mitra utama** dan **struktur biaya**. Dari luar tidak terlihat apakah ia membayar iuran, berhutang buah sampai sore, atau membuang sepertiga buahnya setiap hujan.
+
+Kedua kotak itulah yang paling sering salah diisi orang yang ingin meniru usahanya. Yang terlihat mudah hanya bagian yang menghadap ke jalan.`
+    },
+    {
+      petunjuk: 'Skor = dampak × keraguan. Uji yang tertinggi dulu, dengan ambang yang ditulis sebelum mulai.',
+      jawab: `**Gagasan: jasa servis laptop panggilan ke kos**
+
+| Asumsi | Dampak | Keraguan | Skor |
+|---|---|---|---|
+| Orang mau laptopnya diservis di kamar kos oleh orang yang belum dikenal | 5 | 5 | **25** |
+| Mereka mau membayar Rp50.000 untuk kedatangan | 5 | 3 | 15 |
+| Aku bisa menyelesaikan 70% kerusakan di tempat | 4 | 2 | 8 |
+
+**Uji untuk yang tertinggi:** pasang tawaran di tiga grup kos: "Servis laptop ke kamarmu, Rabu dan Sabtu, uang datang Rp50.000. Balas untuk memesan jam."
+
+- **Lama:** 10 hari
+- **Ambang, ditulis sebelum mulai:** minimal 6 pesanan dari sekitar 300 anggota grup
+- **Yang dicatat juga:** pertanyaan apa yang muncul. "Bisa di ruang tamu saja tidak?" adalah jawaban yang sangat berharga
+
+**Kenapa ambangnya ditulis dulu:** setelah melihat hasilnya, 3 pesanan pun akan terasa "lumayan menjanjikan".`
+    },
+    {
+      petunjuk: 'Apa yang dilakukan aplikasinya, dan bagian mana yang bisa dikerjakan manusia dengan chat dan tabel?',
+      jawab: `**Pertanyaan yang ingin dijawab:** apakah mahasiswa mau membayar Rp3.000 supaya tidak antre di kantin?
+
+**MVP-nya:**
+
+- **Pemesanan:** Google Formulir berisi 6 menu, dibuka pukul 09.00 dan ditutup 10.30
+- **Pembayaran:** QRIS, buktinya dikirim di formulir
+- **Pengiriman:** kamu dan satu teman membeli semuanya sekaligus, lalu membagikannya di satu titik pukul 12.00
+- **Catatan:** satu lembar kerja berisi nama, pesanan, jam sampai
+
+**Lama:** 5 hari kuliah. **Ambang:** 15 pesanan per hari di hari keempat dan kelima, karena hari pertama biasanya teman sendiri.
+
+**Yang diketahui setelahnya** dan tidak bisa diketahui dari menulis kode: berapa lama mengantre untuk 15 pesanan, menu apa yang tumpah di jalan, dan berapa orang yang memesan lagi.
+
+Kalau hasilnya buruk, yang hilang satu pekan. Kalau bagus, kamu sudah tahu fitur mana yang harus dibuat pertama.`
+    },
+    {
+      petunjuk: 'Silangkan setiap pasangan: S×O, W×O, S×T, W×T.',
+      jawab: `**Contoh, toko buku bekas dekat kampus:**
+
+- **Kekuatan:** punya 4.000 judul, pemiliknya hafal isinya
+- **Kelemahan:** tidak ada katalog, buka hanya sampai pukul 16.00
+- **Peluang:** harga buku kuliah baru naik, mahasiswa mencari lewat ponsel
+- **Ancaman:** salinan PDF beredar di grup angkatan
+
+| | Peluang | Ancaman |
+|---|---|---|
+| **Kekuatan** | buat daftar "buku wajib semester ini, versi bekas" untuk 10 mata kuliah | jual yang tidak ada PDF-nya: buku lama, cetakan luar, dan buku bertanda tangan |
+| **Kelemahan** | foto 200 judul terlaris dan unggah, jangan menunggu katalog lengkap | buka sampai pukul 20.00 dua hari sepekan, saat mahasiswa sempat mampir |
+
+**Tanda TOWS yang baik:** setiap kotak berisi **tindakan** yang bisa dimulai pekan depan. "Meningkatkan promosi digital" belum memenuhinya.`
+    },
+    {
+      petunjuk: 'Masalah, solusi, bukti, cara mendapat uang, permintaan. Setelah direkam, coret semua kata yang tidak bisa diukur.',
+      jawab: `**Sebelum:**
+
+"Kami menghadirkan solusi laundry *modern* yang *sangat cepat* dan *terpercaya* untuk mahasiswa *milenial*. Dengan sistem *canggih* kami, pelanggan mendapat pengalaman *terbaik*. Pasarnya *sangat besar*."
+
+**Setelah kata sifatnya dihapus:** "Kami menghadirkan solusi laundry untuk mahasiswa. Dengan sistem kami, pelanggan mendapat pengalaman." Hampir tidak ada yang tersisa. Artinya sejak awal memang tidak ada isinya.
+
+**Ditulis ulang:**
+
+"Mahasiswa di sekitar kampus menunggu tiga hari untuk cuciannya. Kami mengembalikannya dalam 24 jam, dan kalau terlambat uangnya kembali. Selama dua bulan, 41 orang memakai jasa kami dan 29 di antaranya kembali. Setiap kilogram menyisakan Rp2.500. Kami mencari Rp12 juta untuk satu mesin pengering, karena saat hujan kami menolak sekitar 10 pesanan sehari."
+
+Hapus kata sifatnya, dan tidak ada yang berubah. Semua kalimatnya berdiri di atas angka atau kejadian.`
+    }
   ]
 });
 
@@ -3178,5 +3783,88 @@ Sebelum memilih, ukur dulu **lebar sungainya**. Banyak sungai yang ternyata bisa
     'Sebutkan sumber dana yang paling cocok untuk: jasa fotokopi, aplikasi yang ingin dipakai se-Indonesia, prototipe alat riset, dan produksi kaus angkatan.',
     'Buat daftar kebutuhan dana untuk satu gagasan usahamu, lalu pangkas separuhnya. Apa yang ditunda?',
     'Dua orang teman mendirikan usaha 50 banding 50. Tulis lima hal yang perlu disepakati sebelum mulai.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bunga per bulan = 12% ÷ 12 = 1%. Pakai rumus cicilan tetap dengan n = 12.',
+      bahasa: 'python',
+      kode: `P, i, n = 12_000_000, 0.12 / 12, 12
+cicilan = P * i / (1 - (1 + i) ** -n)
+rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+print("cicilan per bulan:", rp(cicilan), "  total bunga:", rp(cicilan * n - P))
+sisa = P
+for b in range(1, n + 1):
+    bunga = sisa * i
+    sisa -= cicilan - bunga
+    if b in (1, 2, 12):
+        print(f"bulan {b:>2}: bunga {rp(bunga):>10}, pokok {rp(cicilan - bunga):>10}, sisa {rp(abs(sisa)):>13}")
+flat = P / n + P * 0.12 / 12
+print("kalau 12% itu bunga FLAT:", rp(flat), "  total bunga:", rp(flat * n - P))`,
+      keluaran: `cicilan per bulan: Rp1.066.185   total bunga: Rp794.226
+bulan  1: bunga  Rp120.000, pokok  Rp946.185, sisa  Rp11.053.815
+bulan  2: bunga  Rp110.538, pokok  Rp955.647, sisa  Rp10.098.167
+bulan 12: bunga   Rp10.556, pokok Rp1.055.629, sisa           Rp0
+kalau 12% itu bunga FLAT: Rp1.120.000   total bunga: Rp1.440.000`,
+      catatan: `Cicilannya sekitar **Rp1,07 juta** per bulan. Bagian bunganya mengecil setiap bulan, karena dihitung dari sisa pinjaman.
+
+**Baris terakhir penting saat membandingkan tawaran.** Bunga flat dihitung dari pinjaman awal sampai akhir, walaupun sebagian sudah dibayar. "12% flat" hampir dua kali lebih mahal daripada "12% efektif". Selalu tanyakan jenis bunganya, dan bandingkan **total yang dibayar**.`
+    },
+    {
+      petunjuk: 'Post-money = pre-money + dana. Bagian investor = dana ÷ post-money.',
+      jawab: `- **Post-money** = 900 + 300 = **Rp1.200 juta**
+- **Bagian investor** = 300 / 1.200 = **25%**
+- **Sisa pendiri** = **75%**
+
+**Kesalahan yang umum:** menghitung 300 / 900 = 33%. Uang yang masuk ikut menjadi milik usahanya, jadi penyebutnya adalah nilai **setelah** dana masuk.
+
+**Apakah pendirinya rugi?** Sebelumnya 100% dari usaha bernilai Rp900 juta. Sekarang 75% dari Rp1.200 juta, yaitu Rp900 juta juga. Nilainya sama, dan yang berkurang adalah **bagiannya dalam keputusan** dan dalam keuntungan mendatang.
+
+Kalau putaran berikutnya melepas 25% lagi, pendirinya memegang 75% × 75% = 56,25%.`
+    },
+    {
+      petunjuk: 'Untuk setiap usaha: apakah hasilnya tetap setiap bulan? Apakah bisa tumbuh sangat besar? Apakah harus mengembalikan uang?',
+      jawab: `| Kebutuhan | Yang cocok | Alasannya |
+|---|---|---|
+| Jasa fotokopi | tabungan sendiri, lalu KUR untuk mesin | penghasilannya rutin sehingga sanggup mencicil. Pertumbuhannya terbatas, jadi investor tidak tertarik |
+| Aplikasi yang ingin dipakai se-Indonesia | tabungan sampai ada pemakainya, lalu angel investor | butuh dana besar sebelum menghasilkan, dan bisa tumbuh cepat |
+| Prototipe alat riset | hibah atau lomba | belum menghasilkan apa pun, jadi tidak bisa mencicil. Hibah tidak harus dikembalikan |
+| Kaus angkatan | **uang muka dari pemesannya** | pembelinya sudah pasti. Tidak perlu modal dari siapa pun |
+
+Baris terakhir sering terlewat. Pesanan yang dibayar di muka adalah sumber dana paling murah: tanpa bunga, tanpa melepas kepemilikan, dan sekaligus membuktikan barangnya laku.
+
+**Pantangannya:** meminjam untuk sesuatu yang belum terbukti laku. Cicilannya tetap datang walaupun penjualannya tidak.`
+    },
+    {
+      petunjuk: 'Setelah dipangkas separuh, tanyakan untuk setiap barang: apa yang tidak bisa dimulai tanpanya?',
+      jawab: `**Contoh, jasa cetak foto antar ke kos:**
+
+| Kebutuhan | Rencana awal | Setelah dipangkas |
+|---|---|---|
+| Pencetak foto | Rp3.500.000 (baru) | Rp1.400.000 (bekas) |
+| Kertas dan tinta | Rp800.000 | Rp400.000 (untuk dua pekan) |
+| Aplikasi pemesanan | Rp2.000.000 | Rp0 (formulir dan chat) |
+| Kemasan bermerek | Rp600.000 | Rp100.000 (amplop polos dan stiker) |
+| Iklan | Rp500.000 | Rp200.000 |
+| Cadangan | Rp600.000 | Rp600.000 |
+| **Jumlah** | **Rp8.000.000** | **Rp2.700.000** |
+
+**Yang ditunda:** aplikasi, kemasan, dan pencetak baru. Ketiganya dibeli dari hasil penjualan, kalau memang ada.
+
+**Yang tidak dipangkas: cadangan.** Pencetak bekas lebih mungkin rusak, jadi cadangannya justru makin penting.
+
+Biasanya hasilnya lebih rendah daripada separuh. Itu menunjukkan berapa banyak dari rencana awal yang sebenarnya dibeli supaya terlihat seperti usaha sungguhan.`
+    },
+    {
+      petunjuk: 'Bayangkan tiga hal: kalian tidak sepakat, salah satunya berhenti, atau usahanya mendadak untung besar.',
+      jawab: `1. **Siapa yang memutuskan kalau suaranya sama kuat.** Bagi menurut bidang: yang satu memutuskan soal produk, dan yang lain soal uang. Atau tunjuk orang ketiga yang disetujui bersama.
+2. **Berapa jam sepekan masing-masing**, dan apa yang terjadi kalau tidak terpenuhi selama dua bulan.
+3. **Kepemilikan yang didapat bertahap** (*vesting*), misalnya selama empat tahun dengan masa tunggu satu tahun. Kalau salah satu berhenti di bulan ketiga, ia tidak membawa pergi separuh usahanya.
+4. **Uang:** siapa menyetor berapa, kapan mulai digaji, berapa yang disimpan di usaha, dan pengeluaran di atas berapa yang butuh persetujuan berdua.
+5. **Kalau ada yang keluar:** bagaimana bagiannya dinilai dan dibeli, dan milik siapa kode, akun, serta nama usahanya.
+
+**Tulis, tanggali, dan tanda tangani**, walaupun hanya dua halaman. Membahasnya terasa canggung justru karena kalian berteman, dan itulah alasannya dibahas sekarang.
+
+Lima puluh banding lima puluh bukan masalah. Yang menjadi masalah adalah lima puluh banding lima puluh **tanpa** nomor 1.`
+    }
   ]
 });
