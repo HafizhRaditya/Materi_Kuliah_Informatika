@@ -5690,3 +5690,458 @@ Dan cara paling mudah menjamin aturan itu: gambar pohon keputusan pendek-panjang
     'Sandikan teks itu dengan kode Huffman-mu lalu bongkar kembali, dan tunjukkan apa yang terjadi bila satu karakter ditaruh di simpul dalam.'
   ]
 });
+
+TOPICS.push({
+  id: 'matdis-inklusi-merpati',
+  judul: 'Koefisien Binomial, Inklusi-Eksklusi & Sarang Merpati',
+  kategori: 'matematika-diskrit',
+  tag: [
+    'binomial',
+    'segitiga Pascal',
+    'inklusi-eksklusi',
+    'sarang merpati',
+    'pigeonhole',
+    'kombinasi',
+    'irisan'
+  ],
+  ringkas: 'Tiga alat mencacah lanjutan: menjabarkan pangkat, menghitung gabungan tanpa ganda, dan membuktikan sesuatu pasti kembar.',
+  fungsi: `**Dalam grup 13 orang, pasti ada dua yang lahir di bulan yang sama. Kamu tahu itu tanpa bertanya kepada siapa pun.**
+
+Terpakai di:
+
+- **Hash table** — tabrakan pasti terjadi kalau kunci lebih banyak dari slotnya
+- **Kompresi** — tidak ada metode yang bisa memendekkan semua berkas
+- **Kueri dengan OR** — baris yang memenuhi dua syarat tidak boleh dihitung dua kali
+- **Peluang** — sebaran binomial memakai koefisien yang sama`,
+  feynman: {
+    inti: `**Inklusi-eksklusi.** Panitia mendata: 20 orang suka kopi, 15 suka teh. Totalnya bukan 35, karena yang suka keduanya terhitung dua kali. Kurangi sekali.
+
+**Sarang merpati.** Sepuluh merpati masuk ke sembilan kandang. Tidak peduli bagaimana mereka memilih, ada kandang yang berisi paling sedikit dua.
+
+**Binomial.** Kamu melempar koin empat kali. Ada berapa cara mendapat tepat dua gambar? Pilih dua lemparan dari empat, yaitu enam cara. Angka enam yang sama muncul saat (a + b) pangkat empat dijabarkan.`,
+    istilah: [
+      {
+        awam: 'yang terhitung dua kali',
+        teknis: 'irisan'
+      },
+      {
+        awam: 'kurangi, lalu tambah lagi',
+        teknis: 'inklusi-eksklusi'
+      },
+      {
+        awam: 'merpati lebih banyak dari kandang',
+        teknis: 'prinsip sarang merpati (pigeonhole)'
+      },
+      {
+        awam: 'memilih dua dari empat',
+        teknis: 'koefisien binomial C(4,2)'
+      },
+      {
+        awam: 'tumpukan angka yang dijumlahkan dari atasnya',
+        teknis: 'segitiga Pascal'
+      }
+    ],
+    uji: [
+      'Pada tiga himpunan, kenapa irisan ketiganya harus ditambahkan kembali?',
+      'Kenapa sarang merpati bisa membuktikan ada yang kembar tetapi tidak bisa menunjukkan yang mana?',
+      'Kenapa jumlah satu baris segitiga Pascal selalu pangkat dua?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung gabungan dua atau tiga himpunan, menjabarkan pangkat, dan menulis bukti dengan sarang merpati.',
+    alat: [
+      'Kertas dan diagram Venn',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar diagram Venn',
+        isi: 'Isi dari **irisan paling dalam** dulu.'
+      },
+      {
+        judul: 'Tulis rumusnya',
+        isi: 'Tambah yang tunggal, kurangi yang berdua, tambah yang bertiga.'
+      },
+      {
+        judul: 'Periksa dengan mencacah',
+        isi: 'Untuk angka kecil, hitung satu per satu.'
+      },
+      {
+        judul: 'Untuk sarang merpati, tentukan merpati dan kandangnya',
+        isi: 'Ini langkah tersulit. Setelah itu jawabannya langsung terlihat.'
+      }
+    ],
+    cek: [
+      'Kamu menghitung bilangan 1 sampai 100 yang habis dibagi 2, 3, atau 5, hasilnya 74',
+      'Kamu bisa menjabarkan (a + b)⁴ tanpa mengalikan satu per satu'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Teorema binomial**
+
+\`(a + b)ⁿ = jumlah dari C(n, k) aⁿ⁻ᵏ bᵏ, untuk k = 0 sampai n\`
+
+Contoh: (a + b)⁴ = a⁴ + 4a³b + 6a²b² + 4ab³ + b⁴.
+
+**Segitiga Pascal**
+
+Setiap angka adalah jumlah dua angka di atasnya: \`C(n, k) = C(n−1, k−1) + C(n−1, k)\`.
+
+Alasannya sederhana. Lihat satu orang tertentu. Ia **ikut** terpilih, jadi sisanya k−1 dari n−1. Atau ia **tidak ikut**, jadi k dari n−1.
+
+Jumlah satu baris adalah \`2ⁿ\`, karena itu banyaknya semua himpunan bagian.
+
+**Inklusi-eksklusi**
+
+Tulis n(A) untuk banyaknya anggota A.
+
+- Dua himpunan: \`n(A ∪ B) = n(A) + n(B) − n(A ∩ B)\`
+- Tiga himpunan: jumlahkan yang tunggal, kurangi ketiga irisan berdua, tambahkan irisan bertiga
+
+Kenapa ditambah lagi? Orang yang ada di ketiganya dihitung 3 kali, lalu dikurangi 3 kali. Hasilnya nol. Jadi harus ditambah sekali.
+
+**Prinsip sarang merpati**
+
+Kalau n benda ditaruh ke k kotak dan n > k, ada kotak yang berisi paling sedikit **dua**.
+
+Bentuk umumnya: ada kotak yang berisi paling sedikit **n/k dibulatkan ke atas**.
+
+Contoh: 100 orang dan 12 bulan. Ada bulan dengan paling sedikit 9 orang, karena 100/12 = 8,33 dibulatkan ke atas menjadi 9.
+
+**Contoh bukti**: di antara 5 bilangan bulat apa pun, ada dua yang selisihnya habis dibagi 4. Kotaknya adalah sisa pembagian dengan 4, yaitu 0, 1, 2, 3. Lima bilangan, empat kotak. Ada dua yang sisanya sama, jadi selisihnya habis dibagi 4.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `baris = [1]
+for n in range(7):
+    print(" ".join(f"{x:>2}" for x in baris).center(24).rstrip(), "  jumlah", sum(baris))
+    baris = [1] + [a + b for a, b in zip(baris, baris[1:])] + [1]`,
+      penjelasan: 'Baris berikutnya dibuat hanya dengan menjumlahkan tetangga. Tidak ada faktorial sama sekali, jadi angkanya tidak pernah membesar melebihi jawabannya.'
+    },
+    {
+      bahasa: 'python',
+      kode: `from itertools import product
+
+panjang = 4
+masukan = 2 ** panjang
+lebih_pendek = sum(2 ** i for i in range(panjang))
+print("berkas", panjang, "bit      :", masukan)
+print("semua yang lebih pendek:", lebih_pendek)`,
+      penjelasan: `Ada 16 berkas berukuran 4 bit, tetapi hanya 15 berkas yang lebih pendek. Menurut sarang merpati, mustahil memendekkan semuanya tanpa ada dua yang hasilnya sama.
+
+Karena itu setiap metode kompresi tanpa kehilangan **pasti** punya berkas yang tidak bisa dipendekkannya.`
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import combinations
+from math import comb
+
+# 1. Inklusi-eksklusi untuk banyak himpunan sekaligus
+def gabungan(himpunan):
+    total = 0
+    for r in range(1, len(himpunan) + 1):
+        tanda = 1 if r % 2 else -1
+        bagian = sum(len(set.intersection(*pilih)) for pilih in combinations(himpunan, r))
+        total += tanda * bagian
+        print(f"  {'+' if tanda > 0 else '-'} irisan {r} himpunan: {bagian}")
+    return total
+
+kelipatan = [{x for x in range(1, 101) if x % p == 0} for p in (2, 3, 5)]
+print("Habis dibagi 2, 3, atau 5 dari 1 sampai 100")
+print("  =", gabungan(kelipatan), "| dicacah langsung:", len(set.union(*kelipatan)))
+
+# 2. Penjabaran binomial
+def jabarkan(n):
+    return " + ".join(f"{comb(n, k)}a^{n - k}b^{k}" for k in range(n + 1))
+print("\n(a + b)^5 =", jabarkan(5))
+
+# 3. Sarang merpati: dari 5 bilangan, ada dua yang selisihnya kelipatan 4
+from random import Random
+acak, gagal = Random(7), 0
+for _ in range(10_000):
+    b = acak.sample(range(1000), 5)
+    if not any((x - y) % 4 == 0 for x, y in combinations(b, 2)): gagal += 1
+print("\n5 bilangan, 10000 percobaan, gagal:", gagal)
+gagal = sum(not any((x - y) % 4 == 0 for x, y in combinations(acak.sample(range(1000), 4), 2)) for _ in range(10_000))
+print("4 bilangan, 10000 percobaan, gagal:", gagal)`
+  },
+  output: `Habis dibagi 2, 3, atau 5 dari 1 sampai 100
+  + irisan 1 himpunan: 103
+  - irisan 2 himpunan: 32
+  + irisan 3 himpunan: 3
+  = 74 | dicacah langsung: 74
+
+(a + b)^5 = 1a^5b^0 + 5a^4b^1 + 10a^3b^2 + 10a^2b^3 + 5a^1b^4 + 1a^0b^5
+
+5 bilangan, 10000 percobaan, gagal: 0
+4 bilangan, 10000 percobaan, gagal: 936`,
+  proyek: [
+    {
+      nama: 'Pasti, bukan kebetulan (percobaan untuk catatan ini)',
+      isi: `Bagian ketiga contoh kode menguji klaim sarang merpati. Dengan **5** bilangan, tidak pernah gagal dalam 10.000 percobaan. Dengan **4** bilangan, kadang gagal, karena keempatnya bisa menempati empat kotak yang berbeda.
+
+Tetapi 10.000 percobaan bukan bukti. Buktinya tetap argumen kotaknya, dan argumen itu berlaku untuk bilangan apa pun.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghitung n(A ∪ B) sebagai n(A) + n(B).',
+      kenapa: 'Anggota irisannya terhitung dua kali.',
+      benar: 'Kurangi irisannya sekali. Penjumlahan biasa hanya berlaku kalau irisannya kosong.'
+    },
+    {
+      salah: 'Lupa menambahkan kembali irisan tiga himpunan.',
+      kenapa: 'Anggotanya sudah ditambah tiga kali dan dikurangi tiga kali, jadi hilang.',
+      benar: 'Ingat tandanya berselang-seling: tambah, kurang, tambah.'
+    },
+    {
+      salah: 'Menyimpulkan setiap kotak berisi paling sedikit dua.',
+      kenapa: 'Prinsipnya hanya menjamin **ada satu** kotak seperti itu. Kotak lain bisa kosong.',
+      benar: 'Tulis "terdapat paling sedikit satu kotak yang ...".'
+    }
+  ],
+  analogi: `Daftar hadir dua acara.
+
+Kamu menggabungkan daftar hadir seminar dan lomba untuk memesan makan siang. Kalau langsung dijumlah, orang yang ikut dua acara mendapat dua kotak nasi. Coret satu. Itu **inklusi-eksklusi**. Lalu kursinya hanya 40 sedangkan orangnya 41. Tanpa melihat ruangannya pun kamu tahu ada yang berbagi kursi. Itu **sarang merpati**.`,
+  latihan: [
+    'Dari 50 mahasiswa, 30 bisa Python, 25 bisa Java, dan 12 bisa keduanya. Berapa yang tidak bisa keduanya?',
+    'Berapa bilangan 1 sampai 1000 yang habis dibagi 4 atau 6? Perhatikan irisannya.',
+    'Jabarkan (2x − 1)⁴ dengan teorema binomial.',
+    'Buktikan: di antara 8 orang, ada dua yang lahir di hari yang sama dalam seminggu.',
+    'Paling sedikit berapa orang yang dibutuhkan supaya pasti ada 5 orang dengan bulan lahir yang sama?'
+  ]
+});
+
+TOPICS.push({
+  id: 'matdis-urutan-parsial',
+  judul: 'Relasi Urutan Parsial, Diagram Hasse & Fungsi Pembangkit',
+  kategori: 'matematika-diskrit',
+  tag: [
+    'poset',
+    'urutan parsial',
+    'diagram Hasse',
+    'latis',
+    'maksimal',
+    'minimal',
+    'fungsi pembangkit',
+    'urutan topologis'
+  ],
+  ringkas: 'Mengurutkan hal yang tidak semuanya bisa dibandingkan, dan menghitung cara memilih dengan mengalikan polinom.',
+  fungsi: `**Kaus kaki sebelum sepatu. Tetapi kaus kaki dan topi? Tidak ada yang harus lebih dulu.**
+
+Terpakai di:
+
+- **Prasyarat mata kuliah** — sebagian berurutan, sebagian bebas
+- **Pemasangan paket** — pustaka yang dibutuhkan dipasang lebih dulu
+- **Hak akses** — himpunan izin yang satu termuat di himpunan yang lain
+- **Menghitung cara membayar** — dengan pecahan uang tertentu, lewat fungsi pembangkit`,
+  feynman: {
+    inti: `Kamu berpakaian. Ada aturan: kaus kaki sebelum sepatu, kemeja sebelum jaket. Tetapi antara sepatu dan jaket tidak ada aturan.
+
+Itu **urutan parsial**: sebagian pasangan bisa dibandingkan, sebagian tidak. Bandingkan dengan bilangan. Dua bilangan apa pun selalu bisa dibandingkan. Itu **urutan total**.
+
+Menggambarnya mudah. Taruh yang lebih dulu di bawah, yang belakangan di atas, lalu tarik garis. Garis yang sudah jelas dari garis lain tidak perlu digambar. Gambarnya disebut **diagram Hasse**.`,
+    istilah: [
+      {
+        awam: 'kaus kaki sebelum sepatu',
+        teknis: 'a ≤ b'
+      },
+      {
+        awam: 'tidak ada aturan di antara keduanya',
+        teknis: 'tidak terbandingkan'
+      },
+      {
+        awam: 'gambar tanpa garis yang mubazir',
+        teknis: 'diagram Hasse'
+      },
+      {
+        awam: 'tidak ada yang di atasnya',
+        teknis: 'maksimal'
+      },
+      {
+        awam: 'satu yang di atas semuanya',
+        teknis: 'terbesar (maksimum)'
+      }
+    ],
+    uji: [
+      'Kenapa "habis membagi" adalah urutan parsial, tetapi "lebih kecil dari" yang ketat bukan?',
+      'Apa bedanya maksimal dan terbesar?',
+      'Garis mana yang boleh dihapus dari diagram Hasse?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memeriksa apakah sebuah relasi urutan parsial, menggambar diagram Hasse, dan membaca unsur maksimal serta minimalnya.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Periksa refleksif',
+        isi: 'Setiap unsur berelasi dengan dirinya sendiri.'
+      },
+      {
+        judul: 'Periksa antisimetris',
+        isi: 'Kalau a ≤ b dan b ≤ a, keduanya harus unsur yang sama.'
+      },
+      {
+        judul: 'Periksa transitif',
+        isi: 'Kalau a ≤ b dan b ≤ c, maka a ≤ c.'
+      },
+      {
+        judul: 'Gambar, lalu hapus yang mubazir',
+        isi: 'Buang panah ke diri sendiri dan panah yang bisa dilalui lewat unsur lain.'
+      },
+      {
+        judul: 'Cari puncak dan dasarnya',
+        isi: 'Tidak punya garis ke atas: maksimal. Tidak punya garis ke bawah: minimal.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menggambar diagram Hasse dari pembagi 12',
+      'Kamu bisa memberi contoh poset dengan dua unsur maksimal'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Syaratnya**
+
+Relasi disebut **urutan parsial** kalau refleksif, antisimetris, dan transitif. Himpunan beserta relasinya disebut **poset**.
+
+Contoh yang sering dipakai:
+
+- \`≤\` pada bilangan, dan ini juga urutan total
+- "habis membagi" pada bilangan positif
+- \`⊆\` pada kumpulan himpunan
+
+**Diagram Hasse untuk pembagi 12**
+
+Unsurnya 1, 2, 3, 4, 6, 12. Garisnya: 1–2, 1–3, 2–4, 2–6, 3–6, 4–12, 6–12.
+
+Garis 1–4 tidak digambar karena sudah tersirat lewat 2. Antara 2 dan 3 tidak ada garis, karena tidak saling membagi.
+
+**Maksimal tidak sama dengan terbesar**
+
+| Istilah | Arti |
+|---|---|
+| Maksimal | tidak ada yang di atasnya, dan boleh lebih dari satu |
+| Terbesar | berada di atas **semua** unsur, dan paling banyak satu |
+| Batas atas terkecil | unsur terendah yang berada di atas keduanya |
+| Batas bawah terbesar | unsur tertinggi yang berada di bawah keduanya |
+
+Kalau setiap pasangan punya batas atas terkecil dan batas bawah terbesar, posetnya disebut **latis** (*lattice*). Pada relasi habis membagi, keduanya adalah **KPK** dan **FPB**.
+
+**Menyusun menjadi satu baris**
+
+Setiap poset yang berhingga bisa dijadikan urutan total tanpa melanggar aturannya. Caranya: ambil satu unsur minimal, keluarkan, ulangi. Itulah **pengurutan topologis**.
+
+**Fungsi pembangkit**
+
+Simpan sebuah deret sebagai koefisien polinom. Pangkat x mencatat **jumlahnya**, koefisien mencatat **banyak caranya**.
+
+Contoh: koin 1 boleh dipakai 0 sampai 2 kali, dan koin 2 boleh 0 sampai 1 kali.
+
+\`(1 + x + x²)(1 + x²) = 1 + x + 2x² + x³ + x⁴\`
+
+Koefisien x² adalah 2. Jadi ada dua cara membayar 2: dua koin 1, atau satu koin 2. Mengalikan polinom sama dengan mencoba semua gabungan sekaligus.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def periksa(S, r):
+    refleksif = all(r(a, a) for a in S)
+    antisimetris = all(a == b for a in S for b in S if r(a, b) and r(b, a))
+    transitif = all(r(a, c) for a in S for b in S for c in S if r(a, b) and r(b, c))
+    return refleksif, antisimetris, transitif
+
+S = [1, 2, 3, 4, 6, 12]
+print("habis membagi :", periksa(S, lambda a, b: b % a == 0))
+print("lebih kecil   :", periksa(S, lambda a, b: a < b))
+print("paritas sama  :", periksa(S, lambda a, b: a % 2 == b % 2))`,
+      penjelasan: `Urutannya refleksif, antisimetris, transitif. Hanya baris pertama yang memenuhi ketiganya.
+
+Baris ketiga gagal di antisimetris, karena 2 dan 4 saling berelasi padahal berbeda. Relasi seperti itu namanya **ekuivalensi**.`
+    }
+  ],
+  kode: {
+    python: `from math import gcd, lcm
+
+def hasse(S, le):
+    kurang = {(a, b) for a in S for b in S if a != b and le(a, b)}
+    return sorted((a, b) for a, b in kurang if not any((a, c) in kurang and (c, b) in kurang for c in S))
+
+def ujung(S, garis):
+    return [a for a in S if all(x != a for x, _ in garis)], [a for a in S if all(y != a for _, y in garis)]
+
+bagi = lambda a, b: b % a == 0
+for S in ([1, 2, 3, 4, 6, 12], [2, 3, 4, 6, 8, 9]):
+    garis = hasse(S, bagi)
+    atas, bawah = ujung(S, garis)
+    print(S)
+    print("  garis   :", " ".join(f"{a}-{b}" for a, b in garis))
+    print("  maksimal:", atas, " minimal:", bawah)
+print("Batas untuk 4 dan 6: bawah", gcd(4, 6), " atas", lcm(4, 6))
+
+# Urutan pengambilan mata kuliah
+prasyarat = {"Struktur Data": {"Algoritma"}, "Basis Data II": {"Basis Data I"}, "AI": {"Struktur Data", "Statistika"},
+             "Algoritma": set(), "Basis Data I": set(), "Statistika": set()}
+sisa, semester = dict(prasyarat), 1
+while sisa:
+    siap = sorted(m for m, p in sisa.items() if not p & sisa.keys())
+    print(f"Tahap {semester}: {', '.join(siap)}")
+    for m in siap: del sisa[m]
+    semester += 1
+
+# Fungsi pembangkit: banyak cara membayar dengan pecahan 1, 2, 5 tanpa batas jumlah
+def cara(pecahan, sampai):
+    koef = [1] + [0] * sampai
+    for p in pecahan:
+        for i in range(p, sampai + 1): koef[i] += koef[i - p]
+    return koef
+print("Cara membayar 0 sampai 10:", cara((1, 2, 5), 10))`
+  },
+  output: `[1, 2, 3, 4, 6, 12]
+  garis   : 1-2 1-3 2-4 2-6 3-6 4-12 6-12
+  maksimal: [12]  minimal: [1]
+[2, 3, 4, 6, 8, 9]
+  garis   : 2-4 2-6 3-6 3-9 4-8
+  maksimal: [6, 8, 9]  minimal: [2, 3]
+Batas untuk 4 dan 6: bawah 2  atas 12
+Tahap 1: Algoritma, Basis Data I, Statistika
+Tahap 2: Basis Data II, Struktur Data
+Tahap 3: AI
+Cara membayar 0 sampai 10: [1, 1, 2, 2, 3, 4, 5, 6, 7, 8, 10]`,
+  proyek: [
+    {
+      nama: 'Menyusun rencana studi (percobaan untuk catatan ini)',
+      isi: `Prasyarat mata kuliah adalah poset. Contoh kode mengambil semua yang tidak punya prasyarat tersisa, lalu mengulang. Hasilnya bukan satu baris, melainkan **tahap**: semua mata kuliah di satu tahap boleh diambil bersamaan.
+
+Peta belajar di situs ini memakai gagasan yang sama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyamakan maksimal dengan terbesar.',
+      kenapa: 'Pada {2, 3, 4, 6, 8, 9}, unsur 6, 8, dan 9 semuanya maksimal, tetapi tidak ada yang terbesar.',
+      benar: 'Terbesar harus berada di atas **semua** unsur.'
+    },
+    {
+      salah: 'Mengira antisimetris berarti tidak simetris.',
+      kenapa: 'Relasi `=` simetris sekaligus antisimetris.',
+      benar: 'Periksa definisinya: kalau berlaku dua arah, unsurnya harus sama.'
+    },
+    {
+      salah: 'Menggambar semua panah di diagram Hasse.',
+      kenapa: 'Gambarnya penuh dan urutannya sulit dibaca.',
+      benar: 'Gambar hanya hubungan yang tidak melewati unsur lain.'
+    }
+  ],
+  analogi: `Silsilah keluarga.
+
+Kakek di atas ayah, ayah di atas anak. Kamu tidak perlu menarik garis dari kakek ke cucu, karena sudah jelas. Dua sepupu tidak saling di atas. **Maksimal** adalah siapa pun yang orang tuanya tidak tercatat, dan jumlahnya bisa beberapa. **Terbesar** hanya ada kalau semua orang turun dari satu leluhur yang sama.`,
+  latihan: [
+    'Gambar diagram Hasse untuk pembagi 30. Berapa garisnya?',
+    'Tentukan unsur maksimal dan minimal dari {2, 4, 5, 10, 12, 20, 25} dengan relasi habis membagi.',
+    'Apakah `⊆` pada semua himpunan bagian {a, b} urutan total? Jelaskan.',
+    'Berikan dua urutan total berbeda yang mematuhi: A sebelum C, B sebelum C, C sebelum D.',
+    'Dengan fungsi pembangkit, berapa cara membayar 6 memakai koin 1, 2, dan 5 tanpa batas jumlah?'
+  ]
+});

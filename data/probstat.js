@@ -3196,3 +3196,232 @@ Satu-satunya cara memastikan kopi tidak berpengaruh pada kemacetan: minum kopi d
     'Rancang percobaan dengan pengacakan untuk menguji apakah fitur pengingat tugas di aplikasi kampus benar-benar menaikkan jumlah tugas yang dikumpulkan tepat waktu.'
   ]
 });
+
+TOPICS.push({
+  id: 'probstat-selang-kai',
+  judul: 'Selang Kepercayaan & Uji Kai-Kuadrat',
+  kategori: 'probstat',
+  tag: [
+    'selang kepercayaan',
+    'confidence interval',
+    'kai-kuadrat',
+    'chi-square',
+    'margin galat',
+    'ukuran sampel',
+    'uji kebebasan'
+  ],
+  ringkas: 'Melaporkan taksiran beserta ketidakpastiannya, dan menguji apakah dua kategori saling berhubungan.',
+  fungsi: `**"54 persen pengguna suka fitur baru." Dari berapa orang? Tanpa itu, angkanya belum bisa dipakai.**
+
+Terpakai di:
+
+- **Survei dan jajak pendapat** — angka selalu disertai margin galat
+- **Uji A/B** — melihat seberapa besar bedanya, bukan hanya ada atau tidak
+- **Skripsi** — uji kai-kuadrat untuk data kategori dari kuesioner
+- **Pengukuran kinerja** — waktu respons 120 ms ± 8 ms`,
+  feynman: {
+    inti: `Kamu mencicipi sesendok sup untuk menilai sepanci.
+
+Kamu tidak berkata "garamnya tepat 7". Kamu berkata "sekitar 6 sampai 8". Makin banyak sendok yang kamu cicipi, makin sempit rentangnya. Itu **selang kepercayaan**.
+
+Sekarang pertanyaan lain. Apakah laki-laki dan perempuan memilih menu yang berbeda? Hitung dulu: kalau **tidak ada** hubungannya, seharusnya berapa orang di setiap kotak? Bandingkan dengan kenyataannya. Kalau bedanya terlalu besar untuk disebut kebetulan, ada hubungannya. Itu **uji kai-kuadrat**.`,
+    istilah: [
+      {
+        awam: 'sekitar 6 sampai 8',
+        teknis: 'selang kepercayaan'
+      },
+      {
+        awam: 'setengah lebar rentangnya',
+        teknis: 'margin galat'
+      },
+      {
+        awam: 'seharusnya berapa orang',
+        teknis: 'frekuensi harapan'
+      },
+      {
+        awam: 'yang benar-benar dihitung',
+        teknis: 'frekuensi teramati'
+      },
+      {
+        awam: 'terlalu besar untuk disebut kebetulan',
+        teknis: 'melewati nilai kritis'
+      }
+    ],
+    uji: [
+      'Apa arti 95 persen pada selang kepercayaan 95 persen?',
+      'Kenapa sampel harus empat kali lipat supaya selangnya setengah?',
+      'Kenapa hubungan yang ditemukan kai-kuadrat belum tentu sebab-akibat?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung selang kepercayaan untuk rata-rata dan proporsi, serta menjalankan uji kebebasan kai-kuadrat dari tabel.',
+    alat: [
+      'Kalkulator',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung taksirannya',
+        isi: 'Rata-rata atau proporsi dari sampel.'
+      },
+      {
+        judul: 'Hitung galat bakunya',
+        isi: 'Simpangan baku dibagi akar n.'
+      },
+      {
+        judul: 'Kalikan dengan nilai kritis',
+        isi: 'Untuk 95 persen: 1,96 kalau sampelnya besar, atau nilai t kalau kecil.'
+      },
+      {
+        judul: 'Untuk tabel, hitung frekuensi harapan',
+        isi: 'Total baris × total kolom / total semua.'
+      },
+      {
+        judul: 'Jumlahkan selisihnya',
+        isi: '(teramati − harapan)² / harapan, untuk setiap kotak.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menghitung margin galat 54 persen dari 400 orang',
+      'Kamu bisa menentukan derajat bebas tabel 2 × 3'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Selang kepercayaan untuk rata-rata**
+
+\`rata-rata ± t × s / √n\`
+
+Nilai t bergantung pada derajat bebas, yaitu n − 1. Untuk n = 10, t-nya 2,262. Makin besar n, makin dekat ke 1,96.
+
+**Selang kepercayaan untuk proporsi**
+
+\`p ± 1,96 × √(p(1 − p) / n)\`
+
+Contoh: 54 persen dari 400 orang. Galat bakunya √(0,54 × 0,46 / 400) = 0,0249. Marginnya 4,9 persen. Selangnya **49,1 sampai 58,9 persen**. Jadi kamu belum bisa berkata "mayoritas suka", karena selangnya masih memuat angka di bawah 50.
+
+Rumus ini kasar kalau n kecil atau p dekat 0 atau 1. Untuk keadaan itu pakai selang **Wilson**.
+
+**Arti 95 persen yang benar**
+
+Kalau penelitiannya diulang ratusan kali, sekitar 95 persen selang yang dihasilkan akan memuat nilai sebenarnya. Artinya **bukan** "peluang 95 persen nilai sebenarnya ada di selang yang ini".
+
+**Uji kai-kuadrat untuk kebebasan**
+
+- H₀: kedua kategori tidak berhubungan
+- Frekuensi harapan: \`E = total baris × total kolom / total semua\`
+- Statistik: \`χ² = jumlah dari (O − E)² / E\`
+- Derajat bebas: \`(baris − 1) × (kolom − 1)\`
+
+| Derajat bebas | Nilai kritis 5 persen |
+|---|---|
+| 1 | 3,841 |
+| 2 | 5,991 |
+| 3 | 7,815 |
+| 4 | 9,488 |
+
+Kalau χ² melebihi nilai kritisnya, H₀ ditolak.
+
+**Syaratnya**
+
+- Isinya **jumlah orang**, bukan persen
+- Satu orang hanya masuk satu kotak
+- Frekuensi harapan di setiap kotak sebaiknya paling sedikit 5. Kalau kurang, gabungkan kategori atau pakai uji eksak Fisher`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from math import sqrt
+
+p = 0.54
+for n in (100, 400, 1600, 6400):
+    m = 1.96 * sqrt(p * (1 - p) / n)
+    print(f"n = {n:>4}: {p - m:.1%} sampai {p + m:.1%}  (margin {m:.1%})")`,
+      penjelasan: `Setiap kali sampelnya empat kali lipat, marginnya tinggal setengah. Akar di rumusnya yang menyebabkan itu.
+
+Baru pada n = 1600 seluruh selangnya berada di atas 50 persen.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import sqrt
+from random import Random
+from statistics import mean, stdev
+
+# 1. Waktu respons dari 10 pengukuran (ms), t untuk derajat bebas 9 = 2,262
+ukur = [118, 124, 131, 109, 122, 127, 115, 120, 134, 110]
+m, galat = mean(ukur), 2.262 * stdev(ukur) / sqrt(len(ukur))
+print(f"Rata-rata {m:.1f} ms, selang 95%: {m - galat:.1f} sampai {m + galat:.1f} ms")
+
+# 2. Apa arti 95%? Ulangi survei 10000 kali, nilai sebenarnya 0,54
+acak, kena = Random(1), 0
+for _ in range(10_000):
+    p = sum(acak.random() < 0.54 for _ in range(400)) / 400
+    margin = 1.96 * sqrt(p * (1 - p) / 400)
+    kena += p - margin <= 0.54 <= p + margin
+print(f"Selang yang memuat nilai sebenarnya: {kena / 100:.1f}%")
+
+# 3. Kai-kuadrat: apakah pilihan tema berhubungan dengan perangkat?
+KRITIS = {1: 3.841, 2: 5.991, 3: 7.815, 4: 9.488}
+def kai(tabel):
+    baris, kolom = [sum(b) for b in tabel], [sum(k) for k in zip(*tabel)]
+    total, chi = sum(baris), 0
+    for i, b in enumerate(tabel):
+        harapan = [baris[i] * k / total for k in kolom]
+        print("  teramati", b, " harapan", [round(h, 1) for h in harapan])
+        chi += sum((o - h) ** 2 / h for o, h in zip(b, harapan))
+    db = (len(baris) - 1) * (len(kolom) - 1)
+    print(f"  kai-kuadrat {chi:.2f}, derajat bebas {db}, batas {KRITIS[db]} ->", "ada hubungan" if chi > KRITIS[db] else "belum terbukti")
+    return sqrt(chi / (total * (min(len(baris), len(kolom)) - 1)))
+
+print("\nPonsel dan laptop; tema terang, gelap, otomatis")
+v = kai([[40, 75, 35], [55, 30, 15]])
+print(f"  kekuatan hubungan (Cramer V): {v:.2f}")
+print("Tabel yang sama, sepersepuluh orangnya")
+kai([[4, 8, 4], [6, 3, 1]])`
+  },
+  output: `Rata-rata 121.0 ms, selang 95%: 115.0 sampai 127.0 ms
+Selang yang memuat nilai sebenarnya: 95.0%
+
+Ponsel dan laptop; tema terang, gelap, otomatis
+  teramati [40, 75, 35]  harapan [57.0, 63.0, 30.0]
+  teramati [55, 30, 15]  harapan [38.0, 42.0, 20.0]
+  kai-kuadrat 20.47, derajat bebas 2, batas 5.991 -> ada hubungan
+  kekuatan hubungan (Cramer V): 0.29
+Tabel yang sama, sepersepuluh orangnya
+  teramati [4, 8, 4]  harapan [6.2, 6.8, 3.1]
+  teramati [6, 3, 1]  harapan [3.8, 4.2, 1.9]
+  kai-kuadrat 3.26, derajat bebas 2, batas 5.991 -> belum terbukti`,
+  proyek: [
+    {
+      nama: 'Membaca hasil kuesioner (percobaan untuk catatan ini)',
+      isi: `Dua tabel di contoh kode punya pola yang mirip. Yang pertama dari 250 orang, yang kedua hanya dari 26 orang. Yang pertama menunjukkan hubungan, yang kedua belum terbukti.
+
+"Belum terbukti" tidak sama dengan "tidak ada hubungan". Datanya hanya terlalu sedikit. Selain itu, beberapa frekuensi harapan di tabel kedua kurang dari 5, jadi ujinya sendiri sudah tidak layak dipakai.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memasukkan persen ke tabel kai-kuadrat.',
+      kenapa: 'Statistiknya bergantung pada jumlah orang. 60 persen dari 10 orang berbeda bobotnya dengan 60 persen dari 1000.',
+      benar: 'Selalu masukkan **banyaknya**, bukan persennya.'
+    },
+    {
+      salah: 'Berkata "ada peluang 95 persen nilainya di antara 49 dan 59".',
+      kenapa: 'Nilai sebenarnya tetap. Yang berubah-ubah adalah selangnya.',
+      benar: 'Katakan "dengan cara ini, 95 persen selang akan memuat nilai sebenarnya".'
+    },
+    {
+      salah: 'Menyimpulkan sebab-akibat dari kai-kuadrat.',
+      kenapa: 'Bisa ada faktor ketiga, misalnya umur, yang memengaruhi keduanya.',
+      benar: 'Tulis "berhubungan". Sebab-akibat membutuhkan percobaan terkendali.'
+    }
+  ],
+  analogi: `Menebak jumlah permen di stoples.
+
+"Tepat 312" terdengar pintar, tetapi hampir pasti salah. "Antara 280 dan 340" lebih jujur dan lebih berguna. Dan kalau permen merahnya jauh lebih banyak daripada yang seharusnya dari campuran yang rata, kamu curiga ada yang memilih-milih saat mengisinya. Itulah **kai-kuadrat**.`,
+  latihan: [
+    'Dari 200 pengguna, 130 menyelesaikan pendaftaran. Hitung selang kepercayaan 95 persennya.',
+    'Berapa responden yang dibutuhkan supaya margin galatnya 5 persen, dengan anggapan p = 0,5?',
+    'Hitung frekuensi harapan dan χ² untuk tabel [[30, 20], [20, 30]]. Apakah ada hubungan pada taraf 5 persen?',
+    'Berapa derajat bebas tabel 3 × 4?',
+    'Dua versi halaman punya selang konversi 4 sampai 6 persen dan 5 sampai 8 persen. Bolehkah kamu langsung menyebut versi kedua lebih baik? Jelaskan.'
+  ]
+});

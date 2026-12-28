@@ -5375,3 +5375,288 @@ Kalau penulisan data tidak dihentikan di langkah 3, pesanan yang masuk ke server
     }
   ]
 });
+
+TOPICS.push({
+  id: 'jarkom-tcp-udp',
+  judul: 'TCP & UDP: Jendela, Pengiriman Ulang & Kendali Kemacetan',
+  kategori: 'jaringan-komputer',
+  tag: [
+    'TCP',
+    'UDP',
+    'jendela geser',
+    'kendali aliran',
+    'kendali kemacetan',
+    'slow start',
+    'AIMD',
+    'RTO',
+    'port',
+    'soket'
+  ],
+  ringkas: 'Bagaimana TCP mengirim cepat tanpa membanjiri penerima maupun jaringannya, dan kapan UDP lebih tepat.',
+  fungsi: `**Tidak ada yang memberi tahu TCP seberapa cepat jaringannya. Ia harus menebak, lalu memperbaiki tebakannya terus-menerus.**
+
+Terpakai di:
+
+- **Mengunduh berkas** — kecepatannya naik perlahan di detik-detik pertama karena slow start
+- **Permainan daring dan panggilan video** — memilih UDP, karena data yang terlambat sudah tidak berguna
+- **DNS** — satu pertanyaan, satu jawaban, biasanya lewat UDP
+- **HTTP/3** — berjalan di atas QUIC, dan QUIC memakai UDP`,
+  feynman: {
+    inti: `Kamu mengirim kardus lewat jalan yang tidak kamu kenal, ke gudang yang tidak kamu lihat.
+
+Ada dua hal yang bisa penuh. **Gudangnya** bisa penuh, dan penjaganya akan memberi tahu sisa tempatnya. **Jalannya** bisa macet, dan tidak ada yang memberi tahu. Kamu hanya tahu karena ada kardus yang tidak pernah sampai.
+
+Jadi kamu mulai dengan sedikit. Kalau semua sampai, kirim lebih banyak. Begitu ada yang hilang, kurangi. Lalu naik lagi pelan-pelan.`,
+    istilah: [
+      {
+        awam: 'sisa tempat di gudang',
+        teknis: 'jendela penerima (rwnd)'
+      },
+      {
+        awam: 'batas dugaanmu tentang jalannya',
+        teknis: 'jendela kemacetan (cwnd)'
+      },
+      {
+        awam: 'mulai sedikit lalu berlipat',
+        teknis: 'slow start'
+      },
+      {
+        awam: 'naik pelan, turun setengah',
+        teknis: 'AIMD'
+      },
+      {
+        awam: 'kartu "sudah sampai nomor sekian"',
+        teknis: 'ACK kumulatif'
+      }
+    ],
+    uji: [
+      'Apa bedanya gudang yang penuh dan jalan yang macet bagi pengirim?',
+      'Kenapa tiga ACK kembar dianggap lebih ringan daripada habis waktu?',
+      'Kenapa panggilan video tidak meminta ulang gambar yang hilang?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung laju maksimum dari ukuran jendela, menggambar grafik cwnd, dan memilih TCP atau UDP.',
+    alat: [
+      'Kertas berpetak',
+      'Python 3',
+      'Wireshark, kalau ingin melihat aslinya'
+    ],
+    langkah: [
+      {
+        judul: 'Kenali portnya',
+        isi: 'Alamat IP menunjuk mesin, port menunjuk programnya.'
+      },
+      {
+        judul: 'Hitung jendela yang berlaku',
+        isi: 'Ambil yang terkecil dari rwnd dan cwnd.'
+      },
+      {
+        judul: 'Bagi dengan waktu bolak-balik',
+        isi: 'Hasilnya laju tertinggi yang mungkin.'
+      },
+      {
+        judul: 'Gambar cwnd per putaran',
+        isi: 'Berlipat dua sampai ambang, lalu tambah satu.'
+      },
+      {
+        judul: 'Tandai kejadian hilang',
+        isi: 'Tiga ACK kembar: turun setengah. Habis waktu: kembali ke satu.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menghitung laju dari jendela 64 KB dan RTT 100 ms',
+      'Kamu bisa menggambar cwnd untuk 10 putaran'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Dua protokol di lapisan transport**
+
+| | TCP | UDP |
+|---|---|---|
+| Sambungan | dibuka dulu dengan jabat tangan tiga langkah | langsung kirim |
+| Urutan dan kelengkapan | dijamin | tidak dijamin |
+| Kendali aliran dan kemacetan | ada | tidak ada |
+| Kepala paket | paling sedikit 20 byte | 8 byte |
+| Cocok untuk | web, surel, berkas | DNS, suara, permainan |
+
+**Nomor urut dan ACK**
+
+TCP memberi nomor pada setiap **byte**. \`ACK 5000\` berarti "semua sebelum byte 5000 sudah kuterima, kirim mulai dari 5000". Karena bersifat kumulatif, satu ACK yang hilang tidak masalah asalkan ACK berikutnya sampai.
+
+**Jendela geser**
+
+Kalau pengirim menunggu ACK untuk setiap paket, jalurnya lebih banyak menganggur. Dengan jendela, pengirim boleh punya beberapa paket yang belum dijawab sekaligus.
+
+\`laju maksimum = jendela / RTT\`
+
+Jendela 65.535 byte dengan RTT 100 ms hanya memberi sekitar **5,2 Mbps**, walaupun kabelnya 1 Gbps. Karena itu ada opsi *window scaling*.
+
+**Kendali aliran: menjaga penerima**
+
+Penerima menulis sisa penyangganya di setiap ACK (\`rwnd\`). Kalau rwnd = 0, pengirim berhenti dan sesekali mengintip.
+
+**Kendali kemacetan: menjaga jaringan**
+
+Yang boleh dikirim adalah **min(rwnd, cwnd)**. Pada TCP Reno:
+
+- **Slow start**: cwnd berlipat dua setiap RTT, sampai mencapai ambang \`ssthresh\`
+- **Congestion avoidance**: setelah itu tambah 1 segmen setiap RTT
+- **Tiga ACK kembar**: ssthresh = cwnd / 2, lalu cwnd = ssthresh. Paketnya langsung dikirim ulang
+- **Habis waktu**: ssthresh = cwnd / 2, lalu cwnd = 1
+
+Tiga ACK kembar berarti paket sesudahnya masih sampai, jadi jalannya belum lumpuh. Habis waktu berarti tidak ada kabar sama sekali.
+
+Linux kini memakai **CUBIC** sebagai bawaan. Bentuk naiknya berbeda, tetapi gagasannya sama: naik sampai ada tanda macet, lalu mundur.
+
+**Kapan mengirim ulang?**
+
+RTO dihitung dari rata-rata RTT ditambah empat kali simpangannya. Terlalu pendek menyebabkan kiriman ganda. Terlalu panjang membuatnya lama menganggur.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def laju_mbps(jendela_byte, rtt_ms):
+    return jendela_byte * 8 / (rtt_ms / 1000) / 1e6
+
+for rtt in (1, 20, 100, 250):
+    print(f"RTT {rtt:>3} ms: {laju_mbps(65535, rtt):7.1f} Mbps")`,
+      penjelasan: 'Jendelanya sama, tetapi lajunya turun seiring jarak. Itu sebabnya server di benua lain terasa lambat walaupun internetmu cepat, dan kenapa CDN menaruh salinan di dekatmu.'
+    },
+    {
+      bahasa: 'python',
+      kode: `srtt, simpangan = 100.0, 10.0
+for rtt in (102, 98, 180, 175, 101):
+    simpangan = 0.75 * simpangan + 0.25 * abs(srtt - rtt)
+    srtt = 0.875 * srtt + 0.125 * rtt
+    print(f"RTT {rtt:>3}  rata-rata {srtt:6.1f}  RTO {srtt + 4 * simpangan:6.1f} ms")`,
+      penjelasan: `Satu lonjakan ke 180 langsung menaikkan RTO dengan tajam, karena simpangannya membesar. TCP menjadi lebih sabar justru saat jaringannya tidak menentu.
+
+RFC 6298 juga menyarankan RTO paling kecil 1 detik. Batas itu tidak dipakai di contoh ini supaya perubahannya terlihat.`
+    }
+  ],
+  kode: {
+    python: String.raw`def reno(putaran, kejadian, ssthresh=16):
+    cwnd, riwayat = 1, []
+    for r in range(1, putaran + 1):
+        k = kejadian.get(r, "")
+        fase = "slow start" if cwnd < ssthresh else "avoidance"
+        riwayat.append((r, cwnd, ssthresh, fase, k))
+        if k == "3 ACK kembar":
+            ssthresh = max(cwnd // 2, 2)
+            cwnd = ssthresh
+        elif k == "habis waktu":
+            ssthresh = max(cwnd // 2, 2)
+            cwnd = 1
+        elif cwnd < ssthresh:
+            cwnd = min(cwnd * 2, ssthresh)
+        else:
+            cwnd += 1
+    return riwayat
+
+hasil = reno(20, {9: "3 ACK kembar", 14: "habis waktu"})
+print("RTT  cwnd  ambang  fase")
+for r, c, s, fase, k in hasil:
+    print(f"{r:>3}  {c:>4}  {s:>6}  {fase:<11}{'#' * c} {k}")
+
+total = sum(c for _, c, *_ in hasil)
+print(f"\nTerkirim {total} segmen x 1460 byte = {total * 1460 / 1000:.0f} KB dalam 20 RTT")
+print(f"Laju rata-rata pada RTT 50 ms: {total * 1460 * 8 / (20 * 0.05) / 1e6:.2f} Mbps")`
+  },
+  output: `RTT  cwnd  ambang  fase
+  1     1      16  slow start # 
+  2     2      16  slow start ## 
+  3     4      16  slow start #### 
+  4     8      16  slow start ######## 
+  5    16      16  avoidance  ################ 
+  6    17      16  avoidance  ################# 
+  7    18      16  avoidance  ################## 
+  8    19      16  avoidance  ################### 
+  9    20      16  avoidance  #################### 3 ACK kembar
+ 10    10      10  avoidance  ########## 
+ 11    11      10  avoidance  ########### 
+ 12    12      10  avoidance  ############ 
+ 13    13      10  avoidance  ############# 
+ 14    14      10  avoidance  ############## habis waktu
+ 15     1       7  slow start # 
+ 16     2       7  slow start ## 
+ 17     4       7  slow start #### 
+ 18     7       7  avoidance  ####### 
+ 19     8       7  avoidance  ######## 
+ 20     9       7  avoidance  ######### 
+
+Terkirim 196 segmen x 1460 byte = 286 KB dalam 20 RTT
+Laju rata-rata pada RTT 50 ms: 2.29 Mbps`,
+  proyek: [
+    {
+      nama: 'Menebak kecepatan jalur (percobaan untuk catatan ini)',
+      isi: `Grafik di contoh kode berbentuk gigi gergaji. Setiap puncaknya adalah tebakan TCP yang ternyata terlalu berani.
+
+Bandingkan dua kejadiannya. Setelah tiga ACK kembar, cwnd turun dari 20 ke 10 dan langsung melanjutkan. Setelah habis waktu, cwnd jatuh ke 1 dan harus memanjat lagi dari awal.
+
+Kalau kamu punya rekaman Wireshark dari praktikum, buka Statistics, TCP Stream Graphs, lalu Window Scaling. Bentuk naik turunnya bisa kamu lihat sendiri.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyamakan kendali aliran dengan kendali kemacetan.',
+      kenapa: 'Yang pertama menjaga **penerima**, dan batasnya diberitahukan. Yang kedua menjaga **jaringan**, dan batasnya harus ditebak.',
+      benar: 'Ingat bahwa keduanya berlaku bersamaan: min(rwnd, cwnd).'
+    },
+    {
+      salah: 'Mengira slow start itu lambat.',
+      kenapa: 'Awalnya memang kecil, tetapi naiknya **berlipat dua** setiap RTT.',
+      benar: 'Yang naik lambat justru congestion avoidance.'
+    },
+    {
+      salah: 'Memakai UDP lalu mengira datanya pasti sampai.',
+      kenapa: 'UDP tidak memberi tahu apa pun kalau paketnya hilang.',
+      benar: 'Kalau kelengkapan penting, pakai TCP atau QUIC, atau buat pemeriksaan sendiri di aplikasi.'
+    }
+  ],
+  analogi: `Mengisi ember lewat selang yang tidak kelihatan.
+
+Temanmu di ujung sana berteriak sisa ruang embernya. Itu **rwnd**. Selangnya sendiri bisa bocor kalau tekanannya berlebihan, dan tidak ada yang berteriak soal itu. Itu **cwnd**. Kamu membuka keran sedikit demi sedikit sampai terdengar bocor, lalu menutupnya setengah.`,
+  latihan: [
+    'Jendela 32.000 byte dan RTT 40 ms. Berapa laju maksimumnya dalam Mbps?',
+    'cwnd mulai dari 1 dan ssthresh 8. Tulis cwnd untuk 7 putaran pertama tanpa ada yang hilang.',
+    'cwnd sedang 24. Berapa cwnd dan ssthresh setelah tiga ACK kembar? Berapa setelah habis waktu?',
+    'Pilih TCP atau UDP untuk: mengirim tugas, panggilan suara, pertanyaan DNS, dan posisi pemain dalam permainan. Beri alasannya.',
+    'Penerima mengirim ACK 1000, 2000, 2000, 2000, 2000. Apa yang terjadi, dan byte mana yang dikirim ulang?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jendela dikali 8, dibagi RTT dalam detik.',
+      jawab: '32.000 × 8 = 256.000 bit. Dibagi 0,04 detik = 6.400.000 bit per detik, yaitu **6,4 Mbps**.'
+    },
+    {
+      petunjuk: 'Berlipat dua sampai 8, lalu tambah satu.',
+      jawab: `**1, 2, 4, 8, 9, 10, 11.**
+
+Pada putaran keempat cwnd mencapai ambang, jadi sesudahnya naik satu per putaran.`
+    },
+    {
+      petunjuk: 'Ambang barunya sama pada kedua kasus.',
+      jawab: `| Kejadian | ssthresh | cwnd |
+|---|---|---|
+| Tiga ACK kembar | 12 | 12 |
+| Habis waktu | 12 | 1 |
+
+Setelah habis waktu, slow start mulai lagi dari 1 dan berhenti berlipat di 12.`
+    },
+    {
+      petunjuk: 'Mana yang lebih buruk: terlambat atau hilang?',
+      jawab: `- **Mengirim tugas**: TCP. Satu byte yang hilang merusak berkasnya
+- **Panggilan suara**: UDP. Suara yang datang terlambat tidak berguna, dan jeda lebih mengganggu daripada hilang sedikit
+- **DNS**: UDP untuk kebanyakan pertanyaan, karena satu bolak-balik sudah selesai. TCP dipakai kalau jawabannya besar
+- **Posisi pemain**: UDP. Posisi terbaru menggantikan yang lama, jadi tidak perlu mengulang`
+    },
+    {
+      petunjuk: 'ACK 2000 pertama itu biasa. Hitung kembarannya.',
+      jawab: `ACK 2000 muncul empat kali: satu asli dan **tiga kembar**. Artinya segmen yang mulai dari byte **2000** hilang, sementara segmen-segmen sesudahnya sampai.
+
+Pengirim langsung mengirim ulang segmen dari byte 2000 tanpa menunggu habis waktu. Ini disebut *fast retransmit*. Setelah itu cwnd diturunkan setengah.
+
+Begitu lubangnya terisi, ACK berikutnya bisa langsung melompat jauh, karena segmen sesudahnya sudah disimpan penerima.`
+    }
+  ]
+});

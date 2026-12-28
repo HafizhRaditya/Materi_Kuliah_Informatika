@@ -3394,3 +3394,251 @@ Ada satu jebakan menarik: jalan terpendek ke apel kadang membuat ular **mengurun
     'Kenapa catur tidak bisa diselesaikan seperti tic-tac-toe?'
   ]
 });
+
+TOPICS.push({
+  id: 'kb-csp',
+  judul: 'Kepuasan Kendala (CSP): Backtracking, MRV & Penyempitan',
+  kategori: 'kecerdasan-buatan',
+  tag: [
+    'CSP',
+    'constraint satisfaction',
+    'kendala',
+    'backtracking',
+    'forward checking',
+    'MRV',
+    'LCV',
+    'AC-3',
+    'pewarnaan peta',
+    'penjadwalan'
+  ],
+  ringkas: 'Mencari jawaban yang memenuhi semua aturan sekaligus, sambil memangkas pilihan yang sudah pasti gagal.',
+  fungsi: `**Sudoku, jadwal kuliah, dan mewarnai peta ternyata satu masalah yang sama.**
+
+Terpakai di:
+
+- **Jadwal kuliah dan ujian** — tidak ada mahasiswa yang bentrok
+- **Sudoku dan teka-teki silang** — setiap kotak punya aturan
+- **Penugasan dan penjadwalan petugas** — siapa bisa di jam berapa
+- **Konfigurasi produk** — komponen mana yang cocok satu sama lain`,
+  feynman: {
+    inti: `Kamu mengatur tempat duduk di acara keluarga. Paman tidak mau dekat bibi. Kakek harus dekat pintu. Dua sepupu harus sebangku.
+
+Cara buruk: coba semua susunan. Cara yang lebih baik: isi satu per satu, dan mundur begitu ada yang bertengkar.
+
+Cara yang pintar menambah dua kebiasaan:
+
+- Dudukkan dulu orang yang **pilihannya paling sedikit**. Kakek dulu, karena kursinya cuma satu
+- Setiap kali seseorang duduk, **coret** kursi yang jadi terlarang bagi yang lain. Kalau ada yang tidak punya kursi lagi, langsung mundur`,
+    istilah: [
+      {
+        awam: 'orang yang harus duduk',
+        teknis: 'variabel'
+      },
+      {
+        awam: 'kursi yang boleh dipakai',
+        teknis: 'domain'
+      },
+      {
+        awam: 'aturan siapa dekat siapa',
+        teknis: 'kendala'
+      },
+      {
+        awam: 'dahulukan yang pilihannya sedikit',
+        teknis: 'MRV'
+      },
+      {
+        awam: 'mencoret kursi terlarang',
+        teknis: 'forward checking'
+      }
+    ],
+    uji: [
+      'Kenapa mendahulukan variabel yang pilihannya paling sedikit mempercepat pencarian?',
+      'Apa bedanya backtracking biasa dengan forward checking?',
+      'Kenapa CSP tidak membutuhkan fungsi jarak seperti A*?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa merumuskan masalah sebagai variabel, domain, dan kendala, lalu menyelesaikannya dengan backtracking yang dipangkas.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan variabelnya',
+        isi: 'Apa saja yang harus diisi?'
+      },
+      {
+        judul: 'Tentukan domainnya',
+        isi: 'Nilai apa saja yang boleh untuk masing-masing?'
+      },
+      {
+        judul: 'Tulis kendalanya',
+        isi: 'Pasangan mana yang tidak boleh sama, atau syarat lainnya.'
+      },
+      {
+        judul: 'Pilih variabel dengan MRV',
+        isi: 'Sisa pilihannya paling sedikit.'
+      },
+      {
+        judul: 'Isi, coret, dan mundur kalau perlu',
+        isi: 'Kembalikan domainnya saat mundur.'
+      }
+    ],
+    cek: [
+      'Kamu bisa merumuskan jadwal ujian sebagai CSP',
+      'Kamu bisa menunjukkan langkah yang dihemat oleh forward checking'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Tiga unsurnya**
+
+- **Variabel**: X₁, X₂, dan seterusnya
+- **Domain**: nilai yang boleh untuk setiap variabel
+- **Kendala**: gabungan nilai yang diizinkan
+
+Contoh pewarnaan peta: variabelnya wilayah, domainnya warna, kendalanya "yang bertetangga harus berbeda".
+
+**Bedanya dengan pencarian biasa**
+
+Di A*, yang dicari adalah **jalan** menuju tujuan. Di CSP, urutannya tidak penting. Yang dicari hanya **keadaan akhir** yang sah.
+
+**Backtracking**
+
+Isi satu variabel, periksa kendalanya, lanjut. Kalau buntu, batalkan yang terakhir.
+
+**Yang mempercepatnya**
+
+| Teknik | Pertanyaannya | Caranya |
+|---|---|---|
+| MRV | variabel mana dulu? | yang sisa nilainya paling sedikit |
+| Derajat | kalau MRV-nya sama? | yang paling banyak kendalanya dengan yang belum terisi |
+| LCV | nilai mana dulu? | yang paling sedikit mencoret pilihan tetangga |
+| Forward checking | apa akibatnya? | coret nilai yang terlarang dari tetangga |
+| AC-3 | ada akibat lanjutannya? | ulangi pencoretan sampai tidak ada yang berubah |
+
+Kedengarannya berlawanan: variabel dipilih yang **paling sulit**, nilai dipilih yang **paling longgar**. Alasannya, semua variabel harus diisi, jadi lebih baik tahu gagalnya lebih awal. Sedangkan nilai cukup satu yang cocok.
+
+**Konsistensi busur (AC-3)**
+
+Busur X → Y disebut konsisten kalau setiap nilai X punya paling sedikit satu pasangan yang sah di Y. Nilai yang tidak punya pasangan dicoret. Kalau domain X berubah, semua tetangganya diperiksa lagi.
+
+**Kalau tidak perlu lengkap: min-conflicts**
+
+Isi semuanya secara acak, lalu perbaiki satu variabel yang bentrok berulang-ulang. Sering sangat cepat untuk masalah besar, tetapi tidak bisa membuktikan bahwa jawabannya **tidak ada**.
+
+**Biayanya**
+
+Paling buruk tetap eksponensial, dᵐ untuk m variabel dengan d nilai. Pemangkasan memperkecil kenyataannya, bukan batas terburuknya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from collections import deque
+
+domain = {"A": {1, 2, 3}, "B": {1, 2, 3}, "C": {1, 2, 3}}
+aturan = {("A", "B"): lambda a, b: a < b, ("B", "A"): lambda b, a: a < b,
+          ("B", "C"): lambda b, c: b < c, ("C", "B"): lambda c, b: b < c}
+
+antre = deque(aturan)
+while antre:
+    x, y = antre.popleft()
+    buang = {v for v in domain[x] if not any(aturan[x, y](v, w) for w in domain[y])}
+    if buang:
+        domain[x] -= buang
+        print(f"{x} terhadap {y}: coret {sorted(buang)}, sisa {sorted(domain[x])}")
+        antre.extend((z, x) for z, t in aturan if t == x)`,
+      penjelasan: `Aturannya A < B < C. AC-3 menyelesaikannya **tanpa menebak sama sekali**: A = 1, B = 2, C = 3.
+
+Tidak selalu seberuntung ini. Biasanya AC-3 hanya memperkecil domain, dan sisanya tetap dicari dengan backtracking.`
+    }
+  ],
+  kode: {
+    python: String.raw`def selesaikan(domain, bentrok, pintar):
+    langkah = 0
+    def isi(terisi, dom):
+        nonlocal langkah
+        if len(terisi) == len(dom): return terisi
+        sisa = [v for v in dom if v not in terisi]
+        v = min(sisa, key=lambda x: len(dom[x])) if pintar else sisa[0]
+        for nilai in dom[v]:
+            langkah += 1
+            if any(bentrok(v, nilai, u, w) for u, w in terisi.items()): continue
+            baru = dom
+            if pintar:                                  # forward checking
+                baru = {u: ([nilai] if u == v else d if u in terisi else
+                            [w for w in d if not bentrok(v, nilai, u, w)]) for u, d in dom.items()}
+                if any(not d for d in baru.values()): continue
+            hasil = isi({**terisi, v: nilai}, baru)
+            if hasil: return hasil
+        return None
+    return isi({}, domain), langkah
+
+# 1. Jadwal ujian: mata kuliah dengan peserta yang sama tidak boleh satu sesi
+PESERTA = {"Algoritma": "ani budi", "Basis Data": "budi citra", "Jaringan": "citra dodi",
+           "Statistika": "ani dodi", "AI": "budi dodi", "Web": "ani citra"}
+orang = {k: set(v.split()) for k, v in PESERTA.items()}
+def bentrok_ujian(a, x, b, y): return x == y and bool(orang[a] & orang[b])
+
+for sesi in (2, 3):
+    jawab, _ = selesaikan({m: list(range(1, sesi + 1)) for m in orang}, bentrok_ujian, True)
+    print(f"{sesi} sesi:", "tidak mungkin" if jawab is None else "")
+    if jawab:
+        for s in range(1, sesi + 1): print(f"  sesi {s}: {', '.join(m for m in jawab if jawab[m] == s)}")
+
+# 2. N ratu: satu ratu per baris, isinya kolom
+def bentrok_ratu(a, x, b, y): return x == y or abs(a - b) == abs(x - y)
+print("\nN ratu   biasa   MRV + forward checking")
+for n in (6, 8, 12, 16):
+    dom = {i: list(range(n)) for i in range(n)}
+    _, biasa = selesaikan(dom, bentrok_ratu, False)
+    papan, pintar = selesaikan(dom, bentrok_ratu, True)
+    assert all(not bentrok_ratu(a, papan[a], b, papan[b]) for a in papan for b in papan if a < b)
+    print(f"{n:>6} {biasa:>7} {pintar:>8}")`
+  },
+  output: `2 sesi: tidak mungkin
+3 sesi: 
+  sesi 1: Algoritma, Jaringan
+  sesi 2: Basis Data, Statistika
+  sesi 3: AI, Web
+
+N ratu   biasa   MRV + forward checking
+     6     171       27
+     8     876       75
+    12    3066      153
+    16  160712       44`,
+  proyek: [
+    {
+      nama: 'Menyusun jadwal ujian tanpa bentrok (percobaan untuk catatan ini)',
+      isi: `Contoh kode menyusun enam ujian. Dengan dua sesi, program **membuktikan** bahwa jadwalnya mustahil. Dengan tiga sesi, jadwalnya ditemukan.
+
+Bandingkan dengan algoritma genetika. GA bisa memberi jadwal yang hampir bagus untuk masalah besar, tetapi tidak pernah bisa berkata "tidak mungkin". Untuk aturan yang tidak boleh dilanggar sama sekali, mulailah dari CSP.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Lupa mengembalikan domain saat mundur.',
+      kenapa: 'Nilai yang dicoret oleh pilihan yang salah tetap hilang, dan jawaban yang sah bisa terlewat.',
+      benar: 'Buat salinan domain untuk setiap cabang, seperti di contoh kode, atau catat yang dicoret.'
+    },
+    {
+      salah: 'Memulai dari variabel yang paling mudah.',
+      kenapa: 'Kegagalannya baru ketahuan setelah banyak yang terisi.',
+      benar: 'Pilih yang sisa nilainya paling sedikit.'
+    },
+    {
+      salah: 'Mencampur aturan wajib dengan keinginan.',
+      kenapa: '"Lebih baik pagi" bukan kendala. Kalau dijadikan kendala, jadwalnya mudah menjadi mustahil.',
+      benar: 'Penuhi yang wajib dulu, lalu pilih yang terbaik di antara yang sah.'
+    }
+  ],
+  analogi: `Mengisi teka-teki silang.
+
+Kamu tidak mulai dari kotak pertama. Kamu mulai dari kata yang hurufnya sudah hampir penuh, karena kemungkinannya tinggal sedikit. Itu **MRV**. Setiap huruf yang kamu tulis langsung mempersempit kata yang memotongnya. Itu **forward checking**. Kalau sebuah kata tidak punya kemungkinan lagi, kamu menghapus yang terakhir, bukan semuanya.`,
+  latihan: [
+    'Rumuskan Sudoku 4 × 4 sebagai CSP: sebutkan variabel, domain, dan kendalanya.',
+    'Warnai empat wilayah A, B, C, D dengan tiga warna. A bertetangga dengan semuanya, dan B dengan C. Kerjakan dengan forward checking di kertas.',
+    'Kenapa MRV memilih yang tersulit, sedangkan LCV memilih yang terlonggar?',
+    'Tambahkan kendala ke contoh jadwal: AI tidak boleh di sesi 1. Apakah tiga sesi masih cukup?',
+    'Beri satu masalah yang lebih cocok diselesaikan dengan algoritma genetika daripada CSP, beserta alasannya.'
+  ]
+});

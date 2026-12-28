@@ -5164,3 +5164,304 @@ Ini juga cara mencegah deadlock: syarat *mutual exclusion* dihilangkan dari sudu
     }
   ]
 });
+
+TOPICS.push({
+  id: 'so-bankir',
+  judul: 'Algoritma Bankir & Keadaan Aman',
+  kategori: 'sistem-operasi',
+  tag: [
+    'bankir',
+    'banker',
+    'keadaan aman',
+    'safe state',
+    'penghindaran deadlock',
+    'matriks kebutuhan',
+    'alokasi'
+  ],
+  ringkas: 'Memeriksa apakah sebuah permintaan sumber daya aman dikabulkan, dengan mencari urutan yang membuat semua proses selesai.',
+  fungsi: `**Permintaannya bisa dipenuhi sekarang. Pertanyaan yang benar: setelah dipenuhi, apakah semua orang masih bisa selesai?**
+
+Terpakai di:
+
+- **Ujian Sistem Operasi** — soal tabel Alokasi, Maksimum, dan Tersedia
+- **Sistem tertanam** — kebutuhan setiap tugas sudah diketahui sejak awal
+- **Penjadwalan pinjaman alat** — laboratorium dengan alat terbatas
+- **Cara berpikir** — menahan diri sebelum masuk ke keadaan yang tidak punya jalan keluar`,
+  feynman: {
+    inti: `Sebuah bank punya 10 juta. Tiga nasabah sudah berjanji: "aku butuh paling banyak segini, dan setelah selesai semuanya kukembalikan".
+
+Seorang nasabah meminta 1 juta. Uangnya ada. Tetapi bankir yang baik tidak langsung memberi. Ia membayangkan dulu: kalau kuberi, apakah masih ada **satu** nasabah yang kebutuhannya bisa kututup sampai lunas?
+
+Kalau ada, nasabah itu selesai dan mengembalikan uangnya. Dengan uang itu, tutup nasabah berikutnya. Kalau semuanya bisa selesai dengan cara ini, permintaannya **aman**. Kalau macet di tengah, tunda dulu.`,
+    istilah: [
+      {
+        awam: 'uang yang masih di brankas',
+        teknis: 'tersedia (available)'
+      },
+      {
+        awam: 'yang sudah dipinjam',
+        teknis: 'alokasi (allocation)'
+      },
+      {
+        awam: 'janji paling banyak',
+        teknis: 'maksimum (max)'
+      },
+      {
+        awam: 'sisa janji yang belum diambil',
+        teknis: 'kebutuhan (need)'
+      },
+      {
+        awam: 'giliran lunas yang berhasil',
+        teknis: 'urutan aman (safe sequence)'
+      }
+    ],
+    uji: [
+      'Kenapa uang yang ada belum tentu boleh dipinjamkan?',
+      'Apakah keadaan tidak aman pasti berujung deadlock?',
+      'Informasi apa yang dibutuhkan bankir tetapi jarang dimiliki sistem operasi umum?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung matriks kebutuhan, mencari urutan aman, dan memutuskan sebuah permintaan.',
+    alat: [
+      'Kertas untuk tabel',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung kebutuhan',
+        isi: 'Maksimum dikurangi alokasi, untuk setiap sel.'
+      },
+      {
+        judul: 'Cari proses yang bisa selesai',
+        isi: 'Semua kebutuhannya harus kurang dari atau sama dengan yang tersedia.'
+      },
+      {
+        judul: 'Kembalikan alokasinya',
+        isi: 'Tambahkan **alokasi** proses itu ke tersedia.'
+      },
+      {
+        judul: 'Ulangi sampai semua selesai',
+        isi: 'Kalau tidak ada lagi yang bisa selesai, keadaannya tidak aman.'
+      },
+      {
+        judul: 'Untuk permintaan baru, pura-pura kabulkan',
+        isi: 'Lalu jalankan pemeriksaan yang sama. Kalau tidak aman, batalkan.'
+      }
+    ],
+    cek: [
+      'Kamu menemukan urutan aman dari tabel lima proses',
+      'Kamu bisa menolak permintaan yang sumber dayanya sebenarnya tersedia'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Data yang dibutuhkan**
+
+- **Tersedia**: sisa setiap jenis sumber daya
+- **Alokasi**: yang sedang dipegang setiap proses
+- **Maksimum**: kebutuhan terbesar setiap proses, dinyatakan di awal
+- **Kebutuhan** = Maksimum − Alokasi
+
+**Keadaan aman**
+
+Keadaan disebut aman kalau ada **urutan** yang membuat setiap proses mendapat seluruh kebutuhannya, selesai, lalu mengembalikan semuanya.
+
+**Contoh singkat, satu jenis sumber daya**
+
+Tersedia 3.
+
+| Proses | Alokasi | Maksimum | Kebutuhan |
+|---|---|---|---|
+| P1 | 5 | 10 | 5 |
+| P2 | 2 | 4 | 2 |
+| P3 | 2 | 9 | 7 |
+
+- P2 butuh 2, dan 2 ≤ 3. P2 selesai, tersedia menjadi 3 + 2 = 5
+- P1 butuh 5, dan 5 ≤ 5. P1 selesai, tersedia menjadi 5 + 5 = 10
+- P3 butuh 7, dan 7 ≤ 10. Selesai
+
+Urutan amannya **P2, P1, P3**.
+
+Sekarang P3 meminta 1 lagi. Tersedia menjadi 2, kebutuhan P3 menjadi 6. P2 masih bisa selesai, dan tersedia menjadi 4. Tetapi P1 butuh 5 dan P3 butuh 6. **Macet**. Permintaannya ditunda, walaupun sumber dayanya ada.
+
+**Tidak aman bukan berarti deadlock**
+
+Mungkin saja P1 ternyata tidak memakai seluruh maksimumnya. Tidak aman berarti sistem **tidak bisa lagi menjamin**.
+
+**Kenapa jarang dipakai di komputer biasa?**
+
+- Kebutuhan maksimum jarang diketahui di awal
+- Jumlah proses berubah terus
+- Pemeriksaannya dilakukan pada setiap permintaan, dengan biaya sekitar m × n² untuk n proses dan m jenis sumber daya
+
+Linux dan Windows lebih mengandalkan **pencegahan**, misalnya mengambil kunci selalu dengan urutan yang sama.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `tersedia = 3
+alokasi = {"P1": 5, "P2": 2, "P3": 2}
+maks = {"P1": 10, "P2": 4, "P3": 9}
+
+urutan = []
+while len(urutan) < len(alokasi):
+    bisa = [p for p in alokasi if p not in urutan and maks[p] - alokasi[p] <= tersedia]
+    if not bisa: break
+    tersedia += alokasi[bisa[0]]
+    urutan.append(bisa[0])
+print(urutan, "tersedia akhir", tersedia)`,
+      penjelasan: `Yang ditambahkan ke \`tersedia\` adalah **alokasi**, bukan maksimum. Kebutuhannya memang diambil dari brankas, tetapi langsung kembali lagi, jadi saling meniadakan.
+
+Tersedia akhir selalu sama dengan jumlah seluruh sumber daya. Pakai itu untuk memeriksa hitunganmu: 3 + 5 + 2 + 2 = 12.`
+    }
+  ],
+  kode: {
+    python: String.raw`JENIS = ("A", "B", "C")
+TERSEDIA = [3, 3, 2]
+ALOKASI = {"P0": [0, 1, 0], "P1": [2, 0, 0], "P2": [3, 0, 2], "P3": [2, 1, 1], "P4": [0, 0, 2]}
+MAKS = {"P0": [7, 5, 3], "P1": [3, 2, 2], "P2": [9, 0, 2], "P3": [2, 2, 2], "P4": [4, 3, 3]}
+
+def cukup(x, y): return all(a <= b for a, b in zip(x, y))
+def kurang(x, y): return [a - b for a, b in zip(x, y)]
+def tambah(x, y): return [a + b for a, b in zip(x, y)]
+
+def urutan_aman(tersedia, alokasi, maks, tampil=False):
+    kerja, urutan = tersedia[:], []
+    maju = True
+    while maju:
+        maju = False
+        for p in alokasi:
+            butuh = kurang(maks[p], alokasi[p])
+            if p not in urutan and cukup(butuh, kerja):
+                kerja = tambah(kerja, alokasi[p])
+                urutan.append(p)
+                maju = True
+                if tampil: print(f"  {p} butuh {butuh} selesai, tersedia {kerja}")
+    return urutan if len(urutan) == len(alokasi) else None
+
+def minta(p, jumlah):
+    print(f"\n{p} meminta {jumlah}")
+    if not cukup(jumlah, kurang(MAKS[p], ALOKASI[p])): return print("  ditolak: melebihi janjinya")
+    if not cukup(jumlah, TERSEDIA): return print("  menunggu: belum tersedia")
+    coba = {**ALOKASI, p: tambah(ALOKASI[p], jumlah)}
+    hasil = urutan_aman(kurang(TERSEDIA, jumlah), coba, MAKS)
+    if hasil is None: return print("  ditunda: tersedia, tetapi keadaannya menjadi tidak aman")
+    print("  dikabulkan, urutan aman:", " ".join(hasil))
+    TERSEDIA[:] = kurang(TERSEDIA, jumlah)
+    ALOKASI[p] = coba[p]
+
+print("Keadaan awal, sumber daya", JENIS)
+print("  urutan aman:", " ".join(urutan_aman(TERSEDIA, ALOKASI, MAKS, True)))
+minta("P1", [1, 0, 2])
+minta("P4", [3, 3, 0])
+minta("P0", [0, 2, 0])
+minta("P1", [1, 0, 0])`
+  },
+  output: `Keadaan awal, sumber daya ('A', 'B', 'C')
+  P1 butuh [1, 2, 2] selesai, tersedia [5, 3, 2]
+  P3 butuh [0, 1, 1] selesai, tersedia [7, 4, 3]
+  P4 butuh [4, 3, 1] selesai, tersedia [7, 4, 5]
+  P0 butuh [7, 4, 3] selesai, tersedia [7, 5, 5]
+  P2 butuh [6, 0, 0] selesai, tersedia [10, 5, 7]
+  urutan aman: P1 P3 P4 P0 P2
+
+P1 meminta [1, 0, 2]
+  dikabulkan, urutan aman: P1 P3 P4 P0 P2
+
+P4 meminta [3, 3, 0]
+  menunggu: belum tersedia
+
+P0 meminta [0, 2, 0]
+  ditunda: tersedia, tetapi keadaannya menjadi tidak aman
+
+P1 meminta [1, 0, 0]
+  ditolak: melebihi janjinya`,
+  proyek: [
+    {
+      nama: 'Meminjamkan alat laboratorium (percobaan untuk catatan ini)',
+      isi: `Contoh kodenya memakai angka yang sering muncul di buku Sistem Operasi, jadi kamu bisa mencocokkannya dengan catatan kuliahmu.
+
+Perhatikan keempat permintaannya. Setiap permintaan mendapat jawaban yang berbeda: dikabulkan, menunggu, ditunda, dan ditolak. Yang ketiga paling menarik, karena alatnya **ada** tetapi tetap tidak diberikan.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menambahkan maksimum ke tersedia saat proses selesai.',
+      kenapa: 'Tersedia menjadi terlalu besar, dan keadaan yang tidak aman terlihat aman.',
+      benar: 'Tambahkan **alokasinya** saja. Periksa dengan jumlah total sumber daya.'
+    },
+    {
+      salah: 'Langsung mengabulkan karena sumber dayanya cukup.',
+      kenapa: 'Cukup sekarang belum tentu menyisakan jalan keluar.',
+      benar: 'Pura-pura kabulkan dulu, lalu cari urutan aman.'
+    },
+    {
+      salah: 'Menyebut keadaan tidak aman sebagai deadlock.',
+      kenapa: 'Deadlock berarti sudah macet. Tidak aman berarti **bisa** macet.',
+      benar: 'Semua deadlock itu tidak aman, tetapi tidak semua yang tidak aman itu deadlock.'
+    }
+  ],
+  analogi: `Parkiran sempit.
+
+Mobilmu muat di celah terakhir. Tetapi kalau kamu parkir di situ, semua mobil di belakangmu terkunci, dan mobil yang bisa membukakan jalan juga terkunci. Tukang parkir yang baik berkata "jangan di situ", padahal tempatnya kosong.`,
+  latihan: [
+    'Tersedia 2. P1 memegang 3 dari maksimum 7, P2 memegang 2 dari maksimum 4, P3 memegang 1 dari maksimum 5. Apakah keadaannya aman? Tulis urutannya.',
+    'Pada soal pertama, P1 meminta 1. Dikabulkan atau ditunda?',
+    'Kenapa yang dikembalikan adalah alokasi, bukan maksimum?',
+    'Beri contoh keadaan tidak aman yang tidak berujung deadlock.',
+    'Ada 12 alat pita, tiga proses dengan maksimum 10, 4, dan 9, dan alokasi 5, 2, dan 3. Periksa keamanannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung kebutuhan setiap proses dulu.',
+      jawab: `Kebutuhan: P1 = 4, P2 = 2, P3 = 4. Tersedia 2.
+
+- P2 butuh 2, dan 2 ≤ 2. Selesai, tersedia 2 + 2 = 4
+- P1 butuh 4, dan 4 ≤ 4. Selesai, tersedia 4 + 3 = 7
+- P3 butuh 4, dan 4 ≤ 7. Selesai, tersedia 8
+
+**Aman**, urutannya P2, P1, P3. Periksa: 2 + 3 + 2 + 1 = 8, cocok. P2, P3, P1 juga benar.`
+    },
+    {
+      petunjuk: 'Pura-pura kabulkan, lalu cari lagi.',
+      jawab: `Tersedia menjadi 1. Kebutuhan: P1 = 3, P2 = 2, P3 = 4. Tidak ada yang bisa selesai dengan 1.
+
+**Ditunda**, walaupun sumber dayanya ada 2 saat diminta.`
+    },
+    {
+      petunjuk: 'Dari mana kebutuhannya diambil, dan ke mana kembalinya?',
+      jawab: `Saat proses berjalan sampai selesai, ia mengambil **kebutuhannya** dari tersedia, lalu mengembalikan **maksimumnya**.
+
+tersedia − kebutuhan + maksimum = tersedia − (maksimum − alokasi) + maksimum = tersedia + **alokasi**.
+
+Menambahkan maksimum saja berarti lupa bahwa kebutuhannya tadi diambil dari tempat yang sama.`
+    },
+    {
+      petunjuk: 'Maksimum adalah janji, bukan kepastian.',
+      jawab: `Tersedia 1. P1 memegang 2 dari maksimum 4, P2 memegang 2 dari maksimum 4. Keduanya bisa meminta 2 lagi, jadi keadaannya **tidak aman**.
+
+Tetapi ternyata P1 hanya butuh 1 lagi. Ia mendapatkannya, selesai, dan mengembalikan 3. P2 lalu selesai juga. Tidak ada deadlock.
+
+Bankir tidak bisa mengandalkan keberuntungan itu, karena ia hanya tahu maksimumnya.`
+    },
+    {
+      petunjuk: 'Hitung dulu berapa yang tersedia.',
+      bahasa: 'python',
+      kode: `alokasi, maks = {"P0": 5, "P1": 2, "P2": 3}, {"P0": 10, "P1": 4, "P2": 9}
+sedia = 12 - sum(alokasi.values())
+print("tersedia", sedia, "kebutuhan", {p: maks[p] - alokasi[p] for p in maks})
+sisa = dict(alokasi)
+while True:
+    bisa = [p for p in sisa if maks[p] - alokasi[p] <= sedia]
+    if not bisa: break
+    sedia += sisa.pop(bisa[0])
+    print(bisa[0], "selesai, tersedia", sedia)
+print("aman" if not sisa else f"tidak aman, macet: {list(sisa)}")`,
+      keluaran: `tersedia 2 kebutuhan {'P0': 5, 'P1': 2, 'P2': 6}
+P1 selesai, tersedia 4
+tidak aman, macet: ['P0', 'P2']`,
+      catatan: `Setelah P1 selesai, hanya ada 4. P0 butuh 5 dan P2 butuh 6. **Tidak aman.**
+
+Kalau P2 hanya memegang 2, tersedianya 3 dan keadaannya aman. Satu alat saja mengubah jawabannya.`
+    }
+  ]
+});

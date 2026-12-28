@@ -5065,3 +5065,535 @@ C-nya muncul saat mengintegralkan, sebelum dipangkatkan. Karena itu ia menjadi *
     }
   ]
 });
+
+TOPICS.push({
+  id: 'matdas-barisan-deret',
+  judul: 'Barisan, Deret & Uji Kekonvergenan',
+  kategori: 'matematika-dasar',
+  tag: [
+    'barisan',
+    'deret',
+    'aritmetika',
+    'geometri',
+    'konvergen',
+    'divergen',
+    'uji rasio',
+    'deret harmonik',
+    'tak hingga'
+  ],
+  ringkas: 'Menjumlahkan tanpa henti: kapan hasilnya berhenti di satu angka, dan kapan terus membesar.',
+  fungsi: `**Menjumlahkan tak hingga banyaknya bilangan positif bisa menghasilkan angka biasa. Kadang bisa, kadang tidak. Bagaimana membedakannya?**
+
+Terpakai di:
+
+- **Analisis algoritma** — total kerja loop bersarang adalah deret
+- **Array dinamis** — menggandakan ukuran membuat total salinannya tetap kecil
+- **Bunga majemuk dan cicilan** — deret geometri
+- **Deret Taylor** — hanya berguna di daerah tempat deretnya konvergen`,
+  feynman: {
+    inti: `Kamu berdiri satu meter dari tembok. Langkah pertama setengah meter. Berikutnya seperempat. Berikutnya seperdelapan. Kamu melangkah terus selamanya, tetapi tidak pernah menembus tembok. Totalnya mendekati **satu**.
+
+Sekarang langkahmu 1, 1/2, 1/3, 1/4, dan seterusnya. Langkahnya juga makin kecil. Tetapi kali ini kamu bisa berjalan **sejauh apa pun**. Hanya saja lama sekali.
+
+Jadi "sukunya mengecil" belum cukup. Yang menentukan adalah **seberapa cepat** mengecilnya.`,
+    istilah: [
+      {
+        awam: 'daftar langkahnya',
+        teknis: 'barisan'
+      },
+      {
+        awam: 'jarak yang sudah ditempuh',
+        teknis: 'jumlah parsial'
+      },
+      {
+        awam: 'berhenti di satu titik',
+        teknis: 'konvergen'
+      },
+      {
+        awam: 'tidak pernah berhenti',
+        teknis: 'divergen'
+      },
+      {
+        awam: 'langkah menyusut dengan pengali tetap',
+        teknis: 'deret geometri'
+      }
+    ],
+    uji: [
+      'Kenapa suku yang menuju nol belum menjamin deretnya konvergen?',
+      'Kenapa deret geometri dengan rasio 1/2 berjumlah hingga?',
+      'Apa yang tidak bisa dijawab oleh uji rasio?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung jumlah deret aritmetika dan geometri, lalu menentukan apakah sebuah deret tak hingga konvergen.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Kenali polanya',
+        isi: 'Selisihnya tetap: aritmetika. Rasionya tetap: geometri.'
+      },
+      {
+        judul: 'Lihat dulu sukunya',
+        isi: 'Kalau tidak menuju nol, langsung divergen. Selesai.'
+      },
+      {
+        judul: 'Bandingkan dengan yang dikenal',
+        isi: 'Deret geometri atau deret-p.'
+      },
+      {
+        judul: 'Coba uji rasio',
+        isi: 'Cocok kalau ada faktorial atau pangkat n.'
+      },
+      {
+        judul: 'Periksa dengan angka',
+        isi: 'Hitung jumlah 10, 100, dan 1000 suku.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menghitung 1 + 1/2 + 1/4 + ... tanpa program',
+      'Kamu bisa menjelaskan kenapa deret harmonik divergen'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Barisan** adalah daftar bilangan. **Deret** adalah jumlahnya.
+
+| | Aritmetika | Geometri |
+|---|---|---|
+| Ciri | selisih tetap b | rasio tetap r |
+| Suku ke-n | a + (n − 1)b | a × rⁿ⁻¹ |
+| Jumlah n suku | n/2 × (suku pertama + suku terakhir) | a(1 − rⁿ) / (1 − r), untuk r bukan 1 |
+| Jumlah tak hingga | divergen, kecuali semua sukunya nol | a / (1 − r), hanya kalau nilai mutlak r < 1 |
+
+Contoh aritmetika: 1 + 2 + ... + n = n(n + 1)/2. Dari sinilah loop bersarang mendapat O(n²).
+
+**Konvergen**
+
+Hitung jumlah parsial S₁, S₂, S₃, dan seterusnya. Kalau angkanya menuju satu nilai, deretnya **konvergen** ke nilai itu.
+
+**Uji yang sering dipakai**
+
+- **Uji suku ke-n**: kalau sukunya tidak menuju 0, deretnya divergen. Kebalikannya **tidak** berlaku
+- **Deret-p**: jumlah dari 1/nᵖ konvergen kalau p > 1, dan divergen kalau p ≤ 1
+- **Uji banding**: untuk suku positif, kalau lebih kecil dari deret yang konvergen, ikut konvergen
+- **Uji rasio**: hitung L, yaitu limit dari nilai mutlak a(n+1)/a(n). L < 1 konvergen, L > 1 divergen, L = 1 **tidak memberi jawaban**
+- **Uji berselang-seling**: kalau tandanya bergantian dan besarnya turun menuju 0, deretnya konvergen
+
+**Kenapa deret harmonik divergen?**
+
+Kelompokkan: 1 + 1/2 + (1/3 + 1/4) + (1/5 + ... + 1/8) + ...
+
+Setiap kelompok bernilai **paling sedikit 1/2**. Kelompoknya tidak pernah habis, jadi jumlahnya melewati angka berapa pun. Lajunya kira-kira ln n.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `geo = harmonik = kuadrat = 0.0
+for n in range(1, 1_000_001):
+    geo += 0.5 ** n
+    harmonik += 1 / n
+    kuadrat += 1 / n ** 2
+    if n in (10, 1000, 1_000_000):
+        print(f"n = {n:>7}: 1/2^n {geo:.6f}   1/n {harmonik:9.6f}   1/n^2 {kuadrat:.6f}")`,
+      penjelasan: `Kolom pertama berhenti di 1. Kolom ketiga menuju π²/6 = 1,644934. Kolom tengah masih naik setelah sejuta suku.
+
+Kalau hanya melihat angkanya, deret harmonik gampang dikira konvergen. Kenaikannya memang sangat pelan. Di sinilah bukti lebih kuat daripada percobaan.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from math import factorial
+
+suku = {"2^n / n!": lambda n: 2 ** n / factorial(n), "n / 3^n": lambda n: n / 3 ** n, "1 / n^2": lambda n: 1 / n ** 2}
+for nama, f in suku.items():
+    print(f"{nama:<9}", " ".join(f"{f(n + 1) / f(n):.4f}" for n in (5, 20, 80)))`,
+      penjelasan: 'Rasionya menuju 0, 1/3, dan 1. Dua yang pertama konvergen. Yang ketiga menuju 1, jadi uji rasio tidak bisa memutuskan. Padahal deret-p dengan p = 2 jelas konvergen. Pakai uji yang lain.'
+    }
+  ],
+  kode: {
+    python: String.raw`from fractions import Fraction
+
+# 1. Array dinamis: berapa elemen disalin saat menambah n elemen?
+def salinan(n, tumbuh):
+    kapasitas, isi, total = 1, 0, 0
+    for _ in range(n):
+        if isi == kapasitas:
+            total += isi
+            kapasitas = tumbuh(kapasitas)
+        isi += 1
+    return total
+
+print("Menambah 10000 elemen")
+print("  kapasitas +10  :", salinan(10_000, lambda k: k + 10), "salinan (deret aritmetika)")
+print("  kapasitas x2   :", salinan(10_000, lambda k: k * 2), "salinan (deret geometri)")
+
+# 2. Tabungan bulanan: deret geometri
+setor, bunga = 500_000, 0.005
+langsung = 0.0
+for _ in range(24): langsung = langsung * (1 + bunga) + setor
+rumus = setor * ((1 + bunga) ** 24 - 1) / bunga
+print(f"\nTabungan 24 bulan: dihitung {langsung:,.0f}  dengan rumus {rumus:,.0f}")
+
+# 3. Desimal berulang adalah deret geometri
+r = Fraction(27, 100) / (1 - Fraction(1, 100))
+print("\n0,272727... =", r)
+
+# 4. Berapa suku harmonik sampai melewati batas?
+for batas in (3, 5, 10):
+    n, s = 0, 0.0
+    while s <= batas: n += 1; s += 1 / n
+    print(f"1 + 1/2 + 1/3 + ... melewati {batas:>2} pada suku ke-{n}")`
+  },
+  output: `Menambah 10000 elemen
+  kapasitas +10  : 4996000 salinan (deret aritmetika)
+  kapasitas x2   : 16383 salinan (deret geometri)
+
+Tabungan 24 bulan: dihitung 12,715,978  dengan rumus 12,715,978
+
+0,272727... = 3/11
+1 + 1/2 + 1/3 + ... melewati  3 pada suku ke-11
+1 + 1/2 + 1/3 + ... melewati  5 pada suku ke-83
+1 + 1/2 + 1/3 + ... melewati 10 pada suku ke-12367`,
+  proyek: [
+    {
+      nama: 'Kenapa array dinamis menggandakan ukurannya (percobaan untuk catatan ini)',
+      isi: `Menambah kapasitas 10 setiap kali penuh menghasilkan deret aritmetika: 1 + 11 + 21 + ... Totalnya tumbuh **kuadrat**. Menggandakan menghasilkan 1 + 2 + 4 + 8 + ... dan totalnya kurang dari dua kali suku terakhir.
+
+Itulah alasan \`vector\` di C++, \`ArrayList\` di Java, dan \`list\` di Python memperbesar ukurannya dengan **pengali**, bukan dengan tambahan tetap.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyimpulkan deretnya konvergen karena sukunya menuju nol.',
+      kenapa: 'Deret harmonik juga sukunya menuju nol, tetapi divergen.',
+      benar: 'Uji suku ke-n hanya bisa dipakai untuk membuktikan **divergen**.'
+    },
+    {
+      salah: 'Memakai a / (1 − r) untuk r = 2.',
+      kenapa: 'Rumusnya memberi −a, padahal jumlahnya tak hingga.',
+      benar: 'Periksa dulu bahwa nilai mutlak r kurang dari 1.'
+    },
+    {
+      salah: 'Menyimpulkan sesuatu saat uji rasio menghasilkan 1.',
+      kenapa: '1/n dan 1/n² sama-sama menghasilkan 1, padahal yang satu divergen dan yang lain konvergen.',
+      benar: 'Pindah ke deret-p atau uji banding.'
+    }
+  ],
+  analogi: `Bola yang memantul.
+
+Setiap pantulan setengah tinggi sebelumnya. Bolanya memantul terus, tetapi total jaraknya terbatas. Itu **konvergen**. Sekarang bayangkan tangga yang anak tangganya makin rendah: 1, 1/2, 1/3. Setiap anak tangga hampir tidak terasa. Tetapi kalau kamu mendaki cukup lama, tidak ada ketinggian yang tidak bisa kamu capai. Itu **divergen**.`,
+  latihan: [
+    'Hitung 3 + 7 + 11 + ... + 99.',
+    'Hitung jumlah tak hingga dari 6 + 2 + 2/3 + 2/9 + ...',
+    'Tentukan konvergen atau divergen, dan sebutkan ujinya: jumlah 1/√n, jumlah n/(n+1), jumlah n²/2ⁿ.',
+    'Ubah 0,151515... menjadi pecahan dengan deret geometri.',
+    'Sebuah loop luar berjalan n kali. Loop dalamnya berjalan n, n/2, n/4, dan seterusnya. Berapa total langkahnya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari banyak sukunya dulu.',
+      jawab: `Selisihnya 4. Suku ke-n: 3 + (n − 1)4 = 99, jadi n = 25.
+
+Jumlahnya 25/2 × (3 + 99) = **1275**.`
+    },
+    {
+      petunjuk: 'Rasionya 1/3.',
+      jawab: `a = 6 dan r = 1/3. Nilai mutlak r kurang dari 1, jadi rumusnya boleh dipakai.
+
+6 / (1 − 1/3) = 6 / (2/3) = **9**.`
+    },
+    {
+      petunjuk: 'Mulai dari pertanyaan: apakah sukunya menuju nol?',
+      jawab: `- Jumlah 1/√n: deret-p dengan p = 1/2. Karena p ≤ 1, **divergen**
+- Jumlah n/(n + 1): sukunya menuju 1, bukan 0. **Divergen** menurut uji suku ke-n
+- Jumlah n²/2ⁿ: uji rasio memberi (n + 1)²/(2n²), yang menuju 1/2. Karena kurang dari 1, **konvergen**`
+    },
+    {
+      petunjuk: 'Tulis sebagai 0,15 + 0,0015 + 0,000015 + ...',
+      jawab: `a = 0,15 dan r = 0,01.
+
+0,15 / 0,99 = 15/99 = **5/33**.`,
+      bahasa: 'python',
+      kode: `from fractions import Fraction
+x = Fraction(15, 100) / (1 - Fraction(1, 100))
+print(x, float(x))`,
+      keluaran: '5/33 0.15151515151515152'
+    },
+    {
+      petunjuk: 'Loop dalamnya mengecil setengah pada setiap putaran loop luar.',
+      jawab: `Totalnya n + n/2 + n/4 + ... Ini deret geometri dengan a = n dan r = 1/2, jadi jumlahnya kurang dari **2n**.
+
+Hasilnya **O(n)**, bukan O(n²). Setelah kira-kira log₂ n putaran, loop dalamnya tidak punya kerja lagi. Loop luarnya sendiri menambah n langkah, dan totalnya tetap O(n).`,
+      bahasa: 'python',
+      kode: `for n in (100, 1000, 10000):
+    langkah, dalam = 0, n
+    for _ in range(n):
+        for _ in range(dalam): langkah += 1
+        dalam //= 2
+    print(n, langkah, round(langkah / n, 3))`,
+      keluaran: `100 197 1.97
+1000 1994 1.994
+10000 19995 2.0`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'matdas-turunan-parsial',
+  judul: 'Turunan Parsial, Integral Lipat & Volume Benda Putar',
+  kategori: 'matematika-dasar',
+  tag: [
+    'turunan parsial',
+    'gradien',
+    'integral lipat',
+    'benda putar',
+    'metode cakram',
+    'titik kritis',
+    'titik pelana'
+  ],
+  ringkas: 'Kalkulus untuk fungsi dengan lebih dari satu masukan: arah paling curam, puncak dan lembah, serta volume.',
+  fungsi: `**Galat sebuah model bergantung pada jutaan bobot sekaligus. Ke arah mana semuanya harus digeser?**
+
+Terpakai di:
+
+- **Machine learning** — gradient descent memakai gradien, yaitu kumpulan turunan parsial
+- **Pengolahan citra** — tepi adalah tempat gradien kecerahannya besar
+- **Grafika 3D** — arah hadap permukaan dihitung dari gradien
+- **Peluang** — peluang dua peubah adalah volume di bawah permukaan`,
+  feynman: {
+    inti: `Kamu berdiri di lereng bukit yang berkabut. Kamu tidak bisa melihat puncaknya, tetapi bisa merasakan kemiringan di kakimu.
+
+Hadap ke **timur**, dan rasakan naik atau turunnya. Itu satu turunan parsial. Hadap ke **utara**, rasakan lagi. Itu yang kedua. Gabungkan keduanya, dan kamu tahu arah yang paling menanjak. Itu **gradien**.
+
+Mau ke puncak, ikuti arahnya. Mau ke lembah, berjalanlah ke arah sebaliknya. Kalau kedua arah terasa datar, kamu ada di puncak, di lembah, atau di **pelana**: naik ke satu arah, turun ke arah lain.`,
+    istilah: [
+      {
+        awam: 'kemiringan ke satu arah saja',
+        teknis: 'turunan parsial'
+      },
+      {
+        awam: 'arah paling menanjak',
+        teknis: 'gradien'
+      },
+      {
+        awam: 'datar ke semua arah',
+        teknis: 'titik kritis'
+      },
+      {
+        awam: 'naik ke sini, turun ke sana',
+        teknis: 'titik pelana'
+      },
+      {
+        awam: 'menumpuk irisan tipis',
+        teknis: 'integral'
+      }
+    ],
+    uji: [
+      'Saat menurunkan terhadap x, y diperlakukan sebagai apa?',
+      'Kenapa gradient descent berjalan ke arah negatif gradien?',
+      'Kenapa titik kritis belum tentu puncak atau lembah?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung turunan parsial dan gradien, menggolongkan titik kritis, serta menghitung volume dengan integral.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Bekukan satu peubah',
+        isi: 'Turunkan terhadap x, dan anggap y sebagai angka biasa.'
+      },
+      {
+        judul: 'Ulangi untuk peubah lain',
+        isi: 'Kumpulkan hasilnya menjadi gradien.'
+      },
+      {
+        judul: 'Samakan dengan nol',
+        isi: 'Penyelesaiannya adalah titik kritis.'
+      },
+      {
+        judul: 'Hitung D',
+        isi: 'Dari turunan kedua, untuk membedakan puncak, lembah, dan pelana.'
+      },
+      {
+        judul: 'Untuk volume, tentukan bentuk irisannya',
+        isi: 'Cakram kalau pejal, cincin kalau berlubang.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menghitung gradien x² + 3xy di titik (1, 2)',
+      'Kamu bisa menurunkan rumus volume kerucut dari integral'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Turunan parsial**
+
+Untuk f(x, y) = x²y + 3y:
+
+- terhadap x: \`fx = 2xy\`, karena y dianggap angka dan 3y menjadi 0
+- terhadap y: \`fy = x² + 3\`
+
+**Gradien** adalah vektor (fx, fy). Arahnya paling menanjak, panjangnya kemiringannya. Di titik (2, 1), gradiennya (4, 7).
+
+**Titik kritis**
+
+Cari titik dengan fx = 0 dan fy = 0. Lalu hitung \`D = fxx × fyy − (fxy)²\`.
+
+| D | fxx | Jenis |
+|---|---|---|
+| positif | positif | lembah (minimum lokal) |
+| positif | negatif | puncak (maksimum lokal) |
+| negatif | apa saja | titik pelana |
+| nol | apa saja | tidak bisa ditentukan dengan cara ini |
+
+**Aturan rantai**
+
+Kalau z bergantung pada x dan y, dan keduanya bergantung pada t:
+
+\`dz/dt = fx × dx/dt + fy × dy/dt\`
+
+Backpropagation adalah aturan ini yang diterapkan berulang dari belakang ke depan.
+
+**Integral lipat dua**
+
+Volume di bawah permukaan f(x, y). Kerjakan dari **dalam** ke luar.
+
+Contoh: integral xy untuk x dari 0 sampai 2 dan y dari 0 sampai 3. Bagian dalam terhadap x memberi 2y. Lalu integral 2y dari 0 sampai 3 memberi **9**.
+
+**Volume benda putar**
+
+Putar kurva y = f(x) mengelilingi sumbu x. Setiap irisannya berbentuk cakram dengan jari-jari f(x).
+
+\`V = π × integral dari f(x)² dx\`
+
+Kalau ada lubang di tengah, kurangi cakram dalamnya: \`π × integral dari (R² − r²) dx\`.
+
+Contoh kerucut dengan jari-jari r dan tinggi h: f(x) = rx/h. Hasilnya **πr²h/3**, sama dengan rumus yang kamu hafal di SMP.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def f(x, y): return x * x * y + 3 * y
+
+h = 1e-5
+x, y = 2.0, 1.0
+print("fx kira-kira", round((f(x + h, y) - f(x - h, y)) / (2 * h), 6), " rumus", 2 * x * y)
+print("fy kira-kira", round((f(x, y + h) - f(x, y - h)) / (2 * h), 6), " rumus", x * x + 3)`,
+      penjelasan: `Perhatikan bahwa hanya satu peubah yang digeser setiap kali. Itulah arti "parsial".
+
+Cara ini dipakai untuk **memeriksa** turunan yang kamu hitung sendiri, termasuk di jaringan saraf. Namanya *gradient checking*.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import pi, sqrt
+
+# 1. Turun ke lembah: f(x, y) = (x - 3)^2 + 2(y + 1)^2
+x, y, laju = 0.0, 0.0, 0.1
+print("Gradient descent menuju (3, -1)")
+for langkah in range(31):
+    if langkah % 10 == 0: print(f"  langkah {langkah:>2}: ({x:.4f}, {y:.4f})  tinggi {(x - 3) ** 2 + 2 * (y + 1) ** 2:.6f}")
+    x, y = x - laju * 2 * (x - 3), y - laju * 4 * (y + 1)
+
+# 2. Menggolongkan titik kritis f = x^3 - 3x + y^2: fx = 3x^2 - 3, fy = 2y
+print("\nTitik kritis x^3 - 3x + y^2")
+for a, b in ((1, 0), (-1, 0)):
+    fxx, fyy, fxy = 6 * a, 2, 0
+    D = fxx * fyy - fxy ** 2
+    print(f"  ({a}, {b}): D = {D}, fxx = {fxx} ->", "pelana" if D < 0 else "lembah" if fxx > 0 else "puncak")
+
+# 3. Integral lipat dua dengan menjumlah balok kecil
+def lipat(f, ax, bx, ay, by, n=400):
+    dx, dy = (bx - ax) / n, (by - ay) / n
+    return sum(f(ax + (i + 0.5) * dx, ay + (j + 0.5) * dy) for i in range(n) for j in range(n)) * dx * dy
+print(f"\nIntegral xy, x 0..2, y 0..3: {lipat(lambda x, y: x * y, 0, 2, 0, 3):.4f}")
+
+# 4. Volume benda putar dengan menumpuk cakram
+def putar(f, a, b, n=10_000):
+    dx = (b - a) / n
+    return pi * sum(f(a + (i + 0.5) * dx) ** 2 for i in range(n)) * dx
+print(f"Kerucut r = 3, h = 4: {putar(lambda x: 3 * x / 4, 0, 4):.4f}   rumus {pi * 9 * 4 / 3:.4f}")
+print(f"Bola r = 2          : {putar(lambda x: sqrt(4 - x * x), -2, 2):.4f}   rumus {4 / 3 * pi * 8:.4f}")`
+  },
+  output: `Gradient descent menuju (3, -1)
+  langkah  0: (0.0000, 0.0000)  tinggi 11.000000
+  langkah 10: (2.6779, -0.9940)  tinggi 0.103836
+  langkah 20: (2.9654, -1.0000)  tinggi 0.001196
+  langkah 30: (2.9963, -1.0000)  tinggi 0.000014
+
+Titik kritis x^3 - 3x + y^2
+  (1, 0): D = 12, fxx = 6 -> lembah
+  (-1, 0): D = -12, fxx = -6 -> pelana
+
+Integral xy, x 0..2, y 0..3: 9.0000
+Kerucut r = 3, h = 4: 37.6991   rumus 37.6991
+Bola r = 2          : 33.5103   rumus 33.5103`,
+  proyek: [
+    {
+      nama: 'Menurunkan rumus yang dulu hanya dihafal (percobaan untuk catatan ini)',
+      isi: `Bagian keempat contoh kode menumpuk 10.000 cakram tipis. Hasilnya cocok dengan rumus kerucut dan bola sampai empat angka di belakang koma.
+
+Coba ganti fungsinya dengan \`x ** 0.5\` dari 0 sampai 4. Hitung dulu di kertas: π kali integral x, yaitu 8π. Lalu cocokkan.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Ikut menurunkan y saat menurunkan terhadap x.',
+      kenapa: 'y sedang dibekukan, jadi ia berlaku seperti angka biasa.',
+      benar: 'Ganti y dengan angka di kepalamu, misalnya 5, lalu turunkan.'
+    },
+    {
+      salah: 'Menganggap semua titik kritis adalah minimum.',
+      kenapa: 'Bisa saja puncak atau pelana.',
+      benar: 'Hitung D dan lihat tanda fxx.'
+    },
+    {
+      salah: 'Menulis volume benda putar sebagai π dikali kuadrat dari integral f(x).',
+      kenapa: 'Kuadratnya berlaku untuk jari-jari **setiap cakram**, bukan untuk jumlahnya.',
+      benar: 'Kuadratkan dulu, baru integralkan.'
+    }
+  ],
+  analogi: `Peta topografi.
+
+Garis konturnya rapat di tebing dan renggang di dataran. **Gradien** selalu memotong garis kontur tegak lurus, ke arah yang paling cepat naik. Air mengalir ke arah sebaliknya, dan itulah **gradient descent**. Air berhenti di lembah, tidak selalu di lembah yang paling dalam.`,
+  latihan: [
+    'Hitung fx dan fy dari f(x, y) = 3x²y − y³ + 2x, lalu gradiennya di (1, 2).',
+    'Cari dan golongkan titik kritis dari f(x, y) = x² + y² − 4x + 6y.',
+    'Hitung integral lipat dari x + y, untuk x dari 0 sampai 1 dan y dari 0 sampai 2.',
+    'Hitung volume benda putar y = √x dari x = 0 sampai 4 terhadap sumbu x.',
+    'Dari titik (2, 1), ke arah mana f(x, y) = x² + 4y² turun paling cepat?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bekukan y dulu, lalu bekukan x.',
+      jawab: `- fx = 6xy + 2
+- fy = 3x² − 3y²
+
+Di (1, 2): fx = 12 + 2 = 14, dan fy = 3 − 12 = −9. Gradiennya **(14, −9)**.`
+    },
+    {
+      petunjuk: 'Samakan kedua turunannya dengan nol.',
+      jawab: `fx = 2x − 4 = 0, jadi x = 2. fy = 2y + 6 = 0, jadi y = −3.
+
+fxx = 2, fyy = 2, fxy = 0. D = 4, positif, dan fxx positif. Titik **(2, −3)** adalah **lembah**, dengan nilai 4 + 9 − 8 − 18 = −13.
+
+Bisa diperiksa dengan melengkapkan kuadrat: (x − 2)² + (y + 3)² − 13.`
+    },
+    {
+      petunjuk: 'Kerjakan bagian dalam terhadap x dulu.',
+      jawab: `Bagian dalam: integral x + y dari x = 0 sampai 1 adalah 1/2 + y.
+
+Bagian luar: integral 1/2 + y dari y = 0 sampai 2 adalah 1 + 2 = **3**.`
+    },
+    {
+      petunjuk: 'Kuadratkan dulu, baru integralkan.',
+      jawab: 'V = π × integral (√x)² dx = π × integral x dx dari 0 sampai 4 = π × 16/2 = **8π**, sekitar 25,13.'
+    },
+    {
+      petunjuk: 'Arah negatif gradien.',
+      jawab: `Gradiennya (2x, 8y). Di (2, 1) nilainya (4, 8). Turun paling cepat ke arah **(−4, −8)**, atau disederhanakan (−1, −2).
+
+Arah itu **tidak** menuju titik terendahnya di (0, 0), yang arahnya (−2, −1). Karena itu gradient descent sering berjalan zigzag di lembah yang lonjong.`
+    }
+  ]
+});

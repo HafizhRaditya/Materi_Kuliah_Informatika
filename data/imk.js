@@ -3525,3 +3525,236 @@ Itu baru terlihat setelah pengulangannya ditulis di rencana: "ulangi 1 sampai 3 
     'Hitung penghematan waktu kalau langkah 3 detik yang diulang 20 kali per transaksi dihilangkan, untuk 80 transaksi per hari.'
   ]
 });
+
+TOPICS.push({
+  id: 'imk-norman-informasi',
+  judul: 'Affordance, Signifier, Pemetaan & Arsitektur Informasi',
+  kategori: 'imk',
+  tag: [
+    'affordance',
+    'signifier',
+    'pemetaan',
+    'mapping',
+    'umpan balik',
+    'constraint',
+    'model konseptual',
+    'card sorting',
+    'tree testing',
+    'arsitektur informasi'
+  ],
+  ringkas: 'Kenapa orang mendorong pintu yang seharusnya ditarik, dan bagaimana menyusun menu supaya isinya mudah ditemukan.',
+  fungsi: `**Kalau sebuah pintu butuh tulisan "DORONG", yang salah bukan orangnya.**
+
+Terpakai di:
+
+- **Merancang tombol dan ikon** — terlihat bisa ditekan atau tidak
+- **Menyusun menu** — pengguna mencari dengan kata mereka, bukan kata organisasimu
+- **Menilai rancangan** — prinsip Norman sering dipakai sebagai daftar periksa
+- **Laporan IMK** — card sorting adalah bukti yang mudah dikumpulkan`,
+  feynman: {
+    inti: `Lihat cangkir. Gagangnya mengundang untuk dipegang. Tidak ada yang perlu petunjuk.
+
+Yang **bisa** dilakukan dengan sebuah benda disebut **affordance**. Tanda yang **memberi tahu** bahwa itu bisa dilakukan disebut **signifier**. Pintu kaca polos bisa didorong, tetapi tidak ada tandanya. Itu affordance tanpa signifier, dan orang menabraknya.
+
+Sekarang supermarket. Kamu mencari ragi. Di rak bumbu, rak roti, atau rak kue? Kalau penatanya bertanya dulu ke pembeli, kamu akan menemukannya. Itulah **arsitektur informasi**.`,
+    istilah: [
+      {
+        awam: 'yang bisa dilakukan',
+        teknis: 'affordance'
+      },
+      {
+        awam: 'tanda bahwa itu bisa dilakukan',
+        teknis: 'signifier'
+      },
+      {
+        awam: 'sakelar kiri untuk lampu kiri',
+        teknis: 'pemetaan alami'
+      },
+      {
+        awam: 'steker yang hanya masuk satu arah',
+        teknis: 'kendala (constraint)'
+      },
+      {
+        awam: 'bertanya ke pembeli rak mana yang cocok',
+        teknis: 'card sorting'
+      }
+    ],
+    uji: [
+      'Apa bedanya affordance dan signifier pada layar sentuh?',
+      'Kenapa kolom yang hanya menerima angka lebih baik daripada pesan galat?',
+      'Kenapa menu yang mengikuti struktur organisasi sering gagal?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memeriksa sebuah layar dengan prinsip Norman dan menyusun menu dari hasil card sorting.',
+    alat: [
+      'Kertas kecil atau kartu',
+      '5 sampai 15 orang calon pengguna',
+      'Python 3 untuk menghitung hasilnya'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis isi menu di kartu',
+        isi: 'Satu kartu satu isi, 20 sampai 40 kartu.'
+      },
+      {
+        judul: 'Minta orang mengelompokkan',
+        isi: 'Jangan beri contoh. Minta mereka menamai kelompoknya sendiri.'
+      },
+      {
+        judul: 'Hitung pasangan yang sering bersama',
+        isi: 'Makin sering, makin pantas satu menu.'
+      },
+      {
+        judul: 'Susun menunya',
+        isi: 'Pakai nama yang muncul dari peserta.'
+      },
+      {
+        judul: 'Uji dengan tree testing',
+        isi: 'Beri tugas "di mana kamu mencari X?", hanya dengan teks menunya.'
+      }
+    ],
+    cek: [
+      'Kamu menemukan tiga signifier yang hilang di sebuah aplikasi',
+      'Menu hasil card sorting-mu berbeda dari dugaan awalmu'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Prinsip Norman**
+
+| Prinsip | Pertanyaannya | Contoh di layar |
+|---|---|---|
+| Affordance | Apa yang bisa dilakukan? | kartu bisa digeser |
+| Signifier | Dari mana aku tahu? | ujung kartu berikutnya terlihat sedikit |
+| Pemetaan | Kendali ini mengatur yang mana? | penggeser kanan berarti lebih keras |
+| Umpan balik | Apa yang baru terjadi? | tombol berubah menjadi "Tersimpan" |
+| Kendala | Apa yang tidak boleh dilakukan? | tanggal lewat tidak bisa dipilih |
+| Model konseptual | Bagaimana cara kerjanya? | folder, keranjang, tempat sampah |
+
+Di layar datar, hampir semuanya **bisa** ditekan. Karena itu yang paling menentukan adalah **signifier**: warna, garis bawah, bayangan, dan ikon.
+
+**Dua jurang**
+
+- **Jurang pelaksanaan**: "aku tahu maunya, tetapi tidak tahu caranya". Obatnya signifier dan pemetaan
+- **Jurang penilaian**: "sudah kutekan, lalu apa?" Obatnya umpan balik
+
+**Arsitektur informasi** mengurus empat hal: pengelompokan, penamaan, navigasi, dan pencarian.
+
+**Card sorting**
+
+- **Terbuka**: peserta membuat dan menamai kelompoknya sendiri. Cocok di awal
+- **Tertutup**: kelompoknya sudah ada, peserta tinggal menaruh. Cocok untuk memeriksa
+
+Hasilnya dibaca lewat **matriks kesamaan**: berapa persen peserta menaruh dua kartu di kelompok yang sama.
+
+**Tree testing** kebalikannya. Menunya sudah jadi, lalu peserta diminta mencari sesuatu di dalamnya. Yang dihitung: berapa yang benar, dan berapa yang langsung benar tanpa mundur.
+
+**Lebar atau dalam?**
+
+Menu yang terlalu dalam membuat orang tersesat. Menu yang terlalu lebar membuat orang lama memindai. Yang lebih penting dari jumlah klik adalah **keyakinan** di setiap klik bahwa arahnya benar.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `label_organisasi = {"cuti kuliah": "Bagian Akademik", "bayar uang kuliah": "Bagian Keuangan", "surat aktif": "Tata Usaha"}
+label_pengguna = {"cuti kuliah": "Status Kuliah", "bayar uang kuliah": "Pembayaran", "surat aktif": "Surat & Dokumen"}
+
+for kebutuhan in label_organisasi:
+    print(f"{kebutuhan:<18} {label_organisasi[kebutuhan]:<17} -> {label_pengguna[kebutuhan]}")`,
+      penjelasan: 'Kolom kiri menuntut mahasiswa tahu **siapa** yang mengurus. Kolom kanan cukup menuntut mereka tahu **apa** yang mereka butuhkan.'
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import combinations
+
+KARTU = ["nilai", "jadwal", "KRS", "bayar", "beasiswa", "riwayat bayar", "ganti sandi", "foto profil"]
+PESERTA = [
+    [{"nilai", "jadwal", "KRS"}, {"bayar", "riwayat bayar", "beasiswa"}, {"ganti sandi", "foto profil"}],
+    [{"nilai", "KRS"}, {"jadwal"}, {"bayar", "riwayat bayar"}, {"beasiswa", "ganti sandi", "foto profil"}],
+    [{"nilai", "jadwal", "KRS", "beasiswa"}, {"bayar", "riwayat bayar"}, {"ganti sandi", "foto profil"}],
+    [{"nilai", "jadwal", "KRS"}, {"bayar", "riwayat bayar", "beasiswa"}, {"ganti sandi", "foto profil"}],
+    [{"jadwal", "KRS"}, {"nilai", "beasiswa"}, {"bayar", "riwayat bayar"}, {"ganti sandi", "foto profil"}],
+]
+
+def sama(a, b):
+    return 100 * sum(any({a, b} <= k for k in p) for p in PESERTA) // len(PESERTA)
+
+print("Pasangan yang paling sering disatukan")
+pasangan = sorted(((sama(a, b), a, b) for a, b in combinations(KARTU, 2)), key=lambda x: -x[0])
+for s, a, b in pasangan[:7]: print(f"  {s:>3}%  {a} + {b}")
+
+# Gabungkan kelompok selama rata-rata kesamaannya paling sedikit 50%
+kelompok = [[k] for k in KARTU]
+while True:
+    nilai, i, j = max(((sum(sama(a, b) for a in x for b in y) / (len(x) * len(y)), i, j)
+                       for (i, x), (j, y) in combinations(enumerate(kelompok), 2)), key=lambda t: t[0])
+    if nilai < 50: break
+    kelompok[i] += kelompok.pop(j)
+print("\nUsulan menu")
+for k in kelompok: print("  -", ", ".join(k))
+
+ragu = {k: max(sama(k, x) for x in KARTU if x != k) for k in KARTU}
+sulit = min(ragu, key=ragu.get)
+print(f"\nPaling membingungkan: {sulit} (paling tinggi {ragu[sulit]}% dengan kartu lain)")
+
+# Tree testing: (menemukan, langsung tanpa mundur)
+uji = {"lihat nilai": [(1, 1)] * 9 + [(1, 0)], "cari beasiswa": [(1, 1)] * 3 + [(1, 0)] * 3 + [(0, 0)] * 4}
+print("\nTree testing, 10 peserta")
+for tugas, h in uji.items():
+    print(f"  {tugas:<14} berhasil {sum(a for a, _ in h) * 10}%, langsung {sum(b for _, b in h) * 10}%")`
+  },
+  output: `Pasangan yang paling sering disatukan
+  100%  bayar + riwayat bayar
+  100%  ganti sandi + foto profil
+   80%  nilai + KRS
+   80%  jadwal + KRS
+   60%  nilai + jadwal
+   40%  nilai + beasiswa
+   40%  bayar + beasiswa
+
+Usulan menu
+  - nilai, KRS, jadwal
+  - bayar, riwayat bayar
+  - beasiswa
+  - ganti sandi, foto profil
+
+Paling membingungkan: beasiswa (paling tinggi 40% dengan kartu lain)
+
+Tree testing, 10 peserta
+  lihat nilai    berhasil 100%, langsung 90%
+  cari beasiswa  berhasil 60%, langsung 30%`,
+  proyek: [
+    {
+      nama: 'Menu portal mahasiswa (percobaan untuk catatan ini)',
+      isi: `Data di contoh kode dibuat sendiri, bukan dari responden sungguhan. Cara menghitungnya sama persis dengan yang bisa kamu pakai di tugas IMK.
+
+Perhatikan kartu **beasiswa**. Peserta tidak sepakat: sebagian menaruhnya di keuangan, sebagian di akademik, dan satu orang di profil. Tree testing menunjukkan akibatnya: hanya 60 persen yang menemukannya. Kartu seperti ini sebaiknya ditaruh di menunya sendiri, atau bisa dicapai dari dua tempat.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyebut warna tombol sebagai affordance.',
+      kenapa: 'Warnanya hanya **tanda**. Yang bisa ditekan adalah areanya.',
+      benar: 'Tanda disebut signifier. Kemungkinan tindakannya disebut affordance.'
+    },
+    {
+      salah: 'Memberi contoh kelompok sebelum card sorting terbuka dimulai.',
+      kenapa: 'Peserta akan meniru contohmu, dan yang terukur adalah pikiranmu sendiri.',
+      benar: 'Contohkan dengan benda lain, misalnya buah dan alat dapur.'
+    },
+    {
+      salah: 'Menambal rancangan yang membingungkan dengan teks petunjuk.',
+      kenapa: 'Kebanyakan orang tidak membacanya.',
+      benar: 'Perbaiki signifier atau pemetaannya dulu. Teks petunjuk adalah jalan terakhir.'
+    }
+  ],
+  analogi: `Kompor empat tungku.
+
+Kalau tombolnya berjajar lurus, kamu selalu membaca gambar kecil untuk tahu tungku mana yang menyala. Kalau tombolnya disusun **seperti letak tungkunya**, kamu tidak perlu membaca apa-apa. Itu **pemetaan alami**. Bunyi klik saat diputar adalah **umpan balik**. Tombol yang harus ditekan dulu baru bisa diputar adalah **kendala**, supaya anak kecil tidak menyalakannya.`,
+  latihan: [
+    'Pilih satu aplikasi di ponselmu. Temukan satu signifier yang hilang dan satu umpan balik yang kurang.',
+    'Bedakan affordance, signifier, dan kendala pada formulir pemilihan tanggal.',
+    'Lakukan card sorting terbuka dengan 15 kartu dan 5 orang untuk aplikasi yang sedang kamu buat. Laporkan matriks kesamaannya.',
+    'Susun ulang menu sebuah situs kampus dengan bahasa pengguna, bukan nama bagian.',
+    'Pada tree testing, 90 persen berhasil tetapi hanya 30 persen langsung benar. Apa artinya?'
+  ]
+});

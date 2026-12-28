@@ -4390,3 +4390,592 @@ Kalau satu rincian ternyata sering disaring, misalnya ukuran baju, pindahkan ke 
     }
   ]
 });
+
+TOPICS.push({
+  id: 'bd2-pemulihan',
+  judul: 'Pemulihan Basis Data: Log WAL, Undo, Redo & Checkpoint',
+  kategori: 'basis-data-2',
+  tag: [
+    'pemulihan',
+    'recovery',
+    'WAL',
+    'write-ahead logging',
+    'undo',
+    'redo',
+    'checkpoint',
+    'ARIES',
+    'durability',
+    'atomicity'
+  ],
+  ringkas: 'Bagaimana basis data tahu apa yang harus diselamatkan dan apa yang harus dibatalkan setelah listrik padam.',
+  fungsi: `**COMMIT berhasil, lalu listrik padam satu detik kemudian. Datanya masih ada. Kenapa?**
+
+Terpakai di:
+
+- **Semua DBMS besar** — Oracle memakai redo log dan undo, InnoDB juga, PostgreSQL memakai WAL
+- **Sistem berkas berjurnal** — ext4 dan NTFS memakai gagasan yang sama
+- **Replikasi** — salinan mengikuti log dari server utama
+- **Kembali ke waktu tertentu** — cadangan ditambah log sampai menit sebelum kesalahan`,
+  feynman: {
+    inti: `Kamu mengisi buku besar toko. Bukunya tebal, dan mencari halamannya lama. Jadi setiap kejadian kamu tulis dulu di **buku catatan kecil**, baris demi baris. Buku besarnya dirapikan nanti.
+
+Tiba-tiba listrik padam saat buku besar baru setengah dirapikan. Tidak apa-apa. Buka buku kecil.
+
+- Transaksi yang ada tulisan "selesai" tetapi belum masuk buku besar: **tulis lagi**.
+- Transaksi yang tidak ada tulisan "selesai": **batalkan**, kembalikan ke angka lama.
+
+Syaratnya satu: buku kecil harus selalu ditulis **lebih dulu**.`,
+    istilah: [
+      {
+        awam: 'buku catatan kecil',
+        teknis: 'log'
+      },
+      {
+        awam: 'buku kecil ditulis lebih dulu',
+        teknis: 'write-ahead logging (WAL)'
+      },
+      {
+        awam: 'menulis lagi',
+        teknis: 'redo'
+      },
+      {
+        awam: 'mengembalikan angka lama',
+        teknis: 'undo'
+      },
+      {
+        awam: 'garis "sampai sini sudah rapi"',
+        teknis: 'checkpoint'
+      }
+    ],
+    uji: [
+      'Kenapa log lebih cepat ditulis daripada halaman datanya?',
+      'Kenapa log menyimpan nilai lama sekaligus nilai baru?',
+      'Apa akibatnya kalau halaman data ditulis sebelum lognya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca log setelah kerusakan, lalu menentukan transaksi mana yang di-redo dan mana yang di-undo.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Cari checkpoint terakhir',
+        isi: 'Perubahan sebelum titik itu sudah aman di disk.'
+      },
+      {
+        judul: 'Daftar transaksi yang punya COMMIT',
+        isi: 'Mereka disebut pemenang.'
+      },
+      {
+        judul: 'Daftar yang tidak punya COMMIT',
+        isi: 'Mereka disebut pecundang.'
+      },
+      {
+        judul: 'Redo dari depan ke belakang',
+        isi: 'Ulangi semua perubahan sesuai urutannya.'
+      },
+      {
+        judul: 'Undo dari belakang ke depan',
+        isi: 'Batalkan hanya milik pecundang.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menentukan nilai akhir setiap data dari sebuah log',
+      'Kamu bisa menjelaskan kenapa arah redo dan undo berlawanan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Masalahnya**
+
+Demi kecepatan, basis data mengubah halaman di **memori** dulu. Halaman yang sudah berubah tetapi belum ditulis ke disk disebut **halaman kotor**. Saat listrik padam, dua hal bisa terjadi sekaligus:
+
+- Transaksi yang sudah COMMIT belum sampai ke disk
+- Transaksi yang belum COMMIT justru sudah sebagian tertulis
+
+**Aturan WAL**
+
+- Catatan log harus sampai ke disk **sebelum** halaman datanya
+- COMMIT baru dianggap berhasil setelah lognya sampai ke disk
+
+Log ditulis berurutan di ujung berkas. Karena itu jauh lebih murah daripada menulis banyak halaman yang letaknya terpencar.
+
+**Isi satu catatan log**
+
+\`<T1, A, 100, 70>\` berarti transaksi T1 mengubah A dari 100 menjadi 70. Nilai lama dipakai untuk **undo**, nilai baru untuk **redo**.
+
+**Tiga tahap pemulihan gaya ARIES**
+
+| Tahap | Arah | Yang dikerjakan |
+|---|---|---|
+| Analisis | maju dari checkpoint | mencari transaksi yang belum selesai |
+| Redo | maju | mengulang semua perubahan, termasuk milik yang belum selesai |
+| Undo | mundur | membatalkan milik yang belum selesai |
+
+Redo mengulang **semuanya** supaya keadaannya persis seperti sesaat sebelum padam. Setelah itu barulah undo punya pijakan yang pasti.
+
+**Checkpoint**
+
+Tanpa checkpoint, pemulihan harus membaca log dari hari pertama. Checkpoint mencatat "sampai sini halaman datanya sudah ditulis", sehingga pembacaan cukup dimulai dari sekitar titik itu.
+
+**Hubungannya dengan ACID**
+
+- **Atomicity** dijaga oleh undo
+- **Durability** dijaga oleh redo
+
+Log tidak melindungi dari disk yang rusak total. Untuk itu tetap dibutuhkan cadangan di tempat lain.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `log = [("T1", "A", 100, 70), ("T1", "A", 70, 40)]
+
+data = {"A": 40}
+for _, kunci, lama, baru in reversed(log):
+    data[kunci] = lama
+print("undo mundur:", data)
+
+data = {"A": 40}
+for _, kunci, lama, baru in log:
+    data[kunci] = lama
+print("undo maju  :", data)`,
+      penjelasan: 'A diubah dua kali, dari 100 ke 70 lalu ke 40. Undo mundur mengembalikannya ke **100**. Undo maju berhenti di 70, dan itu bukan nilai awalnya. Karena itu undo selalu berjalan dari belakang.'
+    },
+    {
+      bahasa: 'python',
+      kode: `data = {"A": 100}
+perubahan = ("A", 100, 70)
+
+for kali in range(3):
+    kunci, lama, baru = perubahan
+    data[kunci] = baru            # menulis nilai, bukan mengurangi 30
+    print("redo ke", kali + 1, data)`,
+      penjelasan: `Redo boleh diulang berapa kali pun, dan hasilnya tetap 70. Sifat ini disebut **idempoten**.
+
+Ini penting, karena listrik bisa padam lagi **saat pemulihan sedang berjalan**. Kalau log berisi "kurangi 30", redo yang terulang akan merusak data.`
+    }
+  ],
+  kode: {
+    python: `LOG = [
+    ("MULAI", "T1"),
+    ("UBAH", "T1", "A", 100, 70),
+    ("UBAH", "T1", "B", 50, 80),
+    ("COMMIT", "T1"),
+    ("CHECKPOINT", ["T2"]),
+    ("UBAH", "T2", "C", 200, 150),
+    ("MULAI", "T3"),
+    ("UBAH", "T3", "A", 70, 20),
+    ("COMMIT", "T3"),
+    ("UBAH", "T2", "B", 80, 130),
+]                                              # listrik padam di sini, T2 belum COMMIT
+
+# Keadaan disk saat padam: C sudah telanjur ditulis, A milik T3 belum
+disk = {"A": 70, "B": 80, "C": 150}
+print("Disk saat padam :", disk)
+
+# 1. Analisis: mulai dari checkpoint terakhir
+awal = max(i for i, c in enumerate(LOG) if c[0] == "CHECKPOINT")
+aktif = set(LOG[awal][1])
+for c in LOG[awal + 1:]:
+    if c[0] == "MULAI": aktif.add(c[1])
+    if c[0] == "COMMIT": aktif.discard(c[1])
+print("Belum selesai   :", sorted(aktif))
+
+# 2. Redo: maju, semua perubahan setelah checkpoint
+for c in LOG[awal + 1:]:
+    if c[0] == "UBAH":
+        _, t, kunci, lama, baru = c
+        disk[kunci] = baru
+        print(f"  redo {t} {kunci} = {baru}")
+print("Setelah redo    :", disk)
+
+# 3. Undo: mundur, hanya milik yang belum selesai
+for c in reversed(LOG):
+    if c[0] == "UBAH" and c[1] in aktif:
+        _, t, kunci, lama, baru = c
+        disk[kunci] = lama
+        print(f"  undo {t} {kunci} = {lama}")
+print("Setelah undo    :", disk)`
+  },
+  output: `Disk saat padam : {'A': 70, 'B': 80, 'C': 150}
+Belum selesai   : ['T2']
+  redo T2 C = 150
+  redo T3 A = 20
+  redo T2 B = 130
+Setelah redo    : {'A': 20, 'B': 130, 'C': 150}
+  undo T2 B = 80
+  undo T2 C = 200
+Setelah undo    : {'A': 20, 'B': 80, 'C': 200}`,
+  proyek: [
+    {
+      nama: 'Transfer yang terputus (percobaan untuk catatan ini)',
+      isi: `Di contoh kode, T3 sudah COMMIT tetapi perubahannya belum sampai ke disk. Sebaliknya, T2 belum COMMIT tetapi C-nya telanjur tertulis.
+
+Setelah pemulihan, A menjadi 20 karena T3 berhak diselamatkan. B kembali ke 80 dan C kembali ke 200, karena T2 tidak pernah selesai. Tidak ada transaksi yang tersisa setengah.
+
+Coba pindahkan baris COMMIT milik T3 ke luar log, lalu jalankan lagi.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira COMMIT berarti halaman datanya sudah tertulis ke disk.',
+      kenapa: 'Yang dijamin sudah tertulis adalah **lognya**. Halaman datanya bisa menyusul belakangan.',
+      benar: 'Ingat urutannya: log dulu, COMMIT berhasil, halaman data nanti.'
+    },
+    {
+      salah: 'Mematikan penulisan log ke disk demi kecepatan.',
+      kenapa: 'Transaksi yang dilaporkan berhasil bisa hilang saat listrik padam.',
+      benar: 'Biarkan bawaannya untuk data penting. Longgarkan hanya untuk data yang boleh dibuat ulang.'
+    },
+    {
+      salah: 'Menganggap log sebagai pengganti cadangan.',
+      kenapa: 'Kalau disknya rusak, log di disk yang sama ikut hilang.',
+      benar: 'Simpan cadangan dan arsip log di tempat terpisah.'
+    }
+  ],
+  analogi: `Kasir dan struk.
+
+Kasir tidak menghitung ulang seluruh gudang setiap kali ada pembeli. Ia mencetak **struk**. Kalau komputernya mati, struk yang lunas dimasukkan lagi ke pembukuan, dan belanjaan yang belum dibayar dikembalikan ke rak. Setiap malam ia menarik garis: "sampai struk ini sudah dibukukan". Garis itu **checkpoint**.`,
+  latihan: [
+    'Log berisi: T1 ubah X dari 10 ke 20, T1 COMMIT, T2 ubah Y dari 5 ke 9, lalu padam. Berapa nilai X dan Y setelah pemulihan?',
+    'Sebutkan bagian ACID yang rusak kalau undo dihilangkan, dan yang rusak kalau redo dihilangkan.',
+    'Kenapa log menyimpan "X menjadi 20", bukan "X ditambah 10"?',
+    'Checkpoint dibuat tiap 5 menit atau tiap 1 jam. Apa untung dan ruginya masing-masing?',
+    'Ada yang menghapus tabel pukul 10.15. Cadangan terakhir pukul 02.00, dan arsip lognya lengkap. Bagaimana cara mengembalikannya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang punya COMMIT?',
+      jawab: `**X = 20 dan Y = 5.**
+
+T1 sudah COMMIT, jadi perubahannya di-redo. T2 belum, jadi Y dikembalikan ke nilai lamanya. Hasil ini tidak bergantung pada apakah halaman datanya sempat tertulis atau belum.`
+    },
+    {
+      petunjuk: 'Satu menjaga "semua atau tidak sama sekali", satu menjaga "yang sudah selesai tidak hilang".',
+      jawab: `- Tanpa **undo**, yang rusak **atomicity**. Transaksi yang baru setengah jalan meninggalkan jejaknya
+- Tanpa **redo**, yang rusak **durability**. Transaksi yang sudah dilaporkan berhasil bisa hilang
+
+Consistency ikut terancam pada keduanya, karena data setengah jadi bisa melanggar aturan bisnis.`
+    },
+    {
+      petunjuk: 'Bayangkan listrik padam lagi di tengah pemulihan.',
+      jawab: `Pemulihan bisa terulang. "X menjadi 20" aman diulang berapa kali pun, karena hasilnya tetap 20. "X ditambah 10" akan menambah lagi setiap kali diulang.
+
+DBMS sungguhan juga mencatat nomor log terakhir (LSN) di setiap halaman, supaya tahu perubahan mana yang sudah masuk.`
+    },
+    {
+      petunjuk: 'Bandingkan kerja sehari-hari dengan lamanya pemulihan.',
+      jawab: `- **Tiap 5 menit**: log yang harus dibaca saat pemulihan pendek, jadi cepat hidup lagi. Bayarannya, lebih banyak penulisan ke disk saat sedang sibuk
+- **Tiap 1 jam**: kerja hariannya lebih ringan, tetapi pemulihannya bisa jauh lebih lama
+
+Keduanya **sama amannya**. Tidak ada transaksi yang hilang. Yang berbeda hanya waktunya.`
+    },
+    {
+      petunjuk: 'Cadangan ditambah log, tetapi berhenti sebelum kesalahannya.',
+      jawab: `- Pulihkan cadangan pukul 02.00, sebaiknya ke **server lain**
+- Putar ulang arsip log sampai **tepat sebelum** 10.15
+- Periksa isinya, lalu pindahkan tabel yang hilang ke server utama
+
+Ini disebut *point-in-time recovery*. Memutar ulang sampai habis akan menghapus tabelnya lagi, karena penghapusan itu juga tercatat dan sah.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'bd2-nosql',
+  judul: 'NoSQL: Dokumen, Kunci-Nilai, Kolom & Graf',
+  kategori: 'basis-data-2',
+  tag: [
+    'NoSQL',
+    'dokumen',
+    'kunci-nilai',
+    'kolom lebar',
+    'graf',
+    'denormalisasi',
+    'MongoDB',
+    'Redis',
+    'skema fleksibel'
+  ],
+  ringkas: 'Empat bentuk basis data selain tabel, kapan masing-masing cocok, dan apa yang kamu korbankan.',
+  fungsi: `**Tidak semua data nyaman ditaruh di tabel. Tetapi tidak semua alasan meninggalkan tabel itu benar.**
+
+Terpakai di:
+
+- **Sesi login dan keranjang** — kunci-nilai, karena selalu dicari dengan satu kunci
+- **Katalog produk** — dokumen, karena sepatu dan laptop punya atribut berbeda
+- **Catatan sensor** — kolom lebar, karena tulisannya deras
+- **Pertemanan dan rekomendasi** — graf, karena yang ditanya adalah hubungan`,
+  feynman: {
+    inti: `Kamu menyimpan data mahasiswa.
+
+**Tabel** seperti lemari arsip yang rapi. Biodata di laci satu, nilai di laci dua. Untuk melihat satu mahasiswa secara lengkap, kamu membuka beberapa laci.
+
+**Dokumen** seperti satu map per mahasiswa. Semuanya ada di dalam. Sekali ambil, selesai. Tetapi kalau nama mata kuliah berubah, kamu harus membuka **semua** map.
+
+**Kunci-nilai** seperti loker bernomor. Sangat cepat, asal kamu tahu nomornya.
+
+**Graf** seperti papan dengan foto dan benang. Mudah menjawab "siapa temannya teman".`,
+    istilah: [
+      {
+        awam: 'satu map per orang',
+        teknis: 'dokumen'
+      },
+      {
+        awam: 'loker bernomor',
+        teknis: 'kunci-nilai (key-value)'
+      },
+      {
+        awam: 'foto dan benang',
+        teknis: 'simpul dan sisi (graf)'
+      },
+      {
+        awam: 'menyalin data supaya sekali ambil',
+        teknis: 'denormalisasi'
+      },
+      {
+        awam: 'map boleh beda isi',
+        teknis: 'skema fleksibel'
+      }
+    ],
+    uji: [
+      'Apa yang harus dilakukan kalau data yang disalin ke banyak dokumen berubah?',
+      'Kenapa basis data kunci-nilai buruk untuk mencari berdasarkan isi?',
+      'Kapan data tetap lebih baik di tabel?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memilih bentuk penyimpanan dari pola aksesnya, dan menjelaskan apa yang dikorbankan.',
+    alat: [
+      'Python 3',
+      'Daftar pertanyaan yang akan diajukan ke datamu'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis pertanyaannya dulu',
+        isi: '"Tampilkan satu pesanan lengkap", "cari produk termurah".'
+      },
+      {
+        judul: 'Tandai yang paling sering',
+        isi: 'Bentuk penyimpanan dipilih untuk pertanyaan ini.'
+      },
+      {
+        judul: 'Cari yang selalu dibaca bersama',
+        isi: 'Kandidat untuk ditanam di satu dokumen.'
+      },
+      {
+        judul: 'Cari yang sering berubah dan dipakai banyak pihak',
+        isi: 'Kandidat untuk dipisah dan dirujuk.'
+      },
+      {
+        judul: 'Bandingkan dengan tabel',
+        isi: 'Kalau tabel sudah cukup, pakai tabel.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menyebut satu contoh yang cocok untuk setiap bentuk',
+      'Kamu bisa memutuskan menanam atau merujuk, beserta alasannya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Empat keluarga besar**
+
+| Bentuk | Contoh | Cocok untuk | Lemah di |
+|---|---|---|---|
+| Kunci-nilai | Redis | sesi, singgahan, penghitung | mencari berdasarkan isi |
+| Dokumen | MongoDB | data yang bentuknya beragam | hubungan banyak ke banyak |
+| Kolom lebar | Cassandra | tulisan deras, deret waktu | kueri yang tidak direncanakan |
+| Graf | Neo4j | hubungan bertingkat | hitungan agregat besar |
+
+**Menanam atau merujuk**
+
+Di dokumen, kamu memilih sendiri.
+
+- **Menanam**: alamat ditulis di dalam dokumen pesanan. Sekali baca, lengkap.
+- **Merujuk**: hanya id pelanggan yang disimpan. Perubahan cukup di satu tempat.
+
+Tanam kalau datanya **selalu dibaca bersama** dan jumlahnya terbatas. Rujuk kalau datanya **dipakai banyak pihak**, sering berubah, atau bisa bertambah tanpa batas.
+
+Kadang salinan justru yang benar. Harga di pesanan lama **harus** tetap harga saat itu, walaupun harga produknya sudah naik.
+
+**Skema fleksibel bukan berarti tanpa skema**
+
+Skemanya pindah dari basis data ke **kode program**. Kalau setengah dokumen memakai \`hp\` dan setengah lagi \`telepon\`, kode yang membacanya harus mengurus keduanya.
+
+**Transaksi**
+
+Anggapan "NoSQL tidak punya transaksi" sudah usang. MongoDB, misalnya, mendukung transaksi antar-dokumen sejak versi 4.0. Tetapi rancangan yang baik mengusahakan satu perubahan cukup di satu dokumen.
+
+**Tabel juga bisa menyimpan JSON**
+
+MySQL, MariaDB, dan PostgreSQL punya kolom JSON. Kalau hanya sebagian kecil datamu yang bentuknya beragam, itu sering sudah cukup.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `tertanam = {"id": 1, "pembeli": "Rani", "barang": [{"nama": "kopi", "harga": 15000, "banyak": 2}]}
+print(sum(b["harga"] * b["banyak"] for b in tertanam["barang"]))
+
+produk = {"P1": {"nama": "kopi", "harga": 15000}}
+rujukan = {"id": 1, "pembeli": "Rani", "barang": [{"produk": "P1", "banyak": 2}]}
+produk["P1"]["harga"] = 20000
+print(sum(produk[b["produk"]]["harga"] * b["banyak"] for b in rujukan["barang"]))`,
+      penjelasan: 'Setelah harga kopi naik, pesanan yang **merujuk** ikut berubah menjadi 40000. Padahal pembelinya dulu membayar 30000. Untuk riwayat, harganya harus ditanam.'
+    },
+    {
+      bahasa: 'python',
+      kode: `dokumen = [{"nama": "Ani", "hp": "0811"}, {"nama": "Budi", "telepon": "0822"}, {"nama": "Citra"}]
+
+for d in dokumen:
+    print(d["nama"], d.get("hp") or d.get("telepon") or "(tidak ada)")`,
+      penjelasan: 'Basis datanya tidak menolak apa pun. Akibatnya setiap pembaca harus tahu semua ejaan yang pernah dipakai. Itulah skema yang pindah ke kode.'
+    }
+  ],
+  kode: {
+    python: String.raw`from collections import deque
+
+# 1. Kunci-nilai: cepat lewat kunci, lambat lewat isi
+sesi = {f"sesi:{i}": {"pengguna": i % 1000} for i in range(50_000)}
+print("Lewat kunci :", sesi["sesi:42"])
+diperiksa = sum(1 for _ in sesi)
+cocok = [k for k, v in sesi.items() if v["pengguna"] == 7]
+print(f"Lewat isi   : {len(cocok)} cocok setelah memeriksa {diperiksa} entri")
+
+# 2. Dokumen: salinan membuat baca murah, ubah mahal
+pesanan = [{"id": i, "kota": "Bandung" if i % 4 == 0 else "Medan", "kurir": "K1"} for i in range(1000)]
+kurir = {"K1": "Kurir Cepat"}
+tertanam = [{**p, "nama_kurir": kurir[p["kurir"]]} for p in pesanan]
+print("\nNama kurir berubah")
+print("  ditanam : ubah", sum(1 for p in tertanam if p["kurir"] == "K1"), "dokumen")
+print("  dirujuk : ubah 1 dokumen, tetapi setiap baca butuh 1 pengambilan tambahan")
+
+# 3. Graf: siapa temannya teman?
+teman = {"Ani": ["Budi", "Citra"], "Budi": ["Ani", "Dodi"], "Citra": ["Ani", "Dodi", "Eka"],
+         "Dodi": ["Budi", "Citra", "Fajar"], "Eka": ["Citra"], "Fajar": ["Dodi"]}
+
+def jarak(awal):
+    hasil, antre = {awal: 0}, deque([awal])
+    while antre:
+        x = antre.popleft()
+        for y in teman[x]:
+            if y not in hasil:
+                hasil[y] = hasil[x] + 1
+                antre.append(y)
+    return hasil
+
+saran = {}
+for kenal, d in jarak("Ani").items():
+    if d == 2:
+        saran[kenal] = sum(1 for t in teman["Ani"] if kenal in teman[t])
+print("\nSaran teman untuk Ani:", sorted(saran.items(), key=lambda x: (-x[1], x[0])))`
+  },
+  output: `Lewat kunci : {'pengguna': 42}
+Lewat isi   : 50 cocok setelah memeriksa 50000 entri
+
+Nama kurir berubah
+  ditanam : ubah 1000 dokumen
+  dirujuk : ubah 1 dokumen, tetapi setiap baca butuh 1 pengambilan tambahan
+
+Saran teman untuk Ani: [('Dodi', 2), ('Eka', 1)]`,
+  proyek: [
+    {
+      nama: 'Memilih penyimpanan untuk toko daring (percobaan untuk catatan ini)',
+      isi: `Satu toko bisa memakai beberapa bentuk sekaligus: tabel untuk pesanan dan pembayaran, kunci-nilai untuk sesi, dan dokumen untuk katalog.
+
+Tetapi setiap tambahan berarti satu sistem lagi yang harus dicadangkan, diamankan, dan dipelajari. Untuk proyek kuliah, satu basis data relasional dengan sebuah kolom JSON hampir selalu cukup.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memilih NoSQL karena "lebih cepat".',
+      kenapa: 'Kecepatannya datang dari pola akses yang cocok. Untuk pertanyaan yang tidak direncanakan, hasilnya malah lebih lambat.',
+      benar: 'Tulis dulu pertanyaannya, lalu pilih bentuknya.'
+    },
+    {
+      salah: 'Menanam daftar yang bisa bertambah tanpa batas, misalnya semua komentar di satu dokumen.',
+      kenapa: 'Dokumennya membengkak, dan setiap baca ikut membawa semuanya. Di MongoDB, satu dokumen dibatasi 16 MB.',
+      benar: 'Pisahkan komentarnya, dan simpan id artikelnya di setiap komentar.'
+    },
+    {
+      salah: 'Menganggap tanpa skema berarti tidak perlu memeriksa data.',
+      kenapa: 'Data yang salah bentuk baru ketahuan saat programnya gagal membacanya.',
+      benar: 'Periksa sebelum menyimpan, dan aktifkan validasi skema kalau tersedia.'
+    }
+  ],
+  analogi: `Menyimpan barang di rumah.
+
+**Tabel** itu lemari dengan sekat berlabel. **Dokumen** itu koper: semua untuk satu perjalanan ada di dalamnya. **Kunci-nilai** itu gantungan kunci di dekat pintu. **Graf** itu pohon silsilah di dinding. Tidak ada yang memakai koper untuk menyimpan seluruh isi rumah.`,
+  latihan: [
+    'Pilih bentuk penyimpanan untuk: sesi login, silsilah keluarga, transaksi bank, dan suhu dari 10.000 sensor. Beri alasannya.',
+    'Sebuah artikel blog punya penulis, tag, dan komentar. Mana yang ditanam dan mana yang dirujuk?',
+    'Kenapa harga di dalam pesanan harus disalin, bukan dirujuk?',
+    'Ubah tiga tabel berikut menjadi satu dokumen: mahasiswa, krs, dan mata kuliah. Apa yang menjadi sulit setelahnya?',
+    'Sebutkan dua pertanyaan yang mudah dijawab dengan SQL tetapi sulit dijawab dengan basis data kunci-nilai.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanyakan: dicari dengan apa, dan seberapa ketat aturannya?',
+      jawab: `- **Sesi login**: kunci-nilai. Selalu dicari dengan satu kunci, dan punya masa kedaluwarsa
+- **Silsilah keluarga**: graf. Pertanyaannya tentang hubungan bertingkat. Untuk data kecil, tabel dengan CTE rekursif juga cukup
+- **Transaksi bank**: relasional. Butuh transaksi dan aturan yang ketat
+- **Suhu 10.000 sensor**: kolom lebar atau basis data deret waktu. Tulisannya deras dan dibaca per rentang waktu`
+    },
+    {
+      petunjuk: 'Mana yang selalu dibaca bersama, dan mana yang bisa bertambah tanpa batas?',
+      jawab: `- **Tag**: ditanam. Pendek, sedikit, dan selalu tampil bersama artikelnya
+- **Penulis**: dirujuk, karena fotonya atau namanya bisa berubah. Boleh menyalin namanya saja supaya daftar artikel cepat dibaca
+- **Komentar**: dirujuk, disimpan di koleksi sendiri dengan id artikel. Jumlahnya tidak terbatas
+
+Beberapa komentar terbaru boleh ikut disalin ke artikel kalau memang selalu tampil.`
+    },
+    {
+      petunjuk: 'Apa yang harus tertulis di struk tahun lalu?',
+      jawab: `Pesanan adalah **catatan kejadian**. Harganya adalah harga yang disepakati saat itu. Kalau dirujuk, kenaikan harga hari ini akan mengubah total pesanan lama, dan pembukuannya tidak lagi cocok dengan uang yang diterima.
+
+Aturan ini berlaku juga di basis data relasional. Tabel detail pesanan tetap punya kolom harga sendiri.`
+    },
+    {
+      petunjuk: 'Satu dokumen untuk satu mahasiswa, dengan daftar mata kuliah di dalamnya.',
+      bahasa: 'python',
+      kode: `import json
+
+mahasiswa = {
+    "_id": "A001",
+    "nama": "Ani",
+    "krs": [
+        {"kode": "IF1", "nama_mk": "Algoritma", "sks": 3, "nilai": "A"},
+        {"kode": "IF2", "nama_mk": "Basis Data", "sks": 2, "nilai": "B"},
+    ],
+}
+print(json.dumps(mahasiswa, indent=2))`,
+      keluaran: `{
+  "_id": "A001",
+  "nama": "Ani",
+  "krs": [
+    {
+      "kode": "IF1",
+      "nama_mk": "Algoritma",
+      "sks": 3,
+      "nilai": "A"
+    },
+    {
+      "kode": "IF2",
+      "nama_mk": "Basis Data",
+      "sks": 2,
+      "nilai": "B"
+    }
+  ]
+}`,
+      catatan: `Membuka transkrip menjadi satu kali baca. Yang menjadi sulit:
+
+- "Siapa saja peserta Basis Data?" harus mencari ke dalam semua dokumen mahasiswa
+- Mengganti nama mata kuliah berarti mengubah banyak dokumen
+- Tidak ada foreign key yang mencegah kode mata kuliah yang salah`
+    },
+    {
+      petunjuk: 'Pikirkan pertanyaan yang tidak menyebut kuncinya.',
+      jawab: `- "Berapa rata-rata belanja per kota bulan lalu?"
+- "Pelanggan mana yang belum pernah memesan?"
+
+Keduanya harus membaca isi banyak data dan menghubungkannya. Di basis data kunci-nilai, kamu harus mengambil semuanya lalu menghitung sendiri di program, atau membuat indeks sendiri sejak awal.`
+    }
+  ]
+});

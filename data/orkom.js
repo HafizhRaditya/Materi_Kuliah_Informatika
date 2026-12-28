@@ -3717,3 +3717,475 @@ Konduktor hardwired hafal satu lagu luar kepala dan memimpin dengan sangat cepat
     'Tambahkan instruksi JZ (lompat kalau AC nol) ke simulator. Bagian mana yang harus berubah selain tabel resepnya, dan kenapa?'
   ]
 });
+
+TOPICS.push({
+  id: 'orkom-pengalamatan',
+  judul: 'Mode Pengalamatan & Set Instruksi (RISC, CISC)',
+  kategori: 'orkom',
+  tag: [
+    'mode pengalamatan',
+    'addressing mode',
+    'immediate',
+    'register',
+    'langsung',
+    'tidak langsung',
+    'indeks',
+    'RISC',
+    'CISC',
+    'ISA'
+  ],
+  ringkas: 'Berbagai cara instruksi menunjuk datanya, dan kenapa ada keluarga prosesor yang sengaja membatasi pilihannya.',
+  fungsi: `**Instruksinya "tambahkan 5". Lima itu angka lima, isi register lima, atau isi alamat lima?**
+
+Terpakai di:
+
+- **Membaca bahasa rakitan** — hampir setiap instruksi punya mode pengalamatan
+- **Array dan pointer** — indeks dan tidak langsung adalah wujud aslinya di mesin
+- **Mikrokontroler** — memilih mode yang tepat menghemat siklus
+- **Memahami ARM dan x86** — satu RISC, satu CISC`,
+  feynman: {
+    inti: `Kamu menyuruh temanmu mengambil uang.
+
+- "Ini uangnya." Langsung di tanganmu. Itu **segera**.
+- "Ada di saku kiriku." Dekat sekali. Itu **register**.
+- "Ada di loker nomor 7." Itu **langsung**.
+- "Di loker nomor 7 ada kertas bertulis nomor loker yang sebenarnya." Itu **tidak langsung**.
+- "Mulai dari loker 7, lalu geser 3." Itu **berindeks**.
+
+Kelimanya berakhir pada uang. Bedanya hanya berapa kali temanmu harus berjalan ke loker.`,
+    istilah: [
+      {
+        awam: 'uang di tangan',
+        teknis: 'segera (immediate)'
+      },
+      {
+        awam: 'saku',
+        teknis: 'register'
+      },
+      {
+        awam: 'nomor loker di perintahnya',
+        teknis: 'langsung (direct)'
+      },
+      {
+        awam: 'kertas berisi nomor loker lain',
+        teknis: 'tidak langsung (indirect)'
+      },
+      {
+        awam: 'mulai dari sini, geser sekian',
+        teknis: 'berindeks (basis + geseran)'
+      }
+    ],
+    uji: [
+      'Mode mana yang tidak perlu ke memori sama sekali untuk mengambil datanya?',
+      'Kenapa pointer di C sama dengan mode tidak langsung?',
+      'Kenapa RISC hanya mengizinkan load dan store menyentuh memori?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menentukan alamat efektif dari sebuah instruksi dan menghitung berapa kali memori diakses.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Baca operandnya',
+        isi: 'Ada tanda kurung, ada nama register, atau hanya angka?'
+      },
+      {
+        judul: 'Tentukan alamat efektifnya',
+        isi: 'Alamat akhir tempat datanya benar-benar berada.'
+      },
+      {
+        judul: 'Ambil isinya',
+        isi: 'Pada mode segera, langkah ini tidak ada.'
+      },
+      {
+        judul: 'Hitung akses memori',
+        isi: 'Tidak langsung lewat memori membutuhkan dua kali.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menghitung hasil lima mode dari tabel memori yang sama',
+      'Kamu bisa menulis `a[i]` sebagai mode berindeks'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Alamat efektif (EA)** adalah alamat memori tempat operandnya berada.
+
+Penulisan berikut adalah penulisan umum di buku. Setiap perakit punya gaya sendiri.
+
+| Mode | Contoh | Letak data | Akses memori |
+|---|---|---|---|
+| Segera | ADD #5 | di dalam instruksinya | 0 |
+| Register | ADD R1 | register R1 | 0 |
+| Langsung | ADD 200 | EA = 200 | 1 |
+| Tidak langsung | ADD (200) | EA = isi alamat 200 | 2 |
+| Tidak langsung register | ADD (R1) | EA = isi R1 | 1 |
+| Berindeks | ADD 200(R1) | EA = 200 + isi R1 | 1 |
+| Relatif | JMP +8 | EA = PC + 8 | 0 |
+
+Kolom terakhir menghitung pengambilan **data**. Mengambil instruksinya sendiri tidak dihitung.
+
+**Hubungannya dengan bahasa C**
+
+- \`x = x + 5\` memakai segera
+- \`*p\` memakai tidak langsung register
+- \`a[i]\` memakai berindeks: alamat awal ditambah i kali ukuran elemen
+- \`if\` dan \`while\` memakai relatif, karena melompat sekian langkah dari posisi sekarang
+
+**RISC dan CISC**
+
+| | CISC (x86) | RISC (ARM, RISC-V) |
+|---|---|---|
+| Panjang instruksi | berbeda-beda, 1 sampai 15 byte | umumnya tetap 4 byte |
+| Akses memori | banyak instruksi boleh | hanya load dan store |
+| Mode pengalamatan | banyak | sedikit |
+| Jumlah instruksi per program | lebih sedikit | lebih banyak |
+
+RISC memilih instruksi yang sederhana supaya mudah dimasukkan ke pipeline.
+
+Batasnya kini kabur. Prosesor x86 modern memecah instruksinya menjadi **operasi mikro** yang mirip RISC. ARM dan RISC-V juga punya bentuk ringkas berukuran 2 byte.`,
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`#include <stdio.h>
+
+int main(void) {
+    int a[4] = {10, 20, 30, 40};
+    int *p = &a[1];
+    int i = 3;
+    printf("segera          : %d\n", 5);
+    printf("tidak langsung  : %d\n", *p);
+    printf("berindeks       : %d\n", a[i]);
+    printf("dihitung sendiri: %d\n", *(int *)((char *)a + i * sizeof(int)));
+    return 0;
+}`,
+      penjelasan: 'Dua baris terakhir sama. `a[i]` hanyalah cara enak menulis "alamat awal ditambah i kali ukuran satu elemen".'
+    }
+  ],
+  kode: {
+    python: String.raw`MEMORI = {200: 300, 203: 77, 300: 45, 400: 9}
+REG = {"R1": 400, "R2": 3}
+
+def ambil(mode, x, r=None):
+    """Mengembalikan (alamat efektif, data, banyak akses memori)."""
+    if mode == "segera": return None, x, 0
+    if mode == "register": return None, REG[x], 0
+    if mode == "langsung": return x, MEMORI[x], 1
+    if mode == "tidak langsung": return MEMORI[x], MEMORI[MEMORI[x]], 2
+    if mode == "tak langsung register": return REG[x], MEMORI[REG[x]], 1
+    if mode == "berindeks": return x + REG[r], MEMORI[x + REG[r]], 1
+
+print("Memori  :", MEMORI)
+print("Register:", REG, "\n")
+print(f"{'mode':<23}{'operand':<10}{'EA':>5}{'data':>6}{'akses':>7}")
+for mode, tulis, arg in (("segera", "#200", (200,)), ("register", "R1", ("R1",)),
+                         ("langsung", "200", (200,)), ("tidak langsung", "(200)", (200,)),
+                         ("tak langsung register", "(R1)", ("R1",)), ("berindeks", "200(R2)", (200, "R2"))):
+    ea, data, n = ambil(mode, *arg)
+    print(f"{mode:<23}{tulis:<10}{ea if ea is not None else '-':>5}{data:>6}{n:>7}")
+
+print("\nMenjumlahkan array: a[i] di mesin")
+dasar, ukuran = 1000, 4
+for i in range(4):
+    print(f"  a[{i}] ada di {dasar} + {i} x {ukuran} = {dasar + i * ukuran}")`
+  },
+  output: `Memori  : {200: 300, 203: 77, 300: 45, 400: 9}
+Register: {'R1': 400, 'R2': 3} 
+
+mode                   operand      EA  data  akses
+segera                 #200          -   200      0
+register               R1            -   400      0
+langsung               200         200   300      1
+tidak langsung         (200)       300    45      2
+tak langsung register  (R1)        400     9      1
+berindeks              200(R2)     203    77      1
+
+Menjumlahkan array: a[i] di mesin
+  a[0] ada di 1000 + 0 x 4 = 1000
+  a[1] ada di 1000 + 1 x 4 = 1004
+  a[2] ada di 1000 + 2 x 4 = 1008
+  a[3] ada di 1000 + 3 x 4 = 1012`,
+  proyek: [
+    {
+      nama: 'Satu angka, enam jawaban (percobaan untuk catatan ini)',
+      isi: `Di contoh kode, angka 200 muncul berkali-kali. Sebagai nilai segera, hasilnya 200. Sebagai alamat langsung, hasilnya 300. Sebagai alamat tidak langsung, hasilnya 45. Dengan geseran 3, hasilnya 77.
+
+Angkanya sama. Yang berbeda hanya **cara membacanya**. Soal ujian Orkom biasanya berbentuk persis seperti tabel itu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira mode segera mengambil data dari memori.',
+      kenapa: 'Datanya sudah ikut di dalam instruksi.',
+      benar: 'Akses data mode segera adalah 0.'
+    },
+    {
+      salah: 'Menghitung satu akses untuk mode tidak langsung lewat memori.',
+      kenapa: 'Akses pertama mengambil **alamatnya**, akses kedua mengambil **datanya**.',
+      benar: 'Hitung dua. Kalau alamatnya sudah di register, barulah satu.'
+    },
+    {
+      salah: 'Mengira RISC selalu lebih cepat karena instruksinya sederhana.',
+      kenapa: 'Programnya membutuhkan lebih banyak instruksi, dan CISC modern juga memecah instruksinya di dalam.',
+      benar: 'Bandingkan dengan waktu CPU: jumlah instruksi × CPI × waktu siklus.'
+    }
+  ],
+  analogi: `Mencari rumah teman.
+
+**Segera**: temannya sudah berdiri di depanmu. **Langsung**: alamatnya tertulis di pesan. **Tidak langsung**: pesannya berbunyi "tanya satpam, dia tahu alamatnya". **Berindeks**: "tiga rumah setelah masjid". **Relatif**: "dari tempatmu berdiri, maju dua blok".`,
+  latihan: [
+    'Memori: 100 berisi 250, 250 berisi 80, 105 berisi 12. R1 berisi 5. Tentukan data untuk #100, 100, (100), dan 100(R1).',
+    'Berapa akses memori data pada setiap mode di soal pertama?',
+    'Array int mulai dari alamat 2000. Di mana a[7], kalau satu int 4 byte?',
+    'Mode apa yang cocok untuk: konstanta, elemen array, pointer, dan percabangan?',
+    'Kenapa panjang instruksi yang tetap memudahkan prosesor mengambil instruksi berikutnya?'
+  ]
+});
+
+TOPICS.push({
+  id: 'orkom-pipeline',
+  judul: 'Pipeline, Hazard & Taksonomi Flynn',
+  kategori: 'orkom',
+  tag: [
+    'pipeline',
+    'hazard',
+    'stall',
+    'forwarding',
+    'prediksi cabang',
+    'superskalar',
+    'Flynn',
+    'SIMD',
+    'MIMD',
+    'percepatan'
+  ],
+  ringkas: 'Mengerjakan beberapa instruksi sekaligus seperti ban berjalan, apa yang membuatnya tersendat, dan jenis paralel lainnya.',
+  fungsi: `**Prosesor tidak menunggu satu instruksi selesai sebelum memulai yang berikutnya. Itu juga sumber macetnya.**
+
+Terpakai di:
+
+- **Semua prosesor modern** — dari ponsel sampai server
+- **Kode yang cepat** — cabang yang mudah ditebak berjalan lebih kencang
+- **GPU dan pengolahan citra** — satu perintah untuk banyak data
+- **Ujian Organisasi Komputer** — menggambar diagram pipeline dan menghitung stall`,
+  feynman: {
+    inti: `Mencuci baju punya tiga langkah: cuci, keringkan, lipat. Masing-masing satu jam.
+
+Kalau kamu menunggu satu keranjang selesai seluruhnya, tiga keranjang butuh sembilan jam. Kalau keranjang kedua masuk mesin cuci begitu keranjang pertama pindah ke pengering, semuanya selesai dalam **lima** jam.
+
+Setiap keranjang tetap butuh tiga jam. Yang berubah adalah **banyaknya yang selesai per jam**.
+
+Masalahnya muncul kalau keranjang kedua membutuhkan sesuatu yang masih ada di keranjang pertama. Terpaksa menunggu. Itu **hazard**.`,
+    istilah: [
+      {
+        awam: 'langkah cuci, keringkan, lipat',
+        teknis: 'tahap pipeline'
+      },
+      {
+        awam: 'menunggu dengan mesin kosong',
+        teknis: 'stall atau gelembung (bubble)'
+      },
+      {
+        awam: 'mengambil langsung dari pengering sebelum dilipat',
+        teknis: 'forwarding'
+      },
+      {
+        awam: 'menebak keranjang berikutnya',
+        teknis: 'prediksi cabang'
+      },
+      {
+        awam: 'satu perintah untuk banyak data',
+        teknis: 'SIMD'
+      }
+    ],
+    uji: [
+      'Kenapa pipeline tidak mempercepat satu instruksi?',
+      'Kenapa load yang langsung dipakai tetap membutuhkan satu stall walaupun ada forwarding?',
+      'Apa akibatnya kalau tebakan cabangnya salah?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung waktu dengan dan tanpa pipeline, menemukan hazard data, dan menghitung stall-nya.',
+    alat: [
+      'Kertas berpetak',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis lima tahapnya',
+        isi: 'IF, ID, EX, MEM, WB.'
+      },
+      {
+        judul: 'Geser setiap instruksi satu siklus',
+        isi: 'Instruksi kedua mulai saat yang pertama masuk tahap kedua.'
+      },
+      {
+        judul: 'Tandai register yang dipakai',
+        isi: 'Apakah hasilnya ditulis oleh instruksi tepat sebelumnya?'
+      },
+      {
+        judul: 'Beri stall kalau perlu',
+        isi: 'Dengan forwarding, hanya load yang langsung dipakai.'
+      },
+      {
+        judul: 'Hitung siklusnya',
+        isi: 'Jumlah instruksi + tahap − 1 + stall.'
+      }
+    ],
+    cek: [
+      '100 instruksi di 5 tahap tanpa hazard: 104 siklus',
+      'Kamu bisa menyebutkan tiga jenis hazard'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Lima tahap klasik**
+
+- **IF**: ambil instruksi
+- **ID**: urai, dan baca register
+- **EX**: hitung di ALU
+- **MEM**: baca atau tulis memori
+- **WB**: tulis hasil ke register
+
+**Hitungannya**
+
+Untuk n instruksi, k tahap, dan waktu siklus yang sama:
+
+- Tanpa pipeline: \`n × k\` siklus
+- Dengan pipeline: \`k + (n − 1)\` siklus
+- Percepatannya mendekati **k** kalau n besar dan tidak ada hambatan
+
+**Tiga jenis hazard**
+
+| Hazard | Penyebab | Obatnya |
+|---|---|---|
+| Struktural | dua instruksi butuh alat yang sama | tambah alat, misalnya cache instruksi dan data dipisah |
+| Data | butuh hasil yang belum ditulis | forwarding, stall, atau menukar urutan |
+| Kendali | belum tahu cabangnya ke mana | prediksi cabang |
+
+**Forwarding** mengirim hasil ALU langsung ke instruksi berikutnya, tanpa menunggu WB. Tetapi pada \`load\`, datanya baru ada di akhir MEM. Jadi instruksi tepat sesudahnya tetap menunggu **satu** siklus.
+
+**CPI** ideal pipeline adalah 1. Kenyataannya: \`CPI = 1 + stall rata-rata per instruksi\`.
+
+**Lebih dari satu per siklus**
+
+Prosesor **superskalar** memulai beberapa instruksi dalam satu siklus. Banyak juga yang mengerjakan **di luar urutan**, lalu merapikan hasilnya sesuai urutan program.
+
+**Taksonomi Flynn**
+
+| Jenis | Instruksi | Data | Contoh |
+|---|---|---|---|
+| SISD | satu | satu | prosesor satu inti sederhana |
+| SIMD | satu | banyak | AVX, NEON, dan cara kerja GPU |
+| MISD | banyak | satu | jarang, misalnya sistem berlapis untuk keselamatan |
+| MIMD | banyak | banyak | prosesor multi-inti, kluster |`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def siklus(n, k): return n * k, k + n - 1
+
+for n in (1, 5, 100, 1_000_000):
+    tanpa, dengan = siklus(n, 5)
+    print(f"{n:>7} instruksi: {tanpa:>8} lawan {dengan:>8}, percepatan {tanpa / dengan:.2f}")`,
+      penjelasan: 'Untuk satu instruksi, percepatannya 1. Pipeline tidak menolong apa-apa. Untuk sejuta instruksi, percepatannya mendekati 5, yaitu banyaknya tahap.'
+    },
+    {
+      bahasa: 'python',
+      kode: `def cpi(stall_load, porsi_cabang, salah_tebak, hukuman):
+    return 1 + stall_load + porsi_cabang * salah_tebak * hukuman
+
+for salah in (0.50, 0.10, 0.02):
+    print(f"salah tebak {salah:.0%}: CPI {cpi(0.05, 0.20, salah, 15):.2f}")`,
+      penjelasan: 'Anggapannya: 20 persen instruksi adalah cabang, dan salah tebak membuang 15 siklus. Menebak dengan melempar koin membuat prosesornya lebih dari dua kali lebih lambat. Karena itu penebak cabang modern sangat rumit.'
+    }
+  ],
+  kode: {
+    python: String.raw`# (operasi, register tujuan, register sumber)
+PROGRAM = [("load", "R1", ("R0",)), ("add", "R2", ("R1", "R3")), ("sub", "R4", ("R2", "R5")),
+           ("load", "R6", ("R0",)), ("add", "R7", ("R6", "R4"))]
+RAPI = [PROGRAM[0], PROGRAM[3], PROGRAM[1], PROGRAM[2], PROGRAM[4]]
+
+def jalankan(program, forwarding):
+    mulai, catatan = [], []
+    for i, (op, tujuan, sumber) in enumerate(program):
+        paling_cepat = mulai[-1] + 1 if mulai else 1
+        siap = paling_cepat
+        for j in range(i):
+            if program[j][1] in sumber:
+                if forwarding: jarak = 2 if program[j][0] == "load" else 1
+                else: jarak = 3                # register ditulis lalu dibaca di siklus yang sama
+                siap = max(siap, mulai[j] + jarak)
+        catatan.append(siap - paling_cepat)
+        mulai.append(siap)
+    return mulai, catatan
+
+def gambar(judul, program, forwarding):
+    mulai, stall = jalankan(program, forwarding)
+    akhir = mulai[-1] + 4
+    print(f"\n{judul}: {akhir} siklus, {sum(stall)} stall")
+    for (op, t, s), m in zip(program, mulai):
+        print(f"  {op:<4} {t}, {' '.join(s):<6}" + "    " * (m - 1) + " ".join(f"{x:<3}" for x in ("IF", "ID", "EX", "MEM", "WB")).rstrip())
+
+gambar("Tanpa forwarding", PROGRAM, False)
+gambar("Dengan forwarding", PROGRAM, True)
+gambar("Forwarding dan urutan dirapikan", RAPI, True)`
+  },
+  output: `
+Tanpa forwarding: 15 siklus, 6 stall
+  load R1, R0    IF  ID  EX  MEM WB
+  add  R2, R1 R3             IF  ID  EX  MEM WB
+  sub  R4, R2 R5                         IF  ID  EX  MEM WB
+  load R6, R0                                IF  ID  EX  MEM WB
+  add  R7, R6 R4                                         IF  ID  EX  MEM WB
+
+Dengan forwarding: 11 siklus, 2 stall
+  load R1, R0    IF  ID  EX  MEM WB
+  add  R2, R1 R3         IF  ID  EX  MEM WB
+  sub  R4, R2 R5             IF  ID  EX  MEM WB
+  load R6, R0                    IF  ID  EX  MEM WB
+  add  R7, R6 R4                         IF  ID  EX  MEM WB
+
+Forwarding dan urutan dirapikan: 9 siklus, 0 stall
+  load R1, R0    IF  ID  EX  MEM WB
+  load R6, R0        IF  ID  EX  MEM WB
+  add  R2, R1 R3         IF  ID  EX  MEM WB
+  sub  R4, R2 R5             IF  ID  EX  MEM WB
+  add  R7, R6 R4                 IF  ID  EX  MEM WB`,
+  proyek: [
+    {
+      nama: 'Menukar urutan tanpa mengubah hasil (percobaan untuk catatan ini)',
+      isi: `Program di contoh kode hanya lima instruksi. Tanpa forwarding, enam siklus terbuang menunggu. Dengan forwarding, tinggal dua, dan keduanya berasal dari load yang langsung dipakai.
+
+Lalu load kedua **dimajukan** ke urutan kedua. Hasil hitungannya sama, tetapi stall-nya habis. Compiler melakukan ini untukmu setiap kali kamu memakai \`-O2\`.
+
+Di gambarnya, instruksi yang menunggu digambar mulai belakangan. Di banyak buku, tunggunya digambar sebagai gelembung di antara ID dan EX. Jumlah siklusnya sama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Berkata pipeline membuat satu instruksi lebih cepat.',
+      kenapa: 'Setiap instruksi tetap melewati semua tahapnya, kadang malah sedikit lebih lama.',
+      benar: 'Yang naik adalah banyaknya instruksi yang selesai per satuan waktu.'
+    },
+    {
+      salah: 'Mengira makin banyak tahap makin cepat tanpa batas.',
+      kenapa: 'Pipeline yang panjang membayar mahal setiap kali salah menebak cabang.',
+      benar: 'Hitung juga stall dan hukuman salah tebaknya.'
+    },
+    {
+      salah: 'Mengira forwarding menghapus semua stall.',
+      kenapa: 'Data dari load baru tersedia setelah MEM.',
+      benar: 'Sisakan satu stall, atau selipkan instruksi lain di antaranya.'
+    }
+  ],
+  analogi: `Warung dengan antrean estafet.
+
+Satu orang menerima pesanan, satu memasak, satu mengantar. Kalau mereka saling menunggu sampai satu pelanggan selesai, dua orang selalu menganggur. **Hazard data**: pesanan kedua adalah "tambah nasi untuk meja yang tadi", padahal meja tadi belum dimasak. **Prediksi cabang**: juru masak mulai membuat menu yang biasanya dipesan. Kalau tebakannya salah, masakannya dibuang.`,
+  latihan: [
+    'Hitung siklus untuk 50 instruksi pada pipeline 5 tahap, dengan 6 stall.',
+    'Cari hazard data pada: `add R1,R2,R3`, `sub R4,R1,R5`, `and R6,R1,R7`. Dengan forwarding, berapa stall-nya?',
+    'Kenapa `load R1` yang diikuti `add R2,R1,R3` tetap butuh satu stall?',
+    'CPI ideal 1, 25 persen instruksi adalah cabang, 8 persen salah tebak, hukuman 12 siklus. Hitung CPI sebenarnya.',
+    'Masukkan ke taksonomi Flynn: prosesor 8 inti, instruksi AVX, dan mikrokontroler sederhana.'
+  ]
+});

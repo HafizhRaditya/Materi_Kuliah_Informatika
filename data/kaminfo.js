@@ -6477,3 +6477,240 @@ Jawabannya ada di log lain: log peladen web menunjukkan ukuran balasannya, dan l
     'Apa yang berubah untuk pegawai kalau kantor pindah dari VPN ke zero trust?'
   ]
 });
+
+TOPICS.push({
+  id: 'kaminfo-mitm-attack',
+  judul: 'Penyadapan di Tengah (MITM) & Kerangka MITRE ATT&CK',
+  kategori: 'kaminfo',
+  tag: [
+    'MITM',
+    'ARP spoofing',
+    'DNS spoofing',
+    'HSTS',
+    'sertifikat',
+    'MITRE ATT&CK',
+    'taktik',
+    'teknik',
+    'kill chain',
+    'deteksi'
+  ],
+  ringkas: 'Bagaimana seseorang bisa duduk di tengah percakapanmu, cara mencegahnya, dan bahasa bersama untuk memetakan serangan.',
+  fungsi: `**Kamu mengira berbicara dengan server. Server mengira berbicara denganmu. Keduanya benar-benar berbicara dengan orang ketiga.**
+
+Terpakai di:
+
+- **Wi-Fi umum** — alasan HTTPS wajib, bukan pilihan
+- **Tim keamanan** — memetakan peringatan ke teknik yang dikenal
+- **Menilai aturan deteksi** — bagian mana dari serangan yang belum terlihat
+- **Laporan insiden** — menulis kejadian dengan istilah yang dipahami semua orang
+
+Isi halaman ini untuk bertahan. Mencoba penyadapan di jaringan yang bukan milikmu melanggar hukum.`,
+  feynman: {
+    inti: `Kamu dan temanmu berkirim surat lewat tukang pos. Suatu hari tukang posnya palsu. Ia membuka suratmu, membacanya, mungkin mengubahnya, lalu menutupnya lagi. Kalian berdua tidak curiga.
+
+Obatnya bukan mencari tukang pos yang jujur. Obatnya **segel** yang tidak bisa dipalsukan. Kalau segelnya rusak, suratnya dibuang. Segel itu **sertifikat**.
+
+Lalu **ATT&CK**. Bayangkan buku besar berisi semua cara pencuri yang pernah tercatat: cara masuk, cara bersembunyi, cara membawa barang. Penjaga bisa membuka buku itu dan bertanya: "cara nomor ini, apakah kamera kita akan melihatnya?"`,
+    istilah: [
+      {
+        awam: 'tukang pos palsu',
+        teknis: 'penyerang di tengah (MITM)'
+      },
+      {
+        awam: 'mengaku sebagai alamat tetangga',
+        teknis: 'ARP spoofing'
+      },
+      {
+        awam: 'segel yang tidak bisa dipalsukan',
+        teknis: 'sertifikat TLS'
+      },
+      {
+        awam: 'tujuan pencuri di satu tahap',
+        teknis: 'taktik'
+      },
+      {
+        awam: 'cara mencapainya',
+        teknis: 'teknik'
+      }
+    ],
+    uji: [
+      'Kenapa ARP mudah dipalsukan?',
+      'Kenapa HTTPS tetap aman walaupun lalu lintasnya lewat penyerang?',
+      'Apa bedanya taktik dan teknik?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjelaskan jalur MITM, memilih pencegahannya, mengenali tandanya, dan memetakan peringatan ke ATT&CK.',
+    alat: [
+      'Python 3',
+      'Peramban, untuk memeriksa sertifikat',
+      'Situs attack.mitre.org'
+    ],
+    langkah: [
+      {
+        judul: 'Tentukan letak penyerangnya',
+        isi: 'Jaringan lokal, DNS, atau titik akses palsu.'
+      },
+      {
+        judul: 'Periksa perlindungan di setiap lapisan',
+        isi: 'Switch, DNS, TLS, lalu aplikasinya.'
+      },
+      {
+        judul: 'Cari tandanya',
+        isi: 'Satu alamat MAC yang mengaku memiliki dua IP.'
+      },
+      {
+        judul: 'Petakan ke ATT&CK',
+        isi: 'Tulis taktik, teknik, dan buktinya.'
+      },
+      {
+        judul: 'Tandai yang belum terlihat',
+        isi: 'Itulah daftar pekerjaan berikutnya.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menjelaskan kenapa peringatan sertifikat tidak boleh dilewati',
+      'Kamu punya tabel cakupan deteksi, termasuk yang kosong'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Cara penyerang sampai di tengah**
+
+| Jalur | Yang terjadi | Pencegahan |
+|---|---|---|
+| ARP spoofing | mengaku memiliki IP gerbang di jaringan lokal | Dynamic ARP Inspection, DHCP snooping |
+| DNS spoofing | nama yang benar dijawab dengan IP palsu | DNSSEC, DNS terenkripsi |
+| Titik akses kembar | Wi-Fi palsu dengan nama yang sama | WPA-Enterprise, VPN |
+| Menurunkan ke HTTP | mencegah peralihan ke HTTPS | HSTS |
+
+**ARP** mudah dipalsukan karena jawabannya tidak diperiksa. Siapa pun di jaringan lokal boleh berkata "IP itu milikku".
+
+**Kenapa TLS menghentikannya?**
+
+Penyerang bisa meneruskan paketnya, tetapi tidak punya **sertifikat yang sah** untuk nama situsnya. Peramban memeriksa tiga hal: ditandatangani otoritas yang dipercaya, namanya cocok, dan masih berlaku. Salah satu gagal, muncul peringatan.
+
+Yang meruntuhkannya biasanya manusia: menekan "lanjutkan saja", atau aplikasi yang mematikan pemeriksaan sertifikat supaya galatnya hilang.
+
+**HSTS** memberi tahu peramban: "untuk situs ini, selalu HTTPS". Kunjungan pertama masih punya celah, kecuali situsnya masuk daftar *preload*.
+
+**MITRE ATT&CK**
+
+Basis pengetahuan terbuka tentang perilaku penyerang yang benar-benar pernah terjadi.
+
+- **Taktik**: tujuannya, misalnya Initial Access (TA0001)
+- **Teknik**: caranya, misalnya Phishing (T1566)
+- **Subteknik**: rinciannya, misalnya lampiran berbahaya (T1566.001)
+
+| Teknik | Kode |
+|---|---|
+| Brute Force | T1110 |
+| Valid Accounts | T1078 |
+| Exploit Public-Facing Application | T1190 |
+| Adversary-in-the-Middle | T1557 |
+| Data Encrypted for Impact | T1486 |
+
+ATT&CK diperbarui berkala, dan susunan taktiknya bisa berubah. Periksa versi terbaru di situsnya sebelum mengutip.
+
+**Bedanya dengan Cyber Kill Chain**
+
+Kill Chain dari Lockheed Martin berisi tujuh tahap berurutan, dari pengintaian sampai tujuan akhir. ATT&CK tidak mengharuskan urutan dan jauh lebih rinci. Kill Chain enak untuk bercerita, ATT&CK enak untuk memeriksa cakupan.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from urllib.parse import urlsplit
+
+def tujuan(url, hsts):
+    u = urlsplit(url)
+    return "https://" + u.netloc if u.scheme == "http" and u.netloc in hsts else url
+
+hsts = set()
+print("kunjungan 1:", tujuan("http://bank.test", hsts), " <- masih bisa dicegat")
+hsts.add("bank.test")                     # server mengirim Strict-Transport-Security lewat HTTPS
+print("kunjungan 2:", tujuan("http://bank.test", hsts))`,
+      penjelasan: 'Setelah peramban mencatat HSTS, permintaan HTTP tidak pernah keluar dari komputermu. Daftar *preload* menutup celah di kunjungan pertama.'
+    }
+  ],
+  kode: {
+    python: String.raw`from collections import defaultdict
+
+# 1. Mendeteksi ARP yang mencurigakan dari catatan jaringan (data buatan)
+CATATAN = [("08:00:01", "10.0.0.1", "aa:01"), ("08:00:05", "10.0.0.23", "bb:23"), ("08:00:09", "10.0.0.31", "cc:31"),
+           ("08:14:40", "10.0.0.1", "cc:31"), ("08:14:41", "10.0.0.23", "cc:31"), ("08:20:00", "10.0.0.40", "dd:40")]
+GERBANG = {"10.0.0.1": "aa:01"}
+
+pemilik, milik = {}, defaultdict(set)
+print("Pemeriksaan ARP")
+for jam, ip, mac in CATATAN:
+    if ip in GERBANG and mac != GERBANG[ip]:
+        print(f"  {jam} BAHAYA  gerbang {ip} diaku oleh {mac}")
+    elif ip in pemilik and pemilik[ip] != mac:
+        print(f"  {jam} periksa {ip} berpindah dari {pemilik[ip]} ke {mac}")
+    pemilik[ip] = mac
+    milik[mac].add(ip)
+for mac, ips in milik.items():
+    if len(ips) > 1: print(f"  {mac} mengaku memiliki {len(ips)} alamat: {', '.join(sorted(ips))}")
+
+# 2. Cakupan deteksi terhadap ATT&CK
+TEKNIK = {"T1566": "Phishing", "T1190": "Exploit Public-Facing Application", "T1078": "Valid Accounts",
+          "T1110": "Brute Force", "T1557": "Adversary-in-the-Middle", "T1486": "Data Encrypted for Impact"}
+ATURAN = {"login gagal beruntun": ["T1110"], "pola injeksi SQL di URL": ["T1190"],
+          "gerbang ARP berubah": ["T1557"], "login dari negara baru": ["T1078"]}
+terlihat = defaultdict(list)
+for aturan, kode in ATURAN.items():
+    for k in kode: terlihat[k].append(aturan)
+
+print("\nCakupan deteksi")
+for k, nama in TEKNIK.items():
+    print(f"  {k} {nama:<34} {', '.join(terlihat[k]) or '--- belum ada ---'}")
+ada = sum(bool(terlihat[k]) for k in TEKNIK)
+print(f"  {ada} dari {len(TEKNIK)} teknik punya aturan")`
+  },
+  output: `Pemeriksaan ARP
+  08:14:40 BAHAYA  gerbang 10.0.0.1 diaku oleh cc:31
+  08:14:41 periksa 10.0.0.23 berpindah dari bb:23 ke cc:31
+  cc:31 mengaku memiliki 3 alamat: 10.0.0.1, 10.0.0.23, 10.0.0.31
+
+Cakupan deteksi
+  T1566 Phishing                           --- belum ada ---
+  T1190 Exploit Public-Facing Application  pola injeksi SQL di URL
+  T1078 Valid Accounts                     login dari negara baru
+  T1110 Brute Force                        login gagal beruntun
+  T1557 Adversary-in-the-Middle            gerbang ARP berubah
+  T1486 Data Encrypted for Impact          --- belum ada ---
+  4 dari 6 teknik punya aturan`,
+  proyek: [
+    {
+      nama: 'Menghubungkan aturan IDS dengan ATT&CK (percobaan untuk catatan ini)',
+      isi: `Setelah menulis aturan Suricata, langkah berikutnya adalah bertanya: aturan ini menangkap teknik yang mana? Contoh kode membuat tabelnya. Dua baris kosong di sana lebih berharga daripada empat yang terisi, karena menunjukkan apa yang **tidak** akan kamu lihat.
+
+Punya aturan juga belum berarti terdeteksi. Uji setiap aturan di lingkungan latihanmu sendiri sebelum menandainya sebagai tercakup.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap Wi-Fi berkata sandi sudah aman dari penyadapan.',
+      kenapa: 'Orang lain yang punya kata sandinya berada di jaringan yang sama denganmu.',
+      benar: 'Andalkan TLS, dan pakai VPN kalau aplikasinya tidak jelas.'
+    },
+    {
+      salah: 'Mematikan pemeriksaan sertifikat supaya galatnya hilang.',
+      kenapa: 'Enkripsinya masih ada, tetapi bisa jadi kamu terenkripsi ke penyerangnya.',
+      benar: 'Perbaiki sertifikatnya, atau tambahkan otoritas internalmu ke daftar tepercaya.'
+    },
+    {
+      salah: 'Mengejar cakupan ATT&CK 100 persen.',
+      kenapa: 'Tidak semua teknik cocok dengan sistemmu, dan sebagian tidak bisa dideteksi dengan andal.',
+      benar: 'Dahulukan teknik yang paling mungkin dipakai terhadap organisasimu.'
+    }
+  ],
+  analogi: `Penerjemah di antara dua orang.
+
+Kalian tidak mengerti bahasa satu sama lain, jadi percaya sepenuhnya pada penerjemah. Ia bisa mengubah isi pembicaraan sesukanya. **TLS** seperti kalian berdua punya kata sandi rahasia yang bisa saling dibuktikan, sehingga penerjemah tinggal menjadi pengantar suara. **ATT&CK** adalah buku berisi semua tipuan penerjemah yang pernah ketahuan.`,
+  latihan: [
+    'Jelaskan langkah demi langkah bagaimana ARP spoofing menaruh penyerang di tengah, lalu di langkah mana TLS menghentikannya.',
+    'Peramban menampilkan peringatan sertifikat di Wi-Fi kafe. Sebutkan dua penyebab yang mungkin dan apa yang harus dilakukan.',
+    'Petakan ke taktik dan teknik ATT&CK: surel berisi lampiran jahat, 500 percobaan login, dan berkas yang tiba-tiba terenkripsi.',
+    'Apa yang dilindungi HSTS dan apa yang tidak?',
+    'Buat tabel cakupan untuk lima aturan IDS yang pernah kamu tulis. Teknik apa yang belum tertutup?'
+  ]
+});

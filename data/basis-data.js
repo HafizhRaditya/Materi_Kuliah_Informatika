@@ -6235,3 +6235,380 @@ Untuk data sungguhan, cadangkan dulu dan lakukan saat aplikasi berhenti menulis.
     }
   ]
 });
+
+TOPICS.push({
+  id: 'basdat-window',
+  judul: 'Fungsi Jendela: Peringkat, Total Berjalan & LAG',
+  kategori: 'basis-data',
+  tag: [
+    'window function',
+    'fungsi jendela',
+    'OVER',
+    'PARTITION BY',
+    'ROW_NUMBER',
+    'RANK',
+    'DENSE_RANK',
+    'LAG',
+    'total berjalan'
+  ],
+  ringkas: 'Menghitung peringkat, total berjalan, dan selisih dengan baris sebelumnya tanpa kehilangan baris aslinya.',
+  fungsi: `**GROUP BY memadatkan baris. Fungsi jendela menghitung hal yang sama, tetapi barisnya tetap utuh.**
+
+Terpakai di:
+
+- **Peringkat** — tiga produk terlaris di setiap kategori
+- **Laporan keuangan** — saldo berjalan dari hari ke hari
+- **Analisis tren** — penjualan bulan ini dibanding bulan lalu
+- **Membersihkan data** — menandai baris kembar, lalu menyisakan satu`,
+  feynman: {
+    inti: `Kelasmu baru menerima hasil ujian. Ada dua cara melaporkannya.
+
+Cara pertama: tulis satu angka, yaitu rata-rata kelas. Nama-namanya hilang. Itu **GROUP BY**.
+
+Cara kedua: daftar namanya tetap ada, dan di samping setiap nama ditulis peringkatnya serta rata-rata kelasnya. Tidak ada yang hilang. Itu **fungsi jendela**.
+
+Jendelanya adalah baris-baris yang boleh dilihat saat menghitung satu baris. Bisa seluruh kelas, bisa hanya sebangku, bisa dari awal daftar sampai baris ini.`,
+    istilah: [
+      {
+        awam: 'daftar yang boleh diintip',
+        teknis: 'jendela (window)'
+      },
+      {
+        awam: 'dipisah per kelas',
+        teknis: 'PARTITION BY'
+      },
+      {
+        awam: 'urutan membaca daftarnya',
+        teknis: 'ORDER BY di dalam OVER'
+      },
+      {
+        awam: 'dari awal sampai baris ini',
+        teknis: 'bingkai (frame)'
+      },
+      {
+        awam: 'melihat baris sebelumnya',
+        teknis: 'LAG'
+      }
+    ],
+    uji: [
+      'Apa yang hilang kalau kamu memakai GROUP BY untuk membuat peringkat?',
+      'Kenapa peringkat setelah dua orang kembar bisa melompat?',
+      'Kenapa hasil fungsi jendela tidak bisa disaring di WHERE?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat peringkat per kelompok, total berjalan, dan perbandingan dengan baris sebelumnya.',
+    alat: [
+      'MySQL 8 atau MariaDB 10.2 ke atas',
+      'Satu tabel yang punya kolom kelompok dan kolom angka'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis SELECT biasa dulu',
+        isi: 'Pastikan barisnya sudah benar sebelum menambah apa pun.'
+      },
+      {
+        judul: 'Tambahkan OVER ()',
+        isi: 'Kurung kosong berarti jendelanya seluruh hasil.'
+      },
+      {
+        judul: 'Pisahkan dengan PARTITION BY',
+        isi: 'Hitungannya mulai lagi di setiap kelompok.'
+      },
+      {
+        judul: 'Urutkan di dalam OVER',
+        isi: 'Peringkat dan total berjalan selalu membutuhkan urutan.'
+      },
+      {
+        judul: 'Bungkus untuk menyaring',
+        isi: 'Simpan hasilnya di CTE, lalu saring di luar.'
+      }
+    ],
+    cek: [
+      'Jumlah baris hasil sama dengan jumlah baris asli',
+      'Kamu bisa menjelaskan beda ROW_NUMBER, RANK, dan DENSE_RANK pada nilai kembar'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kueri — kenapa begitu',
+  konsep: `**Bentuk umumnya**
+
+\`fungsi() OVER (PARTITION BY kelompok ORDER BY urutan)\`
+
+- **PARTITION BY** membagi baris menjadi kelompok. Boleh dikosongkan.
+- **ORDER BY** di dalam OVER mengatur urutan menghitung, bukan urutan tampilan.
+
+**Tiga cara memberi peringkat**
+
+Misalkan nilainya 90, 85, 85, 70.
+
+| Fungsi | Hasil | Nilai kembar |
+|---|---|---|
+| ROW_NUMBER | 1, 2, 3, 4 | tetap dibedakan |
+| RANK | 1, 2, 2, 4 | sama, lalu melompat |
+| DENSE_RANK | 1, 2, 2, 3 | sama, tidak melompat |
+
+**Fungsi agregat juga bisa**
+
+SUM, AVG, dan COUNT menjadi fungsi jendela begitu diberi OVER. Dengan ORDER BY di dalamnya, SUM menjadi **total berjalan**.
+
+**Bingkai**
+
+Kalau ada ORDER BY dan bingkainya tidak ditulis, yang dipakai adalah \`RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\`. Baris dengan nilai urutan yang **sama** dihitung sekaligus. Untuk menghitung baris demi baris, tulis \`ROWS\`.
+
+**Melihat tetangga**
+
+\`LAG(kolom)\` mengambil nilai baris sebelumnya, dan \`LEAD(kolom)\` baris sesudahnya. Baris pertama tidak punya tetangga, jadi hasilnya NULL.
+
+**Kenapa tidak bisa di WHERE?**
+
+WHERE dikerjakan sebelum fungsi jendela. Saat WHERE berjalan, peringkatnya belum ada. Bungkus dulu dengan CTE atau subquery.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `CREATE TABLE nilai (nama VARCHAR(10), skor INT);
+INSERT INTO nilai VALUES ('Ani', 90), ('Budi', 85), ('Citra', 85), ('Dewi', 70);
+
+SELECT nama, skor,
+       ROW_NUMBER() OVER (ORDER BY skor DESC, nama) AS nomor,
+       RANK()       OVER (ORDER BY skor DESC) AS peringkat,
+       DENSE_RANK() OVER (ORDER BY skor DESC) AS peringkat_rapat
+FROM nilai
+ORDER BY skor DESC, nama;`,
+      penjelasan: `Budi dan Citra sama-sama 85. RANK memberi keduanya 2, lalu Dewi menjadi 4. DENSE_RANK memberi Dewi 3.
+
+Pada ROW_NUMBER ada \`nama\` sebagai penentu tambahan. Tanpa itu, siapa yang mendapat nomor 2 **tidak pasti**, dan bisa berubah setiap kali dijalankan.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `CREATE TABLE kas (tanggal DATE, jumlah INT);
+INSERT INTO kas VALUES ('2026-01-01', 100), ('2026-01-02', 50), ('2026-01-02', 30), ('2026-01-03', -40);
+
+SELECT tanggal, jumlah,
+       SUM(jumlah) OVER (ORDER BY tanggal) AS bawaan,
+       SUM(jumlah) OVER (ORDER BY tanggal, jumlah DESC ROWS UNBOUNDED PRECEDING) AS per_baris
+FROM kas
+ORDER BY tanggal, jumlah DESC;`,
+      penjelasan: 'Ada dua transaksi pada tanggal 2. Kolom `bawaan` langsung menunjukkan 180 di keduanya, karena tanggal yang sama dihitung sekaligus. Kolom `per_baris` naik satu per satu: 150, lalu 180.'
+    }
+  ],
+  kode: {
+    sql: `CREATE TABLE penjualan (
+  bulan CHAR(7), kategori VARCHAR(10), produk VARCHAR(12), omzet INT
+);
+INSERT INTO penjualan VALUES
+  ('2026-01', 'minuman', 'kopi', 500), ('2026-01', 'minuman', 'teh', 300),
+  ('2026-01', 'minuman', 'susu', 300), ('2026-01', 'roti', 'tawar', 400),
+  ('2026-01', 'roti', 'manis', 450), ('2026-02', 'minuman', 'kopi', 650),
+  ('2026-02', 'roti', 'manis', 420), ('2026-03', 'minuman', 'kopi', 600),
+  ('2026-03', 'roti', 'manis', 510);
+
+-- 1. Terlaris di setiap kategori, tanpa kehilangan nama produknya
+WITH urut AS (
+  SELECT kategori, produk, SUM(omzet) AS total,
+         RANK() OVER (PARTITION BY kategori ORDER BY SUM(omzet) DESC) AS posisi
+  FROM penjualan
+  GROUP BY kategori, produk
+)
+SELECT kategori, produk, total FROM urut WHERE posisi = 1 ORDER BY kategori;
+
+-- 2. Omzet per bulan, total berjalan, dan selisih dengan bulan lalu
+WITH bulanan AS (
+  SELECT bulan, SUM(omzet) AS omzet FROM penjualan GROUP BY bulan
+)
+SELECT bulan, omzet,
+       SUM(omzet) OVER (ORDER BY bulan) AS berjalan,
+       omzet - LAG(omzet) OVER (ORDER BY bulan) AS selisih
+FROM bulanan
+ORDER BY bulan;
+
+-- 3. Porsi setiap produk terhadap kategorinya pada Januari
+SELECT kategori, produk, omzet,
+       ROUND(100 * omzet / SUM(omzet) OVER (PARTITION BY kategori), 1) AS persen
+FROM penjualan
+WHERE bulan = '2026-01'
+ORDER BY kategori, omzet DESC, produk;`
+  },
+  output: `+----------+--------+-------+
+| kategori | produk | total |
++----------+--------+-------+
+| minuman  | kopi   |  1750 |
+| roti     | manis  |  1380 |
++----------+--------+-------+
++---------+-------+----------+---------+
+| bulan   | omzet | berjalan | selisih |
++---------+-------+----------+---------+
+| 2026-01 |  1950 |     1950 |    NULL |
+| 2026-02 |  1070 |     3020 |    -880 |
+| 2026-03 |  1110 |     4130 |      40 |
++---------+-------+----------+---------+
++----------+--------+-------+--------+
+| kategori | produk | omzet | persen |
++----------+--------+-------+--------+
+| minuman  | kopi   |   500 |   45.5 |
+| minuman  | susu   |   300 |   27.3 |
+| minuman  | teh    |   300 |   27.3 |
+| roti     | manis  |   450 |   52.9 |
+| roti     | tawar  |   400 |   47.1 |
++----------+--------+-------+--------+`,
+  proyek: [
+    {
+      nama: 'Laporan bulanan sebuah toko (percobaan untuk catatan ini)',
+      isi: `Tiga kueri di contoh kode menjawab tiga pertanyaan yang hampir selalu muncul di tugas sistem penjualan: siapa terlaris per kategori, naik atau turun dari bulan lalu, dan berapa porsinya.
+
+Tanpa fungsi jendela, pertanyaan pertama membutuhkan subquery berkorelasi, dan yang kedua membutuhkan self join ke bulan sebelumnya. Hasilnya sama, tetapi jauh lebih sulit dibaca.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis `WHERE RANK() OVER (...) = 1`.',
+      kenapa: 'WHERE dikerjakan sebelum peringkatnya dihitung, jadi basis data menolaknya.',
+      benar: 'Hitung peringkatnya di CTE, lalu saring di kueri luar.'
+    },
+    {
+      salah: 'Memakai ROW_NUMBER tanpa urutan yang tuntas.',
+      kenapa: 'Kalau ada nilai kembar, baris yang mendapat nomor 1 bisa berganti-ganti.',
+      benar: 'Tambahkan kolom unik, misalnya id, di akhir ORDER BY.'
+    },
+    {
+      salah: 'Mengira ORDER BY di dalam OVER mengurutkan tampilan.',
+      kenapa: 'Itu hanya urutan menghitung. Urutan hasilnya tidak dijamin.',
+      benar: 'Tetap tulis ORDER BY di akhir kueri.'
+    }
+  ],
+  analogi: `Papan klasemen liga.
+
+Nama semua klub tetap ada. Di sampingnya tertulis posisi, jumlah poin sampai pekan ini, dan panah naik atau turun dari pekan lalu. **Posisi** itu RANK, **poin sampai pekan ini** itu total berjalan, dan **panahnya** itu LAG. Kalau ligamu punya grup A dan B, papannya dipisah. Itu PARTITION BY.`,
+  latihan: [
+    'Tampilkan setiap mahasiswa beserta nilainya dan rata-rata kelasnya, tanpa GROUP BY.',
+    'Ambil dua nilai tertinggi di setiap kelas. Apa yang terjadi kalau ada nilai kembar di posisi kedua?',
+    'Buat saldo berjalan untuk setiap rekening secara terpisah.',
+    'Tabel kontak punya email yang ditulis dua kali. Tandai baris kembarnya, dan sisakan yang id-nya paling kecil.',
+    'Hitung rata-rata bergerak tiga hari dari penjualan harian.'
+  ],
+  kunciData: `CREATE TABLE nilai (kelas CHAR(1), nama VARCHAR(10), skor INT);
+INSERT INTO nilai VALUES ('A','Ani',90),('A','Budi',80),('A','Citra',80),('A','Dodi',70),('B','Eka',75),('B','Fajar',95),('B','Gita',85);
+CREATE TABLE mutasi (id INT, rekening CHAR(2), jumlah INT);
+INSERT INTO mutasi VALUES (1,'R1',500),(2,'R2',300),(3,'R1',-200),(4,'R2',100),(5,'R1',50);
+CREATE TABLE kontak (id INT, email VARCHAR(20));
+INSERT INTO kontak VALUES (1,'ani@contoh.test'),(2,'budi@contoh.test'),(3,'ani@contoh.test'),(4,'citra@contoh.test'),(5,'budi@contoh.test');
+CREATE TABLE harian (tanggal DATE, omzet INT);
+INSERT INTO harian VALUES ('2026-03-01',100),('2026-03-02',130),('2026-03-03',160),('2026-03-04',100),('2026-03-05',190);`,
+  kunci: [
+    {
+      petunjuk: 'Rata-rata dengan OVER, dipisah per kelas.',
+      bahasa: 'sql',
+      kode: `SELECT kelas, nama, skor, ROUND(AVG(skor) OVER (PARTITION BY kelas), 1) AS rata_kelas
+FROM nilai
+ORDER BY kelas, skor DESC, nama;`,
+      keluaran: `+-------+-------+------+------------+
+| kelas | nama  | skor | rata_kelas |
++-------+-------+------+------------+
+| A     | Ani   |   90 |       80.0 |
+| A     | Budi  |   80 |       80.0 |
+| A     | Citra |   80 |       80.0 |
+| A     | Dodi  |   70 |       80.0 |
+| B     | Fajar |   95 |       85.0 |
+| B     | Gita  |   85 |       85.0 |
+| B     | Eka   |   75 |       85.0 |
++-------+-------+------+------------+`,
+      catatan: 'Ketujuh barisnya tetap ada. Dengan GROUP BY hanya tersisa dua baris, satu untuk setiap kelas.'
+    },
+    {
+      petunjuk: 'Hitung peringkatnya di CTE, lalu saring di luar. Coba RANK dan ROW_NUMBER.',
+      bahasa: 'sql',
+      kode: `WITH urut AS (
+  SELECT kelas, nama, skor,
+         RANK() OVER (PARTITION BY kelas ORDER BY skor DESC) AS posisi,
+         ROW_NUMBER() OVER (PARTITION BY kelas ORDER BY skor DESC, nama) AS nomor
+  FROM nilai
+)
+SELECT * FROM urut WHERE posisi <= 2 ORDER BY kelas, nomor;`,
+      keluaran: `+-------+-------+------+--------+-------+
+| kelas | nama  | skor | posisi | nomor |
++-------+-------+------+--------+-------+
+| A     | Ani   |   90 |      1 |     1 |
+| A     | Budi  |   80 |      2 |     2 |
+| A     | Citra |   80 |      2 |     3 |
+| B     | Fajar |   95 |      1 |     1 |
+| B     | Gita  |   85 |      2 |     2 |
++-------+-------+------+--------+-------+`,
+      catatan: `Budi dan Citra sama-sama di posisi 2, jadi kelas A mengeluarkan **tiga** orang.
+
+Kalau jumlahnya harus tepat dua, saring dengan \`nomor <= 2\`. Tetapi berarti Citra tersingkir hanya karena abjad. Untuk beasiswa, itu tidak adil. Tanyakan dulu aturannya.`
+    },
+    {
+      petunjuk: 'SUM dengan PARTITION BY rekening dan ORDER BY id.',
+      bahasa: 'sql',
+      kode: `SELECT id, rekening, jumlah,
+       SUM(jumlah) OVER (PARTITION BY rekening ORDER BY id) AS saldo
+FROM mutasi
+ORDER BY rekening, id;`,
+      keluaran: `+------+----------+--------+-------+
+| id   | rekening | jumlah | saldo |
++------+----------+--------+-------+
+|    1 | R1       |    500 |   500 |
+|    3 | R1       |   -200 |   300 |
+|    5 | R1       |     50 |   350 |
+|    2 | R2       |    300 |   300 |
+|    4 | R2       |    100 |   400 |
++------+----------+--------+-------+`,
+      catatan: `Saldonya mulai dari nol lagi di R2. Karena \`id\` unik, tidak ada baris yang dihitung sekaligus.`
+    },
+    {
+      petunjuk: 'Beri nomor di dalam setiap email, urut dari id terkecil.',
+      bahasa: 'sql',
+      kode: `SELECT id, email, IF(nomor = 1, 'simpan', 'kembar') AS tanda
+FROM (
+  SELECT id, email, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS nomor
+  FROM kontak
+) AS k
+ORDER BY id;
+
+DELETE FROM kontak
+WHERE id IN (
+  SELECT id FROM (
+    SELECT id, ROW_NUMBER() OVER (PARTITION BY email ORDER BY id) AS nomor FROM kontak
+  ) AS k
+  WHERE nomor > 1
+);
+SELECT * FROM kontak ORDER BY id;`,
+      keluaran: `+------+-------------------+--------+
+| id   | email             | tanda  |
++------+-------------------+--------+
+|    1 | ani@contoh.test   | simpan |
+|    2 | budi@contoh.test  | simpan |
+|    3 | ani@contoh.test   | kembar |
+|    4 | citra@contoh.test | simpan |
+|    5 | budi@contoh.test  | kembar |
++------+-------------------+--------+
++------+-------------------+
+| id   | email             |
++------+-------------------+
+|    1 | ani@contoh.test   |
+|    2 | budi@contoh.test  |
+|    4 | citra@contoh.test |
++------+-------------------+`,
+      catatan: `Lihat dulu hasil SELECT-nya sebelum menghapus. Setelah bersih, pasang \`UNIQUE\` di kolom email supaya tidak terulang.`
+    },
+    {
+      petunjuk: 'Bingkainya dua baris sebelumnya sampai baris ini.',
+      bahasa: 'sql',
+      kode: `SELECT tanggal, omzet,
+       ROUND(AVG(omzet) OVER (ORDER BY tanggal ROWS BETWEEN 2 PRECEDING AND CURRENT ROW), 1) AS rata3
+FROM harian
+ORDER BY tanggal;`,
+      keluaran: `+------------+-------+-------+
+| tanggal    | omzet | rata3 |
++------------+-------+-------+
+| 2026-03-01 |   100 | 100.0 |
+| 2026-03-02 |   130 | 115.0 |
+| 2026-03-03 |   160 | 130.0 |
+| 2026-03-04 |   100 | 130.0 |
+| 2026-03-05 |   190 | 150.0 |
++------------+-------+-------+`,
+      catatan: `Dua baris pertama dihitung dari satu dan dua hari saja, karena belum ada tiga hari. Kalau itu menyesatkan, kosongkan hasilnya di laporan.
+
+\`ROWS\` menghitung **baris**, bukan hari. Kalau ada tanggal yang hilang, lengkapi dulu tanggalnya.`
+    }
+  ]
+});

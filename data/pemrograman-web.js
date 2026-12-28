@@ -2674,3 +2674,268 @@ Pemeriksaan jenis dengan finfo murah, karena cuma membaca awal berkas. Membuat u
     'Periksa satu fitur unggah di projek kelompokmu terhadap enam langkah praktik di topik ini, dan catat yang belum dipenuhi.'
   ]
 });
+
+TOPICS.push({
+  id: 'pemweb-ajax',
+  judul: 'fetch, JSON, CORS, WebSocket & Penyimpanan Peramban',
+  kategori: 'pemrograman-web',
+  tag: [
+    'fetch',
+    'AJAX',
+    'JSON',
+    'CORS',
+    'localStorage',
+    'sessionStorage',
+    'cookie',
+    'WebSocket',
+    'SPA',
+    'asinkron'
+  ],
+  ringkas: 'Mengambil data tanpa memuat ulang halaman, kenapa peramban kadang memblokirnya, dan di mana menyimpan data di sisi pengguna.',
+  fungsi: `**Kamu menekan suka, angkanya berubah, dan halamannya tidak berkedip. Di baliknya ada satu permintaan kecil.**
+
+Terpakai di:
+
+- **Pencarian sambil mengetik** — hasil muncul tanpa pindah halaman
+- **Peta dan linimasa** — data baru diambil saat digulir
+- **Obrolan dan notifikasi** — WebSocket menjaga sambungan tetap terbuka
+- **Aplikasi satu halaman (SPA)** — seluruh tampilannya dirakit dari data JSON`,
+  feynman: {
+    inti: `Dulu, setiap kali kamu ingin tambahan sambal di restoran, kamu harus keluar, masuk lagi, dan memesan ulang semuanya. Itu halaman web tanpa AJAX.
+
+Sekarang kamu cukup memanggil pelayan: "tambah sambal". Mejamu tetap. Itu **fetch**.
+
+Pelayan butuh waktu, jadi kamu tetap mengobrol sambil menunggu. Itu **asinkron**.
+
+Kalau kamu menyuruh pelayan mengambil sesuatu dari restoran **sebelah**, ia bertanya dulu ke sana: "boleh tamu kami memakai ini?" Kalau tidak ada jawaban boleh, pesanannya tidak diserahkan kepadamu. Itu **CORS**.`,
+    istilah: [
+      {
+        awam: 'memanggil pelayan tanpa keluar',
+        teknis: 'AJAX, sekarang memakai fetch'
+      },
+      {
+        awam: 'mengobrol sambil menunggu',
+        teknis: 'asinkron (promise, async/await)'
+      },
+      {
+        awam: 'restoran sebelah',
+        teknis: 'asal (origin) lain'
+      },
+      {
+        awam: 'izin dari restoran sebelah',
+        teknis: 'header Access-Control-Allow-Origin'
+      },
+      {
+        awam: 'telepon yang tidak ditutup',
+        teknis: 'WebSocket'
+      }
+    ],
+    uji: [
+      'Kenapa fetch tidak melempar galat saat server menjawab 404?',
+      'Siapa yang memblokir jawaban pada CORS, server atau peramban?',
+      'Kenapa token login di localStorage berisiko?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengambil data dengan fetch, menangani kegagalannya, membaca pesan galat CORS, dan memilih tempat penyimpanan.',
+    alat: [
+      'Peramban dengan tab Network',
+      'Node.js 18 ke atas, untuk menjalankan contohnya'
+    ],
+    langkah: [
+      {
+        judul: 'Kirim permintaannya',
+        isi: '`await fetch(url)` menghasilkan objek jawaban.'
+      },
+      {
+        judul: 'Periksa jawaban.ok',
+        isi: 'Kode 404 dan 500 tetap dianggap berhasil sampai oleh fetch.'
+      },
+      {
+        judul: 'Urai isinya',
+        isi: '`await jawaban.json()`.'
+      },
+      {
+        judul: 'Tampilkan dengan textContent',
+        isi: 'Bukan innerHTML, supaya data tidak dijalankan sebagai kode.'
+      },
+      {
+        judul: 'Tangani gagalnya',
+        isi: 'Beri pesan yang jelas dan tombol coba lagi.'
+      }
+    ],
+    cek: [
+      'Kamu melihat permintaanmu di tab Network',
+      'Kamu bisa menjelaskan pesan galat CORS dengan kalimatmu sendiri'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**fetch dan JSON**
+
+fetch mengembalikan **janji** (*promise*). \`await\` menunggu tanpa membekukan halaman.
+
+fetch hanya gagal kalau jaringannya bermasalah atau diblokir. Kode 404 dan 500 **tidak** dianggap gagal. Karena itu \`ok\` harus diperiksa sendiri.
+
+**Asal dan CORS**
+
+Asal adalah gabungan **skema, host, dan port**. \`http://localhost:3000\` dan \`http://localhost:8000\` adalah dua asal yang berbeda.
+
+Peramban melarang skrip **membaca** jawaban dari asal lain, kecuali server itu mengizinkan lewat header:
+
+\`Access-Control-Allow-Origin: http://localhost:3000\`
+
+- Yang menegakkan aturan ini **peramban**. Postman dan curl tidak terpengaruh
+- Untuk permintaan yang tidak sederhana, misalnya \`PUT\` atau berisi JSON, peramban mengirim **OPTIONS** dulu untuk bertanya. Namanya *preflight*
+- Memperbaikinya di **server**, bukan di JavaScript
+
+CORS bukan pelindung server. Permintaan sederhana tetap sampai dan bisa mengubah data. Untuk itu kamu butuh perlindungan **CSRF**.
+
+**Tempat menyimpan di peramban**
+
+| Tempat | Umur | Ikut terkirim ke server | Cocok untuk |
+|---|---|---|---|
+| Cookie | sampai kedaluwarsa | ya, otomatis | sesi login |
+| localStorage | sampai dihapus | tidak | tema, draf |
+| sessionStorage | sampai tab ditutup | tidak | isian bertahap |
+| IndexedDB | sampai dihapus | tidak | data besar, luring |
+
+localStorage bisa dibaca **semua** skrip di halaman itu. Kalau ada celah XSS, isinya ikut dicuri. Cookie dengan tanda \`HttpOnly\` tidak bisa dibaca JavaScript, jadi lebih aman untuk sesi.
+
+**Menerima kabar dari server**
+
+- **Polling**: bertanya berkala. Sederhana, tetapi boros
+- **Server-Sent Events**: satu arah, dari server ke peramban
+- **WebSocket**: dua arah, lewat satu sambungan yang tetap terbuka. Dimulai sebagai HTTP, lalu beralih dengan kode **101**
+
+**SPA**
+
+Server mengirim satu halaman HTML, lalu JavaScript mengurus sisanya. React, Vue, dan Angular dibuat untuk ini. Pindah halaman terasa cepat, tetapi muatan awalnya lebih besar, dan tombol kembali serta mesin pencari perlu diurus.`,
+  logicSyntax: [
+    {
+      bahasa: 'js',
+      kode: `async function ambil(jawaban) {
+  if (!jawaban.ok) throw new Error("Server menjawab " + jawaban.status);
+  return jawaban.json();
+}
+
+const berhasil = new Response('{"nama":"kopi"}', { status: 200 });
+const hilang = new Response("{}", { status: 404 });
+
+(async () => {
+  console.log(await ambil(berhasil));
+  try { await ambil(hilang); } catch (e) { console.log("Ditangkap:", e.message); }
+})();`,
+      penjelasan: `\`Response\` di sini dibuat sendiri supaya contohnya bisa dijalankan tanpa server. Di aplikasimu, objek itu datang dari \`await fetch(url)\`.
+
+Tanpa baris pertama di fungsinya, jawaban 404 akan lolos dan program bekerja dengan data kosong.`
+    },
+    {
+      bahasa: 'js',
+      kode: `const simpan = { tema: "gelap", ukuran: 18, terakhir: new Date(0), hapus: undefined };
+const teks = JSON.stringify(simpan);
+console.log(teks);
+const kembali = JSON.parse(teks);
+console.log(typeof kembali.ukuran, typeof kembali.terakhir, "hapus" in kembali);`,
+      penjelasan: `localStorage hanya menyimpan **teks**, jadi objek harus diubah ke JSON dulu.
+
+Perhatikan yang berubah. Tanggal kembali sebagai teks, dan \`undefined\` hilang. Ubah tanggalnya sendiri dengan \`new Date(...)\` setelah dibaca.`
+    }
+  ],
+  kode: {
+    js: `const http = require("node:http");
+
+const barang = [{ id: 1, nama: "kopi" }, { id: 2, nama: "teh" }];
+const BOLEH = "http://toko.test";
+
+const server = http.createServer((minta, jawab) => {
+  if (minta.headers.origin === BOLEH) jawab.setHeader("Access-Control-Allow-Origin", BOLEH);
+  jawab.setHeader("Vary", "Origin");
+  if (minta.method === "OPTIONS") {
+    jawab.setHeader("Access-Control-Allow-Methods", "GET, POST");
+    jawab.setHeader("Access-Control-Allow-Headers", "Content-Type");
+    return jawab.writeHead(204).end();
+  }
+  jawab.setHeader("Content-Type", "application/json");
+  const kode = minta.url === "/barang" ? 200 : 404;
+  jawab.writeHead(kode).end(JSON.stringify(kode === 200 ? barang : { galat: "tidak ada" }));
+});
+
+// Meniru pemeriksaan yang dilakukan peramban
+function bolehDibaca(asal, jawaban) {
+  const izin = jawaban.headers.get("access-control-allow-origin");
+  return izin === "*" || izin === asal;
+}
+
+server.listen(0, "127.0.0.1", async () => {
+  const alamat = \`http://127.0.0.1:\${server.address().port}\`;
+
+  for (const jalur of ["/barang", "/salah"]) {
+    const j = await fetch(alamat + jalur);
+    console.log(jalur, "->", j.status, "ok:", j.ok, JSON.stringify(await j.json()));
+  }
+
+  console.log("\\nSiapa yang boleh membaca jawabannya?");
+  for (const asal of ["http://toko.test", "http://lain.test", "https://toko.test"]) {
+    const j = await fetch(alamat + "/barang", { headers: { Origin: asal } });
+    console.log(" ", asal.padEnd(18), "server menjawab", j.status, "| peramban:", bolehDibaca(asal, j) ? "diserahkan" : "diblokir (CORS)");
+  }
+
+  const pra = await fetch(alamat + "/barang", { method: "OPTIONS", headers: { Origin: BOLEH } });
+  console.log("\\nPreflight:", pra.status, "| metode yang diizinkan:", pra.headers.get("access-control-allow-methods"));
+
+  await Promise.all([1, 2, 3].map(() => fetch(alamat + "/barang")));
+  console.log("Tiga permintaan sekaligus selesai dengan Promise.all");
+  server.closeAllConnections();
+  server.close();
+});`
+  },
+  output: `/barang -> 200 ok: true [{"id":1,"nama":"kopi"},{"id":2,"nama":"teh"}]
+/salah -> 404 ok: false {"galat":"tidak ada"}
+
+Siapa yang boleh membaca jawabannya?
+  http://toko.test   server menjawab 200 | peramban: diserahkan
+  http://lain.test   server menjawab 200 | peramban: diblokir (CORS)
+  https://toko.test  server menjawab 200 | peramban: diblokir (CORS)
+
+Preflight: 204 | metode yang diizinkan: GET, POST
+Tiga permintaan sekaligus selesai dengan Promise.all`,
+  proyek: [
+    {
+      nama: 'Pencarian sambil mengetik (percobaan untuk catatan ini)',
+      isi: `Fitur yang paling sering diminta di tugas web: hasil muncul saat pengguna mengetik. Tiga hal yang biasanya terlewat:
+
+- **Tunda sebentar** sebelum mengirim, sekitar 300 ms, supaya tidak ada satu permintaan per huruf
+- **Buang jawaban lama**. Jawaban untuk "ko" bisa datang setelah jawaban untuk "kopi". Pakai \`AbortController\` untuk membatalkannya
+- **Tampilkan keadaan kosong**. "Tidak ada hasil untuk kopi" lebih baik daripada layar putih
+
+Pada contoh kodenya, perhatikan asal \`http://lain.test\`. Server tetap menjawab 200. Yang menahan jawabannya adalah peramban.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memperbaiki galat CORS dengan `mode: "no-cors"`.',
+      kenapa: 'Galatnya hilang, tetapi jawabannya menjadi buram dan tidak bisa dibaca.',
+      benar: 'Tambahkan header izin di server, atau panggil lewat server sendiri.'
+    },
+    {
+      salah: 'Memakai `await fetch(url)` tanpa memeriksa `ok`.',
+      kenapa: 'Halaman galat 500 diperlakukan sebagai data yang sah.',
+      benar: 'Periksa `ok` dulu, lalu urai isinya.'
+    },
+    {
+      salah: 'Mengizinkan asal apa pun dengan memantulkan header Origin sambil mengizinkan kredensial.',
+      kenapa: 'Situs mana pun bisa membaca data pengguna yang sedang login.',
+      benar: 'Bandingkan dengan **daftar asal yang diizinkan**.'
+    }
+  ],
+  analogi: `Jendela drive-thru.
+
+**fetch** adalah memesan tanpa turun dari mobil. **JSON** adalah tulisan di kertas pesanan yang dipahami kedua pihak. **CORS** adalah petugas yang tidak menyerahkan pesanan ke mobil yang tidak ada di daftar, walaupun makanannya sudah dimasak. **WebSocket** adalah telepon yang dibiarkan tersambung, jadi dapur bisa berbicara lebih dulu.`,
+  latihan: [
+    'Tulis fungsi yang mengambil daftar mahasiswa dari `/api/mahasiswa` dan menampilkan pesan kalau gagal.',
+    'Halaman di `http://localhost:5500` memanggil `http://localhost:8000/api`. Kenapa diblokir, dan di mana memperbaikinya?',
+    'Pilih cookie, localStorage, atau sessionStorage untuk: sesi login, pilihan tema, dan isian formulir tiga langkah.',
+    'Kenapa menampilkan data dari server dengan `innerHTML` berbahaya?',
+    'Pilih polling, Server-Sent Events, atau WebSocket untuk: obrolan, skor pertandingan, dan status pesanan yang berubah tiap beberapa menit.'
+  ]
+});

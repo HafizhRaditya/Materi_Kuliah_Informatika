@@ -3149,3 +3149,232 @@ Jadi bagian **CD** sudah otomatis, tetapi bagian **CI** masih mengandalkan orang
     'Kapan continuous deployment bukan ide yang baik? Beri dua contoh.'
   ]
 });
+
+TOPICS.push({
+  id: 'rpl-estimasi',
+  judul: 'User Story, Story Point & Estimasi COCOMO',
+  kategori: 'rpl',
+  tag: [
+    'user story',
+    'kriteria penerimaan',
+    'INVEST',
+    'story point',
+    'velocity',
+    'planning poker',
+    'COCOMO',
+    'estimasi usaha'
+  ],
+  ringkas: 'Memecah kebutuhan menjadi potongan kecil yang bisa diuji, lalu menaksir usahanya dengan jujur.',
+  fungsi: `**"Kapan selesai?" Jawaban yang jujur bukan satu tanggal, melainkan rentang yang ada dasarnya.**
+
+Terpakai di:
+
+- **Tugas kelompok** — membagi kerja tanpa ada yang mengerjakan semuanya
+- **Scrum** — isi backlog biasanya berupa user story
+- **Penawaran proyek** — taksiran usaha menjadi dasar biaya
+- **Laporan RPL dan Manajemen Proyek** — COCOMO sering ditanyakan di ujian`,
+  feynman: {
+    inti: `Kamu ditanya berapa lama memindahkan semua barang di rumah. Sulit dijawab.
+
+Pecah dulu. Kursi, meja, lemari, piano. Lalu **bandingkan**: meja kira-kira dua kali kursi, lemari lima kali, piano tiga belas kali. Membandingkan jauh lebih mudah daripada menebak jam. Itu **story point**.
+
+Sabtu pertama kamu berhasil memindahkan 20 poin. Sisanya 60. Jadi kira-kira tiga Sabtu lagi. Angka 20 itu **velocity**, dan ia datang dari **kenyataan**, bukan dari harapan.`,
+    istilah: [
+      {
+        awam: 'satu barang yang dipindahkan',
+        teknis: 'user story'
+      },
+      {
+        awam: 'meja dua kali kursi',
+        teknis: 'ukuran relatif (story point)'
+      },
+      {
+        awam: 'hasil Sabtu kemarin',
+        teknis: 'velocity'
+      },
+      {
+        awam: '"piano sudah di ruang tamu dan tidak tergores"',
+        teknis: 'kriteria penerimaan'
+      },
+      {
+        awam: 'menebak bersamaan lalu membahas bedanya',
+        teknis: 'planning poker'
+      }
+    ],
+    uji: [
+      'Kenapa ukuran relatif lebih tepat daripada menebak jam?',
+      'Kenapa velocity dua tim tidak boleh dibandingkan?',
+      'Kenapa menggandakan orang tidak memangkas waktu menjadi setengah?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menulis user story yang bisa diuji, menaksirnya, dan menghitung perkiraan usaha dengan COCOMO dasar.',
+    alat: [
+      'Kartu atau papan tugas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis dari sisi pengguna',
+        isi: 'Sebagai siapa, saya ingin apa, supaya apa.'
+      },
+      {
+        judul: 'Tambahkan kriteria penerimaan',
+        isi: 'Kalau tidak bisa diuji, belum selesai ditulis.'
+      },
+      {
+        judul: 'Pecah yang terlalu besar',
+        isi: 'Kalau tidak muat dalam satu sprint, belah.'
+      },
+      {
+        judul: 'Beri poin bersama-sama',
+        isi: 'Bandingkan dengan satu cerita yang sudah disepakati.'
+      },
+      {
+        judul: 'Hitung velocity dari sprint yang sudah lewat',
+        isi: 'Pakai rata-rata dan rentangnya, bukan yang terbaik.'
+      }
+    ],
+    cek: [
+      'Setiap ceritamu punya paling sedikit satu kriteria yang bisa gagal',
+      'Perkiraanmu berbentuk rentang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**User story**
+
+\`Sebagai [siapa], saya ingin [apa], supaya [manfaatnya].\`
+
+Contoh: *Sebagai mahasiswa, saya ingin menerima pengingat tenggat, supaya tidak ada tugas yang terlewat.*
+
+**Kriteria penerimaan** sering ditulis dengan pola Dengan, Ketika, Maka:
+
+- **Dengan** tugas yang tenggatnya besok
+- **Ketika** jam menunjukkan 07.00
+- **Maka** satu pemberitahuan muncul, dan tidak terulang di hari yang sama
+
+**INVEST** untuk memeriksa ceritanya
+
+| Huruf | Artinya |
+|---|---|
+| I | berdiri sendiri (independent) |
+| N | bisa dirundingkan (negotiable) |
+| V | bernilai bagi pengguna (valuable) |
+| E | bisa ditaksir (estimable) |
+| S | kecil (small) |
+| T | bisa diuji (testable) |
+
+"Membuat tabel basis data" gagal di **V**. Pengguna tidak merasakan apa-apa. Lebih baik memotong **tegak**: satu fitur tipis dari layar sampai basis data.
+
+**Story point**
+
+Banyak tim memakai 1, 2, 3, 5, 8, 13. Jaraknya makin lebar karena taksiran untuk hal besar memang makin kabur.
+
+\`perkiraan sprint = sisa poin / velocity rata-rata\`
+
+Velocity adalah alat ukur tim **untuk dirinya sendiri**. Begitu dijadikan target, angkanya akan naik tanpa hasilnya bertambah.
+
+**COCOMO dasar**
+
+Model Boehm tahun 1981, menaksir dari ukuran kode dalam ribuan baris (KLOC):
+
+- \`Usaha = a × KLOC^b\` orang-bulan
+- \`Waktu = c × Usaha^d\` bulan
+
+| Jenis | a | b | c | d | Untuk |
+|---|---|---|---|---|---|
+| Organik | 2,4 | 1,05 | 2,5 | 0,38 | tim kecil, masalah yang dikenal |
+| Semi-terpisah | 3,0 | 1,12 | 2,5 | 0,35 | campuran |
+| Tertanam | 3,6 | 1,20 | 2,5 | 0,32 | kendala ketat, perangkat keras |
+
+Karena b lebih dari 1, proyek dua kali lebih besar membutuhkan **lebih** dari dua kali usahanya. Penggantinya, COCOMO II, terbit pada tahun 2000 dengan lebih banyak faktor.
+
+Kelemahan utamanya: kamu harus menaksir jumlah baris sebelum kodenya ada.
+
+**Hukum Brooks**: menambah orang ke proyek yang terlambat membuatnya makin terlambat. Jalur komunikasi untuk n orang adalah n(n − 1)/2.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `for n in (3, 5, 10, 20):
+    print(f"{n:>2} orang: {n * (n - 1) // 2:>3} jalur komunikasi")`,
+      penjelasan: 'Dari 5 ke 10 orang, tenaganya dua kali lipat, tetapi jalurnya 4,5 kali lipat. Ditambah lagi, anggota lama harus meluangkan waktu mengajari yang baru.'
+    }
+  ],
+  kode: {
+    python: String.raw`from math import ceil
+from random import Random
+from statistics import mean
+
+# 1. Backlog dan velocity
+backlog = {"masuk dengan akun": 5, "tambah tugas": 3, "pengingat tenggat": 8, "bagikan ke kelompok": 13, "cari tugas": 3, "ekspor kalender": 5}
+velocity = [9, 13, 8, 11]
+sisa = sum(backlog.values())
+print(f"Sisa {sisa} poin, velocity {velocity}, rata-rata {mean(velocity):.1f}")
+print(f"  rata-rata {ceil(sisa / mean(velocity))} sprint, terburuk {ceil(sisa / min(velocity))}, terbaik {ceil(sisa / max(velocity))}")
+
+# 2. Simulasi: ambil velocity secara acak dari riwayat
+acak, hasil = Random(3), []
+for _ in range(10_000):
+    tinggal, n = sisa, 0
+    while tinggal > 0:
+        tinggal -= acak.choice(velocity)
+        n += 1
+    hasil.append(n)
+print("  peluang selesai:", ", ".join(f"{n} sprint {sum(h <= n for h in hasil) / 100:.0f}%" for n in (3, 4, 5)))
+
+# 3. COCOMO dasar
+JENIS = {"organik": (2.4, 1.05, 2.5, 0.38), "semi-terpisah": (3.0, 1.12, 2.5, 0.35), "tertanam": (3.6, 1.20, 2.5, 0.32)}
+print("\nCOCOMO dasar      KLOC   usaha  waktu  orang")
+for nama, (a, b, c, d) in JENIS.items():
+    for kloc in (10, 20):
+        usaha = a * kloc ** b
+        waktu = c * usaha ** d
+        print(f"  {nama:<14} {kloc:>5} {usaha:>7.1f} {waktu:>6.1f} {usaha / waktu:>6.1f}")`
+  },
+  output: `Sisa 37 poin, velocity [9, 13, 8, 11], rata-rata 10.2
+  rata-rata 4 sprint, terburuk 5, terbaik 3
+  peluang selesai: 3 sprint 6%, 4 sprint 88%, 5 sprint 100%
+
+COCOMO dasar      KLOC   usaha  waktu  orang
+  organik           10    26.9    8.7    3.1
+  organik           20    55.8   11.5    4.8
+  semi-terpisah     10    39.5    9.1    4.4
+  semi-terpisah     20    86.0   11.9    7.2
+  tertanam          10    57.1    9.1    6.3
+  tertanam          20   131.1   11.9   11.0`,
+  proyek: [
+    {
+      nama: 'Menjawab "kapan selesai" (percobaan untuk catatan ini)',
+      isi: `Dari velocity rata-rata, jawabannya "4 sprint". Simulasi di contoh kode memberi jawaban yang lebih berguna: berapa **peluangnya** selesai dalam 4 sprint, dan berapa kalau diberi 5.
+
+Coba dengan tugas kelompokmu. Catat poin yang benar-benar selesai setiap minggu selama tiga minggu, lalu ganti isi \`velocity\`.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis "Sebagai pengembang, saya ingin membuat tabel pengguna".',
+      kenapa: 'Itu tugas teknis. Penggunanya tidak mendapat apa-apa saat tabelnya jadi.',
+      benar: 'Tulis fiturnya, lalu jadikan pembuatan tabel sebagai tugas di dalamnya.'
+    },
+    {
+      salah: 'Mengubah story point menjadi jam.',
+      kenapa: 'Kelebihannya hilang, yaitu menaksir tanpa pura-pura tahu waktunya.',
+      benar: 'Biarkan velocity yang menerjemahkan poin menjadi waktu.'
+    },
+    {
+      salah: 'Menaksir dengan sprint terbaik.',
+      kenapa: 'Sprint terbaik hanya terjadi sekali. Rencananya hampir pasti meleset.',
+      benar: 'Laporkan rentang dari yang terburuk sampai rata-rata.'
+    }
+  ],
+  analogi: `Mendaki gunung bersama teman.
+
+Kamu tidak tahu jamnya, tetapi tahu pos 3 kira-kira dua kali lebih berat dari pos 1. Setelah melewati dua pos, kamu tahu kecepatan **rombonganmu**. Kecepatan rombongan lain tidak ada gunanya untukmu. Dan menambah sepuluh orang di tengah jalan tidak membuat kalian sampai lebih cepat.`,
+  latihan: [
+    'Tulis tiga user story untuk aplikasi peminjaman buku, masing-masing dengan dua kriteria penerimaan.',
+    'Periksa cerita "Sebagai pengguna, saya ingin aplikasinya cepat" dengan INVEST. Bagian mana yang gagal? Perbaiki.',
+    'Sisa backlog 75 poin, velocity 14, 18, dan 13. Berapa sprint lagi? Beri rentangnya.',
+    'Hitung usaha dan waktu COCOMO dasar untuk proyek organik 32 KLOC.',
+    'Pecah cerita "Sebagai penjual, saya ingin mengelola toko" menjadi empat cerita kecil.'
+  ]
+});
