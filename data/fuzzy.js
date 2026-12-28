@@ -619,6 +619,131 @@ Logika fuzzy mengizinkan jawaban itu. Ia berhenti memaksa dunia menjadi lebih te
     'Jelaskan kenapa AND dipetakan menjadi min dan bukan rata-rata, lalu jelaskan bedanya dengan perkalian.',
     'Tunjukkan dengan angka bahwa hukum tengah yang dikecualikan tidak berlaku pada logika fuzzy, dan jelaskan kenapa itu bukan kesalahan.',
     'Buktikan dengan tiga pasang nilai bahwa hukum De Morgan tetap berlaku pada operator fuzzy.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bandingkan orang berumur 59 tahun 364 hari dengan dirinya sendiri keesokan harinya.',
+      jawab: `**Himpunan klasik**: sebuah benda anggota atau bukan, 1 atau 0. **Himpunan fuzzy**: keanggotaannya boleh berapa saja di antara 0 dan 1.
+
+**Masalah batas tegas:** kalau "tua" berarti 60 tahun ke atas, orang berumur 59 tahun 364 hari bukan orang tua. Besoknya ia tiba-tiba tua, padahal tidak ada yang berubah.
+
+| Umur | Klasik | Fuzzy (naik lurus dari 50 ke 70) |
+|---|---|---|
+| 50 | 0 | 0,00 |
+| 59 | **0** | **0,45** |
+| 60 | **1** | **0,50** |
+| 70 | 1 | 1,00 |
+
+Di versi fuzzy, selisih satu tahun hanya menggeser derajatnya 0,05.
+
+Batas tegas tidak salah untuk semua hal. Umur boleh memilih dalam pemilu memang harus tegas.`
+    },
+    {
+      petunjuk: 'Bayangkan dua botol air. Yang satu "layak minum" dengan derajat 0,9, yang lain dengan peluang 0,9.',
+      jawab: `**Derajat keanggotaan** menyatakan **seberapa cocok** sesuatu dengan sebuah sebutan. Keadaannya sudah diketahui pasti.
+
+**Peluang** menyatakan **seberapa mungkin** sesuatu terjadi. Hasilnya belum diketahui.
+
+**Dua botol air:**
+
+- botol A, keanggotaannya 0,9 di himpunan "layak minum": airnya hampir murni, mungkin sedikit berbau
+- botol B, peluangnya 0,9 layak minum: 9 dari 10 botol seperti ini aman, dan yang satu **beracun**
+
+Minum dari A tidak apa-apa. Minum dari B seperti berjudi.
+
+Setelah botolnya dibuka dan diperiksa, peluang berubah menjadi 0 atau 1. Derajat keanggotaannya tetap 0,9.`
+    },
+    {
+      petunjuk: 'Di kiri puncak pakai (x − a)/(b − a). Di kanannya pakai (c − x)/(c − b).',
+      bahasa: 'python',
+      kode: `def segitiga(x, a, b, c):
+    if x <= a or x >= c:
+        return 0.0
+    return (x - a) / (b - a) if x <= b else (c - x) / (c - b)
+
+for suhu in (25, 27, 30, 32, 34):
+    print(suhu, "derajat ->", round(segitiga(suhu, 25, 30, 34), 2))`,
+      keluaran: `25 derajat -> 0.0
+27 derajat -> 0.4
+30 derajat -> 1.0
+32 derajat -> 0.5
+34 derajat -> 0.0`,
+      catatan: `Dengan tangan:
+
+- 27 berada di kiri puncak: (27 − 25) / (30 − 25) = 2/5 = **0,4**
+- 32 berada di kanan puncak: (34 − 32) / (34 − 30) = 2/4 = **0,5**
+
+Segitiganya tidak simetris. Lereng kanannya lebih curam, jadi 2 derajat di atas puncak dan 3 derajat di bawahnya tidak menghasilkan nilai yang sama.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi pada suhu 45 derajat kalau "panas" berbentuk segitiga dengan puncak 36?',
+      jawab: `**Kurva bahu** naik sampai 1, lalu **tetap** 1 seterusnya. Atau kebalikannya: 1 sejak awal, lalu turun.
+
+**Kenapa diperlukan:** kalau "panas" berbentuk segitiga 31, 36, 41, suhu 45 derajat mendapat derajat **0** di "panas". Ia juga 0 di "hangat" dan "dingin". Tidak ada satu aturan pun yang menyala, dan sistemnya tidak bisa memutuskan apa pun, justru di saat yang paling genting.
+
+Dengan bahu, setelah mencapai panas, yang lebih tinggi tetap panas.
+
+Hal yang sama berlaku di ujung bawah: suhu 5 derajat harus tetap "dingin".`
+    },
+    {
+      petunjuk: 'AND ambil yang terkecil, OR yang terbesar, NOT dikurangkan dari satu.',
+      jawab: `| Operasi | Hitungan | Hasil |
+|---|---|---|
+| 0,8 AND 0,3 | min(0,8; 0,3) | **0,3** |
+| 0,8 OR 0,3 | max(0,8; 0,3) | **0,8** |
+| NOT 0,8 | 1 − 0,8 | **0,2** |
+| NOT 0,3 | 1 − 0,3 | **0,7** |
+
+Coba dengan 1 dan 0. Hasilnya sama persis dengan logika biasa, jadi operator fuzzy adalah perluasan, bukan penggantinya.`
+    },
+    {
+      petunjuk: '"Panas DAN lembap" dengan panas 1,0 dan lembap 0,0. Berapa seharusnya, dan berapa kata rata-rata?',
+      jawab: `**Bukan rata-rata:** kalau panas bernilai 1 dan lembap 0, "panas DAN lembap" seharusnya **0**, karena salah satu syaratnya tidak terpenuhi sama sekali. Rata-rata memberi 0,5. Itu bukan DAN, itu kompromi.
+
+Min menjaga sifat dasarnya: gabungan syarat hanya sekuat syarat **terlemahnya**.
+
+**Bedanya dengan perkalian:** perkalian juga memberi 0 untuk kasus itu. Tetapi ia menghukum setiap syarat tambahan:
+
+| Panas | Lembap | Min | Perkalian |
+|---|---|---|---|
+| 0,9 | 0,9 | 0,90 | 0,81 |
+| 0,6 | 0,6 | 0,60 | 0,36 |
+| 0,6 | 1,0 | 0,60 | 0,60 |
+
+Dengan min, "panas DAN panas" sama dengan "panas". Dengan perkalian, tidak.
+
+Kelebihan perkalian: kedua masukan selalu berpengaruh. Pada min, menaikkan nilai yang lebih besar tidak mengubah apa pun.`
+    },
+    {
+      petunjuk: 'Hitung max(μ, 1 − μ) untuk beberapa nilai. Kapan hasilnya 1?',
+      jawab: `Hukum tengah yang dikecualikan mengatakan "A atau bukan A" selalu benar.
+
+| μ(A) | 1 − μ(A) | A OR bukan A |
+|---|---|---|
+| 1,0 | 0,0 | 1,0 |
+| 0,7 | 0,3 | **0,7** |
+| 0,5 | 0,5 | **0,5** |
+
+Hanya benar kalau keanggotaannya tepat 0 atau 1.
+
+**Kenapa bukan kesalahan:** hukum itu mengandaikan setiap benda jelas berada di dalam atau di luar. Logika fuzzy dibuat justru untuk benda yang berada **di tengah**. Suhu 33 derajat boleh setengah panas dan setengah tidak panas.
+
+Kalau hukum itu dipaksakan berlaku, kita kembali ke himpunan klasik.`
+    },
+    {
+      petunjuk: 'Hitung kedua sisi: NOT (A AND B), dan (NOT A) OR (NOT B).',
+      bahasa: 'python',
+      kode: `for a, b in ((0.8, 0.3), (0.5, 0.5), (0.25, 1.0)):
+    kiri1, kanan1 = 1 - min(a, b), max(1 - a, 1 - b)
+    kiri2, kanan2 = 1 - max(a, b), min(1 - a, 1 - b)
+    print(f"A={a} B={b}  bukan(A dan B): {kiri1:.2f} = {kanan1:.2f}   bukan(A atau B): {kiri2:.2f} = {kanan2:.2f}")`,
+      keluaran: `A=0.8 B=0.3  bukan(A dan B): 0.70 = 0.70   bukan(A atau B): 0.20 = 0.20
+A=0.5 B=0.5  bukan(A dan B): 0.50 = 0.50   bukan(A atau B): 0.50 = 0.50
+A=0.25 B=1.0  bukan(A dan B): 0.75 = 0.75   bukan(A atau B): 0.00 = 0.00`,
+      catatan: `**Kenapa selalu berlaku, bukan hanya di tiga pasangan ini:** mengurangkan dari 1 membalik urutannya. Yang tadinya terkecil menjadi terbesar. Jadi 1 − min(a, b) pasti sama dengan max(1 − a, 1 − b).
+
+Tiga contoh saja bukan bukti. Kalimat di atas itulah buktinya.`
+    }
   ]
 });
 
@@ -1216,6 +1341,162 @@ Di persimpangan sungguhan, lompatan itu terasa. Kemulusan bukan kemewahan; itula
     'Hitung secara manual alfa-predikat seluruh aturan yang menyala untuk kepadatan utama 45 dan simpang 20 pada projek lampu lalu lintas.',
     'Jelaskan kenapa aturan kesembilan memberi keluaran "normal" dan bukan "lama" ketika kedua jalur sama-sama padat.',
     'Jelaskan kenapa Mamdani lebih lambat daripada metode inferensi lain, dan apa yang didapat sebagai gantinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Angka tegas masuk, angka tegas keluar. Apa yang ada di antaranya?',
+      jawab: `| Tahap | Masuk | Keluar |
+|---|---|---|
+| 1. **Fuzzifikasi** | angka: utama 45 kendaraan | derajat: sedang 0,29, padat 0,17 |
+| 2. **Inferensi** | derajat dan daftar aturan | setiap aturan mendapat kekuatan α |
+| 3. **Implikasi dan agregasi** | α dan himpunan keluaran | satu bentuk gabungan |
+| 4. **Defuzzifikasi** | bentuk gabungan | angka: 43 detik |
+
+Sebagian buku menyebut "basis pengetahuan" sebagai tahap kedua. Isinya sama: aturan-aturannya tidak dihitung, hanya dibaca.`
+    },
+    {
+      petunjuk: 'Setiap aturan punya beberapa syarat. Mana yang menentukan kekuatannya?',
+      jawab: `**α-predikat** menyatakan seberapa kuat sebuah aturan menyala. Nilainya **min** dari derajat semua syaratnya, karena syaratnya disambung dengan DAN.
+
+**Contoh:** "JIKA utama padat DAN simpang sepi MAKA lama", dengan utama padat 0,17 dan simpang sepi 0,20.
+
+α = min(0,17; 0,20) = **0,17**
+
+Kalau salah satu syaratnya 0, aturannya tidak menyala sama sekali. Karena itu dari sembilan aturan, biasanya hanya satu sampai empat yang bekerja.
+
+Kalau syaratnya disambung dengan ATAU, pakai max.`
+    },
+    {
+      petunjuk: 'Yang satu dikerjakan pada setiap aturan. Yang lain menggabungkan semua hasilnya.',
+      jawab: `| | Implikasi | Agregasi |
+|---|---|---|
+| Dikerjakan pada | **satu** aturan | **semua** aturan |
+| Yang dilakukan | memotong himpunan keluaran setinggi α | menumpuk semua potongan menjadi satu bentuk |
+| Operator | **min** | **max** |
+
+**Contoh:** dua aturan sama-sama menuju "normal", dengan α 0,20 dan 0,29. Implikasi menghasilkan dua potongan. Agregasi mengambil yang tertinggi, 0,29.
+
+**Kenapa max:** dua alasan yang mengarah ke kesimpulan yang sama tidak dijumlahkan. Yang dipakai alasan terkuatnya. Kalau dijumlahkan, nilainya bisa melebihi 1.`
+    },
+    {
+      petunjuk: 'Bayangkan bentuknya dipotong dari karton. Di mana jarimu harus menumpunya?',
+      jawab: `\`z* = Σ(z × μ(z)) / Σ μ(z)\`
+
+- **Bagian bawah**, Σ μ(z): jumlah seluruh ketinggian, yaitu **luas** atau berat bentuknya
+- **Bagian atas**, Σ(z × μ(z)): setiap titik dikali letaknya. Titik yang jauh dan tinggi menarik lebih kuat
+
+Hasil baginya adalah **letak rata-rata**, dibobot oleh tingginya. Itu titik tempat karton berbentuk sama akan seimbang.
+
+Kalau bagian bawahnya 0, tidak ada aturan yang menyala. Rumusnya membagi dengan nol, jadi programnya harus memeriksa itu dulu.`
+    },
+    {
+      petunjuk: 'Ubah masukannya sedikit demi sedikit. Berapa kali titik tertingginya ikut berubah?',
+      bahasa: 'python',
+      kode: `def tri(x, a, b, c):
+    if x < a or x > c:
+        return 0.0
+    if x == b:
+        return 1.0
+    return (x - a) / (b - a) if x < b else (c - x) / (c - b)
+
+padat = lambda x: {"sepi": tri(x, 0, 0, 25), "sedang": tri(x, 15, 32.5, 50), "padat": tri(x, 40, 70, 70)}
+ATURAN = [("sepi", "sepi", "cepat"), ("sepi", "sedang", "cepat"), ("sepi", "padat", "cepat"),
+          ("sedang", "sepi", "normal"), ("sedang", "sedang", "normal"), ("sedang", "padat", "cepat"),
+          ("padat", "sepi", "lama"), ("padat", "sedang", "lama"), ("padat", "padat", "normal")]
+DURASI = {"cepat": (10, 10, 30), "normal": (20, 35, 50), "lama": (40, 70, 70)}
+
+def bentuk(utama, simpang):
+    u, s, kuat = padat(utama), padat(simpang), {}
+    for a, b, h in ATURAN:
+        kuat[h] = max(kuat.get(h, 0), min(u[a], s[b]))
+    return [(10 + i / 2, max(min(k, tri(10 + i / 2, *DURASI[h])) for h, k in kuat.items())) for i in range(121)]
+
+print("utama  titik berat  titik tertinggi")
+for utama in range(40, 50):
+    b = bentuk(utama, 20)
+    puncak = max(m for _, m in b)
+    datar = [z for z, m in b if abs(m - puncak) < 1e-9]
+    print(f"{utama:>5} {sum(z * m for z, m in b) / sum(m for _, m in b):>12.1f} {sum(datar) / len(datar):>16.1f}")`,
+      keluaran: `utama  titik berat  titik tertinggi
+   40         35.0             35.0
+   41         37.1             35.0
+   42         38.9             35.0
+   43         40.5             35.0
+   44         41.9             35.0
+   45         43.0             35.0
+   46         45.2             35.0
+   47         47.6             58.5
+   48         50.5             59.0
+   49         53.6             59.5`,
+      catatan: `Dengan titik berat, keluarannya bergeser sedikit demi sedikit. Dengan titik tertinggi, keluarannya **tidak bergerak** selama aturan terkuatnya sama, lalu **melompat** lebih dari 20 detik sekaligus.
+
+**Yang dibatalkan:** keunggulan utama fuzzy adalah peralihan yang mulus. Titik tertinggi hanya melihat satu aturan pemenang dan membuang pendapat aturan lainnya. Itu sama dengan aturan \`if\` biasa, dengan hitungan yang lebih panjang.`
+    },
+    {
+      petunjuk: 'Hitung derajat 45 di "sedang" dan "padat", lalu derajat 20 di "sepi" dan "sedang".',
+      jawab: `**Fuzzifikasi**
+
+- utama 45: sedang = (50 − 45) / 17,5 = **0,286**. Padat = (45 − 40) / 30 = **0,167**
+- simpang 20: sepi = (25 − 20) / 25 = **0,200**. Sedang = (20 − 15) / 17,5 = **0,286**
+
+**Aturan yang menyala**
+
+| Utama | Simpang | Maka | α = min |
+|---|---|---|---|
+| sedang | sepi | normal | **0,200** |
+| sedang | sedang | normal | **0,286** |
+| padat | sepi | lama | **0,167** |
+| padat | sedang | lama | **0,167** |`,
+      bahasa: 'python',
+      kode: `def tri(x, a, b, c):
+    if x < a or x > c:
+        return 0.0
+    if x == b:
+        return 1.0
+    return (x - a) / (b - a) if x < b else (c - x) / (c - b)
+
+padat = lambda x: {"sepi": tri(x, 0, 0, 25), "sedang": tri(x, 15, 32.5, 50), "padat": tri(x, 40, 70, 70)}
+ATURAN = [("sepi", "sepi", "cepat"), ("sepi", "sedang", "cepat"), ("sepi", "padat", "cepat"),
+          ("sedang", "sepi", "normal"), ("sedang", "sedang", "normal"), ("sedang", "padat", "cepat"),
+          ("padat", "sepi", "lama"), ("padat", "sedang", "lama"), ("padat", "padat", "normal")]
+DURASI = {"cepat": (10, 10, 30), "normal": (20, 35, 50), "lama": (40, 70, 70)}
+
+u, s, kuat = padat(45), padat(20), {}
+for a, b, h in ATURAN:
+    alfa = min(u[a], s[b])
+    if alfa > 0:
+        print(f"utama {a:<7} simpang {b:<7} -> {h:<7} alfa {alfa:.3f}")
+        kuat[h] = max(kuat.get(h, 0), alfa)
+z = [10 + i / 2 for i in range(121)]
+m = [max(min(k, tri(x, *DURASI[h])) for h, k in kuat.items()) for x in z]
+print(f"hasil: {sum(a * b for a, b in zip(z, m)) / sum(m):.1f} detik")`,
+      keluaran: `utama sedang  simpang sepi    -> normal  alfa 0.200
+utama sedang  simpang sedang  -> normal  alfa 0.286
+utama padat   simpang sepi    -> lama    alfa 0.167
+utama padat   simpang sedang  -> lama    alfa 0.167
+hasil: 43.0 detik`,
+      catatan: 'Dua himpunan menyala di setiap masukan, jadi ada 2 × 2 = 4 aturan.'
+    },
+    {
+      petunjuk: 'Kalau jalur utama diberi hijau 70 detik, siapa yang menunggu?',
+      jawab: `Lampu hijau untuk satu jalur adalah **lampu merah** untuk jalur lainnya. Kalau keduanya padat dan utama diberi waktu "lama", antrean di simpang makin panjang. Gilirannya nanti, ia pun butuh waktu lama. Keduanya semakin menumpuk.
+
+"Normal" membagi waktunya dengan adil.
+
+**Pelajaran yang lebih umum:** aturan ini tidak bisa ditebak dari pola delapan aturan lainnya. Polanya "makin padat utama, makin lama". Yang tahu pengecualiannya adalah orang yang memahami persimpangan.
+
+Itulah keunggulan sistem yang aturannya ditulis manusia: pengecualian seperti ini bisa dimasukkan dalam satu baris.`
+    },
+    {
+      petunjuk: 'Berapa titik yang harus dihitung untuk mendapat titik beratnya?',
+      jawab: `Keluaran setiap aturan Mamdani adalah **bentuk**, bukan angka. Untuk mencari titik beratnya, program harus menelusuri seluruh semesta keluaran.
+
+Di projek lampu, 10 sampai 70 detik dengan langkah 0,5 berarti **121 titik**. Di setiap titik, semua himpunan yang menyala dibandingkan. Sugeno hanya butuh satu perkalian untuk setiap aturan.
+
+**Yang didapat sebagai gantinya:** setiap tahapnya bisa **dijelaskan dan digambar**. "Karena utama agak padat dan simpang sepi, hijaunya lama" bisa dibaca siapa saja, termasuk orang yang harus menyetujui sistemnya.
+
+Untuk lampu lalu lintas, 121 titik tidak terasa. Untuk kendali motor yang memutuskan ribuan kali per detik di cip murah, itu bisa terlalu berat.`
+    }
   ]
 });
 
@@ -1900,6 +2181,101 @@ Itulah kenapa Tsukamoto hanya menerima kata sifat yang **satu arah**.`,
     'Jelaskan kenapa Mamdani jauh lebih berat dihitung daripada Sugeno, dan sebutkan berapa kali lipat selisihnya pada contoh di materi ini.',
     'Jelaskan apa yang hilang ketika memilih Sugeno demi kecepatan, dan sebutkan satu jenis sistem yang karenanya tidak boleh memakai Sugeno.',
     'Untuk tiap keadaan berikut tentukan metode yang paling cocok beserta alasannya: kendali suhu tungku pabrik yang harus diaudit, pengatur kecepatan kipas pada cip mikro, dan penentu diskon yang selalu naik seiring jumlah pembelian.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setelah kata MAKA, apa yang tertulis?',
+      jawab: `| Metode | Setelah MAKA | Contoh |
+|---|---|---|
+| **Mamdani** | himpunan fuzzy | MAKA durasinya **lama** |
+| **Sugeno** | tetapan atau rumus | MAKA z = **60**, atau z = 0,3x − 0,15y + 48 |
+| **Tsukamoto** | himpunan fuzzy yang **monoton** | MAKA durasinya **lama**, dengan kurva yang naik terus |
+
+Bagian JIKA-nya sama persis di ketiganya. Fuzzifikasi dan α-predikatnya juga sama.`
+    },
+    {
+      petunjuk: 'Setiap aturan sudah memberi satu angka. Bagaimana menggabungkannya?',
+      jawab: `\`z* = Σ(αᵢ × zᵢ) / Σ αᵢ\`
+
+Aturan yang menyala lebih kuat mendapat suara lebih besar.
+
+**Kenapa rumusnya sama:** pada keduanya, setiap aturan sudah menghasilkan **satu angka** zᵢ, sehingga tidak ada bentuk yang harus dicari titik beratnya. Yang tersisa hanya merata-ratakan.
+
+**Yang berbeda hanya asal zᵢ:**
+
+- Sugeno: dari tetapan atau rumus yang sudah ditentukan. α tidak memengaruhinya
+- Tsukamoto: dari **membalik** himpunan keluarannya pada ketinggian α. Jadi α dipakai dua kali, sebagai penentu zᵢ dan sebagai bobotnya`
+    },
+    {
+      petunjuk: 'Orde nol memberi angka yang sama terus. Orde satu bergantung pada masukannya.',
+      jawab: `**Orde nol**: z adalah **tetapan**.
+
+- JIKA utama padat DAN simpang sepi MAKA z = 60
+
+**Orde satu**: z adalah **fungsi linier** dari masukannya.
+
+- JIKA utama padat DAN simpang sepi MAKA z = 0,30 × utama − 0,15 × simpang + 48
+
+Dengan utama 60 dan simpang 10, orde satu memberi 18 − 1,5 + 48 = 64,5. Dengan utama 70, hasilnya naik menjadi 67,5. Orde nol tetap 60 pada keduanya.
+
+Orde satu lebih teliti dengan aturan yang lebih sedikit. Bayarannya: angka 0,30 dan 48 tidak punya arti yang bisa dijelaskan, dan biasanya harus dilatih dari data.`
+    },
+    {
+      petunjuk: 'Pada ketinggian 0,5, ada berapa titik di lereng segitiga (20, 35, 50)?',
+      jawab: `Tsukamoto mencari z dari α, yaitu **membalik** fungsinya. Setiap α harus menunjuk tepat **satu** z.
+
+**Pada himpunan monoton** yang naik dari 20 ke 50, α = 0,5 memberi z = 20 + 0,5 × 30 = **35**. Hanya satu jawaban.
+
+**Pada segitiga** (20, 35, 50), α = 0,5 memberi:
+
+- di lereng naik: 20 + 0,5 × 15 = **27,5**
+- di lereng turun: 50 − 0,5 × 15 = **42,5**
+
+Dua jawaban yang selisihnya 15 detik, dan tidak ada alasan untuk memilih salah satunya.
+
+Merata-ratakan keduanya juga tidak menolong. Hasilnya selalu 35, berapa pun α-nya, sehingga kekuatan aturannya tidak lagi berpengaruh.`
+    },
+    {
+      petunjuk: 'Kalikan setiap α dengan tetapannya, jumlahkan, lalu bagi jumlah α.',
+      jawab: `- atas: 0,3 × 15 + 0,6 × 60 = 4,5 + 36 = 40,5
+- bawah: 0,3 + 0,6 = 0,9
+- hasil: 40,5 / 0,9 = **45**
+
+Hasilnya lebih dekat ke 60 daripada ke 15, karena aturan kedua dua kali lebih kuat. Tepatnya dua pertiga jalan dari 15 ke 60.`
+    },
+    {
+      petunjuk: 'Hitung titik yang harus ditelusuri Mamdani, lalu bandingkan dengan jumlah aturannya.',
+      jawab: `**Mamdani** menghasilkan bentuk, jadi seluruh semesta keluaran harus ditelusuri. **Sugeno** menghasilkan satu angka per aturan.
+
+Di contoh pada halaman ini:
+
+- Mamdani: **121** titik
+- Sugeno: **9** perkalian, satu per aturan
+
+Selisihnya sekitar **13 kali**.
+
+Itu pun belum menghitung isinya. Di setiap titik, Mamdani masih harus menghitung derajat beberapa himpunan dan mengambil yang terbesar.
+
+Selisihnya juga membesar kalau hasilnya harus lebih teliti. Langkah 0,1 detik berarti 601 titik, sedangkan Sugeno tetap 9.`
+    },
+    {
+      petunjuk: 'Bacakan aturan "MAKA z = 0,3x − 0,15y + 48" kepada petugas lapangan. Bisakah ia menilainya?',
+      jawab: `**Yang hilang: kejelasan.** Aturan Mamdani bisa dibaca dan dibantah oleh orang yang paham pekerjaannya. Aturan Sugeno berisi angka yang tidak bisa dinilai benar atau salahnya hanya dengan membacanya.
+
+**Contoh yang tidak boleh memakainya:** sistem yang menyarankan **dosis obat**. Dokter harus bisa membaca alasannya sebelum menyetujui, dan kalau terjadi kesalahan, harus bisa ditunjukkan aturan mana yang keliru.
+
+Jalan tengahnya: Sugeno **orde nol**. "MAKA 60 detik" masih bisa dibaca orang, dan kecepatannya sama.`
+    },
+    {
+      petunjuk: 'Tanyakan: siapa yang harus memahami keputusannya, dan seberapa cepat harus dihitung?',
+      jawab: `| Keadaan | Metode | Alasan |
+|---|---|---|
+| Suhu tungku pabrik yang harus diaudit | **Mamdani** | aturannya dibaca auditor. Suhu tungku berubah pelan, jadi kecepatan tidak penting |
+| Kipas pada cip mikro | **Sugeno** orde nol | memorinya sedikit dan harus dihitung berkali-kali per detik. Tidak ada yang perlu mengaudit putaran kipas |
+| Diskon yang selalu naik seiring jumlah pembelian | **Tsukamoto** | keluarannya memang monoton: makin banyak membeli, makin besar diskonnya |
+
+Untuk diskon, periksa hasilnya di beberapa titik. Rata-rata terbobot dari beberapa aturan bisa membuat diskonnya turun sedikit di suatu tempat, walaupun setiap himpunannya monoton. Pelanggan akan menyadarinya.`
+    }
   ]
 });
 
@@ -2364,6 +2740,218 @@ Max-min adalah "cari rute yang ruas terburuknya paling baik".
     'Ganti masukan tegas 80 °C dengan himpunan fuzzy "sekitar 80 °C" (70: 0,5; 80: 1; 90: 0,5), lalu hitung keluarannya dengan komposisi.',
     'Rancang relasi fuzzy kecil untuk diagnosis masalah jaringan (gejala: lambat, putus-putus, tidak bisa terhubung) bersama temanmu sebagai "pakar".',
     'Jelaskan kenapa sistem Mamdani sungguhan memakai pemotongan, bukan komposisi, untuk masukan tegas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setiap sel adalah min dari derajat barisnya dan derajat kolomnya.',
+      bahasa: 'python',
+      kode: `TUGAS = {70: 0.3, 80: 0.7, 90: 1.0}
+UJIAN = {60: 0.2, 75: 0.6, 90: 1.0}
+
+print("tugas\\\\ujian", *[f"{u:>5}" for u in UJIAN])
+for t, a in TUGAS.items():
+    print(f"{t:>11}", *[f"{min(a, b):>5}" for b in UJIAN.values()])`,
+      keluaran: `tugas\\ujian    60    75    90
+         70   0.2   0.3   0.3
+         80   0.2   0.6   0.7
+         90   0.2   0.6   1.0`,
+      catatan: `Setiap sel menjawab: seberapa benar "nilai tugasnya tinggi **dan** nilai ujiannya tinggi" untuk pasangan itu?
+
+- tugas 90, ujian 90: **1,0**. Keduanya sepenuhnya tinggi
+- tugas 90, ujian 60: **0,2**. Tugas yang sempurna tidak menolong, karena dibatasi ujiannya
+- tugas 70, ujian 90: **0,3**. Kebalikannya, dibatasi tugasnya
+- tugas 80, ujian 75: **0,6**
+
+Baris paling atas tidak pernah melebihi 0,3, dan kolom paling kiri tidak pernah melebihi 0,2.`
+    },
+    {
+      petunjuk: 'Untuk setiap kerusakan, hitung empat min, lalu ambil yang terbesar.',
+      jawab: `Untuk **RAM**: min(0,9; 0,7) = 0,7. min(0,1; 0,0) = 0. min(0,2; 0,1) = 0,1. min(0,3; 0,6) = 0,3. Terbesar: **0,7**.
+
+Untuk **Daya**: min(0,9; 0,8) = 0,8, dan yang lain lebih kecil. Hasilnya **0,8**.`,
+      bahasa: 'python',
+      kode: `def komposisi(R, S, gabung=min):
+    return [[max(gabung(a, S[j][k]) for j, a in enumerate(baris)) for k in range(len(S[0]))] for baris in R]
+
+RUSAK = ["RAM", "Pendingin", "Daya", "Penyimpan"]
+R = [[0.7, 0.1, 0.8, 0.2], [0.0, 0.9, 0.1, 0.0], [0.1, 0.9, 0.3, 0.1], [0.6, 0.7, 0.6, 0.4]]
+
+hasil = komposisi([[0.9, 0.1, 0.2, 0.3]], R)[0]
+print(dict(zip(RUSAK, hasil)))`,
+      keluaran: `{'RAM': 0.7, 'Pendingin': 0.3, 'Daya': 0.8, 'Penyimpan': 0.3}`,
+      catatan: 'Yang teratas **Daya**, diikuti RAM. Masuk akal: gejala terkuatnya "layar mati", dan itulah yang paling kuat menunjuk ke Daya.'
+    },
+    {
+      petunjuk: 'Max-min melihat mata rantai terlemah. Max-product melihat hasil kalinya. Cari dua jalur yang urutannya terbalik.',
+      bahasa: 'python',
+      kode: `def komposisi(R, S, gabung):
+    return [[max(gabung(a, S[j][k]) for j, a in enumerate(baris)) for k in range(len(S[0]))] for baris in R]
+
+gejala = [[0.6, 0.5]]                     # dua gejala yang teramati
+R = [[0.6, 0.0],                          # gejala 1 menunjuk kerusakan A
+     [0.0, 1.0]]                          # gejala 2 menunjuk kerusakan B
+print("max-min    ", komposisi(gejala, R, min)[0])
+print("max-product", [round(v, 2) for v in komposisi(gejala, R, lambda a, b: a * b)[0]])`,
+      keluaran: `max-min     [0.6, 0.5]
+max-product [0.36, 0.5]`,
+      catatan: `- Jalur ke A: 0,6 lalu 0,6. Mata rantai terlemahnya 0,6, dan hasil kalinya 0,36
+- Jalur ke B: 0,5 lalu 1,0. Mata rantai terlemahnya 0,5, dan hasil kalinya 0,5
+
+Max-min memilih **A**, max-product memilih **B**.
+
+Keduanya masuk akal. Max-min tidak menghukum rangkaian yang semuanya setengah kuat. Max-product menghukumnya.`
+    },
+    {
+      petunjuk: 'Hitung jalur Pendingin lewat layar mati: min(0,5; 0,1). Lalu bandingkan dengan jalur terkuatnya.',
+      bahasa: 'python',
+      kode: `def komposisi(R, S, gabung=min):
+    return [[max(gabung(a, S[j][k]) for j, a in enumerate(baris)) for k in range(len(S[0]))] for baris in R]
+
+RUSAK = ["RAM", "Pendingin", "Daya", "Penyimpan"]
+R = [[0.7, 0.1, 0.8, 0.2], [0.0, 0.9, 0.1, 0.0], [0.1, 0.9, 0.3, 0.1], [0.6, 0.7, 0.6, 0.4]]
+
+for layar in (0.2, 0.5):
+    x = [[layar, 0.8, 0.9, 0.6]]
+    print("layar mati", layar)
+    print("  max-min    ", dict(zip(RUSAK, komposisi(x, R)[0])))
+    print("  max-product", dict(zip(RUSAK, [round(v, 2) for v in komposisi(x, R, lambda a, b: a * b)[0]])))`,
+      keluaran: `layar mati 0.2
+  max-min     {'RAM': 0.6, 'Pendingin': 0.9, 'Daya': 0.6, 'Penyimpan': 0.4}
+  max-product {'RAM': 0.36, 'Pendingin': 0.81, 'Daya': 0.36, 'Penyimpan': 0.24}
+layar mati 0.5
+  max-min     {'RAM': 0.6, 'Pendingin': 0.9, 'Daya': 0.6, 'Penyimpan': 0.4}
+  max-product {'RAM': 0.36, 'Pendingin': 0.81, 'Daya': 0.4, 'Penyimpan': 0.24}`,
+      catatan: `Hubungan "layar mati" dengan Pendingin hanya **0,1**. Jalurnya min(0,5; 0,1) = 0,1, sama seperti sebelumnya. Mata rantai terlemahnya ada di **relasinya**, bukan di gejalanya.
+
+Sementara itu, jalur lewat "panas" bernilai 0,9 dan tetap yang terkuat.
+
+RAM dan Daya juga tidak berubah pada max-min. Jalur barunya 0,5, masih kalah dari 0,6. Pada max-product, Daya naik dari 0,36 menjadi 0,40. Max-product lebih peka terhadap perubahan kecil.`
+    },
+    {
+      petunjuk: 'Tambahkan satu kolom di S. Kerusakan mana yang diselesaikan dengan mengganti SSD?',
+      bahasa: 'python',
+      kode: `def komposisi(R, S, gabung=min):
+    return [[max(gabung(a, S[j][k]) for j, a in enumerate(baris)) for k in range(len(S[0]))] for baris in R]
+
+RUSAK = ["RAM", "Pendingin", "Daya", "Penyimpan"]
+R = [[0.7, 0.1, 0.8, 0.2], [0.0, 0.9, 0.1, 0.0], [0.1, 0.9, 0.3, 0.1], [0.6, 0.7, 0.6, 0.4]]
+
+TINDAKAN = ["Ganti RAM", "Bersihkan", "Cek adaptor", "Ganti SSD"]
+S = [[1.0, 0.0, 0.1, 0.0], [0.0, 1.0, 0.0, 0.0], [0.1, 0.2, 1.0, 0.1], [0.3, 0.0, 0.2, 1.0]]
+for g, baris in zip(("Layar mati", "Kipas bising", "Panas", "Restart"), komposisi(R, S)):
+    print(f"{g:<13}", dict(zip(TINDAKAN, baris)))`,
+      keluaran: `Layar mati    {'Ganti RAM': 0.7, 'Bersihkan': 0.2, 'Cek adaptor': 0.8, 'Ganti SSD': 0.2}
+Kipas bising  {'Ganti RAM': 0.1, 'Bersihkan': 0.9, 'Cek adaptor': 0.1, 'Ganti SSD': 0.1}
+Panas         {'Ganti RAM': 0.1, 'Bersihkan': 0.9, 'Cek adaptor': 0.3, 'Ganti SSD': 0.1}
+Restart       {'Ganti RAM': 0.6, 'Bersihkan': 0.7, 'Cek adaptor': 0.6, 'Ganti SSD': 0.4}`,
+      catatan: `Yang terkuat adalah "Restart", dengan 0,4. Itu dibatasi oleh hubungan restart dengan penyimpanan, yang hanya 0,4.
+
+Nilai 0,2 pada "layar mati" datang dari jalur penyimpanan. Nilai 0,1 pada "kipas bising" datang dari Daya, walaupun kipas bising tidak ada hubungannya dengan penyimpanan.
+
+Yang perlu diisi pakar hanya empat angka baru. Hubungan setiap gejala dengan tindakannya dihitung sendiri.`
+    },
+    {
+      petunjuk: 'Hitung dari kiri, lalu hitung dari kanan, dan bandingkan.',
+      bahasa: 'python',
+      kode: `def komposisi(R, S, gabung=min):
+    return [[max(gabung(a, S[j][k]) for j, a in enumerate(baris)) for k in range(len(S[0]))] for baris in R]
+
+RUSAK = ["RAM", "Pendingin", "Daya", "Penyimpan"]
+R = [[0.7, 0.1, 0.8, 0.2], [0.0, 0.9, 0.1, 0.0], [0.1, 0.9, 0.3, 0.1], [0.6, 0.7, 0.6, 0.4]]
+
+S = [[1.0, 0.0, 0.1], [0.0, 1.0, 0.0], [0.1, 0.2, 1.0], [0.3, 0.0, 0.2]]
+A = [[0.4, 0.1, 0.7, 0.3]]
+print("A o R         :", komposisi(A, R)[0])
+print("(A o R) o S   :", komposisi(komposisi(A, R), S)[0])
+print("A o (R o S)   :", komposisi(A, komposisi(R, S))[0])`,
+      keluaran: `A o R         : [0.4, 0.7, 0.4, 0.3]
+(A o R) o S   : [0.4, 0.7, 0.4]
+A o (R o S)   : [0.4, 0.7, 0.4]`,
+      catatan: `Hasilnya sama, dan akan selalu sama untuk vektor apa pun. Keduanya mencari hal yang sama: jalur terkuat dari gejala sampai tindakan. Urutan menghitungnya tidak mengubah jalurnya.
+
+**Gunanya:** kalau ada ribuan laptop, hitung R ∘ S sekali saja dan simpan. Setiap laptop lalu hanya butuh satu komposisi, bukan dua.`
+    },
+    {
+      petunjuk: 'Relasinya: R(x, y) = min(kelembapan tinggi di x, penyiraman sedikit di y).',
+      bahasa: 'python',
+      kode: `LEMBAP = {30: 0.0, 60: 0.6, 90: 1.0}                # derajat "tinggi"
+SIRAM = {1: 1.0, 3: 0.5, 5: 0.0}                    # menit, derajat "sedikit"
+R = {(x, y): min(a, b) for x, a in LEMBAP.items() for y, b in SIRAM.items()}
+for x in LEMBAP:
+    print(f"lembap {x}%:", [R[x, y] for y in SIRAM])
+
+masukan = 60
+singleton = {x: float(x == masukan) for x in LEMBAP}
+komposisi = [max(min(singleton[x], R[x, y]) for x in LEMBAP) for y in SIRAM]
+potong = [min(LEMBAP[masukan], b) for b in SIRAM.values()]
+print("komposisi :", komposisi)
+print("pemotongan:", potong)`,
+      keluaran: `lembap 30%: [0.0, 0.0, 0.0]
+lembap 60%: [0.6, 0.5, 0.0]
+lembap 90%: [1.0, 0.5, 0.0]
+komposisi : [0.6, 0.5, 0.0]
+pemotongan: [0.6, 0.5, 0.0]`,
+      catatan: '**Kenapa sama:** singleton bernilai 1 hanya di 60 dan 0 di tempat lain. Setiap jalur lewat 30 atau 90 menjadi min(0, …) = 0. Yang tersisa hanya baris 60 dari relasinya, dan baris itu memang himpunan "sedikit" yang dipotong di 0,6.'
+    },
+    {
+      petunjuk: 'Masukannya bukan lagi satu titik. Setiap suhu menyumbang satu jalur.',
+      bahasa: 'python',
+      kode: `SUHU = [60, 70, 80, 90]
+TINGGI = [0.0, 0.3, 0.7, 1.0]
+CEPAT = [0.2, 0.6, 1.0]
+R = [[min(a, b) for b in CEPAT] for a in TINGGI]
+
+def keluar(masukan):
+    return [max(min(m, R[i][j]) for i, m in enumerate(masukan)) for j in range(3)]
+
+for nama, m in (("tepat 80", [0, 0, 1, 0]), ("sekitar 80", [0, 0.5, 1, 0.5]), ("80 tapi ragu", [0, 0.9, 1, 0.9])):
+    print(f"{nama:<13} -> {keluar(m)}   kekuatan {max(min(a, b) for a, b in zip(m, TINGGI))}")`,
+      keluaran: `tepat 80      -> [0.2, 0.6, 0.7]   kekuatan 0.7
+sekitar 80    -> [0.2, 0.6, 0.7]   kekuatan 0.7
+80 tapi ragu  -> [0.2, 0.6, 0.9]   kekuatan 0.9`,
+      catatan: `Untuk "sekitar 80", hasilnya **sama** dengan masukan tegas. Suhu 90 memang lebih "tinggi", tetapi masukannya hanya 0,5 di sana, jadi jalurnya hanya 0,5. Jalur lewat 80 tetap yang terkuat, 0,7.
+
+Kalau masukannya lebih ragu, yaitu 0,9 di suhu 90, jalur itu menjadi 0,9 dan keluarannya ikut naik.
+
+Jadi yang menentukan adalah titik temu tertinggi antara masukan dan himpunan "tinggi".`
+    },
+    {
+      petunjuk: 'Tanya temanmu: "Kalau internetnya lambat, seberapa yakin kamu penyebabnya ini, dari 0 sampai 1?"',
+      bahasa: 'python',
+      kode: `GEJALA = ["lambat", "putus-putus", "tidak tersambung"]
+SEBAB = ["sinyal lemah", "kuota habis", "router macet", "gangguan penyedia"]
+R = [[0.6, 0.8, 0.4, 0.5],
+     [0.9, 0.1, 0.6, 0.6],
+     [0.3, 0.2, 0.8, 0.9]]
+
+def diagnosis(g):
+    return sorted(((max(min(a, R[i][j]) for i, a in enumerate(g)), s) for j, s in enumerate(SEBAB)), reverse=True)
+
+for nama, g in (("di kamar belakang", [0.7, 0.9, 0.1]), ("akhir bulan", [0.9, 0.1, 0.0]), ("mati total", [0.0, 0.2, 1.0])):
+    print(f"{nama:<18}", [f"{s} {v}" for v, s in diagnosis(g)[:2]])`,
+      keluaran: `di kamar belakang  ['sinyal lemah 0.9', 'kuota habis 0.7']
+akhir bulan        ['kuota habis 0.8', 'sinyal lemah 0.6']
+mati total         ['gangguan penyedia 0.9', 'router macet 0.8']`,
+      catatan: `Angka di tabel R hasil wawancara dengan satu orang, jadi anggap sebagai titik awal.
+
+**Yang biasanya terjadi saat wawancara:** angkanya berbeda kalau pertanyaannya dibalik. "Kalau sinyalnya lemah, seberapa sering internetnya putus-putus?" bukan pertanyaan yang sama. Tentukan satu arah dan pakai terus.
+
+Uji dengan tiga kejadian yang penyebabnya sudah kalian ketahui.`
+    },
+    {
+      petunjuk: 'Berapa sel yang harus disimpan untuk satu aturan, kalau masukannya 100 titik dan keluarannya 121 titik?',
+      jawab: `Untuk masukan tegas, **hasilnya sama persis**. Yang berbeda adalah biayanya.
+
+| | Komposisi | Pemotongan |
+|---|---|---|
+| Disimpan | seluruh relasi: 100 × 121 = 12.100 sel **per aturan** | tidak ada |
+| Dihitung | max dan min atas semua sel | satu α, lalu 121 min |
+| Dengan dua masukan | 100 × 100 × 121 = 1,2 juta sel | satu α dari dua derajat |
+
+Hampir semua pekerjaan komposisi sia-sia. Singleton bernilai 0 di semua titik kecuali satu, jadi yang terpakai hanya satu baris.
+
+Komposisi baru dibutuhkan kalau masukannya sendiri **tidak tegas**, misalnya sensor yang tidak pasti atau jawaban orang "sekitar 80".`
+    }
   ]
 });
 
@@ -2483,7 +3071,7 @@ J turun di setiap putaran, dan FCM berhenti setelah 11 putaran. Penurunan yang d
 
 Tiga pelanggan pertama jelas anggota kelompoknya. Pelanggan (12, 50) **tidak** — keanggotaannya hampir rata di ketiganya.
 
-K-Means akan memasukkan (12, 50) ke kelompok "sering, hemat", karena dengan pusat-pusat ini, pusat itulah yang sedikit lebih dekat. Tim pemasaran lalu memberinya promosi untuk pelanggan setia yang hemat. FCM memberi tahu hal yang lebih jujur: pelanggan ini tidak cocok dengan pola mana pun, dan mungkin layak ditanyai langsung.
+Dengan pusat-pusat ini, aturan K-Means (ambil pusat terdekat) akan memasukkan (12, 50) ke kelompok "sering, hemat", karena pusat itulah yang sedikit lebih dekat. Tim pemasaran lalu memberinya promosi untuk pelanggan setia yang hemat. FCM memberi tahu hal yang lebih jujur: pelanggan ini tidak cocok dengan pola mana pun, dan mungkin layak ditanyai langsung.
 
 **Pangkat m**
 
@@ -2789,6 +3377,424 @@ Masalahnya: Budi ke kantin 35 persen waktunya, ke perpustakaan 33 persen, ke lap
     'Tentukan ambang keanggotaan yang menandai tepat dua pelanggan sebagai meragukan setelah kamu menambahkan satu pelanggan baru di tengah.',
     'Pakai pusat dan sebaran kelompok FCM untuk membuat tiga fungsi keanggotaan segitiga bagi ciri "belanja".',
     'Jelaskan kenapa pangkat 2/(m − 1) membuat FCM mendekati K-Means saat m mendekati 1.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jalankan dengan c = 2, 3, dan 4, lalu cetak keanggotaan (12, 50).',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+for c in (2, 3, 4):
+    pusat, J = fcm(DATA, c)
+    print(f"c = {c}")
+    for p, u in zip(pusat, anggota((12, 50), pusat)):
+        print(f"  pusat ({p[0]:.1f}, {p[1]:.1f})  keanggotaan (12, 50): {u:.3f}")`,
+      keluaran: `c = 2
+  pusat (11.9, 18.7)  keanggotaan (12, 50): 0.533
+  pusat (4.9, 82.7)  keanggotaan (12, 50): 0.467
+c = 3
+  pusat (3.0, 17.3)  keanggotaan (12, 50): 0.318
+  pusat (20.7, 19.9)  keanggotaan (12, 50): 0.372
+  pusat (4.7, 83.5)  keanggotaan (12, 50): 0.310
+c = 4
+  pusat (2.8, 16.6)  keanggotaan (12, 50): 0.000
+  pusat (21.0, 19.0)  keanggotaan (12, 50): 0.000
+  pusat (4.6, 84.3)  keanggotaan (12, 50): 0.000
+  pusat (12.0, 50.1)  keanggotaan (12, 50): 1.000`,
+      catatan: `- **c = 2**: hampir 50 berbanding 50. Dua kelompok hemat digabung, dan pelanggan ini berada di antara gabungan itu dan yang boros
+- **c = 3**: hampir rata di ketiganya
+- **c = 4**: ia mendapat **kelompoknya sendiri**, dengan keanggotaan 1
+
+Hasil terakhir terlihat paling meyakinkan, padahal kelompoknya hanya berisi satu orang. Keanggotaan tinggi tidak berarti kelompoknya nyata.
+
+Jumlah kelompok adalah keputusanmu. FCM tidak akan memberi tahu kalau jumlahnya salah.`
+    },
+    {
+      petunjuk: 'Dengan m = 2 pangkatnya 2, jadi keanggotaan sebanding dengan 1 / jarak².',
+      jawab: `Pusatnya (3,0; 17,3), (20,7; 19,9), dan (4,7; 83,5).
+
+| Kelompok | Jarak² | 1 / jarak² | Keanggotaan |
+|---|---|---|---|
+| jarang, hemat | 9,0² + 32,7² = 1150,3 | 0,000869 | **0,317** |
+| sering, hemat | 8,7² + 30,1² = 981,7 | 0,001019 | **0,372** |
+| jarang, boros | 7,3² + 33,5² = 1175,5 | 0,000851 | **0,311** |
+
+Jumlah kolom ketiga 0,002739. Setiap keanggotaan adalah bagiannya terhadap jumlah itu.
+
+Program memberi 0,318, 0,372, dan 0,310. Selisih di angka ketiga berasal dari pusat yang dibulatkan.`
+    },
+    {
+      petunjuk: 'Jumlah keanggotaan setiap data selalu 1, sejauh apa pun letaknya. Coba dua cara: pusat lama, lalu dijalankan ulang.',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+lama, _ = fcm(DATA, 3)
+for x in ((60, 500), (60, 10)):
+    print(x, "pusat lama:", [f"{u:.2f} (jarak {dist(x, p):.0f})" for u, p in zip(anggota(x, lama), lama)])
+
+baru, _ = fcm(DATA + [(60, 500)], 3)
+print("dijalankan ulang, pusatnya:", [(round(a, 1), round(b, 1)) for a, b in baru])
+print("keanggotaan (60, 500):", [round(u, 3) for u in anggota((60, 500), baru)])`,
+      keluaran: `(60, 500) pusat lama: ['0.30 (jarak 486)', '0.30 (jarak 482)', '0.40 (jarak 420)']
+(60, 10) pusat lama: ['0.29 (jarak 57)', '0.59 (jarak 40)', '0.11 (jarak 92)']
+dijalankan ulang, pusatnya: [(11.9, 18.7), (4.9, 82.7), (60.0, 500.0)]
+keanggotaan (60, 500): [0.0, 0.0, 1.0]`,
+      catatan: `**Dengan pusat lama**, keanggotaannya 0,40, 0,30, dan 0,30, padahal jaraknya lebih dari 400 dari semuanya. Seharusnya ia mendapat hampir nol di ketiganya. Itu tidak mungkin, karena jumlahnya harus 1. Titik (60, 10) bahkan mendapat 0,59, padahal jaraknya 40.
+
+**Setelah dijalankan ulang**, hasilnya lebih parah. Satu kelompok **habis dipakai** untuk pelanggan itu sendirian. Karena jumlah kelompok tetap tiga, dua kelompok hemat yang tadinya terpisah terpaksa digabung.
+
+**Yang bisa dilakukan:** periksa pencilan sebelum menjalankan FCM, atau pakai *possibilistic c-means*, yang membolehkan jumlahnya kurang dari 1.`
+    },
+    {
+      petunjuk: 'Benih yang berbeda memberi keanggotaan awal yang berbeda. Apakah semuanya berakhir di tempat yang sama?',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+for benih in range(1, 6):
+    pusat, J = fcm(DATA, 3, benih=benih)
+    print(f"benih {benih}: J {J[-1]:.1f}, {len(J)} putaran, pusat", [(round(a, 1), round(b, 1)) for a, b in pusat])`,
+      keluaran: `benih 1: J 537.5, 10 putaran, pusat [(3.0, 17.3), (20.7, 19.9), (4.7, 83.5)]
+benih 2: J 537.5, 11 putaran, pusat [(3.0, 17.3), (20.7, 19.9), (4.7, 83.5)]
+benih 3: J 537.5, 9 putaran, pusat [(3.0, 17.3), (20.7, 19.9), (4.7, 83.5)]
+benih 4: J 913.5, 15 putaran, pusat [(11.7, 17.7), (12.2, 47.9), (4.6, 84.2)]
+benih 5: J 537.5, 11 putaran, pusat [(3.0, 17.3), (20.7, 19.9), (4.7, 83.5)]`,
+      catatan: `Empat dari lima berakhir di tempat yang sama, dengan J 537,5. Benih 4 **terjebak** di hasil lain: J-nya 913,5, dan kedua kelompok hemat tergabung.
+
+FCM dijamin berhenti, tetapi tidak dijamin menemukan yang terbaik.
+
+**Praktiknya:** jalankan beberapa kali dengan benih berbeda, lalu ambil yang **J-nya terkecil**. Kelompok tidak bisa dinilai hanya dari satu kali jalan.`
+    },
+    {
+      petunjuk: 'K-Means memberi setiap data satu kelompok saja. Ke mana ia memasukkan (12, 50)?',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+def kmeans(data, pusat):
+    while True:
+        isi = [[] for _ in pusat]
+        for x in data:
+            isi[min(range(len(pusat)), key=lambda j: dist(x, pusat[j]))].append(x)
+        baru = [tuple(sum(v) / len(k) for v in zip(*k)) for k in isi]
+        if baru == pusat:
+            return pusat, isi
+        pusat = baru
+
+for nama, awal in (("awal 1", [DATA[0], DATA[5], DATA[10]]), ("awal 2", [DATA[0], DATA[15], DATA[10]])):
+    pusat, isi = kmeans(DATA, awal)
+    galat = sum(dist(x, p) ** 2 for p, k in zip(pusat, isi) for x in k)
+    print(f"K-Means {nama}, jumlah jarak kuadrat {galat:.0f}")
+    for p, k in zip(pusat, isi):
+        print(f"  pusat ({p[0]:.1f}, {p[1]:.1f}), {len(k)} pelanggan", "<- (12, 50)" if (12, 50) in k else "")
+pusat, _ = fcm(DATA, 3)
+for p, u in zip(pusat, anggota((12, 50), pusat)):
+    print(f"FCM     pusat ({p[0]:.1f}, {p[1]:.1f}), keanggotaan (12, 50) {u:.3f}")`,
+      keluaran: `K-Means awal 1, jumlah jarak kuadrat 1186
+  pusat (2.8, 16.6), 5 pelanggan 
+  pusat (21.0, 19.0), 5 pelanggan 
+  pusat (5.8, 78.5), 6 pelanggan <- (12, 50)
+K-Means awal 2, jumlah jarak kuadrat 1008
+  pusat (11.9, 17.8), 10 pelanggan 
+  pusat (12.0, 50.0), 1 pelanggan <- (12, 50)
+  pusat (4.6, 84.2), 5 pelanggan 
+FCM     pusat (3.0, 17.3), keanggotaan (12, 50) 0.318
+FCM     pusat (20.7, 19.9), keanggotaan (12, 50) 0.372
+FCM     pusat (4.7, 83.5), keanggotaan (12, 50) 0.310`,
+      catatan: `K-Means memasukkan (12, 50) ke satu kelompok tanpa keterangan apa pun, dan kelompoknya **bergantung pada pusat awalnya**. Mulai dari tempat yang satu ia tergolong boros. Mulai dari tempat yang lain ia mendapat kelompoknya sendiri, dan kedua kelompok hemat tergabung. Keduanya hasil akhir yang sah.
+
+FCM menunjukkan keraguannya: 0,32, 0,37, dan 0,31.
+
+Perhatikan juga pusatnya. Pada K-Means, pelanggan itu ikut menarik pusat kelompoknya dengan bobot penuh. Pada FCM, tarikannya dibagi ke tiga pusat, dan karena dipangkatkan 2, masing-masing hanya sekitar 0,1.`
+    },
+    {
+      petunjuk: 'Selisih kunjungan paling banyak 21. Berapa selisih belanjanya setelah diubah ke rupiah?',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+rupiah = [(a, b * 1000) for a, b in DATA]
+for nama, data, uji in (("ribuan", DATA, [(2, 15), (20, 18)]), ("rupiah", rupiah, [(2, 15000), (20, 18000)])):
+    pusat, _ = fcm(data, 3)
+    print(nama, [(round(a, 1), round(b)) for a, b in pusat])
+    for x in uji:
+        print("  ", x, [round(u, 3) for u in anggota(x, pusat)])`,
+      keluaran: `ribuan [(3.0, 17), (20.7, 20), (4.7, 84)]
+   (2, 15) [0.982, 0.016, 0.001]
+   (20, 18) [0.014, 0.985, 0.001]
+rupiah [(4.6, 84309), (11.9, 17790), (12.0, 50074)]
+   (2, 15000) [0.002, 0.992, 0.006]
+   (20, 18000) [0.0, 1.0, 0.0]`,
+      catatan: `Kunjungan **tidak lagi berpengaruh**. Pelanggan yang datang 2 kali dan 20 kali sebulan masuk kelompok yang sama, dengan keanggotaan mendekati 1.
+
+**Sebabnya:** jarak dihitung dari kedua ciri sekaligus. Selisih belanja sekarang puluhan ribu, sedangkan selisih kunjungan paling banyak 21. Dikuadratkan, kunjungan menyumbang kurang dari sepersejuta.
+
+Pelanggannya tidak berubah sama sekali. Yang berubah hanya satuannya.
+
+**Perbaikannya:** normalkan setiap ciri dulu, misalnya ke rentang 0 sampai 1. Dengan begitu, keputusan bahwa kedua ciri sama pentingnya dibuat dengan sadar.`
+    },
+    {
+      petunjuk: 'Gambar J dibagi J putaran pertama, supaya ketiga m bisa dibandingkan.',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+for m in (1.5, 2, 3):
+    _, J = fcm(DATA, 3, m)
+    print(f"m = {m}: {len(J)} putaran, J akhir {J[-1]:.1f}")
+    for i, v in enumerate(J[:6], 1):
+        print(f"  {i} {'#' * round(40 * v / J[0])} {v / J[0]:.2f}")`,
+      keluaran: `m = 1.5: 11 putaran, J akhir 802.0
+  1 ######################################## 1.00
+  2 #################### 0.49
+  3 ###### 0.14
+  4 #### 0.09
+  5 #### 0.09
+  6 #### 0.09
+m = 2: 10 putaran, J akhir 537.5
+  1 ######################################## 1.00
+  2 ########################## 0.65
+  3 ######## 0.20
+  4 ###### 0.14
+  5 #### 0.11
+  6 #### 0.11
+m = 3: 13 putaran, J akhir 247.8
+  1 ######################################## 1.00
+  2 ############################## 0.74
+  3 ############ 0.30
+  4 ######### 0.21
+  5 ###### 0.16
+  6 ###### 0.15`,
+      catatan: `Ketiganya turun tajam di tiga putaran pertama, lalu mendatar.
+
+- **m = 1,5 dan 2** selesai dalam 10 atau 11 putaran
+- **m = 3** butuh lebih banyak putaran, karena keanggotaannya lebih merata dan pusatnya bergerak lebih pelan
+
+**Jangan membandingkan J mentahnya.** Keanggotaan dipangkatkan m, dan angka di bawah 1 yang dipangkatkan lebih besar menjadi lebih kecil. J pada m = 3 pasti lebih kecil, dan itu tidak berarti kelompoknya lebih baik.`
+    },
+    {
+      petunjuk: 'Tambahkan (12, 45), jalankan FCM, lalu urutkan keanggotaan tertinggi setiap pelanggan.',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+data = DATA + [(12, 45)]
+pusat, _ = fcm(data, 3)
+tertinggi = sorted((round(max(anggota(x, pusat)), 3), x) for x in data)
+print("lima terendah:", tertinggi[:5])
+for ambang in (0.4, 0.7, 0.93):
+    print(f"ambang {ambang}:", [x for u, x in tertinggi if u < ambang])`,
+      keluaran: `lima terendah: [(0.383, (12, 50)), (0.449, (12, 45)), (0.921, (21, 16)), (0.952, (3, 14)), (0.966, (20, 18))]
+ambang 0.4: [(12, 50)]
+ambang 0.7: [(12, 50), (12, 45)]
+ambang 0.93: [(12, 50), (12, 45), (21, 16)]`,
+      catatan: `Ada jurang lebar antara 0,45 dan 0,92. Ambang mana pun di antaranya menandai **tepat dua** pelanggan. Ambil yang di tengah, misalnya **0,7**.
+
+**Pelajarannya:** jangan memilih ambang dulu. Lihat sebarannya, lalu taruh ambangnya di jurang. Ambang di dalam jurang tidak akan mengubah hasil kalau datanya bergeser sedikit.
+
+Pada data sungguhan jurangnya sering tidak sejelas ini. Kalau begitu, pilih menurut kemampuan: berapa pelanggan yang sanggup kamu hubungi satu per satu?`
+    },
+    {
+      petunjuk: 'Puncak segitiganya di pusat kelompok. Lebarnya dari sebaran anggotanya.',
+      bahasa: 'python',
+      kode: `import random
+from math import dist
+
+DATA = [(2, 15), (3, 18), (2, 20), (4, 16), (3, 14), (20, 18), (22, 22), (19, 20), (21, 16), (23, 19),
+        (5, 80), (4, 85), (6, 78), (3, 90), (5, 88), (12, 50)]
+
+def anggota(x, pusat, m=2):
+    d = [max(dist(x, p), 1e-12) for p in pusat]
+    return [1 / sum((a / b) ** (2 / (m - 1)) for b in d) for a in d]
+
+def fcm(data, c, m=2, benih=1):
+    r, J = random.Random(benih), []
+    U = [[v / sum(b) for v in b] for b in ([r.random() for _ in range(c)] for _ in data)]
+    while len(J) < 2 or J[-2] - J[-1] > 1e-6:
+        W = [[u[j] ** m for u in U] for j in range(c)]
+        pusat = [tuple(sum(w * x[k] for w, x in zip(ws, data)) / sum(ws) for k in (0, 1)) for ws in W]
+        U = [anggota(x, pusat, m) for x in data]
+        J.append(sum(u[j] ** m * dist(x, pusat[j]) ** 2 for u, x in zip(U, data) for j in range(c)))
+    pusat.sort(key=lambda p: (p[1] > 50, p))
+    return pusat, J
+
+pusat, _ = fcm(DATA, 3)
+himpunan = []
+for j, p in enumerate(pusat):
+    w = [anggota(x, pusat)[j] ** 2 for x in DATA]
+    sebar = (sum(a * (x[1] - p[1]) ** 2 for a, x in zip(w, DATA)) / sum(w)) ** 0.5
+    himpunan.append((p[1] - 3 * sebar, p[1], p[1] + 3 * sebar))
+    print(f"kelompok kunjungan {p[0]:.0f}: segitiga", tuple(round(v, 1) for v in himpunan[-1]))
+
+tri = lambda x, a, b, c: max(0, min((x - a) / (b - a), (c - x) / (c - b)))
+for belanja in (15, 30, 50, 85):
+    print(belanja, "ribu ->", [round(tri(belanja, *h), 2) for h in himpunan])`,
+      keluaran: `kelompok kunjungan 3: segitiga (1.7, 17.3, 32.9)
+kelompok kunjungan 21: segitiga (3.4, 19.9, 36.4)
+kelompok kunjungan 5: segitiga (64.0, 83.5, 103.1)
+15 ribu -> [0.85, 0.7, 0]
+30 ribu -> [0.18, 0.39, 0]
+50 ribu -> [0, 0, 0]
+85 ribu -> [0, 0, 0.93]`,
+      catatan: `Puncak segitiganya adalah pusat kelompok pada sumbu belanja, dan lebarnya tiga kali sebaran berbobotnya ke setiap sisi.
+
+**Yang terlihat:** dua kelompok hemat hampir bertumpuk, 17 dan 20 ribu. Pada ciri belanja saja, keduanya memang tidak bisa dibedakan. Yang membedakannya adalah kunjungan. Jadi untuk ciri ini cukup **dua** himpunan: hemat dan boros.
+
+Ada celah di antara keduanya: belanja 50 ribu mendapat derajat 0 di semua himpunan. Lebarkan segitiganya, dan ganti kedua ujungnya dengan bahu.
+
+Ini cara mendapat fungsi keanggotaan dari data, bukan dari pakar.`
+    },
+    {
+      petunjuk: 'Masukkan m = 1,1 ke 2/(m − 1). Lalu pangkatkan perbandingan jarak 1,2 dengan angka itu.',
+      jawab: 'Keanggotaan bergantung pada (jarak ke pusat ini / jarak ke pusat lain) dipangkatkan 2/(m − 1).',
+      bahasa: 'python',
+      kode: `for m in (3, 2, 1.5, 1.1, 1.01):
+    p = 2 / (m - 1)
+    r = 1.2 ** p                                   # pusat kedua 20% lebih jauh
+    print(f"m {m:<5} pangkat {p:>5.0f}  keanggotaan {1 / (1 + 1 / r):.3f} dan {1 / (1 + r):.3f}")`,
+      keluaran: `m 3     pangkat     1  keanggotaan 0.545 dan 0.455
+m 2     pangkat     2  keanggotaan 0.590 dan 0.410
+m 1.5   pangkat     4  keanggotaan 0.675 dan 0.325
+m 1.1   pangkat    20  keanggotaan 0.975 dan 0.025
+m 1.01  pangkat   200  keanggotaan 1.000 dan 0.000`,
+      catatan: `Pusat kedua hanya 20 persen lebih jauh.
+
+- Pada m = 2, pangkatnya 2: keanggotaannya 0,59 dan 0,41. Masih berbagi
+- Pada m = 1,1, pangkatnya 20: 0,97 dan 0,03
+- Pada m = 1,01, pangkatnya 200: 1 dan 0
+
+Pangkat yang besar membuat selisih kecil menjadi selisih mutlak. Pusat terdekat mengambil semuanya, dan itulah aturan K-Means.
+
+Tepat di m = 1, pembaginya nol. Karena itu m harus lebih dari 1.`
+    }
   ]
 });
 
@@ -3249,6 +4255,193 @@ Untuk teman itu, kopinya panas dengan derajat, katakanlah, 0,7. "Sangat panas" m
     'Hitung (−1, 0, 1) × (2, 3, 4) lewat α-cut, dan jelaskan kenapa keempat hasil kali ujung harus diperiksa.',
     'Hitung A + A dan 2 × A untuk A = (4, 5, 6) lewat α-cut, lalu bandingkan hasilnya.',
     'Rencanakan tiga tugas proyek kelompokmu dengan durasi fuzzy segitiga, lalu hitung durasi totalnya dan jelaskan ketidakpastiannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: '"Sangat" mengkuadratkan, "agak" mengakarkan. Kerjakan dari kata yang paling dekat dengan "panas".',
+      bahasa: 'python',
+      kode: `panas = lambda t: min(1, max(0, (t - 30) / 8))
+sangat = lambda m: m ** 2
+agak = lambda m: m ** 0.5
+
+for t in (32, 34, 36):
+    m = panas(t)
+    print(f"{t} C: panas {m:.2f}  sangat sangat {sangat(sangat(m)):.4f}  agak sangat {agak(sangat(m)):.2f}")`,
+      keluaran: `32 C: panas 0.25  sangat sangat 0.0039  agak sangat 0.25
+34 C: panas 0.50  sangat sangat 0.0625  agak sangat 0.50
+36 C: panas 0.75  sangat sangat 0.3164  agak sangat 0.75`,
+      catatan: `**Sangat sangat panas** = (μ²)² = μ⁴. Pada 34 derajat hanya 0,06.
+
+**Agak sangat panas** = √(μ²) = μ. Kembali sama dengan "panas" biasa. Keduanya saling membatalkan.
+
+Dalam percakapan, "agak sangat panas" memang tidak lazim diucapkan. Rumusnya memberi jawaban, tetapi belum tentu sesuai dengan yang dimaksud orang.`
+    },
+    {
+      petunjuk: 'Kerjakan dari kanan ke kiri. Yang satu dikuadratkan dulu baru dibalik, yang lain sebaliknya.',
+      jawab: `Pada 32 derajat, μ(panas) = 0,25.
+
+- **tidak (sangat panas)** = 1 − 0,25² = 1 − 0,0625 = **0,94**
+- **sangat (tidak panas)** = (1 − 0,25)² = 0,75² = **0,56**
+
+Bedanya sama dengan di percakapan. "Tidak sangat panas" masih boleh panas biasa, jadi mudah dipenuhi. "Sangat tidak panas" berarti sejuk, jadi lebih sulit dipenuhi.
+
+Di program, pastikan tanda kurungnya benar. \`1 - m ** 2\` dan \`(1 - m) ** 2\` hanya berbeda letak kurungnya.`
+    },
+    {
+      petunjuk: 'Selesaikan √μ ≥ 0,5 dulu, baru cari suhunya.',
+      jawab: `√μ ≥ 0,5 berarti μ ≥ 0,25
+
+(t − 30) / 8 ≥ 0,25 berarti t ≥ **32**`,
+      bahasa: 'python',
+      kode: `panas = lambda t: min(1, max(0, (t - 30) / 8))
+
+def potong(f, alfa, lo=20, hi=60, langkah=0.01):
+    xs = [round(lo + i * langkah, 2) for i in range(round((hi - lo) / langkah) + 1)]
+    masuk = [x for x in xs if f(x) >= alfa - 1e-12]
+    return min(masuk), max(masuk)
+
+print("agak panas  :", potong(lambda t: panas(t) ** 0.5, 0.5))
+print("panas       :", potong(panas, 0.5))
+print("sangat panas:", potong(lambda t: panas(t) ** 2, 0.5))`,
+      keluaran: `agak panas  : (32.0, 60.0)
+panas       : (34.0, 60.0)
+sangat panas: (35.66, 60.0)`,
+      catatan: `Batasnya 32 untuk "agak", 34 untuk "panas", dan 35,66 untuk "sangat". Makin kuat katanya, makin tinggi batasnya.
+
+Batas atas 60 bukan bagian dari himpunannya. Itu hanya ujung penyisiran.`
+    },
+    {
+      petunjuk: 'Sangat panas ≥ 0,8 berarti μ² ≥ 0,8. Cari μ-nya, lalu suhunya.',
+      jawab: `μ² ≥ 0,8 berarti μ ≥ √0,8 = 0,8944
+
+t ≥ 30 + 8 × 0,8944 = **37,16**`,
+      bahasa: 'python',
+      kode: `from math import sqrt
+
+BATAS = 30 + 8 * sqrt(0.8)
+
+def alarm(suhu):
+    return suhu >= BATAS
+
+print(f"batasnya {BATAS:.2f} C")
+for s in (36.5, 37.1, 37.2, 40):
+    print(s, "->", "ALARM" if alarm(s) else "diam")`,
+      keluaran: `batasnya 37.16 C
+36.5 -> diam
+37.1 -> diam
+37.2 -> ALARM
+40 -> ALARM`,
+      catatan: `Aturan berbahasa manusia itu menjadi satu perbandingan, tanpa pustaka fuzzy.
+
+Simpan rumusnya, bukan hanya angka 37,16. Orang yang membaca kodenya nanti perlu tahu dari mana angka itu.`
+    },
+    {
+      petunjuk: 'Untuk setiap suhu, derajatnya adalah α terbesar yang batasnya masih terlewati.',
+      bahasa: 'python',
+      kode: `panas = lambda t: min(1, max(0, (t - 30) / 8))
+
+for n in (4, 10, 20, 100):
+    cut = [(k / n, 30 + 8 * k / n) for k in range(1, n + 1)]          # (alfa, batas bawahnya)
+    susun = lambda t: max((a for a, lo in cut if t >= lo - 1e-9), default=0)
+    galat = max(abs(susun(t / 100) - panas(t / 100)) for t in range(3000, 4001))
+    print(f"{n:>3} tingkat: galat terbesar {galat:.3f}")`,
+      keluaran: `  4 tingkat: galat terbesar 0.249
+ 10 tingkat: galat terbesar 0.099
+ 20 tingkat: galat terbesar 0.049
+100 tingkat: galat terbesar 0.009`,
+      catatan: `Hasil susunannya berbentuk **tangga**. Galat terbesarnya tepat sebelum anak tangga berikutnya, hampir setinggi satu anak tangga, yaitu 1/n.
+
+Untuk 20 tingkat, hampir 1/20 = 0,05. Menggandakan tingkatnya memotong galatnya menjadi separuh.
+
+Angka untuk 4, 10, dan 100 tingkat sedikit lebih besar daripada di program halaman ini, karena suhunya disisir lebih rapat, setiap 0,01 derajat.`
+    },
+    {
+      petunjuk: 'Pada setiap α, jumlahkan ujung kiri dengan ujung kiri, dan ujung kanan dengan ujung kanan.',
+      jawab: `| α | (4, 5, 6) | (2, 3, 4) | (1, 2, 3) | Jumlah |
+|---|---|---|---|---|
+| 0 | [4; 6] | [2; 4] | [1; 3] | **[7; 13]** |
+| 0,5 | [4,5; 5,5] | [2,5; 3,5] | [1,5; 2,5] | **[8,5; 11,5]** |
+| 1 | [5; 5] | [3; 3] | [2; 2] | **[10; 10]** |
+
+Hasilnya bilangan segitiga **(7, 10, 13)**, dengan lebar ketidakpastian **6**.
+
+Lebarnya adalah jumlah ketiga lebar asalnya, 2 + 2 + 2. Pada penjumlahan, ketidakpastian selalu bertambah dan tidak pernah saling meniadakan.
+
+Jumlah segitiga tetap segitiga, jadi cukup menjumlahkan ketiga angkanya satu per satu.`
+    },
+    {
+      petunjuk: 'Hitung kedua ujungnya, lalu bandingkan dengan titik pada garis lurus dari [8, 24] ke [15, 15].',
+      bahasa: 'python',
+      kode: `A = lambda a: (4 + a, 6 - a)
+B = lambda a: (2 + a, 4 - a)
+
+print("alfa   sebenarnya            kalau garis lurus")
+for a in (0, 0.25, 0.5, 0.75, 1):
+    kali = [x * y for x in A(a) for y in B(a)]
+    lurus = (8 + a * 7, 24 - a * 9)
+    print(f"{a:<5}  [{min(kali):>7}, {max(kali):>7}]   [{lurus[0]:>6}, {lurus[1]:>6}]")`,
+      keluaran: `alfa   sebenarnya            kalau garis lurus
+0      [      8,      24]   [     8,     24]
+0.25   [ 9.5625, 21.5625]   [  9.75,  21.75]
+0.5    [  11.25,   19.25]   [  11.5,   19.5]
+0.75   [13.0625, 17.0625]   [ 13.25,  17.25]
+1      [     15,      15]   [    15,     15]`,
+      catatan: `Di kedua ujung, α = 0 dan α = 1, hasilnya sama. Di antaranya, hasil sebenarnya selalu **lebih kecil** daripada garis lurusnya.
+
+**Sebabnya:** ujung kirinya (4 + α)(2 + α) = 8 + 6α + **α²**. Ada suku kuadrat, jadi sisinya melengkung.
+
+Hasil kali dua bilangan segitiga bukan segitiga. Menulisnya sebagai (8, 15, 24) hanya pendekatan.`
+    },
+    {
+      petunjuk: 'Kalau salah satunya bisa negatif, apakah ujung kiri dikali ujung kiri selalu yang terkecil?',
+      bahasa: 'python',
+      kode: `A = lambda a: (-1 + a, 1 - a)
+B = lambda a: (2 + a, 4 - a)
+
+for a in (0, 0.5, 1):
+    (a1, a2), (b1, b2) = A(a), B(a)
+    semua = [a1 * b1, a1 * b2, a2 * b1, a2 * b2]
+    print(f"alfa {a:<3} keempatnya {semua} -> [{min(semua) + 0:g}, {max(semua) + 0:g}]   asal kali ujung [{a1 * b1 + 0:g}, {a2 * b2 + 0:g}]")`,
+      keluaran: `alfa 0   keempatnya [-2, -4, 2, 4] -> [-4, 4]   asal kali ujung [-2, 4]
+alfa 0.5 keempatnya [-1.25, -1.75, 1.25, 1.75] -> [-1.75, 1.75]   asal kali ujung [-1.25, 1.75]
+alfa 1   keempatnya [0, 0, 0, 0] -> [0, 0]   asal kali ujung [0, 0]`,
+      catatan: `Pada α = 0, hasil yang benar **[−4, 4]**. Ujung kirinya berasal dari −1 × **4**, yaitu ujung kiri A dengan ujung **kanan** B.
+
+Kalau hanya mengalikan kiri dengan kiri, hasilnya −2, dan sebagian kemungkinannya hilang.
+
+**Sebabnya:** mengalikan dengan bilangan negatif membalik urutan. Karena tandanya tidak selalu diketahui, periksa keempatnya dan ambil yang terkecil dan terbesar.`
+    },
+    {
+      petunjuk: 'Hitung keduanya pada α = 0, 0,5, dan 1. Lalu bandingkan dengan A − A.',
+      jawab: `| α | A | A + A | 2 × A |
+|---|---|---|---|
+| 0 | [4; 6] | [8; 12] | [8; 12] |
+| 0,5 | [4,5; 5,5] | [9; 11] | [9; 11] |
+| 1 | [5; 5] | [10; 10] | [10; 10] |
+
+**Sama.**
+
+Itu tidak berlaku untuk semua operasi. A − A menghasilkan [−2; 2], padahal 0 × A tepat 0.
+
+**Kenapa berbeda:** aritmetika ini menganggap kedua A sebagai dua besaran **terpisah**. Pada penjumlahan, kemungkinan terkecilnya terjadi saat keduanya di ujung kiri, dan itu juga berlaku kalau keduanya benda yang sama. Pada pengurangan, kemungkinan terkecilnya terjadi saat yang satu di kiri dan yang lain di kanan. Itu mustahil kalau keduanya benda yang sama.`
+    },
+    {
+      petunjuk: 'Untuk setiap tugas tanyakan tiga angka: paling cepat, biasanya, paling lama.',
+      jawab: `| Tugas | Paling cepat | Biasanya | Paling lama |
+|---|---|---|---|
+| Merancang basis data | 2 | 3 | 5 |
+| Membuat halaman dan API | 6 | 9 | 16 |
+| Pengujian dan laporan | 3 | 4 | 7 |
+| **Total** | **11** | **16** | **28** |
+
+Total durasinya bilangan fuzzy **(11, 16, 28)** hari.
+
+**Cara membacanya:** paling mungkin 16 hari. Tetapi segitiganya tidak simetris: bisa 5 hari lebih cepat, dan bisa **12 hari lebih lambat**.
+
+Dengan keyakinan minimal 0,5, selangnya 13,5 sampai 22 hari. Kalau tenggatnya 18 hari, ada bagian yang tidak kecil di mana kalian terlambat.
+
+**Yang bisa dilakukan:** sebagian besar ketidakpastiannya berasal dari tugas kedua, dengan lebar 10 hari. Pecah tugas itu menjadi bagian yang lebih kecil, dan kerjakan bagian yang paling tidak jelas lebih dulu.`
+    }
   ]
 });
 
@@ -3476,5 +4669,109 @@ Juri Tahani memberi nilai. Tetapi ia tegas: rasa 1,0 dan kebersihan 0,2 berarti 
     'Tulis kueri "murah dan dekat" sepenuhnya di SQL dengan LEAST.',
     'Ubah batas murah menjadi 500 sampai 900. Peringkat mana yang berubah?',
     'Kapan model Tahani lebih tepat daripada TOPSIS? Beri satu contoh nyata.'
+  ],
+  kunciData: `CREATE TABLE kos (nama VARCHAR(10), harga INT, jarak INT);
+INSERT INTO kos VALUES ('Mawar', 550, 1500), ('Melati', 805, 100), ('Kenanga', 1200, 200),
+  ('Anggrek', 750, 450), ('Dahlia', 780, 520);`,
+  kunci: [
+    {
+      petunjuk: 'Tentukan himpunannya dulu, hitung derajat setiap baris, lalu ambil min dari dua derajat.',
+      bahasa: 'python',
+      kode: `naik = lambda x, a, b: min(1, max(0, (x - a) / (b - a)))
+turun = lambda x, a, b: 1 - naik(x, a, b)
+
+pegawai = [("P1", 24, 4.2), ("P2", 29, 7.5), ("P3", 33, 9.0), ("P4", 41, 9.5), ("P5", 27, 6.1), ("P6", 55, 12.0)]
+hasil = []
+for nama, umur, gaji in pegawai:
+    muda = turun(umur, 25, 40)
+    parobaya = min(naik(umur, 35, 45), turun(umur, 45, 55))
+    tua = naik(umur, 45, 60)
+    tinggi = naik(gaji, 5, 10)
+    hasil.append((min(muda, tinggi), nama))
+    print(f"{nama}  muda {muda:.2f}  parobaya {parobaya:.2f}  tua {tua:.2f}  gaji tinggi {tinggi:.2f}")
+print("muda DAN gajinya tinggi:", [(n, round(v, 2)) for v, n in sorted(hasil, reverse=True) if v > 0])`,
+      keluaran: `P1  muda 1.00  parobaya 0.00  tua 0.00  gaji tinggi 0.00
+P2  muda 0.73  parobaya 0.00  tua 0.00  gaji tinggi 0.50
+P3  muda 0.47  parobaya 0.00  tua 0.00  gaji tinggi 0.80
+P4  muda 0.00  parobaya 0.60  tua 0.00  gaji tinggi 0.90
+P5  muda 0.87  parobaya 0.00  tua 0.00  gaji tinggi 0.22
+P6  muda 0.00  parobaya 0.00  tua 0.67  gaji tinggi 1.00
+muda DAN gajinya tinggi: [('P2', 0.5), ('P3', 0.47), ('P5', 0.22)]`,
+      catatan: `P2 menang, walaupun ia bukan yang termuda dan bukan yang gajinya tertinggi. Kedua syaratnya terpenuhi cukup baik.
+
+P1 yang termuda tersingkir karena gajinya di bawah batas. P4 yang gajinya hampir penuh tersingkir karena umurnya.
+
+Kueri tegas "umur < 30 dan gaji > 8" tidak akan menemukan siapa pun.`
+    },
+    {
+      petunjuk: 'Kurva turun ditulis dengan LEAST(1, GREATEST(0, …)), dan DAN menjadi LEAST.',
+      bahasa: 'sql',
+      kode: `WITH derajat AS (
+  SELECT nama,
+         LEAST(1, GREATEST(0, (1000 - harga) / (1000 - 600))) AS murah,
+         LEAST(1, GREATEST(0, (1000 - jarak) / (1000 - 300))) AS dekat
+  FROM kos)
+SELECT nama, ROUND(murah, 2) AS murah, ROUND(dekat, 2) AS dekat,
+       ROUND(LEAST(murah, dekat), 2) AS nilai
+FROM derajat
+WHERE LEAST(murah, dekat) > 0
+ORDER BY nilai DESC;`,
+      keluaran: `+---------+-------+-------+-------+
+| nama    | murah | dekat | nilai |
++---------+-------+-------+-------+
+| Anggrek |  0.63 |  0.79 |  0.63 |
+| Dahlia  |  0.55 |  0.69 |  0.55 |
+| Melati  |  0.49 |  1.00 |  0.49 |
++---------+-------+-------+-------+`,
+      catatan: `Tabelnya tetap biasa. Yang fuzzy hanya kuerinya.
+
+\`GREATEST(0, …)\` menjaga supaya nilainya tidak negatif, dan \`LEAST(1, …)\` supaya tidak lebih dari 1. Tanpa keduanya, kos yang sangat murah bisa bernilai lebih dari 1.
+
+Nilai Anggrek sebenarnya 0,625. MySQL membulatkannya menjadi 0,63, sedangkan Python menjadi 0,62.
+
+Kueri ini membaca seluruh tabel, karena indeks tidak bisa dipakai untuk hasil hitungan. Untuk tabel besar, tambahkan \`WHERE harga < 1000 AND jarak < 1000\` di dalamnya.`
+    },
+    {
+      petunjuk: 'Hitung ulang derajat "murah" untuk kelima kos, lalu urutkan lagi ketiga kuerinya.',
+      bahasa: 'python',
+      kode: `turun = lambda x, a, b: min(1, max(0, (b - x) / (b - a)))
+naik = lambda x, a, b: 1 - turun(x, a, b)
+KOS = [("Mawar", 550, 1500, 9), ("Melati", 805, 100, 12), ("Kenanga", 1200, 200, 16), ("Anggrek", 750, 450, 8), ("Dahlia", 780, 520, 15)]
+KUERI = {"murah dan dekat": lambda m, d, l: min(m, d), "murah, dekat, luas": lambda m, d, l: min(m, d, l),
+         "dekat, tidak murah": lambda m, d, l: min(d, 1 - m)}
+
+for a, b in ((600, 1000), (500, 900)):
+    print(f"murah = {a} sampai {b}")
+    for nama, f in KUERI.items():
+        h = [(round(f(turun(harga, a, b), turun(jarak, 300, 1000), naik(luas, 8, 14)), 2), n) for n, harga, jarak, luas in KOS]
+        print(f"  {nama:<19}", [f"{n} {v:.2f}" for v, n in sorted(h, reverse=True) if v > 0])`,
+      keluaran: `murah = 600 sampai 1000
+  murah dan dekat     ['Anggrek 0.62', 'Dahlia 0.55', 'Melati 0.49']
+  murah, dekat, luas  ['Dahlia 0.55', 'Melati 0.49']
+  dekat, tidak murah  ['Kenanga 1.00', 'Melati 0.51', 'Dahlia 0.45', 'Anggrek 0.38']
+murah = 500 sampai 900
+  murah dan dekat     ['Anggrek 0.38', 'Dahlia 0.30', 'Melati 0.24']
+  murah, dekat, luas  ['Dahlia 0.30', 'Melati 0.24']
+  dekat, tidak murah  ['Kenanga 1.00', 'Melati 0.76', 'Dahlia 0.69', 'Anggrek 0.62']`,
+      catatan: `**Tidak ada peringkat yang berubah.** Yang berubah hanya nilainya: untuk "murah dan dekat", Anggrek turun dari 0,62 menjadi 0,38.
+
+**Kenapa:** di dua kueri pertama, "murah" adalah syarat terlemah setiap kos, sebelum maupun sesudah. Menggeser batasnya menurunkan semuanya, dan yang lebih murah tetap lebih tinggi.
+
+Peringkat baru bisa berubah kalau syarat terlemah salah satu kos **berganti**, misalnya dari jarak menjadi harga.
+
+Memeriksa seperti ini penting. Kalau batasnya digeser sedikit dan urutannya langsung berubah, hasilnya tidak layak dipercaya.`
+    },
+    {
+      petunjuk: 'Apakah semua syaratnya harus terpenuhi, atau boleh saling menutupi?',
+      jawab: `**Tahani lebih tepat** kalau syaratnya disebut dengan kata, dan **tidak boleh saling menutupi**.
+
+**Contoh:** mencari kos untuk teman yang memakai kursi roda, dengan syarat "murah" dan "pintunya lebar". Kos yang sangat murah tetapi pintunya sempit harus gugur. Pada Tahani, min membuatnya bernilai hampir 0.
+
+TOPSIS menghitung jarak ke pilihan terbaik secara keseluruhan. Harga yang sangat murah bisa **menutupi** pintu yang sempit, dan kos itu bisa masuk peringkat atas.
+
+**TOPSIS lebih tepat** kalau ada **bobot** yang berbeda, dan kelemahan memang boleh ditukar dengan kelebihan. Misalnya memilih laptop: baterai yang agak lemah boleh ditutup oleh harga yang jauh lebih murah.
+
+Kelebihan lain Tahani: tidak perlu tahu semua pilihan sejak awal. Nilai sebuah baris tidak berubah kalau ada baris baru.`
+    }
   ]
 });
