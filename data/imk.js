@@ -3288,3 +3288,240 @@ Usulan responden untuk menambah **filter rentang anggaran** punya alasan serupa:
     'Periksa meja belajarmu dengan tabel ergonomi. Sebutkan dua hal yang bisa diperbaiki hari ini.'
   ]
 });
+
+TOPICS.push({
+  id: 'imk-analisis-tugas',
+  judul: 'Analisis Tugas & HTA',
+  kategori: 'imk',
+  tag: [
+    'analisis tugas',
+    'HTA',
+    'hierarchical task analysis',
+    'rencana',
+    'observasi',
+    'tujuan',
+    'subtugas',
+    'alur kerja pengguna'
+  ],
+  ringkas: 'Mengurai apa yang sungguh dilakukan orang menjadi langkah dan aturan urutannya, sebelum menggambar satu layar pun.',
+  fungsi: `**Layar yang indah untuk pekerjaan yang salah dipahami tetap tidak berguna.**
+
+Terpakai di:
+
+- **Merancang antarmuka** — menentukan layar dan urutannya
+- **Uji usability** — memilih tugas yang diberikan kepada peserta
+- **Menulis panduan** — langkahnya sudah tersusun
+- **Mencari pemborosan** — langkah yang dilakukan berulang tanpa alasan`,
+  feynman: {
+    inti: `Minta temanmu menjelaskan cara membuat mi instan. Ia akan bilang: "Rebus, masukkan, aduk."
+
+Sekarang **tonton** ia membuatnya. Ia mencari panci, mengukur air dengan perkiraan, membuka bumbu sambil menunggu mendidih, dan mencicipi. Ada banyak yang tidak ia sebutkan, karena baginya terlalu biasa.
+
+**Analisis tugas** adalah menonton, lalu menuliskannya dalam kotak-kotak: tujuan besar di atas, langkah di bawahnya. Dan yang tidak boleh lupa: **kapan** setiap langkah dilakukan. "Buka bumbu sambil menunggu" bukan langkah baru, melainkan aturan urutannya.`,
+    istilah: [
+      {
+        awam: 'membuat mi',
+        teknis: 'tujuan'
+      },
+      {
+        awam: 'rebus, masukkan, aduk',
+        teknis: 'subtugas'
+      },
+      {
+        awam: '"sambil menunggu", "kalau kurang asin"',
+        teknis: 'rencana (plan)'
+      },
+      {
+        awam: 'kotak-kotak bertingkat',
+        teknis: 'HTA (Hierarchical Task Analysis)'
+      },
+      {
+        awam: 'menonton langsung',
+        teknis: 'observasi atau contextual inquiry'
+      }
+    ],
+    uji: [
+      'Kenapa wawancara saja tidak cukup?',
+      'Kapan kamu berhenti memecah sebuah langkah?',
+      'Apa isi rencana yang tidak bisa dibaca dari daftar langkahnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membuat HTA bernomor lengkap dengan rencananya, lalu menemukan langkah yang bisa dihilangkan.',
+    alat: [
+      'Satu orang yang mau diamati',
+      'Kertas tempel'
+    ],
+    langkah: [
+      {
+        judul: 'Pilih satu tujuan',
+        isi: '"Meminjam ruang", bukan "memakai aplikasi".'
+      },
+      {
+        judul: 'Amati dan minta ia berbicara',
+        isi: 'Catat yang dilakukan, bukan yang seharusnya.'
+      },
+      {
+        judul: 'Tulis 3 sampai 7 subtugas',
+        isi: 'Kalau lebih, ada yang bisa dikelompokkan.'
+      },
+      {
+        judul: 'Tulis rencananya',
+        isi: 'Urut, pilih salah satu, ulangi sampai, atau bersamaan.'
+      },
+      {
+        judul: 'Pecah yang masih rumit',
+        isi: 'Berhenti kalau langkahnya sudah jelas dan jarang salah.'
+      },
+      {
+        judul: 'Tandai yang bermasalah',
+        isi: 'Berulang, menunggu, pindah aplikasi, mengingat sesuatu.'
+      }
+    ],
+    cek: [
+      'Setiap kotak yang punya anak punya rencana',
+      'Orang yang diamati setuju bahwa itu yang ia lakukan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Tujuan, tugas, tindakan**
+
+- **Tujuan**: keadaan yang ingin dicapai, misalnya ruang sudah dipesan
+- **Tugas**: cara mencapainya dengan alat tertentu
+- **Tindakan**: satu gerakan sederhana, misalnya menekan tombol
+
+Tujuannya tetap walaupun alatnya berganti. Karena itu mulailah dari tujuan.
+
+**Bentuk HTA**
+
+0. Memesan ruang
+   - 1. Cari ruang yang kosong
+   - 2. Isi keperluan
+   - 3. Kirim permohonan
+   - 4. Tunggu persetujuan
+
+**Rencana 0**: kerjakan 1, lalu 2, lalu 3. Kalau ditolak, ulangi dari 1.
+
+**Jenis rencana**
+
+| Jenis | Contoh |
+|---|---|
+| Berurutan | 1, lalu 2, lalu 3 |
+| Pilihan | 1 atau 2, bergantung pada keadaan |
+| Pengulangan | ulangi 2 sampai semua barang masuk |
+| Bersamaan | 3 sambil menunggu 2 |
+| Bebas | 1, 2, 3 dalam urutan apa pun |
+
+**Kapan berhenti memecah**: ketika peluang salah dikalikan akibatnya sudah bisa diterima. Aturan ini dikenal sebagai **P × C**. Langkah "tekan tombol simpan" tidak perlu dipecah. Langkah "masukkan dosis obat" perlu.
+
+**HTA dan yang mirip dengannya**
+
+| Teknik | Menjawab |
+|---|---|
+| HTA | apa saja langkahnya dan kapan |
+| KLM-GOMS | berapa lama pengguna mahir melakukannya |
+| Use case | apa yang harus disediakan sistem |
+| Peta perjalanan | apa yang dirasakan orang di setiap tahap |
+
+**Yang dicari saat mengamati**: catatan tempel di monitor, berkas Excel pribadi, kalimat "biasanya saya akali begini". Semuanya menunjuk kebutuhan yang tidak dilayani sistemnya.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def cetak(t, no="0"):
+    print("  " * (0 if no == "0" else no.count(".") + 1) + no, t["nama"], f"[rencana: {t['rencana']}]" if "rencana" in t else "")
+    for i, a in enumerate(t.get("anak", []), 1): cetak(a, str(i) if no == "0" else f"{no}.{i}")
+
+cetak({"nama": "Memesan ruang", "rencana": "1, 2, 3; kalau ditolak kembali ke 1", "anak": [
+    {"nama": "Cari ruang kosong", "rencana": "ulangi 1-2 sampai cocok", "anak": [{"nama": "Pilih tanggal"}, {"nama": "Lihat jadwal"}]},
+    {"nama": "Isi keperluan"}, {"nama": "Kirim"}]})`,
+      penjelasan: 'Nomornya menunjukkan letaknya di pohon. Rencana ditulis di **induknya**, karena yang diatur adalah urutan anak-anaknya.'
+    },
+    {
+      bahasa: 'python',
+      kode: `def periksa(t, jalur="0"):
+    anak = t.get("anak", [])
+    if anak and "rencana" not in t: yield f"{jalur} {t['nama']}: belum punya rencana"
+    if len(anak) == 1: yield f"{jalur} {t['nama']}: anaknya hanya satu, tidak perlu dipecah"
+    if len(anak) > 7: yield f"{jalur} {t['nama']}: {len(anak)} anak, kelompokkan"
+    for i, a in enumerate(anak, 1): yield from periksa(a, f"{jalur}.{i}")
+
+for m in periksa({"nama": "Bayar", "anak": [{"nama": "Pilih cara", "rencana": "1", "anak": [{"nama": "Tekan QRIS"}]}, {"nama": "Konfirmasi"}]}): print(m)`,
+      penjelasan: 'Kekurangan yang paling sering adalah rencana yang hilang. Tanpa rencana, HTA hanya daftar isi: perancang tidak tahu bahwa satu langkah diulang tiga puluh kali.'
+    }
+  ],
+  kode: {
+    python: String.raw`# (langkah, detik, berapa kali per pekerjaan, masalah). Kasir rekaan, 6 barang
+LAMA = [
+    ("Pindai barang", 2, 6, ""),
+    ("Ketik jumlah", 3, 6, "berulang, padahal hampir selalu 1"),
+    ("Tekan tambah", 1, 6, "berulang"),
+    ("Tanya kartu anggota", 4, 1, ""),
+    ("Catat nomor anggota di kertas", 8, 1, "mengingat, menyalin"),
+    ("Pilih cara bayar", 2, 1, ""),
+    ("Ketik nomor anggota", 7, 1, "menyalin"),
+    ("Cetak struk", 3, 1, ""),
+]
+BARU = [
+    ("Pindai barang, jumlah otomatis 1", 2, 6, ""),
+    ("Ubah jumlah bila perlu", 3, 1, ""),
+    ("Pindai kartu anggota", 3, 1, ""),
+    ("Pilih cara bayar", 2, 1, ""),
+    ("Cetak struk", 3, 1, ""),
+]
+
+def ringkas(nama, d):
+    t = sum(s * k for _, s, k, _ in d)
+    n = sum(k for _, _, k, _ in d)
+    print(f"{nama}: {n} tindakan, {t} detik")
+    return t
+
+a = ringkas("Cara lama", LAMA)
+for langkah, s, k, m in sorted(LAMA, key=lambda x: -x[1] * x[2]):
+    if m: print(f"  {s * k:>3} detik  {langkah} ({m})")
+b = ringkas("Cara baru", BARU)
+print(f"\nhemat {a - b} detik per pembeli, atau {(a - b) * 150 / 60:.0f} menit untuk 150 pembeli per hari")`
+  },
+  output: `Cara lama: 23 tindakan, 60 detik
+   18 detik  Ketik jumlah (berulang, padahal hampir selalu 1)
+    8 detik  Catat nomor anggota di kertas (mengingat, menyalin)
+    7 detik  Ketik nomor anggota (menyalin)
+    6 detik  Tekan tambah (berulang)
+Cara baru: 10 tindakan, 23 detik
+
+hemat 37 detik per pembeli, atau 92 menit untuk 150 pembeli per hari`,
+  proyek: [
+    {
+      nama: 'Dua puluh empat detik yang tidak pernah dikeluhkan (percobaan untuk catatan ini)',
+      isi: `Data kasir di contoh kode rekaan, tetapi polanya umum. Mengetik angka "1" lalu menekan tambah memakan **24 detik** untuk enam barang. Kasirnya tidak pernah mengeluh, karena mengira memang begitu caranya.
+
+Itu baru terlihat setelah pengulangannya ditulis di rencana: "ulangi 1 sampai 3 untuk setiap barang". Perbaikannya bukan mempercantik layar, tetapi menjadikan jumlah 1 sebagai nilai awal.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyusun HTA dari menu aplikasi yang ada.',
+      kenapa: 'Hasilnya menggambarkan aplikasinya, bukan pekerjaan orangnya.',
+      benar: 'Mulai dari tujuan, dan amati orangnya, termasuk saat ia memakai kertas.'
+    },
+    {
+      salah: 'Memecah sampai "gerakkan tetikus ke kanan".',
+      kenapa: 'Pohonnya penuh, tetapi tidak menambah pengetahuan.',
+      benar: 'Berhenti saat langkahnya jelas dan jarang salah.'
+    },
+    {
+      salah: 'Hanya mencatat jalur yang lancar.',
+      kenapa: 'Waktu dan kekesalan terbanyak justru ada saat terjadi kesalahan.',
+      benar: 'Tanyakan "terakhir kali gagal, apa yang terjadi?" dan masukkan ke rencananya.'
+    }
+  ],
+  analogi: `Menulis petunjuk arah ke rumahmu.
+
+"Lurus, belok kiri, sampai" terasa lengkap bagimu. Tamu akan bertanya: belok di mana, dan bagaimana kalau jalannya ditutup? **Langkahnya** adalah belokan-belokan itu. **Rencananya** adalah "kalau palang keretanya turun, ambil jalan kedua". Petunjuk yang baik memuat keduanya.`,
+  latihan: [
+    'Buat HTA dua tingkat untuk mengisi KRS, lengkap dengan rencananya.',
+    'Tulis rencana untuk tugas mencuci baju yang memuat pengulangan dan pekerjaan yang bersamaan.',
+    'Amati seseorang memesan makanan lewat aplikasi selama lima menit. Catat tiga hal yang tidak ia sebutkan ketika kamu tanya langkahnya.',
+    'Tentukan mana yang perlu dipecah lagi: memasukkan PIN, memasukkan dosis infus, menekan kembali. Pakai aturan P × C.',
+    'Hitung penghematan waktu kalau langkah 3 detik yang diulang 20 kali per transaksi dihilangkan, untuk 80 transaksi per hari.'
+  ]
+});

@@ -3390,3 +3390,710 @@ Tetapi kalau yang ditanya adalah "berapa liter air yang **lewat** keran dan pemb
     'Hitung berapa potongan yang dibutuhkan titik kiri, trapesium, dan Simpson untuk mencapai galat di bawah 10⁻⁶ pada integral eˣ dari 0 sampai 1, dengan memakai rasio galat dari tabel topik ini.'
   ]
 });
+
+TOPICS.push({
+  id: 'matdas-taylor',
+  judul: `Aturan L'Hospital & Deret Taylor`,
+  kategori: 'matematika-dasar',
+  tag: [
+    `L'Hospital`,
+    'Taylor',
+    'Maclaurin',
+    'limit tak tentu',
+    'deret',
+    'hampiran',
+    'galat',
+    'turunan'
+  ],
+  ringkas: 'Menyelesaikan limit 0/0 dengan turunan, lalu mengganti fungsi rumit dengan polinom yang bisa dihitung komputer.',
+  fungsi: `**Komputer hanya bisa menambah, mengurang, mengali, dan membagi. Lalu bagaimana ia menghitung sinus?**
+
+Jawabannya deret Taylor: fungsi rumit diganti polinom yang nilainya hampir sama.
+
+Terpakai di:
+
+- **Pustaka matematika** — sin, cos, dan exp dihitung dengan hampiran polinom
+- **Permainan dan grafika** — sudut kecil cukup memakai sin x ≈ x
+- **Machine learning** — gradient descent bersandar pada hampiran Taylor derajat satu
+- **Analisis algoritma** — membandingkan laju pertumbuhan dua fungsi lewat limit`,
+  feynman: {
+    inti: `Kamu melihat jalan pegunungan dari dekat sekali. Yang terlihat hanya jalan **lurus**. Itu hampiran pertama.
+
+Mundur sedikit, dan jalannya mulai terlihat **melengkung**. Tambahkan lengkungannya, dan gambarmu makin mirip. Mundur lagi, tambahkan tikungan berikutnya.
+
+Deret **Taylor** bekerja seperti itu: mulai dari ketinggian, tambah kemiringan, tambah lengkungan, dan seterusnya. Dekat tempatmu berdiri, gambarnya sangat tepat. Makin jauh, makin meleset.
+
+**L'Hospital** menjawab pertanyaan lain. Dua pelari sama-sama menuju garis nol. Siapa yang lebih cepat habis? Jangan lihat posisinya, karena keduanya nol. Lihat **kecepatannya**.`,
+    istilah: [
+      {
+        awam: 'ketinggian, kemiringan, lengkungan',
+        teknis: 'nilai fungsi, turunan pertama, turunan kedua'
+      },
+      {
+        awam: 'tempat kamu berdiri',
+        teknis: 'titik pusat deret'
+      },
+      {
+        awam: 'Taylor dengan pusat di nol',
+        teknis: 'deret Maclaurin'
+      },
+      {
+        awam: 'seberapa meleset',
+        teknis: 'galat pemotongan'
+      },
+      {
+        awam: 'dua pelari menuju nol',
+        teknis: 'bentuk tak tentu 0/0'
+      }
+    ],
+    uji: [
+      `Kenapa L'Hospital tidak boleh dipakai kalau hasil substitusinya 3/0?`,
+      'Kenapa deret sin x hanya punya pangkat ganjil?',
+      'Apa yang harus ditambah kalau x makin jauh dari pusatnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyelesaikan limit tak tentu, menulis deret Maclaurin fungsi dasar, dan memperkirakan galatnya.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Substitusi dulu',
+        isi: 'Masukkan nilainya. Lanjutkan hanya kalau hasilnya 0/0 atau tak hingga per tak hingga.'
+      },
+      {
+        judul: 'Turunkan atas dan bawah secara terpisah',
+        isi: 'Bukan dengan aturan pembagian.'
+      },
+      {
+        judul: 'Ulangi kalau masih 0/0',
+        isi: 'Periksa bentuknya setiap kali.'
+      },
+      {
+        judul: 'Buat tabel turunan e^x di x = 0',
+        isi: 'Semuanya 1. Jadi suku ke-n adalah x^n / n!'
+      },
+      {
+        judul: 'Hitung e dengan 5 suku',
+        isi: '1 + 1 + 1/2 + 1/6 + 1/24.'
+      }
+    ],
+    cek: [
+      'Kamu mendapat 2,7083 untuk e dengan lima suku',
+      'Kamu selalu memeriksa bentuk 0/0 sebelum menurunkan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Bentuk tak tentu**
+
+Kalau substitusi menghasilkan 0/0, jawabannya belum diketahui. Bisa 0, bisa 5, bisa tak hingga. Bergantung pada siapa yang mengecil lebih cepat.
+
+**Aturan L'Hospital**
+
+Kalau f dan g sama-sama menuju 0, atau sama-sama menuju tak hingga, maka lim f/g = **lim f'/g'**, asalkan limit yang kedua ada.
+
+Contoh: lim (x → 0) dari sin x / x. Substitusi memberi 0/0. Turunkan: cos x / 1. Hasilnya **1**.
+
+Bentuk lain diubah dulu menjadi pecahan. Untuk 0 × tak hingga, misalnya x ln x, tulis sebagai ln x / (1/x).
+
+**Deret Taylor di sekitar a**
+
+\`f(x) = f(a) + f'(a)(x−a) + f''(a)(x−a)²/2! + f'''(a)(x−a)³/3! + ...\`
+
+Kalau a = 0, namanya **deret Maclaurin**.
+
+| Fungsi | Deret Maclaurin | Berlaku untuk |
+|---|---|---|
+| e^x | 1 + x + x²/2! + x³/3! + ... | semua x |
+| sin x | x − x³/3! + x⁵/5! − ... | semua x, dalam radian |
+| cos x | 1 − x²/2! + x⁴/4! − ... | semua x, dalam radian |
+| ln(1+x) | x − x²/2 + x³/3 − ... | −1 < x ≤ 1 |
+| 1/(1−x) | 1 + x + x² + ... | −1 < x < 1 |
+
+**Galatnya**
+
+Untuk deret yang tandanya berselang-seling dan sukunya terus mengecil, galatnya **tidak lebih besar dari suku pertama yang dibuang**. Contoh: sin(0,1) ≈ 0,1 dengan galat paling besar 0,1³/6 ≈ 0,00017.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from math import sin
+
+for x in (1, 0.1, 0.01, 0.001):
+    print(f"x = {x:<6} sin x / x = {sin(x) / x:.8f}")`,
+      penjelasan: `Nilainya mendekati 1, sesuai dengan L'Hospital. Angka seperti ini **menguatkan**, tetapi bukan bukti. Buktinya tetap dari hitungan limitnya.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from math import factorial, sin
+
+def sin_taylor(x, suku):
+    return sum((-1) ** k * x ** (2 * k + 1) / factorial(2 * k + 1) for k in range(suku))
+
+for x in (0.5, 3.0, 10.0):
+    print(f"x = {x}:", "  ".join(f"{abs(sin_taylor(x, n) - sin(x)):.1e}" for n in (2, 4, 8)), " (galat 2, 4, 8 suku)")`,
+      penjelasan: `Dekat pusat, empat suku sudah sangat tepat. Di x = 10, delapan suku pun masih meleset jauh.
+
+Karena itu pustaka matematika **memperkecil sudutnya dulu**. Sinus berulang setiap 2π, jadi sin 10 sama dengan sin(10 − 4π), dan sudut barunya jauh lebih dekat ke nol.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import exp, factorial, pi, sin, log
+
+print("Menghitung e dengan deret 1 + 1 + 1/2! + 1/3! + ...")
+jumlah = 0
+for n in range(11):
+    jumlah += 1 / factorial(n)
+    if n in (1, 2, 4, 7, 10): print(f"  sampai suku {n:>2}: {jumlah:.9f}  galat {abs(jumlah - exp(1)):.1e}")
+
+def sinus(x):
+    x = (x + pi) % (2 * pi) - pi            # perkecil ke rentang -pi sampai pi
+    suku, hasil, k = x, 0.0, 0
+    while abs(suku) > 1e-16:
+        hasil += suku
+        k += 1
+        suku *= -x * x / ((2 * k) * (2 * k + 1))
+    return hasil, k
+
+print("\nSinus buatan sendiri dibanding pustaka")
+for x in (0.1, 1.0, 10.0, 100.0):
+    h, k = sinus(x)
+    print(f"  sin({x:<5}) = {h:+.12f}  beda {abs(h - sin(x)):.0e}  {k} suku")
+
+print("\nSiapa tumbuh lebih cepat? ln n dibanding akar n")
+for n in (10, 10**3, 10**6, 10**12):
+    print(f"  n = {n:<14} ln n / akar n = {log(n) / n ** 0.5:.6f}")`
+  },
+  output: `Menghitung e dengan deret 1 + 1 + 1/2! + 1/3! + ...
+  sampai suku  1: 2.000000000  galat 7.2e-01
+  sampai suku  2: 2.500000000  galat 2.2e-01
+  sampai suku  4: 2.708333333  galat 9.9e-03
+  sampai suku  7: 2.718253968  galat 2.8e-05
+  sampai suku 10: 2.718281801  galat 2.7e-08
+
+Sinus buatan sendiri dibanding pustaka
+  sin(0.1  ) = +0.099833416647  beda 1e-16  5 suku
+  sin(1.0  ) = +0.841470984808  beda 0e+00  9 suku
+  sin(10.0 ) = -0.544021110889  beda 6e-16  13 suku
+  sin(100.0) = -0.506365641110  beda 6e-15  7 suku
+
+Siapa tumbuh lebih cepat? ln n dibanding akar n
+  n = 10             ln n / akar n = 0.728141
+  n = 1000           ln n / akar n = 0.218442
+  n = 1000000        ln n / akar n = 0.013816
+  n = 1000000000000  ln n / akar n = 0.000028`,
+  proyek: [
+    {
+      nama: 'Sinus tanpa pustaka (percobaan untuk catatan ini)',
+      isi: `Fungsi \`sinus\` di contoh kode hanya memakai tambah, kurang, kali, dan bagi. Hasilnya cocok dengan pustaka Python sampai sekitar belasan angka di belakang koma, bahkan untuk sin 100.
+
+Kuncinya bukan suku yang banyak, melainkan **memperkecil sudutnya dulu**. Tanpa langkah itu, suku-suku untuk x = 100 membesar sampai puluhan digit sebelum mengecil lagi, dan pembulatannya menghancurkan hasilnya.
+
+Bagian terakhir memperlihatkan L'Hospital di analisis algoritma. ln n dibagi akar n menuju nol, jadi algoritma O(log n) akhirnya selalu mengalahkan O(√n).`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menurunkan f/g dengan aturan pembagian.',
+      kenapa: `L'Hospital meminta turunan atas dan bawah **masing-masing**.`,
+      benar: `Hitung f' dan g' terpisah, lalu bagi.`
+    },
+    {
+      salah: `Memakai L'Hospital pada limit yang bukan bentuk tak tentu.`,
+      kenapa: `lim (x→0) dari (x+1)/(x+2) adalah 1/2. L'Hospital memberi 1, dan itu salah.`,
+      benar: 'Substitusi dulu. Kalau sudah ada jawabannya, selesai.'
+    },
+    {
+      salah: 'Memasukkan derajat ke deret sinus.',
+      kenapa: 'Deretnya diturunkan untuk radian.',
+      benar: 'Kalikan derajatnya dengan π/180 dulu.'
+    }
+  ],
+  analogi: `Menirukan lagu dengan piano.
+
+Suku pertama hanya memainkan nada dasarnya. Suku kedua menambah naik turunnya. Makin banyak suku, makin mirip. Tetapi kamu hanya mendengarkan satu bagian lagu saat menirunya. Bagian yang jauh dari situ tetap tidak kamu ketahui, sebagus apa pun tiruanmu.`,
+  latihan: [
+    'Hitung lim (x → 0) dari (e^x − 1) / x dan lim (x → 0) dari (1 − cos x) / x².',
+    `Hitung lim (x → tak hingga) dari x² / e^x. Berapa kali L'Hospital dipakai?`,
+    'Tulis empat suku pertama deret Maclaurin untuk e^(2x).',
+    'Taksir cos(0,2) dengan tiga suku, lalu sebutkan batas galatnya.',
+    'Berapa suku deret e^x yang dibutuhkan supaya e tepat sampai 6 angka di belakang koma? Periksa dengan program.'
+  ]
+});
+
+TOPICS.push({
+  id: 'matdas-teknik-integral',
+  judul: 'Teknik Integral: Substitusi, Parsial & Pecahan',
+  kategori: 'matematika-dasar',
+  tag: [
+    'integral substitusi',
+    'integral parsial',
+    'pecahan parsial',
+    'antiturunan',
+    'teknik integral',
+    'Simpson'
+  ],
+  ringkas: 'Tiga cara mengubah integral yang sulit menjadi yang mudah, cara memilihnya, dan cara memeriksa jawabannya sendiri.',
+  fungsi: `**Menurunkan itu ada resepnya. Mengintegralkan itu mencari jejak: turunan apa yang menghasilkan ini?**
+
+Terpakai di:
+
+- **Peluang** — luas di bawah kurva kepadatan
+- **Fisika dalam permainan** — dari percepatan ke kecepatan, dari kecepatan ke jarak
+- **Analisis algoritma** — jumlah 1 + 1/2 + ... + 1/n ditaksir dengan ln n
+- **Ujian Matematika Dasar** — hampir selalu keluar`,
+  feynman: {
+    inti: `Kamu melihat barang yang terbungkus kado dan harus menebak isinya.
+
+- **Substitusi**: bungkusnya berlapis. Buka lapisan luarnya dulu, dan isinya langsung kelihatan.
+- **Parsial**: isinya dua barang yang diikat bersama. Pindahkan ikatannya, supaya salah satu barang makin kecil sampai habis.
+- **Pecahan parsial**: isinya kotak besar yang berat. Bongkar menjadi beberapa kotak kecil, lalu angkat satu per satu.
+
+Setelah menebak, bungkus lagi. Kalau hasilnya sama dengan yang tadi, tebakanmu benar. Membungkus lagi itu namanya **menurunkan**.`,
+    istilah: [
+      {
+        awam: 'membuka lapisan luar',
+        teknis: 'substitusi u'
+      },
+      {
+        awam: 'dua barang diikat bersama',
+        teknis: 'integral parsial'
+      },
+      {
+        awam: 'membongkar kotak besar',
+        teknis: 'pecahan parsial'
+      },
+      {
+        awam: 'membungkus lagi',
+        teknis: 'memeriksa dengan turunan'
+      },
+      {
+        awam: 'isi kado',
+        teknis: 'antiturunan'
+      }
+    ],
+    uji: [
+      'Kenapa batas integral ikut berubah saat memakai substitusi?',
+      'Pada integral x e^x, kenapa x yang dipilih sebagai u?',
+      'Kenapa jawaban integral tak tentu selalu ditambah C?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memilih teknik yang tepat dalam satu menit dan memeriksa jawabanmu tanpa kunci.',
+    alat: [
+      'Kertas',
+      'Python 3 untuk memeriksa'
+    ],
+    langkah: [
+      {
+        judul: 'Cari fungsi di dalam fungsi',
+        isi: 'Kalau turunannya ada di sebelahnya, pakai substitusi.'
+      },
+      {
+        judul: 'Kalau berupa perkalian dua jenis fungsi',
+        isi: 'Pakai parsial. Pilih u menurut LIATE.'
+      },
+      {
+        judul: 'Kalau berupa polinom dibagi polinom',
+        isi: 'Faktorkan penyebutnya, lalu pecah.'
+      },
+      {
+        judul: 'Kerjakan',
+        isi: 'Tulis setiap perubahan, termasuk du dan batasnya.'
+      },
+      {
+        judul: 'Turunkan jawabannya',
+        isi: 'Harus kembali ke soal semula.'
+      }
+    ],
+    cek: [
+      'Turunan jawabanmu sama dengan soalnya',
+      'Hasil numerik program cocok'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Memilih tekniknya**
+
+| Bentuk soal | Teknik |
+|---|---|
+| ada g(x) dan g'(x) | substitusi |
+| polinom × e^x, sin x, atau ln x | parsial |
+| polinom / polinom | pecahan parsial |
+
+**Substitusi**
+
+Integral 2x cos(x²) dx. Ambil u = x², jadi du = 2x dx. Integralnya menjadi cos u du = sin u + C = **sin(x²) + C**.
+
+Untuk integral tentu, **batasnya ikut diganti**. Kalau x dari 0 sampai 2, maka u dari 0 sampai 4.
+
+**Parsial**
+
+Asalnya dari turunan perkalian:
+
+\`∫ u dv = u v − ∫ v du\`
+
+Pilih u menurut urutan **LIATE**: logaritma, invers trigonometri, aljabar, trigonometri, eksponen. Yang muncul lebih dulu menjadi u.
+
+Contoh: ∫ x e^x dx. u = x dan dv = e^x dx, jadi du = dx dan v = e^x. Hasilnya x e^x − ∫ e^x dx = **e^x (x − 1) + C**.
+
+**Pecahan parsial**
+
+1 / ((x−1)(x+2)) = A/(x−1) + B/(x+2)
+
+Kalikan dengan penyebutnya: 1 = A(x+2) + B(x−1). Masukkan x = 1, maka A = 1/3. Masukkan x = −2, maka B = −1/3.
+
+Hasilnya **(1/3) ln|x−1| − (1/3) ln|x+2| + C**.
+
+Kalau pangkat pembilangnya sama atau lebih besar, lakukan pembagian polinom dulu.
+
+**Tidak semuanya punya jawaban**
+
+∫ e^(−x²) dx tidak bisa ditulis dengan fungsi biasa. Padahal itu inti distribusi normal. Untuk yang seperti ini dipakai **metode numerik**.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from math import cos, sin
+
+def simpson(f, a, b, n=1000):
+    h = (b - a) / n
+    return h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n)))
+
+print("langsung, x dari 0 ke 2      :", round(simpson(lambda x: 2 * x * cos(x * x), 0, 2), 6))
+print("setelah substitusi, u 0 ke 4 :", round(simpson(cos, 0, 4), 6))
+print("lupa mengganti batas, 0 ke 2 :", round(simpson(cos, 0, 2), 6))
+print("sin(4)                       :", round(sin(4), 6))`,
+      penjelasan: 'Baris ketiga adalah kesalahan yang paling sering terjadi. Tekniknya benar, u-nya benar, tetapi batasnya masih milik x.'
+    },
+    {
+      bahasa: 'python',
+      kode: `def turunan(F, x, h=1e-5): return (F(x + h) - F(x - h)) / (2 * h)
+
+from math import exp
+soal = lambda x: x * exp(x)
+for nama, F in (("e^x (x - 1)", lambda x: exp(x) * (x - 1)), ("x^2 e^x / 2", lambda x: x * x * exp(x) / 2)):
+    print(f"{nama:<12}", "BENAR" if all(abs(turunan(F, x) - soal(x)) < 1e-4 for x in (0.5, 1, 2)) else "SALAH")`,
+      penjelasan: `Jawaban kedua adalah tebakan yang menggoda: mengintegralkan x menjadi x²/2, lalu menempelkan e^x. Turunannya membuktikan bahwa itu salah.
+
+Integral dari perkalian **bukan** perkalian dari integralnya.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import exp, log, pi, sqrt, erf
+
+def simpson(f, a, b, n=2000):
+    h = (b - a) / n
+    return h / 3 * (f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n)))
+
+SOAL = [
+    ("substitusi : x / (x^2 + 1), 0..3", lambda x: x / (x * x + 1), 0, 3, log(10) / 2),
+    ("parsial    : x e^x, 0..1", lambda x: x * exp(x), 0, 1, 1.0),
+    ("parsial    : ln x, 1..e", log, 1, exp(1), 1.0),
+    ("pecahan    : 1/((x-1)(x+2)), 2..5", lambda x: 1 / ((x - 1) * (x + 2)), 2, 5, (log(4) - log(7) + log(4)) / 3),
+]
+for nama, f, a, b, tepat in SOAL:
+    n = simpson(f, a, b)
+    print(f"{nama:<36} tangan {tepat:.6f}  komputer {n:.6f}  {'cocok' if abs(n - tepat) < 1e-6 else 'BEDA'}")
+
+print("\nTidak punya rumus: peluang normal antara -k dan k simpangan baku")
+for k in (1, 2, 3):
+    p = simpson(lambda z: exp(-z * z / 2) / sqrt(2 * pi), -k, k)
+    print(f"  k = {k}: {p * 100:.2f}%   (pustaka {erf(k / sqrt(2)) * 100:.2f}%)")
+
+print("\nJumlah 1 + 1/2 + ... + 1/n dibanding ln n")
+for n in (10, 1000, 100000):
+    print(f"  n = {n:<7} jumlah {sum(1 / i for i in range(1, n + 1)):.4f}  ln n {log(n):.4f}")`
+  },
+  output: `substitusi : x / (x^2 + 1), 0..3     tangan 1.151293  komputer 1.151293  cocok
+parsial    : x e^x, 0..1             tangan 1.000000  komputer 1.000000  cocok
+parsial    : ln x, 1..e              tangan 1.000000  komputer 1.000000  cocok
+pecahan    : 1/((x-1)(x+2)), 2..5    tangan 0.275560  komputer 0.275560  cocok
+
+Tidak punya rumus: peluang normal antara -k dan k simpangan baku
+  k = 1: 68.27%   (pustaka 68.27%)
+  k = 2: 95.45%   (pustaka 95.45%)
+  k = 3: 99.73%   (pustaka 99.73%)
+
+Jumlah 1 + 1/2 + ... + 1/n dibanding ln n
+  n = 10      jumlah 2.9290  ln n 2.3026
+  n = 1000    jumlah 7.4855  ln n 6.9078
+  n = 100000  jumlah 12.0901  ln n 11.5129`,
+  proyek: [
+    {
+      nama: 'Aturan 68-95-99,7 dihitung dari awal (percobaan untuk catatan ini)',
+      isi: `Di Probstat ada aturan bahwa sekitar 68, 95, dan 99,7 persen data normal berada dalam 1, 2, dan 3 simpangan baku. Dari mana angkanya?
+
+Fungsinya tidak punya antiturunan yang bisa ditulis. Jadi contoh kode menghitungnya dengan aturan **Simpson**, yang menjumlahkan luas potongan-potongan melengkung. Hasilnya 68,27, 95,45, dan 99,73 persen, sama dengan pustaka.
+
+Bagian terakhir menunjukkan kenapa jumlah 1 + 1/2 + ... + 1/n disebut tumbuh seperti log n. Selisihnya tidak membesar, hanya mendekati sekitar 0,577.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis ∫ x e^x dx = (x²/2) e^x.',
+      kenapa: 'Integral perkalian bukan perkalian integral.',
+      benar: 'Pakai parsial, lalu periksa dengan turunan.'
+    },
+    {
+      salah: 'Mengganti variabel tanpa mengganti batasnya.',
+      kenapa: 'Batas lama milik x, sedangkan integralnya sudah memakai u.',
+      benar: 'Hitung batas u, atau kembalikan ke x sebelum memasukkan batasnya.'
+    },
+    {
+      salah: 'Memilih u = e^x pada ∫ x e^x dx.',
+      kenapa: 'Pangkat x malah naik, dan integral barunya lebih sulit.',
+      benar: 'Pilih u yang mengecil saat diturunkan.'
+    }
+  ],
+  analogi: `Tiga kunci untuk tiga jenis pintu.
+
+Orang yang hafal banyak rumus tetapi tidak melihat bentuk pintunya akan mencoba semua kunci. Orang yang terbiasa melihat **bentuknya** dulu cukup mencoba satu. Kalau kuncinya macet, bukan didorong lebih keras, tetapi diganti.`,
+  latihan: [
+    'Hitung ∫ 3x² (x³ + 1)⁵ dx, lalu periksa dengan turunan.',
+    'Hitung ∫ x sin x dx dan ∫ x ln x dx. Sebutkan pilihan u pada masing-masing.',
+    'Pecah (5x + 1) / ((x − 1)(x + 2)) menjadi pecahan parsial, lalu integralkan.',
+    'Hitung integral x e^(x²) dari 0 sampai 1 dengan mengganti batasnya.',
+    'Kenapa ∫ x² e^x dx membutuhkan parsial dua kali? Selesaikan.'
+  ]
+});
+
+TOPICS.push({
+  id: 'matdas-persamaan-diferensial',
+  judul: 'Persamaan Diferensial & Koordinat Kutub',
+  kategori: 'matematika-dasar',
+  tag: [
+    'persamaan diferensial',
+    'pemisahan variabel',
+    'metode Euler',
+    'pertumbuhan',
+    'peluruhan',
+    'koordinat kutub',
+    'polar',
+    'atan2'
+  ],
+  ringkas: 'Menebak masa depan dari laju perubahannya, dan menunjuk titik memakai jarak serta arah.',
+  fungsi: `**Kadang yang diketahui bukan jumlahnya, melainkan seberapa cepat jumlah itu berubah.**
+
+Terpakai di:
+
+- **Simulasi dan permainan** — gerak, pegas, dan gesekan dihitung langkah demi langkah
+- **Perkiraan** — penyebaran penyakit, pertumbuhan pengguna, pendinginan mesin
+- **Radar, robot, dan joystick** — arahnya memakai koordinat kutub
+- **Data mining** — waktu paruh untuk mengurangi bobot data lama`,
+  feynman: {
+    inti: `Kopimu 90 derajat, ruangannya 25 derajat. Kamu tidak tahu suhunya sepuluh menit lagi. Tetapi kamu tahu aturannya: **makin besar selisihnya dengan ruangan, makin cepat ia mendingin**.
+
+Dari aturan itu saja, kamu bisa menghitung suhunya kapan pun. Lihat suhu sekarang, hitung lajunya, maju satu menit, lalu ulangi.
+
+Aturan tentang laju seperti itu namanya **persamaan diferensial**.
+
+Soal koordinat kutub lebih sederhana. "Tiga langkah ke timur, empat langkah ke utara" sama dengan "hadap ke arah sana, jalan lima langkah".`,
+    istilah: [
+      {
+        awam: 'aturan tentang laju',
+        teknis: 'persamaan diferensial'
+      },
+      {
+        awam: 'suhu di awal',
+        teknis: 'nilai awal'
+      },
+      {
+        awam: 'maju satu menit lalu ulangi',
+        teknis: 'metode Euler'
+      },
+      {
+        awam: '"hadap ke sana, jalan lima langkah"',
+        teknis: 'koordinat kutub (r, θ)'
+      },
+      {
+        awam: '"tiga ke timur, empat ke utara"',
+        teknis: 'koordinat Kartesius (x, y)'
+      }
+    ],
+    uji: [
+      'Kenapa tanpa nilai awal, jawabannya berupa banyak kurva sekaligus?',
+      'Kenapa langkah Euler yang lebih kecil memberi hasil lebih tepat?',
+      'Kenapa `atan(y/x)` bisa salah arah, sedangkan `atan2` tidak?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyelesaikan persamaan diferensial yang terpisahkan, menghitungnya secara numerik, dan mengubah koordinat dua arah.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis lajunya',
+        isi: 'dy/dt = k y untuk pertumbuhan yang sebanding dengan jumlahnya.'
+      },
+      {
+        judul: 'Pisahkan variabelnya',
+        isi: 'Semua y di kiri, semua t di kanan.'
+      },
+      {
+        judul: 'Integralkan kedua sisi',
+        isi: 'Jangan lupa C.'
+      },
+      {
+        judul: 'Masukkan nilai awal',
+        isi: 'Di sini C-nya ditemukan.'
+      },
+      {
+        judul: 'Bandingkan dengan Euler',
+        isi: 'Jalankan program dengan langkah besar dan kecil.'
+      }
+    ],
+    cek: [
+      'Turunan jawabanmu memenuhi persamaan semula',
+      'Titik (−1, −1) kamu ubah menjadi sudut 225 derajat atau −135 derajat, bukan 45'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Persamaan diferensial terpisahkan**
+
+dy/dt = k y
+
+1. Pisahkan: dy / y = k dt
+2. Integralkan: ln|y| = k t + C
+3. Hasilnya: **y = y₀ e^(kt)**, dengan y₀ nilai awalnya
+
+Kalau k positif, tumbuh. Kalau negatif, meluruh.
+
+**Tiga model yang sering muncul**
+
+| Model | Persamaan | Hasil |
+|---|---|---|
+| Pertumbuhan bebas | dy/dt = k y | y₀ e^(kt) |
+| Pendinginan Newton | dT/dt = −k (T − R) | R + (T₀ − R) e^(−kt) |
+| Pertumbuhan terbatas (logistik) | dy/dt = k y (1 − y/K) | naik lalu mendatar di K |
+
+**Orde** adalah turunan tertinggi yang muncul. Persamaan gerak memakai percepatan, jadi ordenya dua dan membutuhkan dua nilai awal: posisi dan kecepatan.
+
+**Metode Euler**
+
+\`y_baru = y + h × laju(y)\`
+
+Mudah dan bisa dipakai saat tidak ada rumusnya. Galatnya kira-kira sebanding dengan h: langkah setengahnya, galatnya juga sekitar setengahnya.
+
+**Koordinat kutub**
+
+| Dari | Ke | Rumus |
+|---|---|---|
+| (r, θ) | (x, y) | x = r cos θ, y = r sin θ |
+| (x, y) | (r, θ) | r = √(x² + y²), θ = atan2(y, x) |
+
+Beberapa kurva menjadi jauh lebih sederhana. Lingkaran berjari-jari 5 cukup ditulis **r = 5**. Luas daerahnya dihitung dengan ½ ∫ r² dθ.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `from math import exp
+
+def euler(h, sampai=10):
+    T = 90.0
+    for _ in range(round(sampai / h)): T += h * -0.1 * (T - 25)
+    return T
+
+tepat = 25 + 65 * exp(-1)
+print(f"rumus tepat: {tepat:.3f}")
+for h in (5, 1, 0.5, 0.25):
+    print(f"langkah {h:<5}: {euler(h):.3f}  galat {abs(euler(h) - tepat):.3f}")`,
+      penjelasan: `Langkah dari 0,5 ke 0,25 memotong galatnya kira-kira setengah. Harganya, hitungannya menjadi dua kali lebih banyak.
+
+Ini juga alasan simulasi di permainan bisa bertingkah aneh saat FPS-nya turun: langkah waktunya membesar.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from math import atan, atan2, degrees
+
+for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+    print(f"({x:>2}, {y:>2})  atan(y/x) = {degrees(atan(y / x)):>6.1f}   atan2(y, x) = {degrees(atan2(y, x)):>6.1f}")`,
+      penjelasan: `Dengan \`atan\`, titik (1, 1) dan (−1, −1) dianggap searah, padahal berlawanan. Tanda minusnya hilang saat y dibagi x.
+
+\`atan2\` menerima keduanya terpisah, jadi tahu kuadrannya. Ia juga aman saat x = 0.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import exp, cos, sin, pi, hypot, atan2, degrees
+
+print("Pengguna aplikasi: tumbuh bebas dan tumbuh terbatas (kapasitas 10.000)")
+k, K, bebas, batas = 0.5, 10_000, 100.0, 100.0
+h = 0.01
+for bulan in range(0, 21, 4):
+    print(f"  bulan {bulan:>2}: bebas {bebas:>10,.0f}   terbatas {batas:>7,.0f}")
+    for _ in range(round(4 / h)):
+        bebas += h * k * bebas
+        batas += h * k * batas * (1 - batas / K)
+
+print("\nPegas dengan gesekan: orde dua, dipecah menjadi posisi dan kecepatan")
+x, v, h = 1.0, 0.0, 0.001
+for langkah in range(6001):
+    if langkah % 1000 == 0: print(f"  t = {langkah * h:.0f}  x = {x:+.3f}  {' ' * round(20 + 18 * x)}o")
+    v += h * (-4 * x - 0.5 * v)
+    x += h * v
+
+print("\nKoordinat kutub")
+for a, b in ((3, 4), (-5, 0), (0, -2)):
+    print(f"  ({a:>2}, {b:>2}) -> r = {hypot(a, b):.1f}, sudut {degrees(atan2(b, a)):.1f} derajat")
+n = 10_000
+luas = sum(0.5 * (2 * (1 + cos(2 * pi * i / n))) ** 2 * (2 * pi / n) for i in range(n))
+print(f"  luas kardioid r = 2(1 + cos t): {luas:.4f}, rumusnya 6 pi = {6 * pi:.4f}")`
+  },
+  output: `Pengguna aplikasi: tumbuh bebas dan tumbuh terbatas (kapasitas 10.000)
+  bulan  0: bebas        100   terbatas     100
+  bulan  4: bebas        735   terbatas     692
+  bulan  8: bebas      5,406   terbatas   3,537
+  bulan 12: bebas     39,744   terbatas   8,019
+  bulan 16: bebas    292,213   terbatas   9,678
+  bulan 20: bebas  2,148,441   terbatas   9,955
+
+Pegas dengan gesekan: orde dua, dipecah menjadi posisi dan kecepatan
+  t = 0  x = +1.000                                        o
+  t = 1  x = -0.224                  o
+  t = 2  x = -0.466              o
+  t = 3  x = +0.428                              o
+  t = 4  x = +0.015                      o
+  t = 5  x = -0.269                 o
+  t = 6  x = +0.159                         o
+
+Koordinat kutub
+  ( 3,  4) -> r = 5.0, sudut 53.1 derajat
+  (-5,  0) -> r = 5.0, sudut 180.0 derajat
+  ( 0, -2) -> r = 2.0, sudut -90.0 derajat
+  luas kardioid r = 2(1 + cos t): 18.8496, rumusnya 6 pi = 18.8496`,
+  proyek: [
+    {
+      nama: 'Dua ramalan yang awalnya sama (percobaan untuk catatan ini)',
+      isi: `Contoh kode menjalankan dua ramalan jumlah pengguna, mulai dari 100 orang dengan laju yang sama. Pada bulan ke-4, keduanya masih hampir sama. Pada bulan ke-20, yang satu meramalkan lebih dari **dua juta**, dan yang lain berhenti di sekitar **sepuluh ribu**.
+
+Pelajarannya: data awal yang tumbuh cepat **tidak bisa membedakan** kedua model itu. Kalau kamu menggambar garis naik di proposal usaha dari data empat bulan, sebutkan juga batas pasarnya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Melupakan konstanta C setelah mengintegralkan.',
+      kenapa: 'Nilai awalnya tidak bisa dimasukkan, jadi jawabannya hanya satu dari banyak kurva.',
+      benar: 'Tulis C langsung setelah mengintegralkan, lalu cari nilainya.'
+    },
+    {
+      salah: 'Menghitung sudut dengan `atan(y/x)`.',
+      kenapa: 'Dua arah yang berlawanan mendapat sudut yang sama, dan x = 0 menimbulkan galat.',
+      benar: 'Pakai `atan2(y, x)`.'
+    },
+    {
+      salah: 'Memakai langkah Euler yang besar supaya cepat.',
+      kenapa: 'Galatnya menumpuk, dan hasilnya bisa meledak.',
+      benar: 'Perkecil langkahnya sampai hasilnya tidak banyak berubah lagi.'
+    }
+  ],
+  analogi: `Berlayar tanpa GPS.
+
+Kamu hanya tahu posisi awal, arah, dan kecepatan sekarang. Setiap jam kamu mencatat perkiraan posisi baru. Kalau mencatat setiap sepuluh menit, hasilnya lebih tepat karena perubahan arusnya ikut terbaca. Itulah Euler. Dan catatan pelaut "arah 45 derajat, 12 mil" adalah koordinat kutub.`,
+  latihan: [
+    'Selesaikan dy/dt = −0,2 y dengan y(0) = 50. Kapan nilainya tinggal setengah?',
+    'Kopi 80 derajat berada di ruangan 20 derajat. Setelah 5 menit suhunya 60. Cari k, lalu suhunya setelah 15 menit.',
+    'Kerjakan tiga langkah Euler dengan tangan untuk dy/dt = y, y(0) = 1, h = 0,5. Bandingkan dengan e^1,5.',
+    'Ubah (−3, 3) ke koordinat kutub, dan (4, 210°) ke Kartesius.',
+    'Selesaikan dy/dx = x y dengan y(0) = 2.'
+  ]
+});

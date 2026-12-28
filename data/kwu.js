@@ -2943,3 +2943,240 @@ Di BMC, yang berubah hanya dua kotak: segmen pelanggan dan saluran. Produk, sapi
     'Tulis pitch 60 detik, rekam, lalu hapus semua kata sifatnya. Apa yang tersisa?'
   ]
 });
+
+TOPICS.push({
+  id: 'kwu-pembiayaan',
+  judul: 'Mencari Modal: Uang Sendiri, Pinjaman & Investor',
+  kategori: 'kwu',
+  tag: [
+    'pembiayaan',
+    'modal',
+    'bootstrapping',
+    'angel investor',
+    'modal ventura',
+    'crowdfunding',
+    'KUR',
+    'dilusi',
+    'valuasi',
+    'cicilan'
+  ],
+  ringkas: 'Dari mana modal bisa datang, apa yang kamu bayar untuk setiap jenisnya, dan cara menghitung cicilan serta dilusi.',
+  fungsi: `**Tidak ada modal yang gratis. Ada yang dibayar dengan bunga, ada yang dibayar dengan kepemilikan.**
+
+Terpakai di:
+
+- **Rencana bisnis** — bagian kebutuhan dana dan sumbernya
+- **Lomba dan inkubator** — pertanyaan "uangnya untuk apa?" pasti muncul
+- **Membuka usaha kecil** — memilih antara menabung dulu atau meminjam
+- **Membaca berita startup** — memahami arti "mendapat pendanaan"`,
+  feynman: {
+    inti: `Kamu ingin membuka kedai es teh dan kurang lima juta.
+
+- **Pecahkan celengan**. Tidak berutang kepada siapa pun, tetapi mulainya kecil.
+- **Pinjam**. Harus dikembalikan setiap bulan, laku atau tidak laku. Tetapi kedainya tetap milikmu.
+- **Ajak teman ikut punya**. Tidak ada cicilan. Tetapi keuntungannya dibagi, dan ia ikut memutuskan rasanya.
+- **Minta pelanggan membayar di muka**. Mereka dapat es teh gratis nanti, dan kamu tahu bahwa mereka memang mau.
+
+Tidak ada yang selalu benar. Yang penting, kamu tahu **apa yang kamu berikan** sebagai gantinya.`,
+    istilah: [
+      {
+        awam: 'memecahkan celengan',
+        teknis: 'bootstrapping'
+      },
+      {
+        awam: 'meminjam',
+        teknis: 'pembiayaan utang'
+      },
+      {
+        awam: 'mengajak teman ikut punya',
+        teknis: 'pembiayaan ekuitas'
+      },
+      {
+        awam: 'bagianmu mengecil',
+        teknis: 'dilusi'
+      },
+      {
+        awam: 'pelanggan membayar di muka',
+        teknis: 'crowdfunding berbasis imbalan atau pra-pesan'
+      }
+    ],
+    uji: [
+      'Kenapa pinjaman berbahaya untuk usaha yang pendapatannya belum menentu?',
+      'Kenapa kebanyakan usaha kecil tidak cocok dengan modal ventura?',
+      'Kalau bagianmu turun dari 100 menjadi 80 persen, apakah kamu pasti rugi?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung kebutuhan dana, cicilan, dan dilusi, lalu memilih sumber yang sesuai.',
+    alat: [
+      'Rencana usaha sederhana',
+      'Kertas dan kalkulator'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung kebutuhannya',
+        isi: 'Alat, bahan awal, dan biaya hidup usaha selama beberapa bulan pertama.'
+      },
+      {
+        judul: 'Kurangi',
+        isi: 'Mana yang bisa disewa, dipinjam, atau ditunda?'
+      },
+      {
+        judul: 'Hitung kemampuan membayar',
+        isi: 'Berapa sisa uang per bulan pada penjualan yang **sepi**?'
+      },
+      {
+        judul: 'Bandingkan sumbernya',
+        isi: 'Cicilan untuk utang, persentase untuk ekuitas.'
+      },
+      {
+        judul: 'Tulis penggunaannya',
+        isi: 'Setiap rupiah punya tujuan dan tenggat.'
+      }
+    ],
+    cek: [
+      'Cicilan tetap terbayar pada bulan yang sepi',
+      'Kamu tahu persentase kepemilikanmu setelah dana masuk'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Sumber dana**
+
+| Sumber | Yang dibayar | Cocok untuk |
+|---|---|---|
+| Tabungan sendiri (bootstrapping) | pertumbuhan lebih lambat | hampir semua usaha di awal |
+| Keluarga dan teman | hubungan baik, kalau tidak jelas perjanjiannya | jumlah kecil |
+| Hibah dan lomba | waktu dan laporan | mahasiswa, riset |
+| Pinjaman, termasuk KUR | bunga dan cicilan tetap | usaha yang sudah berjalan |
+| Angel investor | sebagian kepemilikan | gagasan awal yang bisa tumbuh cepat |
+| Modal ventura | kepemilikan dan suara dalam keputusan | usaha dengan pasar sangat besar |
+| Crowdfunding | imbalan, atau saham lewat platform berizin | produk yang mudah diceritakan |
+
+**KUR** (Kredit Usaha Rakyat) adalah pinjaman untuk UMKM yang bunganya disubsidi pemerintah. Plafon dan bunganya diatur ulang secara berkala, jadi periksa angka terbaru di bank penyalur atau situs resmi pemerintah.
+
+**Urun dana saham** (*securities crowdfunding*) di Indonesia harus lewat penyelenggara yang berizin OJK. Menawarkan saham ke umum lewat media sosial tanpa izin adalah pelanggaran.
+
+**Cicilan tetap**
+
+cicilan = P × i / (1 − (1 + i)^−n), dengan i bunga per bulan dan n banyaknya bulan
+
+**Valuasi dan dilusi**
+
+- **Pre-money**: nilai usaha sebelum dana masuk
+- **Post-money** = pre-money + dana
+- **Bagian investor** = dana / post-money
+
+Contoh: pre-money 400 juta, dana 100 juta. Post-money 500 juta, jadi investor memegang **20 persen**.
+
+**Yang sering ditanyakan pemberi dana**
+
+1. Masalah apa yang diselesaikan, dan siapa yang sudah membayar?
+2. Uangnya untuk apa saja?
+3. Kapan dana itu habis, dan apa yang sudah tercapai saat itu?`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def cicilan(P, bunga_tahun, bulan):
+    i = bunga_tahun / 12
+    return P * i / (1 - (1 + i) ** -bulan)
+
+for bunga in (0.06, 0.12, 0.24):
+    c = cicilan(20_000_000, bunga, 24)
+    print(f"bunga {bunga:.0%} per tahun: {c:>10,.0f} per bulan, total bunga {c * 24 - 20_000_000:>10,.0f}")`,
+      penjelasan: `Pinjamannya sama, 20 juta selama 24 bulan. Selisih bunganya menentukan berapa banyak yang kamu bayar di luar pokok.
+
+Tanyakan selalu apakah bunganya **efektif** atau **flat**. Bunga flat dihitung dari pokok awal terus-menerus, jadi untuk angka yang sama ia lebih mahal.`
+    },
+    {
+      bahasa: 'python',
+      kode: `pendiri = 1.0
+for nama, pre, dana in (("angel", 400, 100), ("ventura", 1600, 400), ("lanjutan", 7500, 2500)):
+    bagian = dana / (pre + dana)
+    pendiri *= 1 - bagian
+    print(f"{nama:<9} investor baru {bagian:.0%}, pendiri {pendiri:.1%}, nilainya {pendiri * (pre + dana):,.0f} juta")`,
+      penjelasan: `Persentase pendiri turun terus, tetapi nilai bagiannya naik. Potongan yang lebih kecil dari kue yang jauh lebih besar.
+
+Itu hanya benar kalau **valuasinya sungguh naik**. Kalau dana masuk pada valuasi yang turun, kamu rugi dua kali.`
+    }
+  ],
+  kode: {
+    python: String.raw`def cicilan(P, bunga_tahun, bulan):
+    i = bunga_tahun / 12
+    return P * i / (1 - (1 + i) ** -bulan)
+
+BUTUH = {"alat": 9_000_000, "bahan awal": 2_000_000, "sewa 3 bulan": 4_500_000, "cadangan": 2_500_000}   # kedai rekaan
+total = sum(BUTUH.values())
+print(f"Kebutuhan dana: {total:,}")
+
+SISA = {"sepi": 700_000, "biasa": 1_800_000, "ramai": 3_200_000}    # sisa kas per bulan sebelum cicilan
+print("\nPinjam semuanya, bunga 6% efektif")
+for n in (12, 24, 36):
+    c = cicilan(total, 0.06, n)
+    ket = ", ".join(f"{k} {'aman' if s >= c else 'KURANG'}" for k, s in SISA.items())
+    print(f"  {n} bulan: {c:>9,.0f} per bulan -> {ket}")
+
+print("\nPinjam hanya untuk alat, sisanya tabungan")
+c = cicilan(BUTUH["alat"], 0.06, 24)
+print(f"  24 bulan: {c:,.0f} per bulan -> sepi {'aman' if SISA['sepi'] >= c else 'KURANG'}")
+
+print("\nAtau menjual 30% kepemilikan, tanpa cicilan (dihitung pada bulan biasa)")
+for tahun in (1, 2, 5):
+    dibagi = 0.3 * SISA["biasa"] * 12 * tahun
+    print(f"  setelah {tahun} tahun, yang dibagikan: {dibagi:>12,.0f}")
+print(f"  bunga pinjaman 24 bulan sebagai pembanding: {cicilan(total, 0.06, 24) * 24 - total:,.0f}")`
+  },
+  output: `Kebutuhan dana: 18,000,000
+
+Pinjam semuanya, bunga 6% efektif
+  12 bulan: 1,549,196 per bulan -> sepi KURANG, biasa aman, ramai aman
+  24 bulan:   797,771 per bulan -> sepi KURANG, biasa aman, ramai aman
+  36 bulan:   547,595 per bulan -> sepi aman, biasa aman, ramai aman
+
+Pinjam hanya untuk alat, sisanya tabungan
+  24 bulan: 398,885 per bulan -> sepi aman
+
+Atau menjual 30% kepemilikan, tanpa cicilan (dihitung pada bulan biasa)
+  setelah 1 tahun, yang dibagikan:    6,480,000
+  setelah 2 tahun, yang dibagikan:   12,960,000
+  setelah 5 tahun, yang dibagikan:   32,400,000
+  bunga pinjaman 24 bulan sebagai pembanding: 1,146,504`,
+  proyek: [
+    {
+      nama: 'Yang kelihatan gratis ternyata paling mahal (percobaan untuk catatan ini)',
+      isi: `Kedai di contoh kode rekaan dan butuh 18 juta. Kalau semuanya dipinjam 24 bulan, cicilannya tidak terbayar pada bulan **sepi**. Kalau yang dipinjam hanya untuk alat, aman.
+
+Menjual 30 persen kepemilikan tidak punya cicilan, jadi terasa paling ringan. Tetapi setelah lima tahun, keuntungan yang dibagikan sudah **32,4 juta**, jauh di atas bunga pinjamannya yang sekitar 1,1 juta. Sebagai gantinya, investor ikut menanggung rugi kalau kedainya tutup, sedangkan bank tidak.
+
+Jadi pertanyaannya bukan mana yang murah, tetapi **siapa yang menanggung risikonya**.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Meminjam untuk menutup kerugian bulanan.',
+      kenapa: 'Kerugiannya tetap ada, dan sekarang ditambah cicilan.',
+      benar: 'Perbaiki dulu untung per produknya. Pinjam untuk sesuatu yang menghasilkan.'
+    },
+    {
+      salah: 'Membagi kepemilikan sama rata tanpa perjanjian.',
+      kenapa: 'Kalau satu orang berhenti di bulan ketiga, ia tetap memegang bagiannya.',
+      benar: 'Tulis perjanjiannya, dengan kepemilikan yang diperoleh bertahap (*vesting*).'
+    },
+    {
+      salah: 'Mencampur uang usaha dan uang pribadi.',
+      kenapa: 'Kamu tidak tahu apakah usahanya untung, dan pemberi dana tidak bisa memeriksa.',
+      benar: 'Pisahkan rekeningnya sejak hari pertama.'
+    }
+  ],
+  analogi: `Menumpang menyeberang sungai.
+
+Berenang sendiri: lambat, tetapi bebas. Menyewa perahu: cepat, dan sewanya tetap dibayar walaupun kamu tidak jadi ke pasar. Ikut kapal orang lain: tidak bayar, tetapi kaptennya ikut menentukan arah.
+
+Sebelum memilih, ukur dulu **lebar sungainya**. Banyak sungai yang ternyata bisa diseberangi dengan berjalan kaki.`,
+  latihan: [
+    'Hitung cicilan untuk pinjaman 12 juta, bunga 12 persen efektif per tahun, selama 12 bulan.',
+    'Pre-money 900 juta dan dana masuk 300 juta. Berapa persen bagian investor? Kalau pendiri tadinya 100 persen, berapa sisanya?',
+    'Sebutkan sumber dana yang paling cocok untuk: jasa fotokopi, aplikasi yang ingin dipakai se-Indonesia, prototipe alat riset, dan produksi kaus angkatan.',
+    'Buat daftar kebutuhan dana untuk satu gagasan usahamu, lalu pangkas separuhnya. Apa yang ditunda?',
+    'Dua orang teman mendirikan usaha 50 banding 50. Tulis lima hal yang perlu disepakati sebelum mulai.'
+  ]
+});

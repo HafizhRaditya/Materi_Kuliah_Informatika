@@ -1969,3 +1969,252 @@ Perpustakaan tanpa katalog tetap punya semua buku itu. Hanya saja tidak ada yang
     'Kapan karantina lebih baik daripada menolak seluruh muatan, dan sebaliknya?'
   ]
 });
+
+TOPICS.push({
+  id: 'dw-administrasi',
+  judul: 'Administrasi Gudang Data: Cadangan, Replikasi & Pemantauan',
+  kategori: 'dw',
+  tag: [
+    'administrasi data warehouse',
+    'cadangan',
+    'RPO',
+    'RTO',
+    'replikasi',
+    'pemantauan',
+    'kesegaran data',
+    'hak akses',
+    'partisi',
+    'retensi',
+    'CDC'
+  ],
+  ringkas: 'Menjaga gudang data tetap segar, aman, dan bisa dipulihkan setelah hari peluncurannya lewat.',
+  fungsi: `**Membangun gudang data butuh beberapa bulan. Merawatnya butuh bertahun-tahun, dan di situlah kebanyakan orang berhenti percaya.**
+
+Terpakai di:
+
+- **Laporan pagi** — sudah berisi data kemarin, atau masih yang lusa?
+- **Pemulihan** — tabel terhapus pukul 10, kapan bisa kembali?
+- **Biaya** — data lima tahun yang tidak pernah dibuka
+- **Hak akses** — siapa boleh melihat gaji?`,
+  feynman: {
+    inti: `Bayangkan perpustakaan yang sudah jadi dan penuh buku.
+
+Setiap malam ada kiriman buku baru. Harus ada yang **memeriksa** kirimannya datang. Buku penting punya **fotokopi** di gedung lain, supaya kalau kebakaran tidak hilang. Kalau pengunjungnya ramai, dibuka **cabang** dengan isi yang sama. Buku yang tidak pernah dibuka dipindah ke **gudang belakang**. Dan ada ruangan yang hanya boleh dimasuki orang tertentu.
+
+Fotokopi dan cabang kelihatannya sama. Bedanya: kalau seseorang merobek halaman di perpustakaan utama, cabang ikut **merobek halamannya**. Fotokopi tidak.`,
+    istilah: [
+      {
+        awam: 'kiriman setiap malam',
+        teknis: 'muatan ETL'
+      },
+      {
+        awam: 'fotokopi di gedung lain',
+        teknis: 'cadangan (backup)'
+      },
+      {
+        awam: 'cabang dengan isi yang sama',
+        teknis: 'replika'
+      },
+      {
+        awam: 'gudang belakang',
+        teknis: 'arsip dan retensi'
+      },
+      {
+        awam: 'paling lama berapa data boleh hilang',
+        teknis: 'RPO'
+      },
+      {
+        awam: 'paling lama berapa boleh mati',
+        teknis: 'RTO'
+      }
+    ],
+    uji: [
+      'Kenapa replika tidak bisa menggantikan cadangan?',
+      'Kenapa ETL yang "berhasil" tetap bisa memberi laporan yang salah?',
+      'Apa yang menentukan seberapa sering cadangan dibuat?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menentukan jadwal cadangan dari RPO dan RTO, memilih cara replikasi, dan menulis pemeriksaan kesegaran data.',
+    alat: [
+      'Satu basis data kecil',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tanyakan RPO dan RTO',
+        isi: 'Kepada pemilik laporannya, bukan kepada admin.'
+      },
+      {
+        judul: 'Susun jadwal cadangannya',
+        isi: 'Penuh, lalu tambahan di antaranya.'
+      },
+      {
+        judul: 'Pulihkan',
+        isi: 'Ke mesin lain. Catat berapa lama.'
+      },
+      {
+        judul: 'Pasang pemeriksaan',
+        isi: 'Kapan terakhir dimuat, dan berapa barisnya.'
+      },
+      {
+        judul: 'Atur hak aksesnya',
+        isi: 'Per peran, bukan per orang.'
+      }
+    ],
+    cek: [
+      'Cadangannya pernah benar-benar dipulihkan',
+      'Ada peringatan sebelum pengguna yang menemukan masalahnya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Cadangan**
+
+| Jenis | Isinya | Waktu memulihkan |
+|---|---|---|
+| Penuh | semuanya | satu langkah |
+| Diferensial | perubahan sejak cadangan **penuh** terakhir | penuh + satu |
+| Inkremental | perubahan sejak cadangan **apa pun** yang terakhir | penuh + semua sesudahnya |
+
+- **RPO**: paling banyak berapa lama data yang boleh hilang. Menentukan **seberapa sering** dicadangkan.
+- **RTO**: paling lama berapa sistem boleh mati. Menentukan **cara** memulihkannya.
+- **Aturan 3-2-1**: tiga salinan, dua media berbeda, satu di tempat lain.
+
+Gudang data punya keuntungan: sebagian isinya bisa dimuat ulang dari sumbernya. Tetapi riwayat di sumber sering sudah ditimpa, jadi jangan mengandalkan itu untuk tabel fakta lama dan dimensi SCD tipe 2.
+
+**Replikasi**
+
+| Cara | Kelebihan | Kekurangan |
+|---|---|---|
+| Sinkron | tidak ada data hilang | setiap tulis menunggu replika |
+| Asinkron | cepat | replika sedikit tertinggal |
+| Snapshot berkala | sederhana | tertinggal sampai jadwal berikutnya |
+| CDC (dari log perubahan) | hampir seketika, ringan di sumber | lebih rumit dirawat |
+
+Replika dipakai supaya kueri laporan yang berat tidak mengganggu pemuatan, atau untuk berpindah saat mesin utama mati.
+
+**Yang dipantau**
+
+| Pertanyaan | Ukuran |
+|---|---|
+| Datanya segar? | waktu muatan terakhir |
+| Jumlahnya wajar? | baris hari ini dibanding biasanya |
+| Isinya sah? | persentase kosong, kunci yang tidak ditemukan |
+| Cukup cepat? | persentil ke-95 waktu kueri |
+| Masih muat? | pertumbuhan ruang per bulan |
+
+**Retensi**: buang atau arsipkan per **partisi**. Melepas satu partisi hampir seketika, sedangkan DELETE jutaan baris lama dan memenuhi log.
+
+**Hak akses**: beri lewat peran, batasi kolom sensitif, dan sembunyikan identitas orang kalau laporannya hanya butuh jumlah.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def pulihkan(hari_rusak, jenis):          # penuh setiap Minggu (hari 0), sisanya tiap malam
+    if jenis == "penuh saja": return ["penuh-0"], hari_rusak
+    if hari_rusak <= 1: return ["penuh-0"], hari_rusak
+    malam = range(1, hari_rusak)
+    return ["penuh-0"] + ([f"dif-{malam[-1]}"] if jenis == "diferensial" else [f"ink-{h}" for h in malam]), 1
+
+for j in ("penuh saja", "diferensial", "inkremental"):
+    berkas, hilang = pulihkan(5, j)
+    print(f"{j:<12} rusak hari 5: pulihkan {berkas}, hilang paling banyak {hilang} hari")`,
+      penjelasan: 'Inkremental paling hemat ruang, tetapi kalau **satu** berkas di tengahnya rusak, sesudahnya tidak bisa dipakai. Diferensial lebih besar, tetapi hanya butuh dua berkas.'
+    },
+    {
+      bahasa: 'python',
+      kode: `from statistics import mean, stdev
+
+lalu = [10210, 9980, 10340, 10105, 9890, 10260, 10150]
+def nilai(baris):
+    z = (baris - mean(lalu)) / stdev(lalu)
+    return f"{baris:>6} baris, z = {z:>6.1f}  {'wajar' if abs(z) <= 3 else 'PERIKSA'}"
+
+for b in (10050, 5030, 20300): print(nilai(b))`,
+      penjelasan: `Baris kedua adalah muatan yang berhenti di tengah. Baris ketiga adalah muatan yang berjalan **dua kali**. Keduanya selesai tanpa pesan galat, dan keduanya akan muncul di laporan direktur.
+
+Bandingkan dengan hari yang sama di minggu-minggu sebelumnya kalau usahanya ramai di akhir pekan.`
+    }
+  ],
+  kode: {
+    python: `import sqlite3
+from datetime import datetime, timedelta
+
+SEKARANG = datetime(2026, 3, 10, 7, 0)
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE muatan(tabel TEXT, selesai TEXT, baris INT);
+CREATE TABLE fakta(tgl TEXT, produk INT, nilai INT);
+CREATE TABLE produk(id INT PRIMARY KEY, nama TEXT);
+INSERT INTO produk VALUES (1,'teh'),(2,'kopi');
+""")
+for tabel, jam, n in (("fakta", 4, 5000), ("produk", 5, 2), ("pelanggan", 53, 800)):
+    db.execute("INSERT INTO muatan VALUES (?,?,?)", (tabel, (SEKARANG - timedelta(hours=jam)).isoformat(), n))
+db.executemany("INSERT INTO fakta VALUES (?,?,?)", [("2026-03-09", 1 + (i % 50 == 0) * 8 + i % 2 * (i % 50 != 0), None if i % 100 == 0 else 10) for i in range(5000)])
+
+print("1. Kesegaran (batas 26 jam)")
+for tabel, selesai in db.execute("SELECT tabel, MAX(selesai) FROM muatan GROUP BY tabel"):
+    umur = (SEKARANG - datetime.fromisoformat(selesai)).total_seconds() / 3600
+    print(f"   {tabel:<10} {umur:>4.0f} jam  {'segar' if umur <= 26 else 'BASI'}")
+
+print("2. Isi")
+kosong, = db.execute("SELECT 100.0 * SUM(nilai IS NULL) / COUNT(*) FROM fakta").fetchone()
+yatim, = db.execute("SELECT COUNT(*) FROM fakta f LEFT JOIN produk p ON p.id = f.produk WHERE p.id IS NULL").fetchone()
+print(f"   nilai kosong {kosong:.1f}%, baris tanpa produk {yatim}")
+
+print("3. Replika bukan cadangan")
+utama = {"jan": 100, "feb": 120, "mar": 90}
+cadangan = dict(utama)                    # dibuat semalam
+replika = dict(utama)
+del utama["feb"]                          # salah hapus pada pukul 10
+replika = dict(utama)                     # replika mengikuti beberapa detik kemudian
+print("   replika :", replika)
+print("   cadangan:", cadangan)
+db.close()`
+  },
+  output: `1. Kesegaran (batas 26 jam)
+   fakta         4 jam  segar
+   pelanggan    53 jam  BASI
+   produk        5 jam  segar
+2. Isi
+   nilai kosong 1.0%, baris tanpa produk 100
+3. Replika bukan cadangan
+   replika : {'jan': 100, 'mar': 90}
+   cadangan: {'jan': 100, 'feb': 120, 'mar': 90}`,
+  proyek: [
+    {
+      nama: 'Laporan yang cantik dari data dua hari lalu (percobaan untuk catatan ini)',
+      isi: `Di contoh kode, tabel pelanggan terakhir dimuat **53 jam** yang lalu. Dasbornya tetap terbuka, grafiknya tetap muncul, dan tidak ada yang tahu. Pemeriksaan kesegaran menangkapnya dalam satu kueri.
+
+Pemeriksaan kedua menemukan **100 baris** penjualan yang produknya tidak dikenal. Kalau laporannya memakai INNER JOIN, 100 baris itu hilang begitu saja dan totalnya lebih kecil daripada kenyataan.
+
+Karena itu, tampilkan "data per tanggal ..." di setiap laporan. Satu baris kecil itu mencegah banyak keputusan yang salah.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap replika sebagai cadangan.',
+      kenapa: 'Penghapusan yang salah ikut disalin dalam hitungan detik.',
+      benar: 'Punya keduanya: replika untuk tetap hidup, cadangan untuk kembali ke masa lalu.'
+    },
+    {
+      salah: 'Tidak pernah mencoba memulihkan cadangan.',
+      kenapa: 'Baru ketahuan rusak pada hari dibutuhkan.',
+      benar: 'Jadwalkan latihan pemulihan, dan catat lamanya sebagai bukti RTO.'
+    },
+    {
+      salah: 'Hanya memantau apakah ETL-nya selesai.',
+      kenapa: 'Selesai dengan setengah data juga disebut selesai.',
+      benar: 'Pantau jumlah baris, kesegaran, dan isinya.'
+    }
+  ],
+  analogi: `Merawat kebun, bukan membangunnya.
+
+Hari menanam ada fotonya. Hari-hari sesudahnya tidak. Tetapi kebun yang tidak disiram dua minggu tidak akan ditolong oleh foto itu. **Pemantauan** adalah berkeliling setiap pagi. **Cadangan** adalah benih yang disimpan di rumah. **Retensi** adalah memangkas supaya yang hidup mendapat tempat.`,
+  latihan: [
+    'RPO 4 jam dan RTO 1 jam. Seberapa sering cadangan dibuat, dan apa yang harus dibuktikan?',
+    'Cadangan penuh setiap Minggu dan inkremental tiap malam. Basis data rusak Kamis siang. Berkas apa saja yang dibutuhkan, dan data mana yang hilang?',
+    'Pilih replikasi sinkron atau asinkron untuk: laporan penjualan bulanan, dan saldo rekening di dua kota. Beri alasannya.',
+    'Tulis kueri yang mencari baris fakta tanpa pasangan di tabel dimensi pelanggan.',
+    'Susun lima pemeriksaan harian untuk gudang data perpustakaan, lengkap dengan batas peringatannya.'
+  ]
+});

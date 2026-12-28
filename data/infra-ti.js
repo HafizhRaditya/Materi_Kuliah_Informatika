@@ -1810,3 +1810,238 @@ dijalankan kedua kali: tidak ada perubahan (idempoten)`,
     'Kembangkan contoh rencana supaya menolak menghapus basis data tanpa persetujuan.'
   ]
 });
+
+TOPICS.push({
+  id: 'infra-jaringan-perusahaan',
+  judul: 'Jaringan Perusahaan & Perancangan Top-Down',
+  kategori: 'infra-ti',
+  tag: [
+    'jaringan perusahaan',
+    'top-down',
+    'core',
+    'distribution',
+    'access',
+    'hierarki',
+    'redundansi',
+    'kebutuhan bandwidth',
+    'PPDIOO',
+    'oversubscription',
+    'VLAN'
+  ],
+  ringkas: 'Merancang jaringan mulai dari kebutuhan orangnya, bukan dari katalog perangkat, lalu menghitung lebar jalur dan cadangannya.',
+  fungsi: `**Membeli switch dulu baru memikirkan kebutuhannya sama seperti membeli sepatu untuk orang yang belum diukur kakinya.**
+
+Terpakai di:
+
+- **Kantor, kampus, dan rumah sakit** — ratusan perangkat yang harus tetap terhubung
+- **Lab komputer** — kenapa lambat saat semua mengunduh bersamaan
+- **Tugas perancangan jaringan** — susunan laporannya mengikuti langkah di sini
+- **Proposal** — setiap perangkat punya alasan yang bisa ditelusuri`,
+  feynman: {
+    inti: `Bayangkan membangun jalan untuk sebuah kota.
+
+Cara yang salah: membeli aspal banyak-banyak, lalu mencari tempat menuangnya. Cara yang benar: tanyakan dulu siapa yang pergi ke mana, kapan ramainya, dan jalan mana yang tidak boleh putus. Baru gambar petanya.
+
+Kotanya punya tiga jenis jalan. **Gang** di depan rumah. **Jalan raya** yang mengumpulkan gang-gang. Dan **jalan tol** yang menghubungkan jalan-jalan raya. Kalau setiap gang langsung tersambung ke tol, tolnya macet dan tidak ada yang bisa mengatur.`,
+    istilah: [
+      {
+        awam: 'gang di depan rumah',
+        teknis: 'lapisan akses (access)'
+      },
+      {
+        awam: 'jalan raya pengumpul',
+        teknis: 'lapisan distribusi (distribution)'
+      },
+      {
+        awam: 'jalan tol',
+        teknis: 'lapisan inti (core)'
+      },
+      {
+        awam: 'bertanya dulu, baru membangun',
+        teknis: 'perancangan top-down'
+      },
+      {
+        awam: 'jalan cadangan',
+        teknis: 'redundansi'
+      },
+      {
+        awam: 'banyak gang berbagi satu jalan raya',
+        teknis: 'oversubscription'
+      }
+    ],
+    uji: [
+      'Kenapa rancangan dimulai dari aplikasi, bukan dari perangkat?',
+      'Apa yang sebaiknya tidak dikerjakan di lapisan inti?',
+      'Kenapa dua kabel lewat jalur yang sama bukan redundansi yang sesungguhnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengubah kebutuhan sebuah kantor menjadi rancangan tiga lapis beserta hitungan bandwidth dan ketersediaannya.',
+    alat: [
+      'Denah gedung, boleh gambar sendiri',
+      'Kertas dan kalkulator',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Wawancarai',
+        isi: 'Aplikasi apa yang dipakai, berapa orang, dan apa akibatnya kalau mati satu jam?'
+      },
+      {
+        judul: 'Hitung lalu lintasnya',
+        isi: 'Pengguna × pemakaian × yang aktif bersamaan.'
+      },
+      {
+        judul: 'Rancang logisnya',
+        isi: 'Pembagian VLAN, alamat IP, dan topologi. Belum ada merek apa pun.'
+      },
+      {
+        judul: 'Rancang fisiknya',
+        isi: 'Baru pilih perangkat, kabel, dan letaknya.'
+      },
+      {
+        judul: 'Uji',
+        isi: 'Matikan satu jalur. Apakah tetap jalan?'
+      }
+    ],
+    cek: [
+      'Setiap perangkat bisa ditelusuri ke satu kebutuhan',
+      'Ada rencana untuk pertumbuhan beberapa tahun ke depan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Top-down dan bottom-up**
+
+| | Top-down | Bottom-up |
+|---|---|---|
+| Mulai dari | tujuan bisnis dan aplikasi | perangkat dan kabel yang ada |
+| Kelebihan | sesuai kebutuhan, mudah dipertanggungjawabkan | cepat |
+| Risiko | butuh waktu menggali kebutuhan | dirombak ulang ketika kebutuhannya terlihat |
+
+**Tahapannya**
+
+1. **Analisis kebutuhan**: tujuan, batasan, aplikasi, lalu lintas sekarang
+2. **Rancangan logis**: topologi, pengalamatan, VLAN, perutean, keamanan
+3. **Rancangan fisik**: perangkat, media, penyedia internet
+4. **Uji, optimasi, dan dokumentasi**
+
+Siklus hidupnya sering diringkas menjadi **PPDIOO**: *prepare, plan, design, implement, operate, optimize*. Setelah optimize, siklusnya kembali ke awal.
+
+**Model tiga lapis**
+
+| Lapisan | Tugas | Yang dihindari |
+|---|---|---|
+| Access | menyambungkan pengguna, VLAN, keamanan port | menghubungkan antargedung |
+| Distribution | perutean antar-VLAN, aturan akses, meringkas rute | menyambungkan pengguna langsung |
+| Core | meneruskan data secepat mungkin | aturan yang rumit |
+
+Kantor kecil biasanya menggabungkan inti dan distribusi. Namanya **collapsed core**.
+
+**Hitungan yang dibutuhkan**
+
+- **Kebutuhan bandwidth** = pengguna × Mbps per pengguna × persentase aktif bersamaan
+- **Oversubscription** = jumlah kapasitas port pengguna / kapasitas uplink. Patokan yang sering dipakai sekitar 20 : 1 untuk akses ke distribusi, dan 4 : 1 untuk distribusi ke inti.
+- **Ketersediaan seri** = dikalikan. **Paralel** = 1 − perkalian peluang matinya.
+
+**Bagian jaringan perusahaan**: jaringan kampus atau gedung, pusat data, sambungan cabang (WAN atau VPN), akses jarak jauh, tepi internet dengan firewall dan DMZ, serta jaringan nirkabel.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def oversubscription(port, mbps, uplink, uplink_mbps): return port * mbps / (uplink * uplink_mbps)
+
+for nama, a in (("48 port 1G, uplink 1x1G ", (48, 1000, 1, 1000)), ("48 port 1G, uplink 2x1G ", (48, 1000, 2, 1000)), ("48 port 1G, uplink 1x10G", (48, 1000, 1, 10000))):
+    r = oversubscription(*a)
+    print(f"{nama}  {r:>4.1f} : 1  {'wajar' if r <= 20 else 'terlalu sempit'}")`,
+      penjelasan: 'Rasio 48 : 1 tidak langsung bermasalah, karena jarang semua orang memakai penuh bersamaan. Tetapi di lab komputer, tiga puluh orang mengunduh berkas yang sama pada menit yang sama adalah hal **biasa**. Sesuaikan patokannya dengan perilaku penggunanya.'
+    },
+    {
+      bahasa: 'python',
+      kode: `def seri(*a):
+    h = 1
+    for x in a: h *= x
+    return h
+def paralel(*a): return 1 - seri(*(1 - x for x in a))
+def jam(a): return (1 - a) * 8760
+
+satu = seri(0.999, 0.998, 0.995)
+dua = seri(0.999, 0.998, paralel(0.995, 0.99))
+print(f"satu ISP: {satu:.4%}, mati {jam(satu):.0f} jam per tahun")
+print(f"dua ISP : {dua:.4%}, mati {jam(dua):.0f} jam per tahun")`,
+      penjelasan: `Menambah ISP kedua yang **lebih buruk** pun memotong waktu matinya lebih dari setengah. Sesudah itu, titik terlemahnya berpindah ke switch dan router yang masih tunggal.
+
+Hitungan paralel menganggap keduanya mati sendiri-sendiri. Kalau kedua kabelnya berada di satu tiang yang sama, anggapan itu tidak berlaku.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import ceil
+
+KANTOR = [   # (bagian, orang, Mbps per orang saat aktif, aktif bersamaan) rekaan
+    ("Layanan pelanggan", 60, 2.0, 0.9), ("Keuangan", 25, 1.0, 0.6),
+    ("Desain", 20, 15.0, 0.5), ("Tamu Wi-Fi", 80, 3.0, 0.3),
+]
+TUMBUH = 1.2 ** 3                 # naik 20 persen per tahun selama 3 tahun
+
+print(f"{'bagian':<20}{'orang':>6}{'Mbps':>7}{'3 tahun':>9}  VLAN dan subnet")
+total, blok = 0, 0
+for i, (nama, n, mbps, aktif) in enumerate(KANTOR):
+    butuh = n * mbps * aktif
+    total += butuh
+    host = ceil(n * TUMBUH * 1.5) + 2           # ada HP dan telepon IP, ditambah alamat jaringan dan broadcast
+    bit = 0
+    while 2 ** bit < host: bit += 1
+    mulai = ceil(blok / 2 ** bit) * 2 ** bit
+    blok = mulai + 2 ** bit
+    print(f"{nama:<20}{n:>6}{butuh:>7.0f}{butuh * TUMBUH:>9.0f}  {10 * (i + 1)}, 10.20.{mulai // 256}.{mulai % 256}/{32 - bit}")
+print(f"{'jumlah':<20}{sum(k[1] for k in KANTOR):>6}{total:>7.0f}{total * TUMBUH:>9.0f}")
+
+port = sum(ceil(n * TUMBUH) for nama, n, _, _ in KANTOR if "Wi-Fi" not in nama)
+print(f"\nport kabel tiga tahun lagi: {port}, switch 48 port: {ceil(port / 44)} (disisakan 4 port tiap switch)")
+print(f"internet yang disarankan: di atas {ceil(total * TUMBUH / 0.7 / 100) * 100} Mbps, supaya terpakai paling banyak 70 persen")`
+  },
+  output: `bagian               orang   Mbps  3 tahun  VLAN dan subnet
+Layanan pelanggan       60    108      187  10, 10.20.0.0/24
+Keuangan                25     15       26  20, 10.20.1.0/25
+Desain                  20    150      259  30, 10.20.1.128/26
+Tamu Wi-Fi              80     72      124  40, 10.20.2.0/24
+jumlah                 185    345      596
+
+port kabel tiga tahun lagi: 183, switch 48 port: 5 (disisakan 4 port tiap switch)
+internet yang disarankan: di atas 900 Mbps, supaya terpakai paling banyak 70 persen`,
+  proyek: [
+    {
+      nama: 'Yang paling sedikit orangnya, paling banyak pemakaiannya (percobaan untuk catatan ini)',
+      isi: `Kantor di contoh kode rekaan: 185 orang dalam empat bagian. Bagian Desain hanya 20 orang, tetapi kebutuhannya **150 Mbps**, lebih besar daripada Layanan Pelanggan yang 60 orang.
+
+Kalau perancangnya hanya menghitung kepala, Desain akan mendapat jalur paling kecil. Itulah kenapa langkah pertamanya bertanya **aplikasi apa** yang dipakai, bukan berapa orangnya.
+
+Setelah dihitung untuk tiga tahun, totalnya naik sekitar 1,7 kali. Kabel di dalam dinding sulit diganti, jadi yang dihitung untuk jangka panjang terutama kabelnya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memulai rancangan dari merek dan tipe perangkat.',
+      kenapa: 'Kebutuhannya jadi dipaksa mengikuti perangkat yang terlanjur dipilih.',
+      benar: 'Selesaikan rancangan logisnya dulu.'
+    },
+    {
+      salah: 'Menaruh aturan firewall yang panjang di lapisan inti.',
+      kenapa: 'Semua lalu lintas lewat situ, jadi semuanya ikut melambat.',
+      benar: 'Letakkan aturannya di distribusi atau tepi jaringan.'
+    },
+    {
+      salah: 'Memasang dua uplink ke switch distribusi yang sama, lalu menyebutnya aman.',
+      kenapa: 'Kalau switch itu mati, keduanya mati.',
+      benar: 'Sambungkan ke dua switch yang berbeda, dengan jalur dan listrik terpisah.'
+    }
+  ],
+  analogi: `Aliran darah.
+
+Jantung dan pembuluh besar hanya mengalirkan, secepat mungkin. Pembuluh sedang membagi ke bagian-bagian tubuh. Pembuluh halus menyentuh setiap sel. Tidak ada sel yang tersambung langsung ke jantung. Dan tubuh menyimpan jalur cadangan untuk organ yang tidak boleh kehilangan aliran barang semenit.`,
+  latihan: [
+    'Sebuah lab berisi 40 komputer, masing-masing 1 Gbps, dengan satu uplink 1 Gbps. Hitung rasionya dan sarankan perbaikannya.',
+    'Router 99,9% dan switch 99,5% tersusun seri. Hitung ketersediaannya dan jam mati per tahun. Bagaimana kalau switch-nya dua dan paralel?',
+    'Tulis sepuluh pertanyaan wawancara untuk merancang jaringan sebuah klinik.',
+    'Tentukan lapisan yang tepat untuk: keamanan port, perutean antar-VLAN, sambungan antargedung berkecepatan tinggi, dan VLAN tamu.',
+    'Rancang jaringan sekolah tiga lantai dengan 300 siswa: VLAN, subnet, jumlah switch, dan jalur cadangannya.'
+  ]
+});

@@ -3012,3 +3012,236 @@ Angka pada tabel PIECES di contoh kode adalah contoh, bukan hasil pengukuran di 
     'Mana yang berubah kalau aplikasimu pindah dari satu peladen ke tiga kontainer: diagram komponen, diagram deployment, atau keduanya?'
   ]
 });
+
+TOPICS.push({
+  id: 'ads-seleksi-sistem',
+  judul: 'Memilih Sistem: Buat, Beli & Penilaian Berbobot',
+  kategori: 'ads',
+  tag: [
+    'seleksi sistem',
+    'buat atau beli',
+    'RFP',
+    'penilaian berbobot',
+    'weighted scoring',
+    'vendor',
+    'uji bukti',
+    'kesenjangan',
+    'alternatif'
+  ],
+  ringkas: 'Membandingkan beberapa calon sistem dengan syarat wajib, bobot, dan uji coba, supaya pilihannya bisa dipertanggungjawabkan.',
+  fungsi: `**Setelah tahu apa yang dibutuhkan, masih ada pertanyaan: dibuat sendiri, atau pilih yang sudah ada? Dan yang mana?**
+
+Terpakai di:
+
+- **Bab analisis Tugas Akhir** — alasan memilih satu alternatif
+- **Kerja praktik** — instansi meminta perbandingan beberapa aplikasi
+- **Memilih teknologi** — framework, basis data, penyedia hosting
+- **Pengadaan** — dokumen permintaan penawaran kepada vendor`,
+  feynman: {
+    inti: `Kamu mau membeli sepatu untuk naik gunung.
+
+Pertama, coret yang **nomornya tidak ada**. Sebagus apa pun, tidak bisa dipakai. Lalu dari sisanya, tentukan yang penting: tidak licin sangat penting, warna tidak terlalu. Beri nilai, kalikan, jumlahkan. Lalu **coba dipakai jalan** sebelum membayar.
+
+Kebanyakan orang melakukannya terbalik. Jatuh cinta dulu pada satu sepatu, lalu mencari alasan.`,
+    istilah: [
+      {
+        awam: 'nomornya tidak ada',
+        teknis: 'syarat wajib tidak terpenuhi (gugur)'
+      },
+      {
+        awam: 'tidak licin lebih penting daripada warna',
+        teknis: 'bobot'
+      },
+      {
+        awam: 'mencoba berjalan',
+        teknis: 'uji bukti (proof of concept)'
+      },
+      {
+        awam: 'surat berisi kebutuhan untuk para penjual',
+        teknis: 'RFP'
+      },
+      {
+        awam: 'bagian yang tidak pas',
+        teknis: 'analisis kesenjangan (gap)'
+      }
+    ],
+    uji: [
+      'Kenapa syarat wajib tidak boleh dimasukkan ke perhitungan bobot?',
+      'Kenapa bobot harus ditetapkan sebelum melihat calon-calonnya?',
+      'Apa yang harus dilakukan kalau dua calon nilainya hampir sama?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun tabel penilaian yang jujur dan memeriksa apakah pemenangnya bertahan kalau bobotnya digeser.',
+    alat: [
+      'Daftar kebutuhan dari tahap analisis',
+      'Tiga calon sistem',
+      'Python 3 atau lembar kerja'
+    ],
+    langkah: [
+      {
+        judul: 'Pisahkan wajib dan tambahan',
+        isi: 'Yang wajib hanya dijawab ya atau tidak.'
+      },
+      {
+        judul: 'Tetapkan bobot bersama pemakai',
+        isi: 'Jumlahnya 100.'
+      },
+      {
+        judul: 'Gugurkan',
+        isi: 'Buang yang tidak memenuhi syarat wajib.'
+      },
+      {
+        judul: 'Nilai dengan bukti',
+        isi: 'Setiap angka punya catatan: dari demo, dokumen, atau uji coba.'
+      },
+      {
+        judul: 'Geser bobotnya',
+        isi: 'Kalau pemenangnya mudah berubah, jangan mengandalkan angkanya saja.'
+      },
+      {
+        judul: 'Uji dengan data sungguhan',
+        isi: 'Satu proses penuh, dikerjakan oleh calon pemakainya.'
+      }
+    ],
+    cek: [
+      'Bobot tertulis tanggalnya sebelum tanggal penilaian',
+      'Setiap nilai punya bukti'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Pilihan pengadaan**
+
+| Pilihan | Kelebihan | Kekurangan |
+|---|---|---|
+| Buat sendiri | pas dengan proses, kendali penuh | lama, perlu orang yang merawat |
+| Beli jadi | cepat, sudah teruji | proses kadang harus menyesuaikan |
+| Langganan (SaaS) | tanpa server sendiri | biaya terus berjalan, data di luar |
+| Sumber terbuka | bisa diubah, tanpa biaya lisensi | tetap butuh orang untuk memasang dan merawat |
+
+**Langkah seleksi**
+
+1. Kebutuhan disepakati
+2. Kumpulkan calon, buat daftar pendek
+3. Kirim **RFP** (*request for proposal*) bila melibatkan vendor
+4. Gugurkan dengan syarat wajib
+5. Nilai dengan bobot
+6. Uji bukti
+7. Periksa rujukan, kontrak, dan syarat keluarnya
+
+**RFI, RFP, RFQ**
+
+| Dokumen | Menanyakan |
+|---|---|
+| RFI | apa saja yang bisa kamu tawarkan? |
+| RFP | bagaimana kamu menyelesaikan masalah ini? |
+| RFQ | berapa harganya untuk barang yang sudah jelas ini? |
+
+**Penilaian berbobot**
+
+nilai akhir = Σ (bobot × nilai)
+
+Ini metode yang sama dengan **SAW** di Sistem Pendukung Keputusan, hanya lebih sederhana.
+
+**Uji kepekaan**: ubah bobotnya sedikit. Kalau pemenangnya tetap, keputusannya kokoh.
+
+**Analisis kesenjangan**: untuk setiap kebutuhan, catat apakah sistemnya *terpenuhi*, *perlu diatur*, *perlu dibuat tambahan*, atau *tidak bisa*. Yang ketiga sering menjadi biaya tersembunyi.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `calon = {"A": {"ekspor data": True, "bahasa Indonesia": True}, "B": {"ekspor data": False, "bahasa Indonesia": True}}
+for nama, syarat in calon.items():
+    gagal = [s for s, ok in syarat.items() if not ok]
+    print(nama, "lanjut dinilai" if not gagal else f"gugur: {', '.join(gagal)}")`,
+      penjelasan: 'Kalau "ekspor data" dimasukkan sebagai bobot 10 persen, calon B masih bisa menang berkat tampilan yang bagus. Beberapa tahun kemudian, datanya tidak bisa dibawa pindah.'
+    },
+    {
+      bahasa: 'python',
+      kode: `def nilai(n, b): return sum(x * w for x, w in zip(n, b))
+
+A, B = (5, 3, 3), (3, 5, 4)            # kemudahan, laporan, harga
+for bobot in ((0.5, 0.3, 0.2), (0.6, 0.2, 0.2), (0.4, 0.4, 0.2)):
+    a, b = nilai(A, bobot), nilai(B, bobot)
+    print(bobot, f"A {a:.1f}  B {b:.1f}", "-> menang", "A" if a > b else "B")`,
+      penjelasan: `Bobotnya hanya digeser sepuluh persen, dan pemenangnya berganti. Artinya data ini **belum cukup** untuk memutuskan.
+
+Yang dibutuhkan bukan angka desimal tambahan, tetapi uji coba bersama pemakai.`
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import product
+
+WAJIB = ["ekspor data", "hak akses per peran", "berjalan di HP"]
+BOBOT = {"kecocokan proses": 35, "kemudahan": 25, "biaya 5 tahun": 20, "dukungan": 10, "laporan": 10}
+CALON = {     # nama: (syarat wajib, nilai 1 sampai 5), semuanya rekaan
+    "Buat sendiri":   ([1, 1, 1], [5, 3, 2, 2, 4]),
+    "Paket Alfa":     ([1, 1, 1], [3, 4, 4, 4, 3]),
+    "Langganan Beta": ([1, 1, 0], [4, 5, 4, 5, 5]),
+    "Terbuka Gama":   ([1, 1, 1], [4, 3, 5, 3, 4]),
+}
+
+def skor(nilai, bobot): return sum(b * n for b, n in zip(bobot, nilai)) / sum(bobot)
+
+lolos = {}
+for nama, (w, n) in CALON.items():
+    gagal = [s for s, ok in zip(WAJIB, w) if not ok]
+    if gagal: print(f"{nama:<15} GUGUR, tidak {', '.join(gagal)} (nilainya seandainya lolos {skor(n, BOBOT.values()):.2f})")
+    else: lolos[nama] = n
+print()
+for nama, n in sorted(lolos.items(), key=lambda x: -skor(x[1], BOBOT.values())):
+    print(f"{nama:<15} {skor(n, BOBOT.values()):.2f}")
+
+menang = dict.fromkeys(lolos, 0)
+for geser in product((-10, 0, 10), repeat=len(BOBOT)):
+    b = [max(0, x + g) for x, g in zip(BOBOT.values(), geser)]
+    menang[max(lolos, key=lambda k: skor(lolos[k], b))] += 1
+total = sum(menang.values())
+print(f"\nBobot digeser dengan {total} cara:")
+for k, v in sorted(menang.items(), key=lambda x: -x[1]): print(f"  {k:<15} menang {v / total:.0%}")`
+  },
+  output: `Langganan Beta  GUGUR, tidak berjalan di HP (nilainya seandainya lolos 4.45)
+
+Terbuka Gama    3.85
+Paket Alfa      3.55
+Buat sendiri    3.50
+
+Bobot digeser dengan 243 cara:
+  Terbuka Gama    menang 80%
+  Buat sendiri    menang 11%
+  Paket Alfa      menang 9%`,
+  proyek: [
+    {
+      nama: 'Nilai tertinggi yang harus dibuang (percobaan untuk catatan ini)',
+      isi: `Keempat calon di contoh kode rekaan. Langganan Beta punya nilai paling tinggi, 4,45, tetapi tidak bisa dijalankan di HP, sedangkan petugasnya bekerja di lapangan. Jadi ia **gugur sebelum dinilai**.
+
+Dari yang tersisa, Terbuka Gama menang. Lalu bobotnya digeser dengan 243 cara, dan bagian terakhir keluaran menunjukkan seberapa sering ia tetap menang. Angka itu lebih meyakinkan daripada skor dua desimal, karena menjawab pertanyaan yang pasti muncul: "bagaimana kalau bobotnya beda?"`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menentukan bobot setelah melihat nilainya.',
+      kenapa: 'Bobotnya akan mengikuti calon yang sudah disukai.',
+      benar: 'Tetapkan dan tanda tangani bobotnya lebih dulu.'
+    },
+    {
+      salah: 'Menilai hanya dari demo penjual.',
+      kenapa: 'Demo memakai data yang rapi dan jalur yang pasti berhasil.',
+      benar: 'Minta dicoba dengan datamu sendiri, termasuk kasus yang aneh.'
+    },
+    {
+      salah: 'Menganggap sumber terbuka tidak berbiaya.',
+      kenapa: 'Memasang, melatih, mencadangkan, dan memperbarui tetap membutuhkan orang.',
+      benar: 'Hitung biaya totalnya, sama seperti calon lain.'
+    }
+  ],
+  analogi: `Menerima penyewa kos.
+
+Aturan "tidak merokok di kamar" adalah syarat wajib. Orang yang ramah dan rapi tetapi melanggarnya tetap tidak bisa diterima. Setelah itu barulah kamu menimbang: siapa yang akan menyewa lama, siapa yang bisa dihubungi. Dan satu bulan percobaan mengajarkan lebih banyak daripada wawancara satu jam.`,
+  latihan: [
+    'Tulis tiga syarat wajib dan lima kriteria berbobot untuk aplikasi perpustakaan sekolah.',
+    'Hitung nilai akhir untuk bobot 50, 30, 20 dengan nilai calon X (4, 3, 5) dan Y (3, 5, 4).',
+    'Dari soal sebelumnya, geser bobot menjadi 60, 20, 20. Apakah pemenangnya berubah? Apa artinya?',
+    'Susun kerangka RFP satu halaman untuk aplikasi antrean klinik.',
+    'Buat analisis kesenjangan untuk satu aplikasi gratis yang dicalonkan menjadi sistem kas organisasi mahasiswa.'
+  ]
+});

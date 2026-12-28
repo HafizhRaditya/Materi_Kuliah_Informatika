@@ -740,6 +740,9 @@
       judulTab = 'Glosarium';
       if (!GLOSARIUM.length) tungguIsi(judulTab, Muat.glosarium(), h);
       else elMain.innerHTML = halamanGlosarium();
+    } else if (h.indexOf('#/') === 0 && h !== '#/') {
+      judulTab = 'Halaman tidak ditemukan';
+      elMain.innerHTML = tidakAda(judulTab);
     } else {
       elMain.innerHTML = halamanBeranda();
     }

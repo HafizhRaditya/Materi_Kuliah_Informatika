@@ -1753,3 +1753,245 @@ Cara yang benar adalah memeriksa catatannya: **dari tamu yang punya janji resmi,
     'Audit satu model klasifikasi dari tugas Data Mining atau Kecerdasan Buatanmu: hitung tingkat lolos per kelas atau per kelompok dan tulis kartu model singkatnya.'
   ]
 });
+
+TOPICS.push({
+  id: 'he-profesi-ti',
+  judul: 'Kompetensi, Jenis Pekerjaan TI & Sertifikasi Profesi',
+  kategori: 'hukum-etika',
+  tag: [
+    'profesi',
+    'kompetensi',
+    'SKKNI',
+    'KKNI',
+    'BNSP',
+    'LSP',
+    'okupasi',
+    'sertifikasi',
+    'standardisasi profesi',
+    'pekerjaan TI'
+  ],
+  ringkas: 'Apa yang membedakan profesi dari pekerjaan biasa, bagaimana kompetensi diukur di Indonesia, dan cara membaca lowongan kerja TI.',
+  fungsi: `**Ijazah menunjukkan kamu lulus. Kompetensi menunjukkan kamu bisa mengerjakannya.**
+
+Terpakai di:
+
+- **Menyusun portofolio dan CV** — memakai bahasa unit kompetensi, bukan daftar kata kunci
+- **Memilih sertifikasi** — tahu mana yang diakui negara dan mana yang dari vendor
+- **Tender pemerintah** — sebagian mensyaratkan tenaga ahli bersertifikat
+- **Mata kuliah Hukum dan Etika** — kompetensi, klasifikasi pekerjaan, dan standardisasi ada di silabusnya`,
+  feynman: {
+    inti: `Siapa pun boleh memasak di rumah. Tetapi kalau membuka restoran, orang ingin tahu: dapurnya bersih? Kokinya paham cara menyimpan daging?
+
+Jadi dibuatlah **daftar kemampuan** yang harus dikuasai koki. Lalu ada **penguji** yang melihat ia benar-benar memasak, bukan hanya menjawab soal. Kalau lulus, ia mendapat **kartu**.
+
+Di pekerjaan TI juga begitu. Daftar kemampuannya bernama **SKKNI**. Pengujinya **LSP**. Yang memberi izin kepada penguji adalah **BNSP**. Dan tangga tingkatannya, dari pemula sampai ahli, bernama **KKNI**.`,
+    istilah: [
+      {
+        awam: 'daftar kemampuan',
+        teknis: 'SKKNI'
+      },
+      {
+        awam: 'tempat ujiannya',
+        teknis: 'LSP (Lembaga Sertifikasi Profesi)'
+      },
+      {
+        awam: 'yang memberi izin penguji',
+        teknis: 'BNSP'
+      },
+      {
+        awam: 'tangga tingkatan',
+        teknis: 'KKNI, 9 jenjang'
+      },
+      {
+        awam: 'nama jabatan beserta tugasnya',
+        teknis: 'okupasi'
+      },
+      {
+        awam: 'kartu tanda mampu',
+        teknis: 'sertifikat kompetensi'
+      }
+    ],
+    uji: [
+      'Apa bedanya pekerjaan dan profesi?',
+      'Kenapa asesmen kompetensi meminta bukti kerja, bukan hanya ujian tertulis?',
+      'Apa yang tidak dijamin oleh sebuah sertifikat?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca satu unit kompetensi, membandingkannya dengan kemampuanmu, dan menyusun bukti untuk menutup celahnya.',
+    alat: [
+      'Satu lowongan kerja yang kamu minati',
+      'Dokumen SKKNI yang sesuai',
+      'Daftar tugas kuliahmu'
+    ],
+    langkah: [
+      {
+        judul: 'Pilih satu jabatan',
+        isi: 'Misalnya programmer web junior.'
+      },
+      {
+        judul: 'Tulis tugas utamanya',
+        isi: 'Dari lowongan, ambil kata kerjanya: membuat, menguji, merawat.'
+      },
+      {
+        judul: 'Cari unit kompetensinya',
+        isi: 'Satu unit berisi elemen dan kriteria unjuk kerja.'
+      },
+      {
+        judul: 'Nilai dirimu',
+        isi: 'Untuk setiap unit: belum, pernah dengan bantuan, atau bisa sendiri.'
+      },
+      {
+        judul: 'Tulis buktinya',
+        isi: 'Tugas mana yang menunjukkannya? Kalau tidak ada bukti, anggap belum.'
+      }
+    ],
+    cek: [
+      'Setiap klaim "bisa" punya bukti yang bisa ditunjukkan',
+      'Kamu tahu dua celah yang akan ditutup lebih dulu'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Pekerjaan dan profesi**
+
+Sebuah profesi biasanya punya:
+
+- pengetahuan khusus yang dipelajari lama
+- standar kompetensi
+- kode etik dan organisasi profesi
+- tanggung jawab kepada masyarakat, bukan hanya kepada atasan
+
+Bidang TI memenuhi sebagian besar ciri itu. Tetapi berbeda dari dokter, kebanyakan pekerjaan TI di Indonesia **tidak mewajibkan izin praktik**.
+
+**Kompetensi** terdiri atas tiga bagian: **pengetahuan**, **keterampilan**, dan **sikap kerja**.
+
+**Lembaga dan standarnya**
+
+| Nama | Isinya |
+|---|---|
+| SKKNI | rumusan kemampuan kerja untuk suatu bidang, ditetapkan Menteri Ketenagakerjaan |
+| KKNI | kerangka 9 jenjang kualifikasi (Perpres 8/2012) |
+| BNSP | badan yang menjamin sertifikasi kompetensi dan memberi lisensi LSP |
+| LSP | lembaga yang melaksanakan uji kompetensinya |
+| Peta okupasi | nama-nama jabatan beserta jenjang KKNI-nya |
+
+**Jenjang KKNI dan pendidikan**
+
+| Jenjang | Paling rendah setara lulusan |
+|---|---|
+| 3 | D1 |
+| 4 | D2 |
+| 5 | D3 |
+| 6 | D4 atau S1 |
+| 7 atau 8 | pendidikan profesi |
+| 8 | S2 |
+| 9 | S3 |
+
+**Kelompok pekerjaan TI**
+
+| Kelompok | Contoh | Menghasilkan |
+|---|---|---|
+| Pengembangan | programmer, penguji, analis sistem | perangkat lunak |
+| Infrastruktur | admin jaringan, admin sistem, teknisi awan | sistem yang tetap hidup |
+| Data | analis data, administrator basis data | data yang bisa dipercaya |
+| Keamanan | analis keamanan, penguji penetrasi | risiko yang terkendali |
+| Tata kelola | manajer proyek, auditor TI | keputusan dan kepatuhan |
+| Desain dan konten | perancang UI/UX, pembuat multimedia | pengalaman pengguna |
+
+Nama jabatan berbeda-beda di setiap perusahaan. Yang perlu dibaca adalah **tugasnya**.
+
+**Sertifikat kompetensi dan sertifikat vendor**
+
+| | Kompetensi (BNSP) | Vendor, misalnya jaringan atau awan |
+|---|---|---|
+| Acuannya | SKKNI atau standar lain yang diakui | produk vendornya |
+| Cara menilai | bukti kerja, praktik, wawancara | umumnya ujian |
+| Dikenal di | Indonesia, terutama instansi dan tender | internasional |
+
+Sertifikat kelulusan pelatihan bukan keduanya. Ia hanya menyatakan kamu mengikuti pelatihannya. Aturan dan masa berlaku bisa berubah, jadi periksa di situs resminya sebelum mendaftar.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `unit = {"Menulis kode sesuai pedoman": 2, "Menguji unit program": 1, "Memakai basis data": 2, "Membuat dokumen kode": 0}
+KATA = ["belum pernah", "dengan bantuan", "bisa sendiri"]
+for nama, nilai in sorted(unit.items(), key=lambda x: x[1]):
+    print(f"{nama:<30}{KATA[nilai]}")`,
+      penjelasan: `Yang ditampilkan paling atas adalah yang paling lemah. Di situlah waktumu paling berharga.
+
+Skala tiga tingkat sengaja dibuat kasar. Menilai diri sendiri dari 1 sampai 100 hanya memberi kesan teliti. Nama unitnya di sini disederhanakan, bukan kutipan SKKNI.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def layak(bukti):
+    """Bukti yang baik: asli milik sendiri, masih baru, cukup banyak, dan sesuai unitnya."""
+    kurang = [n for n in ("asli", "terkini", "cukup", "sesuai") if not bukti[n]]
+    return "diterima" if not kurang else "kurang: " + ", ".join(kurang)
+
+print("proyek kelompok tanpa catatan bagianmu:", layak({"asli": False, "terkini": True, "cukup": True, "sesuai": True}))
+print("repo pribadi dengan riwayat commit    :", layak({"asli": True, "terkini": True, "cukup": True, "sesuai": True}))`,
+      penjelasan: `Asesmen kompetensi menilai bukti dengan pertanyaan seperti ini. Proyek kelompok sering jatuh di "asli": asesor tidak tahu bagian mana yang kamu kerjakan.
+
+Riwayat commit, pembagian tugas tertulis, dan kemampuan menjelaskan kode sendiri menutup celah itu.`
+    }
+  ],
+  kode: {
+    python: `# Mencocokkan kemampuan dengan beberapa jabatan (unit dan syaratnya disederhanakan, rekaan)
+JABATAN = {
+    "Programmer web junior": {"kode": 2, "basis data": 1, "uji unit": 1, "git": 1},
+    "Penguji perangkat lunak": {"rancang kasus uji": 2, "uji unit": 1, "laporan cacat": 2, "basis data": 1},
+    "Admin jaringan junior": {"subnet": 2, "server linux": 1, "pemantauan": 1, "kode": 1},
+}
+AKU = {"kode": 2, "basis data": 2, "uji unit": 1, "git": 2, "rancang kasus uji": 2, "laporan cacat": 2, "subnet": 1}
+BUKTI = {"kode": "tugas CRUD", "basis data": "tugas ERD", "git": "riwayat commit", "rancang kasus uji": "tugas UKPL", "laporan cacat": "tugas UKPL"}
+
+for jabatan, syarat in JABATAN.items():
+    celah = {u: n - AKU.get(u, 0) for u, n in syarat.items() if AKU.get(u, 0) < n}
+    tanpa = [u for u in syarat if u not in celah and u not in BUKTI]
+    print(f"{jabatan}: {len(syarat) - len(celah)}/{len(syarat)} unit terpenuhi")
+    if celah: print("   belajar dulu :", ", ".join(celah))
+    if tanpa: print("   siapkan bukti:", ", ".join(tanpa))`
+  },
+  output: `Programmer web junior: 4/4 unit terpenuhi
+   siapkan bukti: uji unit
+Penguji perangkat lunak: 4/4 unit terpenuhi
+   siapkan bukti: uji unit
+Admin jaringan junior: 1/4 unit terpenuhi
+   belajar dulu : subnet, server linux, pemantauan`,
+  proyek: [
+    {
+      nama: 'Tugas kuliah sebagai bukti kompetensi (percobaan untuk catatan ini)',
+      isi: `Di contoh kode, kemampuan rekaan dicocokkan dengan tiga jabatan. Untuk penguji perangkat lunak, semua unitnya terpenuhi, tetapi "uji unit" belum punya bukti. Jadi yang dibutuhkan bukan belajar lagi, melainkan **menyimpan buktinya**.
+
+Tugas UKPL seperti rancangan kasus uji, laporan cacat, dan laporan regresi sudah berbentuk dokumen kerja. Yang perlu ditambahkan adalah keterangan bagian mana yang kamu kerjakan sendiri. Hapus nama orang lain sebelum dipajang.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap sertifikat pelatihan sama dengan sertifikat kompetensi.',
+      kenapa: 'Yang pertama menyatakan hadir atau selesai belajar. Yang kedua menyatakan kemampuannya sudah dinilai.',
+      benar: 'Periksa siapa penerbitnya dan standar apa yang diuji.'
+    },
+    {
+      salah: 'Menulis semua teknologi yang pernah dicoba di CV.',
+      kenapa: 'Saat ditanya dan tidak bisa menjelaskan, yang lain ikut diragukan.',
+      benar: 'Tulis yang punya bukti, beserta hasilnya.'
+    },
+    {
+      salah: 'Menilai pekerjaan dari namanya saja.',
+      kenapa: '"Software engineer" di dua perusahaan bisa berisi tugas yang sangat berbeda.',
+      benar: 'Baca daftar tugasnya dan tanyakan contoh pekerjaan hariannya.'
+    }
+  ],
+  analogi: `SIM untuk mengemudi.
+
+**SKKNI** adalah daftar yang harus bisa dilakukan: parkir, menanjak, berhenti darurat. **LSP** adalah tempat ujiannya. **BNSP** memastikan semua tempat ujian memakai ukuran yang sama. **KKNI** seperti jenis SIM: motor, mobil, bus.
+
+Punya SIM tidak menjamin kamu tidak akan menabrak. Tetapi tanpa daftar yang sama, setiap orang akan punya arti sendiri tentang "bisa menyetir".`,
+  latihan: [
+    'Sebutkan empat ciri profesi, lalu nilai apakah programmer memenuhi masing-masing.',
+    'Jelaskan hubungan SKKNI, KKNI, BNSP, dan LSP dalam empat kalimat.',
+    'Golongkan jabatan berikut: administrator basis data, auditor TI, perancang UI, teknisi awan, penguji.',
+    'Ambil satu lowongan nyata, tulis lima unit kemampuannya, dan nilai dirimu beserta buktinya.',
+    'Seorang teman ditawari sertifikat "ahli keamanan" setelah pelatihan dua jam. Apa yang sebaiknya ia tanyakan?'
+  ]
+});

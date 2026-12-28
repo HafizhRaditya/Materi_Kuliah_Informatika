@@ -2545,3 +2545,241 @@ petugas yang memakai (%)        awal  40, target  80, hasil  85 -> tercapai`,
     'Tulis paragraf persetujuan narasumber dengan bahasa yang mudah.'
   ]
 });
+
+TOPICS.push({
+  id: 'metpen-anova-skala',
+  judul: 'ANOVA, Rancangan Percobaan & Skala Sikap',
+  kategori: 'metpen',
+  tag: [
+    'ANOVA',
+    'rancangan acak lengkap',
+    'RAL',
+    'RAK',
+    'faktorial',
+    'interaksi',
+    'Guttman',
+    'Thurstone',
+    'Likert',
+    'diferensial semantik',
+    'uji lanjut'
+  ],
+  ringkas: 'Membandingkan tiga kelompok atau lebih sekaligus, mengatur percobaan supaya adil, dan memilih skala untuk mengukur sikap.',
+  fungsi: `**Membandingkan tiga metode dua-dua berarti tiga kali kesempatan untuk salah. ANOVA bertanya sekali saja.**
+
+Terpakai di:
+
+- **Tugas Akhir** — membandingkan beberapa algoritma, desain, atau pengaturan
+- **Uji pengguna** — tiga versi tampilan, mana yang tercepat?
+- **Penyetelan model** — apakah pengaruh ukuran data bergantung pada algoritmanya?
+- **Kuesioner** — memilih skala yang cocok dengan pertanyaannya`,
+  feynman: {
+    inti: `Tiga kelas belajar dengan cara berbeda. Nilai rata-ratanya 70, 75, dan 80. Apakah caranya memang berpengaruh?
+
+Lihat dulu **di dalam** tiap kelas. Kalau nilai anak-anaknya hampir sama semua, selisih 5 itu besar. Tetapi kalau di setiap kelas ada yang mendapat 40 dan ada yang 100, selisih 5 bisa terjadi begitu saja.
+
+**ANOVA** membandingkan dua hal: seberapa jauh **antarkelas**, dan seberapa ribut **di dalam kelas**. Kalau yang pertama jauh lebih besar, caranya memang berpengaruh.`,
+    istilah: [
+      {
+        awam: 'seberapa jauh antarkelas',
+        teknis: 'ragam antarkelompok'
+      },
+      {
+        awam: 'seberapa ribut di dalam kelas',
+        teknis: 'ragam dalam kelompok (galat)'
+      },
+      {
+        awam: 'perbandingan keduanya',
+        teknis: 'nilai F'
+      },
+      {
+        awam: 'cara belajar',
+        teknis: 'perlakuan atau faktor'
+      },
+      {
+        awam: 'kelas pagi dan kelas siang diatur supaya adil',
+        teknis: 'blok'
+      }
+    ],
+    uji: [
+      'Kenapa tidak memakai uji t berkali-kali saja?',
+      'Setelah ANOVA bilang "ada yang berbeda", apa yang belum kamu ketahui?',
+      'Apa artinya dua faktor berinteraksi?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung ANOVA satu arah dengan tangan, memilih rancangan percobaan, dan memilih skala sikap.',
+    alat: [
+      'Kertas dan kalkulator',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis datanya per kelompok',
+        isi: 'Hitung rata-rata tiap kelompok dan rata-rata keseluruhan.'
+      },
+      {
+        judul: 'Hitung jumlah kuadrat antarkelompok',
+        isi: 'Jumlahkan n × (rata-rata kelompok − rata-rata total)².'
+      },
+      {
+        judul: 'Hitung jumlah kuadrat dalam kelompok',
+        isi: 'Jumlahkan (data − rata-rata kelompoknya)².'
+      },
+      {
+        judul: 'Bagi dengan derajat bebasnya',
+        isi: 'k − 1 untuk antar, N − k untuk dalam.'
+      },
+      {
+        judul: 'Bagi keduanya',
+        isi: 'F = antar / dalam. Bandingkan dengan tabel atau uji permutasi.'
+      }
+    ],
+    cek: [
+      'Jumlah kuadrat antar + dalam = jumlah kuadrat total',
+      'Kamu menyebut uji lanjut yang akan dipakai'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Kenapa bukan uji t berulang**
+
+Dengan batas 5 persen, setiap uji punya peluang 5 persen salah menyatakan ada beda. Tiga kelompok berarti 3 uji, dan peluang setidaknya satu salah mendekati **14 persen**. Untuk lima kelompok, 10 uji, sekitar **40 persen**.
+
+**ANOVA satu arah**
+
+| Sumber | Jumlah kuadrat | Derajat bebas | Rata-rata kuadrat |
+|---|---|---|---|
+| Antar | Σ n (x̄ᵢ − x̄)² | k − 1 | KA |
+| Dalam | Σ (x − x̄ᵢ)² | N − k | KD |
+
+**F = KA / KD**. Kalau semua kelompok sama, F berada di sekitar 1.
+
+**Syaratnya**: pengamatan saling bebas, sebaran galatnya kira-kira normal, dan ragam antarkelompok mirip. Kalau tidak terpenuhi, pakai Welch ANOVA atau Kruskal-Wallis.
+
+ANOVA hanya berkata "tidak semuanya sama". Untuk tahu **pasangan mana**, pakai uji lanjut seperti Tukey HSD. Laporkan juga ukuran efeknya, misalnya **η² = JK antar / JK total**.
+
+**Rancangan percobaan**
+
+| Rancangan | Kapan dipakai | Contoh |
+|---|---|---|
+| Acak lengkap (RAL) | satuan percobaannya seragam | 30 percobaan di satu komputer yang sama |
+| Acak kelompok (RAK) | ada sumber beda yang diketahui | setiap algoritma dijalankan di semua laptop, laptop menjadi blok |
+| Faktorial | ada dua faktor atau lebih | 3 algoritma × 2 ukuran data |
+
+**Faktorial** punya kelebihan: ia menunjukkan **interaksi**. Interaksi berarti pengaruh satu faktor bergantung pada faktor lain. Kalau ada interaksi yang kuat, jangan menyimpulkan "algoritma A terbaik" tanpa menyebut ukuran datanya.
+
+**Skala sikap**
+
+| Skala | Bentuknya | Cocok untuk |
+|---|---|---|
+| Likert | beberapa pernyataan, setuju sampai tidak setuju | sikap umum |
+| Guttman | pernyataan bertingkat, jawabannya ya atau tidak | tahapan yang menumpuk |
+| Diferensial semantik | dua kata berlawanan, misalnya rumit sampai sederhana | kesan terhadap produk |
+| Thurstone | pernyataan yang bobotnya ditetapkan penilai lebih dulu | sikap, tetapi mahal dibuat |
+
+Pada **Guttman**, orang yang menjawab ya untuk tingkat 3 seharusnya juga ya untuk tingkat 1 dan 2. Seberapa sering pola itu dipatuhi diukur dengan **koefisien reprodusibilitas** = 1 − galat / jumlah jawaban. Patokan yang lazim adalah minimal 0,90.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `for k in (2, 3, 5, 8):
+    uji = k * (k - 1) // 2
+    print(f"{k} kelompok: {uji:>2} uji t, peluang salah minimal sekali {1 - 0.95 ** uji:.0%}")`,
+      penjelasan: 'Angkanya adalah taksiran dengan menganggap semua uji saling bebas. Pada kenyataannya tidak sepenuhnya bebas, tetapi arahnya benar: makin banyak perbandingan, makin mudah "menemukan" beda yang tidak ada.'
+    },
+    {
+      bahasa: 'python',
+      kode: `jawaban = {                      # tahap: punya akun, pernah unggah, pernah kolaborasi, pernah merilis
+    "R1": [1, 1, 1, 1], "R2": [1, 1, 1, 0], "R3": [1, 1, 0, 0],
+    "R4": [1, 0, 1, 0], "R5": [1, 0, 0, 0], "R6": [0, 0, 0, 0],
+}
+galat = 0
+for r, j in jawaban.items():
+    skor = sum(j)
+    harap = [1] * skor + [0] * (4 - skor)
+    e = sum(a != b for a, b in zip(j, harap))
+    galat += e
+    print(r, j, "sesuai pola" if not e else f"{e} galat")
+print(f"koefisien reprodusibilitas = {1 - galat / (len(jawaban) * 4):.3f}")`,
+      penjelasan: `R4 melompati satu tahap: pernah berkolaborasi, tetapi belum pernah mengunggah. Jadi polanya tidak rapi.
+
+Kalau skalanya baik, skor 3 saja sudah cukup untuk mengetahui jawaban yang mana. Itulah kelebihan Guttman dibanding Likert.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+from statistics import mean
+
+def anova(kelompok):
+    semua = [x for g in kelompok for x in g]
+    N, k, m = len(semua), len(kelompok), mean(semua)
+    antar = sum(len(g) * (mean(g) - m) ** 2 for g in kelompok)
+    dalam = sum((x - mean(g)) ** 2 for g in kelompok for x in g)
+    return antar, dalam, k - 1, N - k, (antar / (k - 1)) / (dalam / (N - k))
+
+# Waktu menyelesaikan tugas (detik) pada tiga tampilan menu, data rekaan
+DATA = {"menu bawah": [21, 24, 19, 23, 22], "menu samping": [28, 31, 27, 26, 30], "menu tersembunyi": [33, 29, 36, 31, 34]}
+a, d, da, dd, F = anova(list(DATA.values()))
+for n, g in DATA.items(): print(f"  {n:<18} rata-rata {mean(g):.1f}")
+print(f"  antar JK {a:.1f} (db {da}), dalam JK {d:.1f} (db {dd}), F = {F:.2f}, eta kuadrat = {a / (a + d):.2f}")
+
+random.seed(1)
+semua = [x for g in DATA.values() for x in g]
+lebih = 0
+for _ in range(5000):
+    random.shuffle(semua)
+    lebih += anova([semua[:5], semua[5:10], semua[10:]])[4] >= F
+print(f"  uji permutasi: {lebih} dari 5000 acakan mencapai F sebesar itu")
+
+print("\nFaktorial 2 x 2: waktu (ms), rata-rata per sel, rekaan")
+SEL = {("indeks", "kecil"): 12, ("indeks", "besar"): 15, ("tanpa indeks", "kecil"): 8, ("tanpa indeks", "besar"): 95}
+for alg in ("indeks", "tanpa indeks"):
+    print(f"  {alg:<13} kecil {SEL[alg, 'kecil']:>3}  besar {SEL[alg, 'besar']:>3}  pengaruh ukuran {SEL[alg, 'besar'] - SEL[alg, 'kecil']:+}")
+print("  selisih pengaruhnya =", (95 - 8) - (15 - 12), "-> ada interaksi yang kuat")`
+  },
+  output: `  menu bawah         rata-rata 21.8
+  menu samping       rata-rata 28.4
+  menu tersembunyi   rata-rata 32.6
+  antar JK 296.4 (db 2), dalam JK 61.2 (db 12), F = 29.06, eta kuadrat = 0.83
+  uji permutasi: 0 dari 5000 acakan mencapai F sebesar itu
+
+Faktorial 2 x 2: waktu (ms), rata-rata per sel, rekaan
+  indeks        kecil  12  besar  15  pengaruh ukuran +3
+  tanpa indeks  kecil   8  besar  95  pengaruh ukuran +87
+  selisih pengaruhnya = 84 -> ada interaksi yang kuat`,
+  proyek: [
+    {
+      nama: 'Indeks yang justru lebih lambat (percobaan untuk catatan ini)',
+      isi: `Tabel faktorial di contoh kode memakai angka rekaan, tetapi polanya nyata di basis data. Pada data **kecil**, membaca seluruh tabel lebih cepat daripada memakai indeks. Pada data **besar**, keadaannya berbalik jauh.
+
+Kalau peneliti hanya melaporkan rata-rata, ia akan menulis "indeks lebih cepat", dan itu salah untuk data kecil. Kalau ia hanya menguji data kecil, ia akan menulis kebalikannya. Interaksi seperti ini hanya terlihat kalau **kedua** faktornya diuji bersama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Langsung menyebut kelompok terbaik setelah ANOVA signifikan.',
+      kenapa: 'ANOVA hanya menyatakan tidak semuanya sama.',
+      benar: 'Lanjutkan dengan uji lanjut seperti Tukey HSD.'
+    },
+    {
+      salah: 'Menjalankan semua percobaan A dulu, lalu semua B.',
+      kenapa: 'Laptop yang makin panas membuat B terlihat lebih lambat.',
+      benar: 'Acak urutannya, atau jadikan putaran sebagai blok.'
+    },
+    {
+      salah: 'Menghitung 10 kali pengukuran dari satu orang sebagai 10 responden.',
+      kenapa: 'Pengukurannya tidak saling bebas.',
+      benar: 'Ambil rata-rata per orang, atau pakai ANOVA pengukuran berulang.'
+    }
+  ],
+  analogi: `Tiga stasiun radio di mobil.
+
+Kalau sinyalnya jernih, kamu langsung tahu ketiganya memutar lagu berbeda. Kalau penuh desis, kamu tidak yakin. **F** adalah perbandingan antara lagunya dan desisnya.
+
+Rancangan yang baik mengecilkan desisnya **sebelum** kamu mulai mendengarkan. Itu selalu lebih murah daripada memutar radio lebih lama.`,
+  latihan: [
+    'Hitung F untuk tiga kelompok: (4, 5, 6), (6, 7, 8), (8, 9, 10).',
+    'Berapa uji t yang dibutuhkan untuk 6 kelompok, dan berapa kira-kira peluang salah minimal sekali?',
+    'Kamu membandingkan 4 algoritma di 3 laptop berbeda. Rancangan apa yang dipilih, dan apa bloknya?',
+    'Buat empat pernyataan Guttman tentang pemakaian Git, dari yang paling mudah sampai yang paling sulit.',
+    'Rancang percobaan faktorial untuk skripsi tentang kecepatan pencarian. Sebutkan faktor, taraf, jumlah sel, dan ulangannya.'
+  ]
+});

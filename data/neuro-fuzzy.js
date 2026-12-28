@@ -2097,3 +2097,260 @@ Kelemahannya juga terlihat: aturan yang dipelajari di satu cuaca meleset di cuac
     'Tambahkan himpunan "sangat dingin". Apakah hasilnya lebih baik atau hanya lebih rumit?'
   ]
 });
+
+TOPICS.push({
+  id: 'nf-fam-regresi',
+  judul: 'FAM, Fuzzy LVQ & Regresi Fuzzy',
+  kategori: 'nf',
+  tag: [
+    'FAM',
+    'fuzzy associative memory',
+    'FLVQ',
+    'learning vector quantization',
+    'regresi fuzzy',
+    'Tanaka',
+    'max-min',
+    'prototipe',
+    'Kosko'
+  ],
+  ringkas: 'Tiga pertemuan lain antara fuzzy dan pembelajaran: ingatan yang menyimpan aturan dalam matriks, prototipe yang belajar bersama, dan garis regresi yang punya lebar.',
+  fungsi: `**ANFIS bukan satu-satunya cara menggabungkan fuzzy dan pembelajaran.**
+
+Terpakai di:
+
+- **Kendali fuzzy** — tabel aturan yang disebut matriks FAM
+- **Mengelompokkan data** — FLVQ menghindari pusat yang tidak pernah belajar
+- **Data sedikit dan samar** — regresi fuzzy memberi rentang, bukan satu angka
+- **Silabus Neuro Fuzzy** — ketiganya disebut di sana`,
+  feynman: {
+    inti: `Tiga gagasan, tiga cerita.
+
+**Ingatan.** Kamu mencium bau tanah basah, dan langsung teringat hujan. Satu hal memanggil hal lain. **FAM** menyimpan pasangan seperti itu untuk himpunan fuzzy: "agak panas" memanggil "kipas agak kencang".
+
+**Belajar bersama.** Beberapa pemandu wisata menunggu rombongan. Kalau hanya yang **terdekat** yang selalu bergerak, pemandu yang jauh akan berdiri selamanya. Di **FLVQ**, semuanya ikut bergeser, yang dekat lebih banyak.
+
+**Garis yang gemuk.** Garis biasa bilang "besok 30 derajat". Orang bijak bilang "antara 28 dan 32". **Regresi fuzzy** menggambar garis yang punya lebar, supaya semua data termuat di dalamnya.`,
+    istilah: [
+      {
+        awam: 'bau memanggil kenangan',
+        teknis: 'memori asosiatif'
+      },
+      {
+        awam: 'tabel "kalau ini maka itu"',
+        teknis: 'matriks FAM'
+      },
+      {
+        awam: 'pemandu wisata',
+        teknis: 'prototipe'
+      },
+      {
+        awam: 'semua pemandu ikut bergeser',
+        teknis: 'pembaruan menurut derajat keanggotaan'
+      },
+      {
+        awam: 'garis yang gemuk',
+        teknis: 'koefisien fuzzy (pusat dan lebar)'
+      }
+    ],
+    uji: [
+      'Kenapa hasil panggilan FAM bisa lebih rendah daripada yang disimpan?',
+      'Apa beda LVQ yang hanya menggeser pemenang dan FLVQ?',
+      'Kenapa satu data aneh merusak regresi Tanaka?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung matriks FAM dengan tangan, menjelaskan pembaruan FLVQ, dan membaca hasil regresi fuzzy.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis dua himpunan fuzzy',
+        isi: 'A = (0,3; 0,7; 1,0; 0,5) dan B = (0,2; 0,4; 0,9).'
+      },
+      {
+        judul: 'Isi matriksnya',
+        isi: 'Setiap sel min(a, b).'
+      },
+      {
+        judul: 'Panggil dengan A',
+        isi: 'Untuk setiap kolom, ambil maksimum dari min(a, sel).'
+      },
+      {
+        judul: 'Bandingkan dengan B',
+        isi: 'Lalu coba panggil dengan A yang puncaknya lebih rendah.'
+      },
+      {
+        judul: 'Gambar lima titik dan garis yang gemuk',
+        isi: 'Lebarkan sampai semuanya masuk.'
+      }
+    ],
+    cek: [
+      'Panggilan dengan A mengembalikan B secara tepat',
+      'Kamu bisa menunjuk titik yang menentukan lebar garisnya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**1. Fuzzy Associative Memory (Kosko)**
+
+Menyimpan satu aturan "jika A maka B" sebagai matriks:
+
+- **Korelasi minimum**: m_ij = min(a_i, b_j)
+- **Korelasi hasil kali**: m_ij = a_i × b_j
+
+**Memanggil** dengan komposisi max-min: b_j = max_i min(a_i, m_ij)
+
+Kalau puncak A minimal setinggi puncak B, B kembali dengan tepat. Kalau A' lebih rendah, hasilnya terpotong setinggi puncak A'.
+
+Beberapa aturan sebaiknya disimpan di **matriks terpisah**, lalu hasilnya digabung. Kalau ditumpuk menjadi satu matriks, aturannya saling mengganggu.
+
+Istilah "matriks FAM" juga dipakai untuk **tabel aturan** kendali fuzzy: baris dan kolomnya masukan, selnya keluaran.
+
+**2. Fuzzy LVQ (Bezdek dan Pal)**
+
+| | LVQ tanpa pengawas biasa | FLVQ |
+|---|---|---|
+| Yang digeser | hanya pemenang | semua prototipe |
+| Besarnya | laju belajar | u^m, dari derajat keanggotaan |
+| Titik awal yang jauh | bisa tidak pernah bergerak | tetap ikut bergerak |
+| Urutan data | berpengaruh | tidak, karena dihitung sekaligus |
+
+Setiap putaran: hitung keanggotaan seperti FCM, lalu pusat baru = Σ u^m x / Σ u^m. Bedanya dari FCM, nilai **m berubah** di setiap putaran, misalnya turun dari 3 ke 1,1. Awalnya semua belajar bersama, lama-lama semakin tegas.
+
+**3. Regresi fuzzy (Tanaka)**
+
+y = A₀ + A₁x, dan setiap koefisien punya **pusat** a dan **lebar** c.
+
+- Yang diperkecil: jumlah seluruh lebarnya, Σ (c₀ + c₁|x|)
+- Syaratnya: setiap data termuat pada tingkat h, yaitu y berada di dalam pusat ± (1 − h) × lebar
+
+Ini persoalan **pemrograman linear**. h yang lebih besar membuat pitanya lebih lebar.
+
+| | Kuadrat terkecil | Regresi fuzzy |
+|---|---|---|
+| Sumber ketidakpastian | galat acak | hubungannya sendiri samar |
+| Hasil | satu garis | pita |
+| Data aneh | berpengaruh | sangat berpengaruh, karena harus termuat |
+
+Lebar pitanya **bukan** selang kepercayaan. Tidak ada peluang 95 persen di sini.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def simpan(A, B): return [[min(a, b) for b in B] for a in A]
+def panggil(A, M): return [max(min(a, r[j]) for a, r in zip(A, M)) for j in range(len(M[0]))]
+
+A, B = [0.3, 0.7, 1.0, 0.5], [0.2, 0.4, 0.9]
+M = simpan(A, B)
+for r in M: print(r)
+print("dipanggil dengan A     :", panggil(A, M))
+print("dipanggil dengan 0.6*A :", panggil([round(0.6 * a, 2) for a in A], M))`,
+      penjelasan: `Dengan A yang asli, B kembali persis. Dengan masukan yang puncaknya hanya 0,6, bagian B yang tadinya 0,9 terpotong menjadi 0,6.
+
+Artinya masuk akal: kalau keadaannya kurang cocok dengan syarat aturannya, kesimpulannya juga kurang yakin.`
+    },
+    {
+      bahasa: 'python',
+      kode: `DATA = [1.0, 1.2, 0.9, 5.0, 5.2, 4.8]
+
+def pemenang(v, laju=0.3, putaran=30):
+    v = list(v)
+    for _ in range(putaran):
+        for x in DATA:
+            i = min(range(2), key=lambda k: abs(x - v[k])); v[i] += laju * (x - v[i])
+    return v
+def flvq(v, putaran=30):
+    v = list(v)
+    for t in range(putaran):
+        m = 3 - 1.9 * t / (putaran - 1)
+        d = [[max((x - c) ** 2, 1e-12) for c in v] for x in DATA]
+        u = [[1 / sum((r[i] / r[k]) ** (1 / (m - 1)) for k in range(2)) for i in range(2)] for r in d]
+        v = [sum(r[i] ** m * x for r, x in zip(u, DATA)) / sum(r[i] ** m for r in u) for i in range(2)]
+    return v
+print("hanya pemenang:", [round(c, 2) for c in pemenang((3, 40))])
+print("FLVQ          :", [round(c, 2) for c in flvq((3, 40))])`,
+      penjelasan: `Prototipe kedua sengaja diletakkan di 40, jauh dari semua data. Dengan aturan "hanya pemenang", ia tidak pernah menang, jadi tetap di 40. Prototipe pertama terseret bolak-balik antara dua kelompok.
+
+FLVQ menemukan keduanya, di sekitar 1 dan 5.`
+    }
+  ],
+  kode: {
+    python: `from itertools import combinations
+
+def selesaikan(M, r):
+    n, A = len(r), [list(map(float, b)) + [float(c)] for b, c in zip(M, r)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda k: abs(A[k][i]))
+        if abs(A[p][i]) < 1e-9: return None
+        A[i], A[p] = A[p], A[i]
+        for k in range(n):
+            if k != i:
+                f = A[k][i] / A[i][i]
+                A[k] = [a - f * b for a, b in zip(A[k], A[i])]
+    return [A[i][n] / A[i][i] for i in range(n)]
+
+def tanaka(X, Y, h=0.0):
+    """Variabel a0, a1, c0, c1. Periksa semua titik sudut daerah yang memenuhi syarat."""
+    s = 1 - h
+    G = [([1, x, s, s * x], y) for x, y in zip(X, Y)] + [([-1, -x, s, s * x], -y) for x, y in zip(X, Y)]
+    G += [([0, 0, 1, 0], 0), ([0, 0, 0, 1], 0)]                 # setiap syarat: baris . v >= kanan
+    terbaik = None
+    for pilih in combinations(G, 4):
+        v = selesaikan([g for g, _ in pilih], [b for _, b in pilih])
+        if v and all(sum(p * q for p, q in zip(g, v)) >= b - 1e-7 for g, b in G):
+            lebar = sum(v[2] + v[3] * x for x in X)
+            if terbaik is None or lebar < terbaik[0] - 1e-9: terbaik = (lebar, v)
+    return terbaik[1]
+
+X, Y = [1, 2, 3, 4, 5, 6], [2.1, 3.9, 6.4, 7.8, 10.5, 11.7]
+for nama, y, h in (("h = 0", Y, 0), ("h = 0,5", Y, 0.5), ("satu data aneh", Y[:3] + [14.0] + Y[4:], 0)):
+    a0, a1, c0, c1 = tanaka(X, y, h)
+    p, l = a0 + a1 * 7, c0 + c1 * 7
+    print(f"{nama:<15} pusat {a0:+.2f} {a1:+.2f}x, lebar {c0:.2f} + {c1:.2f}x -> x = 7: {p - l:.2f} sampai {p + l:.2f}")
+
+n, mx, my = 6, sum(X) / 6, sum(Y) / 6
+b = sum((x - mx) * (y - my) for x, y in zip(X, Y)) / sum((x - mx) ** 2 for x in X)
+print(f"kuadrat terkecil: {my - b * mx:+.2f} {b:+.2f}x -> x = 7: {my + b * (7 - mx):.2f}")`
+  },
+  output: `h = 0           pusat +0.13 +2.00x, lebar 0.13 + 0.05x -> x = 7: 13.65 sampai 14.60
+h = 0,5         pusat +0.13 +2.00x, lebar 0.25 + 0.10x -> x = 7: 13.18 sampai 15.07
+satu data aneh  pusat +0.00 +2.72x, lebar 0.00 + 0.78x -> x = 7: 13.65 sampai 24.50
+kuadrat terkecil: +0.15 +1.98x -> x = 7: 13.99`,
+  proyek: [
+    {
+      nama: 'Satu angka salah ketik melebarkan semuanya (percobaan untuk catatan ini)',
+      isi: `Di contoh kode, satu data diubah dari 7,8 menjadi 14. Pita ramalannya untuk x = 7 melebar jauh, karena regresi Tanaka **wajib memuat setiap data**, termasuk yang salah ketik.
+
+Itu bisa menjadi kelemahan, bisa juga menjadi alat pemeriksaan. Kalau pitanya mendadak lebar, cari dulu data mana yang memaksanya. Pada kuadrat terkecil, data yang sama hanya menggeser garisnya, dan orang lebih mudah melewatkannya.
+
+Penyelesai di sini memeriksa semua titik sudut, jadi hanya cocok untuk data kecil. Untuk data sungguhan, pakai pustaka pemrograman linear.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menumpuk semua aturan ke satu matriks FAM.',
+      kenapa: 'Isi satu aturan menutupi yang lain, dan panggilannya tercampur.',
+      benar: 'Simpan setiap aturan terpisah, lalu gabungkan keluarannya.'
+    },
+    {
+      salah: 'Menyebut pita regresi fuzzy sebagai selang kepercayaan 95 persen.',
+      kenapa: 'Pita itu berasal dari syarat memuat data, bukan dari peluang.',
+      benar: 'Sebutkan tingkat h dan arti pitanya.'
+    },
+    {
+      salah: 'Memakai m tetap, lalu menyebutnya FLVQ.',
+      kenapa: 'Dengan m tetap, itu sama dengan FCM.',
+      benar: 'Turunkan m di setiap putaran dan laporkan nilai awal serta akhirnya.'
+    }
+  ],
+  analogi: `Tiga juru masak yang tidak mengukur dengan gram.
+
+Yang pertama **mengingat pasangan**: kalau dagingnya sebegini alot, apinya sebegini kecil. Yang kedua mengajar murid-muridnya **bersama-sama**, jadi tidak ada yang tertinggal di pojok. Yang ketiga, kalau ditanya berapa lama, menjawab "antara 40 dan 50 menit", dan ia tidak pernah salah karena rentangnya memang cukup lebar.`,
+  latihan: [
+    'Hitung matriks FAM korelasi minimum untuk A = (0,2; 0,8) dan B = (0,5; 1,0). Apakah B kembali dengan tepat kalau dipanggil dengan A? Kenapa?',
+    'Ulangi soal pertama dengan korelasi hasil kali, lalu bandingkan panggilannya.',
+    'Jelaskan kenapa prototipe yang jauh bisa mati pada aturan hanya pemenang.',
+    'Pita regresi fuzzy pada h = 0 punya lebar 2. Berapa lebarnya pada h = 0,5, dan kenapa?',
+    'Kapan kamu memilih regresi fuzzy dibanding kuadrat terkecil? Sebutkan dua keadaan.'
+  ]
+});

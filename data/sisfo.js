@@ -670,7 +670,7 @@ Sistemmu bekerja sempurna. **Kemacetannya tetap ada.**`,
 
 TOPICS.push({
   id: 'sisfo-data-informasi',
-  judul: 'Data, Informasi & Pengetahuan',
+  judul: 'Data, Informasi & Pengetahuan dalam Organisasi',
   kategori: 'sisfo',
   tag: ['data', 'informasi', 'pengetahuan', 'DIKW', 'kualitas informasi', 'nilai informasi'],
   ringkas: 'Angka yang sama bisa berharga atau tak berarti — yang menentukan adalah keputusan yang menunggunya.',
@@ -5285,5 +5285,249 @@ Navigasi hanya sebaik peta dan data lalu lintasnya. Kalau jalannya ditutup tapi 
     'Ubah fungsi permintaan menjadi 2.400 − 0,09 × harga, lalu jalankan ulang optimasinya. Apakah harga terbaik berubah?',
     'Lakukan goal seeking dengan fitur Goal Seek di Excel untuk soal yang sama, lalu bandingkan hasilnya dengan contoh kode.',
     'Rancang satu laporan pengecualian dan drill-down untuk data kehadiran rapat organisasimu.'
+  ]
+});
+
+TOPICS.push({
+  id: 'sisfo-evaluasi-alihdaya',
+  judul: 'Evaluasi Sistem Informasi & Alih Daya',
+  kategori: 'sisfo',
+  tag: [
+    'evaluasi sistem informasi',
+    'DeLone McLean',
+    'keberhasilan SI',
+    'outsourcing',
+    'alih daya',
+    'SLA',
+    'buat atau beli',
+    'TCO',
+    'vendor lock-in'
+  ],
+  ringkas: 'Menilai apakah sistem yang sudah jadi benar-benar berhasil, dan memutuskan mana yang dibuat sendiri, dibeli, atau diserahkan ke pihak lain.',
+  fungsi: `**Sistem yang selesai tepat waktu dan tidak dipakai siapa pun tetap gagal.**
+
+Terpakai di:
+
+- **Skripsi** — model DeLone dan McLean sering dipakai untuk mengevaluasi sistem
+- **Keputusan TI perusahaan** — membuat, membeli, atau menyewa
+- **Kontrak dengan vendor** — menulis janji layanan yang bisa diukur
+- **Tugas Sistem Informasi** — bab evaluasi`,
+  feynman: {
+    inti: `Ibumu dibelikan mesin cuci canggih. Mesinnya bagus. Setahun kemudian ia tetap mencuci dengan tangan, karena tombolnya membingungkan.
+
+Apakah mesin itu berhasil? Mesinnya **bagus**, tetapi tidak **dipakai**, jadi tidak ada **manfaatnya**.
+
+Menilai sistem informasi juga begitu. Tanyakan berurutan: barangnya bagus? Dipakai? Orangnya puas? Hidupnya jadi lebih mudah?
+
+Lalu pertanyaan kedua. Haruskah punya mesin cuci sendiri, atau pakai jasa laundry? Laundry praktis. Tetapi kalau mereka tutup, bajumu ada di sana.`,
+    istilah: [
+      {
+        awam: 'barangnya bagus',
+        teknis: 'kualitas sistem, informasi, dan layanan'
+      },
+      {
+        awam: 'dipakai',
+        teknis: 'penggunaan'
+      },
+      {
+        awam: 'hidup jadi lebih mudah',
+        teknis: 'manfaat bersih (net benefits)'
+      },
+      {
+        awam: 'memakai jasa laundry',
+        teknis: 'alih daya (outsourcing)'
+      },
+      {
+        awam: 'janji "selesai dalam sehari"',
+        teknis: 'SLA'
+      },
+      {
+        awam: 'bajumu ada di sana',
+        teknis: 'ketergantungan pada vendor (lock-in)'
+      }
+    ],
+    uji: [
+      'Kenapa jumlah pemakaian yang tinggi belum tentu berarti berhasil?',
+      'Pekerjaan seperti apa yang sebaiknya tidak dialihdayakan?',
+      'Kenapa SLA perlu menyebut cara mengukurnya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menyusun ukuran keberhasilan sebuah sistem dan membandingkan tiga pilihan pengadaan dengan angka.',
+    alat: [
+      'Satu sistem yang kamu pakai, misalnya sistem akademik',
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis satu ukuran untuk tiap dimensi',
+        isi: 'Kualitas sistem, informasi, layanan, penggunaan, kepuasan, manfaat.'
+      },
+      {
+        judul: 'Tentukan sumber datanya',
+        isi: 'Log, kuesioner, atau catatan keluhan.'
+      },
+      {
+        judul: 'Cari dimensi terlemah',
+        isi: 'Itu yang membatasi hasil akhirnya.'
+      },
+      {
+        judul: 'Hitung biaya lima tahun',
+        isi: 'Bukan hanya harga awalnya.'
+      },
+      {
+        judul: 'Tulis syarat keluar',
+        isi: 'Kalau vendornya berhenti, bagaimana datamu kembali?'
+      }
+    ],
+    cek: [
+      'Setiap ukuran punya sumber data',
+      'Biaya merawat dan biaya pindah ikut dihitung'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Model keberhasilan DeLone dan McLean** (1992, diperbarui 2003)
+
+| Dimensi | Pertanyaan | Contoh ukuran |
+|---|---|---|
+| Kualitas sistem | teknisnya baik? | waktu respons, galat |
+| Kualitas informasi | isinya benar dan berguna? | persentase data yang salah |
+| Kualitas layanan | dukungannya baik? | lama keluhan ditangani |
+| Penggunaan, atau niat menggunakan | dipakai? | pengguna aktif per minggu |
+| Kepuasan pengguna | senang memakainya? | skor kuesioner |
+| Manfaat bersih | ada hasilnya? | waktu yang dihemat |
+
+Tiga kualitas memengaruhi penggunaan dan kepuasan. Keduanya menghasilkan manfaat, dan manfaat mendorong orang terus memakainya. Kalau sistemnya **wajib** dipakai, jumlah pemakaian tidak banyak bercerita. Lihat kepuasan dan manfaatnya.
+
+**Kapan mengevaluasi**
+
+- **Formatif**: selama dibangun, untuk memperbaiki
+- **Sumatif**: setelah jadi, untuk memutuskan dilanjutkan atau tidak
+
+Jangan menilai manfaat di minggu pertama. Produktivitas biasanya **turun dulu** saat orang belajar.
+
+**Membuat, membeli, atau mengalihdayakan**
+
+| Pilihan | Cocok kalau | Risikonya |
+|---|---|---|
+| Membuat sendiri | itu keunggulan utama usahamu | lama, bergantung pada orang tertentu |
+| Membeli jadi atau SaaS | kebutuhannya umum, misalnya penggajian | harus menyesuaikan diri, biaya berjalan |
+| Mengalihdayakan | perlu keahlian yang tidak dimiliki | kendali berkurang, biaya tersembunyi |
+
+**Jenis alih daya menurut tempat**: *onshore* (dalam negeri), *nearshore* (negara tetangga), *offshore* (negara jauh).
+
+**Yang harus ada di kontrak**
+
+- **SLA** dengan angka, cara mengukur, dan akibat kalau dilanggar
+- kepemilikan kode sumber dan data
+- kerahasiaan dan pelindungan data pribadi
+- syarat keluar: format data, bantuan pemindahan, batas waktunya
+
+Menyerahkan pekerjaan **tidak** menyerahkan tanggung jawabnya. Kalau data pelanggan bocor di vendor, pelanggan tetap menagih ke perusahaanmu.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def biaya(awal, per_tahun, keluar, tahun=5): return awal + per_tahun * tahun + keluar
+
+PILIHAN = {"buat sendiri": (300, 90, 0), "SaaS": (20, 110, 40), "alih daya": (180, 100, 60)}   # juta rupiah, rekaan
+for t in (2, 5, 15):
+    h = {n: biaya(*b, tahun=t) for n, b in PILIHAN.items()}
+    print(f"{t:>2} tahun:", ", ".join(f"{n} {v}" for n, v in h.items()), "-> termurah", min(h, key=h.get))`,
+      penjelasan: `Harga awal SaaS paling kecil, dan ia menang untuk jangka pendek maupun menengah. Titik impasnya dengan membuat sendiri ada di tahun ke-12. Lewat dari itu, membuat sendiri lebih murah.
+
+Jadi pertanyaan "mana yang lebih murah?" belum lengkap sebelum disebutkan **berapa lama** dipakai.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def ketersediaan(menit_mati, hari=30): return 100 * (1 - menit_mati / (hari * 1440))
+
+for sla in (99.0, 99.5, 99.9):
+    print(f"SLA {sla}%: boleh mati {(100 - sla) / 100 * 43200:.0f} menit per bulan")
+print(f"mati 90 menit: {ketersediaan(90):.2f}%")`,
+      penjelasan: '99 persen terdengar tinggi, padahal artinya lebih dari **7 jam** mati setiap bulan. Tanyakan juga jamnya. Mati 90 menit pukul 3 pagi berbeda dari mati 90 menit saat pengisian KRS.'
+    }
+  ],
+  kode: {
+    python: String.raw`# Evaluasi dua sistem rekaan memakai enam dimensi, skala 1 sampai 5
+DIMENSI = ["sistem", "informasi", "layanan", "penggunaan", "kepuasan", "manfaat"]
+SISTEM = {
+    "Absensi (wajib dipakai)": [4.2, 4.0, 3.1, 4.9, 2.1, 2.3],
+    "Peminjaman ruang": [3.4, 4.3, 3.9, 3.8, 4.1, 4.0],
+}
+for nama, n in SISTEM.items():
+    print(nama)
+    for d, x in zip(DIMENSI, n): print(f"  {d:<11}{x:.1f} {'#' * round(x * 4)}")
+    lemah = min(zip(n, DIMENSI))[1]
+    print(f"  rata-rata {sum(n) / 6:.2f}, terlemah: {lemah}")
+    if n[3] >= 4.5 and n[4] < 3: print("  awas: dipakai karena wajib, bukan karena berguna")
+
+print("\nMana yang dialihdayakan? Nilai 1 sampai 5")
+KERJA = {"penggajian": (1, 2), "mesin rekomendasi": (5, 4), "helpdesk malam": (2, 2), "keamanan data pelanggan": (4, 2), "situs profil": (1, 4)}
+for nama, (strategis, mampu) in KERJA.items():
+    if strategis >= 4: saran = "kerjakan sendiri" if mampu >= 3 else "bangun kemampuan, boleh didampingi ahli"
+    else: saran = "kerjakan sendiri selama masih ringan" if mampu >= 4 else "beli atau alihdayakan"
+    print(f"  {nama:<25}strategis {strategis}, kemampuan {mampu}: {saran}")`
+  },
+  output: `Absensi (wajib dipakai)
+  sistem     4.2 #################
+  informasi  4.0 ################
+  layanan    3.1 ############
+  penggunaan 4.9 ####################
+  kepuasan   2.1 ########
+  manfaat    2.3 #########
+  rata-rata 3.43, terlemah: kepuasan
+  awas: dipakai karena wajib, bukan karena berguna
+Peminjaman ruang
+  sistem     3.4 ##############
+  informasi  4.3 #################
+  layanan    3.9 ################
+  penggunaan 3.8 ###############
+  kepuasan   4.1 ################
+  manfaat    4.0 ################
+  rata-rata 3.92, terlemah: sistem
+
+Mana yang dialihdayakan? Nilai 1 sampai 5
+  penggajian               strategis 1, kemampuan 2: beli atau alihdayakan
+  mesin rekomendasi        strategis 5, kemampuan 4: kerjakan sendiri
+  helpdesk malam           strategis 2, kemampuan 2: beli atau alihdayakan
+  keamanan data pelanggan  strategis 4, kemampuan 2: bangun kemampuan, boleh didampingi ahli
+  situs profil             strategis 1, kemampuan 4: kerjakan sendiri selama masih ringan`,
+  proyek: [
+    {
+      nama: 'Dipakai semua orang, tetapi gagal (percobaan untuk catatan ini)',
+      isi: `Kedua sistem di contoh kode rekaan. Sistem absensi punya penggunaan **4,9 dari 5**, dan kalau hanya angka itu yang dilaporkan, ia terlihat sangat berhasil. Padahal kepuasannya 2,1 dan manfaatnya 2,3. Orang memakainya karena wajib.
+
+Sistem peminjaman ruang teknisnya lebih lemah, tetapi manfaatnya jauh lebih tinggi. Rata-ratanya memang lebih baik, tetapi yang paling berguna adalah melihat **dimensi terlemahnya**: di situlah perbaikan berikutnya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyimpulkan berhasil dari jumlah login.',
+      kenapa: 'Kalau pemakaiannya wajib, angka itu selalu tinggi.',
+      benar: 'Lengkapi dengan kepuasan dan manfaat yang terukur.'
+    },
+    {
+      salah: 'Membandingkan vendor dari harga awal saja.',
+      kenapa: 'Biaya berjalan, pelatihan, dan perpindahan sering lebih besar.',
+      benar: 'Hitung biaya total untuk masa pakainya.'
+    },
+    {
+      salah: 'Menandatangani kontrak tanpa syarat keluar.',
+      kenapa: 'Saat ingin pindah, datanya tertahan atau formatnya tidak bisa dibaca.',
+      benar: 'Sepakati format ekspor dan bantuan pemindahannya di awal.'
+    }
+  ],
+  analogi: `Katering untuk pernikahan.
+
+Memasak sendiri memberi kendali penuh, tetapi keluargamu tidak akan sempat menyapa tamu. Katering membuat semuanya ringan, asal perjanjiannya jelas: berapa porsi, jam berapa, dan bagaimana kalau terlambat.
+
+Dan kalau makanannya basi, tamu tidak akan menyalahkan kateringnya. Mereka akan mengingat **pernikahanmu**.`,
+  latihan: [
+    'Tulis satu ukuran dan sumber datanya untuk setiap dimensi DeLone dan McLean pada sistem akademik kampusmu.',
+    'Sebuah sistem kualitasnya tinggi, tetapi penggunaannya rendah. Sebutkan tiga kemungkinan penyebabnya.',
+    'Hitung biaya 4 tahun untuk pilihan A (awal 200 juta, 50 juta per tahun) dan B (awal 30 juta, 95 juta per tahun). Di tahun keberapa keduanya sama?',
+    'Tulis tiga butir SLA untuk layanan helpdesk, lengkap dengan cara mengukurnya.',
+    'Sebuah rumah sakit ingin mengalihdayakan rekam medis elektroniknya. Sebutkan risikonya dan syarat kontraknya.'
   ]
 });

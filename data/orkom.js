@@ -3470,3 +3470,250 @@ Kelemahannya juga terlihat: anak paling kiri harus menunggu semua teriakan. Pros
     'Hitung berapa gerbang NAND yang dibutuhkan untuk satu full adder.'
   ]
 });
+
+TOPICS.push({
+  id: 'orkom-unit-kendali',
+  judul: 'Unit Kendali, Jalur Data & Teknik I/O',
+  kategori: 'orkom',
+  tag: [
+    'unit kendali',
+    'control unit',
+    'hardwired',
+    'microprogramming',
+    'mikroprogram',
+    'jalur data',
+    'datapath',
+    'sinyal kendali',
+    'DMA',
+    'interupsi',
+    'polling'
+  ],
+  ringkas: 'Bagaimana CPU tahu kawat mana yang harus dinyalakan di setiap langkah, dan tiga cara memindahkan data dari perangkat luar.',
+  fungsi: `**ALU bisa menghitung, register bisa menyimpan. Tetapi siapa yang menyuruh mereka?**
+
+Terpakai di:
+
+- **Memahami CPU sungguhan** — RISC cenderung hardwired, CISC memakai mikrokode untuk instruksi rumit
+- **Pembaruan mikrokode** — perbaikan celah CPU bisa dikirim lewat pembaruan BIOS atau sistem operasi
+- **Pemrograman mikrokontroler** — memilih polling, interupsi, atau DMA
+- **Kinerja** — alasan menyalin berkas besar tidak memenuhi CPU`,
+  feynman: {
+    inti: `Di sebuah dapur ada kompor, talenan, dan lemari. Semuanya bisa bekerja, tetapi tidak ada yang bergerak sendiri. Harus ada yang berteriak: "Ambil bawang! Potong! Nyalakan kompor!"
+
+Orang yang berteriak itu **unit kendali**. Ada dua jenis:
+
+- **Koki yang hafal**. Mendengar "nasi goreng", tangannya langsung bergerak. Cepat, tetapi sulit diajari menu baru.
+- **Koki yang membaca kartu resep**. Ia membuka kartu nasi goreng dan mengikuti langkahnya. Sedikit lebih lambat, tetapi menu baru cukup ditambahkan kartunya.`,
+    istilah: [
+      {
+        awam: 'teriakan untuk alat',
+        teknis: 'sinyal kendali'
+      },
+      {
+        awam: 'kompor, talenan, dan lorong di antaranya',
+        teknis: 'jalur data (datapath)'
+      },
+      {
+        awam: 'koki yang hafal',
+        teknis: 'hardwired control'
+      },
+      {
+        awam: 'koki yang membaca kartu',
+        teknis: 'microprogrammed control'
+      },
+      {
+        awam: 'satu langkah di kartu',
+        teknis: 'mikroinstruksi'
+      },
+      {
+        awam: 'petugas yang mengangkut sendiri',
+        teknis: 'DMA'
+      }
+    ],
+    uji: [
+      'Kenapa satu instruksi dipecah menjadi beberapa langkah?',
+      'Kenapa CISC lama menyukai mikroprogram?',
+      'Kenapa DMA tetap membutuhkan interupsi?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menulis langkah mikro sebuah instruksi, membandingkan dua jenis unit kendali, dan memilih teknik I/O.',
+    alat: [
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar jalur datanya',
+        isi: 'PC, MAR, MDR, IR, akumulator, ALU.'
+      },
+      {
+        judul: 'Tulis langkah pengambilan instruksi',
+        isi: 'MAR ← PC, MDR ← memori, IR ← MDR, PC ← PC + 1.'
+      },
+      {
+        judul: 'Lanjutkan untuk LOAD dan ADD',
+        isi: 'Tulis register mana yang bergerak.'
+      },
+      {
+        judul: 'Beri nama sinyalnya',
+        isi: 'Setiap panah adalah satu sinyal yang dinyalakan.'
+      },
+      {
+        judul: 'Jalankan simulatornya',
+        isi: 'Bandingkan dengan tulisanmu.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menyebut langkah yang sama untuk semua instruksi',
+      'Kamu bisa menghitung waktu CPU untuk ketiga teknik I/O'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Jalur data** adalah register, ALU, dan bus yang menghubungkannya. **Unit kendali** menyalakan sinyal yang mengatur ke mana data mengalir.
+
+**Langkah mikro**
+
+| Tahap | Langkah |
+|---|---|
+| Ambil, sama untuk semua | MAR ← PC, lalu MDR ← M[MAR] dan PC ← PC + 1, lalu IR ← MDR |
+| LOAD x | MAR ← alamat, lalu MDR ← M[MAR], lalu AC ← MDR |
+| ADD x | MAR ← alamat, lalu MDR ← M[MAR], lalu AC ← AC + MDR |
+| STORE x | MAR ← alamat dan MDR ← AC, lalu M[MAR] ← MDR |
+
+**Dua cara membuat unit kendali**
+
+| | Hardwired | Microprogrammed |
+|---|---|---|
+| Dibuat dari | gerbang logika | memori kecil berisi mikroinstruksi |
+| Kecepatan | lebih cepat | lebih lambat, perlu membaca memori kendali |
+| Mengubah atau menambah instruksi | rancang ulang rangkaiannya | ganti isi memorinya |
+| Cocok untuk | instruksi sederhana dan seragam | instruksi rumit |
+
+Prosesor modern sering mencampur keduanya: instruksi sederhana lewat jalur cepat, yang rumit lewat mikrokode.
+
+**Mikroinstruksi horizontal dan vertikal**
+
+- **Horizontal**: satu bit untuk satu sinyal. Lebar, tetapi banyak sinyal bisa menyala bersamaan.
+- **Vertikal**: sinyalnya dikodekan. Lebih ringkas, tetapi perlu dekoder.
+
+**Tiga teknik I/O**
+
+| Teknik | Cara kerja | Beban CPU |
+|---|---|---|
+| Programmed I/O (polling) | CPU terus bertanya "sudah siap?" | penuh selama menunggu |
+| Interrupt-driven | perangkat memberi tahu saat siap, CPU memindahkan datanya | sekali setiap satuan data |
+| DMA | pengendali DMA memindahkan satu blok ke memori sendiri | hanya di awal dan akhir |
+
+Saat DMA memakai bus, CPU kadang harus menunggu giliran. Ini disebut **cycle stealing**.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `SINYAL = ["PCkeluar", "MARmasuk", "Baca", "PC+1", "MDRkeluar", "IRmasuk", "ALUtambah", "ACmasuk"]
+langkah = [("MAR <- PC", {"PCkeluar", "MARmasuk"}), ("MDR <- M, PC+1", {"Baca", "PC+1"}), ("IR <- MDR", {"MDRkeluar", "IRmasuk"})]
+for nama, nyala in langkah:
+    print(f"{nama:<16}", "".join("1" if s in nyala else "0" for s in SINYAL))`,
+      penjelasan: `Setiap baris adalah satu **mikroinstruksi horizontal** selebar 8 bit. Di prosesor sungguhan, lebarnya bisa puluhan sampai lebih dari seratus bit.
+
+Langkah kedua menyalakan dua sinyal sekaligus. Membaca memori dan menaikkan PC tidak saling mengganggu, jadi boleh bersamaan.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def waktu_cpu(byte, cpu_hz=1e9, laju=50e6):
+    lama = byte / laju                                  # lamanya perangkat mengirim data
+    return {"polling": lama, "interupsi per 4 byte": byte / 4 * 200 / cpu_hz, "DMA": 2000 / cpu_hz}
+
+for nama, t in waktu_cpu(1_000_000).items():
+    print(f"{nama:<22}{t * 1000:>8.3f} ms CPU sibuk")`,
+      penjelasan: `Datanya sama, yaitu 1 MB dari perangkat 50 MB per detik. Anggapannya, satu interupsi memakan 200 siklus.
+
+Perhatikan bahwa interupsi di sini **lebih buruk** daripada polling. Untuk data yang deras, setiap 4 byte memotong pekerjaan CPU. Interupsi unggul untuk perangkat yang jarang mengirim, seperti papan ketik.`
+    }
+  ],
+  kode: {
+    python: String.raw`# CPU kecil dengan unit kendali bermikroprogram: "kartu resep" untuk setiap instruksi
+AMBIL = ["MAR=PC", "MDR=M;PC+1", "IR=MDR"]
+RESEP = {
+    "LOAD":  ["MAR=ALAMAT", "MDR=M", "AC=MDR"],
+    "ADD":   ["MAR=ALAMAT", "MDR=M", "AC=AC+MDR"],
+    "STORE": ["MAR=ALAMAT;MDR=AC", "M=MDR"],
+    "HALT":  ["BERHENTI"],
+}
+
+def jalankan(memori, resep, rinci=False):
+    r = {"PC": 0, "MAR": 0, "MDR": 0, "IR": None, "AC": 0}
+    siklus, hidup = 0, True
+    while hidup:
+        antre = list(AMBIL)
+        while antre:
+            for mikro in antre.pop(0).split(";"):
+                if mikro == "PC+1": r["PC"] += 1
+                elif mikro == "BERHENTI": hidup = False
+                else:
+                    ke, dari = mikro.split("=")
+                    nilai = {"M": lambda: memori[r["MAR"]], "ALAMAT": lambda: r["IR"][1], "AC+MDR": lambda: r["AC"] + r["MDR"],
+                             "AC*MDR": lambda: r["AC"] * r["MDR"]}.get(dari, lambda: r[dari])()
+                    if ke == "M": memori[r["MAR"]] = nilai
+                    else: r[ke] = nilai
+                    if ke == "IR": antre = list(resep[nilai[0]])
+            siklus += 1
+        if rinci: print(f"  {r['IR'][0]:<6}{str(r['IR'][1] or ''):<4} AC = {r['AC']:<4} siklus {siklus}")
+    return siklus
+
+m = {0: ("LOAD", 10), 1: ("ADD", 11), 2: ("STORE", 12), 3: ("HALT", None), 10: 7, 11: 5, 12: 0}
+print("7 + 5"); n = jalankan(m, RESEP, True); print("  hasil di alamat 12:", m[12], "| total", n, "siklus")
+
+print("\nMenambah instruksi MUL cukup dengan satu kartu baru")
+RESEP["MUL"] = ["MAR=ALAMAT", "MDR=M", "AC=AC*MDR"]
+m = {0: ("LOAD", 10), 1: ("MUL", 11), 2: ("STORE", 12), 3: ("HALT", None), 10: 7, 11: 5, 12: 0}
+jalankan(m, RESEP); print("  7 x 5 =", m[12])`
+  },
+  output: `7 + 5
+  LOAD  10   AC = 7    siklus 6
+  ADD   11   AC = 12   siklus 12
+  STORE 12   AC = 12   siklus 17
+  HALT       AC = 12   siklus 21
+  hasil di alamat 12: 12 | total 21 siklus
+
+Menambah instruksi MUL cukup dengan satu kartu baru
+  7 x 5 = 35`,
+  proyek: [
+    {
+      nama: 'Menambah perkalian tanpa menyolder (percobaan untuk catatan ini)',
+      isi: `Simulator di contoh kode menjalankan LOAD, ADD, STORE, dan HALT dalam **21 siklus**. Dua belas di antaranya habis hanya untuk **mengambil** empat instruksi, karena setiap instruksi melewati tiga langkah pengambilan yang sama.
+
+Lalu kutambahkan instruksi MUL. Yang berubah hanya satu baris di tabel resep, dan pengendalinya tidak disentuh. Pada CPU hardwired, perubahan yang sama berarti merancang ulang rangkaiannya.
+
+Di sini perkaliannya dianggap selesai dalam satu siklus, padahal pada perangkat keras sungguhan biasanya lebih lama.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap unit kendali ikut menghitung.',
+      kenapa: 'Yang menghitung ALU. Unit kendali hanya menyalakan sinyal.',
+      benar: 'Pisahkan: jalur data mengerjakan, unit kendali mengatur.'
+    },
+    {
+      salah: 'Mengira DMA membuat CPU tidak terlibat sama sekali.',
+      kenapa: 'CPU tetap menyiapkan alamat dan jumlahnya, lalu menerima interupsi saat selesai.',
+      benar: 'CPU terlibat di awal dan di akhir, bukan untuk setiap byte.'
+    },
+    {
+      salah: 'Memilih interupsi untuk semua perangkat.',
+      kenapa: 'Untuk data yang sangat deras, ongkos interupsinya melebihi pekerjaannya.',
+      benar: 'Data jarang: interupsi. Blok besar: DMA. Menunggu sangat singkat: polling.'
+    }
+  ],
+  analogi: `Konser orkestra.
+
+Pemain musiknya adalah jalur data. **Konduktornya** adalah unit kendali: ia tidak mengeluarkan bunyi apa pun, tetapi tanpa isyaratnya semua masuk di waktu yang salah.
+
+Konduktor hardwired hafal satu lagu luar kepala dan memimpin dengan sangat cepat. Konduktor mikroprogram membaca partitur. Ganti partiturnya, dan orkestra yang sama memainkan lagu lain.`,
+  latihan: [
+    'Tulis langkah mikro untuk instruksi SUB x dan JUMP x, termasuk tahap pengambilannya.',
+    'Hitung jumlah siklus untuk program LOAD, ADD, ADD, STORE, HALT pada simulator di contoh kode.',
+    'Sebutkan dua alasan prosesor RISC cocok dengan kendali hardwired.',
+    'Sebuah papan ketik mengirim 10 karakter per detik. Bandingkan polling dan interupsi kalau satu interupsi memakan 1 mikrodetik.',
+    'Tambahkan instruksi JZ (lompat kalau AC nol) ke simulator. Bagian mana yang harus berubah selain tabel resepnya, dan kenapa?'
+  ]
+});

@@ -3544,3 +3544,276 @@ Dipetakan ke MDLC, bagian yang paling mudah dilewatkan di tugas seperti itu adal
     'Sebutkan tiga animasi di aplikasi ponselmu yang berguna, dan satu yang hanya menghambat.'
   ]
 });
+
+TOPICS.push({
+  id: 'multimedia-tipografi-video',
+  judul: 'Tipografi & Produksi Video: dari Naskah sampai Ekspor',
+  kategori: 'multimedia',
+  tag: [
+    'tipografi',
+    'serif',
+    'sans serif',
+    'leading',
+    'kerning',
+    'tracking',
+    'praproduksi',
+    'storyboard',
+    'shot list',
+    'produksi video',
+    'bitrate',
+    'subtitle',
+    'pascaproduksi'
+  ],
+  ringkas: 'Memilih dan menata huruf supaya terbaca, lalu mengatur pembuatan video supaya tidak perlu merekam ulang.',
+  fungsi: `**Penonton memaafkan gambar yang biasa saja. Mereka tidak memaafkan teks yang tidak terbaca dan suara yang tidak jelas.**
+
+Terpakai di:
+
+- **Tugas video kuliah** — presentasi, demo aplikasi, profil
+- **Antarmuka aplikasi** — hampir seluruh isinya teks
+- **Poster dan slide** — susunan huruf menentukan apa yang dibaca lebih dulu
+- **Mengunggah video** — memilih bitrate supaya ukurannya masuk akal`,
+  feynman: {
+    inti: `Bayangkan bercerita kepada teman di seberang ruangan yang ramai.
+
+Kalau kamu bergumam, ia tidak mendengar. Itu huruf yang terlalu kecil. Kalau kamu berteriak semuanya, ia tidak tahu mana yang penting. Itu semua huruf ditebalkan. Kalau kamu bicara tanpa jeda, ia lelah. Itu baris yang terlalu rapat.
+
+**Tipografi** adalah nada bicara untuk tulisan.
+
+Sekarang videonya. Membuat video seperti memasak untuk 50 orang. Kalau baru memikirkan menu saat kompor sudah menyala, pasti ada yang kurang. Karena itu sebagian besar kerjanya terjadi **sebelum** kamera dinyalakan.`,
+    istilah: [
+      {
+        awam: 'jarak antarbaris',
+        teknis: 'leading'
+      },
+      {
+        awam: 'jarak antara dua huruf tertentu',
+        teknis: 'kerning'
+      },
+      {
+        awam: 'jarak semua huruf sekaligus',
+        teknis: 'tracking'
+      },
+      {
+        awam: 'memikirkan menu',
+        teknis: 'praproduksi'
+      },
+      {
+        awam: 'gambar urutan adegan',
+        teknis: 'storyboard'
+      },
+      {
+        awam: 'daftar yang harus direkam',
+        teknis: 'shot list'
+      }
+    ],
+    uji: [
+      'Kenapa baris teks yang terlalu panjang melelahkan?',
+      'Kenapa masalah suara lebih sulit diperbaiki daripada masalah gambar?',
+      'Apa yang terjadi pada ukuran berkas kalau bitrate-nya digandakan?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menata satu halaman teks yang nyaman dibaca dan merencanakan video dua menit sampai siap diekspor.',
+    alat: [
+      'HP dan tripod atau tumpukan buku',
+      'Aplikasi edit video apa pun',
+      'Kertas'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis satu kalimat tujuan',
+        isi: '"Setelah menonton, orang bisa melakukan apa?"'
+      },
+      {
+        judul: 'Tulis naskahnya',
+        isi: 'Hitung sekitar 130 sampai 150 kata per menit.'
+      },
+      {
+        judul: 'Gambar storyboard',
+        isi: 'Satu kotak satu adegan. Orang lidi sudah cukup.'
+      },
+      {
+        judul: 'Buat shot list',
+        isi: 'Kelompokkan menurut **tempat**, bukan menurut urutan cerita.'
+      },
+      {
+        judul: 'Rekam contoh 10 detik',
+        isi: 'Dengarkan suaranya memakai earphone sebelum merekam semuanya.'
+      },
+      {
+        judul: 'Susun, beri teks, lalu ekspor',
+        isi: 'Periksa hasilnya di layar HP.'
+      }
+    ],
+    cek: [
+      'Video bisa dipahami tanpa suara karena ada teksnya',
+      'Tidak ada adegan yang harus direkam ulang karena lupa'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Jenis huruf**
+
+| Jenis | Ciri | Cocok untuk |
+|---|---|---|
+| Serif | ada kait di ujungnya | buku, artikel panjang |
+| Sans serif | tanpa kait | antarmuka, layar, slide |
+| Monospace | lebar semua huruf sama | kode program |
+| Script | seperti tulisan tangan | undangan, sedikit kata |
+| Display | sangat berkarakter | judul besar saja |
+
+**Aturan praktis untuk teks bacaan**
+
+| Yang diatur | Patokan |
+|---|---|
+| Ukuran di web | sekitar 16 px ke atas |
+| Jarak baris | 1,4 sampai 1,6 kali ukuran huruf |
+| Panjang baris | sekitar 45 sampai 75 karakter |
+| Banyaknya jenis huruf | satu atau dua |
+| Kontras teks biasa | minimal 4,5 : 1 (WCAG AA) |
+
+**Hierarki** dibuat dari perbedaan ukuran, ketebalan, dan jarak. Perbedaannya harus jelas: 16 dan 17 px terlihat seperti kesalahan, 16 dan 24 px terlihat seperti keputusan.
+
+**Tiga tahap produksi video**
+
+| Tahap | Kegiatan | Hasil |
+|---|---|---|
+| Praproduksi | ide, naskah, storyboard, shot list, jadwal, izin | rencana |
+| Produksi | merekam gambar dan suara | bahan mentah |
+| Pascaproduksi | memotong, suara, warna, teks, ekspor | video jadi |
+
+**Ukuran pengambilan gambar**
+
+- **Wide**: menunjukkan tempatnya
+- **Medium**: dari pinggang ke atas, untuk orang yang berbicara
+- **Close-up**: menunjukkan detail atau perasaan
+
+**Aturan yang menyelamatkan**
+
+- Rekam suara sedekat mungkin dengan mulut. Jarak lebih berpengaruh daripada harga mikrofon.
+- Ikuti **aturan 180 derajat**: kamera tetap di satu sisi supaya arah hadap orang tidak terbalik.
+- Lebihkan beberapa detik di awal dan akhir setiap rekaman.
+- Minta izin orang dan tempat yang direkam. Periksa lisensi musiknya.
+
+**Ukuran berkas**
+
+ukuran (MB) = (bitrate video + bitrate audio) dalam Mbps × detik / 8`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def ukuran_mb(menit, video_mbps, audio_kbps=128):
+    return (video_mbps + audio_kbps / 1000) * menit * 60 / 8
+
+for nama, v in (("720p", 5), ("1080p", 8), ("4K", 40)):
+    print(f"{nama:<6} 5 menit: {ukuran_mb(5, v):>7.0f} MB")
+batas = 100
+print(f"supaya 5 menit muat {batas} MB: video {batas * 8 / 300 - 0.128:.2f} Mbps")`,
+      penjelasan: `Resolusi tidak ada di rumusnya. Yang menentukan ukuran adalah **bitrate**. Video 4K dengan bitrate rendah malah terlihat lebih buruk daripada 1080p dengan bitrate yang cukup.
+
+Kalau tempat pengumpulan tugas membatasi ukuran, hitung bitrate-nya dari batas itu, seperti di baris terakhir. Angka bitrate di sini hanya contoh yang wajar.`
+    },
+    {
+      bahasa: 'python',
+      kode: String.raw`def periksa(teks, detik, maks=17):
+    laju = len(teks) / detik
+    baris = max(len(b) for b in teks.split("\n"))
+    masalah = [] if laju <= maks else [f"{laju:.0f} karakter/detik, terlalu cepat"]
+    if baris > 42: masalah.append(f"baris {baris} karakter, terlalu panjang")
+    return "nyaman" if not masalah else "; ".join(masalah)
+
+print(periksa("Tekan tombol hijau\nuntuk menyimpan data.", 3))
+print(periksa("Setelah itu sistem akan memeriksa seluruh isian formulir sebelum disimpan", 2))`,
+      penjelasan: 'Teks film punya batas karena orang harus membaca **dan** melihat gambarnya. Sekitar 17 karakter per detik dan 42 karakter per baris adalah patokan yang lazim. Pedoman setiap penyedia layanan bisa sedikit berbeda.'
+    }
+  ],
+  kode: {
+    python: String.raw`KATA_PER_MENIT = 140
+ADEGAN = [   # (nomor, tempat, jenis, narasi)
+    (1, "luar", "wide", "Setiap hari antrean parkir di kampus bisa mencapai dua puluh menit."),
+    (2, "layar", "rekam layar", "Aplikasi ini menunjukkan tempat parkir yang masih kosong secara langsung."),
+    (3, "luar", "close-up", "Pengguna cukup membuka peta lalu memilih lokasi terdekat."),
+    (4, "ruang", "medium", "Kami mengujinya bersama dua belas pengguna selama satu minggu."),
+    (5, "layar", "rekam layar", "Hasilnya waktu mencari tempat turun menjadi sekitar empat menit."),
+]
+
+print("Naskah")
+total = 0
+for no, tempat, jenis, narasi in ADEGAN:
+    d = len(narasi.split()) / KATA_PER_MENIT * 60
+    total += d
+    print(f"  {no}. {jenis:<12}{d:>4.1f} detik")
+print(f"  narasi {total:.0f} detik, dengan jeda kira-kira {total * 1.25:.0f} detik")
+
+print("\nJadwal rekam, dikelompokkan menurut tempat")
+urut = [a[1] for a in ADEGAN]
+pindah = lambda s: sum(a != b for a, b in zip(s, s[1:]))
+for t in dict.fromkeys(urut): print(f"  {t:<6} adegan {', '.join(str(a[0]) for a in ADEGAN if a[1] == t)}")
+print(f"  pindah tempat: menurut cerita {pindah(urut)} kali, menurut tempat {len(set(urut)) - 1} kali")
+
+def terang(hex_):
+    k = [int(hex_[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    r, g, b = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in k]
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b
+def kontras(a, b):
+    x, y = sorted((terang(a), terang(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+
+print("\nKontras teks")
+for nama, a, b in (("abu muda di putih", "AAAAAA", "FFFFFF"), ("hijau tua di putih", "0B7558", "FFFFFF"), ("kuning di putih", "FFD700", "FFFFFF")):
+    k = kontras(a, b)
+    print(f"  {nama:<20}{k:>5.2f} : 1  {'lulus' if k >= 4.5 else 'GAGAL'}")`
+  },
+  output: `Naskah
+  1. wide         4.7 detik
+  2. rekam layar  4.3 detik
+  3. close-up     3.4 detik
+  4. medium       3.9 detik
+  5. rekam layar  3.9 detik
+  narasi 20 detik, dengan jeda kira-kira 25 detik
+
+Jadwal rekam, dikelompokkan menurut tempat
+  luar   adegan 1, 3
+  layar  adegan 2, 5
+  ruang  adegan 4
+  pindah tempat: menurut cerita 4 kali, menurut tempat 2 kali
+
+Kontras teks
+  abu muda di putih    2.32 : 1  GAGAL
+  hijau tua di putih   5.68 : 1  lulus
+  kuning di putih      1.40 : 1  GAGAL`,
+  proyek: [
+    {
+      nama: 'Hurufnya situs ini sendiri (percobaan untuk catatan ini)',
+      isi: `Situs catatan ini memakai satu keluarga huruf sans serif untuk teks dan huruf monospace untuk kode. Warna hijaunya, \`#0B7558\`, diperiksa dengan rumus yang sama seperti di contoh kode, dan lulus batas 4,5 : 1. Ada uji otomatis yang memeriksa setiap pasangan warna sebelum situs diperbarui.
+
+Contoh naskah parkirnya rekaan. Kalau direkam menurut urutan cerita, kameranya berpindah tempat empat kali. Kalau dikelompokkan menurut tempat, cukup dua kali. Untuk tugas yang harus selesai dalam satu sore, selisih itu terasa.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mulai merekam tanpa shot list.',
+      kenapa: 'Adegan yang terlupa baru ketahuan saat mengedit, ketika semua orang sudah pulang.',
+      benar: 'Centang shot list di tempat, dan putar ulang sebelum berkemas.'
+    },
+    {
+      salah: 'Memakai lima jenis huruf supaya menarik.',
+      kenapa: 'Mata tidak tahu mana yang penting.',
+      benar: 'Satu atau dua jenis huruf, bedakan dengan ukuran dan ketebalan.'
+    },
+    {
+      salah: 'Mengekspor dengan bitrate setinggi mungkin.',
+      kenapa: 'Bahan yang direkam 10 Mbps tidak menjadi lebih tajam kalau diekspor 50 Mbps. Hanya lebih besar.',
+      benar: 'Sesuaikan dengan bahan mentah dan tempat menontonnya.'
+    }
+  ],
+  analogi: `Membangun rumah.
+
+**Praproduksi** adalah gambar denahnya. Memindahkan pintu di kertas butuh penghapus. **Produksi** adalah menuang semennya. Memindahkan pintu sekarang butuh palu. **Pascaproduksi** adalah mengecat. Cat yang bagus tidak bisa menutupi pintu yang salah tempat.`,
+  latihan: [
+    'Sebutkan jenis huruf yang cocok untuk: aplikasi kasir, novel, kode program, dan judul poster konser. Beri alasannya.',
+    'Hitung ukuran video 3 menit dengan video 6 Mbps dan audio 192 kbps.',
+    'Batas unggahnya 50 MB dan videomu 4 menit. Berapa bitrate video paling tinggi dengan audio 128 kbps?',
+    'Tulis naskah 30 detik untuk demo tugas terakhirmu, lengkap dengan storyboard empat kotak.',
+    'Ambil satu slide lamamu. Perbaiki ukuran, jarak baris, dan kontrasnya, lalu jelaskan setiap perubahan.'
+  ]
+});

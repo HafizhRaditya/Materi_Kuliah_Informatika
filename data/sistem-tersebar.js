@@ -2180,3 +2180,492 @@ Mencari tukang gigi: tanya tetangga, ia menunjuk orang yang lebih dekat ke sana 
     'Kenapa rata-rata tidak bisa langsung digabung di combiner? Perbaiki caranya.'
   ]
 });
+
+TOPICS.push({
+  id: 'tersebar-konkurensi',
+  judul: 'Kendali Konkurensi Tersebar: 2PL, Timestamp & MVCC',
+  kategori: 'tersebar',
+  tag: [
+    'concurrency control',
+    'kendali konkurensi',
+    '2PL',
+    'two-phase locking',
+    'timestamp ordering',
+    'MVCC',
+    'serializable',
+    'deadlock tersebar',
+    'lost update',
+    'write skew'
+  ],
+  ringkas: 'Tiga cara membuat transaksi yang berjalan bersamaan tetap terlihat seperti bergantian, dan masalah barunya ketika datanya ada di beberapa mesin.',
+  fungsi: `**Dua orang membeli tiket terakhir pada detik yang sama. Siapa yang mendapatkannya, dan bagaimana supaya bukan keduanya?**
+
+Terpakai di:
+
+- **Penjualan tiket dan stok** — mencegah jumlah menjadi minus
+- **Basis data** — PostgreSQL, MySQL InnoDB, dan Oracle memakai MVCC
+- **Sistem tersebar** — data satu transaksi berada di beberapa mesin
+- **Bug yang hanya muncul saat ramai** — hampir selalu masalah konkurensi`,
+  feynman: {
+    inti: `Dua orang menulis di satu papan tulis.
+
+- **Pakai kunci**. Siapa yang memegang spidol, dia yang menulis. Aman, tetapi yang lain menunggu. Kalau yang satu memegang spidol dan yang lain memegang penghapus, lalu keduanya saling menunggu, tidak ada yang bergerak.
+- **Pakai nomor antrean**. Setiap orang dapat nomor. Kalau nomor kecil datang terlambat dan papannya sudah diubah nomor yang lebih besar, ia harus mengulang.
+- **Pakai foto**. Yang membaca melihat foto papan saat ia datang. Yang menulis membuat versi baru. Pembaca tidak pernah menunggu.
+
+Ketiganya punya nama, dan basis data sungguhan mencampurnya.`,
+    istilah: [
+      {
+        awam: 'memegang spidol',
+        teknis: 'mengunci data (lock)'
+      },
+      {
+        awam: 'saling menunggu',
+        teknis: 'deadlock'
+      },
+      {
+        awam: 'nomor antrean',
+        teknis: 'timestamp ordering'
+      },
+      {
+        awam: 'foto papan',
+        teknis: 'snapshot pada MVCC'
+      },
+      {
+        awam: 'seolah bergantian',
+        teknis: 'serializable'
+      }
+    ],
+    uji: [
+      'Kenapa kunci tidak boleh dilepas satu per satu di tengah transaksi?',
+      'Kenapa pembaca dan penulis tidak saling menunggu pada MVCC?',
+      'Kenapa deadlock lebih sulit ditemukan kalau datanya di dua mesin?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menemukan anomali dalam sebuah jadwal, menjelaskan ketiga cara, dan mencegah deadlock.',
+    alat: [
+      'Kertas untuk menggambar jadwal',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar dua kolom',
+        isi: 'T1 dan T2, waktu berjalan ke bawah.'
+      },
+      {
+        judul: 'Tulis R(x) dan W(x)',
+        isi: 'Susun supaya satu pembaruan hilang.'
+      },
+      {
+        judul: 'Gambar panah konflik',
+        isi: 'Operasi pada data yang sama, dan salah satunya menulis.'
+      },
+      {
+        judul: 'Cari lingkaran',
+        isi: 'Ada lingkaran berarti tidak serializable.'
+      },
+      {
+        judul: 'Tambahkan kunci',
+        isi: 'Lihat siapa yang harus menunggu.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menunjuk operasi yang membuat pembaruannya hilang',
+      'Kamu bisa membuat deadlock dan menghilangkannya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Serializable** berarti hasilnya sama dengan **suatu** urutan bergantian. Urutan yang mana tidak dipersoalkan.
+
+**Memeriksanya**: gambar **graf pendahulu**. Panah Ti → Tj kalau operasi Ti berkonflik dengan operasi Tj sesudahnya. Kalau grafnya tidak punya lingkaran, jadwalnya serializable (menurut konflik).
+
+**Tiga cara**
+
+| | Two-phase locking (2PL) | Timestamp ordering | MVCC |
+|---|---|---|---|
+| Sikapnya | cegah dulu | urutan ditentukan di awal | simpan beberapa versi |
+| Kalau bentrok | menunggu | yang terlambat diulang | pembaca membaca versi lama |
+| Masalahnya | deadlock | banyak pengulangan | ruang untuk versi lama, write skew |
+
+**Two-phase locking**: ada fase **mengambil** kunci, lalu fase **melepas**. Setelah melepas satu kunci, tidak boleh mengambil lagi. Pada **strict 2PL**, kunci tulis ditahan sampai commit, supaya tidak ada yang membaca data yang nanti dibatalkan.
+
+Jangan tertukar dengan **2PC**. 2PL mengatur kunci, 2PC mengatur kesepakatan commit antarmesin.
+
+**MVCC dan snapshot isolation**: setiap transaksi membaca keadaan saat ia mulai. Kalau dua transaksi mengubah baris yang sama, yang kedua gagal. Yang masih lolos adalah **write skew**: keduanya membaca data yang sama, lalu mengubah baris yang **berbeda**.
+
+**Yang berubah di sistem tersebar**
+
+| Masalah | Cara yang lazim |
+|---|---|
+| Kunci tersebar di banyak mesin | setiap mesin mengelola kunci datanya sendiri |
+| Deadlock melewati beberapa mesin | batas waktu, atau wait-die dan wound-wait |
+| Tidak ada jam bersama | jam logis, hybrid logical clock, atau jam atom seperti Spanner |
+| Pemegang kunci mati | kunci berbatas waktu (lease) dan nomor pagar (fencing token) |
+
+**Wait-die**: transaksi tua boleh menunggu yang muda. Transaksi muda yang bertemu kunci milik yang tua langsung batal, lalu mengulang dengan timestamp **lama**. Karena arahnya selalu sama, lingkaran tidak bisa terbentuk.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def serializable(jadwal):
+    panah = {(a, b) for i, (a, x, d) in enumerate(jadwal) for b, y, e in jadwal[i + 1:] if a != b and d == e and "W" in (x, y)}
+    ada_lingkaran = any((b, a) in panah for a, b in panah)
+    return panah, not ada_lingkaran
+
+for nama, j in (("bergantian", "1Rx 1Wx 2Rx 2Wx"), ("selang-seling", "1Rx 2Rx 1Wx 2Wx")):
+    panah, ok = serializable([(k[0], k[1], k[2]) for k in j.split()])
+    print(f"{nama:<14}{j}  panah {sorted(a + '->' + b for a, b in panah)}  {'serializable' if ok else 'TIDAK'}")`,
+      penjelasan: `Pada jadwal kedua, keduanya membaca nilai lama, lalu keduanya menulis. Pembaruan T1 hilang. Panahnya ke dua arah, jadi tidak ada urutan bergantian yang cocok.
+
+Fungsi ini cukup untuk dua transaksi. Untuk tiga atau lebih, lingkarannya bisa lebih panjang dan perlu penelusuran graf.`
+    },
+    {
+      bahasa: 'python',
+      kode: `dokter = {"Ani": True, "Budi": True}              # aturan: minimal satu orang tetap jaga
+foto = dict(dokter)                               # kedua transaksi membaca foto yang sama
+for nama in ("Ani", "Budi"):
+    if sum(foto.values()) >= 2: dokter[nama] = False      # masing-masing mengubah baris sendiri
+print(dokter, "-> yang jaga:", sum(dokter.values()))`,
+      penjelasan: `Inilah **write skew**. Barisnya berbeda, jadi snapshot isolation tidak melihat adanya bentrokan. Setiap transaksi benar kalau berjalan sendiri, tetapi aturannya dilanggar bersama-sama.
+
+Perbaikannya: pakai tingkat isolasi serializable, atau kunci baris yang dibaca dengan \`SELECT ... FOR UPDATE\`.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+def jalankan(cara, stok=5, pembeli=8, benih=3):
+    """Setiap pembeli: baca stok, berpikir, lalu tulis stok-1. Langkahnya diacak."""
+    acak = random.Random(benih)
+    versi, terjual, ulang, tunggu, pemegang = 0, 0, 0, 0, None
+    aktif = {i: None for i in range(pembeli)}
+    while aktif:
+        i = acak.choice(list(aktif))
+        if aktif[i] is None:                                  # tahap baca
+            if cara == "kunci" and pemegang not in (None, i): tunggu += 1; continue
+            if cara == "kunci": pemegang = i
+            aktif[i] = (stok, versi)
+        else:                                                 # tahap tulis
+            lihat, v = aktif[i]
+            if cara == "versi" and v != versi: aktif[i] = None; ulang += 1; continue
+            if lihat > 0: stok = lihat - 1; versi += 1; terjual += 1
+            if cara == "kunci": pemegang = None
+            del aktif[i]
+    return terjual, stok, tunggu, ulang
+
+print("Stok 5, pembeli 8")
+for cara in ("tanpa kendali", "kunci", "versi"):
+    t, s, w, u = jalankan(cara)
+    print(f"  {cara:<14} terjual {t}, sisa stok {s}, menunggu {w}, mengulang {u}  {'benar' if t + s == 5 else 'SALAH'}")
+
+def wait_die(umur_peminta, umur_pemegang): return "menunggu" if umur_peminta < umur_pemegang else "batal, lalu ulang"
+
+print("\nTransfer berlawanan arah: T1 (tua) memegang A ingin B, T2 (muda) memegang B ingin A")
+print("  tanpa aturan : T1 menunggu T2, T2 menunggu T1 -> macet")
+print(f"  wait-die     : T1 {wait_die(1, 2)}, T2 {wait_die(2, 1)}")
+print("  urutan tetap : keduanya mengunci A dulu -> tidak ada lingkaran")`
+  },
+  output: `Stok 5, pembeli 8
+  tanpa kendali  terjual 8, sisa stok 4, menunggu 0, mengulang 0  SALAH
+  kunci          terjual 5, sisa stok 0, menunggu 22, mengulang 0  benar
+  versi          terjual 5, sisa stok 0, menunggu 0, mengulang 9  benar
+
+Transfer berlawanan arah: T1 (tua) memegang A ingin B, T2 (muda) memegang B ingin A
+  tanpa aturan : T1 menunggu T2, T2 menunggu T1 -> macet
+  wait-die     : T1 menunggu, T2 batal, lalu ulang
+  urutan tetap : keduanya mengunci A dulu -> tidak ada lingkaran`,
+  proyek: [
+    {
+      nama: 'Lima tiket, lebih dari lima pembeli yang senang (percobaan untuk catatan ini)',
+      isi: `Simulasi di contoh kode menjual 5 tiket kepada 8 pembeli dengan langkah yang diacak. Tanpa kendali, jumlah yang terjual ditambah sisa stok tidak lagi 5, jadi ada tiket yang terjual lebih dari sekali. Tidak ada pesan galat sama sekali.
+
+Dengan **kunci**, hasilnya benar dan pembeli lain menunggu. Dengan **pemeriksaan versi**, tidak ada yang menunggu, tetapi sebagian harus mengulang. Kalau bentrokan jarang, versi lebih cepat. Kalau semua orang berebut satu baris, kunci lebih hemat.
+
+Di SQL, untuk stok seperti ini cukup satu perintah yang memeriksa dan mengubah sekaligus: \`UPDATE tiket SET stok = stok - 1 WHERE id = 7 AND stok > 0\`, lalu periksa apakah ada baris yang berubah.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Membaca stok, menghitung di aplikasi, lalu menulis hasilnya.',
+      kenapa: 'Di antara baca dan tulis, orang lain bisa mengubahnya.',
+      benar: 'Lakukan dalam satu perintah UPDATE bersyarat, atau kunci barisnya.'
+    },
+    {
+      salah: 'Mengunci baris dalam urutan yang berbeda-beda.',
+      kenapa: 'Dua transaksi bisa saling menunggu selamanya.',
+      benar: 'Tetapkan satu urutan, misalnya id terkecil dulu.'
+    },
+    {
+      salah: 'Memakai kunci tersebar tanpa batas waktu.',
+      kenapa: 'Kalau pemegangnya mati, semua orang menunggu.',
+      benar: 'Pakai lease dan nomor pagar, supaya pemegang lama yang bangun kembali ditolak.'
+    }
+  ],
+  analogi: `Memesan ruang rapat.
+
+**Kunci**: ambil kunci ruangannya di resepsionis, yang lain menunggu di luar. **Timestamp**: setiap orang datang dengan nomor, dan yang terlewat harus mengambil nomor baru. **MVCC**: semua orang boleh melihat salinan jadwalnya kapan saja, tetapi saat memesan, resepsionis memeriksa apakah jadwalnya sudah berubah sejak salinan itu dicetak.`,
+  latihan: [
+    'Tentukan apakah jadwal 1Rx 2Wx 1Wx serializable. Gambar graf pendahulunya.',
+    'Apa bedanya 2PL dan 2PC? Beri satu contoh pemakaian masing-masing.',
+    'Tulis jadwal dua transaksi yang menimbulkan deadlock pada data A dan B, lalu perbaiki dengan urutan penguncian.',
+    'Pada wait-die, T5 memegang kunci dan T3 memintanya. Apa yang terjadi? Bagaimana kalau dibalik?',
+    'Beri satu contoh write skew selain dokter jaga, lalu tulis perbaikannya dalam SQL.'
+  ]
+});
+
+TOPICS.push({
+  id: 'tersebar-objek-berkas',
+  judul: 'Objek Tersebar, Penamaan & Sistem Berkas Tersebar',
+  kategori: 'tersebar',
+  tag: [
+    'objek tersebar',
+    'RMI',
+    'CORBA',
+    'stub',
+    'skeleton',
+    'penamaan',
+    'DNS',
+    'name service',
+    'sistem berkas tersebar',
+    'NFS',
+    'HDFS',
+    'cache'
+  ],
+  ringkas: 'Memanggil objek di mesin lain seolah lokal, menemukan alamatnya lewat nama, dan membaca berkas yang tersimpan di banyak komputer.',
+  fungsi: `**Program sebaiknya tidak perlu tahu di komputer mana datanya berada. Tetapi seseorang harus tahu.**
+
+Terpakai di:
+
+- **DNS** — setiap kali kamu membuka situs
+- **Folder bersama di lab** — berkasmu muncul di komputer mana pun
+- **Pengolahan data besar** — HDFS dan penyimpanan objek
+- **Kubernetes** — layanan dipanggil dengan nama, bukan alamat IP`,
+  feynman: {
+    inti: `Kamu menelepon restoran dan memesan. Kamu tidak ke dapurnya. Yang bicara denganmu adalah **pelayan telepon**, dan ia meneruskan pesananmu ke dapur. Rasanya seperti bicara langsung dengan kokinya.
+
+Bagaimana kamu tahu nomornya? Dari **buku telepon**. Kalau restorannya pindah, nomornya diganti di buku, dan kamu tetap mencari nama yang sama.
+
+Lalu resep-resepnya disimpan di mana? Di **beberapa lemari** di tempat berbeda, masing-masing dengan salinan. Kalau satu lemari terbakar, resepnya masih ada.`,
+    istilah: [
+      {
+        awam: 'pelayan telepon di sisimu',
+        teknis: 'stub atau proxy'
+      },
+      {
+        awam: 'penerima di sisi dapur',
+        teknis: 'skeleton'
+      },
+      {
+        awam: 'buku telepon',
+        teknis: 'layanan penamaan (name service)'
+      },
+      {
+        awam: 'lemari resep di beberapa tempat',
+        teknis: 'sistem berkas tersebar'
+      },
+      {
+        awam: 'menyimpan fotokopi di mejamu',
+        teknis: 'cache klien'
+      }
+    ],
+    uji: [
+      'Apa yang tidak bisa disembunyikan oleh stub?',
+      'Kenapa nama dan alamat sebaiknya dipisah?',
+      'Kenapa HDFS buruk untuk jutaan berkas kecil?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menjelaskan perjalanan satu panggilan objek jarak jauh dan memilih jenis penyimpanan yang tepat.',
+    alat: [
+      'Python 3',
+      'Terminal untuk mencoba `nslookup`'
+    ],
+    langkah: [
+      {
+        judul: 'Cari satu alamat',
+        isi: 'Jalankan `nslookup example.com`.'
+      },
+      {
+        judul: 'Tulis stub sederhana',
+        isi: 'Objek yang mengubah pemanggilan metode menjadi pesan.'
+      },
+      {
+        judul: 'Pindahkan servernya',
+        isi: 'Ganti alamatnya di layanan penamaan. Kliennya tidak diubah.'
+      },
+      {
+        judul: 'Tambahkan cache',
+        isi: 'Lalu ubah datanya di server. Apa yang dibaca klien?'
+      },
+      {
+        judul: 'Potong berkas menjadi blok',
+        isi: 'Simpan setiap blok di tiga mesin, lalu matikan satu.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menyebutkan urutan stub, jaringan, skeleton',
+      'Kamu bisa menjelaskan kenapa cache bisa memberi data basi'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Objek tersebar**
+
+1. Klien memanggil metode pada **stub**
+2. Stub membungkus argumennya menjadi byte (*marshalling*) dan mengirimnya
+3. **Skeleton** di server membukanya dan memanggil objek yang asli
+4. Hasilnya kembali lewat jalan yang sama
+
+| Teknologi | Ciri |
+|---|---|
+| Java RMI | khusus Java, objek Java bisa dikirim |
+| CORBA | lintas bahasa, antarmukanya ditulis dalam IDL |
+| gRPC | lintas bahasa, memakai Protocol Buffers, berpusat pada layanan |
+
+CORBA jarang dipakai di proyek baru, tetapi gagasan IDL-nya hidup terus di gRPC.
+
+**Yang tidak bisa disembunyikan**: panggilan jarak jauh jauh lebih lambat, bisa gagal sebagian, dan tidak berbagi memori.
+
+**Penamaan**
+
+| Jenis | Contoh | Ciri |
+|---|---|---|
+| Datar | kunci hash, UUID | tidak berisi petunjuk letak |
+| Bertingkat | \`www.example.com\` | dicari dari kanan, setiap bagian punya pengelola |
+| Berdasarkan atribut | "printer warna di lantai 2" | dicari dari sifatnya |
+
+**DNS** mencari bertahap: server akar, lalu \`.com\`, lalu \`example.com\`. Hasilnya disimpan selama **TTL**. TTL panjang mengurangi beban, tetapi perubahan alamat lebih lama menyebar.
+
+**Sistem berkas tersebar**
+
+| | NFS | HDFS |
+|---|---|---|
+| Tujuan | berkas biasa, folder bersama | berkas sangat besar, dibaca berurutan |
+| Letak data | satu server per folder | blok 128 MB (bawaan), tiga salinan |
+| Mengubah isi | bisa di mana saja | hanya menambah di akhir |
+| Yang mengetahui letak | servernya | NameNode |
+| Kelemahan | server bisa menjadi titik mati tunggal | tidak cocok untuk berkas kecil dan akses acak |
+
+**Kesepakatan cache di NFS**: *close-to-open*. Perubahan dikirim ketika berkas ditutup, dan diperiksa ketika berkas dibuka lagi. Dua orang yang membuka berkas yang sama bersamaan bisa melihat isi berbeda.
+
+Penyimpanan objek seperti S3 memakai kunci dan isi, bukan folder sungguhan. Tanda \`/\` di namanya hanya bagian dari nama.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `import json
+
+class Kalkulator:                      # objek asli di server
+    def tambah(self, a, b): return a + b
+
+def skeleton(byte_):                   # sisi server: buka pesan, panggil objeknya
+    p = json.loads(byte_)
+    return json.dumps(getattr(Kalkulator(), p["metode"])(*p["arg"])).encode()
+
+class Stub:                            # sisi klien: panggilan menjadi pesan
+    def __getattr__(self, metode):
+        def panggil(*arg):
+            pesan = json.dumps({"metode": metode, "arg": arg}).encode()
+            print("lewat jaringan:", pesan)
+            return json.loads(skeleton(pesan))
+        return panggil
+
+print("hasil:", Stub().tambah(2, 3))`,
+      penjelasan: `Dari sisi klien, \`Stub().tambah(2, 3)\` terlihat seperti panggilan biasa. Di baliknya ada byte yang dikirim.
+
+Contoh ini memanggil metode apa pun yang diminta. Server sungguhan harus punya **daftar metode yang boleh dipanggil**, dan tidak boleh membuka data dengan \`pickle\` dari pihak yang tidak dipercaya.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from math import ceil
+
+BLOK = 128                                     # MB
+for nama, jumlah, mb in (("1 berkas 10 GB", 1, 10240), ("10.240 berkas 1 MB", 10240, 1)):
+    blok = jumlah * ceil(mb / BLOK)
+    print(f"{nama:<20} data {jumlah * mb} MB, objek yang dicatat NameNode {jumlah + blok:>6}")`,
+      penjelasan: `Jumlah datanya sama, tetapi catatannya 250 kali lebih banyak. NameNode menyimpan semua catatan itu di **memori**, jadi yang habis lebih dulu bukan ruang disk, melainkan RAM-nya.
+
+Berkas kecil tidak memakan 128 MB penuh di disk. Yang boros adalah catatannya.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+from itertools import combinations
+
+class Penamaan:
+    def __init__(self): self.tabel = {}
+    def daftar(self, nama, alamat, ttl): self.tabel[nama] = (alamat, ttl)
+
+class Klien:
+    def __init__(self, pusat): self.pusat, self.cache, self.tanya = pusat, {}, 0
+    def cari(self, nama, waktu):
+        if nama in self.cache and waktu < self.cache[nama][1]: return self.cache[nama][0]
+        self.tanya += 1
+        alamat, ttl = self.pusat.tabel[nama]
+        self.cache[nama] = (alamat, waktu + ttl)
+        return alamat
+
+print("Layanan pindah alamat pada detik 103, klien bertanya setiap detik")
+for ttl in (5, 60, 300):
+    p = Penamaan(); p.daftar("nilai", "10.0.0.1", ttl)
+    k, salah = Klien(p), 0
+    for t in range(600):
+        if t == 103: p.daftar("nilai", "10.0.0.2", ttl)
+        salah += k.cari("nilai", t) != p.tabel["nilai"][0]
+    print(f"  TTL {ttl:>3}: bertanya ke pusat {k.tanya:>3} kali, salah alamat {salah:>3} detik")
+
+print("\nBerkas 1 GB, blok 128 MB, tiga salinan di 10 mesin")
+acak = random.Random(4)
+letak = {b: set(acak.sample(range(10), 3)) for b in range(8)}
+print("  blok 0 ada di mesin", sorted(letak[0]))
+for mati in (1, 2, 3):
+    semua = list(combinations(range(10), mati))
+    hilang = sum(any(m <= set(k) for m in letak.values()) for k in semua)
+    print(f"  {mati} mesin mati bersamaan: ada blok yang hilang pada {hilang} dari {len(semua)} kemungkinan")`
+  },
+  output: `Layanan pindah alamat pada detik 103, klien bertanya setiap detik
+  TTL   5: bertanya ke pusat 120 kali, salah alamat   2 detik
+  TTL  60: bertanya ke pusat  10 kali, salah alamat  17 detik
+  TTL 300: bertanya ke pusat   2 kali, salah alamat 197 detik
+
+Berkas 1 GB, blok 128 MB, tiga salinan di 10 mesin
+  blok 0 ada di mesin [1, 3, 4]
+  1 mesin mati bersamaan: ada blok yang hilang pada 0 dari 10 kemungkinan
+  2 mesin mati bersamaan: ada blok yang hilang pada 0 dari 45 kemungkinan
+  3 mesin mati bersamaan: ada blok yang hilang pada 8 dari 120 kemungkinan`,
+  proyek: [
+    {
+      nama: 'Menurunkan TTL sehari sebelumnya (percobaan untuk catatan ini)',
+      isi: `Simulasi di contoh kode memindahkan sebuah layanan pada detik ke-103. Dengan TTL 300, klien memakai alamat lama selama **197 detik**, tetapi hanya bertanya dua kali. Dengan TTL 5, hanya 2 detik yang salah, tetapi pertanyaannya 120 kali. Paling buruk, lamanya salah alamat sama dengan TTL-nya.
+
+Trik yang lazim dipakai administrator: turunkan TTL **sebelum** hari pemindahan, pindahkan, lalu naikkan lagi.
+
+Bagian kedua menunjukkan kenapa salinannya tiga. Satu atau dua mesin mati tidak menghilangkan apa pun. HDFS juga segera menyalin ulang blok yang salinannya berkurang.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memanggil metode jarak jauh di dalam perulangan.',
+      kenapa: 'Seratus panggilan 20 ms berarti dua detik.',
+      benar: 'Kirim satu panggilan yang membawa seluruh daftarnya.'
+    },
+    {
+      salah: 'Menulis alamat IP langsung di kode.',
+      kenapa: 'Setiap pemindahan server berarti mengubah dan memasang ulang semua klien.',
+      benar: 'Pakai nama, dan biarkan layanan penamaan yang menjawab alamatnya.'
+    },
+    {
+      salah: 'Menganggap tiga salinan sama dengan cadangan.',
+      kenapa: 'Berkas yang terhapus akan terhapus di ketiganya.',
+      benar: 'Tetap buat cadangan terpisah yang punya riwayat.'
+    }
+  ],
+  analogi: `Perpustakaan yang bukunya tersebar di banyak gedung.
+
+**Katalog** memberi tahu gedung dan raknya: itu penamaan. **Petugas** yang mengambilkan buku untukmu adalah stub. Buku yang sering dicari punya beberapa **salinan** di gedung berbeda. Dan fotokopi di tasmu adalah cache: praktis, tetapi tidak ikut berubah kalau edisi barunya terbit.`,
+  latihan: [
+    'Urutkan: skeleton memanggil objek, stub membungkus argumen, hasil dikirim kembali, klien memanggil metode, server membuka pesan.',
+    'TTL sebuah nama 3600 detik dan servernya dipindah sekarang. Berapa lama paling buruk klien memakai alamat lama? Apa yang sebaiknya dilakukan sebelumnya?',
+    'Hitung jumlah blok dan ruang disk total untuk berkas 1 GB di HDFS dengan blok 128 MB dan tiga salinan.',
+    'Pilih NFS, HDFS, atau penyimpanan objek untuk: folder tugas lab, log web 5 TB, foto profil pengguna. Beri alasannya.',
+    'Ubah stub di contoh supaya menolak metode yang tidak ada di daftar yang diizinkan.'
+  ]
+});

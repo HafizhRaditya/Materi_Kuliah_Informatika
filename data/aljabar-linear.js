@@ -29,7 +29,7 @@ TOPICS.push({
 Terpakai di:
 
 - **Sistem rekomendasi** dan **mesin pencari** — kemiripan kosinus
-- **Grafika komputer** — setiap putaran, skala, dan geseran adalah matriks
+- **Grafika komputer** — setiap putaran, skala, dan geseran ditulis sebagai matriks; geseran butuh satu baris dan kolom tambahan (lihat topik **Hasil Kali Silang, Translasi & Koordinat Homogen**)
 - **Pembelajaran mesin** — data selalu berbentuk matriks
 - **Pengolahan citra** — penapis konvolusi juga matriks
 - **Data Mining** — jarak dan kemiripan antar objek
@@ -3090,5 +3090,244 @@ Orang baru itu tidak perlu mendengar semua detail. Dua kalimat pertama sudah cuk
     'Tambahkan derau acak kecil ke citra kotak, hitung nilai singularnya, lalu jelaskan kenapa nilai singular kecil sering dianggap derau.',
     'Jelaskan kenapa garis diagonal butuh banyak komponen SVD, sedangkan kotak cuma satu.',
     'Jelaskan kenapa mengisi penilaian kosong dengan nol lalu menjalankan SVD memberi rekomendasi yang buruk.'
+  ]
+});
+
+TOPICS.push({
+  id: 'alin-transformasi-homogen',
+  judul: 'Hasil Kali Silang, Translasi & Koordinat Homogen',
+  kategori: 'aljabar-linear',
+  tag: [
+    'cross product',
+    'hasil kali silang',
+    'translasi',
+    'koordinat homogen',
+    'matriks 3x3',
+    'rotasi',
+    'skala',
+    'transformasi',
+    'normal'
+  ],
+  ringkas: 'Mencari arah tegak lurus, lalu membuat geser, putar, dan skala bisa digabung dalam satu matriks.',
+  fungsi: `**Memutar dan memperbesar bisa ditulis sebagai matriks. Menggeser ternyata tidak, kecuali dengan satu trik.**
+
+Terpakai di:
+
+- **Grafika 3D dan permainan** — setiap objek punya satu matriks yang menyimpan posisi, putaran, dan ukurannya
+- **CSS dan SVG** — \`transform: matrix(...)\` adalah matriks ini
+- **Pencahayaan** — arah hadap permukaan dicari dengan hasil kali silang
+- **Pemetaan dan pemindai dokumen** — meluruskan foto miring`,
+  feynman: {
+    inti: `Kamu punya foto di atas meja, ditusuk paku di sudutnya. Kamu bisa **memutarnya** dan **menariknya jadi besar**. Tetapi sudut yang dipaku tidak pernah pindah.
+
+Itulah matriks 2×2. Titik (0, 0) selalu tetap di tempatnya. Jadi **menggeser** mustahil.
+
+Triknya: letakkan foto itu di atas nampan, lalu geser nampannya. Fotonya ikut pindah, walaupun pakunya tetap. "Nampan" itu adalah satu angka tambahan di setiap titik, yaitu angka 1.`,
+    istilah: [
+      {
+        awam: 'sudut yang dipaku',
+        teknis: 'titik asal'
+      },
+      {
+        awam: 'menggeser foto',
+        teknis: 'translasi'
+      },
+      {
+        awam: 'angka 1 tambahan',
+        teknis: 'koordinat homogen'
+      },
+      {
+        awam: 'beberapa gerakan jadi satu',
+        teknis: 'komposisi matriks'
+      },
+      {
+        awam: 'arah tegak lurus terhadap dua arah',
+        teknis: 'hasil kali silang'
+      }
+    ],
+    uji: [
+      'Kenapa matriks 2×2 tidak bisa menggeser titik asal?',
+      'Kenapa memutar lalu menggeser berbeda dari menggeser lalu memutar?',
+      'Apa arti hasil kali silang yang nol?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung hasil kali silang, menyusun matriks 3×3, dan memutar benda terhadap titik mana pun.',
+    alat: [
+      'Kertas berpetak',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar segitiga di kertas',
+        isi: 'Beri nama titiknya.'
+      },
+      {
+        judul: 'Tambahkan angka 1',
+        isi: '(2, 1) menjadi (2, 1, 1).'
+      },
+      {
+        judul: 'Tulis matriks gesernya',
+        isi: 'Angka geserannya di kolom terakhir.'
+      },
+      {
+        judul: 'Kalikan',
+        isi: 'Bandingkan dengan menggeser di gambar.'
+      },
+      {
+        judul: 'Balik urutannya',
+        isi: 'Putar lalu geser, kemudian geser lalu putar. Gambar keduanya.'
+      }
+    ],
+    cek: [
+      'Kedua gambar di langkah terakhir berbeda',
+      'Hasil kali silang yang kamu hitung tegak lurus terhadap kedua vektornya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Hasil kali silang**
+
+Hanya untuk vektor tiga dimensi. Hasilnya **vektor**:
+
+a × b = (a₂b₃ − a₃b₂, a₃b₁ − a₁b₃, a₁b₂ − a₂b₁)
+
+| Sifat | Artinya |
+|---|---|
+| tegak lurus terhadap a dan b | dipakai mencari arah hadap permukaan |
+| panjangnya = luas jajar genjang | setengahnya luas segitiga |
+| b × a = −(a × b) | urutannya menentukan arah |
+| nol | a dan b sejajar |
+
+Di dua dimensi, tanda dari a₁b₂ − a₂b₁ memberi tahu apakah belokannya ke kiri (positif) atau ke kanan (negatif).
+
+**Kenapa translasi bukan matriks 2×2**
+
+Matriks apa pun dikalikan vektor nol hasilnya nol. Jadi titik asal tidak pernah pindah. Translasi memindahkan semuanya, termasuk titik asal. Artinya **translasi bukan transformasi linear**.
+
+**Koordinat homogen**
+
+Titik (x, y) ditulis (x, y, **1**). Arah ditulis (x, y, **0**), supaya tidak ikut tergeser.
+
+| Gerakan | Baris 1 | Baris 2 | Baris 3 |
+|---|---|---|---|
+| Geser (a, b) | 1, 0, a | 0, 1, b | 0, 0, 1 |
+| Putar θ | cos θ, −sin θ, 0 | sin θ, cos θ, 0 | 0, 0, 1 |
+| Skala (p, q) | p, 0, 0 | 0, q, 0 | 0, 0, 1 |
+
+**Menggabungkan**
+
+Dibaca dari **kanan ke kiri**. T · R · titik berarti diputar dulu, baru digeser.
+
+Memutar terhadap titik c: geser c ke titik asal, putar, lalu kembalikan. Tulisannya **T(c) · R · T(−c)**.
+
+Untuk 3D caranya sama, dengan matriks 4×4.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def silang(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+def titik(a, b): return sum(p * q for p, q in zip(a, b))
+
+a, b = (2, 0, 0), (1, 3, 0)
+c = silang(a, b)
+print("a x b =", c, "| b x a =", silang(b, a))
+print("tegak lurus:", titik(c, a) == 0 and titik(c, b) == 0, "| luas segitiga:", titik(c, c) ** 0.5 / 2)
+print("sejajar:", silang((1, 2, 3), (2, 4, 6)))`,
+      penjelasan: `Kedua vektor terletak di lantai, dan hasilnya menunjuk ke atas. Dibalik urutannya, ia menunjuk ke bawah.
+
+Mesin grafika memakai arah ini untuk memutuskan apakah sisi segitiga menghadap kamera. Kalau membelakangi, tidak perlu digambar.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def kali(A, B): return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(len(B[0]))] for i in range(3)]
+
+geser = [[1, 0, 5], [0, 1, 0], [0, 0, 1]]
+putar90 = [[0, -1, 0], [1, 0, 0], [0, 0, 1]]
+p = [[2], [0], [1]]
+print("putar dulu, lalu geser:", [x[0] for x in kali(kali(geser, putar90), p)][:2])
+print("geser dulu, lalu putar:", [x[0] for x in kali(kali(putar90, geser), p)][:2])
+print("arah (angka terakhir 0) tidak tergeser:", [x[0] for x in kali(geser, [[2], [0], [0]])][:2])`,
+      penjelasan: `Titik yang sama, dua gerakan yang sama, hasilnya berbeda. Pada urutan kedua, titiknya sudah menjauh dari pusat sebelum diputar, jadi lintasannya lebih besar.
+
+Ini sumber bug yang umum: roda mobil di layar mengelilingi peta, bukan berputar di tempatnya.`
+    }
+  ],
+  kode: {
+    python: String.raw`from math import cos, sin, radians
+
+def kali(A, B): return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(len(B[0]))] for i in range(3)]
+def T(a, b): return [[1, 0, a], [0, 1, b], [0, 0, 1]]
+def R(d): c, s = cos(radians(d)), sin(radians(d)); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]
+def S(p, q): return [[p, 0, 0], [0, q, 0], [0, 0, 1]]
+def gabung(*M):
+    H = M[0]
+    for m in M[1:]: H = kali(H, m)
+    return H
+def pakai(M, titik):
+    return [tuple(round(v[0], 2) + 0.0 for v in kali(M, [[x], [y], [1]])[:2]) for x, y in titik]
+
+kotak = [(4, 4), (6, 4), (6, 6), (4, 6)]
+print("kotak asal            ", kotak)
+print("R(90) saja            ", pakai(R(90), kotak))
+print("putar 90 di pusatnya  ", pakai(gabung(T(5, 5), R(90), T(-5, -5)), kotak))
+print("perbesar 2x di pusat  ", pakai(gabung(T(5, 5), S(2, 2), T(-5, -5)), kotak))
+
+M = gabung(T(10, 0), R(30), S(2, 2))
+balik = gabung(S(.5, .5), R(-30), T(-10, 0))
+print("\nmaju lalu balik       ", pakai(balik, pakai(M, kotak)))
+
+def belok(a, b, c):
+    s = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    return "kiri" if s > 0 else "kanan" if s < 0 else "lurus"
+print("\nbelokan (0,0) (2,0) lalu (3,1), (3,-1), (4,0):", [belok((0, 0), (2, 0), p) for p in ((3, 1), (3, -1), (4, 0))])
+print("titik (5,5) di dalam kotak:", all(belok(kotak[i], kotak[(i + 1) % 4], (5, 5)) == "kiri" for i in range(4)))
+print("titik (7,5) di dalam kotak:", all(belok(kotak[i], kotak[(i + 1) % 4], (7, 5)) == "kiri" for i in range(4)))`
+  },
+  output: `kotak asal             [(4, 4), (6, 4), (6, 6), (4, 6)]
+R(90) saja             [(-4.0, 4.0), (-4.0, 6.0), (-6.0, 6.0), (-6.0, 4.0)]
+putar 90 di pusatnya   [(6.0, 4.0), (6.0, 6.0), (4.0, 6.0), (4.0, 4.0)]
+perbesar 2x di pusat   [(3.0, 3.0), (7.0, 3.0), (7.0, 7.0), (3.0, 7.0)]
+
+maju lalu balik        [(4.0, 4.0), (6.0, 4.0), (6.0, 6.0), (4.0, 6.0)]
+
+belokan (0,0) (2,0) lalu (3,1), (3,-1), (4,0): ['kiri', 'kanan', 'lurus']
+titik (5,5) di dalam kotak: True
+titik (7,5) di dalam kotak: False`,
+  proyek: [
+    {
+      nama: 'Kotak yang kabur saat diputar (percobaan untuk catatan ini)',
+      isi: `Kotak dengan pusat (5, 5) diputar 90 derajat. Dengan \`R(90)\` saja, kotaknya pindah ke daerah x negatif, karena yang menjadi poros adalah titik asal.
+
+Dengan tiga matriks, yaitu geser ke asal, putar, lalu kembalikan, keempat sudutnya hanya bertukar tempat. Kotaknya berputar di tempatnya sendiri.
+
+Bagian terakhir memakai hasil kali silang versi dua dimensi untuk memeriksa apakah sebuah titik berada di dalam kotak: titiknya harus selalu di sebelah **kiri** setiap sisi. Cara ini dipakai untuk mendeteksi klik pada bentuk yang tidak persegi.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mencari matriks 2×2 untuk menggeser titik.',
+      kenapa: 'Matriks 2×2 selalu mempertahankan titik asal.',
+      benar: 'Tambahkan koordinat ketiga bernilai 1 dan pakai matriks 3×3.'
+    },
+    {
+      salah: 'Menulis R · T padahal maksudnya putar dulu lalu geser.',
+      kenapa: 'Yang paling kanan dikerjakan lebih dulu.',
+      benar: 'Tulis T · R, dan uji dengan satu titik.'
+    },
+    {
+      salah: 'Menghitung hasil kali silang untuk mengukur kemiripan dua vektor.',
+      kenapa: 'Hasilnya vektor tegak lurus, bukan ukuran kemiripan.',
+      benar: 'Pakai hasil kali titik.'
+    }
+  ],
+  analogi: `Memindahkan lemari.
+
+Memutar lemari di ruang tamu lalu mendorongnya ke kamar berbeda hasilnya dari mendorongnya ke kamar lalu memutarnya dengan poros di ruang tamu. Yang kedua akan menabrak dinding. Tukang pindahan yang berpengalaman selalu memutar lemari di **pusatnya**, baru menggesernya.`,
+  latihan: [
+    'Hitung (1, 2, 3) × (4, 5, 6), lalu periksa bahwa hasilnya tegak lurus terhadap keduanya.',
+    'Cari luas segitiga dengan sudut (0,0,0), (3,0,0), dan (0,4,0) memakai hasil kali silang.',
+    'Tulis matriks 3×3 untuk menggeser (3, −2), lalu kenakan pada titik (1, 1).',
+    'Susun matriks untuk memutar 180 derajat terhadap titik (2, 3). Ke mana titik (4, 3) pindah?',
+    'Apa balikan dari T(a, b), R(θ), dan S(p, q)? Kapan S tidak punya balikan?'
   ]
 });

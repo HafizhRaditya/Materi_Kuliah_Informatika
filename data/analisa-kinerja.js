@@ -1872,3 +1872,238 @@ Lima menit per pasien terdengar lancar, sampai satu pasien butuh empat puluh men
     'Tambahkan komponen "jaringan 25 ms" ke MVA. Apakah titik jenuhnya berubah?'
   ]
 });
+
+TOPICS.push({
+  id: 'kinerja-conops',
+  judul: 'Misi, ConOps & Arsitektur Kapabilitas Sistem',
+  kategori: 'kinerja',
+  tag: [
+    'misi',
+    'ConOps',
+    'konsep operasi',
+    'kapabilitas',
+    'arsitektur sistem',
+    'MOE',
+    'MOP',
+    'TPM',
+    'skenario operasional',
+    'ketertelusuran',
+    'ISO 29148'
+  ],
+  ringkas: 'Menurunkan tujuan sebuah sistem menjadi skenario, kapabilitas, dan ukuran, supaya angka kinerja yang diukur memang penting.',
+  fungsi: `**Sistem yang cepat untuk hal yang salah tidak membantu siapa pun. Ukuran kinerja harus berasal dari misinya.**
+
+Terpakai di:
+
+- **Menentukan apa yang diukur** — waktu respons mana yang penting?
+- **Sistem kritis** — ambulans, penerbangan, perbankan
+- **Kesepakatan dengan pengguna** — dalam bahasa mereka, sebelum ada rancangan
+- **Memilih arsitektur** — membandingkan dua rancangan dengan ukuran yang sama`,
+  feynman: {
+    inti: `Kamu diminta membeli kendaraan untuk desa.
+
+Kalau langsung ditanya "mau yang 150 tenaga kuda?", tidak ada yang bisa menjawab. Jadi bertanyalah dari atas:
+
+- **Untuk apa?** Membawa orang sakit ke puskesmas sebelum terlambat.
+- **Bagaimana sehari-harinya?** Malam, hujan, jalannya sempit, sopirnya bergantian.
+- **Jadi harus bisa apa?** Muat satu tandu, sampai dalam 30 menit, bisa menanjak.
+- **Baru angkanya.** Lebar maksimal sekian, tenaga minimal sekian.
+
+Cerita sehari-hari itu namanya **ConOps**. Tanpa cerita itu, orang membeli mobil cepat yang tidak muat di jalannya.`,
+    istilah: [
+      {
+        awam: 'untuk apa',
+        teknis: 'misi'
+      },
+      {
+        awam: 'cerita sehari-hari',
+        teknis: 'ConOps (Concept of Operations)'
+      },
+      {
+        awam: 'harus bisa apa',
+        teknis: 'kapabilitas'
+      },
+      {
+        awam: 'apakah orang sakitnya sampai tepat waktu',
+        teknis: 'MOE (ukuran keberhasilan misi)'
+      },
+      {
+        awam: 'seberapa cepat mobilnya',
+        teknis: 'MOP (ukuran kinerja sistem)'
+      }
+    ],
+    uji: [
+      'Kenapa ConOps ditulis dalam bahasa pengguna?',
+      'Kenapa MOP yang bagus bisa disertai MOE yang buruk?',
+      'Apa yang terjadi kalau sebuah kapabilitas tidak bisa ditelusuri ke misinya?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menulis ConOps satu halaman dan menurunkannya menjadi ukuran kinerja yang bisa diuji.',
+    alat: [
+      'Satu sistem yang kamu kenal',
+      'Kertas',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis misinya dalam satu kalimat',
+        isi: 'Siapa, melakukan apa, dan keberhasilannya diukur dengan apa.'
+      },
+      {
+        judul: 'Ceritakan satu hari biasa',
+        isi: 'Sebutkan orangnya, tempatnya, dan urutannya.'
+      },
+      {
+        judul: 'Ceritakan satu hari buruk',
+        isi: 'Jaringan putus, orangnya baru, jumlahnya tiga kali lipat.'
+      },
+      {
+        judul: 'Tarik kapabilitasnya',
+        isi: '"Sistem harus mampu ..." dari setiap kejadian.'
+      },
+      {
+        judul: 'Tetapkan ukurannya',
+        isi: 'MOE untuk misinya, MOP untuk sistemnya.'
+      },
+      {
+        judul: 'Periksa ketertelusurannya',
+        isi: 'Setiap ukuran punya asal, setiap misi punya ukuran.'
+      }
+    ],
+    cek: [
+      'Pengguna membaca ConOps-nya dan berkata "ya, begitu"',
+      'Tidak ada ukuran yang tidak bisa dijelaskan alasannya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Dari misi ke ukuran**
+
+| Tingkat | Pertanyaan | Contoh layanan ambulans |
+|---|---|---|
+| Misi | kenapa sistem ini ada? | pasien gawat tertolong tepat waktu |
+| ConOps | bagaimana dipakai? | penelepon, petugas, sopir, rumah sakit |
+| Kapabilitas | harus mampu apa? | menemukan ambulans terdekat |
+| MOE | misinya tercapai? | 90 persen pasien dijangkau dalam 15 menit |
+| MOP | sistemnya bekerja seberapa baik? | ambulans ditentukan dalam 5 detik |
+| TPM | sesuai rencana selama dibangun? | waktu pencarian di prototipe |
+
+MOE tidak menyebut teknologinya. MOP menyebut.
+
+**Isi ConOps**
+
+1. Keadaan sekarang dan masalahnya
+2. Alasan perubahan
+3. Konsep sistem yang diusulkan, termasuk siapa saja yang terlibat
+4. Lingkungan dan batasannya
+5. **Skenario operasional**: hari biasa, hari sibuk, dan saat ada kegagalan
+6. Dampaknya terhadap orang dan organisasi
+7. Keterbatasan dan alternatifnya
+
+Standar lamanya **IEEE 1362**. Sekarang pokok bahasannya berada di **ISO/IEC/IEEE 29148** tentang rekayasa kebutuhan.
+
+**Arsitektur** menjawab bagaimana kapabilitas dibagi ke bagian-bagian sistem. Tiga sudut pandang yang berguna:
+
+- **Operasional**: orang, kegiatan, pertukaran informasi
+- **Fungsional**: apa yang dikerjakan, tanpa menyebut alatnya
+- **Fisik**: server, jaringan, perangkat
+
+**Anggaran kinerja**: batas waktu untuk seluruh alur dibagi ke setiap bagian. Kalau satu bagian butuh lebih, bagian lain harus menghemat.
+
+**Ketertelusuran** diperiksa dua arah. Kapabilitas tanpa misi adalah fitur yang tidak diminta. Misi tanpa ukuran adalah harapan.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `anggaran = {"terima panggilan": 45, "tentukan ambulans": 5, "awak berangkat": 60, "perjalanan": 720}   # detik
+batas = 15 * 60
+print("terpakai", sum(anggaran.values()), "dari", batas, "detik, sisa", batas - sum(anggaran.values()))
+for nama, d in anggaran.items():
+    print(f"  {nama:<19}{d / batas:>4.0%}  dipercepat dua kali: hemat {d / 2:.1f} detik")`,
+      penjelasan: `Mempercepat perangkat lunaknya dua kali lipat hanya menghemat **2,5 detik**. Menempatkan ambulans lebih dekat menghemat beberapa menit.
+
+Ini hukum Amdahl dalam bentuk lain. Tanpa melihat misinya, tim perangkat lunak bisa menghabiskan sebulan untuk 2,5 detik itu.`
+    },
+    {
+      bahasa: 'python',
+      kode: `MISI = {"M1": "pasien dijangkau tepat waktu", "M2": "tidak ada panggilan yang hilang"}
+KAP = {"K1 cari ambulans terdekat": "M1", "K2 rute hindari macet": "M1", "K3 tema gelap": None}
+UKUR = {"K1 cari ambulans terdekat": "di bawah 5 detik"}
+
+print("tanpa misi  :", [k for k, m in KAP.items() if m is None])
+print("tanpa ukuran:", [k for k, m in KAP.items() if m and k not in UKUR])
+print("misi yang belum didukung:", [MISI[m] for m in MISI if m not in KAP.values()])`,
+      penjelasan: 'Baris terakhir yang paling penting. Ada misi yang tidak didukung kapabilitas apa pun, dan itu tidak akan terlihat dari daftar fitur yang panjang.'
+    }
+  ],
+  kode: {
+    python: `import random
+from math import hypot
+
+def hari(ambulans, panggilan_per_jam, putus=0.0, detik_cari=5, benih=7, jam=24 * 30):
+    """Mengembalikan MOE: bagian pasien yang dijangkau dalam 15 menit."""
+    acak = random.Random(benih)
+    bebas = [0.0] * len(ambulans)
+    t, tepat, n = 0.0, 0, 0
+    while True:
+        t += acak.expovariate(panggilan_per_jam) * 60          # menit
+        if t > jam * 60: return tepat / n
+        x, y = acak.uniform(0, 20), acak.uniform(0, 20)        # wilayah 20 x 20 km
+        terima = 0.75 + detik_cari / 60 + (6 if acak.random() < putus else 0)
+        tiba = [max(b, t + terima) + 1 + hypot(x - a, y - c) * 1.3 / 45 * 60 for b, (a, c) in zip(bebas, ambulans)]
+        i = min(range(len(tiba)), key=tiba.__getitem__)
+        tepat += tiba[i] - t <= 15
+        bebas[i] = tiba[i] + 40
+        n += 1
+
+SATU_POS = [(10, 10)] * 4
+TERSEBAR = [(5, 5), (15, 5), (5, 15), (15, 15)]
+print("Bagian pasien yang dijangkau dalam 15 menit (sasaran 90%)")
+print(f"{'skenario':<34}{'satu pos':>9}{'tersebar':>10}")
+for nama, kw in (("hari biasa, 1 panggilan/jam", dict(panggilan_per_jam=1)),
+                 ("hari sibuk, 3 panggilan/jam", dict(panggilan_per_jam=3)),
+                 ("jaringan sering putus (30%)", dict(panggilan_per_jam=1, putus=0.3)),
+                 ("pencarian 10 kali lebih cepat", dict(panggilan_per_jam=1, detik_cari=0.5))):
+    print(f"{nama:<34}{hari(SATU_POS, **kw):>9.0%}{hari(TERSEBAR, **kw):>10.0%}")`
+  },
+  output: `Bagian pasien yang dijangkau dalam 15 menit (sasaran 90%)
+skenario                           satu pos  tersebar
+hari biasa, 1 panggilan/jam             42%       85%
+hari sibuk, 3 panggilan/jam             29%       43%
+jaringan sering putus (30%)             32%       72%
+pencarian 10 kali lebih cepat           43%       85%`,
+  proyek: [
+    {
+      nama: 'Yang harus dipercepat bukan programnya (percobaan untuk catatan ini)',
+      isi: `Simulasi di contoh kode rekaan: empat ambulans di wilayah 20 × 20 km selama 30 hari. Membuat pencariannya **sepuluh kali lebih cepat** hampir tidak mengubah MOE-nya. Menyebar pos ambulansnya mengubahnya jauh lebih besar, tanpa satu baris kode pun.
+
+Skenario hari sibuk dan jaringan putus ada di tabel karena ConOps memintanya. Pada hari biasa, rancangan yang tersebar mencapai 85 persen, tinggal sedikit lagi menuju sasaran. Pada hari sibuk ia jatuh ke 43 persen. Jadi empat ambulans tidak cukup, dan itu tidak akan terlihat kalau yang diuji hanya hari biasa.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memulai dari daftar fitur.',
+      kenapa: 'Tidak ada cara menilai mana yang penting.',
+      benar: 'Mulai dari misi dan skenario, lalu tarik kapabilitasnya.'
+    },
+    {
+      salah: 'Melaporkan MOP sebagai bukti misi berhasil.',
+      kenapa: 'Server merespons 20 ms, tetapi pasiennya tetap terlambat.',
+      benar: 'Laporkan MOE lebih dulu, dan pakai MOP untuk menjelaskannya.'
+    },
+    {
+      salah: 'Menulis ConOps hanya untuk hari yang lancar.',
+      kenapa: 'Kebutuhan seperti mode luring dan antrean darurat tidak pernah muncul.',
+      benar: 'Tulis minimal satu skenario gagal dan satu skenario sibuk.'
+    }
+  ],
+  analogi: `Merencanakan mendaki gunung.
+
+Misinya melihat matahari terbit lalu pulang dengan selamat. **ConOps** adalah cerita perjalanannya, termasuk kalau hujan. **Kapabilitas**: tetap hangat, tetap terang, tetap punya air. **MOP**: jaketnya tahan air sekian milimeter. Orang yang mulai dari toko alat akan pulang membawa jaket mahal tanpa senter.`,
+  latihan: [
+    'Tulis misi satu kalimat untuk sistem antrean rumah sakit, lengkap dengan MOE-nya.',
+    'Golongkan menjadi MOE atau MOP: waktu muat 1 detik, 95 persen mahasiswa selesai mengisi KRS di hari pertama, 500 transaksi per detik, keluhan turun setengahnya.',
+    'Tulis tiga skenario ConOps untuk aplikasi kasir: hari biasa, hari sibuk, dan internet mati.',
+    'Alur punya batas 2 detik: gateway 100 ms, layanan 400 ms, basis data 900 ms, tampilan 800 ms. Apakah muat? Bagian mana yang dipangkas?',
+    'Buat matriks ketertelusuran untuk tugas besarmu, lalu sebutkan fitur yang tidak punya misi.'
+  ]
+});

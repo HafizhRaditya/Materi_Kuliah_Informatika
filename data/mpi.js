@@ -5398,3 +5398,242 @@ Kalau kategori "kesehatan" kosong di tahap perencanaan, itu pertanyaan penting, 
     'Periksa edisi PMBOK yang dipakai templat tugas MPI-mu, lalu cari istilah yang berbeda dengan edisi 6.'
   ]
 });
+
+TOPICS.push({
+  id: 'mpi-manajemen-pengetahuan',
+  judul: 'Manajemen Pengetahuan dalam Proyek',
+  kategori: 'mpi',
+  tag: [
+    'manajemen pengetahuan',
+    'knowledge management',
+    'tacit',
+    'explicit',
+    'SECI',
+    'lessons learned',
+    'bus factor',
+    'dokumentasi',
+    'serah terima'
+  ],
+  ringkas: 'Menjaga supaya pengetahuan tim tidak ikut pergi bersama orangnya.',
+  fungsi: `**Proyek jarang gagal karena tidak ada yang tahu jawabannya. Lebih sering karena yang tahu sedang tidak ada.**
+
+Terpakai di:
+
+- **Tugas kelompok** — satu orang sakit, pekerjaannya tetap bisa dilanjutkan
+- **Serah terima proyek** — ke klien atau ke angkatan berikutnya
+- **Orang baru di tim** — produktif dalam hitungan hari
+- **PMBOK** — *manage project knowledge* adalah salah satu prosesnya di edisi keenam`,
+  feynman: {
+    inti: `Nenekmu membuat rendang yang tidak ada tandingannya. Kamu minta resepnya, dan ia menjawab: "Garamnya secukupnya, dimasak sampai pas."
+
+Pengetahuan itu ada di tangan dan lidahnya. Kalau tidak dipindahkan, ia akan hilang.
+
+Cara memindahkannya: **memasak bersama** nenek. Lalu kamu **menulis** takarannya. Lalu resep itu kamu **gabungkan** dengan resep keluarga lain. Dan setelah kamu memasaknya dua puluh kali, tanganmu sendiri sudah **hafal**.
+
+Empat langkah itu punya nama, dan urutannya berputar terus.`,
+    istilah: [
+      {
+        awam: 'yang ada di tangan nenek',
+        teknis: 'pengetahuan tacit'
+      },
+      {
+        awam: 'resep tertulis',
+        teknis: 'pengetahuan eksplisit'
+      },
+      {
+        awam: 'memasak bersama',
+        teknis: 'sosialisasi'
+      },
+      {
+        awam: 'menuliskan takarannya',
+        teknis: 'eksternalisasi'
+      },
+      {
+        awam: 'menggabungkan resep',
+        teknis: 'kombinasi'
+      },
+      {
+        awam: 'tangan menjadi hafal',
+        teknis: 'internalisasi'
+      }
+    ],
+    uji: [
+      'Kenapa dokumen yang lengkap belum tentu memindahkan pengetahuan?',
+      'Berapa orang yang boleh menghilang sebelum proyekmu berhenti?',
+      'Kenapa catatan pelajaran sebaiknya ditulis di tengah proyek, bukan di akhir?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menemukan pengetahuan yang hanya dimiliki satu orang, lalu memindahkannya sebelum menjadi masalah.',
+    alat: [
+      'Daftar bagian proyek kelompokmu',
+      'Papan tugas atau dokumen bersama'
+    ],
+    langkah: [
+      {
+        judul: 'Daftar pengetahuan pentingnya',
+        isi: 'Cara memasang, alur data, kenapa memilih teknologi ini, akun siapa yang dipakai.'
+      },
+      {
+        judul: 'Tulis siapa yang tahu',
+        isi: 'Satu baris satu topik.'
+      },
+      {
+        judul: 'Tandai yang hanya satu orang',
+        isi: 'Itu risiko terbesar.'
+      },
+      {
+        judul: 'Pindahkan',
+        isi: 'Kerjakan berdua, lalu orang keduanya yang menulis dokumennya.'
+      },
+      {
+        judul: 'Uji',
+        isi: 'Minta orang ketiga mengikuti dokumen itu tanpa bantuan.'
+      }
+    ],
+    cek: [
+      'Tidak ada topik penting yang hanya dikuasai satu orang',
+      'Orang ketiga berhasil tanpa bertanya'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa begitu',
+  konsep: `**Data, informasi, pengetahuan**
+
+- **Data**: server mati pukul 02.14
+- **Informasi**: server mati setiap Minggu dini hari
+- **Pengetahuan**: itu jadwal pencadangan, dan solusinya menggeser jamnya
+
+**Tacit dan eksplisit**
+
+| | Tacit | Eksplisit |
+|---|---|---|
+| Letaknya | di kepala dan kebiasaan | di dokumen, kode, diagram |
+| Contoh | firasat bahwa modul itu rawan | daftar cacat modul itu |
+| Cara memindahkan | bekerja bersama, bercerita | dibaca, dicari |
+
+**Model SECI** (Nonaka dan Takeuchi)
+
+| Proses | Dari → ke | Dalam proyek TI |
+|---|---|---|
+| Sosialisasi | tacit → tacit | pair programming, ikut memantau |
+| Eksternalisasi | tacit → eksplisit | menulis catatan keputusan |
+| Kombinasi | eksplisit → eksplisit | menyatukan catatan menjadi panduan |
+| Internalisasi | eksplisit → tacit | mengikuti panduan sampai terbiasa |
+
+**Alat yang ringan**
+
+- **Catatan keputusan (ADR)**: satu halaman berisi keadaan, pilihan yang diambil, alternatifnya, dan akibatnya
+- **Runbook**: langkah menangani satu kejadian
+- **Lessons learned**: apa yang terjadi, penyebabnya, dan apa yang diubah
+- **README**: memasang proyek dari nol
+
+**Bus factor** adalah jumlah paling sedikit orang yang kalau berhalangan membuat proyek berhenti. Nilai 1 adalah tanda bahaya.
+
+**Kenapa sering gagal**
+
+- menulis dianggap pekerjaan tambahan yang tidak dihargai
+- dokumennya ada, tetapi tidak bisa ditemukan
+- isinya sudah usang, lalu tidak ada yang percaya lagi
+- orang takut menulis kesalahannya
+
+Yang terakhir paling sulit. Tim hanya mau mencatat kegagalan kalau catatannya dipakai untuk **memperbaiki cara kerja**, bukan mencari siapa yang salah.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `TAHU = {"pasang server": {"A"}, "skema basis data": {"A", "B"}, "alur pembayaran": {"C"}, "tampilan": {"B", "C", "D"}}
+for topik, orang in sorted(TAHU.items(), key=lambda x: len(x[1])):
+    print(f"{topik:<18}{len(orang)} orang {'<- pindahkan sekarang' if len(orang) == 1 else ''}")`,
+      penjelasan: `Tabel sesederhana ini sering mengejutkan tim yang merasa "semua sudah tahu semuanya".
+
+Isi dengan jujur. Ukurannya bukan "pernah melihat", tetapi "bisa mengerjakannya sendiri malam ini".`
+    },
+    {
+      bahasa: 'python',
+      kode: `def cukup(adr):
+    wajib = {"keadaan", "keputusan", "alternatif", "akibat"}
+    return sorted(wajib - {k for k, v in adr.items() if v.strip()})
+
+print("kurang:", cukup({"keputusan": "Pakai SQLite"}))
+print("kurang:", cukup({"keadaan": "Satu pengguna, tanpa server", "keputusan": "Pakai SQLite",
+                       "alternatif": "MySQL: perlu dipasang di tiap komputer", "akibat": "Harus pindah kalau penggunanya bertambah"}))`,
+      penjelasan: '"Pakai SQLite" saja tidak berguna enam bulan kemudian. Orang bisa melihatnya di kode. Yang tidak terlihat di kode adalah **kenapa**, dan apa saja yang sudah dipertimbangkan.'
+    }
+  ],
+  kode: {
+    python: String.raw`from itertools import combinations
+
+TAHU = {
+    "pasang server": {"A"}, "skema basis data": {"A", "B"}, "alur pembayaran": {"C"},
+    "tampilan": {"B", "C", "D"}, "laporan": {"A", "D"}, "uji otomatis": {"B"},
+}
+PENTING = {"pasang server": 5, "skema basis data": 5, "alur pembayaran": 5, "tampilan": 2, "laporan": 3, "uji otomatis": 3}
+ORANG = sorted(set().union(*TAHU.values()))
+
+def hilang(pergi): return [t for t, o in TAHU.items() if o <= set(pergi)]
+
+def bus_factor(batas=5):
+    for n in range(1, len(ORANG) + 1):
+        for p in combinations(ORANG, n):
+            if any(PENTING[t] >= batas for t in hilang(p)): return n, p
+print("Kalau satu orang berhalangan")
+for o in ORANG: print(f"  {o}: hilang {', '.join(hilang([o])) or 'tidak ada'}")
+print("bus factor untuk topik penting:", bus_factor())
+
+print("\nRencana pemindahan, yang paling penting lebih dulu")
+beban = {o: 0 for o in ORANG}
+for t in sorted((t for t in TAHU if len(TAHU[t]) == 1), key=lambda t: -PENTING[t]):
+    murid = min((o for o in ORANG if o not in TAHU[t]), key=lambda o: (beban[o], o))
+    guru = next(iter(TAHU[t]))
+    beban[murid] += 1
+    TAHU[t].add(murid)
+    print(f"  {t}: {guru} mengajari {murid}, lalu {murid} menulis dokumennya")
+print("bus factor sesudahnya:", bus_factor())`
+  },
+  output: `Kalau satu orang berhalangan
+  A: hilang pasang server
+  B: hilang uji otomatis
+  C: hilang alur pembayaran
+  D: hilang tidak ada
+bus factor untuk topik penting: (1, ('A',))
+
+Rencana pemindahan, yang paling penting lebih dulu
+  pasang server: A mengajari B, lalu B menulis dokumennya
+  alur pembayaran: C mengajari A, lalu A menulis dokumennya
+  uji otomatis: B mengajari C, lalu C menulis dokumennya
+bus factor sesudahnya: (2, ('A', 'B'))`,
+  proyek: [
+    {
+      nama: 'Kenapa muridnya yang menulis (percobaan untuk catatan ini)',
+      isi: `Tim rekaan di contoh kode punya empat orang. Bus factor-nya **1**: kalau A saja berhalangan, tidak ada yang bisa memasang server. Setelah tiga kali pemindahan, angkanya menjadi **2**.
+
+Perhatikan rencananya: yang menulis dokumen adalah orang yang **baru belajar**. Orang yang sudah ahli melompati langkah yang baginya terlalu jelas, seperti nenek yang bilang "secukupnya". Orang baru justru mencatat hal-hal yang membuatnya bingung, dan itulah yang akan membingungkan pembaca berikutnya.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menulis semua dokumentasi di minggu terakhir.',
+      kenapa: 'Alasan keputusannya sudah terlupa, dan orangnya sudah lelah.',
+      benar: 'Tulis catatan keputusan pada hari keputusannya dibuat.'
+    },
+    {
+      salah: 'Menganggap dokumen selesai begitu ditulis.',
+      kenapa: 'Belum ada yang membuktikan bahwa dokumen itu bisa diikuti.',
+      benar: 'Minta orang lain mencobanya dari nol.'
+    },
+    {
+      salah: 'Menyimpan pengetahuan di grup obrolan.',
+      kenapa: 'Tertimbun dalam beberapa hari dan tidak bisa dicari orang baru.',
+      benar: 'Pindahkan jawabannya ke dokumen bersama, lalu kirim tautannya ke grup.'
+    }
+  ],
+  analogi: `Peta harta karun.
+
+Kalau hanya satu orang yang hafal jalannya, harta itu hilang bersama orangnya. Menggambar petanya sudah bagus. Tetapi peta yang tidak pernah dicoba orang lain mungkin melupakan satu belokan, dan pembuatnya tidak akan pernah sadar.`,
+  latihan: [
+    'Golongkan menjadi tacit atau eksplisit: diagram ERD, firasat bahwa kueri itu akan lambat, README, cara menenangkan klien yang marah.',
+    'Buat tabel "siapa tahu apa" untuk satu tugas kelompokmu, lalu tentukan bus factor-nya.',
+    'Tulis satu catatan keputusan untuk pilihan teknologi di tugasmu, lengkap dengan alternatifnya.',
+    'Beri satu contoh dari kuliahmu untuk setiap proses SECI.',
+    'Sebuah tim punya 200 halaman wiki, tetapi semua orang tetap bertanya di grup. Sebutkan tiga kemungkinan penyebab dan cara memeriksanya.'
+  ]
+});
