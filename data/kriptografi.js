@@ -326,6 +326,121 @@ Akhirnya kalian sadar bahwa **cara menyandi pasti akan diketahui**. Ia ada di bu
     'Urutkan empat model serangan dari yang paling lemah ke yang paling kuat, dan beri contoh nyata untuk masing-masing.',
     'Kenapa one-time pad aman secara sempurna tetapi jarang dipakai?',
     'Pilih satu sistem buatanmu dan nilai dengan prinsip Kerckhoffs: kalau kodenya bocor, apa yang masih melindunginya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Geser maju 7 huruf. Untuk memecahkannya, tebak bahwa huruf tersering di sandinya adalah "a" yang digeser.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+def caesar(t, k): return "".join(chr((ord(c) - 97 + k) % 26 + 97) if c.isalpha() else c for c in t)
+print(caesar("informatika", 7), "->", caesar(caesar("informatika", 7), -7))
+
+sandi = caesar("besok kita kumpul di perpustakaan jam sembilan pagi bawa laptop dan catatan masing masing", 11)
+print("\\nsandi teman:", sandi)
+huruf = Counter(c for c in sandi if c.isalpha())
+print("tersering  :", huruf.most_common(4))
+puncak = huruf.most_common(1)[0][0]
+k = (ord(puncak) - ord("a")) % 26
+print(f"kalau '{puncak}' adalah 'a', geserannya {k}:")
+print("            ", caesar(sandi, -k))`,
+      keluaran: `pumvythaprh -> informatika
+
+sandi teman: mpdzv vtel vfxafw ot apcafdelvlly ulx dpxmtwly alrt mlhl wlaeza oly nlelely xldtyr xldtyr
+tersering  : [('l', 16), ('t', 6), ('a', 6), ('y', 6)]
+kalau 'l' adalah 'a', geserannya 11:
+             besok kita kumpul di perpustakaan jam sembilan pagi bawa laptop dan catatan masing masing`,
+      catatan: `**"informatika" → \`pumvythaprh\`.**
+
+**Kenapa menebak "a":** itu huruf tersering dalam bahasa Indonesia, sekitar seperlima dari semua huruf. Untuk bahasa Inggris, tebak "e".
+
+**Kalau tebakan pertama gagal,** coba huruf tersering kedua sebagai "a", atau anggap puncaknya "n" atau "i". Pada pesan yang sangat pendek cara ini sering meleset. Tetapi untuk Caesar, mencoba 26 geseran satu per satu pun hanya butuh semenit.`
+    },
+    {
+      petunjuk: 'Yang satu mengaburkan **kunci**. Yang lain menyebarkan pengaruh **satu huruf**. Punyakah Caesar salah satunya?',
+      jawab: `- **Confusion:** hubungan antara kunci dan sandi dibuat rumit, sehingga melihat sandinya tidak memberi petunjuk tentang kuncinya
+- **Diffusion:** satu huruf asli memengaruhi banyak bagian sandi
+
+**Caesar tidak punya keduanya.**
+
+- Tidak ada confusion: satu pasangan huruf asli dan sandi sudah cukup untuk mengetahui kuncinya. "a" menjadi "h", berarti kuncinya 7
+- Tidak ada diffusion: mengubah satu huruf asli hanya mengubah satu huruf sandi, di tempat yang sama
+
+**Bandingkan dengan AES:** mengubah satu bit masukan mengubah kira-kira separuh dari 128 bit keluarannya. SubBytes memberi confusion, sedangkan ShiftRows dan MixColumns memberi diffusion.`
+    },
+    {
+      petunjuk: 'Setiap huruf kelima digeser dengan huruf kunci yang **sama**. Bagaimana dengan setiap huruf kesepuluh?',
+      jawab: `Kuncinya "sandi", lima huruf. Kalau teksnya dipotong setiap lima huruf, setiap kolom digeser dengan **satu** huruf kunci. Setiap kolom itu Caesar biasa, dan Caesar tidak mengubah frekuensi, sehingga IC-nya kembali seperti bahasa asli.
+
+Pada panjang lain, setiap kolom berisi campuran beberapa geseran, dan frekuensinya merata.`,
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+random.seed(5)
+KATA = "rapat kelompok diadakan hari kamis setelah kuliah selesai di ruang baca lantai dua jangan lupa membawa laptop dan catatan masing".split()
+teks = "".join(random.choice(KATA) for _ in range(400))
+KUNCI = "sandi"
+sandi = [(ord(c) - 97 + ord(KUNCI[i % 5]) - 97) % 26 for i, c in enumerate(teks)]
+def ic(x): return sum(v * (v - 1) for v in Counter(x).values()) / (len(x) * (len(x) - 1))
+for p in (1, 3, 5, 7, 10, 15):
+    print(f"panjang {p:>2}: IC {sum(ic(sandi[i::p]) for i in range(p)) / p:.3f}")`,
+      keluaran: `panjang  1: IC 0.048
+panjang  3: IC 0.048
+panjang  5: IC 0.098
+panjang  7: IC 0.048
+panjang 10: IC 0.098
+panjang 15: IC 0.096`,
+      catatan: `**Pada panjang 10, IC-nya juga melonjak**, begitu pula 15. Setiap huruf kesepuluh tetap digeser dengan huruf kunci yang sama.
+
+Karena itu yang dipilih adalah panjang **terkecil** yang melonjak. Kalau terlanjur memilih 10, kuncinya akan terbaca "sandisandi", dan kamu langsung tahu kesalahannya.`
+    },
+    {
+      petunjuk: 'Urutkan dari yang hanya bisa mendengarkan sampai yang bisa meminta server membuka sandi.',
+      jawab: `| Urutan | Model | Contoh nyata |
+|---|---|---|
+| 1 | Ciphertext-only | merekam lalu lintas Wi-Fi yang terenkripsi |
+| 2 | Known-plaintext | setiap laporan cuaca dimulai dengan kata yang sama |
+| 3 | Chosen-plaintext | mengisi nama di formulir, lalu melihat cookie terenkripsinya |
+| 4 | Chosen-ciphertext | mengirim cookie yang diubah, lalu melihat apakah server menjawab 500 atau 403 |
+
+**Model ketiga jauh lebih mudah terjadi daripada kedengarannya.** Setiap aplikasi web yang mengenkripsi masukan pengguna lalu mengembalikannya sudah memberi penyerang kemampuan itu.
+
+**Untuk sandi modern:** ia harus tetap aman pada model keempat. Enkripsi terautentikasi seperti GCM memenuhinya, karena sandi yang diubah langsung ditolak tanpa penjelasan.`
+    },
+    {
+      petunjuk: 'Berapa panjang kuncinya? Lalu, bagaimana mengirim kunci sepanjang itu dengan aman?',
+      jawab: '**Kenapa sempurna:** untuk sandi mana pun, **setiap** pesan dengan panjang yang sama punya tepat satu kunci yang cocok. Penyerang yang mencoba semua kunci akan mendapat semua pesan yang mungkin, tanpa tahu mana yang benar.',
+      bahasa: 'python',
+      kode: `A = lambda t: [ord(c) - 65 for c in t]
+sandi = "QXKTRW"
+for tebakan in ("SERANG", "MUNDUR", "TUNGGU"):
+    kunci = "".join(chr((s - p) % 26 + 65) for s, p in zip(A(sandi), A(tebakan)))
+    print(f"sandi {sandi} dibuka dengan kunci {kunci} -> {tebakan}")`,
+      keluaran: `sandi QXKTRW dibuka dengan kunci YTTTEQ -> SERANG
+sandi QXKTRW dibuka dengan kunci EDXQXF -> MUNDUR
+sandi QXKTRW dibuka dengan kunci XDXNLC -> TUNGGU`,
+      catatan: `**Kenapa jarang dipakai:**
+
+1. Kuncinya harus **sepanjang pesan**. Mengirim berkas 1 GB butuh kunci 1 GB yang dikirim lewat jalur aman. Kalau jalur aman itu ada, kirim saja berkasnya
+2. **Tidak boleh dipakai dua kali.** Kalau dipakai dua kali, penyerang mendapat selisih kedua pesannya
+3. Kuncinya harus benar-benar acak, bukan dari PRNG
+
+Ia juga tidak melindungi dari perubahan. Penyerang yang tahu isi pesannya bisa menggantinya tanpa ketahuan.`
+    },
+    {
+      petunjuk: 'Bayangkan repositorinya dibuka untuk umum hari ini. Apa yang harus kamu ganti sebelum besok?',
+      jawab: `**Contoh, aplikasi catatan pesanan** (rekaan):
+
+| Kalau kodenya bocor | Masih aman? |
+|---|---|
+| Kata sandi pengguna | ya, bcrypt tidak bergantung pada kerahasiaan kodenya |
+| Token sesi | ya, dibuat dengan \`random_bytes\` |
+| Alamat halaman admin \`/panel-rahasia-2025\` | **tidak**. Yang melindunginya hanya bahwa tidak ada yang tahu |
+| Kunci API yang ditulis di dalam kode | **tidak** |
+
+**Dua baris terakhir melanggar prinsip Kerckhoffs.** Perbaikannya: halaman admin harus memeriksa peran penggunanya, dan kunci API dipindahkan ke \`.env\` lalu **diganti**, karena yang lama sudah ada di riwayat Git.
+
+**Ujian sederhananya:** kalau kamu takut menunjukkan kodenya kepada orang yang pintar, tulis kenapa. Setiap alasannya adalah satu hal yang harus diperbaiki.`
+    }
   ]
 });
 
@@ -592,6 +707,105 @@ Tetapi nomor antrean yang mustahil ditebak pun tidak berguna kalau **petugas lok
     'Kenapa token sesi cukup di-hash dengan SHA-256, sedangkan kata sandi harus dengan bcrypt atau Argon2?',
     'Bedakan syarat IV untuk CBC dengan syarat nonce untuk GCM.',
     'Periksa pembuat token di salah satu proyekmu: sumber acak, entropi, penyimpanan, masa berlaku, dan apakah server memeriksanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu dibuat untuk cepat dan merata. Yang lain dibuat supaya tidak bisa ditebak.',
+      jawab: `| | PRNG | CSPRNG |
+|---|---|---|
+| **Python** | \`random.random()\`, \`random.choice()\` | \`secrets.token_hex()\`, \`os.urandom()\` |
+| **PHP** | \`rand()\`, \`mt_rand()\` | \`random_bytes()\`, \`random_int()\` |
+| **JavaScript** | \`Math.random()\`, dan pustaka yang memakainya | \`crypto.getRandomValues()\`, \`crypto.randomUUID()\` |
+| Bisa ditebak? | ya, dari benih atau keluarannya | tidak |
+| Untuk | simulasi, permainan, data uji | token, kunci, garam, OTP |
+
+**Yang sering keliru di PHP:** \`uniqid()\` terlihat acak, padahal isinya waktu sekarang dalam mikrodetik.
+
+**Kapan PRNG justru lebih baik:** percobaan yang harus bisa diulang. \`random.seed(42)\` memberi hasil yang sama setiap kali, dan itu mustahil dengan \`secrets\`.`
+    },
+    {
+      petunjuk: 'Satu karakter heksadesimal punya 16 kemungkinan, atau 4 bit.',
+      jawab: '16 × 4 = **64 bit**.',
+      bahasa: 'python',
+      kode: `from math import log2
+for nama, k, n in (("16 heksadesimal", 16, 16), ("32 heksadesimal", 16, 32), ("6 angka (OTP)", 10, 6), ("22 huruf dan angka", 62, 22)):
+    bit = n * log2(k)
+    detik = 2 ** (bit - 1) / 1000                       # server menerima 1.000 tebakan per detik
+    lama = f"{detik / 60:.0f} menit" if detik < 86400 else f"{detik / 86400 / 365:.0e} tahun"
+    print(f"{nama:<19}{bit:6.1f} bit, rata-rata ditebak setelah {lama}")`,
+      keluaran: `16 heksadesimal      64.0 bit, rata-rata ditebak setelah 3e+08 tahun
+32 heksadesimal     128.0 bit, rata-rata ditebak setelah 5e+27 tahun
+6 angka (OTP)        19.9 bit, rata-rata ditebak setelah 8 menit
+22 huruf dan angka  131.0 bit, rata-rata ditebak setelah 4e+28 tahun`,
+      catatan: `**Cukup untuk token reset?** Kalau ditebak lewat server, praktis tidak mungkin ketemu, apalagi tokennya hanya berlaku satu jam. Tetapi patokan yang umum dipakai adalah **128 bit**, jadi lebih baik 32 karakter heksadesimal. Biayanya hanya 16 karakter lagi.
+
+**64 bit itu dengan syarat sumbernya CSPRNG.** Kalau dari \`md5(time())\`, panjangnya 32 karakter, dan entropinya hanya beberapa belas bit.
+
+Baris OTP menunjukkan kenapa kode enam angka **harus** dibatasi jumlah percobaannya.`
+    },
+    {
+      petunjuk: 'Berapa banyak **benih** yang mungkin, bukan berapa banyak token yang mungkin?',
+      jawab: `Karena yang ditebak bukan tokennya, melainkan **benihnya**. Benihnya waktu dalam detik. Kalau penyerang tahu tokennya dibuat dalam beberapa jam terakhir, kemungkinannya hanya beberapa ribu.
+
+Untuk setiap calon benih, ia menjalankan fungsi yang sama lalu membandingkan hasilnya.`,
+      bahasa: 'python',
+      kode: `import random
+from math import log2
+def token(benih, n):
+    r = random.Random(benih)
+    return "".join(r.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(n))
+sekarang = 1766303600
+for n in (32, 200):
+    korban = token(1766301234, n)
+    coba = next(i for i in range(7200) if token(sekarang - i, n) == korban)
+    print(f"token {n:>3} karakter: ditemukan setelah {coba + 1} tebakan")
+print(f"entropi sebenarnya, kalau dibuat dalam 2 jam terakhir: {log2(7200):.1f} bit")`,
+      keluaran: `token  32 karakter: ditemukan setelah 2367 tebakan
+token 200 karakter: ditemukan setelah 2367 tebakan
+entropi sebenarnya, kalau dibuat dalam 2 jam terakhir: 12.8 bit`,
+      catatan: '**Memanjangkan token tidak menolong.** 200 karakter ditemukan dengan jumlah tebakan yang persis sama. Panjang keluaran tidak pernah bisa menambah entropi yang tidak ada di benihnya.'
+    },
+    {
+      petunjuk: 'Bisakah penyerang menebak **isinya**? Bandingkan kata sandi manusia dengan 256 bit acak.',
+      jawab: `**Token sesi** dibuat dari CSPRNG dengan minimal 128 bit. Penyerang yang mencuri tabel hash-nya harus menebak dari 2¹²⁸ kemungkinan. Hash secepat apa pun tidak menolongnya.
+
+**Kata sandi** dibuat manusia. Banyak yang ada di daftar beberapa juta kata sandi paling umum. Dengan SHA-256, sebuah GPU mencoba seluruh daftar itu dalam waktu kurang dari sedetik. Yang bisa dilakukan hanyalah membuat setiap tebakannya mahal.
+
+| | Token | Kata sandi |
+|---|---|---|
+| Entropi | tinggi, pasti | rendah, tidak pasti |
+| Diperiksa | di **setiap** permintaan | hanya saat masuk |
+| Hash yang cocok | SHA-256 | bcrypt, Argon2 |
+
+Baris kedua adalah alasan kedua. Kalau token diperiksa dengan bcrypt, setiap permintaan ditambah sekitar 100 milidetik.`
+    },
+    {
+      petunjuk: 'Yang satu harus **tidak tertebak**. Yang lain cukup **tidak pernah berulang**.',
+      jawab: `- **IV untuk CBC:** harus tidak bisa ditebak sebelumnya. Buat dengan CSPRNG
+- **Nonce untuk GCM:** harus **unik** untuk setiap kunci. Boleh berupa pencacah 1, 2, 3, …
+
+**Kenapa CBC butuh yang tidak tertebak:** kalau penyerang tahu IV berikutnya, ia bisa menyusun masukan yang, setelah di-XOR dengan IV itu, membuktikan tebakannya tentang pesan sebelumnya. Serangan BEAST pada TLS 1.0 memakai kelemahan ini.
+
+**Kenapa pencacah malah lebih aman untuk GCM:** nonce-nya hanya 96 bit. Kalau dibuat acak, ada peluang kecil berulang setelah miliaran pesan. Pencacah tidak pernah berulang, selama nilainya tidak kembali ke nol setelah server dinyalakan ulang.
+
+**Akibat pelanggarannya berbeda berat.** IV CBC yang berulang membocorkan bahwa awal dua pesannya sama. Nonce GCM yang berulang membocorkan isinya **dan** memungkinkan pemalsuan.`
+    },
+    {
+      petunjuk: 'Cari baris yang membuat tokennya. Lalu jawab lima pertanyaan, dan yang kelima paling sering gagal.',
+      jawab: `**Contoh hasil pemeriksaan** (rekaan):
+
+| Pertanyaan | Temuan | Penilaian |
+|---|---|---|
+| Sumber acaknya | \`Str::random(60)\` di Laravel, memakai \`random_bytes\` | baik |
+| Entropinya | 60 × log₂(62) ≈ 357 bit | jauh di atas 128 |
+| Penyimpanannya | disimpan apa adanya di tabel | **perbaiki**: simpan SHA-256-nya |
+| Masa berlakunya | tidak ada | **perbaiki**: 7 hari, dan dihapus saat keluar |
+| Server memeriksanya? | 11 dari 12 rute | **perbaiki**: \`GET /laporan\` lupa diberi middleware |
+
+**Cara menemukan baris terakhir:** panggil setiap alamat **tanpa** token, dan lihat mana yang tetap menjawab 200. Token 357 bit tidak ada artinya di alamat yang tidak menanyakannya.
+
+**Cara menemukan sumber acaknya:** cari \`rand(\`, \`mt_rand\`, \`uniqid\`, \`time()\`, dan \`Math.random\` di seluruh proyek.`
+    }
   ]
 });
 
@@ -916,6 +1130,155 @@ Karena itu amplopnya perlu **segel lilin bercap** (MAC) yang dipasang setelah di
     'Kenapa encrypt-then-MAC lebih aman daripada MAC-then-encrypt?',
     'Apa itu padding oracle, dan bagaimana memeriksa MAC lebih dulu menutupnya?',
     'Enkripsi satu berkas dengan AES-GCM memakai pustaka cryptography, lalu buktikan bahwa perubahan satu byte ditolak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setelah satu putaran, separuh yang mana yang **tidak berubah**?',
+      jawab: `Satu putaran: L' = R, dan R' = L ⊕ F(R).
+
+Perhatikan bahwa R muncul **apa adanya** sebagai L'. Penerima yang punya L' dan kuncinya bisa menghitung F(L') sendiri, yaitu nilai yang sama persis dengan F(R). Lalu L = R' ⊕ F(L').
+
+Jadi F tidak pernah dibalik. Ia hanya **dihitung ulang**, dan XOR dua kali dengan nilai yang sama menghapus dirinya.`,
+      bahasa: 'python',
+      kode: `import hashlib
+F = lambda k, i, x: hashlib.sha256(k + bytes([i]) + x).digest()[:8]        # jelas tidak bisa dibalik
+X = lambda a, b: bytes(p ^ q for p, q in zip(a, b))
+def maju(k, b):
+    L, R = b[:8], b[8:]
+    for i in range(6): L, R = R, X(L, F(k, i, R))
+    return L + R
+def mundur(k, b):
+    L, R = b[:8], b[8:]
+    for i in reversed(range(6)): L, R = X(R, F(k, i, L)), L
+    return L + R
+pesan = b"temui aku jam 3!"
+c = maju(b"kunci", pesan)
+print("sandi :", c.hex())
+print("dibuka:", mundur(b"kunci", c))
+print("kunci lain:", mundur(b"kuncl", c) == pesan)`,
+      keluaran: `sandi : 107148899fba34a3c81f121a18c34351
+dibuka: b'temui aku jam 3!'
+kunci lain: False`,
+      catatan: '**Kenapa sifat itu berharga:** perancangnya bebas membuat F serumit mungkin, tanpa memikirkan cara membaliknya.'
+    },
+    {
+      petunjuk: 'Enkripsi: XOR dulu, baru enkripsi. Dekripsi: dekripsi dulu, baru XOR. XOR dengan apa?',
+      jawab: `**Enkripsi**
+
+- C1 = E(P1 ⊕ IV)
+- C2 = E(P2 ⊕ C1)
+- C3 = E(P3 ⊕ C2)
+
+**Dekripsi**
+
+- P1 = D(C1) ⊕ IV
+- P2 = D(C2) ⊕ C1
+- P3 = D(C3) ⊕ C2`,
+      bahasa: 'teks',
+      kode: `P1        P2        P3              C1        C2        C3
+|         |         |               |  \\      |  \\      |
++<- IV +->+      +->+               D   \\     D   \\     D
+|      |  |      |  |               |    \\    |    \\    |
+E      |  E      |  E               +<-IV \\-->+     \\-->+
+|      |  |      |  |               |         |         |
+C1 ----+  C2 ----+  C3              P1        P2        P3`,
+      catatan: `**Dua hal yang terbaca dari gambarnya:**
+
+1. Enkripsi harus berurutan, karena C2 membutuhkan C1. Dekripsi bisa **bersamaan**, karena semua C sudah ada
+2. Kalau C1 rusak satu bit, P1 rusak seluruhnya dan P2 rusak satu bit, sedangkan P3 selamat`
+    },
+    {
+      petunjuk: `Hitung posisi huruf C di \`nilai=C;nim=0001\`, dimulai dari nol.`,
+      bahasa: 'python',
+      kode: `teks = "nilai=C;nim=0001"
+print("posisi 'C':", teks.index("C"))
+print("selisih C dan A:", bin(ord("C") ^ ord("A")), "=", ord("C") ^ ord("A"))`,
+      keluaran: `posisi 'C': 6
+selisih C dan A: 0b10 = 2`,
+      catatan: `Byte dengan indeks **6**, yaitu byte **ketujuh**.
+
+**Kenapa byte itu:** pada dekripsi CBC, P1 = D(C1) ⊕ IV. XOR bekerja byte per byte, jadi byte ke-6 dari IV hanya memengaruhi byte ke-6 dari teks aslinya. Penyerang meng-XOR-nya dengan C ⊕ A, sehingga huruf C berubah menjadi A.
+
+**Yang perlu diketahui penyerang:** hanya letak hurufnya dan nilai aslinya. Ia tidak menyentuh kuncinya sama sekali.
+
+**Ia tidak bisa melakukan hal yang sama pada blok kedua** tanpa merusak blok pertama, karena yang di-XOR-kan ke blok kedua adalah C1. Mengubah C1 mengacak seluruh P1. Tetapi kalau P1 berisi data yang tidak diperiksa, kerusakan itu mungkin tidak ada yang memperhatikan.`
+    },
+    {
+      petunjuk: 'Apa yang harus dilakukan penerima **lebih dulu** pada masing-masing cara?',
+      jawab: `**Encrypt-then-MAC:** penerima memeriksa MAC atas sandinya. Kalau salah, sandinya dibuang **tanpa pernah didekripsi**. Penyerang tidak bisa membuat server melakukan apa pun pada data buatannya.
+
+**MAC-then-encrypt:** MAC-nya ada di dalam. Penerima harus mendekripsi dan membuang padding dulu sebelum bisa memeriksanya. Artinya kode dekripsi dan paddingnya bekerja pada data yang **mungkin buatan penyerang**, dan setiap perbedaan perilakunya menjadi petunjuk.
+
+**Prinsipnya** sering disebut *cryptographic doom principle*: kalau kamu harus melakukan operasi kriptografi apa pun sebelum memeriksa MAC, cepat atau lambat itu berakhir buruk.
+
+**Yang lebih mudah:** pakai AES-GCM atau ChaCha20-Poly1305. Urutannya sudah diatur di dalamnya, dan tidak ada yang bisa salah pilih.`
+    },
+    {
+      petunjuk: 'Server memberi dua jawaban berbeda: "padding salah" dan "MAC salah". Apa yang bisa dipelajari dari situ?',
+      jawab: '**Padding oracle** adalah server yang, disengaja atau tidak, memberi tahu apakah padding sebuah sandi benar. Penyerang mengirim sandi yang diubah berulang-ulang. Setiap jawaban memberi sedikit keterangan tentang teks aslinya.',
+      bahasa: 'python',
+      kode: `import hashlib, hmac
+K = b"kunci-server"; F = lambda i, x: hmac.new(K + bytes([i]), x, hashlib.sha256).digest()[:8]
+X = lambda a, b: bytes(p ^ q for p, q in zip(a, b))
+def E(b):
+    L, R = b[:8], b[8:]
+    for i in range(4): L, R = R, X(L, F(i, R))
+    return L + R
+def D(b):
+    L, R = b[:8], b[8:]
+    for i in reversed(range(4)): L, R = X(R, F(i, L)), L
+    return L + R
+tanya = 0
+def server(iv, c):                                   # hanya menjawab: paddingnya benar atau tidak
+    global tanya; tanya += 1
+    p = X(D(c), iv); n = p[-1]
+    return 1 <= n <= 16 and p[-n:] == bytes([n]) * n
+iv = bytes(range(16)); pesan = b"PIN: 4821" + bytes([7]) * 7
+c = E(X(pesan, iv))
+tengah = bytearray(16)
+for pos in range(15, -1, -1):
+    n = 16 - pos
+    ekor = bytes(tengah[j] ^ n for j in range(pos + 1, 16))
+    for g in range(256):
+        coba = bytes(pos) + bytes([g]) + ekor
+        if server(coba, c) and (pos < 15 or server(b"\\x01" * 15 + bytes([g]), c)):
+            tengah[pos] = g ^ n; break
+hasil = X(bytes(tengah), iv)
+print("dibaca tanpa kunci:", hasil[:-hasil[-1]], "| rata-rata per byte:", tanya // 16, "pertanyaan")`,
+      keluaran: `dibaca tanpa kunci: b'PIN: 4821' | rata-rata per byte: 37 pertanyaan`,
+      catatan: `Sandinya mainan, dan "server"-nya hanya sebuah fungsi di program yang sama. Yang dipelajari adalah kebocorannya: **satu bit jawaban** per pertanyaan sudah cukup untuk membaca seluruh pesan.
+
+**Kenapa memeriksa MAC lebih dulu menutupnya:** semua sandi buatan penyerang gagal di pemeriksaan MAC, dan selalu mendapat jawaban yang sama. Kode paddingnya tidak pernah dijalankan, sehingga tidak ada lagi yang bisa ditanyakan.`
+    },
+    {
+      petunjuk: `Kelas \`AESGCM\` punya \`encrypt(nonce, data, aad)\`. Ubah satu byte hasilnya, lalu coba buka.`,
+      bahasa: 'python',
+      kode: `import os
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+from cryptography.exceptions import InvalidTag
+
+kunci = AESGCM.generate_key(bit_length=256)
+data = open("laporan.pdf", "rb").read()
+nonce = os.urandom(12)                                 # 96 bit, baru untuk setiap berkas
+sandi = AESGCM(kunci).encrypt(nonce, data, b"laporan.pdf")
+open("laporan.pdf.enc", "wb").write(nonce + sandi)
+
+isi = bytearray(open("laporan.pdf.enc", "rb").read())
+assert AESGCM(kunci).decrypt(bytes(isi[:12]), bytes(isi[12:]), b"laporan.pdf") == data
+isi[100] ^= 1                                          # satu bit saja
+try:
+    AESGCM(kunci).decrypt(bytes(isi[:12]), bytes(isi[12:]), b"laporan.pdf")
+except InvalidTag:
+    print("DITOLAK: berkas berubah")`,
+      belumDijalankan: true,
+      catatan: `Pasang dulu dengan \`pip install cryptography\`. Yang diharapkan: isinya kembali sama persis, lalu versi yang diubah ditolak dengan \`InvalidTag\`.
+
+**Tiga hal yang perlu diperhatikan:**
+
+- Nonce boleh disimpan bersama sandinya, karena bukan rahasia. Yang tidak boleh adalah memakainya dua kali
+- Argumen ketiga adalah data yang **tidak disembunyikan tetapi ikut dijaga**. Berkas yang diganti namanya juga akan ditolak
+- Yang sekarang harus dijaga adalah \`kunci\`. Kalau disimpan di sebelah berkasnya, tidak ada yang terlindungi`
+    }
   ]
 });
 
@@ -1236,6 +1599,116 @@ Untuk kata sandi, bayangkan **gembok kombinasi yang butuh lima detik untuk menco
     'Pada contoh kode, kenapa menukar urutan dua komponen boot mengubah nilai PCR akhir?',
     'Sebutkan tiga cara hash kata sandi melawan penyerang yang mencuri tabel pengguna.',
     'Periksa penyimpanan kata sandi di salah satu proyekmu, lalu ukur waktu satu hash dengan biaya yang dipakai.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu diberi hash-nya, satu diberi pesannya, satu tidak diberi apa-apa.',
+      jawab: `| Sifat | Yang diberikan | Yang dicari | Dibutuhkan untuk |
+|---|---|---|---|
+| Tahan preimage | hash h | pesan yang hash-nya h | menyimpan token dalam bentuk hash |
+| Tahan preimage kedua | pesan m1 | m2 lain dengan hash sama | memeriksa berkas unduhan |
+| Tahan tabrakan | tidak ada | **dua pesan apa saja** dengan hash sama | tanda tangan digital |
+
+**Kenapa tanda tangan butuh yang terakhir:** penyerang bisa menyiapkan dua kontrak dengan hash yang sama, satu wajar dan satu merugikan. Kamu menandatangani yang wajar, dan tanda tangannya juga berlaku untuk yang lain.
+
+**Yang terakhir juga yang paling mudah dibobol**, karena penyerang bebas memilih kedua pesannya. MD5 sudah lama kalah di sini, tetapi sampai sekarang belum ada yang bisa membalik hash MD5 dari pesan yang benar-benar acak.`
+    },
+    {
+      petunjuk: 'Tabrakan muncul setelah sekitar 1,25 × akar dari banyaknya kemungkinan.',
+      jawab: '1,25 × √(2⁶⁴) = 1,25 × 2³² ≈ **5,4 miliar** data.',
+      bahasa: 'python',
+      kode: `import hashlib, random
+from math import sqrt, pi
+random.seed(4)
+print(f"64 bit: sekitar {sqrt(pi / 2) * 2 ** 32:,.0f} data")
+for bit in (16, 20, 24):
+    hasil = []
+    for ulang in range(20):
+        lihat, i, awal = set(), 0, random.random()
+        while True:
+            h = int.from_bytes(hashlib.sha256(f"{awal}-{i}".encode()).digest()[:4], "big") >> (32 - bit)
+            if h in lihat: break
+            lihat.add(h); i += 1
+        hasil.append(i)
+    print(f"{bit} bit: teori {sqrt(pi / 2) * 2 ** (bit / 2):>6,.0f}, rata-rata 20 percobaan {sum(hasil) / 20:>6,.0f}")`,
+      keluaran: `64 bit: sekitar 5,382,943,231 data
+16 bit: teori    321, rata-rata 20 percobaan    268
+20 bit: teori  1,283, rata-rata 20 percobaan  1,146
+24 bit: teori  5,134, rata-rata 20 percobaan  5,168`,
+      catatan: `5,4 miliar terdengar banyak, tetapi sebuah GPU menghitungnya dalam beberapa detik. Karena itu, hash 64 bit tidak boleh dipakai kalau ada orang yang ingin membuat tabrakan dengan sengaja.
+
+Untuk kunci di tabel hash, 64 bit sudah lebih dari cukup, karena di sana tabrakan hanya memperlambat.`
+    },
+    {
+      petunjuk: 'Hash SHA-256 adalah keadaan mesinnya setelah blok terakhir. Apa yang terjadi kalau mesin itu dilanjutkan?',
+      jawab: `SHA-256 memproses pesan per blok, dan hash akhirnya adalah **keadaan internal terakhirnya**. Siapa pun yang punya hash itu bisa memuatnya kembali ke mesinnya, lalu melanjutkan dengan data tambahan.
+
+**Contohnya:** server menandai permintaan dengan SHA-256(rahasia || \`aksi=lihat\`). Penyerang tidak tahu rahasianya, tetapi punya tandanya. Ia menghitung tanda yang sah untuk \`aksi=lihat\` + padding + \`&aksi=hapus\`.
+
+**HMAC kebal** karena hash-nya dibungkus dua kali: H(k2 || H(k1 || pesan)). Yang terlihat oleh penyerang adalah hasil bungkus **luar**. Untuk melanjutkan bagian dalamnya, ia membutuhkan hash bagian dalam, dan itu tidak pernah dikirim.
+
+**Yang juga kebal:** SHA-3, karena hanya sebagian keadaannya yang dikeluarkan, dan SHA-512/256, yang memotong hasilnya. Tetapi untuk MAC, biasakan memakai HMAC. Kamu tidak perlu mengingat mana yang kebal.`
+    },
+    {
+      petunjuk: 'PCR baru = H(PCR lama || hash komponen). Apakah H(H(a) || b) sama dengan H(H(b) || a)?',
+      jawab: `Karena setiap langkahnya **memasukkan hasil langkah sebelumnya**.
+
+- Urutan asli: H(H(0 || a) || b)
+- Ditukar: H(H(0 || b) || a)
+
+Masukannya berbeda sejak langkah pertama, sehingga semua langkah setelahnya ikut berbeda.`,
+      bahasa: 'python',
+      kode: `import hashlib
+H = lambda x: hashlib.sha256(x).digest()
+def rantai(k):
+    p = bytes(32)
+    for x in k: p = H(p + H(x))
+    return p.hex()[:16]
+def xor(k):
+    p = bytes(32)
+    for x in k: p = bytes(a ^ b for a, b in zip(p, H(x)))
+    return p.hex()[:16]
+asli, tukar, dobel = [b"bootloader", b"kernel"], [b"kernel", b"bootloader"], [b"bootloader", b"kernel", b"jahat", b"jahat"]
+for nama, f in (("rantai hash", rantai), ("sekadar XOR", xor)):
+    print(f"{nama}: ditukar sama? {f(asli) == f(tukar)}; ditambah komponen dua kali, sama? {f(asli) == f(dobel)}")`,
+      keluaran: `rantai hash: ditukar sama? False; ditambah komponen dua kali, sama? False
+sekadar XOR: ditukar sama? True; ditambah komponen dua kali, sama? True`,
+      catatan: `**Kenapa ini disengaja:** urutan boot itu penting. Kernel yang dijalankan sebelum pemeriksanya berbeda artinya dengan yang dijalankan sesudahnya. Kalau hanya di-XOR, penyerang bisa menukar urutan, atau menyisipkan komponen dua kali sehingga saling menghapus.
+
+Rantai blok dan commit Git memakai cara yang sama.`
+    },
+    {
+      petunjuk: 'Garam, biaya, dan memori.',
+      jawab: `1. **Garam** acak per pengguna. Tabel tebakan yang sudah dihitung sebelumnya tidak berguna, dan penyerang harus mengulang pekerjaannya untuk **setiap** pengguna
+2. **Biaya** yang bisa disetel. Satu hash dibuat memakan ratusan milidetik. Pengguna tidak merasakannya, sedangkan penyerang merasakannya miliaran kali
+3. **Memori** besar per hash (Argon2, scrypt). GPU punya ribuan inti, tetapi memorinya terbatas, sehingga tidak bisa menghitung ribuan sekaligus
+
+**Garam bukan rahasia.** Ia disimpan di sebelah hash-nya, dan itu tidak apa-apa. Tugasnya hanya membuat setiap hash unik.
+
+**Yang tidak bisa dilakukan ketiganya:** melindungi kata sandi "123456". Itu ada di tebakan pertama. Karena itu, periksa juga kata sandi baru terhadap daftar yang sudah pernah bocor.`
+    },
+    {
+      petunjuk: 'Lihat awalan di kolomnya. Lalu ukur satu hash dengan biaya itu, beberapa kali.',
+      jawab: `**Membaca awalannya:** \`$2y$12$…\` berarti bcrypt dengan biaya 12, dan \`$argon2id$v=19$m=65536,t=4,p=1$…\` berarti Argon2id. Kalau isinya 32 karakter heksadesimal, kemungkinan besar MD5, dan harus segera diganti.`,
+      bahasa: 'php',
+      kode: `<?php
+function ukur(int $biaya): float {
+    $t = hrtime(true); password_hash("contoh-saja", PASSWORD_BCRYPT, ["cost" => $biaya]);
+    return (hrtime(true) - $t) / 1e6;
+}
+$w = [];
+foreach ([8, 10, 12] as $b) { $x = array_map(fn() => ukur($b), range(1, 3)); sort($x); $w[$b] = $x[1]; }
+echo "biaya naik 2 tingkat, waktunya kira-kira empat kali: ", ($w[12] / $w[10] > 2.5 && $w[12] / $w[10] < 6) ? "ya" : "tidak", "\\n";
+echo "biaya 12 lebih dari 50 ms di laptop ini: ", $w[12] > 50 ? "ya" : "tidak", "\\n";
+$h = password_hash("contoh-saja", PASSWORD_BCRYPT, ["cost" => 10]);
+echo substr($h, 0, 7), " perlu dihitung ulang untuk biaya 12: ", var_export(password_needs_rehash($h, PASSWORD_BCRYPT, ["cost" => 12]), true), "\\n";`,
+      keluaran: `biaya naik 2 tingkat, waktunya kira-kira empat kali: ya
+biaya 12 lebih dari 50 ms di laptop ini: ya
+$2y$10$ perlu dihitung ulang untuk biaya 12: true`,
+      catatan: `Cetak angka \`$w\` di laptopmu sendiri. Yang dicari sekitar 100 sampai 500 milidetik **di server yang sebenarnya dipakai**, bukan di laptop.
+
+**Menaikkan biaya tanpa mengganggu pengguna:** saat pengguna berhasil masuk, kata sandi aslinya ada di tanganmu. Kalau \`password_needs_rehash\` menjawab ya, simpan hash baru saat itu juga.`
+    }
   ]
 });
 
@@ -1575,6 +2048,132 @@ Tetapi kalau ada **penipu yang menukar ember di tengah jalan**, kedua orang itu 
     'Jelaskan dua kelemahan RSA buku teks dan padding yang menutupnya.',
     'Gambarkan serangan man-in-the-middle pada Diffie-Hellman tanpa autentikasi, lalu jelaskan bagaimana TLS mencegahnya.',
     'Periksa satu situs dengan openssl s_client dan tuliskan algoritma pertukaran kunci serta jenis kunci sertifikatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi berulang sampai sisanya 1. Lalu susun kembali angka 1 itu dari bawah ke atas.',
+      jawab: `**Turun:**
+
+- 3120 = 183 × 17 + 9
+- 17 = 1 × 9 + 8
+- 9 = 1 × 8 + 1
+
+**Naik:**
+
+- 1 = 9 − 8
+- 1 = 9 − (17 − 9) = 2 × 9 − 17
+- 1 = 2 × (3120 − 183 × 17) − 17 = 2 × 3120 − **367** × 17
+
+Inversnya −367, atau 3120 − 367 = **2753**.`,
+      bahasa: 'python',
+      kode: `def euclid(a, b, dalam=0):
+    if b == 0: return a, 1, 0
+    g, x, y = euclid(b, a % b, dalam + 1)
+    hasil = g, y, x - a // b * y
+    print(f"{'  ' * dalam}{a} dan {b}: {g} = {hasil[1]} x {a} + {hasil[2]} x {b}")
+    return hasil
+g, x, _ = euclid(17, 3120)
+print("invers:", x % 3120, "| periksa:", 17 * (x % 3120) % 3120)`,
+      keluaran: `        8 dan 1: 1 = 0 x 8 + 1 x 1
+      9 dan 8: 1 = 1 x 9 + -1 x 8
+    17 dan 9: 1 = -1 x 17 + 2 x 9
+  3120 dan 17: 1 = 2 x 3120 + -367 x 17
+17 dan 3120: 1 = -367 x 17 + 2 x 3120
+invers: 2753 | periksa: 1`,
+      catatan: 'Angka 17, 3120, dan 2753 itu contoh RSA klasik dengan p = 61 dan q = 53. Kunci privatnya 2753.'
+    },
+    {
+      petunjuk: 'Tulis 13 sebagai biner: 1101. Setiap bit dikuadratkan, dan bit 1 dikali 7.',
+      jawab: `13 = 1101 dalam biner. Mulai dari bit paling kiri:
+
+| Bit | Kuadratkan | Kalikan 7 kalau bitnya 1 |
+|---|---|---|
+| 1 | — | 7 |
+| 1 | 7² = 49 ≡ 5 | 5 × 7 = 35 ≡ 2 |
+| 0 | 2² = 4 | — |
+| 1 | 4² = 16 ≡ 5 | 5 × 7 = 35 ≡ **2** |
+
+**Hasilnya 2**, dengan 3 pengkuadratan + 2 perkalian = **5 perkalian**, bukan 12.
+
+**Pemeriksaan lain, dengan teorema Fermat:** 7¹⁰ ≡ 1 (mod 11), jadi 7¹³ ≡ 7³ = 343 = 31 × 11 + 2 ≡ 2.
+
+**Yang membuatnya mungkin** adalah mengambil sisa di setiap langkah. Bilangannya tidak pernah lebih besar dari 10 × 10.`
+    },
+    {
+      petunjuk: 'Berapa **bit** panjangnya d? Setiap bit satu pengkuadratan, dan setiap bit 1 satu perkalian lagi.',
+      bahasa: 'python',
+      kode: `d = 1396821103721
+print("panjang d:", d.bit_length(), "bit, yang bernilai 1:", bin(d).count("1"))
+print("perkalian:", d.bit_length() + bin(d).count("1"))
+for bit in (41, 2048, 4096):
+    print(f"d sepanjang {bit:>4} bit: rata-rata {bit * 3 // 2:,} perkalian")`,
+      keluaran: `panjang d: 41 bit, yang bernilai 1: 17
+perkalian: 58
+d sepanjang   41 bit: rata-rata 61 perkalian
+d sepanjang 2048 bit: rata-rata 3,072 perkalian
+d sepanjang 4096 bit: rata-rata 6,144 perkalian`,
+      catatan: `Banyaknya langkah bergantung pada **panjang** d, bukan besarnya. Menggandakan d hanya menambah satu langkah.
+
+Itulah ketimpangan yang membuat RSA mungkin: pemilik kunci hanya butuh beberapa ribu perkalian, sedangkan yang tidak punya kunci harus memfaktorkan bilangan 2048 bit.
+
+**Bahaya yang bersembunyi di situ:** waktu yang dibutuhkan bergantung pada banyaknya bit 1. Penyerang yang bisa mengukur waktunya dengan teliti mendapat petunjuk tentang d. Karena itu pustaka sungguhan memakai cara yang waktunya selalu sama.`
+    },
+    {
+      petunjuk: 'Enkripsi pesan yang sama dua kali. Lalu kalikan sandinya dengan 2ᵉ.',
+      bahasa: 'python',
+      kode: `p, q, e = 1000003, 2000029, 65537
+n = p * q; d = pow(e, -1, (p - 1) * (q - 1))
+E = lambda m: pow(m, e, n)
+sadap = E(4821)
+print("1. menebak PIN dari sandinya saja:", next(m for m in range(10000) if E(m) == sadap))
+harga = E(50000)
+diubah = harga * E(2) % n
+print("2. dikali E(2) tanpa membuka     :", pow(diubah, d, n))`,
+      keluaran: `1. menebak PIN dari sandinya saja: 4821
+2. dikali E(2) tanpa membuka     : 100000`,
+      catatan: `1. **Deterministik.** Pesan yang sama selalu menghasilkan sandi yang sama. Untuk pesan yang kemungkinannya sedikit, penyerang tinggal mengenkripsi semuanya dengan kunci publik, lalu mencocokkan
+2. **Bisa diubah** (*malleable*). E(a) × E(b) = E(a × b). Penyerang menggandakan harganya tanpa pernah tahu isinya
+
+**Penutupnya:** untuk enkripsi, **OAEP**. Untuk tanda tangan, **PSS**. Keduanya mencampur bilangan acak dan hash ke dalam pesannya. Yang pertama hilang karena sandinya berbeda setiap kali. Yang kedua hilang karena hasil yang diubah tidak lagi punya susunan padding yang benar.`
+    },
+    {
+      petunjuk: 'Penyerang di tengah membuat **dua** kunci: satu dengan Ani, satu dengan Budi. Apa yang tidak bisa dilakukan keduanya?',
+      bahasa: 'python',
+      kode: `P, G = 1000000000039, 5
+ani, budi, tengah = 123456789, 987654321, 555555555
+kirim = lambda x: pow(G, x, P)
+# Penyerang menahan kiriman keduanya, lalu mengirim miliknya sendiri
+kunci_ani = pow(kirim(tengah), ani, P)
+kunci_budi = pow(kirim(tengah), budi, P)
+print("Ani dan Budi punya kunci yang sama  :", kunci_ani == kunci_budi)
+print("penyerang punya kunci Ani dan Budi  :", pow(kirim(ani), tengah, P) == kunci_ani, pow(kirim(budi), tengah, P) == kunci_budi)`,
+      keluaran: `Ani dan Budi punya kunci yang sama  : False
+penyerang punya kunci Ani dan Budi  : True True`,
+      catatan: `Penyerang membuka pesan Ani dengan kunci pertama, membacanya, mengenkripsinya lagi dengan kunci kedua, lalu meneruskannya. Keduanya merasa sambungannya aman, dan memang aman: aman **sampai ke penyerang**.
+
+**Bagaimana TLS mencegahnya:** server **menandatangani** seluruh percakapan pembukanya, termasuk nilai DH-nya, dengan kunci di sertifikatnya. Penyerang bisa mengganti nilai DH-nya, tetapi tidak bisa membuat tanda tangan yang cocok dengan nama situs itu.
+
+**Yang membuatnya runtuh lagi:** pengguna yang menekan "tetap lanjutkan" saat peringatan sertifikat muncul.`
+    },
+    {
+      petunjuk: `Tambahkan \`echo |\` di depannya supaya tidak menunggu ketikan. Cari baris "Negotiated" atau "Temp Key".`,
+      jawab: `**Perintahnya:**
+
+\`echo | openssl s_client -connect example.com:443 -servername example.com\`
+
+**Hasil untuk example.com** (Desember 2026, OpenSSL 3.5):
+
+| Baris | Isinya | Artinya |
+|---|---|---|
+| Protocol | TLSv1.3 | versinya |
+| Negotiated TLS1.3 group | X25519MLKEM768 | pertukaran kunci: X25519 **digabung** dengan ML-KEM |
+| Cipher | TLS_AES_256_GCM_SHA384 | enkripsi datanya |
+| Peer signature type | ecdsa_secp256r1_sha256 | jenis kunci sertifikatnya: ECDSA P-256 |
+
+**Baris kedua yang menarik.** ML-KEM adalah pertukaran kunci yang tahan terhadap komputer kuantum. Digabung dengan cara lama, supaya kalau salah satunya ternyata lemah, yang lain masih melindungi.
+
+Versi OpenSSL yang lebih lama menampilkan baris "Server Temp Key: X25519" dan tidak mengenal ML-KEM. Hasil untuk situs pilihanmu bisa berbeda, dan bisa berubah kapan saja.`
+    }
   ]
 });
 
@@ -1895,6 +2494,127 @@ Kalau stempel kampus dicuri, kementerian mengumumkan bahwa **stempel lama tidak 
     'Baca sertifikat sebuah situs dengan OpenSSL, lalu tuliskan Subject, Issuer, masa berlaku, SAN, dan algoritma kuncinya.',
     'Jelaskan perbedaan CRL, OCSP, dan sertifikat berumur pendek sebagai cara menangani kunci yang bocor.',
     'Rancang alur penandatanganan dan verifikasi untuk SertiChain, termasuk dari mana pemeriksa mendapat kunci publik penerbit.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Berapa kuncinya, siapa yang bisa memeriksa, dan bisakah pembuatnya menyangkal?',
+      jawab: `| | MAC | Tanda tangan digital |
+|---|---|---|
+| **Kunci** | satu, dipakai bersama | privat untuk membuat, publik untuk memeriksa |
+| **Pemeriksa** | hanya pemegang kunci rahasia | siapa pun |
+| **Nirsangkal** | tidak. Penerima juga bisa membuatnya | ya, selama kunci privatnya hanya dipegang pemiliknya |
+| **Kecepatan** | sangat cepat | jauh lebih lambat |
+
+**Memilihnya:**
+
+- Dua server milikmu yang saling mengirim webhook → **MAC**
+- Sertifikat yang harus bisa diperiksa orang yang tidak pernah kamu kenal → **tanda tangan digital**
+
+**"Nirsangkal" punya batas.** Secara teknis ia membuktikan kunci itu yang menandatangani, bukan bahwa pemiliknya yang menekan tombolnya. Kalau laptopnya dicuri, keduanya berbeda.`
+    },
+    {
+      petunjuk: 'Yang ditandatangani bukan dokumennya, melainkan hash-nya. Apa akibatnya kalau dua dokumen punya hash yang sama?',
+      jawab: 'Karena yang ditandatangani adalah **hash**-nya. Dua dokumen dengan hash yang sama memiliki tanda tangan yang sama.',
+      bahasa: 'python',
+      kode: `import hashlib
+hash_lemah = lambda t: hashlib.sha256(t.encode()).hexdigest()[:5]          # sengaja hanya 20 bit
+n, d, e = 3233, 2753, 17                                                    # RSA mainan
+ttd = lambda t: [pow(ord(c), d, n) for c in hash_lemah(t)]
+sah = lambda t, s: [pow(x, e, n) for x in s] == [ord(c) for c in hash_lemah(t)]
+wajar = {hash_lemah(t): t for t in (f"Pinjam 1 juta, dikembalikan 1 Maret. Ref {i}" for i in range(4000))}
+jahat = next(t for t in (f"Pinjam 90 juta, dikembalikan 1 Maret. Ref {i}" for i in range(9999)) if hash_lemah(t) in wajar)
+baik = wajar[hash_lemah(jahat)]
+s = ttd(baik)
+print("ditandatangani :", baik, "->", sah(baik, s))
+print("dipindahkan ke :", jahat, "->", sah(jahat, s))`,
+      keluaran: `ditandatangani : Pinjam 1 juta, dikembalikan 1 Maret. Ref 1847 -> True
+dipindahkan ke : Pinjam 90 juta, dikembalikan 1 Maret. Ref 185 -> True`,
+      catatan: `**Penyerangnya yang menyiapkan kedua dokumennya.** Ia membuat ribuan variasi yang bunyinya sama saja, sampai ada sepasang yang hash-nya kembar. Kamu hanya melihat yang wajar.
+
+Itu sudah pernah terjadi sungguhan. Pada 2008, peneliti memakai tabrakan MD5 untuk membuat sertifikat penerbit palsu yang diterima semua peramban.`
+    },
+    {
+      petunjuk: 'Kunci tiruan itu punya nama yang benar. Siapa yang menandatangani sertifikat kuncinya?',
+      jawab: `Karena program tidak memeriksa **nama**-nya, melainkan **tanda tangan CA** pada sertifikat kunci itu.
+
+\`periksa_rantai\` berjalan dalam dua langkah:
+
+1. Apakah sertifikat kunci penerbit ditandatangani CA? Sertifikat tiruan ditandatangani penyerang sendiri, sehingga **gagal di sini**
+2. Baru setelah itu, apakah dokumennya ditandatangani kunci penerbit?
+
+**Kalau langkah pertama dilewati,** tiruannya lolos sempurna: namanya benar, dan tanda tangan dokumennya cocok dengan kunci yang disertakan. Semuanya cocok satu sama lain, karena semuanya buatan orang yang sama.
+
+**Pelajarannya:** kunci publik yang datang **bersama** dokumennya tidak membuktikan apa pun. Kepercayaan harus dimulai dari sesuatu yang sudah kamu miliki sebelumnya, dan di sini itu adalah kunci publik CA.`
+    },
+    {
+      petunjuk: `Sambungkan dua perintah: \`s_client\` mengambil sertifikatnya, dan \`x509\` membacanya.`,
+      jawab: `**Untuk situs sungguhan:**
+
+\`echo | openssl s_client -connect example.com:443 -servername example.com | openssl x509 -noout -subject -issuer -dates -ext subjectAltName\`
+
+**Latihan tanpa internet,** dengan sertifikat yang dibuat sendiri:`,
+      bahasa: 'bash',
+      kode: `export MSYS_NO_PATHCONV=1
+openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -noenc -days 90 -keyout kunci.pem -out sert.pem \\
+  -subj "/O=Lembaga Contoh/CN=toko.contoh.test" -addext "subjectAltName=DNS:toko.contoh.test,DNS:www.contoh.test" 2>/dev/null
+openssl x509 -in sert.pem -noout -subject -issuer -ext subjectAltName
+openssl x509 -in sert.pem -noout -text | grep -E "Public-Key|NIST CURVE" | sed 's/^ *//'
+openssl x509 -in sert.pem -noout -checkend $((80*86400)) > /dev/null && echo "masih berlaku 80 hari lagi: ya"
+openssl x509 -in sert.pem -noout -checkend $((100*86400)) > /dev/null || echo "masih berlaku 100 hari lagi: tidak"`,
+      keluaran: `subject=O=Lembaga Contoh, CN=toko.contoh.test
+issuer=O=Lembaga Contoh, CN=toko.contoh.test
+X509v3 Subject Alternative Name: 
+    DNS:toko.contoh.test, DNS:www.contoh.test
+Public-Key: (256 bit)
+NIST CURVE: P-256
+masih berlaku 80 hari lagi: ya
+masih berlaku 100 hari lagi: tidak`,
+      catatan: `**Yang perlu diperhatikan:** di sini Subject dan Issuer **sama**. Artinya ia menandatangani dirinya sendiri, dan peramban akan menolaknya. Pada situs sungguhan keduanya berbeda.
+
+**Peramban memeriksa SAN, bukan CN.** Kalau alamat yang dibuka tidak ada di daftar SAN, sertifikatnya ditolak walaupun CN-nya benar.
+
+\`-checkend\` sangat berguna untuk pemantauan: jalankan setiap hari, dan kirim peringatan kalau sisanya kurang dari 14 hari.`
+    },
+    {
+      petunjuk: 'Daftar hitam yang diunduh, bertanya satu per satu, atau membiarkannya cepat basi.',
+      jawab: `| Cara | Cara kerjanya | Kelemahannya |
+|---|---|---|
+| **CRL** | unduh daftar semua sertifikat yang dicabut | daftarnya bisa besar, dan selalu agak terlambat |
+| **OCSP** | tanya status satu sertifikat saat membukanya | menambah waktu, membocorkan situs yang kamu buka, dan kalau servernya tidak menjawab banyak peramban tetap melanjutkan |
+| **Umur pendek** | sertifikat kedaluwarsa dalam hitungan hari atau pekan | perpanjangannya harus otomatis |
+
+**Kelemahan OCSP yang terakhir paling menentukan.** Penyerang yang menguasai jaringan bisa memblokir jawabannya, dan peramban menganggap semuanya baik-baik saja.
+
+**Karena itu industri bergerak ke umur pendek.** Masa berlaku maksimal sertifikat situs publik dikurangi bertahap: 200 hari sejak Maret 2026, 100 hari sejak Maret 2027, dan 47 hari sejak Maret 2029. Let's Encrypt juga sudah menghentikan layanan OCSP-nya pada 2025.
+
+Akibat praktisnya: kalau kamu masih memperbarui sertifikat dengan tangan, mulailah mengotomatiskannya.`
+    },
+    {
+      petunjuk: 'Pemeriksa tidak boleh mengambil kuncinya dari sertifikat yang sedang diperiksa. Lalu dari mana?',
+      jawab: `**Menerbitkan:**
+
+1. Susun data sertifikatnya dalam bentuk baku: nama kolom diurutkan, tanpa spasi tambahan
+2. Tandatangani dengan kunci privat (Ed25519), di komputer yang tidak melayani pengunjung
+3. Simpan data, tanda tangan, dan **nomor kuncinya** ke blok
+4. Kode QR di sertifikat berisi nomor sertifikat saja
+
+**Memeriksa:**
+
+1. Ambil data dan tanda tangannya berdasarkan nomor
+2. Ambil kunci publik penerbit dari **tempat yang terpisah**
+3. Periksa tanda tangannya, lalu periksa status pencabutannya
+4. Tampilkan data dari catatan, dan minta orang mencocokkannya dengan yang tercetak
+
+**Dari mana kunci publiknya:**
+
+| Pilihan | Penilaian |
+|---|---|
+| ikut di dalam sertifikatnya | **salah**, pemalsu menyertakan kuncinya sendiri |
+| halaman HTTPS di situs resmi lembaganya | cukup baik, bersandar pada sertifikat TLS lembaga itu |
+| ditandatangani otoritas yang sudah dikenal | paling kuat, paling mahal |
+
+**Yang sering lupa dirancang:** apa yang terjadi kalau kunci privatnya bocor. Nomor kunci di langkah 3 memungkinkan kunci lama dicabut mulai tanggal tertentu, tanpa membatalkan semua sertifikat sebelumnya. Untuk itu waktu penerbitannya harus bisa dipercaya, dan di situlah rantai bloknya berguna.`
+    }
   ]
 });
 
@@ -2258,6 +2978,93 @@ Dengan kecepatan yang sama, kunci DES butuh 2,28 tahun, hanya **seratus kali** l
     'Jalankan LFSR 4 bit dengan sadapan 4 dan 3. Setelah berapa langkah berulang?',
     'Kenapa menambah ronde DES tidak menolong kalau kuncinya tetap 56 bit?',
     'Cari sandi apa yang dipakai peramban saat membuka satu situs, lewat tombol gembok.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ubah huruf menjadi kode ASCII, lalu XOR satu per satu.',
+      jawab: `| Huruf | Kode | Aliran | XOR | Sandi |
+|---|---|---|---|---|
+| H | 72 | 5 | 77 | M |
+| A | 65 | 9 | 72 | H |
+| L | 76 | 1 | 77 | M |
+| O | 79 | 7 | 72 | H |`,
+      bahasa: 'python',
+      kode: `aliran = [5, 9, 1, 7]
+xor = lambda t: "".join(chr(ord(c) ^ k) for c, k in zip(t, aliran))
+print(xor("HALO"), "->", xor(xor("HALO")))
+print("aliran bocor kalau isinya diketahui:", [ord(a) ^ ord(b) for a, b in zip("HALO", xor("HALO"))])`,
+      keluaran: `MHMH -> HALO
+aliran bocor kalau isinya diketahui: [5, 9, 1, 7]`,
+      catatan: `**Hasilnya \`MHMH\`.** Empat huruf berbeda kebetulan menjadi dua huruf yang berulang. Sandi alir tidak punya hubungan tetap antara huruf asli dan sandinya.
+
+**Fungsi yang sama** dipakai untuk membuka, karena XOR dua kali dengan nilai yang sama mengembalikan aslinya.
+
+Baris terakhir menunjukkan kelemahannya: siapa pun yang tahu isi satu pesan langsung mendapat alirannya. Karena itu aliran yang sama tidak boleh dipakai dua kali.`
+    },
+    {
+      petunjuk: 'Empat bit punya 16 keadaan. Yang mana yang tidak pernah bisa keluar dari dirinya sendiri?',
+      bahasa: 'python',
+      kode: `def putar(r, sadap):
+    baru = 0
+    for s in sadap: baru ^= r[s - 1]
+    return [baru] + r[:-1]
+r, keluar, lihat = [1, 0, 0, 0], "", []
+while r not in lihat:
+    lihat.append(r); keluar += str(r[-1]); r = putar(r, (4, 3))
+print("berulang setelah", len(lihat), "langkah, keluarannya", keluar)
+print("keadaannya:", " ".join("".join(map(str, x)) for x in lihat))
+for sadap in ((4, 1), (4, 2)):
+    r, n = [1, 0, 0, 0], 0
+    while n == 0 or r != [1, 0, 0, 0]: r = putar(r, sadap); n += 1
+    print("sadapan", sadap, "-> berulang setelah", n)`,
+      keluaran: `berulang setelah 15 langkah, keluarannya 000100110101111
+keadaannya: 1000 0100 0010 1001 1100 0110 1011 0101 1010 1101 1110 1111 0111 0011 0001
+sadapan (4, 1) -> berulang setelah 15
+sadapan (4, 2) -> berulang setelah 6`,
+      catatan: `**15 langkah**, yaitu 2⁴ − 1. Semua keadaan dilewati, kecuali \`0000\`, karena XOR dari nol selalu nol.
+
+**Pemilihan sadapannya menentukan.** Sadapan 4 dan 2 hanya memberi putaran 6 langkah. Yang memberi putaran terpanjang adalah sadapan yang polinomnya *primitif*.
+
+**Delapan bit keluaran sudah cukup** untuk menebak seluruh mesin empat bit ini. Putaran yang panjang tidak berarti sulit ditebak.`
+    },
+    {
+      petunjuk: 'Penyerang yang mencoba semua kunci tidak peduli apa isi mesinnya. Apa yang berubah baginya kalau rondenya ditambah?',
+      jawab: 'Karena penyerangnya tidak membongkar rondenya. Ia **mencoba semua 2⁵⁶ kunci**, dan memakai mesin DES yang sama denganmu. Menambah ronde hanya membuat setiap percobaannya sedikit lebih lama.',
+      bahasa: 'python',
+      kode: `from math import log2
+for ronde in (16, 32, 160, 1600):
+    print(f"{ronde:>4} ronde: pekerjaan penyerang setara kunci {56 + log2(ronde / 16):.1f} bit, waktu enkripsimu {ronde // 16} kali semula")
+print(f"kunci 128 bit : pekerjaan penyerang {2 ** (128 - 56):.1e} kali lipat, enkripsinya tidak lebih lambat")`,
+      keluaran: `  16 ronde: pekerjaan penyerang setara kunci 56.0 bit, waktu enkripsimu 1 kali semula
+  32 ronde: pekerjaan penyerang setara kunci 57.0 bit, waktu enkripsimu 2 kali semula
+ 160 ronde: pekerjaan penyerang setara kunci 59.3 bit, waktu enkripsimu 10 kali semula
+1600 ronde: pekerjaan penyerang setara kunci 62.6 bit, waktu enkripsimu 100 kali semula
+kunci 128 bit : pekerjaan penyerang 4.7e+21 kali lipat, enkripsinya tidak lebih lambat`,
+      catatan: `Perlambatannya sama untuk kedua pihak. Kamu juga harus menunggu 100 kali lebih lama, dan penyerang hanya kehilangan 6,6 bit.
+
+**Menambah satu bit kunci** menggandakan pekerjaan penyerang, dan hampir tidak menambah pekerjaanmu. Itu perdagangan yang jauh lebih baik.
+
+**Rondenya sendiri tetap perlu,** tetapi untuk hal lain: melawan penyerang yang mencari pola, bukan yang mencoba semua kunci.`
+    },
+    {
+      petunjuk: `Tekan gembok atau tombol di kiri alamat, lalu cari keterangan sambungannya. Yang dicari nama seperti \`AES_128_GCM\`.`,
+      jawab: `**Caranya:**
+
+- **Firefox:** gembok → "Connection secure" → "More information", lalu lihat bagian "Technical Details"
+- **Chrome dan Edge:** tekan F12, lalu buka panel keamanannya ("Security" atau "Privacy and security")
+
+**Contoh hasilnya:** TLS 1.3, X25519MLKEM768, AES_128_GCM
+
+| Bagian | Artinya |
+|---|---|
+| TLS 1.3 | versi protokolnya |
+| X25519MLKEM768 | cara menyepakati kuncinya |
+| AES_128_GCM | sandi untuk datanya: AES 128 bit, sudah termasuk pemeriksaan keutuhan |
+
+**Kaitannya dengan topik ini:** GCM memakai AES dalam mode pencacah, jadi yang sebenarnya bekerja adalah sandi alir. Di ponsel tanpa mesin AES, yang muncul sering \`CHACHA20_POLY1305\`.
+
+**Yang tidak akan kamu temukan:** RC4, DES, dan 3DES. TLS 1.3 sudah tidak menyediakannya sama sekali. Letak menunya bisa berubah di versi peramban yang lain.`
+    }
   ]
 });
 
@@ -2515,6 +3322,111 @@ Aku mencoba menyerangnya dengan satu contoh empat huruf, HELP dan sandinya. Kunc
     'Hitung invers modulo 26 dari matriks [[7, 8], [11, 11]].',
     'Tunjukkan bahwa dua kali Hill sama dengan satu kali Hill dengan kunci lain.',
     'Kenapa analisis frekuensi huruf langsung membocorkan bahwa sebuah pesan memakai transposisi?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Isi kotak 5 × 5 dengan INFORMATIKA tanpa huruf berulang, lalu sisa abjadnya. J digabung dengan I.',
+      jawab: `**Kotaknya:**
+
+| | | | | |
+|---|---|---|---|---|
+| I | N | F | O | R |
+| M | A | T | K | B |
+| C | D | E | G | H |
+| L | P | Q | S | U |
+| V | W | X | Y | Z |
+
+**Pasangannya:** BELAJAR → BE LA IA R**X** (J menjadi I, dan X ditambahkan karena jumlahnya ganjil).`,
+      bahasa: 'python',
+      kode: `def kotak(k):
+    h = []
+    for c in (k + "ABCDEFGHIKLMNOPQRSTUVWXYZ").replace("J", "I"):
+        if c not in h: h.append(c)
+    return h
+def pasangan(t):
+    t, h, i = t.replace("J", "I"), [], 0
+    while i < len(t):
+        b = t[i + 1] if i + 1 < len(t) and t[i + 1] != t[i] else "X"
+        h.append(t[i] + b); i += 2 if i + 1 < len(t) and t[i + 1] != t[i] else 1
+    return h
+def playfair(ps, K, g):
+    h = []
+    for a, b in ps:
+        (r1, c1), (r2, c2) = divmod(K.index(a), 5), divmod(K.index(b), 5)
+        if r1 == r2: h.append(K[r1 * 5 + (c1 + g) % 5] + K[r2 * 5 + (c2 + g) % 5])
+        elif c1 == c2: h.append(K[(r1 + g) % 5 * 5 + c1] + K[(r2 + g) % 5 * 5 + c2])
+        else: h.append(K[r1 * 5 + c2] + K[r2 * 5 + c1])
+    return h
+K = kotak("INFORMATIKA"); p = pasangan("BELAJAR"); s = playfair(p, K, 1)
+print(" ".join(p), "->", " ".join(s), "->", " ".join(playfair(s, K, -1)))`,
+      keluaran: 'BE LA IA RX -> TH PM NM FZ -> BE LA IA RX',
+      catatan: `Keempat pasangannya kebetulan membentuk persegi panjang, jadi setiap huruf diganti huruf di barisnya sendiri, pada kolom milik pasangannya.
+
+Setelah dibuka, penerima mendapat BELAIARX. Ia harus menebak sendiri bahwa I itu J, dan X itu tambahan.`
+    },
+    {
+      petunjuk: 'Hitung determinannya modulo 26, cari inversnya, lalu kalikan dengan matriks yang ditukar.',
+      jawab: `- det = 7 × 11 − 8 × 11 = −11 ≡ **15** (mod 26)
+- Invers 15 modulo 26 = **7**, karena 15 × 7 = 105 = 4 × 26 + 1
+- Matriks yang ditukar: [[11, −8], [−11, 7]]
+- Dikali 7, lalu diambil modulo 26: **[[25, 22], [1, 23]]**`,
+      bahasa: 'python',
+      kode: `K = [[7, 8], [11, 11]]
+def kali(A, B): return [[sum(A[i][k] * B[k][j] for k in range(2)) % 26 for j in range(2)] for i in range(2)]
+def invers(M):
+    d = pow((M[0][0] * M[1][1] - M[0][1] * M[1][0]) % 26, -1, 26)
+    return [[M[1][1] * d % 26, -M[0][1] * d % 26], [-M[1][0] * d % 26, M[0][0] * d % 26]]
+print("invers :", invers(K))
+print("periksa:", kali(K, invers(K)))
+try: invers([[2, 4], [1, 3]])
+except ValueError: print("[[2, 4], [1, 3]] tidak punya invers: determinannya 2, dan gcd(2, 26) = 2")`,
+      keluaran: `invers : [[25, 22], [1, 23]]
+periksa: [[1, 0], [0, 1]]
+[[2, 4], [1, 3]] tidak punya invers: determinannya 2, dan gcd(2, 26) = 2`,
+      catatan: '**Selalu periksa dengan mengalikannya kembali.** Hasilnya harus matriks satuan. Kesalahan yang paling sering adalah lupa mengubah bilangan negatif menjadi positif sebelum mencari inversnya.'
+    },
+    {
+      petunjuk: 'Tulis C = K₂ × (K₁ × P), lalu pindahkan tanda kurungnya.',
+      jawab: `C = K₂ × (K₁ × P) = **(K₂ × K₁)** × P
+
+Perkalian matriks bersifat asosiatif, dan modulo 26 tidak mengubahnya. Jadi ada satu kunci K₃ = K₂ × K₁ yang melakukan pekerjaan keduanya sekaligus.`,
+      bahasa: 'python',
+      kode: `def kali(A, B): return [[sum(A[i][k] * B[k][j] for k in range(len(B))) % 26 for j in range(len(B[0]))] for i in range(2)]
+P = [[ord(c) - 65 for c in "BOAN"[i::2]] for i in range(2)]                  # BO dan AN sebagai kolom
+K1, K2 = [[3, 3], [2, 5]], [[7, 8], [11, 11]]
+teks = lambda M: "".join(chr(M[i][j] + 65) for j in range(2) for i in range(2))
+K3 = kali(K2, K1)
+print("dua kali Hill      :", teks(kali(K2, kali(K1, P))))
+print("sekali dengan K3   :", teks(kali(K3, P)), " K3 =", K3)`,
+      keluaran: `dua kali Hill      : HNNA
+sekali dengan K3   : HNNA  K3 = [[11, 9], [3, 10]]`,
+      catatan: `**Akibatnya:** mengenkripsi dua, tiga, atau seratus kali dengan Hill tidak menambah keamanan sedikit pun. Hal yang sama berlaku untuk Caesar, karena geser 3 lalu geser 4 sama dengan geser 7.
+
+**Kenapa AES bisa diulang:** di antara dua perkalian matriksnya ada SubBytes, yang tidak linear. Tanpa itu, sepuluh rondenya bisa diringkas menjadi satu.`
+    },
+    {
+      petunjuk: 'Transposisi memindahkan huruf. Apakah banyaknya setiap huruf berubah?',
+      jawab: 'Karena transposisi hanya **menukar tempat**. Banyaknya setiap huruf tidak berubah, sehingga huruf "a" tetap yang paling sering, sama seperti di teks aslinya.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+from itertools import product
+teks = ("besok pagi kita berangkat dari kampus jam enam bawa bekal dan jaket karena cuaca di sana dingin " * 2).replace(" ", "")
+baris = [teks[i:i + 6] for i in range(0, len(teks), 6)]
+trans = "".join(b[k] for k in (3, 0, 5, 1, 4, 2) for b in baris if k < len(b))
+geser = "".join(chr((ord(c) - 97 + 9) % 26 + 97) for c in teks)
+for nama, t in (("asli", teks), ("transposisi", trans), ("Caesar", geser)):
+    print(f"{nama:<12}", ", ".join(f"{h} {n / len(t):.0%}" for h, n in Counter(t).most_common(4)))`,
+      keluaran: `asli         a 24%, k 9%, n 9%, e 8%
+transposisi  a 24%, k 9%, n 9%, i 8%
+Caesar       j 24%, t 9%, w 9%, n 8%`,
+      catatan: `**Cara membacanya:**
+
+- Huruf teratasnya memang huruf yang lazim (**a**, lalu n, i, e, atau k), dengan persentase wajar → transposisi
+- Persentasenya wajar, tetapi hurufnya aneh → substitusi satu huruf
+- Semuanya hampir rata → Vigenère atau sandi modern
+
+Setelah tahu jenisnya, penyerang tidak membuang waktu mencari kunci geseran. Ia langsung mencoba berbagai lebar kolom dan melihat apakah pasangan huruf yang lazim, seperti "ng" dan "an", muncul lagi.`
+    }
   ]
 });
 
@@ -2756,5 +3668,85 @@ penipu, 10 putaran: 0.125 % lolos`,
     'Buat skema 2 dari 3 dengan rahasia 7 memakai modulo 11, lalu satukan dari dua titik.',
     'Hitung peluang penipu lolos setelah 20 putaran.',
     'Kenapa Shamir tetap aman walaupun ada komputer kuantum?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung y = gˣ dulu. Lalu c₁ = gᵏ, dan c₂ = m × yᵏ. Semuanya modulo 23.',
+      jawab: `- Kunci publik: y = 5⁶ mod 23 = **8**
+- c₁ = 5³ mod 23 = 125 mod 23 = **10**
+- Kunci bersama: 8³ mod 23 = 512 mod 23 = **6**
+- c₂ = 10 × 6 mod 23 = 60 mod 23 = **14**
+
+**Sandinya (10, 14).**
+
+**Membukanya:** 10⁶ mod 23 = 6, yaitu kunci bersama yang sama. Invers 6 modulo 23 adalah 4, karena 24 ≡ 1. Lalu 14 × 4 = 56 ≡ **10**.`,
+      bahasa: 'python',
+      kode: `p, g, x, m = 23, 5, 6, 10
+y = pow(g, x, p)
+for k in (3, 7, 15):
+    c1, c2 = pow(g, k, p), m * pow(y, k, p) % p
+    print(f"k = {k:>2}: sandi ({c1}, {c2}) dibuka {c2 * pow(pow(c1, x, p), -1, p) % p}")
+print("k = 3 dipakai dua kali, m = 10 dan 17: c2 berbanding", 17 * pow(y, 3, p) * pow(10 * pow(y, 3, p), -1, p) % p, "= 17/10 mod 23 =", 17 * pow(10, -1, p) % p)`,
+      keluaran: `k =  3: sandi (10, 14) dibuka 10
+k =  7: sandi (17, 5) dibuka 10
+k = 15: sandi (19, 20) dibuka 10
+k = 3 dipakai dua kali, m = 10 dan 17: c2 berbanding 4 = 17/10 mod 23 = 4`,
+      catatan: 'Setiap k memberi sandi berbeda untuk pesan yang sama. **Tetapi k tidak boleh dipakai dua kali.** Baris terakhir menunjukkan perbandingan kedua pesannya langsung terlihat, sehingga tahu satu pesan berarti tahu keduanya.'
+    },
+    {
+      petunjuk: 'Garis lurus f(x) = 7 + a·x. Pilih a, hitung tiga titik, lalu cari lagi nilai di x = 0.',
+      jawab: `Pilih a = 3, jadi f(x) = 7 + 3x (mod 11):
+
+- Orang 1: f(1) = **10**
+- Orang 2: f(2) = 13 ≡ **2**
+- Orang 3: f(3) = 16 ≡ **5**
+
+**Menyatukan orang 1 dan 3:** f(0) = 10 × 3/(3 − 1) + 5 × 1/(1 − 3) = 15 − 5/2. Invers 2 modulo 11 adalah 6, jadi 15 − 30 = −15 ≡ **7**.`,
+      bahasa: 'python',
+      kode: `from itertools import combinations
+P, titik = 11, {x: (7 + 3 * x) % 11 for x in (1, 2, 3)}
+def satukan(t):
+    r = 0
+    for i in t:
+        a = t[i]
+        for j in t:
+            if i != j: a = a * -j * pow(i - j, -1, P) % P
+        r = (r + a) % P
+    return r
+for c in combinations(titik, 2): print("orang", c, "->", satukan({i: titik[i] for i in c}))
+print("hanya orang 1: rahasia yang masih mungkin", [s for s in range(P) if any((s + a) % P == titik[1] for a in range(P))])`,
+      keluaran: `orang (1, 2) -> 7
+orang (1, 3) -> 7
+orang (2, 3) -> 7
+hanya orang 1: rahasia yang masih mungkin [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]`,
+      catatan: `Dengan satu titik, **semua** sebelas rahasia masih sama mungkinnya. Orang itu tidak tahu apa pun yang tidak diketahui orang luar.
+
+Nilai a harus acak, dan dibuang setelah ketiga bagiannya dibagikan.`
+    },
+    {
+      petunjuk: 'Setiap putaran penipu lolos dengan peluang setengah.',
+      jawab: `(1/2)²⁰ = 1 / 1.048.576 ≈ **0,000095%**, atau kira-kira satu dari sejuta.
+
+**Kenapa setengah:** penipu bisa menyiapkan jawaban untuk tantangan 0, atau untuk tantangan 1, tetapi tidak untuk keduanya. Kalau ia bisa menjawab keduanya, berarti ia memang tahu rahasianya.
+
+**Yang lebih hemat:** tantangannya bukan 0 atau 1, melainkan bilangan 128 bit. Satu putaran sudah memberi peluang 2⁻¹²⁸. Itulah yang dilakukan Schnorr pada praktiknya.
+
+**Kalau tantangannya dihitung dari hash** (Fiat-Shamir), penipunya bisa mencoba jutaan kali di komputernya sendiri tanpa ada yang tahu. Karena itu 20 putaran cukup untuk percakapan langsung, tetapi jauh dari cukup untuk tanda tangan.`
+    },
+    {
+      petunjuk: 'Kekuatan komputer berguna untuk mencari jawaban yang **bisa dikenali**. Kalau semua jawaban sama mungkinnya, apa yang dicari?',
+      jawab: `Karena keamanannya **tidak bersandar pada soal yang sulit dihitung**. Dengan k − 1 bagian, setiap rahasia yang mungkin punya tepat satu polinom yang cocok. Tidak ada satu pun yang terlihat lebih benar.
+
+Komputer kuantum mempercepat **pencarian**. Di sini tidak ada yang bisa dicari: semua jawaban lolos pemeriksaan.
+
+| | Bersandar pada | Komputer kuantum besar |
+|---|---|---|
+| RSA | sulitnya memfaktorkan | runtuh (algoritma Shor) |
+| ElGamal, kurva eliptik | sulitnya logaritma diskret | runtuh (algoritma Shor) |
+| AES-256 | banyaknya kunci | melemah, masih cukup (algoritma Grover) |
+| Shamir, one-time pad | tidak cukupnya keterangan | **tidak berubah** |
+
+**Yang tetap bisa bocor adalah sekitarnya.** Kalau bagian-bagiannya dikirim lewat sambungan yang dilindungi RSA, dan rekamannya disimpan sampai komputer kuantum ada, bagian-bagian itulah yang terbaca.`
+    }
   ]
 });

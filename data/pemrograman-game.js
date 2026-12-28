@@ -323,6 +323,121 @@ Untuk fisika, bayangkan **wasit yang mencatat posisi pelari tepat setiap 1/60 de
     'Kenapa javax.swing.Timer cocok untuk game ular, tetapi kurang cocok untuk game platformer?',
     'Apa gunanya membatasi dt dan jumlah update per frame?',
     'Tulis game loop langkah tetap untuk bola yang memantul, lalu buktikan tinggi pantulannya sama di 30 dan 144 fps.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baca, majukan, gambar. Yang ketiga hanya boleh melihat.',
+      jawab: `1. **Input:** baca tombol, mouse, atau pesan jaringan
+2. **Update:** majukan dunianya: posisi, fisika, skor
+3. **Render:** gambar keadaan dunia ke layar
+
+**Yang tidak boleh dilakukan saat render: mengubah keadaan game.** Render bisa dipanggil dua kali, atau dilewati sama sekali, tergantung sistem operasinya. Kalau skornya ditambah di situ, skornya bergantung pada seberapa sering jendelanya digambar.
+
+**Contoh kesalahannya di Swing:** menggerakkan ular di dalam \`paintComponent\`. Begitu jendelanya digeser atau ditutup sebagian lalu dibuka lagi, ularnya meloncat.`
+    },
+    {
+      petunjuk: 'Setiap langkah, kecepatan dikurangi **lebih dulu**, baru posisinya ditambah. Berapa besar pengurangan pertama di dt = 1/20?',
+      jawab: 'Karena gravitasinya diterapkan **sekaligus** untuk satu langkah, sebelum posisinya bergerak. Makin panjang langkahnya, makin besar potongan pertamanya.',
+      bahasa: 'python',
+      kode: `def puncak(fps, v0=450, g=900):
+    dt, y, v, hasil = 1 / fps, 0, v0, 0
+    while v > 0:
+        v -= g * dt; y += v * dt; hasil = max(hasil, y)
+    return hasil
+for fps in (20, 60, 144, 1000):
+    dt = 1 / fps
+    print(f"{fps:>4} fps: langkah pertama {450 - 900 * dt:5.1f} px/detik, puncak {puncak(fps):6.2f}, meleset {112.5 - puncak(fps):5.2f}")`,
+      keluaran: `  20 fps: langkah pertama 405.0 px/detik, puncak 101.25, meleset 11.25
+  60 fps: langkah pertama 435.0 px/detik, puncak 108.75, meleset  3.75
+ 144 fps: langkah pertama 443.8 px/detik, puncak 110.94, meleset  1.56
+1000 fps: langkah pertama 449.1 px/detik, puncak 112.28, meleset  0.22`,
+      catatan: `Kesalahannya sebanding dengan dt: sepertiga dt, sepertiga pula melesetnya.
+
+**Akibatnya di permainan:** lompatan yang pas-pasan bisa dilakukan di komputer teman, dan mustahil di laptop yang lambat. Pemainnya tidak akan tahu kenapa.
+
+**Penyelesaiannya bukan menaikkan fps,** melainkan memakai langkah fisika yang tetap untuk semua komputer.`
+    },
+    {
+      petunjuk: 'Waktu yang berlalu ditabung. Kapan tabungannya cukup untuk satu langkah? Lalu, apakah 288 × (1/144) persis 2 di komputer?',
+      jawab: `**Caranya:**
+
+1. Setiap frame, tambahkan lamanya ke tabungan
+2. Selama tabungannya ≥ 1/60, majukan dunia satu langkah dan kurangi tabungannya
+3. Sisanya disimpan untuk frame berikutnya`,
+      bahasa: 'python',
+      kode: `L = 1 / 60
+def jalan(fps, detik=2):
+    a = n = 0
+    for _ in range(fps * detik):
+        a += 1 / fps
+        while a >= L: a -= L; n += 1
+    return n, a
+for fps in (30, 60, 144):
+    n, a = jalan(fps)
+    print(f"{fps:>3} fps: {n} update, sisa tabungan {a / L:.6f} langkah")`,
+      keluaran: ` 30 fps: 120 update, sisa tabungan 0.000000 langkah
+ 60 fps: 120 update, sisa tabungan 0.000000 langkah
+144 fps: 119 update, sisa tabungan 1.000000 langkah`,
+      catatan: `Seharusnya 120. Tetapi 1/144 dan 1/60 tidak bisa disimpan persis dalam biner, dan kesalahannya menumpuk. Di frame terakhir tabungannya kurang **sedikit sekali** dari satu langkah, sehingga update ke-120 baru terjadi di frame berikutnya.
+
+**Itu bukan masalah.** Waktunya tidak hilang, hanya tertunda satu frame. Hasil setiap langkahnya tetap sama persis di semua fps.`
+    },
+    {
+      petunjuk: 'Berapa lama satu langkah ular? Berapa lama satu langkah platformer? Seberapa tepat timer Swing?',
+      jawab: `**Game ular** bergerak satu sel setiap 200 milidetik. Terlambat 5 milidetik tidak terasa, dan tidak ada fisika yang bergantung padanya.
+
+**Platformer** bergerak setiap 16,7 milidetik. Keterlambatan 5 milidetik sudah sepertiga langkah, dan geraknya terlihat tersendat.
+
+**Tiga alasan teknisnya:**
+
+- Timer Swing berjalan di thread tampilan. Kalau thread itu sibuk menggambar, langkah gamenya ikut tertunda
+- Kejadian yang tertunda **digabung**, sehingga dua langkah bisa menjadi satu
+- Jedanya dalam milidetik bulat. 60 fps butuh 16,67, dan yang bisa dipilih hanya 16 atau 17
+
+Untuk platformer, pakai langkah tetap dengan akumulator, dan ukur waktunya dengan \`System.nanoTime()\`.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau laptopnya ditutup selama lima menit di tengah permainan?',
+      jawab: `**Membatasi dt:** kalau jendelanya ditahan atau laptopnya tidur, dt bisa lima menit. Tanpa batas, benda berpindah ribuan piksel dalam satu langkah, menembus semua dinding. Dengan \`min(dt, 0.25)\`, gamenya hanya terasa berhenti sebentar.
+
+**Membatasi jumlah update per frame** mencegah **lingkaran kematian** (*spiral of death*):
+
+1. Satu update butuh 20 milidetik, padahal mewakili 16,7 milidetik
+2. Setiap frame, tabungannya bertambah lebih cepat daripada yang dihabiskan
+3. Frame berikutnya harus menjalankan lebih banyak update, sehingga lebih lama lagi
+4. Gamenya berhenti merespons
+
+Dengan batas, misalnya 5 update per frame, gamenya melambat tetapi tetap bisa dimainkan. Sisa tabungannya dibuang.`
+    },
+    {
+      petunjuk: 'Pakai fungsi update yang sama, lalu jalankan dua kali: sekali dengan frame 1/30, sekali dengan frame 1/144.',
+      bahasa: 'python',
+      kode: `L = 1 / 60
+class Bola:
+    def __init__(self): self.y, self.v, self.puncak, self.pantulan = 300.0, 0.0, 0.0, []
+    def update(self):
+        self.v -= 900 * L; self.y += self.v * L
+        if self.y <= 0:
+            if self.v < 0 and self.puncak: self.pantulan.append(round(self.puncak, 6))
+            self.y, self.v, self.puncak = 0.0, -self.v * 0.8, 0.0
+        elif self.v > 0 or self.puncak: self.puncak = max(self.puncak, self.y)
+def main(fps, detik=6):
+    b, tabungan = Bola(), 0.0
+    for _ in range(fps * detik):
+        tabungan += 1 / fps
+        while tabungan >= L: b.update(); tabungan -= L
+    return b.pantulan
+a, b = main(30), main(144)
+print("30 fps :", [f"{x:.1f}" for x in a[:5]])
+print("144 fps:", [f"{x:.1f}" for x in b[:5]])
+print("sama persis:", a[:5] == b[:5])`,
+      keluaran: `30 fps : ['187.2', '116.6', '73.6', '44.6', '25.9']
+144 fps: ['187.2', '116.6', '73.6', '44.6', '25.9']
+sama persis: True`,
+      catatan: `Tingginya **sama persis**, bukan hanya mirip, karena yang dijalankan memang urutan langkah yang sama.
+
+**Yang tetap berbeda di antara keduanya hanyalah tampilannya.** Di 144 fps, beberapa frame berturut-turut menampilkan langkah yang sama, kecuali kalau posisinya diinterpolasi saat menggambar.`
+    }
   ]
 });
 
@@ -616,6 +731,132 @@ Sekarang bayangkan **petugas yang menerima perintah lewat radio** untuk mengubah
     'Gambar diagram state machine untuk game dengan layar MENU, MAIN, JEDA, GAME_OVER, dan PENGATURAN.',
     'Ubah dua boolean running dan hasStarted di GamePanel menjadi satu enum keadaan, lalu tambahkan transisi untuk mengulang permainan.',
     'Kenapa Key Bindings di Swing lebih andal daripada KeyListener untuk game?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu "tombol ini **baru saja** ditekan". Yang lain "tombol ini **sedang** ditekan".',
+      jawab: `- **Event:** sistem operasi memberi tahu saat tombolnya ditekan. Cocok untuk perintah sekali tekan, misalnya **lompat** atau membuka menu
+- **Polling:** setiap tik, game bertanya apakah tombolnya sedang ditekan. Cocok untuk yang ditahan, misalnya **berjalan**
+
+**Kalau tertukar:**
+
+- Berjalan dengan event: karakternya maju selangkah, berhenti sebentar, lalu melaju. Itu jeda pengulangan papan ketik milik sistem operasi
+- Lompat dengan polling: selama tombolnya ditahan, karakternya melompat terus. Dan ketukan yang sangat cepat, di antara dua tik, tidak terbaca sama sekali`
+    },
+    {
+      petunjuk: 'Ular ke kanan. Setelah ATAS ditekan, apa isi variabel arahnya, dan ke mana ular **sebenarnya** sudah bergerak?',
+      jawab: `1. Ular bergerak ke kanan. \`direction = 'R'\`
+2. **ATAS** ditekan. Pemeriksaan: apakah sekarang ke bawah? Tidak. Jadi \`direction = 'U'\`
+3. Ularnya **belum bergerak**. Kepalanya masih menghadap ke kanan, dan leher ada di sebelah kirinya
+4. **KIRI** ditekan sebelum tik berikutnya. Pemeriksaan: apakah sekarang ke kanan? Variabelnya berkata 'U', jadi tidak. \`direction = 'L'\`
+5. Tik datang. Ular bergerak ke kiri, tepat ke lehernya sendiri. Kalah
+
+**Akar masalahnya:** \`direction\` dipakai untuk dua arti yang berbeda, yaitu "arah yang **akan** dijalankan" dan "arah yang **terakhir** dijalankan". Pemeriksaannya membutuhkan yang kedua, dan mendapat yang pertama.`
+    },
+    {
+      petunjuk: 'Tekan ATAS, KIRI, KANAN dengan cepat. Kalau semua dibandingkan dengan arah sekarang, mana yang lolos?',
+      jawab: 'Karena tombol itu akan dijalankan **setelah** semua yang sudah ada di antrean. Yang menentukan sah atau tidaknya adalah arah tepat sebelum gilirannya.',
+      bahasa: 'python',
+      kode: `BALIK = {"U": "D", "D": "U", "L": "R", "R": "L"}
+def main(tombol, pakai_antrean):
+    arah, antre, jalan = "R", [], []
+    for t in tombol:                                   # semuanya ditekan dalam satu tik
+        acuan = antre[-1] if antre and pakai_antrean else arah
+        if t not in (acuan, BALIK[acuan]): antre.append(t)
+    for t in antre:
+        jalan.append(f"{arah}->{t}" + (" BERBALIK!" if t == BALIK[arah] else "")); arah = t
+    return jalan
+for tombol in ("UL", "UD", "ULD"):
+    print(tombol, "| dibanding direction:", main(tombol, False), "| dibanding antrean:", main(tombol, True))`,
+      keluaran: `UL | dibanding direction: ['R->U'] | dibanding antrean: ['R->U', 'U->L']
+UD | dibanding direction: ['R->U', 'U->D BERBALIK!'] | dibanding antrean: ['R->U']
+ULD | dibanding direction: ['R->U', 'U->D BERBALIK!'] | dibanding antrean: ['R->U', 'U->L', 'L->D']`,
+      catatan: `**Kasus UL** menunjukkan sebaliknya: dibandingkan dengan \`direction\`, KIRI ditolak, padahal sah setelah belok ke atas. Pemain merasa tombolnya tidak berfungsi.
+
+**Kasus UD** menunjukkan bahayanya: keduanya lolos, dan ular berbalik di tik kedua.`
+    },
+    {
+      petunjuk: 'Tulis lima lingkaran dulu, lalu tanyakan untuk setiap lingkaran: tombol apa yang berarti di sini?',
+      jawab: `| Dari | Kejadian | Ke |
+|---|---|---|
+| MENU | mulai | MAIN |
+| MENU | atur | PENGATURAN |
+| MAIN | jeda | JEDA |
+| MAIN | tabrak | GAME_OVER |
+| JEDA | lanjut | MAIN |
+| JEDA | atur | PENGATURAN |
+| JEDA | keluar | MENU |
+| GAME_OVER | ulang | MAIN |
+| GAME_OVER | menu | MENU |
+| PENGATURAN | kembali | **ke mana?** |
+
+**Baris terakhir yang menarik.** PENGATURAN bisa dibuka dari MENU dan dari JEDA, dan "kembali" harus menuju asalnya. FSM biasa tidak mengingat dari mana ia datang.
+
+**Dua penyelesaian:**
+
+- Simpan keadaan sebelumnya di satu variabel
+- Pakai **tumpukan**: membuka pengaturan berarti menaruhnya di atas, dan kembali berarti mengambilnya. Cara ini tetap benar walaupun dari pengaturan dibuka lagi layar lain`
+    },
+    {
+      petunjuk: `Tabel transisinya bisa ditulis dengan \`switch\`. Yang tidak ada di tabel berarti diabaikan.`,
+      bahasa: 'java',
+      kode: `import java.util.*;
+
+public class Main {
+    enum Keadaan { MENU, MAIN, GAME_OVER }
+    enum Kejadian { MULAI, TABRAK, ULANG }
+
+    static class Panel {
+        Keadaan k = Keadaan.MENU;
+        int badan, apel;
+
+        void terima(Kejadian e) {
+            Keadaan baru = switch (k) {
+                case MENU      -> e == Kejadian.MULAI  ? Keadaan.MAIN : k;
+                case MAIN      -> e == Kejadian.TABRAK ? Keadaan.GAME_OVER : k;
+                case GAME_OVER -> e == Kejadian.ULANG  ? Keadaan.MAIN : k;
+            };
+            if (baru == Keadaan.MAIN && baru != k) { badan = 6; apel = 0; }   // semua yang harus diulang, di satu tempat
+            System.out.println(k + " + " + e + " -> " + baru);
+            k = baru;
+        }
+        void tik() { if (k == Keadaan.MAIN) { apel++; badan++; } }
+    }
+    public static void main(String[] a) {
+        Panel p = new Panel();
+        p.terima(Kejadian.TABRAK);
+        p.terima(Kejadian.MULAI);
+        for (int i = 0; i < 4; i++) p.tik();
+        p.terima(Kejadian.TABRAK);
+        p.tik();
+        System.out.println("skor akhir " + p.apel + ", panjang " + p.badan);
+        p.terima(Kejadian.ULANG);
+        System.out.println("setelah mengulang: skor " + p.apel + ", panjang " + p.badan);
+    }
+}`,
+      keluaran: `MENU + TABRAK -> MENU
+MENU + MULAI -> MAIN
+MAIN + TABRAK -> GAME_OVER
+skor akhir 4, panjang 10
+GAME_OVER + ULANG -> MAIN
+setelah mengulang: skor 0, panjang 6`,
+      catatan: `Dua boolean memberi empat kombinasi, dan salah satunya mustahil: \`running\` benar sementara \`hasStarted\` salah. Dengan enum, keadaan itu tidak bisa ditulis.
+
+**Yang paling sering terlupa saat mengulang** adalah mengembalikan semua nilainya: panjang badan, skor, arah, dan antrean tombol. Kalau dikumpulkan di satu tempat, tidak ada yang tercecer.`
+    },
+    {
+      petunjuk: 'Klik sebuah tombol di jendelanya. Setelah itu, siapa yang menerima ketikan?',
+      jawab: `\`KeyListener\` hanya bekerja kalau **komponennya sedang memegang fokus**. Begitu pemain menekan tombol "Mulai" dengan mouse, fokusnya pindah ke tombol itu, dan panel gamenya tidak lagi menerima ketikan apa pun. Tidak ada pesan kesalahan.
+
+**Key Bindings** bisa dipasang pada tingkat **jendela** dengan \`WHEN_IN_FOCUSED_WINDOW\`. Selama jendelanya aktif, tombolnya bekerja, siapa pun yang memegang fokus.
+
+**Kelebihan lainnya:**
+
+- Tombol dan tindakannya terpisah, sehingga pemain bisa mengganti tombolnya
+- Kejadian "ditekan" dan "dilepas" bisa didaftarkan sendiri-sendiri
+
+**Tambalan yang sering dipakai** adalah \`requestFocusInWindow()\` setelah setiap klik. Itu bekerja, sampai ada satu tempat yang lupa.`
+    }
   ]
 });
 
@@ -899,6 +1140,142 @@ Dan kalau papan petunjuk menyebut lahan punya 26 petak bernomor **0 sampai 25**,
     'Kenapa mengejar ekor seharusnya diperbolehkan, dan baris mana yang membuatnya dianggap tabrakan?',
     'Pada contoh kode, kenapa persentase pasangan yang diuji dengan grid hampir tetap walaupun jumlah benda naik 20 kali?',
     'Perbaiki checkCollisions() di game ular PBO, lalu buat tiga kasus uji untuk tepi kanan, mengejar ekor, dan apel di pojok.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dua kotak bertumpuk kalau bertumpuk di x **dan** di y. Sentuhan tepi dihitung atau tidak?',
+      bahasa: 'python',
+      kode: `def aabb(a, b):
+    return a[0] < b[0] + b[2] and b[0] < a[0] + a[2] and a[1] < b[1] + b[3] and b[1] < a[1] + a[3]
+A = (0, 0, 50, 50)
+UJI = {"bertumpuk": ((40, 10, 50, 50), True), "bersentuhan tepi": ((50, 0, 50, 50), False),
+       "berjauhan": ((200, 200, 50, 50), False), "di dalamnya": ((10, 10, 5, 5), True),
+       "hanya sejajar di x": ((10, 90, 50, 50), False)}
+for nama, (B, harap) in UJI.items():
+    print(f"{nama:<20}{aabb(A, B)!s:<6}{'ok' if aabb(A, B) == harap == aabb(B, A) else 'SALAH'}")`,
+      keluaran: `bertumpuk           True  ok
+bersentuhan tepi    False ok
+berjauhan           False ok
+di dalamnya         True  ok
+hanya sejajar di x  False ok`,
+      catatan: `Dua uji terakhir menangkap kesalahan yang paling sering: memakai \`or\` alih-alih \`and\`, dan hanya memeriksa apakah **sudut** satu kotak ada di dalam kotak lain. Yang kedua gagal kalau kotak kecilnya berada di tengah kotak besar.
+
+**Soal tepi yang bersentuhan:** memakai \`<\` berarti tidak dihitung. Untuk petak lantai yang bersebelahan itulah yang diinginkan. Kalau dihitung, karakter yang berdiri di lantai dianggap terus-menerus menabraknya.`
+    },
+    {
+      petunjuk: 'Dalam satu frame, peluru harus melompati tebal dinding **dan** panjangnya sendiri.',
+      jawab: `Peluru mengenai dinding kalau posisinya di antara 300 − 4 dan 300 + 10, jadi rentangnya **14 px**. Untuk melompatinya, satu langkah harus minimal 14 px.
+
+14 × 60 = **840 px per detik**.`,
+      bahasa: 'python',
+      kode: `def tembus(v, fps=60):
+    langkah = v / fps
+    for geser in range(1000):                         # coba semua posisi awal
+        x = geser * langkah / 1000
+        while x + 4 <= 300: x += langkah
+        if x >= 310: return True
+    return False
+for v in (600, 839, 841, 900, 1260): print(v, "px/detik:", "bisa tembus" if tembus(v) else "selalu kena")
+print("batasnya di 30 fps:", 14 * 30, "px/detik")`,
+      keluaran: `600 px/detik: selalu kena
+839 px/detik: selalu kena
+841 px/detik: bisa tembus
+900 px/detik: bisa tembus
+1260 px/detik: bisa tembus
+batasnya di 30 fps: 420 px/detik`,
+      catatan: `**"Bisa" bukan "selalu".** Pada 900 px/detik, peluru di contoh halaman ini kena, karena kebetulan posisinya jatuh di dalam dinding. Dari posisi awal lain, ia tembus. Bug yang muncul kadang-kadang seperti itu paling sulit dicari.
+
+Di komputer 30 fps batasnya separuhnya. Karena itu dinding yang aman di laptopmu bisa bocor di laptop pemain.`
+    },
+    {
+      petunjuk: `Saat apel dimakan, \`bodyParts\` bertambah satu. Apa isi \`x[bodyParts]\` yang baru itu?`,
+      jawab: `**Urutannya dalam satu tik:**
+
+1. \`move()\` menggeser semua ruas. Kepala sampai di (0, 0)
+2. \`checkApple()\` melihat kepala ada di atas apel, lalu \`bodyParts++\`. Ruas barunya **belum pernah diisi**. Isi awal array \`int\` di Java adalah 0, jadi letaknya (0, 0)
+3. \`checkCollisions()\` memeriksa mulai dari \`i = bodyParts\`, yaitu ruas baru itu. Kepala di (0, 0), ruas baru di (0, 0). **Kalah**
+
+Di tempat lain bug ini tidak terlihat, karena ruas baru di (0, 0) tidak bersentuhan dengan kepala. Itu sebabnya ia lolos dari semua pengujian: hanya satu dari 390 sel yang memunculkannya.
+
+**Perbaikannya:** periksa hanya ruas yang benar-benar ada (\`i < bodyParts\`), atau isi ruas baru dengan letak ekor saat ia dibuat.`
+    },
+    {
+      petunjuk: 'Saat kepala masuk ke sel ekor, ekornya sedang ke mana?',
+      jawab: `Dalam satu tik, semua ruas bergerak **bersamaan**. Saat kepala masuk ke sel ekor, ekornya sudah pindah dari situ. Selnya kosong, jadi gerakan itu sah.
+
+**Baris yang membuatnya dianggap tabrakan:**
+
+\`for (int i = bodyParts; i > 0; i--)\`
+
+Setelah \`move()\`, \`x[bodyParts]\` berisi letak **lama** ekor, yaitu sel yang baru saja ditinggalkan. Indeks ruas yang benar-benar ada hanya 0 sampai \`bodyParts - 1\`.
+
+**Kenapa ini penting bagi pemain:** saat ular sudah panjang, mengejar ekor adalah satu-satunya cara bertahan sambil menunggu ruang. Aturan yang keliru itu menghukum pemain yang justru paling mahir.
+
+**Pengecualiannya:** kalau di tik itu ular juga makan, ekornya tidak bergerak. Mengejar ekor saat makan memang tabrakan.`
+    },
+    {
+      petunjuk: 'Kalau bendanya dua kali lebih banyak di papan yang sama, berapa kali lipat penghuni setiap selnya?',
+      jawab: 'Karena papannya **tetap**. Banyaknya pasangan total tumbuh kuadrat, dan banyaknya pasangan **di sekitar setiap benda** juga ikut tumbuh kuadrat, karena setiap sel makin padat. Perbandingan keduanya tidak berubah.',
+      bahasa: 'python',
+      kode: `import random
+from collections import defaultdict
+def uji(n, sisi, sel=50):
+    r = random.Random(1); kotak = defaultdict(int)
+    for _ in range(n): kotak[int(r.random() * sisi) // sel, int(r.random() * sisi) // sel] += 1
+    dekat = sum(v * (v - 1) // 2 for v in kotak.values())
+    for (x, y), v in list(kotak.items()):
+        for d in ((1, 0), (0, 1), (1, 1), (1, -1)): dekat += v * kotak.get((x + d[0], y + d[1]), 0)
+    return dekat, dekat / (n * (n - 1) / 2)
+for n in (100, 500, 2000):
+    a, b = uji(n, 1000), uji(n, round(1000 * (n / 100) ** .5))
+    print(f"{n:>4} benda: papan tetap {a[0]:>6} uji ({a[1]:.2%}), papan ikut membesar {b[0]:>6} uji ({b[1]:.2%})")`,
+      keluaran: ` 100 benda: papan tetap     98 uji (1.98%), papan ikut membesar     98 uji (1.98%)
+ 500 benda: papan tetap   2580 uji (2.07%), papan ikut membesar    527 uji (0.42%)
+2000 benda: papan tetap  41684 uji (2.09%), papan ikut membesar   2271 uji (0.11%)`,
+      catatan: `**Kolom kanan** menunjukkan kapan grid benar-benar menang: kalau kepadatannya tetap. Banyaknya uji tumbuh hanya sebanding dengan banyaknya benda.
+
+Untuk papan yang makin padat, kecilkan ukuran selnya sampai kira-kira sebesar bendanya. Lebih kecil dari itu tidak menolong lagi.`
+    },
+    {
+      petunjuk: `Tiga perubahan: batas perulangan, \`>=\`, dan ruas baru. Lalu setiap uji memasang keadaan ularnya sendiri.`,
+      bahasa: 'java',
+      kode: `public class Main {
+    static final int L = 1300, T = 750, S = 50;
+    static int[] x = new int[400], y = new int[400];
+    static int bodyParts;
+
+    static boolean hidup() {
+        for (int i = 1; i < bodyParts; i++)                        // bukan i = bodyParts
+            if (x[0] == x[i] && y[0] == y[i]) return false;
+        return x[0] >= 0 && x[0] < L && y[0] >= 0 && y[0] < T;     // bukan x > L
+    }
+    static void pasang(int[][] ruas) {
+        java.util.Arrays.fill(x, 0); java.util.Arrays.fill(y, 0);
+        bodyParts = ruas.length;
+        for (int i = 0; i < ruas.length; i++) { x[i] = ruas[i][0] * S; y[i] = ruas[i][1] * S; }
+    }
+    static void maju(int dx, int dy) {
+        for (int i = bodyParts; i > 0; i--) { x[i] = x[i - 1]; y[i] = y[i - 1]; }
+        x[0] += dx * S; y[0] += dy * S;
+    }
+    static void uji(String nama, boolean harap) {
+        System.out.printf("%-30s hidup=%-5b %s%n", nama, hidup(), hidup() == harap ? "ok" : "SALAH");
+    }
+    public static void main(String[] a) {
+        pasang(new int[][]{{25, 3}, {24, 3}, {23, 3}});          uji("kolom terakhir", true);
+        maju(1, 0);                                              uji("keluar dari tepi kanan", false);
+        pasang(new int[][]{{5, 5}, {6, 5}, {6, 6}, {5, 6}});     maju(0, 1); uji("mengejar ekor sendiri", true);
+        pasang(new int[][]{{1, 0}, {2, 0}, {3, 0}});             maju(-1, 0); bodyParts++; uji("makan apel di pojok (0, 0)", true);
+    }
+}`,
+      keluaran: `kolom terakhir                 hidup=true  ok
+keluar dari tepi kanan         hidup=false ok
+mengejar ekor sendiri          hidup=true  ok
+makan apel di pojok (0, 0)     hidup=true  ok`,
+      catatan: `**Uji ketiga menghapus satu keraguan:** setelah bodyParts bertambah, ruas terakhirnya berisi letak lama ekor, karena \`maju\` sudah menyalinnya ke \`x[bodyParts]\`. Jadi ruas barunya langsung berada di tempat yang masuk akal.
+
+Uji pertama tidak kalah penting. Mengganti \`>\` menjadi \`>=\` di tempat yang salah bisa membuat kolom terakhir tidak bisa dimasuki.`
+    }
   ]
 });
 
@@ -1203,6 +1580,157 @@ Kalau setiap peserta harus menang tepat sekali sebelum ada yang menang dua kali,
     'Kenapa pembangkit acak untuk level sebaiknya dipisah dari pembangkit untuk efek visual?',
     'Ubah newApple() di game ular PBO agar memilih dari sel kosong dan menangani papan penuh.',
     'Bangkitkan gua dengan random walk berbenih, lalu tunjukkan bahwa benih yang sama menghasilkan gua yang sama.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rumusnya 1 / (1 − f).',
+      jawab: `| Terisi | Rata-rata percobaan |
+|---|---|
+| 50% | 1 / 0,5 = **2** |
+| 90% | 1 / 0,1 = **10** |
+| 99% | 1 / 0,01 = **100** |
+
+**Rata-rata menyembunyikan ekornya:**`,
+      bahasa: 'python',
+      kode: `from math import ceil, log
+for f in (.5, .9, .99):
+    print(f"terisi {f:.0%}: rata-rata {1 / (1 - f):.0f}, tetapi 1 dari 100 kali butuh lebih dari {ceil(log(.01) / log(f))} percobaan")`,
+      keluaran: `terisi 50%: rata-rata 2, tetapi 1 dari 100 kali butuh lebih dari 7 percobaan
+terisi 90%: rata-rata 10, tetapi 1 dari 100 kali butuh lebih dari 44 percobaan
+terisi 99%: rata-rata 100, tetapi 1 dari 100 kali butuh lebih dari 459 percobaan`,
+      catatan: 'Di 60 fps, 459 percobaan masih selesai jauh di bawah satu frame. Masalah sebenarnya ada di 100%: perulangannya **tidak pernah berhenti**, dan gamenya membeku tepat saat pemainnya menang.'
+    },
+    {
+      petunjuk: 'Dalam kantong berisi lima, setiap jenis keluar tepat sekali. Berapa jeda terpanjang yang mungkin?',
+      jawab: `**Jumlahnya hampir sama** karena peluangnya memang sama, 1 dari 5. Dalam 1.000 kali, keduanya mendekati 200.
+
+**Jedanya berbeda** karena kantong acak punya batas. Yang terburuk: perisai keluar **pertama** di satu kantong, dan **terakhir** di kantong berikutnya. Di antaranya ada 4 + 4 = 8 bonus lain. Acak murni tidak punya batas apa pun.`,
+      bahasa: 'python',
+      kode: `for n in (8, 20, 38):
+    print(f"acak murni: peluang menunggu lebih dari {n} bonus = {.8 ** n:.3%}")`,
+      keluaran: `acak murni: peluang menunggu lebih dari 8 bonus = 16.777%
+acak murni: peluang menunggu lebih dari 20 bonus = 1.153%
+acak murni: peluang menunggu lebih dari 38 bonus = 0.021%`,
+      catatan: `Peluang 0,02% terdengar kecil. Tetapi setiap pemain menunggu perisai sekitar 200 kali dalam 1.000 bonus, jadi kira-kira 4 dari 100 pemain pernah mengalaminya. Merekalah yang menulis "game ini curang".
+
+**Harga kantong acak:** pemain yang menghitung bisa menebak isi akhir kantongnya. Untuk balok yang jatuh, itu justru dianggap bagian dari keahliannya.`
+    },
+    {
+      petunjuk: 'Ambil bilangan acak dari nol sampai jumlah bobot, lalu kurangi satu per satu sampai habis.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+LOOT = {"koin": 60, "ramuan": 25, "kunci": 12, "pedang langka": 3}
+def jatuh(rng, tabel):
+    x = rng.random() * sum(tabel.values())
+    for nama, bobot in tabel.items():
+        x -= bobot
+        if x < 0: return nama
+rng = random.Random(7)
+n = 100_000
+hasil = Counter(jatuh(rng, LOOT) for _ in range(n))
+total = sum(LOOT.values())
+for nama, b in LOOT.items():
+    p = b / total; goyang = 2 * (p * (1 - p) / n) ** .5
+    print(f"{nama:<14} harap {p:6.2%}  dapat {hasil[nama] / n:6.2%}  {'sesuai' if abs(hasil[nama] / n - p) <= goyang else 'periksa'}")`,
+      keluaran: `koin           harap 60.00%  dapat 60.16%  sesuai
+ramuan         harap 25.00%  dapat 24.92%  sesuai
+kunci          harap 12.00%  dapat 12.01%  sesuai
+pedang langka  harap  3.00%  dapat  2.92%  sesuai`,
+      catatan: `Batas "sesuai"-nya dua simpangan baku. Selisih sekecil itu wajar terjadi karena kebetulan, bahkan kalau fungsinya benar.
+
+**Bobot tidak harus berjumlah 100.** Itu kelebihannya: menambah satu barang baru tidak memaksamu menghitung ulang yang lain.
+
+**Kalau peluangnya ditampilkan ke pemain,** hitung dari tabel yang sama. Jangan ditulis dua kali.`
+    },
+    {
+      petunjuk: 'Pemain di komputer cepat mendapat lebih banyak percikan api. Apa akibatnya pada level berikutnya kalau pembangkitnya sama?',
+      jawab: 'Karena setiap pemanggilan **memajukan** pembangkitnya. Kalau efek visual ikut mengambil angka dari pembangkit yang sama, level berikutnya bergantung pada berapa banyak percikan yang sempat digambar.',
+      bahasa: 'python',
+      kode: `import random
+def level(rng): return [rng.randrange(100) for _ in range(5)]
+def main(percikan, dipisah):
+    dunia = random.Random(42); efek = random.Random() if dipisah else dunia
+    a = level(dunia)
+    for _ in range(percikan): efek.random()
+    return level(dunia)
+print("satu pembangkit :", main(30, False) == main(144, False))
+print("dua pembangkit  :", main(30, True) == main(144, True))`,
+      keluaran: `satu pembangkit : False
+dua pembangkit  : True`,
+      catatan: `**Akibatnya kalau tidak dipisah:** benih yang sama memberi level kedua yang berbeda di komputer 30 fps dan 144 fps. Rekaman ulang rusak, dan level yang dibagikan lewat benih tidak sama lagi.
+
+**Aturannya:** apa pun yang memengaruhi permainan memakai pembangkit berbenih. Apa pun yang hanya hiasan memakai yang lain.`
+    },
+    {
+      petunjuk: 'Kumpulkan sel kosongnya lebih dulu. Kalau daftarnya kosong, pemain menang.',
+      bahasa: 'java',
+      kode: `import java.util.*;
+
+public class Main {
+    static final int KOLOM = 26, BARIS = 15;
+
+    static OptionalInt apelBaru(Set<Integer> badan, Random acak) {
+        int[] kosong = java.util.stream.IntStream.range(0, KOLOM * BARIS).filter(s -> !badan.contains(s)).toArray();
+        return kosong.length == 0 ? OptionalInt.empty() : OptionalInt.of(kosong[acak.nextInt(kosong.length)]);
+    }
+    public static void main(String[] a) {
+        Random acak = new Random(1);
+        Set<Integer> badan = new HashSet<>();
+        for (int i = 0; i < 389; i++) badan.add(i);
+        System.out.println("tersisa satu sel : " + apelBaru(badan, acak));
+        int salah = 0;
+        for (int panjang = 1; panjang < 390; panjang++) {
+            Set<Integer> b = new HashSet<>();
+            while (b.size() < panjang) b.add(acak.nextInt(390));
+            if (b.contains(apelBaru(b, acak).getAsInt())) salah++;
+        }
+        System.out.println("menimpa badan    : " + salah + " kali dari 389 panjang ular");
+        badan.add(389);
+        System.out.println("papan penuh      : " + (apelBaru(badan, acak).isEmpty() ? "MENANG" : "?"));
+    }
+}`,
+      keluaran: `tersisa satu sel : OptionalInt[389]
+menimpa badan    : 0 kali dari 389 panjang ular
+papan penuh      : MENANG`,
+      catatan: `**Kenapa \`OptionalInt\`, bukan -1:** pemanggilnya dipaksa memikirkan kemungkinan tidak ada sel kosong. Dengan -1, kesalahannya baru terlihat saat apel digambar di luar layar.
+
+Membangun daftar 390 sel setiap kali makan tidak terasa sama sekali. Untuk papan yang sangat besar, simpan daftar sel kosongnya dan perbarui sedikit demi sedikit.`
+    },
+    {
+      petunjuk: 'Mulai dari tengah papan yang penuh batu. Melangkah acak, dan gali setiap sel yang diinjak.',
+      bahasa: 'python',
+      kode: `import random
+def gua(benih, L=34, T=11, target=.45):
+    r = random.Random(benih); peta = [["#"] * L for _ in range(T)]
+    x, y, gali = L // 2, T // 2, 0
+    while gali < target * L * T:
+        if peta[y][x] == "#": peta[y][x] = "."; gali += 1
+        dx, dy = r.choice([(1, 0), (-1, 0), (0, 1), (0, -1)])
+        x, y = min(max(x + dx, 1), L - 2), min(max(y + dy, 1), T - 2)
+    return ["".join(b) for b in peta]
+print("\\n".join(gua(2026)))
+print("benih sama, gua sama :", gua(2026) == gua(2026))
+print("benih lain, gua sama :", gua(2026) == gua(2027))`,
+      keluaran: `##################################
+#####################.........####
+##########...########..........###
+##...####.......#..............###
+##.....###.###..##.#...##.##...###
+##.....##..######..#...........###
+###.#........#####...........#..##
+######.......................#..##
+#########....##.##...............#
+###########.....##...............#
+##################################
+benih sama, gua sama : True
+benih lain, gua sama : False`,
+      catatan: `**Kelebihan cara ini:** semua ruangnya pasti **tersambung**, karena digali oleh satu pejalan. Cara lain yang menyebar batu secara acak harus memeriksa apakah ada ruang yang terkurung.
+
+**Kelemahannya:** bentuknya menggumpal di sekitar titik awal. Untuk gua yang lebih panjang, pakai beberapa pejalan, atau beri peluang lebih besar untuk melanjutkan arah sebelumnya.
+
+Batas \`1\` dan \`L - 2\` menjaga supaya selalu ada dinding di tepi.`
+    }
   ]
 });
 
@@ -1470,6 +1998,107 @@ Dan pelatih memperhatikan **apa yang benar-benar dilakukan anak di air**, bukan 
     'Rancang kurva kesulitan untuk game ular dengan dua parameter, misalnya kecepatan dan rintangan, lalu buat tabelnya.',
     'Sebutkan lima umpan balik yang bisa ditambahkan ke game ular PBO tanpa mengubah aturannya.',
     'Uji game buatanmu dengan tiga teman, catat skor, lama bermain, penyebab kalah, dan apakah mereka bermain lagi, lalu tulis satu perubahan berdasarkan hasilnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga kata kerja yang diulang pemain sepanjang permainan. Tulis kata kerjanya, bukan ceritanya.',
+      jawab: `**Contoh:**
+
+- **Balok jatuh:** putar, letakkan, bersihkan baris, lalu balok berikutnya jatuh lebih cepat
+- **Bertani:** tanam, tunggu, panen, lalu beli benih yang lebih mahal
+- **Tembak-tembakan bergelombang:** bertahan, kumpulkan, pilih peningkatan, lalu gelombang berikutnya datang
+
+**Yang membuat ketiganya "loop":** hasil langkah terakhir mengubah langkah pertama putaran berikutnya. Kalau tidak ada yang berubah, itu hanya pengulangan.
+
+**Cara memeriksa punyamu:** kalau ceritanya, musiknya, dan gambarnya dibuang, apakah tiga kata kerja itu masih ingin kamu lakukan sekali lagi?`
+    },
+    {
+      petunjuk: 'Mulai dari satu baris kode. Apa yang dilakukan pemain karenanya, dan apa yang ia rasakan?',
+      jawab: `| Lapisan | Game ular |
+|---|---|
+| **Mekanik** | makan apel menambah satu ruas |
+| **Dinamika** | pemain mulai merencanakan jalurnya beberapa belokan ke depan, dan menyusuri tepi papan |
+| **Estetika** | tegang, karena keberhasilannya sendiri yang mempersempit ruangnya |
+
+**Yang menarik dari aturan itu:** hadiahnya sekaligus hukumannya. Tidak ada satu baris kode pun yang berkata "buat pemain tegang".
+
+**Memakainya untuk merancang:** ubah satu aturan lalu bayangkan ke bawah. Kalau ular memendek setiap 10 detik, pemain berhenti merencanakan dan mulai terburu-buru. Mekaniknya berubah satu baris, sedangkan perasaannya berubah seluruhnya.`
+    },
+    {
+      petunjuk: 'Dari skor 4 ke 5, berapa milidetik yang hilang di masing-masing kurva?',
+      bahasa: 'python',
+      kode: `linear = lambda s: max(70, 200 - 6 * s)
+tangga = lambda s: max(70, 200 - 25 * (s // 5))
+for nama, f in (("linear", linear), ("bertangga", tangga)):
+    ubah = [(f(s) - f(s + 1), s + 1) for s in range(40)]
+    besar, di = max(ubah)
+    laju = max((1000 / f(s + 1)) / (1000 / f(s)) - 1 for s in range(40))
+    print(f"{nama:<10} dari {f(0)} ke {f(40)} ms; lompatan terbesar {besar} ms; kecepatan melonjak paling banyak {laju:.0%}; langkah tanpa perubahan: {sum(u == 0 for u, _ in ubah[:25])} dari 25")`,
+      keluaran: `linear     dari 200 ke 70 ms; lompatan terbesar 6 ms; kecepatan melonjak paling banyak 8%; langkah tanpa perubahan: 3 dari 25
+bertangga  dari 200 ke 70 ms; lompatan terbesar 25 ms; kecepatan melonjak paling banyak 33%; langkah tanpa perubahan: 20 dari 25`,
+      catatan: `Karena kurva bertangga **menabung** kenaikannya. Empat apel tanpa perubahan, lalu 25 milidetik sekaligus. Kurva linear membaginya rata, 6 milidetik setiap apel.
+
+**Yang dirasakan pemain bukan nilainya, melainkan perubahannya.** Lonjakan itu tidak selalu buruk: ia terasa seperti "naik level". Yang buruk kalau datang tanpa tanda. Beri suara atau ganti warna papannya sesaat sebelum kecepatannya berubah.`
+    },
+    {
+      petunjuk: 'Jangan menaikkan keduanya bersamaan. Naikkan satu, beri waktu, lalu naikkan yang lain.',
+      bahasa: 'python',
+      kode: `def tingkat(skor):
+    babak = min(skor // 5, 7)
+    jeda = 200 - 12 * ((babak + 1) // 2) * 2            # naik di babak ganjil
+    rintangan = 3 * (babak // 2)                        # naik di babak genap
+    return jeda, rintangan
+sebelum = None
+print("skor   jeda  rintangan  yang berubah")
+for s in range(0, 40, 5):
+    j, r = tingkat(s)
+    apa = "-" if sebelum is None else "lebih cepat" if j != sebelum[0] else "rintangan bertambah"
+    print(f"{s:>4}{j:>7}{r:>11}  {apa}"); sebelum = (j, r)`,
+      keluaran: `skor   jeda  rintangan  yang berubah
+   0    200          0  -
+   5    176          0  lebih cepat
+  10    176          3  rintangan bertambah
+  15    152          3  lebih cepat
+  20    152          6  rintangan bertambah
+  25    128          6  lebih cepat
+  30    128          9  rintangan bertambah
+  35    104          9  lebih cepat`,
+      catatan: `**Alasan rancangannya:**
+
+- Setiap babak hanya mengubah **satu** hal, sehingga pemain tahu kenapa ia kalah
+- Rintangan baru tidak muncul dalam jarak lima sel dari kepala ular
+- Kecepatannya berhenti di 104 milidetik. Saat itu, waktu reaksi manusia (sekitar 250 milidetik) sudah setara dengan lebih dari dua sel
+
+**Angkanya tebakan awal.** Yang menentukan benar tidaknya adalah data dari pemain: di skor berapa kebanyakan orang berhenti?`
+    },
+    {
+      petunjuk: 'Pilih satu kejadian, misalnya makan apel. Apa yang bisa terdengar, terlihat, dan terasa dalam seperempat detik pertama?',
+      jawab: `1. **Suara** pendek saat makan, dengan nada yang naik sedikit di setiap apel berturut-turut
+2. **Kepala membesar** sebentar, lalu kembali normal dalam 100 milidetik
+3. **Angka skor melompat** di dekat apelnya, bukan hanya di pojok layar
+4. **Tombol langsung ditanggapi:** mata ular menoleh ke arah baru, walaupun badannya baru berbelok di tik berikutnya
+5. **Saat kalah, berhenti sejenak** sekitar 300 milidetik, dan sel yang ditabrak berkedip
+
+**Nomor 5 paling berguna.** Ia menjawab "aku kalah karena apa?". Tanpa itu, layar "Game Over" muncul begitu saja, dan pemain menyalahkan gamenya.
+
+**Batasnya:** semua efek harus bisa dimatikan, terutama getaran dan kedipan. Sebagian orang sakit kepala atau terpicu kejang karenanya.`
+    },
+    {
+      petunjuk: 'Jangan jelaskan apa pun. Berikan laptopnya, lalu catat apa yang mereka lakukan, bukan apa yang mereka katakan.',
+      jawab: `**Contoh catatannya** (rekaan):
+
+| Pemain | Skor | Lama | Kalah karena | Bermain lagi? |
+|---|---|---|---|---|
+| 1 | 4 | 40 detik | menabrak dinding kanan | ya, 3 kali |
+| 2 | 11 | 2 menit | menabrak badan sendiri | ya, 6 kali |
+| 3 | 2 | 25 detik | menabrak dinding kanan | tidak |
+
+**Satu perubahan:** dua dari tiga pemain kalah di dinding **kanan** dalam 40 detik pertama. Ular selalu mulai menghadap ke kanan, dari tengah papan, dan mereka belum menemukan tombolnya. Perubahannya: ular baru bergerak setelah tombol arah pertama ditekan.
+
+**Kenapa hanya satu perubahan:** kalau lima hal diubah sekaligus, uji berikutnya tidak bisa memberi tahu mana yang menolong.
+
+**Kolom terakhir adalah yang paling jujur.** Teman akan berkata "bagus kok". Bermain lagi tanpa diminta tidak bisa dipalsukan.`
+    }
   ]
 });
 
@@ -1844,6 +2473,122 @@ Rencana ini belum kukerjakan. Tetapi seandainya mulai sekarang, langkah pertamak
     'Tambahkan versi 4 yang menyimpan nama pemain, dan migrasinya.',
     'Tambahkan aturan "apel tidak boleh di badan ular". Berapa rekaman yang berubah, dan apakah itu bug?',
     'Pasang Godot dan buat satu kotak yang bergerak dengan tombol panah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa saja yang ada di layar? Lalu, kejadian apa yang perlu diketahui oleh simpul yang **tidak** membuatnya?',
+      bahasa: 'teks',
+      kode: `Main
+ +- Papan
+ |   +- DindingAtas, DindingBawah
+ |   +- GawangKiri, GawangKanan      (Area2D)
+ +- PemukulKiri                      (dikendalikan pemain)
+ +- PemukulKanan                     (pemain kedua atau AI)
+ +- Bola
+ +- Skor                             (CanvasLayer, dua label)
+ +- Suara`,
+      catatan: `**Tiga sinyalnya:**
+
+| Sinyal | Dipancarkan | Didengar |
+|---|---|---|
+| \`gol(sisi)\` | gawang | Skor menambah angka, Main mengembalikan bola ke tengah |
+| \`dipantulkan\` | Bola | Suara |
+| \`selesai(pemenang)\` | Skor | Main menampilkan layar akhir |
+
+**Uji rancangannya:** hapus simpul Suara. Apakah gamenya masih jalan? Kalau Bola memanggil Suara langsung, tidak. Kalau Bola hanya memancarkan sinyal, tidak ada yang rusak.`
+    },
+    {
+      petunjuk: 'Setiap migrasi hanya tahu satu langkah. Nama apa yang diberikan kepada pemain lama yang tidak pernah ditanya?',
+      bahasa: 'python',
+      kode: `import json
+def v1_v2(d): d["pemain"] = {"skor": d.pop("skor"), "nyawa": 3}; return d
+def v2_v3(d): d["pemain"]["koin"] = d["pemain"]["skor"] // 10; return d
+def v3_v4(d): d["pemain"].setdefault("nama", "Pemain"); return d
+NAIK, TERBARU = {1: v1_v2, 2: v2_v3, 3: v3_v4}, 4
+def buka(teks):
+    d = json.loads(teks)
+    if d["versi"] > TERBARU: return "ditolak: dibuat versi yang lebih baru"
+    while d["versi"] < TERBARU:
+        d = NAIK[d["versi"]](d); d["versi"] += 1
+    return d
+for t in ('{"versi": 1, "skor": 250}', '{"versi": 3, "pemain": {"skor": 90, "nyawa": 1, "koin": 2}}',
+          '{"versi": 4, "pemain": {"skor": 5, "nyawa": 3, "koin": 0, "nama": "Rina"}}', '{"versi": 5}'):
+    print(buka(t))`,
+      keluaran: `{'versi': 4, 'pemain': {'skor': 250, 'nyawa': 3, 'koin': 25, 'nama': 'Pemain'}}
+{'versi': 4, 'pemain': {'skor': 90, 'nyawa': 1, 'koin': 2, 'nama': 'Pemain'}}
+{'versi': 4, 'pemain': {'skor': 5, 'nyawa': 3, 'koin': 0, 'nama': 'Rina'}}
+ditolak: dibuat versi yang lebih baru`,
+      catatan: `**Yang tidak berubah:** \`v1_v2\` dan \`v2_v3\`. Migrasi lama tidak pernah disentuh lagi. Kalau diubah, simpanan dari versi 1 bisa menjadi berbeda dari yang sudah terlanjur dinaikkan bulan lalu.
+
+**Baris kedua:** koinnya tetap 2, bukan dihitung ulang menjadi 9. Pemain itu sudah membelanjakannya.
+
+**Simpan satu contoh berkas dari setiap versi** di folder uji. Itu pengujian yang paling murah dan paling sering menyelamatkan.`
+    },
+    {
+      petunjuk: 'Jalankan 300 rekaman yang sama pada dua versi. Kapan aturan baru itu bisa mengubah sebuah permainan?',
+      bahasa: 'python',
+      kode: `import random
+ARAH = [(1, 0), (-1, 0), (0, 1), (0, -1)]
+def ular(bibit, tombol, hindari, tik):
+    r, arah = random.Random(bibit), (1, 0)
+    badan, skor, rekam = [(5, 7), (4, 7), (3, 7)], 0, []
+    makan = (r.randrange(26), r.randrange(15))
+    aman = lambda k: 0 <= k[0] < 26 and 0 <= k[1] < 15 and k not in badan[:-1]
+    for t in range(tik):
+        if tombol == "bot":                                       # mengejar apel selama langkahnya aman
+            x, y = badan[0]
+            a = min(ARAH, key=lambda d: (not aman((x + d[0], y + d[1])), abs(x + d[0] - makan[0]) + abs(y + d[1] - makan[1])))
+        else: a = tombol[t] if t < len(tombol) else arah
+        if (a[0] + arah[0], a[1] + arah[1]) != (0, 0): arah = a
+        rekam.append(arah)
+        k = badan[0][0] + arah[0], badan[0][1] + arah[1]
+        if not aman(k): return (skor, t), rekam
+        badan.insert(0, k)
+        if k != makan: badan.pop(); continue
+        skor += 1; makan = r.randrange(26), r.randrange(15)
+        while hindari and makan in badan: makan = r.randrange(26), r.randrange(15)
+    return (skor, tik), rekam
+
+acak = [(b, [random.Random(b * 99 + i - i % 4).choice(ARAH) for i in range(200)]) for b in range(300)]
+bot = [(b, ular(b, "bot", False, 600)[1]) for b in range(300)]
+for nama, R in (("tombol acak", acak), ("bot pengejar apel", bot)):
+    lama, baru = [ular(b, t, False, len(t))[0] for b, t in R], [ular(b, t, True, len(t))[0] for b, t in R]
+    print(f"{nama:<18} skor rata-rata {sum(x[0] for x in lama) / 300:4.1f}, rekaman yang berubah {sum(a != b for a, b in zip(lama, baru))} dari 300")`,
+      keluaran: `tombol acak        skor rata-rata  0.0, rekaman yang berubah 0 dari 300
+bot pengejar apel  skor rata-rata 27.1, rekaman yang berubah 189 dari 300`,
+      catatan: `**Dengan rekaman tombol acak: tidak ada yang berubah.** Itu bukan berarti aturannya tidak berpengaruh. Pemain acak cepat mati, ularnya selalu pendek, dan apel hampir tidak pernah jatuh di badannya. Rekaman seperti itu **tidak menguji** aturan ini.
+
+**Dengan bot yang ularnya sempat panjang,** barulah terlihat ada yang berubah.
+
+**Apakah itu bug?** Bukan. Aturannya memang sengaja diubah. Yang harus dilakukan: buka beberapa rekaman yang berbeda, pastikan semuanya memuat apel yang jatuh di badan, lalu simpan hasil barunya sebagai acuan. Kalau ada yang berubah **tanpa** alasan itu, barulah kamu menemukan bug.`
+    },
+    {
+      petunjuk: `Unduh dari situs resminya, buat adegan dengan \`CharacterBody2D\`, lalu pasang satu skrip pendek.`,
+      jawab: `**Langkahnya di Godot 4:**
+
+1. Unduh dari \`godotengine.org\`. Tidak perlu dipasang, cukup dijalankan
+2. Buat proyek baru, lalu adegan dengan akar **CharacterBody2D**
+3. Tambahkan dua anak: **ColorRect** 50 × 50 untuk gambarnya, dan **CollisionShape2D** berbentuk kotak yang sama
+4. Pasang skrip di akarnya:`,
+      bahasa: 'teks',
+      kode: `extends CharacterBody2D
+
+@export var kecepatan := 300.0
+
+func _physics_process(_delta):
+    var arah := Input.get_vector("ui_left", "ui_right", "ui_up", "ui_down")
+    velocity = arah * kecepatan
+    move_and_slide()`,
+      catatan: `Lalu tekan F6 untuk menjalankan adegannya. Skrip GDScript ini belum dijalankan saat halaman ini ditulis, jadi periksa lagi di versi Godot-mu.
+
+**Tiga hal yang menarik di empat baris itu:**
+
+- \`ui_left\` dan kawan-kawannya sudah disediakan, dan mengikuti tombol panah
+- \`get_vector\` membatasi panjangnya menjadi 1, sehingga gerak miring tidak 1,4 kali lebih cepat
+- \`velocity\` tidak dikalikan delta, karena \`move_and_slide()\` sudah melakukannya
+
+\`@export\` membuat kecepatannya bisa diubah dari panel di kanan, tanpa menyentuh kodenya.`
+    }
   ]
 });
 
@@ -2129,5 +2874,95 @@ Dengan cara ECS, "badan" menjadi komponen. Ular pemain dan ular lawan sama-sama 
     'Tambahkan komponen racun yang mengurangi nyawa setiap langkah. Kode lama mana yang berubah?',
     'Kenapa tebakan dari kecepatan paling salah tepat setelah lawan berbalik arah?',
     'Hitung posisi layar titik (2, 1, 5) dengan fokus 300 di layar 800 × 600.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalau tidak muat di satu halaman, gamenya terlalu besar untuk sebulan.',
+      jawab: `**Contoh:**
+
+**Judul kerja:** Kurir Hujan
+
+- **Gagasan:** antar makanan sebelum hujan membasahinya
+- **Core loop:** ambil pesanan → pilih jalan → antar → beli jas hujan yang lebih baik
+- **Kontrol:** empat arah dan satu tombol untuk berteduh
+- **Aturan:** kebasahan naik di bawah hujan, turun perlahan saat berteduh. Pesanan gagal di 100%
+- **Tampilan:** petak 32 × 32, dilihat dari atas, satu kota kecil
+- **Suara:** hujan, langkah, dan bel pintu
+- **Selesai kalau:** ada lima malam yang makin sulit, dan bisa dimainkan 15 menit
+
+**Yang TIDAK akan dibuat:**
+
+1. Multipemain
+2. Percakapan dengan tokoh lain
+3. Kota kedua
+4. Simpanan di tengah malam
+5. Versi ponsel
+
+**Daftar kedua lebih penting daripada yang pertama.** Setiap ide bagus di pekan ketiga dibandingkan dengan daftar itu. Kalau ada di sana, jawabannya sudah diputuskan saat kepalamu masih dingin.`
+    },
+    {
+      petunjuk: 'Komponen baru berarti satu kamus baru dan satu fungsi baru.',
+      bahasa: 'python',
+      kode: `posisi = {1: [0, 0], 2: [9, 0], 3: [6, 0]}
+gerak = {1: (2, 0), 2: (-1, 0)}
+nyawa = {1: 3, 3: 5}
+racun = {1: 1, 2: 1}                                      # baru: berapa nyawa hilang setiap langkah
+
+def sistem_gerak():
+    for e in posisi.keys() & gerak.keys(): posisi[e][0] += gerak[e][0]
+def sistem_racun():                                       # baru
+    for e in sorted(nyawa.keys() & racun.keys()):
+        nyawa[e] -= racun[e]
+        if nyawa[e] <= 0:
+            for tabel in (posisi, gerak, nyawa, racun): tabel.pop(e, None)
+            print("  makhluk", e, "mati")
+for langkah in range(1, 4):
+    sistem_gerak(); sistem_racun()
+    print("langkah", langkah, "nyawa", nyawa)`,
+      keluaran: `langkah 1 nyawa {1: 2, 3: 5}
+langkah 2 nyawa {1: 1, 3: 5}
+  makhluk 1 mati
+langkah 3 nyawa {3: 5}`,
+      catatan: `**Kode lama yang berubah: tidak ada.** \`sistem_gerak\` tidak tahu racun itu ada.
+
+**Awan (2) juga diberi racun,** dan tidak terjadi apa-apa, karena ia tidak punya nyawa. Tidak perlu ada pemeriksaan khusus untuk itu.
+
+**Bandingkan dengan pewarisan:** \`MusuhBeracun extends Musuh\`. Lalu bagaimana dengan tembok beracun, atau musuh yang beracun dan terbakar? Setiap gabungan butuh kelas baru.
+
+**Satu-satunya yang harus diingat:** saat makhluknya mati, hapus dari **semua** tabel.`
+    },
+    {
+      petunjuk: 'Tebakannya memakai arah terakhir yang **diketahui**. Sampai kapan arah itu keliru?',
+      jawab: `Karena yang diterima selalu kabar **lama**. Tepat setelah lawan berbalik, kabar terakhirnya masih berkata "melaju ke kanan". Tebakannya terus bergerak ke kanan, sementara lawannya ke kiri. Selisihnya membesar **dua kali** kecepatan lawan.
+
+**Angka di halaman ini menunjukkannya:** tebakan dari kecepatan lebih baik secara rata-rata (10,2 lawan 18,1), tetapi kesalahan terburuknya dua kali lipat (56 lawan 28).
+
+**Yang dilakukan game sungguhan:**
+
+- Pemain lain ditampilkan sedikit **di masa lalu**, sekitar 100 milidetik, di antara dua kabar yang sudah diterima. Tidak ada tebakan, jadi tidak ada yang meleset
+- Tebakan hanya dipakai kalau kabarnya terlambat, dan dibatasi sebentar
+- Kalau ternyata salah, posisinya digeser perlahan, tidak dilompatkan
+
+Untuk mobil, tebakannya jauh lebih baik, karena mobil tidak bisa berbalik mendadak.`
+    },
+    {
+      petunjuk: 'Bagi x dan y dengan kedalaman, kalikan dengan fokus, lalu geser ke tengah layar. Ke mana arah y di layar?',
+      jawab: `- x = 400 + 300 × 2 / 5 = **520**
+- y = 300 − 300 × 1 / 5 = **240**`,
+      bahasa: 'python',
+      kode: `def layar(x, y, z, f=300, L=800, T=600): return L / 2 + f * x / z, T / 2 - f * y / z
+print("titik (2, 1, 5):", layar(2, 1, 5))
+for z in (2.5, 5, 10, 50): print(f"kedalaman {z:>4}: {layar(2, 1, z)}")`,
+      keluaran: `titik (2, 1, 5): (520.0, 240.0)
+kedalaman  2.5: (640.0, 180.0)
+kedalaman    5: (520.0, 240.0)
+kedalaman   10: (460.0, 270.0)
+kedalaman   50: (412.0, 294.0)`,
+      catatan: `**Tanda minus di y** ada karena di layar angkanya membesar **ke bawah**, sedangkan di dunia 3D biasanya ke atas. Kalau lupa, gambarnya terbalik.
+
+**Makin jauh, makin mendekati tengah layar** (400, 300). Itu titik hilang pada gambar perspektif.
+
+**Yang harus diperiksa sebelum membagi:** z lebih besar dari nol. Titik di belakang kamera menghasilkan gambar terbalik, dan titik tepat di kamera menghasilkan pembagian dengan nol. Karena itu kamera selalu punya batas terdekat (*near plane*).`
+    }
   ]
 });
