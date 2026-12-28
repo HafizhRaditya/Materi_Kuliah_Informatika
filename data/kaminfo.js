@@ -873,6 +873,186 @@ Keduanya bekerja **tanpa** perlu seseorang mengambil keputusan yang benar pada p
     'Hitung jangkauan data satu akun biasa di sistemmu, lalu usulkan dua langkah yang memperkecilnya tanpa menghambat pekerjaan.',
     'Hitung peluang minimal satu orang mengklik dari jumlah pengguna sistemmu pada laju klik lima persen, lalu jelaskan akibatnya bagi rancanganmu.',
     'Sebutkan tiga kendali di sistemmu yang bekerja tanpa perlu manusia mengambil keputusan yang benar, dan tiga yang tidak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jangan berhenti di server dan basis data. Salinan, akun, dan orang juga aset.',
+      jawab: `**Contoh, situs toko kecil:**
+
+| Aset | Mudah terlupa? |
+|---|---|
+| Basis data pelanggan dan pesanan | |
+| Kode sumber | |
+| Server dan domainnya | |
+| **Salinan basis data di laptop pengembang**, dipakai untuk uji coba | ya |
+| **Akun surel yang mendaftarkan domain** | ya |
+| **Kunci API pembayaran** di berkas \`.env\` | ya |
+| Cadangan di penyimpanan awan | |
+| **Peladen uji** dari enam bulan lalu yang masih hidup | ya |
+| Pengetahuan satu orang yang tahu cara memasangnya | ya |
+
+**Yang terlupa punya ciri yang sama:** dibuat untuk sementara, atau tidak terlihat oleh pengguna.
+
+Akun surel pendaftar domain layak ditulis paling atas. Siapa pun yang menguasainya bisa mengalihkan seluruh situsnya, tanpa menyentuh server sama sekali.`
+    },
+    {
+      petunjuk: 'Tanyakan tiga kali untuk setiap aset: kalau bocor? Kalau berubah diam-diam? Kalau hilang sehari?',
+      jawab: `Skala 1 (kecil) sampai 5 (parah):
+
+| Aset | Bocor | Berubah diam-diam | Tidak tersedia sehari |
+|---|---|---|---|
+| Data pelanggan | **5** | 4 | 3 |
+| Daftar harga | 1 | **5** | 3 |
+| Halaman depan | 1 | 4 | **4** |
+| Catatan pembayaran | 4 | **5** | 3 |
+| Kunci API pembayaran | **5** | 2 | 4 |
+
+**Kenapa dinilai terpisah:** daftar harga adalah data terbuka, jadi kerahasiaannya nyaris tidak berarti. Tetapi kalau satu nol dihapus dari harganya, kerugiannya langsung terasa. Memberinya satu angka rata-rata menyembunyikan hal itu.
+
+Kendalinya juga mengikuti kolomnya. Angka tinggi di kolom pertama butuh enkripsi dan hak akses. Kolom kedua butuh log dan pemeriksaan. Kolom ketiga butuh cadangan.`
+    },
+    {
+      petunjuk: 'Cari aturan yang membuat orang mengeluh. Biasanya di situ ada pertukaran.',
+      jawab: `**Contoh: sesi otomatis berakhir setelah 15 menit tidak dipakai.**
+
+- **Naik:** kerahasiaan. Komputer kasir yang ditinggal tidak bisa dipakai orang lain.
+- **Turun:** ketersediaan. Kasir yang melayani pelanggan lama harus masuk lagi, dan isiannya bisa hilang.
+
+**Kenapa pertukarannya dipilih:** komputernya ada di tempat umum, dan data yang terbuka berisi alamat pelanggan. Kerugian kalau disalahgunakan lebih besar daripada kesal mengetik ulang.
+
+**Cara memperkecil harganya:** simpan isian formulir di peladen, sehingga setelah masuk lagi kasirnya melanjutkan dari tempat yang sama. Untuk panel yang hanya dibuka dari ruang terkunci, batasnya bisa dibuat 4 jam.
+
+Pertukaran yang baik selalu punya kalimat "karena …". Kalau tidak ada yang bisa mengisinya, aturannya mungkin hanya kebiasaan.`
+    },
+    {
+      petunjuk: 'Bentuknya: (ancaman) memanfaatkan (kelemahan) pada (aset). Lalu beri peluang dan dampak 1 sampai 3.',
+      bahasa: 'python',
+      kode: `risiko = [  # ancaman, kelemahan, aset, peluang, dampak
+    ("sandi curian dari situs lain dicoba", "tidak ada MFA", "akun admin", 3, 3),
+    ("pengembang salah menghapus tabel", "cadangan tidak pernah diuji", "basis data", 2, 3),
+    ("pemindai menemukan peladen lupa", "peladen uji masih hidup", "salinan data", 2, 3),
+    ("kunci API ikut terunggah", ".env tidak diabaikan Git", "akun pembayaran", 2, 3),
+    ("pegawai lama masuk lagi", "akun tidak dicabut", "data pesanan", 2, 2),
+    ("surel palsu minta ganti rekening", "tidak ada konfirmasi kedua", "kas", 2, 3),
+    ("laptop dicuri", "cakram tidak dienkripsi", "salinan data", 1, 3),
+    ("satu pustaka punya celah", "versi tidak pernah diperbarui", "situs", 2, 2),
+    ("listrik padam", "tidak ada UPS", "komputer kasir", 3, 1),
+    ("halaman depan diubah orang", "sandi CMS lemah", "nama baik", 1, 2),
+]
+for a, k, aset, p, d in sorted(risiko, key=lambda r: -r[3] * r[4]):
+    print(f"{p * d}  {a:<37}{aset}")`,
+      keluaran: `9  sandi curian dari situs lain dicoba  akun admin
+6  pengembang salah menghapus tabel     basis data
+6  pemindai menemukan peladen lupa      salinan data
+6  kunci API ikut terunggah             akun pembayaran
+6  surel palsu minta ganti rekening     kas
+4  pegawai lama masuk lagi              data pesanan
+4  satu pustaka punya celah             situs
+3  laptop dicuri                        salinan data
+3  listrik padam                        komputer kasir
+2  halaman depan diubah orang           nama baik`,
+      catatan: 'Kelemahannya sengaja tidak dicetak, tetapi **jangan dihapus dari dokumennya**. Peluang dan dampak hanya menentukan urutannya. Yang memberi tahu apa yang harus dikerjakan adalah kolom kelemahan.'
+    },
+    {
+      petunjuk: 'Risiko butuh aset, ancaman, dan kelemahan sekaligus. Pemindai hanya melihat yang terakhir.',
+      jawab: `| Temuan pemindai | Risiko? | Alasannya |
+|---|---|---|
+| Suntikan SQL di halaman masuk | **ya** | asetnya data pelanggan, dan siapa pun di internet bisa mencobanya |
+| Pustaka jQuery lama di halaman statis "tentang kami" | **hampir tidak** | tidak ada masukan pengguna di halaman itu, sehingga celahnya tidak punya jalan masuk |
+| TLS 1.0 masih aktif di pencetak kantor | **kecil** | hanya bisa dijangkau dari jaringan dalam, dan yang lewat hanya dokumen biasa |
+
+**Yang perlu dicatat untuk dua terakhir:** "bukan risiko sekarang", ditambah **apa yang bisa mengubahnya**. Begitu halaman statis itu diberi kolom komentar, penilaiannya harus diulang.
+
+Laporan yang menyalin 800 temuan apa adanya memindahkan pekerjaan menilai kepada pembacanya, dan pembacanya tidak punya bahan untuk menilainya.`
+    },
+    {
+      petunjuk: 'Dari internet sampai ke data: apa saja yang harus dilewati? Lalu cari satu hal yang dipakai berulang.',
+      jawab: `1. Internet
+2. Firewall: hanya port 443
+3. Aplikasi: masuk dengan sandi
+4. Aplikasi: cek peran untuk setiap permintaan
+5. Basis data: akun aplikasi hanya boleh baca dan tulis, tidak boleh menghapus tabel
+6. **Data pelanggan**
+
+**Satu hal yang membuka semuanya: akun surel admin.** Dengan surel itu, sandi aplikasi bisa diatur ulang (lapis 3), akunnya berperan admin (lapis 4), dan panel penyedia servernya juga memakai surel yang sama (lapis 2 dan 5).
+
+Gambarnya punya empat lapis pertahanan. Bagi yang menguasai surel itu, tidak ada satu pun yang tersisa.
+
+**Perbaikannya:** MFA dengan kunci keamanan untuk surel itu, dan akun penyedia server memakai alamat yang berbeda.`
+    },
+    {
+      petunjuk: 'Kalau bebas: 0,2 pangkat n. Kalau tidak bebas: ada satu peluang yang membuka semuanya sekaligus.',
+      bahasa: 'python',
+      kode: `def satu_dari(p): return f"1 dari {1 / p:,.0f}".replace(",", ".")
+
+print("lapis   bebas            ada akun bersama (peluang jebol 5%)")
+for n in (1, 2, 3, 5, 8):
+    bebas = 0.2 ** n
+    terikat = 0.05 + 0.95 * bebas
+    print(f"{n:>4}    {satu_dari(bebas):<16} {satu_dari(terikat)}")`,
+      keluaran: `lapis   bebas            ada akun bersama (peluang jebol 5%)
+   1    1 dari 5         1 dari 4
+   2    1 dari 25        1 dari 11
+   3    1 dari 125       1 dari 17
+   5    1 dari 3.125     1 dari 20
+   8    1 dari 390.625   1 dari 20`,
+      catatan: `**Yang terlihat di kolom kanan:** setelah tiga lapis, angkanya hampir tidak membaik lagi. Sebanyak apa pun lapis yang ditambah, peluang lolosnya tidak pernah lebih baik dari 1 dari 20, karena akun bersama itu melewati semuanya.
+
+Jadi menambah lapis kesembilan tidak berguna. Yang berguna adalah **memisahkan** akunnya.`
+    },
+    {
+      petunjuk: 'Hitung baris yang bisa dibaca satu akun, bukan berapa menunya.',
+      jawab: '**Contoh:** toko dengan 60.000 pesanan dari 5 cabang, selama 3 tahun.',
+      bahasa: 'python',
+      kode: `total = 60_000
+langkah = [("sekarang: semua staf melihat semuanya", 1),
+           ("hanya cabangnya sendiri", 1 / 5),
+           ("dan hanya 90 hari terakhir", 1 / 5 * 90 / (3 * 365))]
+for nama, bagian in langkah:
+    print(f"{nama:<40}{total * bagian:>8,.0f} baris".replace(",", "."))`,
+      keluaran: `sekarang: semua staf melihat semuanya     60.000 baris
+hanya cabangnya sendiri                   12.000 baris
+dan hanya 90 hari terakhir                   986 baris`,
+      catatan: `**Kenapa keduanya tidak menghambat:** staf cabang memang hanya melayani cabangnya, dan keluhan pelanggan hampir selalu tentang pesanan yang baru.
+
+**Untuk kasus yang tersisa**, sediakan tombol "buka pesanan lama" yang meminta nomor pesanan dan mencatat siapa yang membukanya. Pekerjaannya tetap bisa dilakukan, hanya sekarang meninggalkan jejak.`
+    },
+    {
+      petunjuk: '1 − (1 − 0,05) pangkat n.',
+      bahasa: 'python',
+      kode: `for n in (5, 14, 30, 60, 200):
+    print(f"{n:>4} orang: {1 - 0.95 ** n:7.2%}   rata-rata yang mengklik {n * 0.05:.1f}")`,
+      keluaran: `   5 orang:  22.62%   rata-rata yang mengklik 0.2
+  14 orang:  51.23%   rata-rata yang mengklik 0.7
+  30 orang:  78.54%   rata-rata yang mengklik 1.5
+  60 orang:  95.39%   rata-rata yang mengklik 3.0
+ 200 orang: 100.00%   rata-rata yang mengklik 10.0`,
+      catatan: `Dengan **14 orang** saja peluangnya sudah lebih dari separuh. Dengan 60 orang, hampir pasti.
+
+**Akibatnya bagi rancangan:** anggap satu akun **sudah** jatuh, lalu tanyakan apa yang bisa dilakukan dari sana.
+
+- MFA yang terikat domain, sehingga sandi yang diketik di situs palsu tidak cukup
+- hak akses kecil, sehingga satu akun hanya membuka sedikit data
+- peringatan kalau satu akun mengunduh jauh lebih banyak daripada biasanya
+
+Pelatihan tetap berguna karena menurunkan jumlahnya, tetapi tidak boleh menjadi pertahanan terakhir.`
+    },
+    {
+      petunjuk: 'Tanyakan: kalau orangnya lelah dan terburu-buru, apakah kendali ini tetap bekerja?',
+      jawab: `**Tetap bekerja tanpa keputusan manusia:**
+
+1. Kueri berparameter. Suntikan SQL gagal, tidak peduli siapa yang mengetik apa
+2. Cadangan otomatis setiap malam
+3. Hak akun basis data yang tidak bisa menghapus tabel
+
+**Bergantung pada keputusan yang benar:**
+
+1. "Periksa alamat pengirim sebelum mengklik tautan"
+2. "Jangan memakai sandi yang sama di tempat lain"
+3. "Ingat mencabut akun pegawai yang keluar"
+
+**Cara memakai daftar ini:** pindahkan kendali dari daftar kedua ke daftar pertama, satu per satu. Nomor 2 bisa diganti dengan menolak sandi yang ada di daftar kebocoran. Nomor 3 bisa diganti dengan akun yang kedaluwarsa sendiri kalau tidak diperpanjang.`
+    }
   ]
 });
 
@@ -1715,6 +1895,228 @@ Itu bentuk khas kesalahan kripto: **ia tidak muncul pada pengujian, ia muncul pa
     'Jelaskan kenapa HMAC tidak bisa dipakai membantah pengiriman, lalu sebutkan satu kasus nyata di mana sifat itu penting.',
     'Sandikan dua pesan dengan kunci XOR yang sama, lalu pecahkan pesan kedua dengan menebak pesan pertama.',
     'Cari satu contoh pemakaian pustaka kripto yang benar tetapi keputusannya salah, seperti nonce berulang atau mode ECB, lalu jelaskan akibatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: `\`hashlib.sha256(b).hexdigest()\` untuk "a", satu paragraf, dan satu juta huruf.`,
+      bahasa: 'python',
+      kode: `import hashlib
+for nama, isi in (("satu huruf", b"a"), ("satu kalimat", b"harga beras naik lagi pekan ini"), ("satu juta huruf", b"a" * 1_000_000)):
+    s = hashlib.sha256(isi).hexdigest()
+    print(f"{nama:<16}{len(isi):>8} byte -> {len(s) * 4} bit  {s[:24]}...")`,
+      keluaran: `satu huruf             1 byte -> 256 bit  ca978112ca1bbdcafac231b3...
+satu kalimat          31 byte -> 256 bit  087ba4d1bdd5021fa27edb3e...
+satu juta huruf  1000000 byte -> 256 bit  cdc76e5c9914fb9281a1c7e2...`,
+      catatan: `**Akibat panjangnya selalu sama:**
+
+- Hash **tidak membocorkan panjang** masukannya
+- Dua berkas besar bisa dibandingkan dengan 32 byte saja, tanpa mengirim berkasnya
+- Kolom basis datanya bisa berukuran tetap, \`CHAR(64)\`
+- Masukan yang mungkin jauh lebih banyak daripada keluarannya, jadi **pasti ada dua masukan yang hash-nya sama**. Yang dijanjikan hanya bahwa tidak ada yang sanggup menemukannya`
+    },
+    {
+      petunjuk: 'XOR kedua hash, lalu hitung bit yang bernilai 1. Ulangi untuk banyak pasangan supaya tahu mana yang kebetulan.',
+      bahasa: 'python',
+      kode: `import hashlib
+def beda(a, b):
+    x, y = (int.from_bytes(hashlib.sha256(t.encode()).digest(), "big") for t in (a, b))
+    return (x ^ y).bit_count()
+
+for a, b in (("padi", "padu"), ("kucing", "kucinh"), ("bola", "bolu")):
+    print(f"{a} / {b}: {beda(a, b)} dari 256 bit")
+semua = [beda(f"kata{i}", f"kata{i + 1}") for i in range(5000)]
+print("5000 pasangan: rata-rata", round(sum(semua) / 5000, 1), " terkecil", min(semua), " terbesar", max(semua))`,
+      keluaran: `padi / padu: 115 dari 256 bit
+kucing / kucinh: 121 dari 256 bit
+bola / bolu: 122 dari 256 bit
+5000 pasangan: rata-rata 128.0  terkecil 98  terbesar 159`,
+      catatan: `Rata-ratanya hampir tepat **128**, yaitu separuh. Itu persis yang terjadi kalau setiap bit ditentukan dengan melempar koin.
+
+Satu pasangan bisa memberi 115 atau 140, dan itu wajar. Yang akan mengkhawatirkan adalah kalau **rata-ratanya** jauh dari 128.`
+    },
+    {
+      petunjuk: 'Bayangkan hash buruk yang keluarannya makin mirip kalau tebakannya makin dekat.',
+      jawab: 'Penyerang menebak satu huruf demi satu huruf, dan setiap kali memilih yang keluarannya paling mirip.',
+      bahasa: 'python',
+      kode: `import hashlib
+from string import ascii_lowercase as abjad
+def buruk(t): return [(ord(c) * 7 + 3) % 256 for c in t]          # setiap huruf berdiri sendiri
+def baik(t): return list(hashlib.sha256(t.encode()).digest())
+def mirip(a, b): return sum(x == y for x, y in zip(a, b))
+
+def daki(hash_, sasaran, n):
+    tebak, coba = ["a"] * n, 0
+    for i in range(n):
+        nilai = []
+        for c in abjad:
+            tebak[i] = c; coba += 1
+            nilai.append((mirip(hash_("".join(tebak)), sasaran), c))
+        tebak[i] = max(nilai)[1]
+    return "".join(tebak), coba
+
+for nama, f in (("hash buruk", buruk), ("SHA-256", baik)):
+    hasil, coba = daki(f, f("rahasia"), 7)
+    print(f"{nama:<11} tebakan akhir: {hasil:<8} benar: {hasil == 'rahasia'}  ({coba} percobaan)")
+print("mencoba semuanya:", format(26 ** 7, ","), "percobaan")`,
+      keluaran: `hash buruk  tebakan akhir: rahasia  benar: True  (182 percobaan)
+SHA-256     tebakan akhir: xjaaaaa  benar: False  (182 percobaan)
+mencoba semuanya: 8,031,810,176 percobaan`,
+      catatan: 'Hash buruk itu jatuh dalam **182** percobaan, dan mencoba semuanya butuh 8 miliar. Efek longsor menghilangkan petunjuk "sudah makin dekat", sehingga yang tersisa hanya mencoba semuanya.'
+    },
+    {
+      petunjuk: 'Berkas 1 KB = 8192 bit. Bagi 2^8192 dengan 2^256.',
+      jawab: '2^8192 / 2^256 = **2^7936** berkas untuk setiap nilai hash.',
+      bahasa: 'python',
+      kode: `n = 2 ** (8192 - 256)
+print("banyak angka desimalnya:", len(str(n)))
+print("sebagai pembanding, atom di alam semesta kira-kira punya 81 angka")`,
+      keluaran: `banyak angka desimalnya: 2389
+sebagai pembanding, atom di alam semesta kira-kira punya 81 angka`,
+      catatan: `**Artinya bagi "membalik hash":** misalkan ada mesin ajaib yang memberi semua masukan untuk satu hash. Jawabannya sebuah daftar yang tidak mungkin ditulis, dan tidak ada cara mengetahui mana yang asli.
+
+Jadi situs yang menawarkan "dekripsi SHA-256" sebenarnya tidak membalik apa pun. Ia punya tabel berisi kata-kata umum beserta hash-nya. Kalau masukanmu bukan kata umum, ia tidak menemukan apa-apa.`
+    },
+    {
+      petunjuk: 'Hash dulu tanpa garam. Lalu tambahkan byte acak yang berbeda untuk setiap orang.',
+      bahasa: 'python',
+      kode: `import hashlib
+from collections import Counter
+pengguna = {"ani": "kucing123", "budi": "hujan-sore", "citra": "kucing123", "dodi": "kucing123"}
+tanpa = {n: hashlib.sha256(s.encode()).hexdigest()[:16] for n, s in pengguna.items()}
+# garamnya dibuat tetap supaya hasilnya bisa diulang; aslinya: secrets.token_bytes(16)
+dengan = {n: hashlib.sha256(bytes([i]) * 16 + s.encode()).hexdigest()[:16] for i, (n, s) in enumerate(pengguna.items(), 1)}
+print("nama    tanpa garam        dengan garam")
+for n in pengguna:
+    print(f"{n:<8}{tanpa[n]:<19}{dengan[n]}")
+print("hash yang muncul berulang, tanpa garam :", [c for c in Counter(tanpa.values()).values() if c > 1])
+print("hash yang muncul berulang, dengan garam:", [c for c in Counter(dengan.values()).values() if c > 1])`,
+      keluaran: `nama    tanpa garam        dengan garam
+ani     87a858578d3ec546   aa9f8c23bf31d52e
+budi    85b5e1268e119cc1   7326173d7a9b7710
+citra   87a858578d3ec546   fad855be60e55bb7
+dodi    87a858578d3ec546   6f8059aa3ea785b3
+hash yang muncul berulang, tanpa garam : [3]
+hash yang muncul berulang, dengan garam: []`,
+      catatan: `Tanpa garam, siapa pun yang mendapat tabelnya langsung tahu ani, citra, dan dodi memakai sandi yang sama. Menebak satu berarti membuka tiga.
+
+Garamnya disimpan **di sebelah** hash-nya, dan tidak perlu dirahasiakan. Tugasnya hanya membuat setiap baris harus dikerjakan sendiri-sendiri.
+
+SHA-256 di sini hanya untuk memperlihatkan garamnya. Untuk sandi sungguhan pakai fungsi yang lambat, seperti di soal berikutnya.`
+    },
+    {
+      petunjuk: `\`hashlib.pbkdf2_hmac("sha256", sandi, garam, 600_000)\`, lalu ukur dengan \`time.perf_counter()\`.`,
+      bahasa: 'python',
+      kode: `import hashlib, hmac, secrets, time
+PUTARAN = 600_000
+
+def simpan(sandi):
+    garam = secrets.token_bytes(16)
+    h = hashlib.pbkdf2_hmac("sha256", sandi.encode(), garam, PUTARAN)
+    return f"pbkdf2_sha256\${PUTARAN}\${garam.hex()}\${h.hex()}"
+
+def cocok(sandi, tersimpan):
+    _, putaran, garam, h = tersimpan.split("$")
+    hitung = hashlib.pbkdf2_hmac("sha256", sandi.encode(), bytes.fromhex(garam), int(putaran))
+    return hmac.compare_digest(hitung.hex(), h)
+
+baris = simpan("kopi susu pagi")
+print("benar:", cocok("kopi susu pagi", baris), " salah:", cocok("kopi susu", baris), " panjang baris:", len(baris))
+t = time.perf_counter(); cocok("x", baris); lambat = time.perf_counter() - t
+t = time.perf_counter(); [hashlib.sha256(b"x").digest() for _ in range(1000)]; cepat = (time.perf_counter() - t) / 1000
+print("lebih dari 10.000 kali lebih lambat daripada satu SHA-256:", lambat / cepat > 10_000)`,
+      keluaran: `benar: True  salah: False  panjang baris: 118
+lebih dari 10.000 kali lebih lambat daripada satu SHA-256: True`,
+      catatan: `Di laptop biasa, satu pemeriksaan memakan beberapa ratus milidetik. Pengguna tidak merasakannya, karena hanya terjadi sekali saat masuk. Penyerang merasakannya di setiap tebakan.
+
+**Jumlah putarannya ikut disimpan** di setiap baris. Karena itu angkanya bisa dinaikkan tahun depan tanpa merusak sandi yang lama.
+
+\`compare_digest\` dipakai supaya lama perbandingannya tidak bergantung pada berapa huruf yang sudah benar.`
+    },
+    {
+      petunjuk: 'Hash bisa dihitung siapa saja. HMAC butuh kunci. Apa yang bisa dilakukan penyerang di tengah?',
+      bahasa: 'python',
+      kode: `import hashlib, hmac
+KUNCI = b"kunci bersama toko dan bank"
+pesan, palsu = b"transfer 50.000 ke rekening 12", b"transfer 50.000.000 ke rekening 99"
+h = lambda p: hashlib.sha256(p).hexdigest()[:16]
+tag = lambda p, k: hmac.new(k, p, hashlib.sha256).hexdigest()[:16]
+terima_hash = lambda p, ekor: h(p) == ekor              # pemeriksaan di sisi penerima
+terima_hmac = lambda p, ekor: tag(p, KUNCI) == ekor
+
+print("pesan asli   hash:", terima_hash(pesan, h(pesan)), "  HMAC:", terima_hmac(pesan, tag(pesan, KUNCI)))
+# penyerang di tengah mengganti pesannya, lalu menghitung ulang ekornya sebisanya
+print("pesan palsu  hash:", terima_hash(palsu, h(palsu)), "  HMAC:", terima_hmac(palsu, tag(palsu, b"tebakan")))`,
+      keluaran: `pesan asli   hash: True   HMAC: True
+pesan palsu  hash: True   HMAC: False`,
+      catatan: `| | Hash | HMAC |
+|---|---|---|
+| Berubah karena rusak di jalan | ketahuan | ketahuan |
+| Diubah orang dengan sengaja | **tidak ketahuan** | ketahuan |
+| Datang dari pemegang kunci | tidak | **ya** |
+| Pengirimnya tidak bisa menyangkal | tidak | **tidak** |
+| Isinya dirahasiakan | tidak | tidak |
+
+Baris terakhir sering terlewat. HMAC tidak menyembunyikan apa pun. Kalau isinya rahasia, pesannya tetap harus dienkripsi.`
+    },
+    {
+      petunjuk: 'Siapa saja yang bisa membuat tag yang sah? Kalau dua orang, apa yang bisa dikatakan masing-masing di depan hakim?',
+      jawab: `Kuncinya dipegang **kedua** pihak. Tag yang sah hanya membuktikan "salah satu dari kami berdua yang membuatnya".
+
+Kalau toko berkata "bank mengirim perintah ini, ini tag-nya", bank bisa menjawab "kalian juga punya kuncinya, jadi bisa saja kalian yang membuatnya". Tidak ada yang bisa memutuskan siapa yang benar.
+
+**Tanda tangan digital** memakai kunci privat yang hanya dipegang satu pihak. Kalau tanda tangannya cocok dengan kunci publik bank, hanya bank yang bisa membuatnya.
+
+**Kasus yang membutuhkannya:**
+
+- **Kontrak elektronik:** salah satu pihak bisa mengingkari setelah harganya berubah
+- **Pembaruan perangkat lunak:** jutaan orang harus bisa memeriksa bahwa pembuatnya asli. Kalau memakai HMAC, semua orang harus diberi kuncinya, dan semua orang bisa membuat pembaruan palsu
+
+HMAC tetap pilihan yang tepat kalau kedua pihak saling percaya, misalnya dua layanan milikmu sendiri. Hitungannya jauh lebih cepat.`
+    },
+    {
+      petunjuk: '(p1 ⊕ k) ⊕ (p2 ⊕ k) = p1 ⊕ p2. Kuncinya hilang.',
+      bahasa: 'python',
+      kode: `import random
+random.seed(7)
+xor = lambda a, b: bytes(x ^ y for x, y in zip(a, b))
+p1 = b"Rapat dimulai pukul 08.00 di aula"
+p2 = b"Sandi brankas diganti jadi 7391!!"
+kunci = random.randbytes(len(p1))
+s1, s2 = xor(p1, kunci), xor(p2, kunci)          # kunci yang sama dipakai dua kali
+
+# penyerang hanya punya s1 dan s2, lalu menebak pesan pertama
+gabung = xor(s1, s2)
+print("tebakan benar :", xor(gabung, b"Rapat dimulai pukul 08.00 di aula").decode())
+print("tebak awalnya :", xor(gabung, b"Rapat dimulai").decode())
+print("tebakan salah :", xor(gabung, b"Rapat diundur")[-4:])`,
+      keluaran: `tebakan benar : Sandi brankas diganti jadi 7391!!
+tebak awalnya : Sandi brankas
+tebakan salah : b'ucuh'`,
+      catatan: `Kuncinya acak sempurna, dan penyerang tidak pernah mengetahuinya. Pesan keduanya tetap terbaca.
+
+**Tidak perlu menebak semuanya sekaligus.** Baris kedua hanya menebak 13 huruf pertama, dan yang keluar langsung terbaca sebagai bahasa Indonesia. Itu tanda tebakannya benar, dan dari situ tebakannya diperpanjang sedikit demi sedikit. Tebakan yang salah menghasilkan huruf yang tidak masuk akal.`
+    },
+    {
+      petunjuk: 'ECB menyandikan setiap blok sendiri-sendiri. Apa yang terjadi pada blok yang isinya sama?',
+      jawab: `**Contoh: AES dalam mode ECB.** Pustakanya benar dan AES-nya tidak dipecahkan. Yang salah adalah modenya: dua blok yang isinya sama menghasilkan sandi yang sama.
+
+Python murni tidak punya AES, jadi di sini blok sandinya ditiru dengan HMAC. Pola yang bocor sama persis.`,
+      bahasa: 'python',
+      kode: `import hashlib, hmac
+KUNCI = b"kunci rahasia"
+blok = lambda b: hmac.new(KUNCI, b, hashlib.sha256).hexdigest()[:6]
+data = ["gaji=05jt", "gaji=05jt", "gaji=25jt", "gaji=05jt", "gaji=05jt"]
+print("ECB:", [blok(d.encode()) for d in data])
+nonce = b"n1"                       # nonce dan nomor blok ikut masuk, seperti pada mode CTR
+print("CTR:", [blok(nonce + bytes([i]) + d.encode()) for i, d in enumerate(data)])`,
+      keluaran: `ECB: ['332a46', '332a46', 'b04070', '332a46', '332a46']
+CTR: ['a9603c', '981520', 'c13861', '0bf982', '25b31a']`,
+      catatan: `Di ECB, siapa pun bisa melihat bahwa orang ketiga berbeda dari yang lain, tanpa membuka satu sandi pun.
+
+**Yang seharusnya dipakai:** mode yang sekaligus memeriksa keutuhan, misalnya **AES-GCM**, dengan nonce baru untuk setiap pesan.
+
+**Kesalahan kedua yang sering terjadi ada di situ:** memakai nonce yang sama dua kali pada GCM. Akibatnya sama dengan soal nomor 9, ditambah penyerang bisa memalsukan tag-nya.`
+    }
   ]
 });
 
@@ -2593,6 +2995,208 @@ Yang memperbaikinya cuma dua: kunci yang **berhenti berlaku sendiri** setelah ta
     'Susun enam peran untuk satu sistem nyata, lalu hitung berapa tempat yang harus disunting bila satu aturan berubah, dengan dan tanpa peran.',
     'Petakan lima tahap siklus hidup akses di satu organisasi, lalu tandai tahap mana yang benar-benar dijalankan.',
     'Rancang satu mekanisme akses yang kedaluwarsa sendiri untuk sistemmu, dan tentukan siapa yang diberi tahu saat masa berlakunya habis.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung di komputermu sendiri, dan jangan mengetik sandi aslimu di situs mana pun. Yang dilaporkan cukup bitnya.',
+      bahasa: 'python',
+      kode: `from math import log2
+def bit(s):
+    ragam = 26 * any(c.islower() for c in s) + 26 * any(c.isupper() for c in s) + 10 * any(c.isdigit() for c in s) + 32 * any(not c.isalnum() for c in s)
+    return len(s) * log2(ragam)
+for s in sorted(["sayang123", "Bismillah1", "q7#Kz!2v", "123456", "Januari2006!"], key=bit):
+    print(f"{s:<14}{bit(s):5.0f} bit")`,
+      keluaran: `123456           20 bit
+sayang123        47 bit
+q7#Kz!2v         52 bit
+Bismillah1       60 bit
+Januari2006!     79 bit`,
+      catatan: `**Hati-hati membaca angkanya.** Rumus ini mengandaikan setiap huruf dipilih **acak**. \`Januari2006!\` mendapat angka tertinggi di daftar ini, padahal ia hanya nama bulan, tahun, dan tanda seru. Alat penebak mencoba pola itu lebih dulu.
+
+Dari kelima contoh, hanya \`q7#Kz!2v\` yang angkanya bisa dipercaya. Kalau sandimu berisi kata, nama, atau tahun, anggap kekuatannya jauh di bawah hasil hitungan.`
+    },
+    {
+      petunjuk: 'Enam karakter dari 94 pilihan, dibandingkan dengan empat kata dari 7.776 pilihan.',
+      bahasa: 'python',
+      kode: `from math import log2
+rumit, kata = 6 * log2(94), 4 * log2(7776)
+print(f"Gg7!x9          : {rumit:.1f} bit")
+print(f"empat kata acak : {kata:.1f} bit")
+print(f"selisih {kata - rumit:.1f} bit = {2 ** (kata - rumit):,.0f} kali lebih banyak kemungkinan")`,
+      keluaran: `Gg7!x9          : 39.3 bit
+empat kata acak : 51.7 bit
+selisih 12.4 bit = 5,300 kali lebih banyak kemungkinan`,
+      catatan: `**Kenapa yang mudah diingat menang:** satu kata dari daftar bernilai 12,9 bit, hampir dua kali satu karakter rumit (6,6 bit). Bagi otak, satu kata sama mudahnya diingat dengan satu huruf.
+
+Syaratnya, katanya dipilih **mesin atau dadu**. "aku cinta kamu selamanya" juga empat kata, dan ada di setiap daftar tebakan.`
+    },
+    {
+      petunjuk: 'log2(94) − log2(62) = ?',
+      jawab: `- Huruf besar, kecil, dan angka: 62 pilihan, log2(62) = 5,95 bit
+- Ditambah 32 simbol: 94 pilihan, log2(94) = 6,55 bit
+- Selisihnya **0,60 bit** per karakter
+
+**Sebabnya:** entropi naik mengikuti **logaritma** ragamnya. Supaya bertambah satu bit penuh, pilihannya harus **berlipat dua**. Dari 62 ke 94 hanya naik setengahnya.
+
+Untuk sandi 10 karakter, menambah simbol memberi 6,0 bit. Menambah **satu huruf** memberi 5,95 bit. Jadi seluruh kerepotan "wajib memakai simbol" setara dengan memanjangkan sandinya satu karakter.`
+    },
+    {
+      petunjuk: 'Rata-rata separuh ruang yang harus dicoba: 2^40 ÷ 2 ÷ laju.',
+      bahasa: 'python',
+      kode: `ruang = 2 ** 40 / 2
+for nama, laju in (("SHA-256 di GPU", 1e11), ("bcrypt / PBKDF2", 1e4)):
+    d = ruang / laju
+    print(f"{nama:<17}{d:>14,.1f} detik = {d / 86400:,.2f} hari")
+print("setara menambah", round(__import__("math").log2(1e11 / 1e4), 1), "bit pada setiap sandi")`,
+      keluaran: `SHA-256 di GPU              5.5 detik = 0.00 hari
+bcrypt / PBKDF2    54,975,581.4 detik = 636.29 hari
+setara menambah 23.3 bit pada setiap sandi`,
+      catatan: `Dengan hash cepat, sandinya jatuh dalam **5,5 detik**. Dengan fungsi yang lambat, butuh **636 hari**.
+
+**Keputusan yang lebih menentukan adalah cara menyimpannya.** Mengganti fungsinya setara dengan menambah 23 bit pada setiap sandi, untuk semua pengguna, tanpa satu pun dari mereka melakukan apa-apa. Menyuruh pengguna menambah simbol memberi 5 atau 6 bit, dan mereka akan menuliskannya di kertas.`
+    },
+    {
+      petunjuk: `PHP: \`password_hash()\` dan \`password_verify()\`. Sandi lama tidak bisa dikonversi langsung. Kapan kamu melihat sandi aslinya?`,
+      jawab: 'Sandi lama hanya bisa diganti **saat pengguna masuk**, karena hanya pada saat itu sandi aslinya ada di tanganmu.',
+      bahasa: 'php',
+      kode: `<?php
+$db = ['ani' => md5('kopi susu pagi')];                 // warisan lama
+function masuk(array &$db, string $nama, string $sandi): bool {
+    $h = $db[$nama] ?? '';
+    $lama = preg_match('/^[0-9a-f]{32}$/', $h) === 1;
+    $ok = $lama ? hash_equals($h, md5($sandi)) : password_verify($sandi, $h);
+    if ($ok && ($lama || password_needs_rehash($h, PASSWORD_BCRYPT, ['cost' => 12]))) {
+        $db[$nama] = password_hash($sandi, PASSWORD_BCRYPT, ['cost' => 12]);
+    }
+    return $ok;
+}
+echo "sebelum : ", strlen($db['ani']), " karakter\\n";
+var_dump(masuk($db, 'ani', 'salah'), masuk($db, 'ani', 'kopi susu pagi'));
+echo "sesudah : ", substr($db['ani'], 0, 7), "..., ", strlen($db['ani']), " karakter\\n";
+var_dump(masuk($db, 'ani', 'kopi susu pagi'));
+$t = microtime(true); password_verify('x', $db['ani']); $ms = (microtime(true) - $t) * 1000;
+echo "satu verifikasi di atas 50 ms: ", $ms > 50 ? 'ya' : 'tidak', "\\n";`,
+      keluaran: `sebelum : 32 karakter
+bool(false)
+bool(true)
+sesudah : $2y$12$..., 60 karakter
+bool(true)
+satu verifikasi di atas 50 ms: ya`,
+      catatan: `Pada cost 12, satu verifikasi biasanya memakan 200 sampai 400 milidetik di laptop. Naikkan \`cost\` satu angka, dan lamanya menjadi dua kali.
+
+**Yang tidak pernah masuk lagi** masih menyimpan md5 selamanya. Beri batas waktu, misalnya enam bulan, lalu hapus hash-nya dan minta mereka mengatur ulang sandi.`
+    },
+    {
+      petunjuk: `Cari di kodenya: \`session_start\`, \`Str::random\`, \`secrets.token_\`, atau \`crypto.randomBytes\`.`,
+      jawab: `| Tempat | Panjang bawaan | Sumber acaknya |
+|---|---|---|
+| Sesi PHP | 32 karakter heksa = 16 byte | pembangkit kriptografis sistem operasi |
+| Sesi Laravel | 40 karakter dari 62 pilihan, sekitar 238 bit | \`random_bytes\` |
+| \`secrets.token_urlsafe(32)\` di Python | 32 byte | pembangkit kriptografis sistem operasi |`,
+      bahasa: 'python',
+      kode: `import secrets
+from math import log2
+t = secrets.token_urlsafe(32)
+print("token_urlsafe(32):", len(t), "karakter, 32 byte =", 32 * 8, "bit")
+print("40 karakter dari 62 pilihan:", round(40 * log2(62)), "bit")`,
+      keluaran: `token_urlsafe(32): 43 karakter, 32 byte = 256 bit
+40 karakter dari 62 pilihan: 238 bit`,
+      catatan: `**Yang dicari saat memeriksa kode:** apakah ada yang membuat tokennya sendiri. \`md5(time())\`, \`uniqid()\`, \`rand()\`, dan \`random.choice()\` adalah empat tanda bahaya yang paling sering ditemukan. Kalau ketemu, ganti dengan fungsi yang ada di tabel.
+
+Angkanya bisa berubah lewat pengaturan, jadi periksa juga \`php.ini\` di peladenmu.`
+    },
+    {
+      petunjuk: 'Kalau benihnya waktu sekarang, berapa banyak benih yang masuk akal untuk dicoba?',
+      jawab: 'Panjangnya 32 byte, tetapi **banyaknya kemungkinan** ditentukan oleh benihnya, bukan oleh panjangnya.',
+      bahasa: 'python',
+      kode: `import random
+def token_buruk(detik):
+    return random.Random(detik).randbytes(32).hex()
+
+dibuat = 1_765_010_437                       # detik saat korban meminta atur ulang sandi
+token = token_buruk(dibuat)
+print("panjang token:", len(token) // 2, "byte")
+for coba, d in enumerate(range(1_765_010_400, 1_765_010_460), 1):   # penyerang tahu menitnya
+    if token_buruk(d) == token:
+        print("ketemu pada tebakan ke", coba, "dari 60")
+        break
+print("token 2 byte dari sumber kriptografis:", 2 ** 16, "kemungkinan")`,
+      keluaran: `panjang token: 32 byte
+ketemu pada tebakan ke 38 dari 60
+token 2 byte dari sumber kriptografis: 65536 kemungkinan`,
+      catatan: `Penyerang yang tahu kira-kira kapan tokennya dibuat hanya perlu mencoba 60 benih. Dua byte yang benar-benar acak butuh sampai 65.536 tebakan, atau seribu kali lebih banyak.
+
+Bukan berarti dua byte sudah cukup. Keduanya buruk. Yang benar adalah \`secrets.token_urlsafe(32)\`: panjang **dan** dari sumber yang tidak bisa dihitung ulang.`
+    },
+    {
+      petunjuk: 'Tulis peran sebagai kumpulan izin. Lalu hitung tempat yang disunting kalau satu izin dicabut.',
+      bahasa: 'python',
+      kode: `peran = {
+    "kasir": {"pesanan.buat", "pesanan.lihat"},
+    "gudang": {"stok.lihat", "stok.ubah"},
+    "kurir": {"pesanan.lihat", "kirim.ubah"},
+    "kepala_cabang": {"pesanan.lihat", "stok.lihat", "laporan.lihat", "pesanan.batal"},
+    "keuangan": {"laporan.lihat", "bayar.lihat", "bayar.kembalikan"},
+    "admin": {"pengguna.kelola", "peran.kelola"},
+}
+orang = {"kasir": 40, "gudang": 15, "kurir": 60, "kepala_cabang": 8, "keuangan": 5, "admin": 2}
+izin = "pesanan.lihat"
+kena = [p for p in peran if izin in peran[p]]
+print("izin diubah        :", izin, "-> peran", ", ".join(kena))
+print("dengan peran       :", len(kena), "tempat")
+print("langsung ke orang  :", sum(orang[p] for p in kena), "tempat")
+print("semua baris izin   :", sum(len(peran[p]) * orang[p] for p in peran), "langsung,", sum(map(len, peran.values())) + sum(orang.values()), "lewat peran")`,
+      keluaran: `izin diubah        : pesanan.lihat -> peran kasir, kurir, kepala_cabang
+dengan peran       : 3 tempat
+langsung ke orang  : 108 tempat
+semua baris izin   : 281 langsung, 145 lewat peran`,
+      catatan: `**Yang lebih penting daripada jumlahnya:** daftar enam peran bisa dibaca orang dalam dua menit, sehingga kesalahannya bisa ditemukan. Daftar per orang tidak akan pernah dibaca siapa pun.
+
+Perhatikan juga bahwa \`admin\` **tidak** punya izin melihat keuangan. Yang mengatur akses tidak harus bisa melihat isinya.`
+    },
+    {
+      petunjuk: 'Masuk, pindah bagian, naik jabatan, cuti, keluar. Tanyakan: siapa yang meminta, dan apa yang terjadi kalau tidak ada yang meminta?',
+      jawab: `**Contoh, organisasi mahasiswa:**
+
+| Tahap | Yang terjadi | Dijalankan? |
+|---|---|---|
+| Masuk | anggota baru ditambahkan ke folder bersama dan grup | **ya** |
+| Pindah divisi | ditambahkan ke folder divisi baru | separuh: yang lama tidak dicabut |
+| Naik menjadi ketua | diberi sandi akun media sosial | separuh: ketua lama masih menyimpannya |
+| Cuti kuliah | tidak ada apa-apa | tidak |
+| Selesai masa jabatan | tidak ada apa-apa | **tidak** |
+
+**Polanya:** semua tahap yang **memberi** akses berjalan, dan semua yang **mencabut** tidak. Yang butuh akses akan bertanya, sedangkan yang tidak lagi butuh tidak akan melapor.
+
+**Pemeriksaan yang bisa dilakukan sore ini:** buka daftar siapa saja yang punya akses ke folder bersama, lalu hitung berapa yang sudah tidak aktif.`
+    },
+    {
+      petunjuk: `Beri kolom \`berlaku_sampai\`, dan pastikan pemeriksaannya ada di kueri, bukan di tugas terjadwal.`,
+      bahasa: 'python',
+      kode: `from datetime import date, timedelta
+akses = [  # siapa, ke mana, berlaku sampai, penanggung jawab
+    ("pemagang A", "folder desain", date(2026, 12, 31), "kepala desain"),
+    ("auditor", "laporan 2025", date(2026, 12, 20), "kepala keuangan"),
+    ("staf B", "basis data uji", date(2027, 3, 1), "kepala TI"),
+]
+hari_ini = date(2026, 12, 28)
+
+def boleh(siapa, ke):
+    return any(s == siapa and k == ke and sampai >= hari_ini for s, k, sampai, _ in akses)
+
+print("auditor masih bisa membuka:", boleh("auditor", "laporan 2025"))
+for s, k, sampai, pj in akses:
+    if hari_ini <= sampai <= hari_ini + timedelta(days=7):
+        print(f"kabari {pj}: akses {s} ke {k} habis {sampai:%d-%m-%Y}. Diam berarti dicabut.")`,
+      keluaran: `auditor masih bisa membuka: False
+kabari kepala desain: akses pemagang A ke folder desain habis 31-12-2026. Diam berarti dicabut.`,
+      catatan: `**Dua keputusan yang menentukan:**
+
+1. **Diam berarti dicabut.** Kalau diam berarti diperpanjang, dalam setahun keadaannya kembali seperti semula.
+2. **Yang dikabari penanggung jawabnya**, bukan hanya pemegang aksesnya. Pemegangnya selalu akan berkata masih butuh.
+
+Aksesnya ditolak oleh pemeriksaan tanggal di \`boleh()\`. Jadi walaupun tugas pembersihnya tidak berjalan sebulan, akses yang habis tetap tidak bisa dipakai.`
+    }
   ]
 });
 
@@ -3685,6 +4289,195 @@ Itu sebabnya uang untuk **menghitung stok lebih sering** hampir selalu lebih ber
     'Bangun kurva kerugian penjenuhan untuk organisasimu, lalu hitung nilai memangkas waktu deteksi dari tiga puluh hari ke tujuh hari.',
     'Tulis prosedur tanggap insiden satu halaman, lalu latih sekali dengan skenario tertulis dan catat apa yang ternyata tidak berjalan.',
     'Ambil lima ukuran keamanan yang dipakai di satu tempat, lalu uji masing-masing dengan pertanyaan apakah membaiknya angka pasti berarti membaiknya keadaan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Telusuri dari alur kerjanya, bukan dari daftar inventaris. Di mana datanya pernah singgah?',
+      jawab: `**Contoh, klinik kecil:**
+
+- rekam medis di aplikasi, dan **rekam medis kertas** sebelum tahun 2023
+- komputer pendaftaran, jaringan Wi-Fi, server
+- surel klinik dan akun media sosial
+- data pegawai dan gaji
+- cadangan di diska luar
+- **foto hasil laboratorium di WhatsApp pribadi perawat**
+- **mesin fotokopi yang menyimpan salinan dokumen** di cakram dalamnya
+
+**Dua yang hampir terlewat** adalah dua yang terakhir.
+
+- Foto di WhatsApp tidak dianggap sistem, karena tidak ada yang membelinya. Padahal isinya data kesehatan, dan tidak bisa dihapus dari jauh kalau ponselnya hilang.
+- Mesin fotokopi dianggap perabot. Saat masa sewanya habis, cakramnya ikut pergi.
+
+**Pertanyaan yang menemukan keduanya:** "Kalau dokumen ini dibutuhkan orang di ruangan sebelah, bagaimana cara kalian mengirimnya?"`
+    },
+    {
+      petunjuk: 'Skor = nilai × ancaman × kelemahan, paling tinggi 125. Setelah selesai, hitung berapa aset di setiap level.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+aset = {"rekam medis digital": (5, 4, 3), "rekam medis kertas": (5, 2, 4), "foto di WhatsApp": (4, 4, 5),
+        "komputer pendaftaran": (3, 4, 4), "cadangan diska luar": (5, 2, 5), "akun media sosial": (2, 4, 3),
+        "Wi-Fi tamu": (2, 3, 3), "mesin fotokopi": (3, 1, 5)}
+def level(s, batas=(75, 40, 15)):
+    return next((n for n, b in zip(("KRITIS", "TINGGI", "sedang"), batas) if s >= b), "rendah")
+nilai = {a: v * t * k for a, (v, t, k) in aset.items()}
+for a, s in sorted(nilai.items(), key=lambda x: -x[1]):
+    print(f"{a:<22}{s:>4}  {level(s)}")
+print("pita 75/40/15:", dict(Counter(level(s) for s in nilai.values())))
+print("pita 30/20/10:", dict(Counter(level(s, (30, 20, 10)) for s in nilai.values())))`,
+      keluaran: `foto di WhatsApp        80  KRITIS
+rekam medis digital     60  TINGGI
+cadangan diska luar     50  TINGGI
+komputer pendaftaran    48  TINGGI
+rekam medis kertas      40  TINGGI
+akun media sosial       24  sedang
+Wi-Fi tamu              18  sedang
+mesin fotokopi          15  sedang
+pita 75/40/15: {'TINGGI': 4, 'KRITIS': 1, 'sedang': 3}
+pita 30/20/10: {'KRITIS': 5, 'TINGGI': 1, 'sedang': 2}`,
+      catatan: `**Pita pertama memisahkan:** satu kritis, dan sisanya terbagi. Pita kedua menaruh lima dari delapan aset di "kritis", sehingga tidak memberi tahu mana yang harus dikerjakan hari Senin.
+
+Tetapkan pitanya **sebelum** melihat hasilnya, lalu periksa sekali. Menggeser pita sampai aset tertentu keluar dari "kritis" bukan lagi penilaian.`
+    },
+    {
+      petunjuk: 'Cari yang nilai dan kelemahannya maksimum tetapi jarang terancam, lalu kebalikannya.',
+      jawab: `Dari register di soal sebelumnya:
+
+**Ancaman rendah, skor tinggi: cadangan diska luar** (5 × 2 × 5 = 50). Kebakaran atau pencurian jarang terjadi. Tetapi nilainya paling tinggi, dan kelemahannya juga: diskanya ditaruh di sebelah servernya. Kalau terjadi sekali saja, server dan cadangannya hilang bersama.
+
+**Ancaman tinggi, skor rendah: akun media sosial** (2 × 4 × 3 = 24). Akun seperti ini dicoba dibobol setiap hari. Kalau berhasil, akibatnya memalukan, tetapi tidak ada data pasien di sana dan akunnya bisa diminta kembali.
+
+**Pelajarannya:** yang sering terdengar di berita adalah ancaman. Kalau anggaran mengikuti berita, akun media sosial diurus lebih dulu dan diska itu tetap di tempatnya.`
+    },
+    {
+      petunjuk: 'Tanyakan "apa yang terjadi di jam ke-…?", bukan "berapa lama boleh mati?".',
+      jawab: `**Contoh hasil wawancara, klinik:**
+
+| Proses | Yang dikatakan pemiliknya | MTD | Disetujui oleh |
+|---|---|---|---|
+| Pendaftaran pasien | "Sejam masih bisa pakai kertas. Setelah empat jam, antreannya sampai jalan." | 4 jam | kepala klinik |
+| Resep ke apotek | "Dokternya bisa menulis tangan, asal riwayat alerginya terbaca." | 2 jam | dokter penanggung jawab |
+| Laporan bulanan | "Terlambat sepekan paling ditegur." | 7 hari | kepala tata usaha |
+
+**Kenapa pertanyaannya begitu:** kalau ditanya "berapa lama boleh mati?", semua orang menjawab "tidak boleh sama sekali". Kalau ditanya apa yang terjadi di jam pertama, keempat, dan kedelapan, mereka menemukan sendiri batasnya.
+
+**Kenapa harus ada yang menyetujui:** angka itu menentukan biaya. MTD 2 jam butuh server cadangan yang siap, sedangkan 7 hari cukup dengan cadangan biasa. Yang menyetujui angkanya juga menyetujui harganya.`
+    },
+    {
+      petunjuk: 'Urutkan dari rugi per jam. Bandingkan dengan urutan dari rugi per jam × MTD.',
+      bahasa: 'python',
+      kode: `proses = {"pendaftaran": (4, 6), "resep": (2, 9), "laboratorium": (24, 3), "penagihan asuransi": (72, 2), "laporan bulanan": (168, 0.2)}
+laju = sorted(proses, key=lambda p: -proses[p][1])
+total = sorted(proses, key=lambda p: -proses[p][0] * proses[p][1])
+print("proses               MTD  juta/jam  rugi di MTD  urut laju  urut total")
+for p, (mtd, r) in proses.items():
+    print(f"{p:<20}{mtd:>4}{r:>10}{mtd * r:>13.1f}{laju.index(p) + 1:>11}{total.index(p) + 1:>12}")`,
+      keluaran: `proses               MTD  juta/jam  rugi di MTD  urut laju  urut total
+pendaftaran            4         6         24.0          2           4
+resep                  2         9         18.0          1           5
+laboratorium          24         3         72.0          3           2
+penagihan asuransi    72         2        144.0          4           1
+laporan bulanan      168       0.2         33.6          5           3`,
+      catatan: `**Yang urutannya terbalik: penagihan asuransi.** Dari total ruginya ia nomor 1 (144 juta), karena boleh mati tiga hari penuh. Dari lajunya ia nomor 4.
+
+Kalau dipulihkan lebih dulu, resep yang merugikan 9 juta setiap jam harus menunggu. **Laju** menentukan urutannya, dan **MTD** menentukan tenggatnya.`
+    },
+    {
+      petunjuk: 'Hemat = (peluang sekarang − peluang sisa) × kerugian. Bandingkan dengan biaya setahun.',
+      bahasa: 'python',
+      kode: `kasus = [  # nama, peluang setahun, rugi (juta), peluang setelah kendali, biaya kendali (juta)
+    ("server rusak tanpa cadangan teruji", 0.25, 400, 0.03, 12),
+    ("ransomware", 0.15, 900, 0.04, 45),
+    ("ponsel perawat hilang", 0.50, 60, 0.10, 8),
+    ("akun media sosial dibobol", 0.40, 5, 0.05, 6),
+    ("banjir merendam gedung", 0.01, 2500, 0.004, 180),
+]
+for n, p, rugi, sisa, biaya in kasus:
+    hemat = (p - sisa) * rugi
+    putusan = "kurangi" if hemat > biaya else ("alihkan" if rugi > 1000 else "terima")
+    print(f"{n:<36}harapan {p * rugi:>5.0f}  hemat {hemat:>5.1f}  biaya {biaya:>4}  -> {putusan}")`,
+      keluaran: `server rusak tanpa cadangan teruji  harapan   100  hemat  88.0  biaya   12  -> kurangi
+ransomware                          harapan   135  hemat  99.0  biaya   45  -> kurangi
+ponsel perawat hilang               harapan    30  hemat  24.0  biaya    8  -> kurangi
+akun media sosial dibobol           harapan     2  hemat   1.8  biaya    6  -> terima
+banjir merendam gedung              harapan    25  hemat  15.0  biaya  180  -> alihkan`,
+      catatan: `**Media sosial** diterima: mencegahnya lebih mahal daripada akibatnya. Tulis keputusannya, beri nama penanggung jawab, dan tinjau lagi enam bulan kemudian.
+
+**Banjir** dialihkan ke asuransi. Kerugian harapannya kecil, tetapi kalau terjadi, 2,5 miliar bisa menutup kliniknya. Untuk risiko seperti itu, rata-rata bukan satu-satunya yang dilihat.
+
+Peluangnya semua taksiran. Coba gandakan atau bagi dua, lalu lihat putusan mana yang berubah. Yang tidak berubah bisa dikerjakan dengan tenang.`
+    },
+    {
+      petunjuk: 'Peluang besar, tetapi rugi per kejadian kecil. Lalu lihat risiko mana yang anggarannya akan berkurang.',
+      jawab: `**Akun media sosial dibobol:** peluangnya 40% setahun, dan ruginya Rp5 juta. Kerugian harapannya hanya Rp2 juta, sedangkan kendalinya Rp6 juta.
+
+**Kalau dipaksakan**, Rp6 juta itu diambil dari anggaran yang sama dengan yang lain. Di daftar tadi, uang sebesar itu hampir cukup untuk mengelola ponsel perawat (Rp8 juta), yang menghemat Rp24 juta.
+
+Jadi biaya sebenarnya bukan 6 juta, melainkan penghematan **24 juta yang tidak jadi didapat**.
+
+**Yang tetap bisa dilakukan dengan gratis:** nyalakan MFA di akun itu, dan simpan kode pemulihannya di amplop tertutup. "Diterima" tidak berarti dibiarkan begitu saja.`
+    },
+    {
+      petunjuk: 'Rugi(t) = maksimum × (1 − 0,5^(t ÷ waktu paruh)). Hitung di hari 30 dan hari 7.',
+      bahasa: 'python',
+      kode: `MAKS, PARUH = 1200, 45          # juta rupiah, hari
+rugi = lambda t: MAKS * (1 - 0.5 ** (t / PARUH))
+for t in (1, 7, 14, 30, 90):
+    print(f"terdeteksi hari ke-{t:<3} rugi {rugi(t):>5.0f} juta  ({rugi(t) / MAKS:.0%})")
+print(f"nilai memangkas 30 -> 7 hari: {rugi(30) - rugi(7):.0f} juta per kejadian")
+p = 0.15
+print(f"dengan peluang {p:.0%} setahun  : {p * (rugi(30) - rugi(7)):.0f} juta per tahun")
+for paruh in (20, 90):
+    r = lambda t: MAKS * (1 - 0.5 ** (t / paruh))
+    print(f"kalau waktu paruhnya {paruh} hari: {r(30) - r(7):.0f} juta")`,
+      keluaran: `terdeteksi hari ke-1   rugi    18 juta  (2%)
+terdeteksi hari ke-7   rugi   123 juta  (10%)
+terdeteksi hari ke-14  rugi   233 juta  (19%)
+terdeteksi hari ke-30  rugi   444 juta  (37%)
+terdeteksi hari ke-90  rugi   900 juta  (75%)
+nilai memangkas 30 -> 7 hari: 321 juta per kejadian
+dengan peluang 15% setahun  : 48 juta per tahun
+kalau waktu paruhnya 20 hari: 517 juta
+kalau waktu paruhnya 90 hari: 185 juta`,
+      catatan: `**Angka yang dibawa ke pimpinan adalah yang per tahun**, bukan yang per kejadian. Alat pemantauan seharga 30 juta setahun masih sepadan. Yang seharga 100 juta tidak.
+
+Dua baris terakhir menguji andaiannya. Waktu paruh 45 hari hanyalah taksiran, tetapi nilainya tidak jatuh ke nol walaupun taksirannya meleset jauh.`
+    },
+    {
+      petunjuk: 'Satu halaman: siapa ditelepon, apa yang dilakukan dalam 15 menit pertama, dan apa yang tidak boleh dilakukan.',
+      jawab: `**Prosedur satu halaman**
+
+1. **Yang menemukan** menelepon penanggung jawab TI. Kalau 10 menit tidak diangkat, telepon kepala klinik. Nomornya ditulis di sini, dan **dicetak**.
+2. **Cabut kabel jaringan. Jangan mematikan komputernya.**
+3. Foto layarnya, dan catat jamnya.
+4. Penanggung jawab menentukan: satu komputer, atau lebih?
+5. Kalau lebih, matikan sambungan internet klinik, dan pindah ke formulir kertas.
+6. Yang boleh bicara ke luar hanya kepala klinik.
+7. Kalau data pasien terlibat, hubungi penasihat hukum **hari itu juga**, karena ada kewajiban memberi tahu dengan tenggat.
+
+**Skenario latihan:** "Pukul 09.20, komputer pendaftaran menampilkan pesan minta tebusan. Penanggung jawab TI sedang cuti."
+
+**Yang ternyata tidak berjalan:**
+
+- nomor telepon hanya ada di grup WhatsApp, dan tidak ada yang tahu mana yang harus dipanggil
+- stok formulir kertas hanya cukup untuk 20 pasien
+- dua orang refleks mematikan komputernya
+
+Ketiganya diperbaiki dalam sehari dengan biaya hampir nol. Itulah gunanya berlatih saat tidak ada kejadian.`
+    },
+    {
+      petunjuk: 'Ujinya: kalau angkanya membaik, apakah keadaannya **pasti** membaik? Cari satu cara angkanya membaik sementara keadaannya memburuk.',
+      jawab: `| Ukuran | Bisa membaik saat keadaan memburuk? | Lulus? |
+|---|---|---|
+| Serangan yang diblokir per bulan | ya: naik karena kita lebih sering diserang | tidak |
+| Persen pegawai yang ikut pelatihan | ya: semua hadir, dan tetap mengklik | tidak |
+| Persen akun yang memakai MFA | hampir tidak | **ya** |
+| Hari sejak cadangan terakhir **berhasil dipulihkan** | hampir tidak | **ya** |
+| Jumlah insiden yang dilaporkan | ya: turun karena orang takut melapor | tidak |
+
+**Baris terakhir paling berbahaya.** Tim yang dimarahi setiap ada insiden akan melaporkan nol insiden, dan laporannya terlihat sempurna.
+
+**Memperbaiki ukuran yang gagal:** ganti "ikut pelatihan" dengan "persen yang melaporkan surel uji dalam satu jam". Yang diukur adalah perbuatannya, bukan kehadirannya.`
+    }
   ]
 });
 
@@ -4190,6 +4983,166 @@ Langkah lanjutannya adalah menguji **cakupan**, bukan hanya menyala atau tidak. 
     'Hitung ulang P(serangan | alert) bila serangan 1 dari 1.000 kejadian dan salah tanda turun menjadi 0,1%. Apa pelajarannya untuk tuning?',
     'Tulis rule untuk mendeteksi permintaan ke halaman ganti kata sandi DVWA. Jelaskan kenapa rule itu tidak benar-benar mendeteksi CSRF.',
     'Kenapa rule pass di baris terakhir berkas bisa mengalahkan rule alert di baris pertama?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Di samping jalur atau di dalam jalur? Dari situ dua jawaban lainnya mengikuti.',
+      jawab: `| | IDS | IPS |
+|---|---|---|
+| Letak | di samping jalur, menerima salinan paket (SPAN atau TAP) | di dalam jalur, semua paket melewatinya |
+| Memblokir | tidak, hanya memberi tahu | ya, lewat \`drop\` atau \`reject\` |
+| Kalau salah menandai | analis terganggu | **pengguna sah ditolak** |
+| Kalau mesinnya mati | lalu lintas tetap jalan | bisa ikut terputus |
+
+**Akibatnya dalam praktik:** rule yang baru ditulis dijalankan sebagai \`alert\` dulu selama beberapa pekan. Setelah terbukti tidak menandai lalu lintas sah, barulah diubah menjadi \`drop\`.
+
+Menulis \`drop\` pada mesin yang berjalan sebagai IDS tidak menimbulkan galat, tetapi juga tidak memblokir apa pun.`
+    },
+    {
+      petunjuk: 'Mengenali pola, mengenali penyimpangan, dan memahami jalannya protokol.',
+      jawab: `| Metode | Kelebihan | Kelemahan |
+|---|---|---|
+| **Signature-based** | tepat, mudah dijelaskan, cepat | buta terhadap yang belum punya pola |
+| **Anomaly-based** | bisa menangkap yang baru | alert palsu banyak, dan "normal" harus dipelajari dulu |
+| **Stateful protocol analysis** | memahami urutan yang sah, misalnya data sebelum login | berat, dan harus mengerti setiap protokolnya |
+
+**Satu jebakan pada nomor dua:** kalau penyerangnya sudah di dalam saat masa belajar, perbuatannya ikut dianggap normal.
+
+Suricata memakai yang pertama dan yang ketiga. Kata kunci seperti \`flow:established\` dan \`http.uri\` hanya mungkin karena ia mengikuti jalannya protokol.`
+    },
+    {
+      petunjuk: 'Kerjakan dari kiri: apa yang dilakukan, untuk lalu lintas mana, mencari apa, di mana.',
+      jawab: `| Bagian | Isinya | Artinya |
+|---|---|---|
+| Aksi | \`alert\` | catat, jangan blokir |
+| Header | \`http any any -> $HOME_NET any\` | HTTP dari mana saja menuju jaringan kita |
+| Pesan | \`msg:"SQLi UNION SELECT di URI"\` | yang tampil di log |
+| Aliran | \`flow:to_server,established\` | hanya arah ke peladen, setelah jabat tangan selesai |
+| Sticky buffer | \`http.uri\` | semua \`content\` sesudahnya dicari di URI |
+| Content 1 | \`content:"UNION"; nocase\` | huruf besar atau kecil |
+| Content 2 | \`content:"SELECT"; nocase; distance:0\` | harus muncul **setelah** UNION |
+| Meta | \`classtype\`, \`sid:1000010\`, \`rev:1\` | golongan, nomor, dan versinya |
+
+**Dua hal yang mudah keliru:**
+
+- \`nocase\` hanya berlaku untuk satu \`content\` di depannya, jadi harus ditulis dua kali
+- \`sid\` untuk rule buatan sendiri dimulai dari 1.000.000, supaya tidak bertabrakan dengan rule resmi. Naikkan \`rev\` setiap kali isinya diubah`
+    },
+    {
+      petunjuk: 'Cari "union" dan "select" di dalam kalimat itu. Lalu uji usulmu dengan serangan yang memakai komentar.',
+      jawab: `Rule A mencari dua potong teks tanpa peduli batas katanya. Di "european **union** **select**ion" keduanya ada, dan urutannya benar.
+
+**Usul:** minta \`select\` sebagai kata utuh, tepat setelah \`union\`.`,
+      bahasa: 'python',
+      kode: `import re
+versi = {"rule A": r"union.*select", "usul 1": r"union\\s+(all\\s+)?select\\b", "usul 2": r"union(\\s|/\\*.*?\\*/)+(all(\\s|/\\*.*?\\*/)+)?select\\b"}
+uji = [("european union selection", False), ("1' UNION SELECT 1,2#", True), ("1' union all select 1,2#", True),
+       ("1' UNION/**/SELECT 1,2#", True), ("the union select committee", False)]
+print(" " * 29 + "".join(f"{v:>8}" for v in versi) + "   seharusnya")
+for teks, serang in uji:
+    print(f"{teks:<29}" + "".join(f"{'ya' if re.search(p, teks, re.I) else '-':>8}" for p in versi.values()) + f"   {'alert' if serang else 'diam'}")`,
+      keluaran: `                               rule A  usul 1  usul 2   seharusnya
+european union selection           ya       -       -   diam
+1' UNION SELECT 1,2#               ya      ya      ya   alert
+1' union all select 1,2#           ya      ya      ya   alert
+1' UNION/**/SELECT 1,2#            ya       -      ya   alert
+the union select committee         ya      ya      ya   diam`,
+      catatan: `**Kelemahan usul 1:** \`UNION/**/SELECT\` lolos. Komentar SQL bisa menggantikan spasi, dan \`\\s\` tidak mengenalnya. Usul 2 menutup itu.
+
+**Yang tetap salah:** "the union select committee". Kalimat biasa itu memang berisi kedua katanya berdampingan. Selama rule hanya melihat teks, ia tidak bisa membedakan bahasa Inggris dari SQL. Karena itu perbaikan sebenarnya ada di aplikasinya, yaitu kueri berparameter.`
+    },
+    {
+      petunjuk: `Ganti 1000 menjadi 450 pada pemanggilan \`jalankan(jenis, n, count)\`.`,
+      bahasa: 'python',
+      kode: `def jalankan(jenis, n, count):
+    hit = alert = 0
+    for _ in range(n):
+        hit += 1
+        if jenis == "threshold" and hit == count: alert, hit = alert + 1, 0
+        elif jenis == "limit" and hit <= count: alert += 1
+        elif jenis == "both" and hit == count: alert += 1
+        elif jenis == "detection_filter" and hit > count: alert += 1
+    return alert
+for j in ("threshold", "limit", "both", "detection_filter"):
+    print(f"{j:<17}{jalankan(j, 450, 200):>4}")`,
+      keluaran: `threshold           2
+limit             200
+both                1
+detection_filter  250`,
+      catatan: `- **threshold** menyala di kecocokan ke-200 dan ke-400. Sisa 50 belum cukup
+- **limit** berhenti memberi tahu setelah 200
+- **both** hanya sekali
+- **detection_filter** diam selama 200 pertama, lalu menyala di setiap kecocokan sesudahnya: 450 − 200
+
+Untuk banjir SYN, **both** yang paling enak dibaca analis. \`detection_filter\` cocok dipasangkan dengan \`drop\`: biarkan yang wajar, buang kelebihannya.`
+    },
+    {
+      petunjuk: 'P(serangan | alert) = (0,99 × p) ÷ (0,99 × p + salah tanda × (1 − p)).',
+      bahasa: 'python',
+      kode: `def nilai(p, tangkap, salah):
+    return tangkap * p / (tangkap * p + salah * (1 - p))
+for ket, p, t, s in (("contoh di materi", 1e-4, .99, .01), ("serangan 10x lebih sering", 1e-3, .99, .01),
+                     ("salah tanda 0,1%", 1e-3, .99, .001), ("tangkapan 100%, salah 1%", 1e-3, 1.0, .01), ("salah tanda 0,01%", 1e-3, .99, .0001)):
+    print(f"{ket:<28}{nilai(p, t, s):7.1%}")`,
+      keluaran: `contoh di materi               1.0%
+serangan 10x lebih sering      9.0%
+salah tanda 0,1%              49.8%
+tangkapan 100%, salah 1%       9.1%
+salah tanda 0,01%             90.8%`,
+      catatan: `Hasilnya sekitar **50%**. Satu dari dua alert benar, naik dari satu dari seratus.
+
+**Pelajarannya:** bandingkan baris kedua dengan baris keempat. Menaikkan tangkapan dari 99% ke 100% hampir tidak mengubah apa pun. Menurunkan salah tanda dari 1% ke 0,1% mengubah semuanya.
+
+Jadi waktu untuk menyetel rule paling berguna dipakai untuk **mematikan yang berisik**, bukan menambah rule baru.`
+    },
+    {
+      petunjuk: `URI-nya \`/vulnerabilities/csrf/\` dengan parameter \`password_new\`. Lalu tanyakan: apa bedanya permintaan yang sah dan yang dipicu situs lain?`,
+      bahasa: 'python',
+      kode: `rule = ('alert http any any -> $HOME_NET any (msg:"DVWA ganti sandi lewat GET"; flow:to_server,established; '
+        'http.method; content:"GET"; http.uri; content:"/vulnerabilities/csrf/"; content:"password_new="; distance:0; '
+        'classtype:policy-violation; sid:1000020; rev:1;)')
+for bagian in rule.split("; "):
+    print(bagian)
+
+def kena(metode, uri):
+    i = uri.find("/vulnerabilities/csrf/")
+    return metode == "GET" and i >= 0 and "password_new=" in uri[i:]
+isian = "/dvwa/vulnerabilities/csrf/?password_new=x&password_conf=x&Change=Change"
+print()
+print("korban mengganti sandinya sendiri      :", kena("GET", isian))
+print("korban ditipu halaman lain (CSRF)      :", kena("GET", isian))
+print("hanya membuka halamannya               :", kena("GET", "/dvwa/vulnerabilities/csrf/"))`,
+      keluaran: `alert http any any -> $HOME_NET any (msg:"DVWA ganti sandi lewat GET"
+flow:to_server,established
+http.method
+content:"GET"
+http.uri
+content:"/vulnerabilities/csrf/"
+content:"password_new="
+distance:0
+classtype:policy-violation
+sid:1000020
+rev:1;)
+
+korban mengganti sandinya sendiri      : True
+korban ditipu halaman lain (CSRF)      : True
+hanya membuka halamannya               : False`,
+      catatan: `**Kenapa ini bukan pendeteksi CSRF:** dua baris pertama memberi hasil yang sama, karena permintaannya memang sama. Keduanya datang dari peramban korban, dengan kuki korban, menuju alamat yang sama. Yang berbeda hanya **siapa yang berniat**, dan itu tidak ada di dalam paket.
+
+Petunjuk yang tersedia hanya header \`Referer\` atau \`Origin\` yang menunjuk ke situs lain. Itu pun bisa kosong. Pertahanan yang benar ada di aplikasinya: token anti-CSRF dan kuki \`SameSite\`.`
+    },
+    {
+      petunjuk: 'Suricata tidak membaca rule dari atas ke bawah. Urutannya menurut apa?',
+      jawab: `Karena rule diproses menurut **aksinya**, bukan menurut letaknya di berkas. Urutan bawaannya: \`pass\`, \`drop\`, \`reject\`, \`alert\`.
+
+Begitu \`pass\` cocok, paket itu dianggap boleh, dan \`alert\` tidak lagi menyala untuknya.
+
+**Gunanya:** pemindai kerentanan milik sendiri bisa dikecualikan dengan satu baris, tanpa menyunting puluhan rule lain.
+
+**Bahayanya sama besar.** Satu \`pass\` yang terlalu luas, misalnya \`pass ip any any -> any any\`, membutakan seluruh sistemnya. Tidak ada galat yang muncul, dan log yang kosong terlihat seperti kabar baik.
+
+Karena itu setiap \`pass\` sebaiknya menyebut alamat asal **dan** port, lalu diberi komentar siapa yang memintanya dan sampai kapan.`
+    }
   ]
 });
 
@@ -4411,7 +5364,7 @@ jangkar = rantai[-1]["hash"]          # mis. diumumkan / ditandatangani
 print("--- 1. rantai 21 blok, difficulty " + str(SULIT) + " ---")
 print("  total percobaan hash : " + format(total, ","))
 print("  rata-rata per blok   : " + format(round(total / 21), ","))
-print("  harapan teori 16^3   : " + format(16 ** SULIT, ","))
+print("  harapan teori 16^" + str(SULIT) + "   : " + format(16 ** SULIT, ","))
 print("  hash ujung (jangkar) : " + jangkar[:20] + "...")
 
 
@@ -4662,6 +5615,138 @@ Blockchain publik adalah buku tamu yang **difotokopi ribuan orang sekaligus**. R
     'Berapa hash yang dibutuhkan bukti Merkle untuk 1.000 transaksi dan untuk 1 miliar transaksi?',
     'Untuk sistem verifikasi ijazah satu kampus, apakah blockchain diperlukan? Jawab dengan pertanyaan Wüst dan Gervais, lalu usulkan alternatifnya.',
     'Kenapa hash nomor peserta di contoh kode bisa ditebak balik, dan bagaimana HMAC dengan kunci rahasia mencegahnya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu tentang ketahuan, yang lain tentang mahal. Tidak ada yang berkata mustahil.',
+      jawab: `- **Tamper evident**: perubahan bisa **ketahuan**, karena hash-nya tidak lagi cocok.
+- **Tamper resistant**: perubahan **sulit** dilakukan, karena seluruh blok sesudahnya harus dikerjakan ulang.
+
+**Kenapa bukan "tidak bisa diubah":** keduanya ada batasnya. Blok di ujung rantai masih bisa tergantikan. Pihak yang menguasai sebagian besar daya tambang bisa menulis ulang riwayat. Pada jaringan berizin, pemiliknya bisa sepakat mengubahnya.
+
+"Tidak bisa diubah" adalah janji. "Ketahuan dan mahal" adalah sifat yang bisa diperiksa, termasuk berapa mahalnya.`
+    },
+    {
+      petunjuk: 'Setelah hash blok 5 sampai 20 dihitung ulang, apa yang masih diperiksa validator tanpa PoW?',
+      jawab: `Validator tanpa cek proof of work hanya memeriksa dua hal:
+
+1. Apakah hash tersimpan sama dengan hash isinya?
+2. Apakah \`sebelum\` sama dengan hash blok sebelumnya?
+
+Di tahap 3, pemalsunya sudah menghitung ulang **semua** hash dari blok 5 sampai 20. Kedua syarat itu terpenuhi. Menghitung 16 hash hanya butuh sekejap.
+
+**Yang tidak ia miliki:** hash yang berawalan tiga nol. Untuk itu setiap blok harus ditambang, dan itulah yang diperiksa cek PoW.
+
+Jadi rantai hash saja **tidak** melindungi dari orang yang memegang seluruh rantainya. Rantai hash baru berarti kalau menghitung ulangnya mahal, atau kalau ujungnya dicatat di tempat lain.`
+    },
+    {
+      petunjuk: `Setiap nol heksa tambahan melipatkan kerjanya 16 kali. Bandingkan dengan 51.964 percobaan pada \`SULIT = 3\`.`,
+      jawab: `Menjalankan contoh kode dengan \`SULIT = 4\` memberi **1.075.947** percobaan, dibandingkan 51.964 sebelumnya. Kenaikannya **20,7 kali**.
+
+**Teorinya 16 kali:** 16 blok × 65.536 = 1.048.576, dibandingkan 16 × 4.096 = 65.536.`,
+      bahasa: 'python',
+      kode: `kerja = {3: 51_964, 4: 1_075_947}
+for s, nyata in kerja.items():
+    teori = 16 * 16 ** s
+    print(f"SULIT {s}: teori {teori:>9,}  nyata {nyata:>9,}  = {nyata / teori:.2f} x teori")
+# banyak percobaan per blok tersebar geometris: simpangannya sebesar rata-ratanya
+print(f"simpangan wajar untuk 16 blok: +/- {1 / 16 ** 0.5:.0%}")`,
+      keluaran: `SULIT 3: teori    65,536  nyata    51,964  = 0.79 x teori
+SULIT 4: teori 1,048,576  nyata 1,075,947  = 1.03 x teori
+simpangan wajar untuk 16 blok: +/- 25%`,
+      catatan: `**Kenapa tidak persis 16:** menambang itu seperti melempar dadu. Pada \`SULIT = 3\` kebetulan beruntung (21% di bawah harapan), dan pada \`SULIT = 4\` hampir pas. Untuk 16 blok, meleset 25% masih wajar.
+
+Dengan 2.000 blok, perbandingannya akan sangat dekat dengan 16.`
+    },
+    {
+      petunjuk: 'Jangkar hanya mencatat hash blok **terakhir**. Apakah blok terakhir berubah di tahap 1 dan 2?',
+      jawab: `Jangkarnya hanya membandingkan **hash blok terakhir**. Di tahap 1 dan 2, pemalsunya baru menyentuh blok 5. Blok 20 belum berubah, jadi jangkarnya berkata "cocok".
+
+Itu bukan jaminan bahwa rantainya utuh. Tahap 1 dan 2 tertangkap oleh pemeriksaan yang **lain**, yaitu menelusuri rantainya dari awal.
+
+**Bagi rancangan sistem verifikasi, keduanya wajib:**
+
+| Pemeriksaan | Menangkap |
+|---|---|
+| Telusuri seluruh rantai | perubahan yang tidak dirapikan (tahap 1 dan 2) |
+| Bandingkan ujungnya dengan jangkar luar | perubahan yang dirapikan sampai ujung (tahap 3 dan 4) |
+
+Halaman verifikasi yang hanya memeriksa satu blok yang diminta melewatkan keduanya.`
+    },
+    {
+      petunjuk: 'Cari dua pasang nilai yang kalau ditempel tanpa pemisah menghasilkan tulisan yang sama.',
+      bahasa: 'python',
+      kode: `import hashlib, json
+h = lambda t: hashlib.sha256(t.encode()).hexdigest()[:16]
+a = {"index": 1, "nominal": 15000, "ke": "Budi"}
+b = {"index": 11, "nominal": 5000, "ke": "Budi"}
+tempel = lambda x: "".join(str(v) for v in x.values())
+print("gabungan a:", tempel(a), "  b:", tempel(b), "  hash sama:", h(tempel(a)) == h(tempel(b)))
+rapi = lambda x: json.dumps(x, sort_keys=True, separators=(",", ":"))
+print("JSON a    :", rapi(a))
+print("JSON b    :", rapi(b), "  hash sama:", h(rapi(a)) == h(rapi(b)))`,
+      keluaran: `gabungan a: 115000Budi   b: 115000Budi   hash sama: True
+JSON a    : {"index":1,"ke":"Budi","nominal":15000}
+JSON b    : {"index":11,"ke":"Budi","nominal":5000}   hash sama: False`,
+      catatan: `Blok 1 berisi Rp15.000 dan blok 11 berisi Rp5.000 punya hash yang sama. Hash-nya tidak rusak. Yang diberikan kepadanya memang teks yang sama.
+
+**Pencegahannya:** pakai bentuk yang punya batas jelas untuk setiap nilai, misalnya JSON dengan kunci terurut. Menambahkan pemisah seperti \`:\` hanya menolong kalau pemisah itu tidak mungkin muncul di dalam isinya.`
+    },
+    {
+      petunjuk: 'Satu hash untuk setiap tingkat pohon: log2(n), dibulatkan ke atas.',
+      bahasa: 'python',
+      kode: `from math import ceil, log2
+for n in (8, 1_000, 1_000_000, 1_000_000_000):
+    k = ceil(log2(n))
+    print(f"{n:>13,} transaksi: {k:>2} hash = {k * 32:>4} byte")`,
+      keluaran: `            8 transaksi:  3 hash =   96 byte
+        1,000 transaksi: 10 hash =  320 byte
+    1,000,000 transaksi: 20 hash =  640 byte
+1,000,000,000 transaksi: 30 hash =  960 byte`,
+      catatan: `Untuk 1.000 transaksi **10 hash**, dan untuk 1 miliar **30 hash**.
+
+Transaksinya sejuta kali lebih banyak, dan buktinya hanya tiga kali lebih panjang. Karena itu ponsel bisa memeriksa satu transaksi tanpa mengunduh semuanya: 960 byte, ditambah satu akar yang dipercaya.`
+    },
+    {
+      petunjuk: 'Berapa pihak yang menulis? Apakah ada satu pihak yang memang dipercaya semua orang untuk itu?',
+      jawab: `| Pertanyaan Wüst dan Gervais | Jawaban untuk ijazah satu kampus |
+|---|---|
+| Perlu menyimpan catatan bersama? | ya |
+| Penulisnya lebih dari satu? | **tidak**, hanya kampusnya |
+| Ada pihak tepercaya yang selalu tersedia? | ya, kampusnya sendiri |
+
+**Jawabannya: tidak perlu.** Di pertanyaan kedua saja sudah berhenti. Yang memeriksa ijazah bagaimanapun harus percaya bahwa kampus itu yang menerbitkannya.
+
+**Alternatif yang lebih sederhana dan lebih kuat:**
+
+1. Setiap ijazah **ditandatangani secara digital** oleh kampus. Siapa pun bisa memeriksanya, bahkan tanpa internet
+2. Halaman verifikasi dengan nomor ijazah dan kode QR
+3. Log yang hanya bisa ditambah, dengan hash ujungnya diumumkan setiap pekan, supaya kampusnya sendiri tidak bisa diam-diam mengubah yang lama
+
+**Kapan jawabannya berubah:** kalau ratusan kampus dari beberapa negara perlu menulis ke satu catatan, dan tidak ada yang mau salah satunya menjadi pemegangnya.`
+    },
+    {
+      petunjuk: 'Pola P + 5 angka: berapa banyak calonnya? Apa yang dibutuhkan penyerang untuk menghitung HMAC setiap calon?',
+      bahasa: 'python',
+      kode: `import hashlib, hmac
+sha = lambda t: hashlib.sha256(t.encode()).hexdigest()
+def tebak(sasaran, fungsi):
+    return next((c for c in (f"P{i:05d}" for i in range(100_000)) if fungsi(c) == sasaran), "tidak ketemu")
+
+nomor = "P04217"
+print("hash biasa            :", tebak(sha(nomor), sha))
+mac = lambda t, k: hmac.new(k, t.encode(), hashlib.sha256).hexdigest()
+print("HMAC, kunci tidak tahu:", tebak(mac(nomor, b"kunci rahasia penerbit"), lambda t: mac(t, b"tebakan penyerang")))
+print("HMAC, kunci bocor     :", tebak(mac(nomor, b"kunci rahasia penerbit"), lambda t: mac(t, b"kunci rahasia penerbit")))`,
+      keluaran: `hash biasa            : P04217
+HMAC, kunci tidak tahu: tidak ketemu
+HMAC, kunci bocor     : P04217`,
+      catatan: `**Kenapa bisa ditebak:** calonnya hanya 100.000, dan semua orang bisa menghitung SHA-256. Laptop menghabiskannya dalam waktu kurang dari sedetik. Garam yang ikut disimpan di rantai juga tidak menolong, karena penyerang tinggal memakainya.
+
+**Kenapa HMAC menahannya:** tanpa kunci, penyerang tidak bisa menghitung nilai untuk satu calon pun, jadi tidak ada yang bisa dibandingkan.
+
+**Harganya terlihat di baris ketiga.** Kalau kuncinya bocor, semua nomor terbuka sekaligus, termasuk yang sudah tercatat di rantai dan **tidak bisa dihapus**. Karena itu data pribadi sebaiknya tidak ditaruh di rantai sama sekali, walaupun dalam bentuk hash.`
+    }
   ]
 });
 
@@ -5025,6 +6110,129 @@ Tidak ada gunanya bertanya apakah lorong bisa "naik jabatan". Itulah sebabnya ti
     'Jelaskan kenapa A02 dikategorikan I pada proses, bukan T pada aliran data.',
     'Gambar DFD satu tingkat untuk aplikasi tugasmu sendiri, tandai batas kepercayaannya, dan hitung kandidat ancamannya.',
     'Buat model yang sama dengan OWASP Threat Dragon, lalu bandingkan ancaman yang diusulkan alat itu dengan register buatanmu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa yang dikerjakan, apa yang bisa salah, apa yang akan dilakukan, dan sudahkah dikerjakan dengan baik.',
+      jawab: `1. **Apa yang sedang kita kerjakan?** Jawabannya gambar: DFD dengan batas kepercayaannya
+2. **Apa yang bisa salah?** STRIDE dipakai di sini
+3. **Apa yang akan kita lakukan?** Setiap ancaman dikurangi, dihindari, dialihkan, atau diterima
+4. **Apakah pekerjaan kita sudah cukup baik?** Diperiksa lagi: adakah elemen yang belum dianalisis?
+
+**Yang paling sering dilewati adalah nomor 4.** Di contoh kode, bagian "cakupan" menjawabnya: baru 8 dari 35 kandidat yang dianalisis, dan 5 elemen belum disentuh sama sekali.
+
+STRIDE hanya alat untuk pertanyaan kedua. Daftar ancaman tanpa nomor 3 tidak mengubah apa pun.`
+    },
+    {
+      petunjuk: 'Setiap huruf adalah kebalikan dari satu sifat yang ingin dijaga.',
+      jawab: `| Kategori | Melanggar | Contoh di aplikasi surat |
+|---|---|---|
+| **S**poofing | autentikasi | masuk memakai sandi orang lain |
+| **T**ampering | integritas | mengubah isi surat yang sudah disetujui |
+| **R**epudiation | nirsangkal | "bukan aku yang menyetujui" |
+| **I**nformation disclosure | kerahasiaan | membaca surat orang lain |
+| **D**enial of service | ketersediaan | mengunggah berkas raksasa sampai peladennya penuh |
+| **E**levation of privilege | otorisasi | mahasiswa membuka halaman admin |
+
+T, I, dan D adalah tiga huruf CIA dibalik. S, R, dan E menambahkan pertanyaan tentang **siapa**.`
+    },
+    {
+      petunjuk: 'Apa yang bisa kamu ubah pada seseorang yang duduk di depan komputernya sendiri?',
+      jawab: `Karena entitas luar berada **di luar kendali kita**. Kita tidak bisa memperbaiki, mengenkripsi, atau membatasi seorang pengguna. Yang menyangkut sistem kita hanya dua hal tentangnya:
+
+- **S:** apakah yang datang benar-benar dia?
+- **R:** apakah ia bisa menyangkal yang sudah dilakukannya?
+
+**Kategori lainnya tidak hilang**, hanya dicatat di tempat lain:
+
+- Data yang dikirimnya diubah di jalan → T pada **aliran data**
+- Ia melihat data yang bukan haknya → I pada **proses** yang memberikannya
+- Ia naik menjadi admin → E pada **proses** yang mengizinkannya
+
+Pembagian ini membuat setiap ancaman menempel pada bagian yang **bisa diperbaiki**.`
+    },
+    {
+      petunjuk: 'Untuk apa log dipakai saat ada yang berkata "bukan saya"?',
+      jawab: `Repudiation berarti seseorang bisa menyangkal perbuatannya. Yang membantahnya adalah **log**. Kalau lognya bisa diubah atau dihapus, buktinya hilang, dan siapa pun bisa menyangkal apa pun.
+
+Basis data biasa menyimpan **keadaan**, bukan bukti perbuatan. Kalau isinya diubah diam-diam, itu masalah integritas (T).
+
+**Batasnya tidak selalu tegas.** Tabel \`persetujuan\` yang berisi siapa menyetujui apa dan kapan dipakai sebagai bukti. Tabel itu ada di basis data biasa, tetapi harus diperlakukan seperti log.
+
+**Perlindungannya:** log dikirim ke peladen lain begitu ditulis, dan admin aplikasi tidak punya hak menghapus di sana.`
+    },
+    {
+      petunjuk: 'Alirannya melintasi batas kepercayaan. Apa yang bisa diubah, diintip, dan dibanjiri?',
+      bahasa: 'python',
+      kode: `register = [("A09", "T", "sandi admin atau isi persetujuan diubah di jalan", "HTTPS, HSTS, token anti-CSRF", "BELUM", 1, 3),
+            ("A10", "I", "kuki sesi admin terbaca di Wi-Fi umum", "HTTPS, kuki Secure dan HttpOnly", "ada", 2, 3),
+            ("A11", "D", "percobaan masuk beruntun mengunci akun admin", "batasi per alamat, bukan kunci akun", "BELUM", 2, 2)]
+for i, k, ancaman, kontrol, ada, p, d in register:
+    print(f"{i} {k} {p * d}  {ancaman}\\n        {ada}: {kontrol}")
+dulu, kandidat, elemen_kosong = 8, 35, 5
+print(f"cakupan: {dulu} -> {dulu + len(register)} dari {kandidat} kandidat, elemen kosong {elemen_kosong} -> {elemen_kosong - 1}")`,
+      keluaran: `A09 T 3  sandi admin atau isi persetujuan diubah di jalan
+        BELUM: HTTPS, HSTS, token anti-CSRF
+A10 I 6  kuki sesi admin terbaca di Wi-Fi umum
+        ada: HTTPS, kuki Secure dan HttpOnly
+A11 D 4  percobaan masuk beruntun mengunci akun admin
+        BELUM: batasi per alamat, bukan kunci akun
+cakupan: 8 -> 11 dari 35 kandidat, elemen kosong 5 -> 4`,
+      catatan: `**A11 sering luput**, karena penyebabnya justru kendali keamanan. Aturan "terkunci setelah 5 kali salah" membuat siapa pun bisa mengunci adminnya dengan sengaja, cukup dengan mengetik sandi salah lima kali.
+
+**A09 berisi CSRF** karena permintaan palsu itu sampai di peladen lewat aliran yang sama, dibawa oleh peramban admin sendiri.`
+    },
+    {
+      petunjuk: 'Apakah permintaannya diubah orang di jalan? Atau dijawab oleh bagian yang seharusnya menolak?',
+      jawab: `Di A02, mahasiswa A mengganti \`id_surat=101\` menjadi \`102\` di alamatnya sendiri, lalu membaca surat mahasiswa B.
+
+- **Bukan T pada aliran.** Tidak ada yang mengubah permintaannya di tengah jalan. Ia mengirim permintaannya sendiri, dan permintaan itu sampai dengan utuh.
+- **I pada proses**, karena yang dilanggar kerahasiaan surat B, dan yang melanggarnya adalah **aplikasi** yang menjawab tanpa memeriksa pemiliknya.
+
+**Kenapa penggolongannya penting:** kalau dicatat sebagai T pada aliran, perbaikannya mengarah ke HTTPS atau menyembunyikan ID. Keduanya tidak menghentikan apa pun. Dicatat sebagai I pada proses, perbaikannya langsung jelas: **cek pemilik di peladen**.
+
+Cara mudahnya: tanyakan bagian mana yang harus diubah supaya masalahnya hilang. Di situlah ancamannya dicatat.`
+    },
+    {
+      petunjuk: 'Tulis elemennya sebagai daftar, lalu hitung: entitas 2, proses 6, penyimpanan 3 (4 kalau log), aliran 3.',
+      jawab: '**Contoh, aplikasi titip cetak** (batas kepercayaan: antara internet dan peladen, dan antara aplikasi dan layanan pembayaran):',
+      bahasa: 'python',
+      kode: `elemen = [("Pemesan", "EE"), ("Operator cetak", "EE"), ("Layanan pembayaran", "EE"),
+          ("Aplikasi web", "P"), ("Pengubah berkas ke PDF", "P"),
+          ("Basis data pesanan", "DS"), ("Folder berkas unggahan", "DS"), ("Log", "LOG"),
+          ("Pemesan->Aplikasi", "DF*"), ("Aplikasi->Pemesan", "DF*"), ("Operator->Aplikasi", "DF*"),
+          ("Pembayaran->Aplikasi", "DF*"), ("Aplikasi->Folder", "DF"), ("Folder->Pengubah", "DF"),
+          ("Aplikasi->Basis data", "DF"), ("Aplikasi->Log", "DF")]
+kat = {"EE": "SR", "P": "STRIDE", "DS": "TID", "LOG": "TRID", "DF": "TID", "DF*": "TID"}
+print("kandidat ancaman  :", sum(len(kat[j]) for _, j in elemen))
+print("di lintas batas   :", sum(len(kat[j]) for _, j in elemen if j == "DF*"))
+print("mulai dari        :", ", ".join(n for n, j in elemen if j in ("P", "DF*")))`,
+      keluaran: `kandidat ancaman  : 52
+di lintas batas   : 12
+mulai dari        : Aplikasi web, Pengubah berkas ke PDF, Pemesan->Aplikasi, Aplikasi->Pemesan, Operator->Aplikasi, Pembayaran->Aplikasi`,
+      catatan: `**Dua yang paling layak diperiksa lebih dulu:**
+
+- **Pengubah berkas**, karena ia membuka berkas buatan orang asing. Jalankan terpisah, tanpa akses internet
+- **Pembayaran → Aplikasi** kategori S: siapa pun bisa mengirim "pesanan 15 sudah lunas" kalau tanda tangannya tidak diperiksa
+
+Tidak semua kandidat akan menjadi ancaman nyata. Gunanya memastikan tidak ada yang terlewat karena lupa.`
+    },
+    {
+      petunjuk: 'Alatnya mengusulkan ancaman dari jenis elemennya. Apa yang tidak ia ketahui tentang aplikasimu?',
+      jawab: `**Langkahnya:** buat model baru dengan jenis STRIDE, gambar elemen dan alirannya, tandai batas kepercayaan, lalu minta usulan ancaman untuk setiap elemen.
+
+**Yang biasanya terlihat saat dibandingkan:**
+
+| | Threat Dragon | Register buatan sendiri |
+|---|---|---|
+| Jumlah | banyak, lengkap untuk setiap elemen | sedikit |
+| Isi | umum: "data bisa disadap" | khusus: "intip surat lain lewat \`id_surat\`" |
+| Yang sering terlewat | aturan bisnis | elemen yang membosankan, misalnya aliran ke log |
+
+**Yang ditemukan alat dan terlewat olehmu** biasanya D dan R, karena keduanya jarang menarik. **Yang kamu temukan dan alatnya tidak** biasanya kesalahan logika, misalnya menyetujui suratnya sendiri.
+
+Pakai keduanya: alat untuk cakupan, kepala untuk isinya. Simpan berkas modelnya di repositori, supaya bisa diperbarui saat ada fitur baru.`
+    }
   ]
 });
 
@@ -5470,6 +6678,129 @@ Petugas yang hanya melihat keparahan akan menangani patah tulang lebih dulu dari
     'Dari bagian 4 contoh kode, jelaskan kenapa K2 dan K4 tidak memenuhi syarat KEV.',
     'Hitung MTTR dan median bila T-15 ditutup dalam 14 hari, bukan 44 hari. Apa yang berubah dari kesimpulanmu?',
     'Pindai satu mesin lab sendiri dengan OpenVAS atau Nmap NSE, lalu urutkan tiga temuan teratasnya dengan aturan di contoh kode.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Nomor sebuah celah, jenis kelemahannya, dan basis data yang memperkaya nomor itu.',
+      jawab: `- **CVE** adalah nomor untuk **satu** kerentanan di satu produk. CVE-2021-44228 adalah celah Log4Shell di pustaka Log4j.
+- **CWE** adalah **jenis** kelemahannya. CWE-89 adalah suntikan SQL, dan ribuan CVE termasuk di dalamnya.
+- **NVD** adalah basis data NIST yang menambahkan skor, produk terdampak, dan tautan pada CVE.
+
+**Perumpamaannya:** CVE adalah nomor laporan satu kecelakaan. CWE adalah penyebabnya, misalnya "rem blong". NVD adalah kantor yang mengarsipkan dan menilai laporannya.
+
+**Kapan memakai yang mana:** cari CVE untuk tahu versi mana yang harus diperbarui. Cari CWE untuk tahu cara menulis kode yang tidak mengulangi kesalahannya.`
+    },
+    {
+      petunjuk: 'Base, Threat, Environmental, Supplemental. Huruf setelah CVSS menunjukkan yang ikut dihitung.',
+      jawab: `1. **Base:** sifat celahnya yang tidak berubah
+2. **Threat:** seberapa matang eksploitnya saat ini
+3. **Environmental:** penyesuaian dengan lingkunganmu
+4. **Supplemental:** keterangan tambahan yang **tidak** mengubah skor
+
+**CVSS-BT** berarti skornya memakai Base **dan** Threat.
+
+**Kenapa namanya penting:** dua laporan bisa sama-sama menulis "8,7" dan berarti hal yang berbeda. CVSS-B menilai kemungkinan terburuk secara umum. CVSS-BT sudah memperhitungkan apakah ada yang benar-benar menyerang dengannya hari ini, jadi nilainya harus diperbarui kalau keadaannya berubah.
+
+Saat menulis laporan, cantumkan namanya beserta vektornya, bukan angkanya saja.`
+    },
+    {
+      petunjuk: `Yang khas v3.1: S, C, I, A, dan nilai \`UI:R\`. Yang belum ada: AT dan enam metrik dampak.`,
+      jawab: `**Yang berasal dari v3.1:** \`UI:R\`, \`S:U\`, \`C:H\`, \`I:H\`, dan \`A:H\`. **Yang belum ada:** \`AT\`, \`VC\`, \`VI\`, \`VA\`, \`SC\`, \`SI\`, \`SA\`.`,
+      bahasa: 'python',
+      kode: `import re
+SAH = re.compile(r"CVSS:4\\.0/AV:[NALP]/AC:[LH]/AT:[NP]/PR:[NLH]/UI:[NPA]/VC:[HLN]/VI:[HLN]/VA:[HLN]/SC:[HLN]/SI:[HLN]/SA:[HLN]")
+lama = "CVSS:4.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H"
+baru = "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N"
+for v in (lama, baru):
+    print("sah  " if SAH.fullmatch(v) else "TIDAK", v)`,
+      keluaran: `TIDAK CVSS:4.0/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H
+sah   CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N`,
+      catatan: `**Tiga keputusan yang tidak bisa diterjemahkan otomatis:**
+
+- \`UI:R\` menjadi **P** kalau korbannya cukup membuka halaman, atau **A** kalau harus melakukan sesuatu yang jelas, misalnya menyetujui dialog
+- \`S:U\` berarti sistem lain tidak terdampak, jadi \`SC\`, \`SI\`, \`SA\` diisi N
+- \`AT\` tidak punya padanan. Baca lagi deskripsi celahnya: apakah butuh keadaan khusus?
+
+Karena itu skor v3.1 tidak bisa diubah menjadi v4.0 hanya dari vektornya.`
+    },
+    {
+      petunjuk: 'Lihat kolom KEV, EPSS, dan "menghadap internet". Mana yang sudah benar-benar dipakai menyerang?',
+      jawab: `| | T-01 | T-02 |
+|---|---|---|
+| CVSS | **9,3** Critical | 7,7 High |
+| EPSS | 0,02 | **0,89** |
+| KEV | tidak | **ya** |
+| Menghadap internet | tidak | **ya** |
+
+CVSS menjawab "**seberapa parah** kalau terjadi". Ia tidak menjawab "seberapa mungkin".
+
+T-02 sudah terbukti dipakai menyerang, diperkirakan 89% akan dieksploitasi dalam 30 hari, dan bisa dijangkau siapa saja di internet. T-01 lebih parah, tetapi berada di layanan internal, dan peluangnya hanya 2%.
+
+**T-01 tetap harus diperbaiki.** Layanan internal sering menjadi sasaran kedua, setelah penyerangnya masuk lewat celah seperti T-02.`
+    },
+    {
+      petunjuk: `\`tingkat()\` memberi 2 kalau EPSS ≥ 0,10. Di dalam tingkat yang sama, urutannya menurut EPSS.`,
+      bahasa: 'python',
+      kode: `temuan = {"T-01": (9.3, .40, False, False), "T-02": (7.7, .89, True, True), "T-03": (5.3, .01, False, True),
+          "T-04": (8.6, .15, False, False), "T-05": (5.1, .12, False, True)}
+def tingkat(c, e, kev, luar):
+    return 1 if kev else 2 if e >= .10 or (c >= 9 and luar) else 3 if c >= 7 else 4
+urut = sorted(temuan, key=lambda t: (tingkat(*temuan[t]), -temuan[t][1], -temuan[t][0]))
+print("  ".join(f"{i}. {t} (tingkat {tingkat(*temuan[t])})" for i, t in enumerate(urut, 1)))`,
+      keluaran: '1. T-02 (tingkat 1)  2. T-01 (tingkat 2)  3. T-04 (tingkat 2)  4. T-05 (tingkat 2)  5. T-03 (tingkat 4)',
+      catatan: `T-01 naik ke **posisi 2**, dari posisi 4.
+
+**Tidak ada yang berubah pada celahnya.** Yang berubah adalah keadaan di luar: mungkin baru saja ada eksploit yang dipublikasikan. Karena EPSS diperbarui setiap hari, urutan pekan lalu bisa sudah salah hari ini. Jadwalkan penghitungan ulangnya.`
+    },
+    {
+      petunjuk: 'KEV meminta bukti **eksploitasi**. Apa yang dibuktikan oleh PoC, dan apa yang dibuktikan oleh pemindaian?',
+      jawab: `Syarat KEV ada tiga: punya CVE ID, ada bukti eksploitasi aktif, dan ada langkah perbaikan yang jelas. K2 dan K4 gagal di syarat kedua.
+
+- **K2, PoC di GitHub:** membuktikan celahnya **bisa** dieksploitasi. Belum membuktikan ada yang melakukannya kepada orang lain.
+- **K4, pemindaian massal:** membuktikan ada yang **mencari**. Mengetuk pintu belum sama dengan masuk.
+
+**Bandingkan dengan K3**, percobaan eksploitasi ke honeypot, yang dihitung. Di situ penyerangnya sudah benar-benar mengirim serangannya, walaupun sasarannya umpan.
+
+**Jangan salah membaca:** "tidak ada di KEV" tidak berarti aman. K2 mungkin masuk KEV pekan depan. Di situlah EPSS berguna, karena ia memperkirakan yang belum terjadi.`
+    },
+    {
+      petunjuk: 'Rata-rata dari 2, 5, 9, 30, 14. Lalu urutkan untuk mediannya.',
+      bahasa: 'python',
+      kode: `from statistics import mean, median
+for nama, hari in (("semula", [2, 5, 9, 30, 44]), ("T-15 = 14", [2, 5, 9, 30, 14])):
+    print(f"{nama:<10} MTTR {mean(hari):g} hari, median {median(hari):g} hari")
+print("SLA Critical 15 hari: 14 <= 15 ->", 14 <= 15)`,
+      keluaran: `semula     MTTR 18 hari, median 9 hari
+T-15 = 14  MTTR 12 hari, median 9 hari
+SLA Critical 15 hari: 14 <= 15 -> True`,
+      catatan: `**MTTR turun dari 18 menjadi 12 hari. Mediannya tetap 9.** Kepatuhannya naik dari 4/5 menjadi 5/5.
+
+**Yang berubah dari kesimpulannya:** semula rata-ratanya dua kali median, tanda ada satu temuan yang sangat terlambat. Sekarang keduanya lebih dekat.
+
+**Median tidak melihat perbaikan itu sama sekali**, padahal yang diperbaiki adalah celah Critical. Karena itu laporkan keduanya, dan sebut satu per satu yang melewati SLA. Celah Critical yang terbuka 44 hari tidak boleh tersembunyi di balik median yang bagus.`
+    },
+    {
+      petunjuk: 'Hanya mesin milikmu, di jaringan Host-Only. Isi EPSS dan KEV dari situs resminya pada hari itu.',
+      jawab: `**Langkahnya:**
+
+1. Pindai mesin labnya: \`nmap -sV --script vuln 192.168.56.101\`
+2. Catat nomor CVE yang muncul. Buang yang hanya menebak dari nomor versi dan belum diperiksa
+3. Cari EPSS di first.org dan KEV di cisa.gov, lalu **catat tanggalnya**
+4. Urutkan dengan \`tingkat()\` dari contoh kode`,
+      bahasa: 'python',
+      kode: `# contoh isian; angkanya karangan, ganti dengan temuan dan nilai pada hari kamu memeriksa
+temuan = [("layanan berkas, versi sangat lama", 9.8, .93, True), ("server web, modul usang", 7.5, .21, False), ("SSH, algoritma lemah", 5.3, .02, False)]
+menghadap_internet = False
+tingkat = lambda c, e, kev: 1 if kev else 2 if e >= .10 or (c >= 9 and menghadap_internet) else 3 if c >= 7 else 4
+for n, c, e, k in sorted(temuan, key=lambda t: (tingkat(*t[1:]), -t[2])):
+    print(f"tingkat {tingkat(c, e, k)}  {n}")`,
+      keluaran: `tingkat 1  layanan berkas, versi sangat lama
+tingkat 2  server web, modul usang
+tingkat 4  SSH, algoritma lemah`,
+      catatan: `**Yang sering ditemukan di mesin latihan:** hampir semuanya tingkat 1, karena mesinnya memang dibuat rentan. Itu wajar, dan bukan gambaran jaringan sungguhan.
+
+**Jangan memindai mesin yang bukan milikmu**, termasuk jaringan kampus. Pemindaian kerentanan mengirim permintaan yang bisa membuat layanan berhenti.`
+    }
   ]
 });
 
@@ -5836,6 +7167,131 @@ Menulis "pintu yang dijaga satpam itu kosong" di laporan adalah kesalahan, karen
     'Sebutkan empat fase NIST SP 800-115 dan tujuh bagian PTES, lalu tunjukkan bagian PTES yang tidak punya padanan langsung.',
     'Di lab Host-Only, jalankan nmap -sS dan nmap -sT ke mesin target. Bandingkan hasil dan jejaknya di log target.',
     'Cari subdomain sebuah domain milikmu sendiri di crt.sh. Adakah subdomain yang tidak kamu sangka tercatat?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa, kapan, sejauh mana, siapa yang ditelepon kalau ada yang rusak?',
+      jawab: `**Isi minimal Rules of Engagement:**
+
+1. **Ruang lingkup:** alamat IP, domain, dan aplikasi yang boleh diuji
+2. **Yang dikecualikan:** misalnya router produksi, dan layanan milik pihak ketiga
+3. **Waktu:** tanggal dan jam pengujian
+4. **Cara yang dilarang:** biasanya DoS dan rekayasa sosial, kecuali disebut
+5. **Kontak darurat** di kedua pihak, yang bisa dihubungi selama pengujian
+6. **Penanganan data:** apa yang dilakukan kalau menemukan data pribadi, dan kapan salinannya dihapus
+7. **Tanda tangan** pihak yang memang berwenang memberi izin
+
+**Nomor 7 paling sering keliru.** Izin dari teman yang mengelola situsnya belum cukup kalau peladennya milik penyedia hosting. Tanpa izin yang sah, pengujian yang sama persis menjadi pelanggaran hukum.`
+    },
+    {
+      petunjuk: 'Apakah ada paket yang sampai ke mesin target?',
+      jawab: `| Kegiatan | Jenis | Alasannya |
+|---|---|---|
+| Mencari di crt.sh | **pasif** | yang disentuh log sertifikat, bukan target |
+| Traceroute ke server target | **aktif** | paketnya sampai ke target dan perangkat di depannya |
+| Membaca lowongan kerja target | **pasif**, selama dibaca di situs lowongan | tidak ada yang dikirim ke target |
+| Brute-force direktori dengan gobuster | **aktif** | ribuan permintaan ke peladen web, dan terlihat jelas di log |
+
+**Yang di tengah-tengah:** membuka situs target dengan peramban. Secara teknis itu aktif, tetapi tidak bisa dibedakan dari pengunjung biasa.
+
+Lowongan kerja ternyata sangat banyak bicara. "Dicari admin yang menguasai FortiGate dan Oracle 12c" memberi tahu dua produk sekaligus versinya.`
+    },
+    {
+      petunjuk: 'Yang satu mendapat jawaban "tidak ada". Yang lain tidak mendapat jawaban.',
+      jawab: `- **closed:** targetnya **menjawab** dengan RST. Portnya terjangkau, dan tidak ada layanan di sana.
+- **filtered:** **tidak ada jawaban**, atau ditolak firewall. Nmap tidak tahu apakah di baliknya ada layanan.
+
+**Kenapa tidak boleh ditulis sama:** "closed" adalah pernyataan tentang target. "Filtered" adalah pernyataan tentang **keterbatasan pengujian**.
+
+Kalau laporanmu berkata port 445 tertutup, padahal yang benar terblokir dari tempatmu menguji, pembacanya mengira layanan itu tidak ada. Bisa jadi layanannya hidup, dan terbuka lebar bagi siapa pun di jaringan dalam.
+
+**Kalimat yang benar:** "Dari jaringan tamu, port 445 terblokir. Statusnya dari jaringan dalam **belum diuji**."`
+    },
+    {
+      petunjuk: 'Apa jawaban host terhadap paket ACK yang tidak dikenalnya, pada port yang terbuka dan pada port yang tertutup?',
+      jawab: `Paket ACK berarti "aku melanjutkan percakapan kita". Host yang tidak merasa punya percakapan itu menjawab **RST**, dan jawabannya **sama** untuk port yang terbuka maupun yang tertutup. Jadi dari jawabannya tidak bisa diketahui mana yang terbuka.
+
+| Jawaban | Status |
+|---|---|
+| RST | **unfiltered**: paketnya sampai |
+| tidak ada, atau ICMP ditolak | **filtered** |
+
+**Gunanya memetakan firewall**, bukan mencari layanan. Bandingkan dengan SYN scan:
+
+- SYN \`filtered\` dan ACK \`unfiltered\` → firewallnya sederhana, hanya memblokir sambungan baru
+- keduanya \`filtered\` → firewallnya **stateful**, dan tahu bahwa ACK itu tidak punya percakapan`
+    },
+    {
+      petunjuk: '/27 berisi 32 alamat: dari .32 sampai .63.',
+      bahasa: 'python',
+      kode: `from ipaddress import ip_address, ip_network
+lingkup = [ip_network("10.10.0.0/24"), ip_network("192.0.2.32/27")]
+kecuali = {ip_address("10.10.0.1")}
+print("192.0.2.32/27 =", lingkup[1][0], "sampai", lingkup[1][-1])
+for s in ("10.10.0.5", "10.10.0.1", "192.0.2.20", "192.0.2.40", "198.51.100.7"):
+    ip = ip_address(s)
+    print(f"{s:<14}", "DILARANG" if ip in kecuali else "boleh" if any(ip in n for n in lingkup) else "di luar lingkup")`,
+      keluaran: `192.0.2.32/27 = 192.0.2.32 sampai 192.0.2.63
+10.10.0.5      boleh
+10.10.0.1      DILARANG
+192.0.2.20     di luar lingkup
+192.0.2.40     boleh
+198.51.100.7   di luar lingkup`,
+      catatan: `Yang boleh sekarang **10.10.0.5** dan **192.0.2.40**. Sebaliknya, 192.0.2.20 yang tadinya boleh menjadi di luar lingkup.
+
+**Salah ketik satu angka di awalan** menukar dua mesin itu, dan salah satunya mungkin milik orang lain. Karena itu ruang lingkup diperiksa oleh program sebelum pemindaian dimulai, bukan dengan mata.`
+    },
+    {
+      petunjuk: 'NIST: rencana, temukan, serang, laporkan. PTES memecahnya menjadi tujuh.',
+      jawab: `**NIST SP 800-115:** Planning, Discovery, Attack, Reporting.
+
+| PTES | Padanannya di NIST |
+|---|---|
+| Pre-engagement Interactions | Planning |
+| Intelligence Gathering | Discovery |
+| **Threat Modeling** | **tidak ada padanan langsung** |
+| Vulnerability Analysis | Discovery |
+| Exploitation | Attack |
+| Post Exploitation | Attack |
+| Reporting | Reporting |
+
+**Threat Modeling** bertanya "siapa yang akan menyerang organisasi ini, dan apa yang diincarnya?". Tanpa itu, penguji cenderung mengejar celah yang menarik secara teknis, padahal yang penting bagi organisasinya mungkin data yang ada di tempat lain.
+
+Di NIST, pertanyaan itu sebagian terjawab di Planning, saat tujuannya ditetapkan. Hanya saja tidak menjadi langkah tersendiri.`
+    },
+    {
+      petunjuk: 'Yang satu menyelesaikan jabat tangan, yang lain tidak. Log mana yang mencatat masing-masing?',
+      jawab: `| | \`nmap -sS\` | \`nmap -sT\` |
+|---|---|---|
+| Nama | SYN scan, setengah terbuka | connect scan |
+| Hak yang dibutuhkan | root atau administrator | pengguna biasa |
+| Pada port terbuka | SYN, SYN/ACK, lalu **RST** | SYN, SYN/ACK, **ACK**, lalu ditutup |
+| Daftar port yang ditemukan | sama | sama |
+| Log aplikasi (SSH, web) | biasanya **tidak ada** jejak | **ada**: sambungan masuk yang langsung putus |
+| Log firewall atau IDS | ada | ada |
+
+**Cara melihatnya sendiri** di mesin target: \`sudo tail -f /var/log/auth.log\` untuk SSH, dan \`sudo tcpdump -n host <alamat penyerang>\` untuk paketnya.
+
+**SYN scan sering disebut "siluman".** Itu hanya benar bagi aplikasinya, yang tidak pernah diberi tahu sistem operasi. Bagi IDS, ribuan SYN ke port yang berbeda justru sangat mencolok.`
+    },
+    {
+      petunjuk: `Buka crt.sh, isi \`%.namadomainmu\`. Kalau belum punya domain, amati domain proyek sumber terbuka yang memang terbuka.`,
+      jawab: `**Yang biasanya mengejutkan:**
+
+- \`uji.\`, \`staging.\`, atau \`lama.\` yang peladennya sudah lupa dimatikan
+- nama layanan dalam, misalnya \`jenkins.\` atau \`phpmyadmin.\`, karena sertifikatnya dibuat otomatis
+- nama proyek yang belum diumumkan
+
+**Kenapa semuanya tercatat:** peramban besar menolak sertifikat yang tidak tercatat di log publik, jadi otoritas sertifikat mencatat semuanya. Log itu hanya bisa ditambah.
+
+**Yang dilakukan setelahnya:**
+
+1. Untuk setiap nama, periksa apakah masih hidup dan masih dibutuhkan
+2. Matikan yang tidak. **Menghapus catatannya tidak mungkin**, dan tidak perlu
+3. Untuk nama yang harus rahasia, pakai sertifikat wildcard (\`*.contoh.id\`) atau otoritas sertifikat dalam
+
+Log yang sama juga berguna untuk bertahan: berlangganan peringatan kalau ada yang menerbitkan sertifikat atas nama domainmu.`
+    }
   ]
 });
 
@@ -6220,6 +7676,161 @@ Catatan auditnya cocok dengan A02:2025 Security Misconfiguration, kategori yang 
     'Kenapa daftar argumen tanpa shell membuat "halo & echo TERSISIP" diperlakukan sebagai data biasa?',
     'Di DVWA level Low, temukan satu IDOR atau command injection, lalu jelaskan perbaikannya dalam kode.',
     'Ambil laporan tugas lamamu yang memakai OWASP 2021, lalu petakan setiap temuannya ke edisi 2025.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dari kendali akses sampai penanganan keadaan tidak biasa. Cocokkan dengan keluaran contoh kode.',
+      jawab: `1. Broken Access Control
+2. Security Misconfiguration
+3. Software Supply Chain Failures
+4. Cryptographic Failures
+5. Injection
+6. Insecure Design
+7. Authentication Failures
+8. Software or Data Integrity Failures
+9. Security Logging and Alerting Failures
+10. Mishandling of Exceptional Conditions
+
+**Cara mengingatnya:** tiga teratas tentang **siapa boleh apa, bagaimana dipasang, dan dari mana bahannya**. Ketiganya sulit ditemukan dengan membaca satu baris kode, karena yang salah adalah pemeriksaan yang **tidak ada**, pengaturan, atau bahan dari luar.`
+    },
+    {
+      petunjuk: `Pakai kamus \`KE_2025\` di contoh kode.`,
+      jawab: `| Edisi 2021 | Edisi 2025 |
+|---|---|
+| A05 Security Misconfiguration | **A02** Security Misconfiguration |
+| A02 Cryptographic Failures | **A04** Cryptographic Failures |
+| A10 Server-Side Request Forgery | **A01** Broken Access Control |
+
+**Jebakannya:** A02 ada di kedua edisi dan artinya berbeda. "Temuan A02" tanpa tahun tidak bisa dipahami. Selalu tulis tahunnya, misalnya \`A02:2025\`.
+
+Naiknya sebuah kategori tidak berarti yang lain menjadi aman. Injection turun ke nomor 5 karena kerangka kerja modern sudah banyak mencegahnya, bukan karena akibatnya mengecil.`
+    },
+    {
+      petunjuk: 'Dalam SSRF, siapa yang sebenarnya mengakses alamat dalam itu? Apakah peminta punya hak ke sana?',
+      jawab: `Pada SSRF, pengguna meminta peladen mengambil sebuah alamat, dan peladen menurut. Alamat itu, misalnya panel admin di \`localhost\`, **tidak boleh** dijangkau pengguna. Peladenlah yang boleh.
+
+Jadi pengguna mendapat akses yang bukan haknya, dengan **meminjam tangan** peladen. Itu persis definisi kendali akses yang rusak: tidak ada yang memeriksa apakah **peminta ini** berhak atas **sumber itu**.
+
+**Bandingkan dengan IDOR:**
+
+| | IDOR | SSRF |
+|---|---|---|
+| Yang diganti | nomor data | alamat tujuan |
+| Yang tidak diperiksa | pemilik datanya | siapa yang boleh ke alamat itu |
+
+Bentuknya sama, dan yang berbeda hanya apa yang dituju. Karena itu keduanya kini berada di satu kategori.`
+    },
+    {
+      petunjuk: 'Alamat IP bisa ditulis dalam heksa, dalam oktal, dengan bagian yang dihilangkan, atau dibungkus IPv6.',
+      bahasa: 'python',
+      kode: `from urllib.parse import urlsplit
+BLOKIR = {"127.0.0.1", "localhost", "169.254.169.254"}
+IZIN = {"api.mitra.example"}
+for u in ("http://127.1/admin", "http://0x7f000001/admin", "http://[::ffff:127.0.0.1]/admin", "https://api.mitra.example@127.0.0.1/", "https://api.mitra.example/kurs"):
+    h = urlsplit(u).hostname
+    print(f"{u:<40} blokir: {'tolak' if h in BLOKIR else 'lolos':<6} izin: {'izinkan' if h in IZIN and u.startswith('https://') else 'tolak'}")`,
+      keluaran: `http://127.1/admin                       blokir: lolos  izin: tolak
+http://0x7f000001/admin                  blokir: lolos  izin: tolak
+http://[::ffff:127.0.0.1]/admin          blokir: lolos  izin: tolak
+https://api.mitra.example@127.0.0.1/     blokir: tolak  izin: tolak
+https://api.mitra.example/kurs           blokir: lolos  izin: izinkan`,
+      catatan: `Tiga yang pertama lolos dari daftar blokir. Banyak pustaka dan sistem operasi menerjemahkannya menjadi 127.0.0.1. **Daftar izin menolak semuanya**, tanpa harus tahu bentuk-bentuk itu ada.
+
+Baris keempat menarik: terlihat seperti alamat mitra, padahal bagian sebelum \`@\` adalah nama pengguna. \`urlsplit\` membacanya dengan benar. Pemeriksaan dengan \`"api.mitra.example" in url\` akan tertipu.
+
+**Daftar izin masih punya satu celah:** nama yang diizinkan bisa diarahkan ke alamat dalam lewat DNS. Karena itu alamat hasil resolusinya juga diperiksa, dan pengalihan (*redirect*) tidak diikuti begitu saja.`
+    },
+    {
+      petunjuk: `Ganti \`return True\` di \`except\`, lalu catat siapa, apa, dan kenapa.`,
+      bahasa: 'python',
+      kode: `import logging, sys
+logging.basicConfig(stream=sys.stdout, format="%(levelname)s %(message)s")
+PERAN = {"dosen": "admin", "mhs_a": "mahasiswa"}
+
+def boleh_hapus(pengguna):
+    try:
+        return PERAN[pengguna] == "admin"
+    except KeyError:
+        logging.warning("hapus ditolak: peran tidak ditemukan, pengguna=%r", pengguna)
+    except Exception:
+        logging.exception("hapus ditolak: galat saat memeriksa peran, pengguna=%r", pengguna)
+    return False
+
+for p in ("dosen", "mhs_a", "akun_hantu"):
+    print(p, boleh_hapus(p))`,
+      keluaran: `dosen True
+mhs_a False
+WARNING hapus ditolak: peran tidak ditemukan, pengguna='akun_hantu'
+akun_hantu False`,
+      catatan: `**Yang penting:** \`return False\` ada di **akhir**, di luar semua \`except\`. Jalan apa pun yang tidak dikenal berakhir di penolakan, termasuk galat yang belum terpikirkan.
+
+Jawaban untuk penggunanya cukup "tidak diizinkan". Rincian galatnya hanya masuk ke log, karena pesan galat yang lengkap memberi petunjuk kepada penyerang.`
+    },
+    {
+      petunjuk: 'Siapa yang memecah kalimat perintah menjadi kata dan operator?',
+      jawab: `Tanda \`&\` hanya berarti "jalankan perintah berikutnya" bagi **shell**. Shell-lah yang membaca satu string panjang, lalu memotongnya menjadi kata dan operator.
+
+Dengan daftar argumen, tidak ada shell di antaranya. Sistem operasi langsung menerima program \`echo\` dan satu argumen yang isinya \`halo & echo TERSISIP\`. Tidak ada yang memotong, jadi tidak ada yang menganggap \`&\` istimewa.`,
+      bahasa: 'python',
+      kode: `import subprocess, sys
+masukan = "halo & echo TERSISIP"
+# program kecil ini mencetak argumen yang diterimanya
+hasil = subprocess.run([sys.executable, "-I", "-c", "import sys; print(sys.argv[1:])", masukan], capture_output=True, text=True)
+print("argumen yang diterima:", hasil.stdout.strip())`,
+      keluaran: `argumen yang diterima: ['halo & echo TERSISIP']`,
+      catatan: `**Itu prinsip yang sama dengan kueri berparameter:** perintah dan data dikirim terpisah, sehingga data tidak pernah bisa berubah menjadi perintah.
+
+**Yang masih harus dijaga:** masukan yang diawali \`-\` bisa dibaca programnya sebagai opsi. Tambahkan \`--\` sebelum masukan pengguna, kalau programnya mendukung.`
+    },
+    {
+      petunjuk: 'Hanya di DVWA milikmu, di jaringan Host-Only. Setelah ketemu, tulis perbaikannya, bukan hanya buktinya.',
+      jawab: `**Contoh: Command Injection di level Low.** Formulirnya menjalankan \`ping\` dengan masukan yang ditempel langsung. Masukan \`127.0.0.1 && whoami\` menampilkan nama pengguna peladennya, di bawah hasil ping.
+
+**Sebabnya:** \`shell_exec('ping -c 4 ' . $target)\`.
+
+**Perbaikannya: terima alamat IP, dan tolak yang lain.**`,
+      bahasa: 'php',
+      kode: `<?php
+function perintah_ping(string $target): ?array {
+    $ip = filter_var(trim($target), FILTER_VALIDATE_IP);
+    return $ip === false ? null : ['ping', '-c', '4', $ip];   // daftar argumen untuk proc_open()
+}
+foreach (['192.168.56.10', '127.0.0.1 && whoami', '127.0.0.1; ls', '::1', '-f 127.0.0.1'] as $t) {
+    $p = perintah_ping($t);
+    echo str_pad($t, 22), $p ? 'jalankan: ' . implode(' | ', $p) : 'tolak', "\\n";
+}`,
+      keluaran: `192.168.56.10         jalankan: ping | -c | 4 | 192.168.56.10
+127.0.0.1 && whoami   tolak
+127.0.0.1; ls         tolak
+::1                   jalankan: ping | -c | 4 | ::1
+-f 127.0.0.1          tolak`,
+      catatan: `**Dua lapis:** masukannya harus berbentuk alamat IP, dan perintahnya dikirim sebagai daftar argumen ke \`proc_open()\`, sehingga shell tidak pernah terlibat.
+
+Menghapus karakter \`;\` dan \`&&\` saja, seperti di level Medium, tidak cukup. Masih ada \`|\`, baris baru, dan \`$( )\`.
+
+Setelah diperbaiki, coba lagi serangan yang sama, dan masukkan kedua hasilnya ke laporan.`
+    },
+    {
+      petunjuk: 'Buat tabel tiga kolom: temuan, kategori 2021, kategori 2025.',
+      bahasa: 'python',
+      kode: `KE_2025 = {"A01": "A01", "A02": "A04", "A03": "A05", "A04": "A06", "A05": "A02", "A06": "A03", "A07": "A07", "A08": "A08", "A09": "A09", "A10": "A01"}
+temuan = [("suntikan SQL di halaman masuk", "A03"), ("XSS di kolom komentar", "A03"), ("sandi disimpan dengan MD5", "A02"),
+          ("pesan galat menampilkan jalur berkas", "A05"), ("PHP versi yang sudah tidak didukung", "A06"), ("tidak ada batas percobaan masuk", "A07")]
+for t, k in temuan:
+    print(f"{t:<38}{k}:2021 -> {KE_2025[k]}:2025")`,
+      keluaran: `suntikan SQL di halaman masuk         A03:2021 -> A05:2025
+XSS di kolom komentar                 A03:2021 -> A05:2025
+sandi disimpan dengan MD5             A02:2021 -> A04:2025
+pesan galat menampilkan jalur berkas  A05:2021 -> A02:2025
+PHP versi yang sudah tidak didukung   A06:2021 -> A03:2025
+tidak ada batas percobaan masuk       A07:2021 -> A07:2025`,
+      catatan: `**Yang perlu dilihat ulang, bukan sekadar diganti nomornya:**
+
+- **"Pesan galat menampilkan jalur berkas"** dulu masuk A05. Di 2025 ada kategori baru, **A10 Mishandling of Exceptional Conditions**. Kalau penyebabnya galat yang tidak ditangani, kategori itu lebih tepat daripada A02.
+- **"PHP versi lama"** sekarang berada di bawah rantai pasok, yang lebih luas. Tambahkan pertanyaan: dari mana paketnya diunduh, dan siapa yang memeriksanya?
+
+Kamusnya hanya memetakan nomor. Yang menentukan kategorinya tetap **penyebab** temuannya.`
+    }
   ]
 });
 
@@ -6502,6 +8113,101 @@ Jawabannya ada di log lain: log peladen web menunjukkan ukuran balasannya, dan l
     'Kelompokkan: program bajakan yang mencuri kata sandi, program yang menyebar lewat celah jaringan, dokumen berisi makro.',
     'Rancang cadangan 3-2-1 untuk data skripsimu dengan biaya paling kecil.',
     'Apa yang berubah untuk pegawai kalau kantor pindah dari VPN ke zero trust?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga zona: internet, DMZ untuk web, dan jaringan dalam. Yang khusus di atas, "tolak semua" di bawah.',
+      bahasa: 'python',
+      kode: `aturan = [  # asal, tujuan, port, putusan
+    ("internet", "web", 443, "izinkan"),
+    ("web", "basisdata", 3306, "izinkan"),
+    ("kasir", "web", 443, "izinkan"),
+    ("kantor", "web", 22, "izinkan"),
+    ("kasir", "internet", 443, "tolak"),          # kasir tidak perlu berselancar
+    ("*", "*", "*", "tolak"),
+]
+def putusan(a, t, p):
+    for i, (x, y, z, hasil) in enumerate(aturan, 1):
+        if x in (a, "*") and y in (t, "*") and z in (p, "*"):
+            return f"{hasil} (aturan {i})"
+for uji in (("internet", "web", 443), ("internet", "basisdata", 3306), ("web", "basisdata", 3306), ("kasir", "basisdata", 3306), ("web", "kasir", 445)):
+    print(f"{uji[0]:>9} -> {uji[1]:<10}{uji[2]:<6}{putusan(*uji)}")`,
+      keluaran: ` internet -> web       443   izinkan (aturan 1)
+ internet -> basisdata 3306  tolak (aturan 6)
+      web -> basisdata 3306  izinkan (aturan 2)
+    kasir -> basisdata 3306  tolak (aturan 6)
+      web -> kasir     445   tolak (aturan 6)`,
+      catatan: `**Yang paling penting ada di baris keempat:** kasir **tidak** boleh langsung ke basis data. Komputer kasir ada di tempat umum dan dipakai banyak orang. Ia hanya bicara dengan aplikasi web, dan aplikasi itulah yang memeriksa haknya.
+
+Aturan 5 sebenarnya sudah tercakup aturan 6. Ia ditulis supaya alasannya terbaca, dan supaya tidak ada yang menambah "izinkan kasir ke internet" tanpa berpikir.
+
+Balasannya tidak perlu aturan sendiri kalau firewallnya **stateful**.`
+    },
+    {
+      petunjuk: 'Satu kejadian biasa tidak mencurigakan. Kejadian apa yang mencurigakan kalau terjadi berurutan?',
+      jawab: `**Skenario 1: nilai diubah dari akun yang dicuri.** Gagal masuk minimal 5 kali, **lalu** berhasil dari alamat yang belum pernah dipakai akun itu, **lalu** mengubah nilai dalam 30 menit.
+
+**Skenario 2: data diambil pelan-pelan.** Satu akun membuka lebih dari 200 profil mahasiswa yang berbeda dalam sehari, padahal biasanya di bawah 20.`,
+      bahasa: 'python',
+      kode: `kejadian = [(1, "dosen_x", "gagal"), (1, "dosen_x", "gagal"), (2, "dosen_x", "gagal"), (2, "dosen_x", "gagal"), (3, "dosen_x", "gagal"),
+            (4, "dosen_x", "masuk_alamat_baru"), (9, "dosen_x", "ubah_nilai"),
+            (5, "dosen_y", "gagal"), (6, "dosen_y", "masuk"), (8, "dosen_y", "ubah_nilai")]
+def skenario1(log):
+    for akun in sorted({a for _, a, _ in log}):
+        milik = sorted((m, j) for m, a, j in log if a == akun)
+        masuk = [m for m, j in milik if j == "masuk_alamat_baru"]
+        for m in masuk:
+            gagal = sum(j == "gagal" and m - 10 <= t <= m for t, j in milik)
+            if gagal >= 5 and any(j == "ubah_nilai" and m <= t <= m + 30 for t, j in milik):
+                yield f"TINGGI {akun}: {gagal} kali gagal, masuk dari alamat baru, lalu mengubah nilai"
+print(*skenario1(kejadian), sep="\\n")`,
+      keluaran: 'TINGGI dosen_x: 5 kali gagal, masuk dari alamat baru, lalu mengubah nilai',
+      catatan: `\`dosen_y\` salah ketik sekali lalu mengubah nilai, dan tidak menimbulkan peringatan. Kalau setiap perubahan nilai diberi peringatan, tidak ada yang akan membacanya.
+
+**Tindakannya ditulis di muka:** hentikan sesinya, telepon pemilik akunnya, dan tahan perubahan nilainya sampai dijawab.`
+    },
+    {
+      petunjuk: 'Lihat cara masuk dan cara menyebarnya.',
+      jawab: `| Program | Jenis | Alasannya |
+|---|---|---|
+| Program bajakan yang mencuri kata sandi | **trojan**, dengan muatan spyware | menyamar sebagai program yang diinginkan, dan pengguna memasangnya sendiri |
+| Menyebar lewat celah jaringan | **worm** | menyebar tanpa ada yang mengklik apa pun |
+| Dokumen berisi makro | **trojan** atau **virus makro** | trojan kalau hanya menyamar. Virus kalau makronya menyalin diri ke dokumen lain |
+
+**Satu program bisa masuk beberapa golongan.** Golongannya menjawab pertanyaan yang berbeda: trojan dan worm tentang **cara masuk**, sedangkan spyware dan ransomware tentang **apa yang dilakukannya** setelah di dalam.
+
+**Yang menahan masing-masing juga berbeda.** Worm ditahan pembaruan dan pemisahan jaringan. Trojan ditahan dengan tidak memasang dari sumber sembarangan. Makro ditahan dengan mematikannya untuk berkas dari internet.`
+    },
+    {
+      petunjuk: 'Tiga salinan, dua jenis media, satu di tempat lain. Yang mana yang tidak terus-menerus tersambung?',
+      jawab: `| Salinan | Media | Tempat | Biaya |
+|---|---|---|---|
+| 1. Berkas kerja | SSD laptop | bersamamu | Rp0 |
+| 2. Awan dengan riwayat versi, atau repositori Git **privat** | awan | tempat lain | Rp0 |
+| 3. Diska lepas 32 GB, setiap Minggu malam, lalu **dicabut** | flash | laci kamar | sekitar Rp60.000 sekali |
+
+**Kenapa nomor 3 harus dicabut:** ransomware mengenkripsi semua yang terlihat dari laptopmu. Folder awan yang disinkronkan otomatis juga ikut terisi versi rusaknya, dan yang menyelamatkannya hanya riwayat versi.
+
+**Yang paling sering dilupakan: mencoba memulihkannya.** Sebulan sekali, buka satu berkas dari diska itu di komputer lain. Cadangan yang belum pernah dibuka baru berupa harapan.
+
+**Yang ikut dicadangkan:** data mentah, kode, dan daftar pustakanya. Naskah yang selamat tanpa datanya tidak bisa dipertahankan di sidang.`
+    },
+    {
+      petunjuk: 'Di VPN, pemeriksaan terjadi sekali di pintu. Di zero trust, terjadi di mana?',
+      jawab: `| | VPN | Zero trust |
+|---|---|---|
+| Memulai kerja | nyalakan VPN, tunggu tersambung | buka aplikasinya langsung |
+| Yang terlihat setelah masuk | seluruh jaringan kantor | hanya aplikasi yang menjadi haknya |
+| Yang diperiksa | sandi, sekali di awal | identitas, keadaan perangkat, dan lokasi, **setiap kali** |
+| Laptop yang belum diperbarui | tetap bisa masuk | diminta memperbarui dulu |
+| Kalau akunnya dicuri | penyerang masuk ke jaringan | penyerang masuk ke beberapa aplikasi |
+
+**Yang terasa lebih enak:** tidak ada VPN yang putus di tengah rapat, dan bekerja dari kafe sama saja dengan dari kantor.
+
+**Yang terasa lebih merepotkan:** sesekali diminta membuktikan diri lagi, dan laptop pribadi yang tidak terdaftar mungkin ditolak.
+
+Pindahnya biasanya bertahap, satu aplikasi demi satu. VPN tetap menyala untuk sistem lama yang belum bisa memeriksa identitas sendiri.`
+    }
   ]
 });
 
@@ -6741,5 +8447,96 @@ Kalian tidak mengerti bahasa satu sama lain, jadi percaya sepenuhnya pada penerj
     'Petakan ke taktik dan teknik ATT&CK: surel berisi lampiran jahat, 500 percobaan login, dan berkas yang tiba-tiba terenkripsi.',
     'Apa yang dilindungi HSTS dan apa yang tidak?',
     'Buat tabel cakupan untuk lima aturan IDS yang pernah kamu tulis. Teknik apa yang belum tertutup?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang mengaku sebagai gerbang? Lalu ikuti satu permintaan HTTPS sampai peramban menerima sertifikat.',
+      jawab: `1. Korban bertanya ke jaringan: "siapa pemilik 10.0.0.1 (gerbang)?"
+2. Penyerang terus-menerus menjawab "aku", dengan alamat MAC-nya. ARP tidak memeriksa kebenarannya
+3. Tabel ARP korban sekarang salah. Paket yang seharusnya ke gerbang sampai ke penyerang
+4. Penyerang melakukan hal yang sama kepada gerbang, supaya balasannya juga lewat dirinya
+5. Penyerang meneruskan semuanya, sehingga internet korban tetap terasa normal
+6. Korban membuka \`https://bank.example\`. Penyerang berada di tengah, dan **harus menunjukkan sertifikat** untuk nama itu
+7. **Di sinilah TLS menghentikannya.** Penyerang tidak punya sertifikat yang ditandatangani otoritas tepercaya untuk nama bank itu. Peramban menampilkan peringatan dan berhenti
+
+**Pilihan penyerang yang tersisa** hanya meneruskan paketnya tanpa bisa membacanya. Ia masih tahu korban berhubungan dengan alamat mana, tetapi tidak tahu isinya.
+
+ARP spoofing-nya sendiri tetap berhasil. TLS tidak mencegah orang duduk di tengah. Ia membuat duduk di tengah tidak berguna.`
+    },
+    {
+      petunjuk: 'Ada penyebab yang tidak jahat, dan ada yang jahat. Dari peringatannya saja, bisakah kamu membedakannya?',
+      jawab: `**Dua penyebab yang mungkin:**
+
+1. **Halaman masuk Wi-Fi** (*captive portal*) membelokkan permintaanmu ke halamannya sendiri sebelum kamu diberi internet
+2. **Ada yang menyadap**, dan menyodorkan sertifikat buatannya
+
+Penyebab ketiga yang sering: jam di laptopmu salah, sehingga semua sertifikat terlihat belum atau sudah tidak berlaku.
+
+**Yang harus dilakukan:**
+
+- **Jangan menekan "lanjutkan".** Dari peringatannya, kamu tidak bisa membedakan nomor 1 dan 2
+- Buka alamat HTTP biasa yang memang tidak rahasia, misalnya \`http://neverssl.com\`, untuk memunculkan halaman masuknya
+- Setelah masuk, coba lagi. Kalau peringatannya hilang, itu nomor 1
+- Kalau masih muncul, pakai data seluler, dan jangan masuk ke akun apa pun di Wi-Fi itu`
+    },
+    {
+      petunjuk: 'Tanyakan dua hal: apa tujuannya (taktik), dan bagaimana caranya (teknik)?',
+      jawab: `| Kejadian | Taktik | Teknik |
+|---|---|---|
+| Surel berisi lampiran jahat | Initial Access (TA0001) | Phishing, lampiran (T1566.001) |
+| 500 percobaan masuk | Credential Access (TA0006) | Brute Force (T1110) |
+| Berkas tiba-tiba terenkripsi | Impact (TA0040) | Data Encrypted for Impact (T1486) |
+
+**Rincian yang mengubah subtekniknya:** 500 percobaan ke **satu** akun adalah *password guessing* (T1110.001). Satu sandi dicoba ke 500 akun adalah *password spraying* (T1110.003), dan pembatas per akun tidak melihatnya.
+
+**Yang hilang di antara baris kedua dan ketiga** justru yang paling menarik. Dari masuk sampai mengenkripsi, penyerangnya pasti melakukan beberapa hal lain, misalnya mencari berkas dan mematikan cadangan. Kalau hanya ketiga kejadian itu yang terlihat di log, sebagian perbuatannya tidak terekam.`
+    },
+    {
+      petunjuk: 'HSTS adalah pesan dari situs kepada peramban. Kapan pesan itu pertama kali sampai?',
+      jawab: `**Yang dilindungi:**
+
+- Penurunan ke HTTP. Peramban mengubah \`http://\` menjadi \`https://\` sendiri, sebelum mengirim apa pun
+- Pengguna yang menekan "lanjutkan saja". Untuk situs dengan HSTS, tombol itu tidak ditampilkan
+
+**Yang tidak dilindungi:**
+
+- **Kunjungan pertama**, sebelum peramban pernah menerima pesannya, kecuali situsnya masuk daftar *preload*
+- **Nama yang mirip.** \`bank-example.com\` milik penipu bisa punya sertifikat yang sah, bahkan HSTS-nya sendiri
+- Celah di dalam situsnya, dan malware di laptop penggunanya
+
+**Hati-hati memasangnya:** \`max-age\` yang panjang tidak bisa ditarik kembali dari peramban yang sudah menerimanya. Kalau setelah itu HTTPS-nya bermasalah, situsnya tidak bisa dibuka sama sekali. Mulai dari beberapa jam, lalu naikkan.`
+    },
+    {
+      petunjuk: 'Tulis tekniknya di sebelah setiap aturan. Berapa teknik yang berbeda?',
+      bahasa: 'python',
+      kode: `from collections import defaultdict
+aturan = [("UNION SELECT di URI", "T1190"), ("perintah shell di formulir ping", "T1190"), ("20 gagal masuk dalam semenit", "T1110"),
+          ("SYN ke banyak port", "T1046"), ("banjir SYN ke satu port", "T1499")]
+nama = {"T1190": "Exploit Public-Facing Application", "T1110": "Brute Force", "T1046": "Network Service Discovery", "T1499": "Endpoint Denial of Service",
+        "T1566": "Phishing", "T1078": "Valid Accounts", "T1557": "Adversary-in-the-Middle", "T1486": "Data Encrypted for Impact"}
+tutup = defaultdict(list)
+for a, t in aturan:
+    tutup[t].append(a)
+for t, n in nama.items():
+    print(f"{t} {n:<36}{'; '.join(tutup[t]) or '--- belum ada ---'}")`,
+      keluaran: `T1190 Exploit Public-Facing Application   UNION SELECT di URI; perintah shell di formulir ping
+T1110 Brute Force                         20 gagal masuk dalam semenit
+T1046 Network Service Discovery           SYN ke banyak port
+T1499 Endpoint Denial of Service          banjir SYN ke satu port
+T1566 Phishing                            --- belum ada ---
+T1078 Valid Accounts                      --- belum ada ---
+T1557 Adversary-in-the-Middle             --- belum ada ---
+T1486 Data Encrypted for Impact           --- belum ada ---`,
+      catatan: `**Lima aturan, empat teknik.** Dua aturan pertama menutup teknik yang sama.
+
+**Yang belum tertutup, dan kenapa:**
+
+- **Valid Accounts** paling berbahaya. Orang yang masuk dengan sandi curian terlihat seperti pengguna biasa, dan IDS jaringan tidak bisa membedakannya. Butuh log aplikasi
+- **Phishing** terjadi di surel, dan isinya terenkripsi saat melewati jaringan
+- **Adversary-in-the-Middle** lewat ARP terjadi di lapisan bawah. Yang melihatnya paling baik adalah switch-nya sendiri
+- **Data Encrypted for Impact** terjadi di dalam cakram, bukan di jaringan
+
+Keempatnya sulit dilihat dari lalu lintas web. Jadi menambah aturan keenam tidak akan menutupnya. Yang dibutuhkan adalah **sumber log yang lain**.`
+    }
   ]
 });
