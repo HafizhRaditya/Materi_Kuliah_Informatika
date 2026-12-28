@@ -211,7 +211,19 @@ Sampel bukan daftar masalah. Ia **alat ukur**, dan hasil ukurnya harus dikalikan
 
 Baris ketiga yang paling sering salah dipakai. Log sistem terasa objektif — ia dihasilkan mesin. Tetapi log yang **bisa disunting administrator** turun setara dokumen internal, karena orang yang paling mungkin ingin menghapus jejaknya justru orang yang punya wewenang menyuntingnya.
 
-Jadi sebelum memakai log sebagai bukti, auditor harus memeriksa dulu satu hal: **siapa yang bisa mengubah log ini, dan apakah perubahannya tercatat?**`,
+Jadi sebelum memakai log sebagai bukti, auditor harus memeriksa dulu satu hal: **siapa yang bisa mengubah log ini, dan apakah perubahannya tercatat?**
+
+**ISACA, CISA, dan laporan SOC**
+
+Tiga nama yang sering muncul di lowongan dan laporan audit:
+
+- **ISACA** adalah organisasi profesi yang menerbitkan COBIT
+- **CISA** adalah sertifikasi auditor sistem informasi dari ISACA
+- **Laporan SOC** dibuat auditor independen tentang pengendalian di perusahaan penyedia jasa, misalnya layanan awan
+
+SOC 1 membahas pengendalian yang berpengaruh pada laporan keuangan pelanggannya. SOC 2 membahas keamanan, ketersediaan, keutuhan pemrosesan, kerahasiaan, dan privasi.
+
+**Tipe I** menilai rancangan pengendalian pada satu tanggal. **Tipe II** menguji apakah pengendaliannya benar-benar berjalan selama beberapa bulan. Kalau vendor hanya menunjukkan Tipe I, kamu belum tahu apakah pengendaliannya dijalankan setiap hari.`,
 
   logicSyntax: [
     {

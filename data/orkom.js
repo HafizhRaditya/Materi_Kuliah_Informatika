@@ -1517,6 +1517,21 @@ Slide kuliah memberi dua contoh nyata:
 Sejumlah penelitian menganjurkan ukuran cache antara **1 KB dan 512 KB** sebagai yang lebih optimum [STA96].
 
 **Ukuran blok** juga tidak punya nilai optimum pasti. Hubungannya dengan hit ratio sangat rumit dan bergantung pada karakteristik lokalitas programnya. Ukuran antara **4 hingga 8 satuan** yang dapat dialamati dianggap cukup mendekati optimum [STA96].
+
+**Waktu akses rata-rata**
+
+Hit ratio baru berarti kalau diubah menjadi waktu:
+
+\`rata-rata = waktu hit + miss rate × hukuman miss\`
+
+Misalkan waktu hit 1 ns dan hukuman miss 100 ns.
+
+- Miss rate 5 persen: 1 + 0,05 × 100 = **6 ns**
+- Miss rate 3 persen: 1 + 0,03 × 100 = **4 ns**
+
+Hit ratio-nya hanya naik dari 95 ke 97 persen, tetapi waktunya turun sepertiga. Pada cache, dua persen terakhir justru yang paling berharga.
+
+Miss dibagi menjadi tiga: **compulsory** (pertama kali diakses), **capacity** (cache-nya tidak muat), dan **conflict** (berebut tempat yang sama).
 `,
 
   logicSyntax: [

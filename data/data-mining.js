@@ -198,6 +198,19 @@ Sifat **time-variant** yang paling membedakannya. Basis data operasional menyimp
 Proses memindahkan data ke warehouse: **Extract** (ambil dari sumber), **Transform** (bersihkan dan seragamkan), **Load** (muat ke warehouse).
 
 Tahap **Transform** yang paling berat, karena data dari sistem berbeda hampir selalu memakai format, satuan, dan penamaan yang berbeda.
+
+**CRISP-DM: kerangka yang dipakai di proyek**
+
+KDD menjelaskan tahap pengolahan datanya. **CRISP-DM** membungkusnya dengan urusan bisnis, dalam enam tahap:
+
+- **Pemahaman bisnis**: keputusan apa yang mau dibantu?
+- **Pemahaman data**: data apa yang ada, dan seberapa kotor?
+- **Persiapan data**: biasanya memakan waktu paling lama
+- **Pemodelan**: memilih dan melatih metodenya
+- **Evaluasi**: apakah hasilnya menjawab pertanyaan di tahap pertama?
+- **Penerapan**: dipakai sungguhan, lalu dipantau
+
+Panahnya **bolak-balik**. Hasil evaluasi sering mengirimmu kembali ke tahap pertama. Kerangka ini banyak dipakai di bab metodologi skripsi.
 `,
 
   logicSyntax: [
@@ -1621,6 +1634,18 @@ Karena itu dipakai juga:
 - **F1-score** — rata-rata harmonik keduanya
 
 Mana yang diutamakan bergantung akibat kesalahannya: pada deteksi penyakit, **recall** lebih penting karena melewatkan pasien sakit jauh lebih berbahaya daripada salah alarm.
+
+**ID3, C4.5, dan CART**
+
+| Algoritma | Ukuran pemisah | Cabang | Data angka |
+|---|---|---|---|
+| ID3 | information gain | sebanyak nilainya | tidak langsung |
+| C4.5 | gain ratio | sebanyak nilainya | bisa, dengan mencari ambang |
+| CART | Gini | selalu dua | bisa, dan bisa untuk regresi |
+
+Kenapa C4.5 mengganti ukurannya? Information gain menyukai fitur yang nilainya banyak. Bayangkan 10 data dengan nomor urut 1 sampai 10. Memisah dengan nomor urut membuat setiap cabang murni, jadi gain-nya paling tinggi, yaitu 1. Padahal nomor urut tidak berguna untuk data baru.
+
+**Gain ratio** membaginya dengan entropy pembagiannya sendiri: 1 / log₂ 10 = **0,30**. Fitur yang memecah terlalu halus terkena hukuman.
 `,
 
   logicSyntax: [

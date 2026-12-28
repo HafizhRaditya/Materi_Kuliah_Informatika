@@ -1424,6 +1424,16 @@ Ini menjaga gambar tidak pernah melebihi wadahnya, sambil mempertahankan perband
 **Responsif bukan cuma lebar**
 
 Yang juga perlu ikut menyesuaikan: ukuran huruf, jarak, jumlah kolom, dan **ukuran sasaran sentuh**. Tombol di ponsel sebaiknya minimal sekitar **44 x 44 piksel** supaya nyaman ditekan jari.
+
+**Aplikasi web yang bisa dipasang (PWA)**
+
+Situs biasa bisa dibuat terasa seperti aplikasi, dengan ikon di layar utama dan tetap terbuka saat luring. Yang dibutuhkan:
+
+- **Manifest**: berkas JSON berisi nama, ikon, dan warna
+- **Service worker**: skrip yang berjalan di belakang halaman. Ia bisa mencegat permintaan dan menjawabnya dari singgahan
+- **HTTPS**: wajib, kecuali di localhost
+
+Jebakan yang paling sering adalah singgahan yang tidak pernah diperbarui, sehingga pengguna terus melihat versi lama. Beri nomor versi pada singgahannya, dan hapus yang lama.
 `,
 
   logicSyntax: [

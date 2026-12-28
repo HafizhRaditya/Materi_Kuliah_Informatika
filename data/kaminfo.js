@@ -252,7 +252,21 @@ Kolom terakhir yang menentukan, dan isinya nyaris 100 persen di ketiganya. Denga
 
 Jadi pelatihan **tidak menurunkan peluang serangan berhasil**. Ia menurunkan jumlah pintu yang terbuka, dari 56 menjadi 10.
 
-Kesimpulannya bukan bahwa pelatihan tidak berguna. Kesimpulannya: **pelatihan tidak boleh menjadi kendali terakhir.** Yang menahan setelah orang klik adalah MFA, hak minimal, dan pemantauan — dan ketiganya bekerja tanpa perlu manusia mengambil keputusan yang benar pada saat sedang lelah, terburu-buru, atau sedang dijebak dengan baik.`,
+Kesimpulannya bukan bahwa pelatihan tidak berguna. Kesimpulannya: **pelatihan tidak boleh menjadi kendali terakhir.** Yang menahan setelah orang klik adalah MFA, hak minimal, dan pemantauan — dan ketiganya bekerja tanpa perlu manusia mengambil keputusan yang benar pada saat sedang lelah, terburu-buru, atau sedang dijebak dengan baik.
+
+**Rekayasa sosial**
+
+Menyerang orang sering lebih murah daripada menyerang sistemnya. Bentuk yang umum:
+
+- **Phishing**: pesan palsu yang disebar ke banyak orang
+- **Spear phishing**: pesan yang disusun khusus untuk satu orang
+- **Pretexting**: cerita karangan, misalnya mengaku petugas TI yang butuh kode verifikasi
+- **Baiting**: umpan, misalnya diska lepas yang sengaja ditinggal
+- **Tailgating**: ikut masuk di belakang orang yang membuka pintu
+
+Hampir semuanya memakai **desakan**, **wewenang**, atau **iming-iming**. Pegangannya satu: kalau diminta bertindak cepat atau rahasia, berhenti dulu, lalu hubungi pihak itu lewat jalur yang kamu cari sendiri.
+
+Pelatihan menolong, tetapi rancang juga sistemnya supaya satu klik yang salah tidak menjadi bencana. MFA yang tahan phishing dan hak akses minimal bekerja di sini.`,
 
   logicSyntax: [
     {
@@ -5926,6 +5940,19 @@ Periksa **ekstensi terakhir** dengan daftar izin, jangan percaya header \`Conten
 **Fail-open (A10)**
 
 Kode yang mengizinkan akses ketika terjadi galat disebut **gagal terbuka**. Kode keamanan harus **gagal tertutup**: kalau ragu, tolak.
+
+**Buffer overflow**
+
+Di C dan C++, menulis melewati batas array tidak dicegah. Data yang kelebihan menimpa memori di sebelahnya, termasuk alamat kembali sebuah fungsi. Akibatnya bisa program mati, bisa juga jalannya dibelokkan.
+
+Pencegahannya berlapis:
+
+- **Di kode**: jangan pakai \`gets\`. Pakai \`fgets\` dan \`snprintf\`, dan selalu bawa ukuran penyangganya
+- **Di compiler**: nilai penjaga di tumpukan (*stack canary*) yang diperiksa sebelum fungsi kembali
+- **Di sistem operasi**: memori data tidak boleh dijalankan (NX/DEP), dan letaknya diacak (ASLR)
+- **Di bahasa**: Rust, Java, dan Python memeriksa batasnya
+
+Celah ini tidak termasuk OWASP Top 10, karena daftar itu untuk aplikasi web. Tetapi ia tetap penting di sistem operasi, peramban, dan perangkat tertanam.
 `,
 
   logicSyntax: [
@@ -6608,6 +6635,8 @@ Basis pengetahuan terbuka tentang perilaku penyerang yang benar-benar pernah ter
 | Exploit Public-Facing Application | T1190 |
 | Adversary-in-the-Middle | T1557 |
 | Data Encrypted for Impact | T1486 |
+
+ARP spoofing punya subtekniknya sendiri, yaitu ARP Cache Poisoning (T1557.002).
 
 ATT&CK diperbarui berkala, dan susunan taktiknya bisa berubah. Periksa versi terbaru di situsnya sebelum mengutip.
 

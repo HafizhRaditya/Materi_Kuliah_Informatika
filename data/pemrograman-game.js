@@ -420,6 +420,19 @@ FSM terdiri dari sekumpulan keadaan, satu keadaan aktif pada satu waktu, dan atu
 **Pola State**
 
 Di bahasa berorientasi objek, setiap keadaan bisa menjadi class sendiri dengan method seperti \`masuk()\`, \`update()\`, \`render()\`, dan \`keluar()\`. Objek game hanya menyimpan referensi ke keadaan aktif. Ini pola State dari buku Design Patterns dan dibahas khusus untuk game di Game Programming Patterns.
+
+**Musuh yang berpikir**
+
+State machine cukup untuk musuh sederhana. Kalau keadaannya sudah belasan, panah di antaranya menjadi kusut. Dua alat yang biasa dipakai sesudahnya:
+
+**Pohon perilaku** (*behavior tree*) disusun dari dua simpul utama:
+
+- **Pilih** (*selector*): coba anaknya satu per satu sampai ada yang berhasil. Contoh: serang, kalau tidak bisa kejar, kalau tidak bisa patroli
+- **Urut** (*sequence*): kerjakan semuanya berurutan, dan berhenti kalau ada yang gagal. Contoh: lihat pemain, lalu bidik, lalu tembak
+
+**Mencari jalan**: di peta kotak, pakai \`A*\`. Di dunia 3D, daerah yang bisa dilalui disimpan sebagai **navmesh**, yaitu kumpulan poligon, lalu \`A*\` mencari jalan dari poligon ke poligon.
+
+Musuh yang terlalu pintar tidak menyenangkan. Beri jeda bereaksi dan sedikit kesalahan bidik.
 `,
 
   logicSyntax: [
@@ -1971,7 +1984,15 @@ Data sejenis disimpan berdekatan, sehingga cache prosesor terpakai dengan baik.
 
 Game cepat biasanya memakai **UDP**: posisi lama tidak ada gunanya dikirim ulang.
 
-**GDD** (*Game Design Document*) bukan novel. Isinya: gagasan, *core loop*, aturan, kontrol, tampilan, suara, dan batas lingkup.`,
+**GDD** (*Game Design Document*) bukan novel. Isinya: gagasan, *core loop*, aturan, kontrol, tampilan, suara, dan batas lingkup.
+
+**Parallax: kesan jauh tanpa 3D**
+
+Saat kamu naik kereta, pohon di dekat rel melesat, sedangkan gunung hampir diam. Game 2D menirunya dengan beberapa lapis latar yang bergeser dengan laju berbeda:
+
+\`geser lapis = posisi kamera × faktor\`
+
+Faktor 1 untuk tanah, 0,5 untuk pepohonan, dan 0,1 untuk gunung. Biayanya hampir tidak ada, tetapi dunianya langsung terasa dalam.`,
   logicSyntax: [
     {
       bahasa: 'python',

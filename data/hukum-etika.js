@@ -736,6 +736,15 @@ Undang-undang tidak merinci kapan hitungan 72 jam itu dimulai. Pembacaan yang am
 **Sanksi**
 
 Sanksi administratif (Pasal 57) berupa peringatan tertulis, penghentian sementara pemrosesan, penghapusan atau pemusnahan data, dan denda administratif **paling tinggi 2 persen dari pendapatan atau penerimaan tahunan**. Ada juga ketentuan pidana untuk perbuatan seperti memperoleh atau mengungkap data pribadi orang lain secara melawan hukum. Angka pidananya tidak dicantumkan di sini karena ikut disesuaikan UU 1/2026.
+
+**Sekilas GDPR**
+
+**GDPR** adalah aturan pelindungan data Uni Eropa, berlaku sejak 25 Mei 2018. Banyak gagasan di UU PDP mirip dengannya, seperti pembagian pengendali dan prosesor, serta hak untuk menghapus.
+
+Kenapa pengembang di Indonesia perlu tahu? GDPR juga berlaku bagi organisasi di luar Uni Eropa yang **menawarkan barang atau jasa** kepada orang di sana, atau memantau perilaku mereka.
+
+- Pelanggaran data dilaporkan ke otoritas pengawas dalam **72 jam** sejak diketahui, kecuali kecil kemungkinannya menimbulkan risiko
+- Denda tertingginya **20 juta euro atau 4 persen** pendapatan tahunan sedunia, mana yang lebih besar. Ada tingkat yang lebih rendah, yaitu 10 juta euro atau 2 persen, misalnya untuk terlambat melapor
 `,
 
   logicSyntax: [

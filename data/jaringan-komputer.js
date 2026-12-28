@@ -995,7 +995,19 @@ Kalau dilanggar, penerima tidak bisa membedakan frame baru dari frame lama yang 
 - **HDLC**: dasar banyak protokol lain, memakai bit stuffing
 - **PPP**: sambungan titik ke titik, misalnya PPPoE di internet rumahan
 - **Ethernet**: menemukan galat dengan CRC, tetapi **tidak** meminta ulang. Frame yang rusak dibuang, dan TCP yang mengurusnya
-- **Wi-Fi**: meminta ulang, karena udara jauh lebih sering merusak data`,
+- **Wi-Fi**: meminta ulang, karena udara jauh lebih sering merusak data
+
+**Siapa yang boleh berbicara: ALOHA dan CSMA**
+
+Kalau banyak perangkat memakai satu media, dua yang mengirim bersamaan akan saling merusak.
+
+- **ALOHA murni**: kirim kapan saja, dan ulangi setelah waktu acak kalau bertabrakan. Paling baik hanya **18,4 persen** waktu yang terpakai dengan sukses
+- **ALOHA berslot**: hanya boleh mulai di awal slot. Batasnya naik menjadi **36,8 persen**
+- **CSMA**: dengarkan dulu, dan kirim kalau sepi
+- **CSMA/CD**: berhenti begitu mendengar tabrakan. Dipakai Ethernet lama yang berbagi kabel
+- **CSMA/CA**: berusaha menghindari tabrakan, karena di udara tabrakannya sulit didengar. Dipakai Wi-Fi
+
+Ethernet dengan switch dan full duplex tidak mengalami tabrakan lagi, jadi CSMA/CD praktis tidak terpakai.`,
   logicSyntax: [
     {
       bahasa: 'python',

@@ -125,6 +125,18 @@ Tipe dasar yang wajib kamu kuasai:
 - **\`bool\`** — hanya \`true\` atau \`false\`
 
 **Operator** adalah alat pengolahnya, dibagi jadi beberapa kelompok: **aritmetika** (\`+ - * / %\`), **perbandingan** (\`== != < > <= >=\`), **logika** (\`&& || !\`), dan **penugasan** (\`= += -= *= /=\`). Yang menghasilkan **nilai** dipakai untuk menghitung; yang menghasilkan **benar/salah** dipakai untuk mengambil keputusan di materi percabangan nanti.
+
+**Operator bit**
+
+Selain menghitung angkanya, kamu bisa mengolah **bit**-nya langsung. Contoh dengan 6 (\`110\`) dan 3 (\`011\`):
+
+- \`6 & 3\` menghasilkan **2**, karena hanya bit yang sama-sama 1 yang bertahan
+- \`6 | 3\` menghasilkan **7**, karena cukup salah satunya 1
+- \`6 ^ 3\` menghasilkan **5**, karena bitnya harus berbeda (XOR)
+- \`6 << 1\` menghasilkan **12**, sama dengan dikali dua
+- \`6 >> 1\` menghasilkan **3**, sama dengan dibagi dua tanpa sisa
+
+Operator ini dipakai untuk menyimpan banyak pilihan ya-tidak di satu angka, misalnya hak akses berkas di Linux. Jangan tertukar dengan \`&&\` dan \`||\`, yang bekerja pada benar dan salah.
 `,
 
   logicSyntax: [
@@ -6012,6 +6024,14 @@ Dua syarat itu harus dipenuhi bersamaan. Base case tanpa penyusutan tidak akan p
 Yang perlu dipahami di balik layar: **setiap pemanggilan fungsi menempati ruang di call stack** — berisi parameter, variabel lokal, dan catatan ke mana harus kembali. Pemanggilan rekursif menumpuk terus dan **baru dibongkar saat base case tercapai**. Karena itu rekursi selalu memakan memori sebesar kedalamannya, sesuatu yang tidak terjadi pada perulangan biasa.
 
 Kapan sebaiknya memakai rekursi? Saat masalahnya **memang berbentuk bersarang** — menelusuri tree, membongkar folder di dalam folder, atau algoritma bagi-dan-taklukkan seperti merge sort. Untuk perhitungan lurus seperti menjumlahkan 1 sampai n, perulangan biasa lebih hemat dan lebih mudah dibaca.
+
+**Rekursi ekor**
+
+Kalau pemanggilan dirinya adalah hal **terakhir** yang dikerjakan, tidak ada yang perlu diingat setelah ia kembali. Bentuk ini disebut *rekursi ekor*.
+
+\`return faktorial(n - 1, hasil * n);\` adalah rekursi ekor. \`return n * faktorial(n - 1);\` bukan, karena masih harus mengalikan sesudahnya.
+
+Compiler C dan C++ dengan optimasi menyala biasanya mengubahnya menjadi perulangan, sehingga tumpukannya tidak bertambah. Python dan Java **tidak** melakukannya. Di sana rekursi yang terlalu dalam tetap gagal.
 `,
 
   logicSyntax: [

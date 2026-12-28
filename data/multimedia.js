@@ -1446,6 +1446,18 @@ Patokan kasarnya: **di atas 40 dB** hampir tak terbedakan, **30 sampai 40 dB** b
 PSNR mengukur **selisih angka**, bukan **apa yang dilihat manusia**. Dua gambar dengan PSNR sama bisa terlihat **sangat berbeda** mutunya.
 
 Kerusakan yang tersebar merata terasa jauh lebih ringan daripada kerusakan yang **terkumpul di wajah orang**, padahal MSE-nya bisa sama. Karena itu ada ukuran lain seperti **SSIM** yang berusaha meniru cara mata menilai.
+
+**WebP dan AVIF**
+
+JPEG sudah dipakai sejak 1992. Dua format yang lebih baru umumnya menghasilkan berkas lebih kecil pada mutu yang mirip:
+
+| Format | Asal | Transparan | Catatan |
+|---|---|---|---|
+| JPEG | standar 1992 | tidak | didukung di mana saja |
+| WebP | Google, 2010 | ya | punya mode lossy dan lossless |
+| AVIF | dari kodek video AV1, 2019 | ya | sering paling kecil, tetapi menyandikannya lebih lambat |
+
+Di web, pakai elemen \`<picture>\`: sediakan AVIF atau WebP, dan taruh JPEG sebagai cadangan untuk peramban lama.
 `,
 
   logicSyntax: [

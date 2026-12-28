@@ -893,6 +893,20 @@ Ada satu sifat lagi yang perlu kamu kenalkan: **stabilitas**. Sebuah pengurutan 
 **Merge sort stabil, quick sort tidak.**
 
 Karena itu pustaka sungguhan biasanya memakai **gabungan**: Python dan Java memakai **Timsort** (merge sort yang dipadu insertion sort untuk potongan kecil), sedangkan C++ memakai **introsort** (quick sort yang beralih ke heap sort bila kedalamannya berlebihan).
+
+**Shell sort: insertion sort dengan lompatan**
+
+Insertion sort lambat karena elemen hanya bergeser satu langkah setiap kali. Shell sort mengurutkan elemen yang **berjauhan** dulu, lalu jaraknya diperkecil sampai 1.
+
+Contoh \`[8, 5, 3, 7, 6, 2, 4, 1]\` dengan jarak 4, 2, 1:
+
+- jarak 4: \`[6, 2, 3, 1, 8, 5, 4, 7]\`, 3 pergeseran
+- jarak 2: \`[3, 1, 4, 2, 6, 5, 8, 7]\`, 4 pergeseran
+- jarak 1: \`[1, 2, 3, 4, 5, 6, 7, 8]\`, 5 pergeseran
+
+Totalnya **12** pergeseran. Insertion sort biasa membutuhkan **22**. Putaran terakhir memang insertion sort biasa, tetapi datanya sudah hampir urut.
+
+Shell sort tidak stabil dan tidak butuh memori tambahan. Kerumitannya bergantung pada deret jarak yang dipilih. Dengan jarak n/2, n/4, sampai 1, kasus terburuknya tetap O(n²).
 `,
 
   logicSyntax: [

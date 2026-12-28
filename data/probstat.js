@@ -183,6 +183,27 @@ Ini jebakan paling berbahaya dalam meringkas data: **menggabungkan kelompok bisa
 Sebuah kelompok bisa lebih unggul di **setiap** bagian, dan kalah ketika semuanya dijumlahkan — kalau komposisi bagiannya berbeda.
 
 Karena itu, sebelum menggabungkan, tanyakan: **apakah komposisi tiap kelompok sebanding?** Kalau tidak, ringkasan gabungannya bisa menyesatkan.
+
+**Diagram kotak (boxplot)**
+
+Satu gambar untuk lima angka: minimum, kuartil bawah (Q1), median, kuartil atas (Q3), dan maksimum.
+
+- **Kotaknya** dari Q1 sampai Q3, berisi separuh data yang di tengah
+- **Garis di dalam kotak** adalah median
+- **Kumisnya** sampai data terjauh yang masih dalam 1,5 × IQR dari kotaknya
+- **Titik di luar kumis** adalah calon pencilan
+
+Diagram ini paling berguna untuk membandingkan beberapa kelompok berdampingan.
+
+**Kemencengan (skewness)**
+
+Bandingkan rata-rata dengan median. Untuk data 2, 3, 3, 4, 5, 5, 6, 7, 8, 20, mediannya 5 dan rata-ratanya 6,3. Rata-ratanya tertarik oleh angka 20.
+
+- Rata-rata lebih besar: biasanya **menceng ke kanan**, ekornya panjang ke arah nilai besar
+- Rata-rata lebih kecil: biasanya **menceng ke kiri**
+- Hampir sama: kurang lebih simetris
+
+Ini aturan praktis. Lihat juga histogramnya, karena ada data yang tidak mengikutinya.
 `,
 
   logicSyntax: [
@@ -1261,6 +1282,17 @@ Dari rumus galat baku, ukuran sampel yang dibutuhkan bisa dihitung **sebelum** m
 \`n = (1,96 x sigma / batas galat)^2\`
 
 Menghitungnya lebih dulu jauh lebih murah daripada menemukan setelah survei selesai bahwa datanya tidak cukup untuk menyimpulkan apa pun.
+
+**Hipergeometrik: mengambil tanpa mengembalikan**
+
+Binomial menganggap peluangnya selalu sama. Kalau barang yang diambil **tidak dikembalikan**, peluangnya berubah setiap kali.
+
+Dari 20 ponsel, 4 rusak. Kamu mengambil 5 untuk diperiksa. Peluang tidak menemukan satu pun yang rusak:
+
+- Hipergeometrik: C(16, 5) / C(20, 5) = **28,2 persen**
+- Kalau salah memakai binomial: 0,8⁵ = 32,8 persen
+
+Kalau populasinya jauh lebih besar daripada sampelnya, keduanya hampir sama, dan binomial boleh dipakai.
 `,
 
   logicSyntax: [

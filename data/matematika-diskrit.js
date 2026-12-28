@@ -169,6 +169,14 @@ Kalau benda boleh dipilih **berulang**, misalnya karakter kata sandi yang boleh 
 Inilah yang dipakai untuk menghitung ruang kata sandi: \`n\` adalah jumlah jenis karakter yang tersedia, \`r\` adalah panjang sandinya.
 
 Bentuk inilah yang menjadi dasar projek kelompokmu, dan yang menjelaskan kenapa **menambah panjang sandi jauh lebih ampuh daripada menambah jenis karakter**.
+
+**Derangement: tidak ada yang kembali ke tempatnya**
+
+Empat orang bertukar kado. Berapa susunan supaya tidak ada yang mendapat kadonya sendiri? Jawabannya **9** dari 24.
+
+Hitung dengan \`D(n) = (n − 1) × (D(n−1) + D(n−2))\`, mulai dari D(1) = 0 dan D(2) = 1. Hasilnya 0, 1, 2, 9, 44, dan seterusnya.
+
+Untuk n yang besar, peluangnya mendekati 1/e, sekitar 36,8 persen. Mau 10 orang atau 1000 orang, peluangnya hampir sama.
 `,
 
   logicSyntax: [
@@ -2809,7 +2817,19 @@ RSA nyata memakai n sekitar 617 angka desimal (2048 bit). Dengan pertumbuhan itu
 
 Perhatikan bentuk argumennya, karena ia berlaku untuk hampir seluruh kriptografi: **keamanannya bukan karena tidak ada cara memfaktorkan.** Caranya ada, dan sederhana. Yang melindungi cuma **biaya** menjalankannya.
 
-Dan itu berarti keamanannya bisa berubah — bukan kalau matematikanya salah, melainkan kalau ada yang menemukan cara memfaktorkan yang jauh lebih murah.`,
+Dan itu berarti keamanannya bisa berubah — bukan kalau matematikanya salah, melainkan kalau ada yang menemukan cara memfaktorkan yang jauh lebih murah.
+
+**Kekongruenan**
+
+\`a ≡ b (mod m)\` dibaca "a kongruen dengan b modulo m". Artinya a dan b bersisa sama saat dibagi m, atau a − b habis dibagi m. Contoh: 17 ≡ 5 (mod 12). Jam 17 dan jam 5 berada di angka yang sama.
+
+Kekongruenan boleh ditambah, dikurangi, dan dikalikan seperti persamaan biasa. Yang **tidak** selalu boleh adalah membagi. 6 ≡ 2 (mod 4), tetapi kalau dibagi dua menjadi 3 ≡ 1 (mod 4), dan itu salah. Membagi dengan c hanya aman kalau FPB(c, m) = 1.
+
+**Teorema sisa Cina**
+
+Bilangan apa yang bersisa 2 kalau dibagi 3, bersisa 3 kalau dibagi 5, dan bersisa 2 kalau dibagi 7? Jawabannya **23**, dan hanya satu di antara 0 sampai 104.
+
+Kalau semua pembaginya saling prima, jawabannya selalu ada dan tunggal di bawah hasil kalinya. RSA memakai teorema ini untuk mempercepat dekripsi.`,
 
   logicSyntax: [
     {

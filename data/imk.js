@@ -1273,6 +1273,15 @@ Sering disebut "44×44 piksel sesuai WCAG AA". **Itu tidak tepat.**
 - WCAG 2.2 menambahkan **2.5.8 Target Size (Minimum)** tingkat **AA** dengan syarat **24×24**
 
 Memakai 44×44 adalah keputusan bagus. Menyebutnya sebagai syarat AA adalah keliru.
+
+**Melacak gerak mata**
+
+*Eye tracking* merekam ke mana pengguna melihat. Dua istilah pokoknya:
+
+- **Fiksasi**: mata berhenti sebentar. Di sinilah informasi diserap
+- **Sakade**: lompatan cepat di antara dua fiksasi
+
+Hasilnya sering ditampilkan sebagai peta panas. Hati-hati menafsirkannya. Fiksasi yang lama bisa berarti **tertarik**, bisa juga berarti **bingung**. Alat ini menunjukkan ke mana orang melihat, bukan alasannya. Karena itu gabungkan dengan wawancara, atau minta pengguna berpikir sambil bersuara.
 `,
 
   logicSyntax: [

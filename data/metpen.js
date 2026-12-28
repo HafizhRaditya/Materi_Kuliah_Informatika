@@ -2059,6 +2059,15 @@ Sinta (Science and Technology Index) dikelola kementerian dan memeringkat jurnal
 **Alat AI dalam penulisan**
 
 Lembaga etika publikasi seperti COPE menyatakan bahwa alat AI **tidak bisa menjadi penulis**, karena tidak bisa bertanggung jawab atas isi naskah. Banyak jurnal mewajibkan penulis **menyatakan** penggunaan alat AI. Penulis tetap bertanggung jawab penuh atas kebenaran setiap kalimat dan setiap rujukan, termasuk memastikan rujukan itu benar-benar ada.
+
+**Pengelola referensi**
+
+Mengetik daftar pustaka dengan tangan hampir pasti menghasilkan sitasi yang tidak punya pasangan. **Zotero** dan **Mendeley** menyimpan artikelmu, menyisipkan sitasi di Word, dan menyusun daftar pustakanya. Kalau gaya sitasinya harus diganti, cukup ubah satu pilihan.
+
+Dua hal yang tetap harus kamu periksa sendiri:
+
+- **Metadata yang diambil otomatis sering keliru**: huruf besar pada judul, nama penulis, dan tahun
+- **Sitasi harus dari artikel yang kamu baca**, bukan dari daftar pustaka artikel lain
 `,
 
   logicSyntax: [

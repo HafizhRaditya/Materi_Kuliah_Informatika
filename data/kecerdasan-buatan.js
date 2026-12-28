@@ -173,6 +173,18 @@ Slide menyebutkan enam:
 - **Kaidah** (*rule*) — aturan berbentuk JIKA-MAKA
 
 Bentuk **kaidah** adalah yang paling banyak dipakai di sistem pakar, dan menjadi bahasan topik berikutnya.
+
+**Ontologi**
+
+Ontologi adalah kesepakatan tertulis tentang benda apa saja yang ada di sebuah bidang dan bagaimana hubungannya. Isinya:
+
+- **Kelas**: Obat, Penyakit
+- **Hubungan**: Obat *mengobati* Penyakit
+- **Aturan**: setiap Antibiotik adalah Obat
+
+Faktanya ditulis sebagai tiga bagian: subjek, hubungan, objek. Contoh: (amoksisilin, adalah, antibiotik). Dari aturan di atas, mesin bisa menyimpulkan sendiri bahwa amoksisilin adalah obat.
+
+Bahasa bakunya adalah **RDF** dan **OWL**, dan bahasa kuerinya **SPARQL**. Kumpulan fakta yang besar dengan bentuk ini disebut **graf pengetahuan**.
 `,
 
   logicSyntax: [
@@ -3200,7 +3212,17 @@ Pemain MAX memilih nilai terbesar, pemain MIN memilih yang terkecil. Nilai dihit
 
 Hasilnya sama persis dengan minimax. Kalau urutan gerakannya bagus, mesin bisa melihat kira-kira dua kali lebih dalam dengan waktu yang sama.
 
-**Pencarian lokal** cocok kalau jalannya tidak penting dan yang dicari hanya keadaan akhirnya. *Hill climbing* selalu melangkah ke tetangga yang lebih baik, tetapi bisa terjebak di puncak kecil. *Simulated annealing* kadang menerima langkah yang lebih buruk supaya bisa keluar.`,
+**Pencarian lokal** cocok kalau jalannya tidak penting dan yang dicari hanya keadaan akhirnya. *Hill climbing* selalu melangkah ke tetangga yang lebih baik, tetapi bisa terjebak di puncak kecil. *Simulated annealing* kadang menerima langkah yang lebih buruk supaya bisa keluar.
+
+**Perencanaan: mencari urutan tindakan**
+
+Pencarian biasa menganggap keadaan sebagai satu benda utuh. Dalam **perencanaan**, keadaan adalah kumpulan fakta, dan setiap tindakan punya tiga bagian. Contoh gaya STRIPS untuk robot yang mengambil kotak:
+
+- **Syarat**: robot di gudang, kotak di gudang, tangan kosong
+- **Ditambahkan**: robot memegang kotak
+- **Dihapus**: kotak di gudang, tangan kosong
+
+Perencana mencari urutan tindakan yang mengubah keadaan awal menjadi tujuan. Karena syaratnya tertulis, komputer bisa menghitung heuristiknya sendiri, misalnya dengan mengabaikan bagian "dihapus". Bahasa bakunya sekarang adalah **PDDL**.`,
   logicSyntax: [
     {
       bahasa: 'python',

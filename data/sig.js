@@ -123,6 +123,20 @@ Bumi dibagi 60 zona selebar 6 derajat. Di setiap zona, letak dinyatakan dalam me
 **Urutan lintang dan bujur**
 
 Orang biasa menulis lintang dulu. GeoJSON menulis **bujur dulu**, karena bujur adalah sumbu x. Leaflet memakai lintang dulu. Ini sumber kesalahan paling sering di peta web.
+
+**Kode EPSG yang perlu dihafal**
+
+Setiap sistem koordinat punya nomor, supaya tidak ada yang menebak:
+
+| Kode | Nama | Satuan | Dipakai untuk |
+|---|---|---|---|
+| EPSG:4326 | WGS 84 | derajat | GPS, GeoJSON |
+| EPSG:3857 | Web Mercator | meter, tetapi tidak sesuai jarak asli | ubin peta web |
+| EPSG:32748 | WGS 84 / UTM 48S | meter | mengukur di sekitar Jakarta |
+
+Datum resmi Indonesia adalah **SRGI2013**. Untuk peta tugas kuliah, bedanya dengan WGS 84 kecil. Untuk pengukuran tanah yang teliti, bedanya penting.
+
+Jangan mengukur jarak atau luas di EPSG:3857. Ubah dulu ke UTM.
 `,
 
   logicSyntax: [

@@ -113,6 +113,14 @@ Di dalam class ada dua jenis anggota:
 - **Method** — **perilakunya**, yaitu fungsi yang hidup di dalam class, misal \`tampilkan()\` atau \`hitungPredikat()\`.
 
 Manfaat nyata yang bisa kamu tekankan ke mahasiswa: dengan class, menambah satu mahasiswa cukup dengan membuat satu object baru — bukan menambah tiga variabel lepas. Dan setiap object membawa datanya sendiri-sendiri, sehingga tidak saling mengganggu.
+
+**Kapan dua object dianggap sama?**
+
+Dua object dengan isi yang sama tetap dua benda yang berbeda. Di Java, \`==\` memeriksa apakah keduanya **benda yang sama**. Untuk membandingkan **isinya**, kelasnya harus punya \`equals\`.
+
+Kalau kamu menulis \`equals\`, tulis juga \`hashCode\`. Aturannya: dua object yang sama menurut \`equals\` harus punya \`hashCode\` yang sama. Kalau tidak, \`HashSet\` bisa menyimpan dua salinan, dan \`HashMap\` tidak menemukan kuncinya.
+
+Di Python pasangannya adalah \`__eq__\` dan \`__hash__\`. Di C++, kamu menulis \`operator==\`.
 `,
 
   logicSyntax: [
@@ -7289,7 +7297,15 @@ Tanpa generic, daftar berisi \`Object\` dan setiap pengambilan butuh *cast* yang
 | Observer | banyak pihak ingin diberi tahu | notifikasi, tombol di layar |
 | Decorator | menambah kemampuan tanpa mengubah kelas | \`BufferedReader\` membungkus \`FileReader\` |
 
-Pola bukan tujuan. Memakai lima pola untuk program 100 baris hanya membuatnya sulit dibaca.`,
+Pola bukan tujuan. Memakai lima pola untuk program 100 baris hanya membuatnya sulit dibaca.
+
+**Dependency injection**
+
+Kelas yang membuat sendiri kebutuhannya sulit diuji. \`this.db = new MySql()\` di dalam \`Pesanan\` berarti setiap pengujian butuh MySQL sungguhan.
+
+Lebih baik **terima dari luar**: \`Pesanan(Penyimpanan p) { this.p = p; }\`. Di aplikasi, kamu memberi yang memakai MySQL. Di pengujian, kamu memberi yang palsu.
+
+Namanya terdengar rumit, tetapi isinya hanya itu: kebutuhan diberikan lewat constructor. Spring dan Laravel menyediakan wadah yang memasangkannya secara otomatis.`,
   logicSyntax: [
     {
       bahasa: 'java',

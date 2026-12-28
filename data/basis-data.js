@@ -5593,7 +5593,13 @@ Tanpa indeks, basis data membaca tabel dari awal sampai akhir. Dengan indeks, ni
 | REPEATABLE READ | bawaan InnoDB; baris hantu sebagian besar dicegah |
 | SERIALIZABLE | paling aman, paling banyak menunggu |
 
-Mesin **InnoDB** mendukung transaksi. Mesin **MyISAM** tidak: ROLLBACK di sana tidak mengembalikan apa-apa.`,
+Mesin **InnoDB** mendukung transaksi. Mesin **MyISAM** tidak: ROLLBACK di sana tidak mengembalikan apa-apa.
+
+**Mencari kata di dalam teks**
+
+\`LIKE '%kopi%'\` tidak bisa memakai indeks B-tree, karena awal katanya tidak diketahui. Basis data terpaksa membaca semua baris. Sebaliknya, \`LIKE 'kopi%'\` masih bisa memakainya.
+
+Untuk pencarian kata, pakai **indeks teks penuh**. Di MySQL dan MariaDB: buat \`FULLTEXT(judul, isi)\`, lalu cari dengan \`MATCH(judul, isi) AGAINST('kopi susu')\`. Isinya adalah indeks terbalik, yaitu daftar kata beserta baris yang memuatnya. Mesin pencari memakai gagasan yang sama.`,
   logicSyntax: [
     {
       bahasa: 'sql',

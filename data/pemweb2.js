@@ -1637,7 +1637,22 @@ Meta \`total\` dan \`jumlah_halaman\` membuat pemanggil tahu kapan berhenti tanp
 
 **Satu catatan tentang program ini**
 
-Program memanggil fungsi \`tangani()\` langsung, tanpa peladen HTTP, supaya seluruh alurnya bisa dijalankan dan dibuktikan dalam satu kali eksekusi. Di aplikasi sungguhan, \`index.php\` membaca metode, jalur, dan badan dari permintaan, memanggil fungsi yang sama, lalu mengirim status dan JSON-nya — langkahnya ada di bagian praktik.`,
+Program memanggil fungsi \`tangani()\` langsung, tanpa peladen HTTP, supaya seluruh alurnya bisa dijalankan dan dibuktikan dalam satu kali eksekusi. Di aplikasi sungguhan, \`index.php\` membaca metode, jalur, dan badan dari permintaan, memanggil fungsi yang sama, lalu mengirim status dan JSON-nya — langkahnya ada di bagian praktik.
+
+**REST atau GraphQL?**
+
+Di REST, bentuk jawabannya ditentukan server. Halaman ponsel yang hanya butuh nama bisa menerima 30 kolom, sedangkan halaman lain harus memanggil tiga alamat.
+
+Di **GraphQL**, klien menulis kolom yang diinginkannya: \`{ mahasiswa(id: 1) { nama krs { mataKuliah } } }\`. Satu permintaan, tepat sesuai kebutuhan.
+
+Bayarannya:
+
+- Biasanya hanya ada satu alamat dengan POST, jadi singgahan HTTP lebih sulit dipakai
+- Masalah N+1 mudah muncul di server
+- Kueri yang terlalu dalam harus dibatasi, supaya satu permintaan tidak melumpuhkan server
+- Galat sering tetap datang dengan status 200, di dalam bagian \`errors\`
+
+Untuk satu aplikasi dengan beberapa halaman, REST biasanya sudah cukup.`,
 
   logicSyntax: [
     {

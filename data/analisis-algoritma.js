@@ -125,6 +125,14 @@ Mengalikan (a·10^m + b) dengan (c·10^m + d) butuh ac, ad, bc, dan bd. Karatsub
 Setiap perbandingan menjawab ya atau tidak. Ada n! susunan yang mungkin, jadi pohon keputusannya butuh sedikitnya n! daun, dan tingginya sedikitnya log2(n!), kira-kira n log2 n - 1,44n.
 
 Batas ini berlaku untuk **semua** pengurutan yang hanya membandingkan. Radix sort dan counting sort lolos karena tidak membandingkan, melainkan memakai nilainya langsung.
+
+**Strassen: gagasan yang sama untuk matriks**
+
+Mengalikan dua matriks yang dibagi menjadi empat blok biasanya butuh 8 perkalian blok, jadi T(n) = 8T(n/2) + O(n²) = O(n³). Strassen menemukan cara dengan **7** perkalian dan lebih banyak penjumlahan.
+
+T(n) = 7T(n/2) + O(n²), dan teorema Master memberi O(n^log₂ 7), sekitar **O(n^2,81)**.
+
+Untuk matriks kecil, cara biasa tetap lebih cepat karena penjumlahan tambahannya. Pustaka yang memakai Strassen beralih ke cara biasa begitu bloknya cukup kecil.
 `,
 
   logicSyntax: [

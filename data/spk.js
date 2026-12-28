@@ -3003,7 +3003,24 @@ A1 murah, tetapi baterainya hanya 1,5 jam. SAW dan MOORA menaruhnya di peringkat
 | Hitungan singkat dan mudah dijelaskan | MOORA, SAW |
 | Kelemahan besar tidak boleh ditutupi | ELECTRE |
 | Selisih kecil tidak ingin dianggap menang | PROMETHEE |
-| Bobot belum ada | AHP untuk mencari bobotnya |`,
+| Bobot belum ada | AHP untuk mencari bobotnya |
+
+**VIKOR: mencari kompromi**
+
+VIKOR bertanya dua hal sekaligus. Berapa **jumlah** kekurangan sebuah alternatif (S), dan berapa kekurangan **terburuknya** (R)? Keduanya digabung menjadi Q, dan yang paling **kecil** menang.
+
+- Kekurangan satu kriteria: \`bobot × (terbaik − nilai) / (terbaik − terburuk)\`
+- \`Q = v × (S − S terkecil) / (S terbesar − S terkecil) + (1 − v) × (R − R terkecil) / (R terbesar − R terkecil)\`, biasanya dengan v = 0,5
+
+Contoh dengan bobot 0,6 dan 0,4, dan keduanya benefit:
+
+| Alternatif | K1 | K2 | S | R | Q |
+|---|---|---|---|---|---|
+| A | 90 | 50 | 0,4 | 0,4 | 0,17 |
+| B | 75 | 80 | 0,4 | 0,3 | 0 |
+| C | 60 | 90 | 0,6 | 0,6 | 1 |
+
+A dan B punya jumlah kekurangan yang sama. **B** menang karena tidak punya satu kelemahan yang mencolok. Selisih Q peringkat satu dan dua sebaiknya paling sedikit 1/(m − 1), dengan m banyaknya alternatif. Di sini 0,17 kurang dari 0,5, jadi A dan B sebaiknya sama-sama diajukan sebagai kompromi.`,
   logicSyntax: [
     {
       bahasa: 'python',

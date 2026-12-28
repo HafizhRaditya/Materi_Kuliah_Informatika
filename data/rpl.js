@@ -185,6 +185,17 @@ Tidak ada model terbaik. Yang menentukan:
 - **Ada tuntutan dokumentasi formal?** → Waterfall
 
 Projek kelompokmu memilih Waterfall, dan itu masuk akal untuk projek kuliah: **ruang lingkupnya sudah ditetapkan di awal**, tenggatnya tetap, dan dokumentasi tiap tahap memang bagian dari penilaian.
+
+**RAD dan alat CASE**
+
+**RAD** (*Rapid Application Development*) memotong waktu dengan purwarupa dan komponen siap pakai. Empat fasenya: perencanaan kebutuhan, perancangan bersama pengguna, konstruksi, lalu peralihan. Syaratnya, pengguna bisa diajak bekerja terus dan sistemnya bisa dibagi menjadi modul. Kurang cocok untuk sistem yang menuntut kinerja tinggi atau berisiko teknis besar.
+
+**Alat CASE** (*Computer-Aided Software Engineering*) adalah perangkat lunak untuk membantu membuat perangkat lunak:
+
+- **Hulu**: diagram UML, ERD, dan pencatatan kebutuhan
+- **Hilir**: pembangkit kode, pengujian, dan penyusunan dokumentasi
+
+Istilahnya jarang terdengar sekarang, tetapi alatnya kamu pakai setiap hari: editor diagram, IDE, dan alat pengujian.
 `,
 
   logicSyntax: [

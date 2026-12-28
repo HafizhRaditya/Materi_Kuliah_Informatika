@@ -1018,6 +1018,22 @@ Kunci bukan barang gratis. Ada tiga harganya:
 Karena itu **critical section harus dibuat sesempit mungkin**: kunci tepat sebelum menyentuh data bersama, lepas segera sesudahnya. Mengunci seluruh badan fungsi adalah kesalahan yang lazim.
 
 Dan kunci sendiri bisa melahirkan masalah baru — itulah **deadlock**, yang dibahas di topik berikutnya.
+
+**Spinlock dan monitor**
+
+- **Spinlock** terus memeriksa kunci dalam perulangan, tanpa tidur. Cocok kalau menunggunya sangat singkat, dan hanya masuk akal kalau ada lebih dari satu inti
+- **Monitor** menggabungkan data, kunci, dan antrean tunggu dalam satu paket. \`synchronized\` di Java bekerja seperti ini
+- **Condition variable** membuat thread tidur sampai keadaannya terpenuhi. Periksa keadaannya dengan \`while\`, bukan \`if\`, karena keadaannya bisa berubah lagi sebelum thread itu mendapat giliran
+
+**Tiga masalah klasik**
+
+| Masalah | Ceritanya | Intinya |
+|---|---|---|
+| Produsen-konsumen | satu mengisi penyangga, satu mengambil | jangan mengisi yang penuh atau mengambil yang kosong |
+| Pembaca-penulis | banyak pembaca boleh bersamaan, penulis harus sendirian | jangan sampai penulis tidak pernah mendapat giliran |
+| Filsuf makan | lima filsuf, lima sumpit, dan setiap orang butuh dua | kalau semua mengambil yang kiri dulu, semuanya menunggu selamanya |
+
+Penyelesaian filsuf makan yang paling sederhana: beri nomor pada sumpitnya, lalu selalu ambil yang nomornya **lebih kecil** dulu.
 `,
 
   logicSyntax: [
@@ -3296,6 +3312,20 @@ Page mana yang digusur saat RAM penuh?
 Kalau proses terlalu banyak, tiap proses tidak kebagian cukup frame. Akibatnya page fault terus-menerus, dan sistem **menghabiskan lebih banyak waktu memindahkan page daripada bekerja**.
 
 Gejalanya khas: **CPU hampir menganggur, disk sibuk penuh, dan sistem terasa membeku.** Penyelesaiannya justru **mengurangi** jumlah proses, bukan menambah.
+
+**TLB: singgahan untuk tabel halaman**
+
+Tabel halaman tersimpan di memori. Jadi setiap akses sebenarnya butuh **dua** kali ke memori: mencari frame-nya, lalu mengambil datanya. **TLB** menyimpan terjemahan yang baru dipakai supaya langkah pertama bisa dilewati.
+
+Misalkan sekali akses memori 100 ns dan TLB berhasil 98 persen. Rata-ratanya 0,98 × 100 + 0,02 × 200 = **102 ns**, bukan 200 ns. Waktu TLB sendiri diabaikan di sini.
+
+Saat berpindah proses, isi TLB milik proses lama tidak berlaku lagi. Ini salah satu biaya tersembunyi context switch.
+
+**Copy-on-write**
+
+\`fork()\` tidak langsung menyalin seluruh memori. Induk dan anak **berbagi** halaman yang sama, ditandai hanya baca. Begitu salah satunya menulis, barulah halaman **itu saja** yang disalin.
+
+Karena itu \`fork()\` yang langsung diikuti \`exec()\` tetap murah, walaupun prosesnya memakai memori besar.
 `,
 
   logicSyntax: [

@@ -3709,6 +3709,14 @@ Yang membuat topik ini menyatu dengan seluruh mata kuliah: **operasi himpunan ad
 - **⊕ bersesuaian dengan XOR** — salah satu tapi tidak keduanya
 
 Karena itu semua hukum logika punya pasangannya di himpunan, termasuk **De Morgan**: \`(A ∩ B)ᶜ = Aᶜ ∪ Bᶜ\`.
+
+**Diagram Venn**
+
+Setiap himpunan digambar sebagai lingkaran di dalam satu kotak, yaitu himpunan semesta. Daerah yang bertumpuk adalah irisan.
+
+Untuk dua himpunan ada **4** daerah: hanya A, hanya B, keduanya, dan bukan keduanya. Itu sama dengan 4 baris tabel kebenaran. Untuk tiga himpunan ada 8 daerah, sama dengan 8 barisnya.
+
+Saat mengisi angkanya, mulailah dari daerah **paling dalam**, lalu kurangi ke luar.
 `,
 
   logicSyntax: [
