@@ -589,6 +589,104 @@ Sekali roda itu terekam berputar mundur, **tidak ada cara mengembalikannya** —
     'Jelaskan apa itu aliasing dan kenapa ia lebih berbahaya daripada sekadar kehilangan frekuensi tinggi.',
     'Hitung ukuran video mentah Full HD 1920 x 1080, 24 bit, 30 fps selama dua jam, lalu bandingkan dengan kapasitas satu keping Blu-ray.',
     'Jelaskan perbedaan dialogue mode dan retrieval mode, dan sebutkan berapa anggaran waktu kompresi pada dialogue mode.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu menyimpan titik-titiknya, yang lain menyimpan perintah menggambarnya.',
+      jawab: `**Bitmap** menyimpan warna setiap piksel. **Vektor** menyimpan perintah: "lingkaran di titik ini, jari-jari sekian, warna hijau".
+
+| | Bitmap | Vektor |
+|---|---|---|
+| Ukuran bergantung pada | banyaknya piksel | rumitnya bentuk |
+| Diperbesar | pecah | tetap tajam |
+| Cocok untuk | **foto** | **logo** |
+
+**Foto pakai bitmap**, karena setiap titiknya berbeda. Tidak ada perintah sederhana untuk menggambar rambut dan daun.
+
+**Logo pakai vektor**, karena bentuknya sedikit dan harus tajam di kartu nama maupun di papan reklame.`
+    },
+    {
+      petunjuk: 'Lebar × tinggi × 24 bit, lalu bagi 8. Apakah warna isinya muncul di rumus itu?',
+      jawab: `1920 × 1080 = 2.073.600 piksel
+
+2.073.600 × 24 / 8 = **6.220.800 byte**, sekitar 6,2 MB
+
+**Gambar putih polos berukuran sama persis**, 6.220.800 byte. Rumusnya tidak menanyakan isinya.
+
+Bedanya baru muncul **setelah dikompresi**. Putih polos bisa menjadi beberapa kilobyte sebagai PNG, sedangkan foto tetap beberapa megabyte. Yang bisa dimampatkan adalah pengulangan, dan putih polos seluruhnya pengulangan.`
+    },
+    {
+      petunjuk: 'Yang satu memotong waktu, yang lain membulatkan nilainya.',
+      jawab: `**Sampling** mengukur gelombang pada selang waktu tetap. Dikendalikan oleh **sampling rate**, misalnya 44.100 kali per detik.
+
+**Kuantisasi** membulatkan setiap hasil ukuran ke tingkat terdekat yang tersedia. Dikendalikan oleh **bit depth**: 16 bit berarti 65.536 tingkat.
+
+Seperti mencatat suhu: "setiap jam sekali" itu sampling, "dibulatkan ke derajat bulat" itu kuantisasi.
+
+- sampling terlalu jarang → nada tinggi salah terekam
+- kuantisasi terlalu kasar → muncul desis`
+    },
+    {
+      petunjuk: 'Lebih dari dua kali frekuensi tertinggi. Lalu, seberapa tajam sebuah penyaring bisa memotong?',
+      jawab: `**Bunyinya:** gelombang bisa disusun kembali dengan tepat kalau sampling rate-nya **lebih dari dua kali** frekuensi tertinggi di dalamnya.
+
+Telinga manusia mendengar sampai sekitar 20 kHz, jadi batasnya 40 kHz.
+
+**Kenapa 44,1 dan bukan 40:**
+
+1. syaratnya **lebih dari**, bukan sama dengan
+2. sebelum direkam, frekuensi di atas batas harus dibuang dengan penyaring. Penyaring sungguhan tidak bisa memotong tegak lurus. Ia butuh ruang untuk turun. Dengan 44,1 kHz, ruangnya dari 20 sampai 22,05 kHz
+
+Angka 44,1 yang persis berasal dari sejarah: rekaman digital awal disimpan di pita **video**, dan angka itu pas dengan susunan barisnya.`
+    },
+    {
+      petunjuk: 'Yang hilang tidak terdengar. Apa yang terjadi pada yang menyamar?',
+      jawab: '**Aliasing** terjadi kalau frekuensinya melebihi setengah sampling rate. Ia muncul sebagai frekuensi lain yang lebih rendah.',
+      bahasa: 'python',
+      kode: `from math import sin, pi
+
+fs = 20_000
+f15 = [sin(2 * pi * 15_000 * i / fs) for i in range(8)]
+f5 = [-sin(2 * pi * 5_000 * i / fs) for i in range(8)]
+print("15 kHz      ", [round(x) for x in f15])
+print("5 kHz dibalik", [round(x) for x in f5])
+print("sama:", all(abs(a - b) < 1e-9 for a, b in zip(f15, f5)))`,
+      keluaran: `15 kHz       [0, -1, 0, 1, 0, -1, 0, 1]
+5 kHz dibalik [0, -1, 0, 1, 0, -1, 0, 1]
+sama: True`,
+      catatan: `Angka-angka dari nada 15 kHz **sama persis** dengan nada 5 kHz (yang dibalik).
+
+**Kenapa lebih berbahaya:** kehilangan nada tinggi hanya membuat suara agak redup. Aliasing **menambahkan** nada yang tidak pernah dibunyikan, sering tidak selaras dengan musiknya. Dan setelah terekam, tidak ada cara membedakannya dari nada 5 kHz yang asli.
+
+Karena itu penyaringnya dipasang **sebelum** sampling, bukan sesudahnya.`
+    },
+    {
+      petunjuk: 'Satu frame dulu, lalu kalikan 30, lalu kalikan 7.200 detik.',
+      bahasa: 'python',
+      kode: `frame = 1920 * 1080 * 3
+total = frame * 30 * 2 * 3600
+print(f"satu frame   {frame:,} byte")
+print(f"per detik    {frame * 30 / 1e6:.1f} MB")
+print(f"dua jam      {total / 1e12:.2f} TB")
+print(f"Blu-ray 25 GB: {total / 25e9:.0f} keping")
+print(f"harus dimampatkan {total / 25e9:.0f} kali supaya muat di satu keping")`,
+      keluaran: `satu frame   6,220,800 byte
+per detik    186.6 MB
+dua jam      1.34 TB
+Blu-ray 25 GB: 54 keping
+harus dimampatkan 54 kali supaya muat di satu keping`,
+      catatan: `Lossless rata-rata hanya memampatkan dua atau tiga kali. Karena itu film selalu memakai kompresi **lossy**.
+
+Bitrate Blu-ray yang biasa, 20 sampai 40 Mbps, masih jauh lebih besar daripada streaming.`
+    },
+    {
+      petunjuk: 'Percakapan harus terasa langsung. Menonton rekaman boleh menunggu sebentar.',
+      jawab: `**Dialogue mode**: dua orang berbicara seketika, seperti panggilan video. Total tundanya paling banyak **150 ms**: sekitar **50 ms** untuk kompresi dan dekompresi, sisanya untuk perjalanan di jaringan.
+
+**Retrieval mode**: mengambil rekaman yang sudah ada, seperti menonton film. Kompresinya boleh memakan waktu berjam-jam, karena dikerjakan sekali sebelum ditonton. Yang harus cepat hanya dekompresinya.
+
+**Akibatnya:** panggilan video tidak bisa memakai B-frame yang menunggu gambar **sesudahnya**, karena menunggu berarti menambah tunda. Film boleh, sehingga hasil kompresinya lebih baik untuk mutu yang sama.`
+    }
   ]
 });
 
@@ -1271,6 +1369,164 @@ Itulah kenapa mem-ZIP berkas ZIP **tidak menghasilkan apa-apa** — dan kadang m
     'Lakukan kompresi LZW terhadap string "TOBEORNOTTOBE" secara manual, dan tunjukkan isi kamus yang terbentuk.',
     'Jelaskan kenapa penerima LZW tidak perlu dikirimi kamusnya.',
     'Jelaskan kenapa klaim "algoritma kami bisa memampatkan berkas apa pun hingga separuh" pasti tidak benar.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari huruf yang berulang 4 kali atau lebih. Formatnya: huruf, tanda seru, jumlah.',
+      jawab: `Datanya: A A B B B B B B C C D D D D D D D D D E = 20 karakter.
+
+| Bagian | Panjang | Hasil |
+|---|---|---|
+| AA | 2 | AA |
+| BBBBBB | 6 | B!6 |
+| CC | 2 | CC |
+| DDDDDDDDD | 9 | D!9 |
+| E | 1 | E |
+
+**Hasil: AAB!6CCD!9E**, 11 karakter. Hemat **9 karakter**, atau 45 persen.`,
+      bahasa: 'python',
+      kode: `import re
+
+def rle(s, minimal=4):
+    return re.sub(r"(.)\\1*", lambda m: f"{m[1]}!{len(m[0])}" if len(m[0]) >= minimal else m[0], s)
+
+s = "AABBBBBBCCDDDDDDDDDE"
+print(rle(s), len(s), "->", len(rle(s)))`,
+      keluaran: 'AAB!6CCD!9E 20 -> 11',
+      catatan: `**Kenapa minimal 4:** \`B!3\` sama panjangnya dengan \`BBB\`. Penghematan baru dimulai dari empat.`
+    },
+    {
+      petunjuk: 'Buat data yang tidak pernah berulang, lalu pakai RLE yang selalu menulis jumlahnya.',
+      bahasa: 'python',
+      kode: `from itertools import groupby
+
+def rle_polos(s):
+    return "".join(f"{len(list(g))}{k}" for k, g in groupby(s))
+
+for s in ("AAAAAAAAAA", "ABCDEFGHIJ", "AABBCCDDEE"):
+    h = rle_polos(s)
+    print(s, "->", h, f"({len(s)} -> {len(h)})")`,
+      keluaran: `AAAAAAAAAA -> 10A (10 -> 3)
+ABCDEFGHIJ -> 1A1B1C1D1E1F1G1H1I1J (10 -> 20)
+AABBCCDDEE -> 2A2B2C2D2E (10 -> 10)`,
+      catatan: `\`ABCDEFGHIJ\` membengkak dua kali lipat, karena setiap huruf mendapat angka 1 yang tidak berguna.
+
+**Sebabnya:** RLE hanya menghemat kalau ada pengulangan **berturut-turut**. Tanpa itu, yang ditambahkan lebih banyak daripada yang dihemat.
+
+Bukan kelemahan RLE saja. Setiap algoritma lossless pasti membesarkan **sebagian** data.`
+    },
+    {
+      petunjuk: 'Hitung peluang A, N, B, lalu gabungkan dua yang terkecil.',
+      jawab: `A muncul 3 kali, N 2 kali, B 1 kali. Peluangnya 1/2, 1/3, dan 1/6.
+
+**Pohonnya:** gabungkan B (1) dan N (2) menjadi 3. Lalu gabungkan dengan A (3) menjadi 6.
+
+| Huruf | Kode | Panjang |
+|---|---|---|
+| A | 0 | 1 |
+| N | 10 | 2 |
+| B | 11 | 2 |`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+from math import log2
+
+s, kode = "BANANA", {"A": "0", "N": "10", "B": "11"}
+n = Counter(s)
+H = -sum(c / len(s) * log2(c / len(s)) for c in n.values())
+bit = "".join(kode[c] for c in s)
+print(f"entropi {H:.3f} bit per huruf")
+print(f"Huffman {bit} = {len(bit)} bit, rata-rata {len(bit) / len(s):.3f}")`,
+      keluaran: `entropi 1.459 bit per huruf
+Huffman 110100100 = 9 bit, rata-rata 1.500`,
+      catatan: `Selisihnya kecil, sekitar 0,04 bit. Selisih itu ada karena Huffman harus memberi setiap huruf jumlah bit yang **bulat**, sedangkan idealnya N mendapat 1,58 bit.
+
+Tanpa kompresi, 6 huruf ASCII memakan 48 bit.`
+    },
+    {
+      petunjuk: 'Coba baca 0110010 tanpa pemisah. Apakah pernah ragu?',
+      jawab: `**Prefix-free**: tidak ada kode yang menjadi **awalan** kode lain.
+
+Dengan A = 0, N = 10, B = 11, bacalah \`110100100\`: \`11\` → B. Tidak ada kode lain yang dimulai dengan 11, jadi langsung dipastikan. Lalu \`0\` → A, \`10\` → N, \`0\` → A, \`10\` → N, \`0\` → A.
+
+Hasilnya BANANA, tanpa satu pun pemisah.
+
+**Kalau tidak prefix-free**, misalnya A = 0, N = 01, B = 1: bit \`01\` bisa berarti N, atau A lalu B. Penerimanya tidak bisa memastikan.
+
+Sifat ini didapat gratis dari bentuk pohonnya: setiap huruf berada di **daun**, dan jalan menuju sebuah daun tidak pernah melewati daun lain.`
+    },
+    {
+      petunjuk: 'Kapan seluruh datanya sudah diketahui?',
+      jawab: `| | Static | Adaptive |
+|---|---|---|
+| Frekuensi | dihitung dulu dari seluruh data | diperbarui sambil membaca |
+| Membaca data | dua kali | sekali |
+| Tabel kode | harus ikut dikirim | tidak dikirim, penerima membangunnya sendiri |
+| Kecepatan | lebih cepat | pohonnya diperbarui terus |
+
+**Adaptive lebih tepat** kalau datanya belum lengkap saat dikirim, misalnya **siaran langsung**, atau kalau isinya berubah-ubah: bagian awal teks Indonesia, bagian akhir kode program.
+
+Untuk berkas yang sudah jadi di disk, static lebih sederhana. Tabelnya hanya beberapa ratus byte.`
+    },
+    {
+      petunjuk: 'Mulai dengan kamus huruf tunggal. Setiap kali rangkaiannya belum ada, keluarkan kode yang lama dan simpan rangkaian barunya.',
+      bahasa: 'python',
+      kode: `def lzw(s):
+    kamus = {c: c for c in s}
+    w, keluar, no = "", [], 256
+    for c in s:
+        if w + c in kamus:
+            w += c
+            continue
+        keluar.append(kamus[w])
+        kamus[w + c] = no
+        print(f"keluar {str(kamus[w]):<4} simpan {no} = {w + c}")
+        no, w = no + 1, c
+    keluar.append(kamus[w])
+    print(f"keluar {kamus[w]}")
+    return keluar
+
+h = lzw("TOBEORNOTTOBE")
+print(h)
+print(len("TOBEORNOTTOBE"), "huruf menjadi", len(h), "kode")`,
+      keluaran: `keluar T    simpan 256 = TO
+keluar O    simpan 257 = OB
+keluar B    simpan 258 = BE
+keluar E    simpan 259 = EO
+keluar O    simpan 260 = OR
+keluar R    simpan 261 = RN
+keluar N    simpan 262 = NO
+keluar O    simpan 263 = OT
+keluar T    simpan 264 = TT
+keluar 256  simpan 265 = TOB
+keluar 258
+['T', 'O', 'B', 'E', 'O', 'R', 'N', 'O', 'T', 256, 258]
+13 huruf menjadi 11 kode`,
+      catatan: `Penghematannya baru muncul di akhir, saat \`TO\` dan \`BE\` terulang. Kode 256 berarti TO, dan 258 berarti BE.
+
+Kamusnya sudah berisi sepuluh entri baru, dan hanya dua yang terpakai. Untuk teks sependek ini LZW tidak menguntungkan, apalagi setiap kodenya butuh 9 bit. Untuk teks panjang, kamusnya mulai membayar.`
+    },
+    {
+      petunjuk: 'Penerima melihat kode yang sama, dalam urutan yang sama.',
+      jawab: `Kamus dibangun dari aturan yang **pasti**: "simpan rangkaian lama ditambah huruf pertama dari rangkaian berikutnya". Penerima tahu keduanya dari kode yang ia terima, jadi ia bisa menambahkan entri yang **sama** dengan nomor yang sama.
+
+Penerima selalu terlambat satu langkah, karena huruf pertama rangkaian berikutnya baru diketahui setelah kode berikutnya datang.
+
+Ada satu kasus khusus: pengirim memakai entri yang **baru saja** ia buat, padahal penerima belum menyelesaikannya. Itu hanya terjadi pada pola seperti \`ABABA\`, dan penerima bisa menebaknya: rangkaian itu pasti rangkaian sebelumnya ditambah huruf pertamanya sendiri.
+
+Yang harus disepakati sejak awal hanya kamus awalnya, yaitu 256 huruf tunggal.`
+    },
+    {
+      petunjuk: 'Hitung berapa banyak berkas berukuran n bit, dan berapa banyak yang berukuran setengahnya.',
+      jawab: `Ada 2ⁿ berkas berbeda yang panjangnya n bit. Berkas yang panjangnya paling banyak n/2 bit hanya sekitar 2^(n/2 + 1).
+
+Untuk n = 100: ada 2¹⁰⁰ berkas asal, tetapi hanya sekitar 2⁵¹ tempat tujuan. Jadi sangat banyak berkas berbeda yang harus menjadi hasil yang **sama**. Saat dibuka kembali, tidak ada yang tahu aslinya yang mana.
+
+Artinya kompresinya **tidak lossless**.
+
+**Uji cepatnya:** kalau klaim itu benar, hasilnya bisa dimampatkan lagi separuh, lagi separuh, sampai semua berkas di dunia menjadi 1 bit.
+
+Yang bisa dilakukan algoritma sungguhan: mengecilkan berkas yang **biasa dipakai orang**, dengan sedikit membesarkan yang acak.`
+    }
   ]
 });
 
@@ -1945,6 +2201,148 @@ Setelah tiga putaran, yang tersisa bukan lagi bukunya. Dan **tidak ada cara meng
     'Buat dua contoh galat berbeda yang menghasilkan MSE sama tetapi terlihat sangat berbeda, lalu jelaskan keterbatasan PSNR.',
     'Jelaskan perbedaan I-frame, P-frame, dan B-frame, lalu jelaskan kenapa mencari-cari posisi di video terasa tersendat.',
     'Untuk tiap berkas berikut tentukan lossless atau lossy beserta alasannya: rontgen paru, foto liburan, kode program, dan rekaman rapat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ada lantai yang tidak bisa ditembus kompresi lossless. Berapa kali lipat yang dibutuhkan video?',
+      jawab: `Entropi adalah batas bawah kompresi lossless. Setelah semua pengulangannya diambil, tidak ada lagi yang bisa dihemat tanpa **mengurangi isinya**.
+
+Video mentah Full HD dua jam berukuran sekitar 1,3 TB. Lossless membawanya ke kira-kira setengah terabyte. Yang dibutuhkan untuk streaming adalah sekitar 5 GB, **ratusan kali** lebih kecil.
+
+Jarak itu hanya bisa ditempuh dengan membuang sesuatu.
+
+Pertanyaannya lalu berubah: bukan "bagaimana menyimpan semuanya?", tetapi "apa yang **tidak akan disadari** orang kalau hilang?"`
+    },
+    {
+      petunjuk: 'Terang disimpan utuh, warna disimpan lebih jarang. Sel mata yang mana yang lebih banyak?',
+      jawab: `**Chroma subsampling** memisahkan gambar menjadi terang (Y) dan warna (Cb, Cr), lalu menyimpan warnanya dengan resolusi lebih rendah.
+
+**Alasan biologisnya:** retina punya dua jenis sel. **Sel batang**, sekitar 120 juta, peka terhadap terang dan gelap. **Sel kerucut**, sekitar 6 juta, peka terhadap warna. Dan cara otak mengolah sinyalnya membuat detail warna lebih kasar lagi.
+
+Akibatnya kita melihat **tepi** sebuah benda dari perbedaan terangnya, bukan dari warnanya.
+
+Pengecualiannya: teks merah kecil di atas latar biru. Terangnya mirip, yang berbeda hanya warnanya. Di video, teks seperti itu terlihat kabur.`
+    },
+    {
+      petunjuk: '4:2:0 menyimpan satu nilai warna untuk setiap kotak 2 × 2.',
+      jawab: `Untuk 4 piksel (2 × 2):
+
+| | Y | Cb | Cr | Jumlah |
+|---|---|---|---|---|
+| 4:4:4 | 4 | 4 | 4 | 12 |
+| 4:2:0 | 4 | 1 | 1 | 6 |
+
+- data **warna**: dari 8 menjadi 2, dibuang **75 persen**
+- data **seluruhnya**: dari 12 menjadi 6, dibuang **50 persen**
+
+**Kenapa Y tidak dikurangi:** Y memuat tepi dan detail, yaitu hal yang paling kita sadari. Mengurangi Y berarti gambarnya langsung kabur.
+
+Perhatikan dua angka itu saat membaca laporan. "Menghemat 75 persen" dan "menghemat 50 persen" bisa sama-sama benar.`
+    },
+    {
+      petunjuk: 'Ada dua tempat yang membuang data. Sisanya hanya mengubah bentuk atau memampatkan.',
+      jawab: `| Urutan | Tahap | Jenis |
+|---|---|---|
+| 1 | RGB → YCbCr | hampir lossless (hanya pembulatan) |
+| 2 | Chroma subsampling | **lossy** |
+| 3 | Dibagi menjadi blok 8 × 8 | lossless |
+| 4 | DCT | hampir lossless (hanya pembulatan) |
+| 5 | **Kuantisasi** | **lossy**, dan di sinilah mutunya diatur |
+| 6 | Dibaca zig-zag, lalu RLE | lossless |
+| 7 | Huffman | lossless |
+
+Angka "kualitas 80" di aplikasi mengatur tahap 5.
+
+Zig-zag membuat angka nol berkumpul di ujung, sehingga RLE bekerja dengan baik.`
+    },
+    {
+      petunjuk: 'DCT mengubah 64 angka menjadi 64 angka lain. Bisakah dikembalikan?',
+      bahasa: 'python',
+      kode: `from math import cos, pi, sqrt
+
+def dct(x):
+    n = len(x)
+    return [(sqrt(1 / n) if k == 0 else sqrt(2 / n)) * sum(v * cos(pi * (2 * i + 1) * k / (2 * n)) for i, v in enumerate(x)) for k in range(n)]
+
+def balik(X):
+    n = len(X)
+    return [sum((sqrt(1 / n) if k == 0 else sqrt(2 / n)) * c * cos(pi * (2 * i + 1) * k / (2 * n)) for k, c in enumerate(X)) for i in range(n)]
+
+asli = [52, 55, 61, 66, 70, 61, 64, 73]
+X = dct(asli)
+print("DCT        ", [round(v, 1) for v in X])
+print("dibalik    ", [round(v) for v in balik(X)])
+Q = [16, 11, 10, 16, 24, 40, 51, 61]
+kasar = [round(v / q) for v, q in zip(X, Q)]
+print("kuantisasi ", kasar)
+print("dibalik    ", [round(v) for v in balik([k * q for k, q in zip(kasar, Q)])])`,
+      keluaran: `DCT         [177.5, -14.4, -5.7, -6.7, 7.1, -3.1, -0.7, 2.4]
+dibalik     [52, 55, 61, 66, 70, 61, 64, 73]
+kuantisasi  [11, -1, -1, 0, 0, 0, 0, 0]
+dibalik     [52, 56, 61, 66, 68, 67, 65, 63]`,
+      catatan: `Tanpa kuantisasi, hasilnya **kembali persis**. Delapan angka hanya ditulis dengan cara lain.
+
+Yang membuang adalah **kuantisasi**: setiap angka dibagi lalu dibulatkan. Lima dari delapan angka menjadi nol, dan sisa pembulatannya tidak pernah bisa dikembalikan.
+
+Gunanya DCT adalah **memisahkan** yang penting dari yang tidak, supaya kuantisasi tahu apa yang boleh dibulatkan dengan kasar.`
+    },
+    {
+      petunjuk: 'Kuadratkan setiap selisih, rata-ratakan, lalu masukkan ke rumus PSNR dengan MAX 255.',
+      jawab: `Selisihnya 2, −2, dan 5. Kuadratnya 4, 4, dan 25.
+
+- **MSE** = 33 / 3 = **11**
+- **PSNR** = 10 × log₁₀(255² / 11) = 10 × log₁₀(5911,4) = **37,7 dB**
+
+Itu termasuk baik (30 sampai 40 dB).
+
+Kuadrat membuat satu selisih besar jauh lebih berpengaruh. Selisih 5 menyumbang 25 dari 33.`
+    },
+    {
+      petunjuk: 'Yang satu menyebar tipis di semua piksel, yang lain menumpuk di satu tempat.',
+      bahasa: 'python',
+      kode: `from math import log10
+
+asli = [100] * 100
+rata = [v + 3 for v in asli]                       # semua piksel sedikit lebih terang
+titik = asli[:]
+titik[50] = 130                                    # satu piksel jauh lebih terang
+
+for nama, h in (("semua +3", rata), ("satu piksel +30", titik)):
+    mse = sum((a - b) ** 2 for a, b in zip(asli, h)) / len(asli)
+    print(f"{nama:<16} MSE {mse:.1f}  PSNR {10 * log10(255 ** 2 / mse):.2f} dB")`,
+      keluaran: `semua +3         MSE 9.0  PSNR 38.59 dB
+satu piksel +30  MSE 9.0  PSNR 38.59 dB`,
+      catatan: `Angkanya sama persis. Yang pertama tidak akan disadari siapa pun, karena seluruh gambar hanya sedikit lebih terang. Yang kedua terlihat sebagai **bintik**.
+
+**Keterbatasan PSNR:** ia hanya tahu seberapa besar selisihnya, tidak tahu **di mana** dan **berpola seperti apa**. Mata sangat peka terhadap pola dan tepi.
+
+Karena itu ada ukuran lain seperti **SSIM**, yang membandingkan struktur gambarnya. Untuk keputusan akhir, tetap tunjukkan ke orang.`
+    },
+    {
+      petunjuk: 'Mana yang bisa ditampilkan tanpa gambar lain?',
+      jawab: `| Frame | Isi | Bisa berdiri sendiri? | Ukuran |
+|---|---|---|---|
+| **I** | gambar utuh | ya | paling besar |
+| **P** | selisih dari yang sebelumnya | tidak | lebih kecil |
+| **B** | selisih dari sebelum **dan** sesudah | tidak | paling kecil |
+
+**Kenapa mencari posisi tersendat:** kamu melompat ke menit 5, dan di sana ada P-frame. Pemutarnya harus mundur ke I-frame terdekat, mungkin beberapa detik sebelumnya, lalu menghitung ulang semua frame dari situ.
+
+Beberapa pemutar melompat ke I-frame terdekat saja. Karena itu posisinya kadang meleset satu dua detik.
+
+Memperbanyak I-frame membuat pencarian lebih cepat, dengan bayaran berkas yang lebih besar.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau satu titik kecil hilang atau berubah?',
+      jawab: `| Berkas | Jenis | Alasan |
+|---|---|---|
+| Rontgen paru | **lossless** | bintik kecil bisa berupa penyakit, dan kompresi lossy bisa menghapus atau menambahkannya |
+| Foto liburan | **lossy** | tidak ada yang membandingkannya dengan aslinya. Ukurannya sepersepuluh |
+| Kode program | **lossless** | satu huruf berubah, programnya rusak |
+| Rekaman rapat | **lossy** | yang penting ucapannya terdengar. Bitrate rendah cukup |
+
+Kalau foto liburannya masih akan disunting, simpan aslinya (RAW atau kualitas tertinggi). Setiap kali menyimpan ulang sebagai JPEG, kerusakannya bertambah.`
+    }
   ]
 });
 
@@ -2030,7 +2428,7 @@ Mata jauh lebih peka pada hijau daripada biru, dan bobot luminans menirunya.` },
         isi: `Ubah setiap nilai sRGB ke cahaya linear dengan fungsi transfer sRGB, rata-ratakan, lalu ubah kembali. Bandingkan dengan merata-ratakan angka langsung: hitam dan putih memberi 188, bukan 128.` }
     ],
     cek: [
-      'Kamu bisa menulis warna aksen situs ini, (30, 64, 175), dalam HSV, YCbCr, dan CMYK',
+      'Kamu bisa menulis warna aksen lama situs ini, (30, 64, 175), dalam HSV, YCbCr, dan CMYK',
       'Kamu memakai luminans, bukan rata-rata RGB, untuk mengubah ke abu-abu',
       'Kamu bisa menjelaskan kenapa 4:2:0 hampir tidak terlihat bedanya padahal membuang separuh data',
       'Kamu bisa menjelaskan kenapa rata-rata hitam dan putih yang benar adalah 188, bukan 128'
@@ -2061,7 +2459,7 @@ Mata jauh lebih peka pada hijau daripada biru, dan bobot luminans menirunya.` },
 | biru situs | 66, 189, 102 | 83, 63, 0, 31 |
 | abu-abu | 128, 128, 128 | 0, 0, 0, 50 |
 
-"Biru situs" adalah warna aksen situs catatan ini sendiri, #1e40af.
+"Biru situs" adalah #1e40af, warna aksen situs catatan ini pada versi lamanya. Sekarang aksennya hijau, #0b7558.
 
 - **RGB**: cara layar menyalakan lampunya. Tepat untuk menampilkan, sulit untuk dipikirkan — "sedikit lebih gelap" mengubah ketiga angkanya sekaligus.
 - **HSV**: hue (rona, dalam derajat lingkaran warna), saturation (kepekatan), value (kecerahan). Cocok dengan cara manusia memikirkan warna, dan itu sebabnya pemilih warna memakainya. "Sedikit lebih gelap" cuma menurunkan V.
@@ -2396,7 +2794,7 @@ Nuansa hangat yang ditargetkan laporan ternyata terukur. Rata-rata U (biru) bera
 
   latihan: [
     'Ubah warna favoritmu ke HSV, YCbCr, dan CMYK dengan fungsi di program ini, lalu periksa HSV-nya dengan pemilih warna di peramban.',
-    'Buat versi HSV yang lebih gelap dan kurang pekat dari warna aksen situs ini, lalu ubah kembali ke RGB.',
+    'Buat versi HSV yang lebih gelap dan kurang pekat dari warna aksen situs ini (#0b7558), lalu ubah kembali ke RGB.',
     'Hitung luminans dan rata-rata RGB untuk cyan, magenta, dan kuning murni, lalu urutkan dari yang paling terang menurut mata.',
     'Tulis fungsi yang mengubah gambar kecil (larik piksel) ke abu-abu dengan rata-rata dan dengan luminans, lalu bandingkan hasilnya pada gambar berwarna.',
     'Hitung ukuran satu frame 4K (3840 × 2160) untuk RGB 24 bit, YCbCr 4:2:2, dan 4:2:0.',
@@ -2405,6 +2803,197 @@ Nuansa hangat yang ditargetkan laporan ternyata terukur. Rata-rata U (biru) bera
     'Perkecil gambar papan catur hitam-putih 2 × 2 menjadi 1 piksel dengan kedua cara, lalu jelaskan kenapa hasilnya berbeda.',
     'Buat tabel ke_linear untuk 256 nilai sRGB, lalu pakai tabel itu untuk mengaburkan satu baris piksel.',
     'Periksa rasio kontras teks kuning di atas putih dengan pemeriksa kontras WCAG, lalu jelaskan hasilnya dengan luminans.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pilih warnanya di pemilih warna peramban, lalu bandingkan angka HSV-nya.',
+      jawab: 'Contoh dengan hijau #0B7558, warna aksen situs ini.',
+      bahasa: 'python',
+      kode: `import colorsys
+
+def hsv(r, g, b):
+    h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+    return round(h * 360), round(s * 100), round(v * 100)
+
+def ycbcr(r, g, b):
+    return (round(0.299 * r + 0.587 * g + 0.114 * b),
+            round(128 - 0.168736 * r - 0.331264 * g + 0.5 * b),
+            round(128 + 0.5 * r - 0.418688 * g - 0.081312 * b))
+
+def cmyk(r, g, b):
+    c, m, y = 1 - r / 255, 1 - g / 255, 1 - b / 255
+    k = min(c, m, y)
+    return [round(100 * (x - k) / (1 - k)) for x in (c, m, y)] + [round(100 * k)]
+
+warna = (0x0B, 0x75, 0x58)
+print(warna, "HSV", hsv(*warna), "YCbCr", ycbcr(*warna), "CMYK", cmyk(*warna))`,
+      keluaran: '(11, 117, 88) HSV (164, 91, 46) YCbCr (82, 131, 77) CMYK [91, 0, 25, 54]',
+      catatan: `Cara membacanya: H 164 derajat berarti hijau yang condong ke biru. S tinggi berarti pekat. V rendah berarti agak gelap.
+
+Pemilih warna di beberapa peramban menampilkan **HSL**, bukan HSV. H-nya sama, tetapi S dan L-nya berbeda. Periksa hurufnya dulu sebelum menyimpulkan programmu salah.`
+    },
+    {
+      petunjuk: 'Kecilkan V dan S-nya, biarkan H tetap.',
+      bahasa: 'python',
+      kode: `import colorsys
+
+r, g, b = 0x0B, 0x75, 0x58
+h, s, v = colorsys.rgb_to_hsv(r / 255, g / 255, b / 255)
+print(f"asal   #{r:02x}{g:02x}{b:02x}  H {h * 360:.0f}  S {s:.2f}  V {v:.2f}")
+baru = [round(255 * x) for x in colorsys.hsv_to_rgb(h, s * 0.7, v * 0.7)]
+print("baru   #%02x%02x%02x" % tuple(baru), baru)`,
+      keluaran: `asal   #0b7558  H 164  S 0.91  V 0.46
+baru   #1e5244 [30, 82, 68]`,
+      catatan: `Perhatikan ketiga angka RGB-nya berubah dengan jumlah yang **berbeda**. Di RGB, "lebih gelap dan kurang pekat" tidak punya satu tombol. Di HSV, tinggal mengalikan dua angka.
+
+Karena itu pemilih warna memakai HSV, walaupun yang disimpan tetap RGB.`
+    },
+    {
+      petunjuk: 'Setiap warna itu gabungan dua kanal penuh. Kalikan dengan bobotnya.',
+      jawab: `| Warna | RGB | Rata-rata | Luminans Y |
+|---|---|---|---|
+| **Kuning** | 255, 255, 0 | 170 | 0,299 × 255 + 0,587 × 255 = **226** |
+| **Cyan** | 0, 255, 255 | 170 | 0,587 × 255 + 0,114 × 255 = **179** |
+| **Magenta** | 255, 0, 255 | 170 | 0,299 × 255 + 0,114 × 255 = **105** |
+
+Urutannya: kuning, cyan, magenta. Rata-ratanya menganggap ketiganya sama.
+
+Kuning paling terang karena berisi dua kanal yang paling disukai mata. Magenta paling gelap karena tidak berisi hijau sama sekali.`
+    },
+    {
+      petunjuk: 'Buat larik kecil dengan warna yang rata-ratanya sama, lalu lihat apa yang terjadi padanya.',
+      bahasa: 'python',
+      kode: `rata = lambda p: round(sum(p) / 3)
+luminans = lambda p: round(0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2])
+
+def abu(gambar, cara):
+    return [[cara(p) for p in baris] for baris in gambar]
+
+M, H, B, K = (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)
+gambar = [[M, H, B], [K, B, M]]
+for nama, cara in (("rata-rata", rata), ("luminans", luminans)):
+    print(f"{nama:<10}", abu(gambar, cara))`,
+      keluaran: `rata-rata  [[85, 85, 85], [170, 85, 85]]
+luminans   [[76, 150, 29], [226, 29, 76]]`,
+      catatan: `Dengan rata-rata, merah, hijau, dan biru menjadi **abu-abu yang sama**. Gambar bendera tiga warna akan menjadi satu bidang polos.
+
+Dengan luminans, ketiganya tetap bisa dibedakan.`
+    },
+    {
+      petunjuk: 'Hitung banyaknya piksel, lalu kalikan dengan byte per piksel setiap format.',
+      jawab: `3840 × 2160 = 8.294.400 piksel
+
+| Format | Byte per piksel | Ukuran satu frame |
+|---|---|---|
+| RGB 24 bit | 3 | 24,9 MB |
+| YCbCr 4:2:2 | 2 | 16,6 MB |
+| YCbCr 4:2:0 | 1,5 | 12,4 MB |
+
+Semuanya empat kali ukuran 1080p, karena lebar dan tingginya sama-sama dua kali.
+
+Pada 60 fps, RGB butuh 1,49 GB per detik. 4:2:0 memotongnya menjadi separuh, sebelum kompresi apa pun dimulai.`
+    },
+    {
+      petunjuk: 'Masukkan R = 0, G = 0, B = 255. Apakah hasilnya masih muat di 0 sampai 255?',
+      jawab: `- **Cb** = 128 + 0,5 × 255 = **255,5**
+- **Cr** = 128 − 0,081312 × 255 = **107,3**
+
+Cb dibulatkan menjadi **256**, padahal satu byte hanya menampung 0 sampai 255.
+
+**Tanpa penjepitan**, 256 yang dipaksa masuk ke satu byte berubah menjadi **0**. Biru yang paling pekat berubah menjadi hijau gelap.`,
+      bahasa: 'python',
+      kode: `
+cb = round(128 + 0.5 * 255)
+print("dibulatkan        :", cb)
+print("dipaksa ke 1 byte :", cb % 256)
+print("dijepit           :", max(0, min(255, cb)))`,
+      keluaran: `dibulatkan        : 256
+dipaksa ke 1 byte : 0
+dijepit           : 255`,
+      catatan: 'Kesalahan sebesar satu angka di sini muncul sebagai titik-titik warna aneh di gambar.'
+    },
+    {
+      petunjuk: 'Pakai rumus ke_srgb: 1,055 × l^(1/2,4) − 0,055, lalu kali 255.',
+      bahasa: 'python',
+      kode: `def ke_srgb(l):
+    c = 12.92 * l if l <= 0.0031308 else 1.055 * l ** (1 / 2.4) - 0.055
+    return round(255 * c)
+
+for l in (0.25, 0.50, 0.75):
+    print(f"cahaya {l:.0%} -> nilai sRGB {ke_srgb(l)}")`,
+      keluaran: `cahaya 25% -> nilai sRGB 137
+cahaya 50% -> nilai sRGB 188
+cahaya 75% -> nilai sRGB 225`,
+      catatan: `Kalau hubungannya lurus, jawabannya 64, 128, dan 191. Kenyataannya semuanya jauh lebih tinggi.
+
+Artinya, lebih dari separuh angka yang tersedia dipakai untuk **seperempat** cahaya yang paling gelap. Di sanalah mata paling peka terhadap perbedaan.`
+    },
+    {
+      petunjuk: 'Rata-ratakan angkanya langsung, lalu bandingkan dengan merata-ratakan cahayanya.',
+      bahasa: 'python',
+      kode: `def ke_linear(v):
+    c = v / 255
+    return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+
+def ke_srgb(l):
+    return round(255 * (12.92 * l if l <= 0.0031308 else 1.055 * l ** (1 / 2.4) - 0.055))
+
+papan = [0, 255, 255, 0]
+angka = round(sum(papan) / 4)
+cahaya = ke_srgb(sum(map(ke_linear, papan)) / 4)
+print("rata-rata angka  :", angka, f"-> cahaya {ke_linear(angka):.0%}")
+print("rata-rata cahaya :", cahaya, f"-> cahaya {ke_linear(cahaya):.0%}")`,
+      keluaran: `rata-rata angka  : 128 -> cahaya 22%
+rata-rata cahaya : 188 -> cahaya 50%`,
+      catatan: `Papan caturnya memancarkan **50 persen** cahaya: separuh kotaknya putih. Kalau dilihat dari jauh, itulah yang sampai ke mata.
+
+Cara pertama menghasilkan warna yang hanya memancarkan 22 persen, sehingga gambar kecilnya tampak **lebih gelap** daripada aslinya.
+
+Cara kedua mengubah dulu ke cahaya, merata-ratakan, lalu mengembalikannya.`
+    },
+    {
+      petunjuk: 'Hitung 256 nilainya sekali, simpan, lalu tinggal diambil.',
+      bahasa: 'python',
+      kode: `LIN = [(c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4) for c in (v / 255 for v in range(256))]
+
+def ke_srgb(l):
+    return round(255 * (12.92 * l if l <= 0.0031308 else 1.055 * l ** (1 / 2.4) - 0.055))
+
+def kabur(baris, linear=True):
+    n, hasil = len(baris), []
+    for i in range(n):
+        tetangga = baris[max(0, i - 1):i + 2]
+        hasil.append(ke_srgb(sum(LIN[v] for v in tetangga) / len(tetangga)) if linear else round(sum(tetangga) / len(tetangga)))
+    return hasil
+
+baris = [0, 0, 0, 255, 255, 0, 0, 0]
+print("angka langsung:", kabur(baris, False))
+print("lewat cahaya  :", kabur(baris))`,
+      keluaran: `angka langsung: [0, 0, 85, 170, 170, 85, 0, 0]
+lewat cahaya  : [0, 0, 156, 213, 213, 156, 0, 0]`,
+      catatan: `Tabelnya hanya 256 angka, sedangkan gambar 12 megapiksel butuh 36 juta pengubahan. Mengambil dari daftar jauh lebih cepat daripada menghitung pangkat 2,4 setiap kali.
+
+Perlu diingat, tabel ini hanya untuk arah sRGB ke cahaya. Arah sebaliknya masukannya pecahan, jadi tidak bisa langsung dijadikan indeks.`
+    },
+    {
+      petunjuk: 'Hitung luminansi kuning dan putih, lalu bandingkan (L1 + 0,05) / (L2 + 0,05).',
+      bahasa: 'python',
+      kode: `def luminansi(r, g, b):
+    lin = [c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4 for c in (r / 255, g / 255, b / 255)]
+    return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2]
+
+rasio = lambda a, b: (max(luminansi(*a), luminansi(*b)) + 0.05) / (min(luminansi(*a), luminansi(*b)) + 0.05)
+putih, hitam, kuning = (255, 255, 255), (0, 0, 0), (255, 255, 0)
+print(f"luminansi kuning {luminansi(*kuning):.3f}, putih {luminansi(*putih):.3f}")
+print(f"kuning di atas putih : {rasio(kuning, putih):.2f} : 1")
+print(f"kuning di atas hitam : {rasio(kuning, hitam):.2f} : 1")`,
+      keluaran: `luminansi kuning 0.928, putih 1.000
+kuning di atas putih : 1.07 : 1
+kuning di atas hitam : 19.56 : 1`,
+      catatan: `Kuning memancarkan 93 persen dari cahaya putih. Yang membedakan keduanya hanya kanal biru, dan mata hampir tidak menghitungnya sebagai terang.
+
+Jadi teks kuning di atas putih seperti menulis dengan putih di atas putih. Di atas hitam, kuning justru salah satu yang paling mudah dibaca.`
+    }
   ]
 });
 
@@ -2821,6 +3410,175 @@ Laporan menyarankan perekaman narasi di ruang yang lebih kedap untuk menghindari
     'Tambahkan dither acak kecil sebelum kuantisasi 4 bit dan bandingkan SNR serta pola galatnya.',
     'Rekam suaramu di Audacity dan baca level puncaknya dalam dBFS, lalu atur agar puncaknya sekitar -6 dBFS.',
     'Jelaskan kenapa PSNR memakai 10 × log₁₀ padahal rumus dB untuk amplitudo memakai 20 × log₁₀.'
+  ],
+  kunci: [
+    {
+      petunjuk: '20 × log₁₀ dari perbandingannya. Pecahan memberi angka negatif.',
+      jawab: `- 4 kali: 20 × log₁₀ 4 = **+12,0 dB** (dua kali lipat dua kali: 6 + 6)
+- 100 kali: 20 × log₁₀ 100 = **+40 dB**
+- 1/256: 20 × log₁₀ (1/256) = **−48,2 dB**
+
+Yang terakhir bisa ditebak: 256 = 2⁸, jadi delapan kali −6 dB. Itu juga rentang audio 8 bit.`
+    },
+    {
+      petunjuk: 'Balik rumusnya: rasio = 10^(dB/20).',
+      jawab: `- −3 dB: 10^(−0,15) = **0,708**, sekitar tujuh persepuluh
+- −12 dB: 10^(−0,6) = **0,251**, seperempat
+- −60 dB: 10^(−3) = **0,001**, seperseribu
+
+**Patokan yang layak diingat:** −6 dB itu separuh amplitudo, −3 dB itu separuh **daya**, dan −20 dB itu sepersepuluh amplitudo.`
+    },
+    {
+      petunjuk: 'SNR ≈ 6,02 × N + 1,76. Lalu ukur satu di antaranya.',
+      jawab: `| Bit | Rumus |
+|---|---|
+| 10 | 61,96 dB |
+| 20 | 122,16 dB |
+| 24 | 146,24 dB |`,
+      bahasa: 'python',
+      kode: `import math
+
+def snr(bit, amplitudo=1.0, fs=44100):
+    maks = 2 ** (bit - 1) - 1
+    x = [amplitudo * math.sin(2 * math.pi * 440 * i / fs) for i in range(fs // 2)]
+    y = [round(v * maks) / maks for v in x]
+    return 10 * math.log10(sum(v * v for v in x) / sum((a - b) ** 2 for a, b in zip(x, y)))
+
+for bit in (10, 20, 24):
+    print(f"{bit} bit: rumus {6.02 * bit + 1.76:.2f} dB, terukur {snr(bit):.2f} dB")`,
+      keluaran: `10 bit: rumus 61.96 dB, terukur 62.02 dB
+20 bit: rumus 122.16 dB, terukur 122.20 dB
+24 bit: rumus 146.24 dB, terukur 146.37 dB`,
+      catatan: `Hasil pengukurannya sangat dekat dengan rumus.
+
+Tidak ada alat rekam yang benar-benar mencapai 146 dB. Derau elektroniknya sendiri sudah sekitar −120 dB. Bit yang lebih dari itu merekam desis alatnya.`
+    },
+    {
+      petunjuk: 'Ganti amplitudonya menjadi 0,1, lalu bagi selisih SNR-nya dengan 6,02.',
+      bahasa: 'python',
+      kode: `import math
+
+def snr(bit, amplitudo, fs=44100):
+    maks = 2 ** (bit - 1) - 1
+    x = [amplitudo * math.sin(2 * math.pi * 440 * i / fs) for i in range(fs // 2)]
+    y = [round(v * maks) / maks for v in x]
+    return 10 * math.log10(sum(v * v for v in x) / sum((a - b) ** 2 for a, b in zip(x, y)))
+
+for bit in (8, 16):
+    penuh, pelan = snr(bit, 1.0), snr(bit, 0.1)
+    print(f"{bit:>2} bit: penuh {penuh:.2f} dB, 10% {pelan:.2f} dB, hilang {(penuh - pelan) / 6.02:.1f} bit")`,
+      keluaran: ` 8 bit: penuh 49.94 dB, 10% 29.49 dB, hilang 3.4 bit
+16 bit: penuh 98.22 dB, 10% 77.89 dB, hilang 3.4 bit`,
+      catatan: `Amplitudo 10 persen sama dengan −20 dB. Setiap 6 dB setara satu bit, jadi hilang sekitar 20 / 6,02 = **3,3 bit**.
+
+Rekaman 16 bit yang terlalu pelan ini setara dengan rekaman 12 atau 13 bit.`
+    },
+    {
+      petunjuk: 'Hitung puncak campurannya dulu. Penurunan yang dibutuhkan adalah 1 dibagi puncak itu.',
+      bahasa: 'python',
+      kode: `import math
+
+fs = 44100
+sumber = lambda f: [0.6 * math.sin(2 * math.pi * f * i / fs) for i in range(fs)]
+campur = [sum(v) for v in zip(sumber(440), sumber(554), sumber(659))]
+puncak = max(map(abs, campur))
+print(f"puncak {puncak:.3f}, terpotong {sum(abs(v) > 1 for v in campur) / fs:.1%}")
+db = 20 * math.log10(1 / puncak)
+print(f"penurunan minimal {db:.2f} dB, puncak baru {puncak * 10 ** (db / 20):.3f}")`,
+      keluaran: `puncak 1.797, terpotong 18.7%
+penurunan minimal -5.09 dB, puncak baru 1.000`,
+      catatan: `Batas teoretisnya 3 × 0,6 = 1,8, yaitu kalau ketiga gelombang memuncak di saat yang sama.
+
+Kalau kamu tidak bisa memeriksa seluruh rekamannya, pakai batas teoretis itu: 20 × log₁₀(1/1,8) = **−5,1 dB** pasti aman.
+
+Dalam praktik, turunkan sedikit lebih banyak lagi supaya ada ruang.`
+    },
+    {
+      petunjuk: 'Lakukan kedua urutan itu pada data yang sama, lalu cari selisih terbesarnya.',
+      bahasa: 'python',
+      kode: `import math
+
+fs = 44100
+g = lambda f: [0.8 * math.sin(2 * math.pi * f * i / fs) for i in range(fs // 2)]
+campur = [a + b for a, b in zip(g(440), g(660))]
+
+jepit_dulu = [max(-1, min(1, v)) * 0.5 for v in campur]
+kecil_dulu = [v * 0.5 for v in campur]
+beda = [abs(a - b) for a, b in zip(jepit_dulu, kecil_dulu)]
+print(f"puncak: jepit dulu {max(jepit_dulu):.3f}, kecilkan dulu {max(kecil_dulu):.3f}")
+print(f"sampel berbeda {sum(b > 1e-9 for b in beda) / len(beda):.1%}, selisih terbesar {max(beda):.3f}")`,
+      keluaran: `puncak: jepit dulu 0.500, kecilkan dulu 0.762
+sampel berbeda 21.4%, selisih terbesar 0.262`,
+      catatan: `Menurunkan volume setelah terpotong hanya membuat **puncak yang rata** menjadi lebih pelan. Bentuk gelombangnya tetap rusak, dan bunyinya tetap pecah.
+
+Begitu dijepit, nilai 1,2 dan 1,5 sama-sama menjadi 1. Tidak ada yang bisa membedakan keduanya lagi.`
+    },
+    {
+      petunjuk: 'Sampling rate × bit × saluran × detik, lalu bagi 8.',
+      jawab: `- **PCM**: 44.100 × 16 × 1 = 705,6 kbps. Dikali 3.600 detik dan dibagi 8 = **317,5 MB**
+- **96 kbps**: 96.000 × 3.600 / 8 = **43,2 MB**
+
+Perbandingannya **7,35 kali** lebih kecil.
+
+Untuk suara orang berbicara, 96 kbps mono sudah lebih dari cukup. Banyak podcast memakai 64 kbps mono, sekitar 29 MB per jam.`
+    },
+    {
+      petunjuk: 'Tambahkan angka acak sebesar satu langkah sebelum dibulatkan. SNR-nya naik atau turun?',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(1)
+fs, maks = 44100, 7                              # 4 bit
+x = [0.5 * math.sin(2 * math.pi * 441 * i / fs) for i in range(fs)]
+polos = [round(v * maks) / maks for v in x]
+dither = [round(v * maks + random.random() - random.random()) / maks for v in x]
+
+def snr(y):
+    return 10 * math.log10(sum(v * v for v in x) / sum((a - b) ** 2 for a, b in zip(x, y)))
+
+def ulang(y):
+    """Kemiripan galat dengan dirinya sendiri satu periode kemudian (1 = berpola)."""
+    e = [a - b for a, b in zip(y, x)]
+    return sum(a * b for a, b in zip(e, e[100:])) / sum(a * a for a in e[100:])
+
+for nama, y in (("tanpa dither", polos), ("dengan dither", dither)):
+    print(f"{nama:<14} SNR {snr(y):.1f} dB, galat berulang {ulang(y):.2f}")`,
+      keluaran: `tanpa dither   SNR 17.9 dB, galat berulang 1.00
+dengan dither  SNR 13.9 dB, galat berulang -0.01`,
+      catatan: `SNR-nya **turun**, dan tetap lebih enak didengar.
+
+Tanpa dither, galatnya mengikuti gelombangnya dan berulang persis setiap periode. Telinga mendengarnya sebagai **nada tambahan** yang kasar. Dengan dither, galatnya menjadi acak dan terdengar sebagai desis halus yang mudah diabaikan.
+
+Ini contoh lain bahwa angka SNR tidak sama dengan apa yang dirasakan orang.`
+    },
+    {
+      petunjuk: 'Rekam, lihat puncaknya, lalu pakai Effect → Amplify atau Normalize.',
+      jawab: `**Langkahnya:**
+
+1. bicara dengan suara biasa sambil melihat meter perekamnya. Puncaknya sebaiknya di antara −12 dan −6 dBFS
+2. kalau meternya menyentuh 0, kecilkan masukan mikrofonnya dan **rekam ulang**
+3. setelah selesai, pilih semuanya, lalu **Effect → Normalize**, isi −6 dB (di versi baru, efeknya ada di kelompok Volume and Compression)
+
+**Contoh catatan:** puncak asli −14,2 dBFS, jadi dinaikkan 8,2 dB. Desisnya juga ikut naik 8,2 dB, dan sekarang mulai terdengar di bagian yang sunyi.
+
+Itu sebabnya level saat merekam lebih penting daripada menaikkannya belakangan.
+
+Kenapa tidak dinaikkan sampai 0? Karena pengubahan ke MP3 bisa membuat puncaknya sedikit lebih tinggi, lalu terpotong.`
+    },
+    {
+      petunjuk: 'Apa yang sudah dikuadratkan di dalam MSE?',
+      jawab: `Desibel pada dasarnya adalah 10 × log₁₀ dari perbandingan **daya**. Daya sebanding dengan **kuadrat** amplitudo:
+
+10 × log₁₀(A²/B²) = 20 × log₁₀(A/B)
+
+Jadi angka 20 muncul karena pangkat duanya dikeluarkan dari logaritma.
+
+**PSNR** memakai MAX² / MSE. MSE adalah rata-rata **kuadrat** selisih, dan MAX juga sudah dikuadratkan. Keduanya sudah berupa daya, jadi pakai **10**.
+
+Kalau ditulis dengan akarnya, hasilnya sama: PSNR = 20 × log₁₀(MAX / √MSE).
+
+Kesalahan yang sering: memakai 20 dengan MSE, sehingga semua hasilnya dua kali lipat.`
+    }
   ]
 });
 
@@ -3244,6 +4002,472 @@ Pada 2 Mbps, 720p sudah mengalahkan 1080p. Pada 1 Mbps, titik terbaiknya 540p, d
     'Ubah panjang segmen menjadi 6 detik dan jelaskan pengaruhnya terhadap waktu mulai dan pergantian kualitas.',
     'Hitung ruang simpan yang dibutuhkan satu video 1 jam dengan tangga bitrate di simulasi ini.',
     'Batasi kecepatan jaringan di DevTools saat menonton video, lalu catat kapan pemutar menurunkan dan menaikkan kualitas.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Buka tab Network, putar videonya, lalu saring dengan kata \`m3u8\`, \`mpd\`, \`.ts\`, atau \`m4s\`.`,
+      jawab: `**Yang akan terlihat:**
+
+- satu berkas \`.m3u8\` (HLS) atau \`.mpd\` (DASH). Itu daftar kualitasnya. Buka tab Response untuk membaca isinya
+- banyak permintaan yang mirip, berulang setiap beberapa detik. Itulah **segmennya**
+
+Isi daftar HLS kira-kira seperti ini:`,
+      bahasa: 'bash',
+      kode: `cat > utama.m3u8 <<'EOF'
+#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360
+360p.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=3000000,RESOLUTION=1280x720
+720p.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=6000000,RESOLUTION=1920x1080
+1080p.m3u8
+EOF
+grep -o 'BANDWIDTH=[0-9]*,RESOLUTION=[0-9x]*' utama.m3u8`,
+      keluaran: `BANDWIDTH=800000,RESOLUTION=640x360
+BANDWIDTH=3000000,RESOLUTION=1280x720
+BANDWIDTH=6000000,RESOLUTION=1920x1080`,
+      catatan: `Layanan besar sering memakai cara sendiri. Segmennya tidak berekstensi, dan beberapa di antaranya meminta potongan dari satu berkas besar lewat header \`Range\`. Cari permintaan berjenis media yang ukurannya besar dan terus berulang.`
+    },
+    {
+      petunjuk: 'Berapa kilobit isi satu segmen, dan berapa lama mengunduhnya?',
+      jawab: `- isi segmen: 6000 × 2 = 12.000 kilobit
+- waktu unduh: 12.000 / 4500 = **2,67 detik**
+- isi videonya hanya 2 detik
+
+Jadi setiap segmen menambah **0,67 detik** macet, setelah buffernya habis.
+
+Rumus umumnya: macet per segmen = panjang segmen × (bitrate / kecepatan − 1).
+
+Kalau buffernya masih berisi 20 detik, video tetap lancar selama 20 / 0,67 = 30 segmen, atau satu menit. Buffer hanya **menunda**, tidak menyelesaikan.`
+    },
+    {
+      petunjuk: 'Jalankan simulasinya tiga kali dengan pengali yang berbeda.',
+      bahasa: 'python',
+      kode: `TANGGA = [400, 800, 1500, 3000, 6000]
+POLA = [(10, 5000), (40, 1200), (20, 4500), (30, 700), (60, 3500)]
+
+def laju(t, pola=POLA):
+    for lama, kbps in pola:
+        if t < lama:
+            return kbps
+        t -= lama
+    return pola[-1][1]
+
+def simulasi(pilih, SEG=2, N=60, pola=POLA, DT=0.1):
+    t = buffer = macet = 0.0
+    mulai, ukur, pilihan, catat = None, [], [], []
+    def maju():
+        nonlocal t, buffer, macet
+        if mulai is not None:
+            macet += DT * (buffer <= 0)
+            buffer = max(0.0, buffer - DT)
+        t += DT
+    for _ in range(N):
+        while buffer >= 30:
+            maju()
+        b, t0 = pilih(buffer, ukur), t
+        sisa = b * SEG
+        while sisa > 0:
+            sisa -= laju(t, pola) * DT
+            maju()
+        ukur.append(b * SEG / (t - t0))
+        buffer += SEG
+        pilihan.append(b)
+        catat.append((t - t0, buffer))
+        if mulai is None and buffer >= 4:
+            mulai = t
+    ganti = sum(a != b for a, b in zip(pilihan, pilihan[1:]))
+    return mulai, macet, sum(pilihan) / N, ganti, pilihan, catat
+
+def dari_laju(aman=0.8, harmonik=True):
+    def pilih(buffer, ukur):
+        a = ukur[-3:]
+        if not a:
+            return TANGGA[0]
+        kira = len(a) / sum(1 / x for x in a) if harmonik else sum(a) / len(a)
+        return max([b for b in TANGGA if b <= aman * kira], default=TANGGA[0])
+    return pilih
+
+tulis = lambda nama, h: print(f"{nama:<16} mulai {h[0]:.1f}  macet {h[1]:.1f}  rata-rata {h[2]:.0f} kbps  ganti {h[3]}")
+
+for aman in (1.0, 0.8, 0.6):
+    tulis(f"faktor {aman}", simulasi(dari_laju(aman)))`,
+      keluaran: `faktor 1.0       mulai 1.4  macet 0.0  rata-rata 1593 kbps  ganti 8
+faktor 0.8       mulai 1.4  macet 0.0  rata-rata 1545 kbps  ganti 8
+faktor 0.6       mulai 0.8  macet 0.0  rata-rata 943 kbps  ganti 9`,
+      catatan: `**1,0** hanya sedikit lebih tajam, dan di jaringan ini tidak macet. Tetapi tidak ada cadangan sama sekali: sedikit saja jaringannya turun di tengah unduhan, buffernya berkurang.
+
+**0,6** terlalu hati-hati. Rata-ratanya turun jauh, dan tidak ada macet yang dicegah karena memang tidak ada.
+
+Hasil ini milik **satu** jaringan tiruan. Untuk memilih angka yang baik, uji dengan banyak pola jaringan, lalu lihat yang terburuk.`
+    },
+    {
+      petunjuk: 'Buat jaringan yang sesekali sangat cepat sebentar, lalu lama sangat lambat.',
+      bahasa: 'python',
+      kode: `TANGGA = [400, 800, 1500, 3000, 6000]
+POLA = [(10, 5000), (40, 1200), (20, 4500), (30, 700), (60, 3500)]
+
+def laju(t, pola=POLA):
+    for lama, kbps in pola:
+        if t < lama:
+            return kbps
+        t -= lama
+    return pola[-1][1]
+
+def simulasi(pilih, SEG=2, N=60, pola=POLA, DT=0.1):
+    t = buffer = macet = 0.0
+    mulai, ukur, pilihan, catat = None, [], [], []
+    def maju():
+        nonlocal t, buffer, macet
+        if mulai is not None:
+            macet += DT * (buffer <= 0)
+            buffer = max(0.0, buffer - DT)
+        t += DT
+    for _ in range(N):
+        while buffer >= 30:
+            maju()
+        b, t0 = pilih(buffer, ukur), t
+        sisa = b * SEG
+        while sisa > 0:
+            sisa -= laju(t, pola) * DT
+            maju()
+        ukur.append(b * SEG / (t - t0))
+        buffer += SEG
+        pilihan.append(b)
+        catat.append((t - t0, buffer))
+        if mulai is None and buffer >= 4:
+            mulai = t
+    ganti = sum(a != b for a, b in zip(pilihan, pilihan[1:]))
+    return mulai, macet, sum(pilihan) / N, ganti, pilihan, catat
+
+def dari_laju(aman=0.8, harmonik=True):
+    def pilih(buffer, ukur):
+        a = ukur[-3:]
+        if not a:
+            return TANGGA[0]
+        kira = len(a) / sum(1 / x for x in a) if harmonik else sum(a) / len(a)
+        return max([b for b in TANGGA if b <= aman * kira], default=TANGGA[0])
+    return pilih
+
+tulis = lambda nama, h: print(f"{nama:<16} mulai {h[0]:.1f}  macet {h[1]:.1f}  rata-rata {h[2]:.0f} kbps  ganti {h[3]}")
+
+POLA2 = [(1, 30000), (6, 900)] * 30
+for harmonik in (True, False):
+    tulis("harmonik" if harmonik else "rata-rata biasa", simulasi(dari_laju(harmonik=harmonik), pola=POLA2))`,
+      keluaran: `harmonik         mulai 0.5  macet 0.6  rata-rata 4157 kbps  ganti 29
+rata-rata biasa  mulai 0.5  macet 29.6  rata-rata 5907 kbps  ganti 1`,
+      catatan: `Jaringannya cepat selama 1 detik, lalu lambat 6 detik, berulang.
+
+**Rata-rata biasa** tertipu. Ukuran 30.000, 900, dan 900 dirata-rata menjadi 10.600, seolah-olah jaringannya cepat. Rata-rata **harmonik**nya hanya sekitar 1.330.
+
+**Kenapa harmonik benar di sini:** yang ingin diketahui adalah berapa lama mengunduh sejumlah data yang sama. Segmen yang lambat memakan sebagian besar waktunya, jadi harus dihitung lebih berat. Itu alasan yang sama dengan kecepatan rata-rata perjalanan pergi pulang.`
+    },
+    {
+      petunjuk: 'Simpan waktu unduh dan isi buffer setelah setiap segmen, lalu cetak bagian akhirnya.',
+      bahasa: 'python',
+      kode: `TANGGA = [400, 800, 1500, 3000, 6000]
+POLA = [(10, 5000), (40, 1200), (20, 4500), (30, 700), (60, 3500)]
+
+def laju(t, pola=POLA):
+    for lama, kbps in pola:
+        if t < lama:
+            return kbps
+        t -= lama
+    return pola[-1][1]
+
+def simulasi(pilih, SEG=2, N=60, pola=POLA, DT=0.1):
+    t = buffer = macet = 0.0
+    mulai, ukur, pilihan, catat = None, [], [], []
+    def maju():
+        nonlocal t, buffer, macet
+        if mulai is not None:
+            macet += DT * (buffer <= 0)
+            buffer = max(0.0, buffer - DT)
+        t += DT
+    for _ in range(N):
+        while buffer >= 30:
+            maju()
+        b, t0 = pilih(buffer, ukur), t
+        sisa = b * SEG
+        while sisa > 0:
+            sisa -= laju(t, pola) * DT
+            maju()
+        ukur.append(b * SEG / (t - t0))
+        buffer += SEG
+        pilihan.append(b)
+        catat.append((t - t0, buffer))
+        if mulai is None and buffer >= 4:
+            mulai = t
+    ganti = sum(a != b for a, b in zip(pilihan, pilihan[1:]))
+    return mulai, macet, sum(pilihan) / N, ganti, pilihan, catat
+
+def dari_laju(aman=0.8, harmonik=True):
+    def pilih(buffer, ukur):
+        a = ukur[-3:]
+        if not a:
+            return TANGGA[0]
+        kira = len(a) / sum(1 / x for x in a) if harmonik else sum(a) / len(a)
+        return max([b for b in TANGGA if b <= aman * kira], default=TANGGA[0])
+    return pilih
+
+*_, pilihan, catat = simulasi(dari_laju())
+print("segmen  bitrate  unduh  buffer")
+for i in (*range(0, 48, 12), *range(49, 60)):
+    print(f"{i + 1:>6} {pilihan[i]:>8} {catat[i][0]:>6.1f} {catat[i][1]:>7.1f}")`,
+      keluaran: `segmen  bitrate  unduh  buffer
+     1      400    0.2     2.0
+    13      800    1.4     8.2
+    25      800    1.4    15.4
+    37      800    0.4    24.6
+    50     3000    5.4    26.6
+    51     1500    4.3    24.3
+    52      800    2.3    24.0
+    53      400    1.2    24.8
+    54      400    1.2    25.6
+    55      400    1.2    26.4
+    56      400    1.2    27.2
+    57      400    1.2    28.0
+    58      400    1.2    28.8
+    59      400    1.2    29.6
+    60      400    1.2    30.4`,
+      catatan: `Di delapan segmen terakhir, buffernya berisi **25 sampai 30 detik**. Itu tabungan yang sangat besar.
+
+Segmen 1500 kbps di jaringan 700 kbps butuh 4,3 detik untuk 2 detik video. Setiap segmen mengurangi buffer 2,3 detik. Dengan 25 detik tabungan, kedelapan segmen terakhir **bisa** diunduh pada 1500 kbps dan masih tersisa sekitar 6 detik.
+
+Strategi laju tidak melakukannya karena ia tidak pernah melihat buffernya.`
+    },
+    {
+      petunjuk: 'Turun boleh langsung. Naik baru boleh setelah beberapa segmen berlalu.',
+      bahasa: 'python',
+      kode: `TANGGA = [400, 800, 1500, 3000, 6000]
+POLA = [(10, 5000), (40, 1200), (20, 4500), (30, 700), (60, 3500)]
+
+def laju(t, pola=POLA):
+    for lama, kbps in pola:
+        if t < lama:
+            return kbps
+        t -= lama
+    return pola[-1][1]
+
+def simulasi(pilih, SEG=2, N=60, pola=POLA, DT=0.1):
+    t = buffer = macet = 0.0
+    mulai, ukur, pilihan, catat = None, [], [], []
+    def maju():
+        nonlocal t, buffer, macet
+        if mulai is not None:
+            macet += DT * (buffer <= 0)
+            buffer = max(0.0, buffer - DT)
+        t += DT
+    for _ in range(N):
+        while buffer >= 30:
+            maju()
+        b, t0 = pilih(buffer, ukur), t
+        sisa = b * SEG
+        while sisa > 0:
+            sisa -= laju(t, pola) * DT
+            maju()
+        ukur.append(b * SEG / (t - t0))
+        buffer += SEG
+        pilihan.append(b)
+        catat.append((t - t0, buffer))
+        if mulai is None and buffer >= 4:
+            mulai = t
+    ganti = sum(a != b for a, b in zip(pilihan, pilihan[1:]))
+    return mulai, macet, sum(pilihan) / N, ganti, pilihan, catat
+
+def dari_buffer(buffer, ukur):
+    return TANGGA[0] if buffer < 6 else TANGGA[-1] if buffer > 20 else TANGGA[int((buffer - 6) / 14 * 4)]
+
+def tahan_naik(jeda):
+    """Turun langsung, naik hanya kalau sudah 'jeda' segmen sejak pergantian terakhir."""
+    kini, sejak = TANGGA[0], 0
+    def pilih(buffer, ukur):
+        nonlocal kini, sejak
+        ideal, sejak = dari_buffer(buffer, ukur), sejak + 1
+        if ideal < kini or (ideal > kini and sejak > jeda):
+            kini, sejak = ideal, 0
+        return kini
+    return pilih
+
+tulis = lambda nama, h: print(f"{nama:<16} mulai {h[0]:.1f}  macet {h[1]:.1f}  rata-rata {h[2]:.0f} kbps  ganti {h[3]}")
+
+tulis("tanpa", simulasi(dari_buffer))
+for jeda in (1, 3, 5):
+    tulis(f"jeda {jeda} segmen", simulasi(tahan_naik(jeda)))`,
+      keluaran: `tanpa            mulai 0.4  macet 0.0  rata-rata 1798 kbps  ganti 27
+jeda 1 segmen    mulai 0.4  macet 0.0  rata-rata 1778 kbps  ganti 23
+jeda 3 segmen    mulai 0.4  macet 0.0  rata-rata 1768 kbps  ganti 15
+jeda 5 segmen    mulai 0.4  macet 0.0  rata-rata 1758 kbps  ganti 11`,
+      catatan: `Pergantiannya berkurang dari 27 menjadi belasan, dan rata-ratanya hampir tidak turun.
+
+**Kenapa turun tidak ditahan:** menunda turun bisa menyebabkan macet. Menunda naik hanya berarti gambarnya sedikit lebih buram untuk sementara.
+
+Histeresis juga dipakai di termostat: pendingin menyala di 26 derajat dan baru mati di 24. Tanpa jarak itu, ia akan menyala dan mati terus-menerus.`
+    },
+    {
+      petunjuk: 'Periksa buffernya dulu, lalu serahkan ke salah satu dari dua strategi.',
+      bahasa: 'python',
+      kode: `TANGGA = [400, 800, 1500, 3000, 6000]
+POLA = [(10, 5000), (40, 1200), (20, 4500), (30, 700), (60, 3500)]
+
+def laju(t, pola=POLA):
+    for lama, kbps in pola:
+        if t < lama:
+            return kbps
+        t -= lama
+    return pola[-1][1]
+
+def simulasi(pilih, SEG=2, N=60, pola=POLA, DT=0.1):
+    t = buffer = macet = 0.0
+    mulai, ukur, pilihan, catat = None, [], [], []
+    def maju():
+        nonlocal t, buffer, macet
+        if mulai is not None:
+            macet += DT * (buffer <= 0)
+            buffer = max(0.0, buffer - DT)
+        t += DT
+    for _ in range(N):
+        while buffer >= 30:
+            maju()
+        b, t0 = pilih(buffer, ukur), t
+        sisa = b * SEG
+        while sisa > 0:
+            sisa -= laju(t, pola) * DT
+            maju()
+        ukur.append(b * SEG / (t - t0))
+        buffer += SEG
+        pilihan.append(b)
+        catat.append((t - t0, buffer))
+        if mulai is None and buffer >= 4:
+            mulai = t
+    ganti = sum(a != b for a, b in zip(pilihan, pilihan[1:]))
+    return mulai, macet, sum(pilihan) / N, ganti, pilihan, catat
+
+def dari_laju(aman=0.8, harmonik=True):
+    def pilih(buffer, ukur):
+        a = ukur[-3:]
+        if not a:
+            return TANGGA[0]
+        kira = len(a) / sum(1 / x for x in a) if harmonik else sum(a) / len(a)
+        return max([b for b in TANGGA if b <= aman * kira], default=TANGGA[0])
+    return pilih
+
+def dari_buffer(buffer, ukur):
+    return TANGGA[0] if buffer < 6 else TANGGA[-1] if buffer > 20 else TANGGA[int((buffer - 6) / 14 * 4)]
+
+laju_saja = dari_laju()
+
+def gabungan(buffer, ukur):
+    return laju_saja(buffer, ukur) if buffer < 10 else dari_buffer(buffer, ukur)
+
+tulis = lambda nama, h: print(f"{nama:<16} mulai {h[0]:.1f}  macet {h[1]:.1f}  rata-rata {h[2]:.0f} kbps  ganti {h[3]}")
+
+for nama, f in (("laju", laju_saja), ("buffer", dari_buffer), ("gabungan", gabungan)):
+    tulis(nama, simulasi(f))`,
+      keluaran: `laju             mulai 1.4  macet 0.0  rata-rata 1545 kbps  ganti 8
+buffer           mulai 0.4  macet 0.0  rata-rata 1798 kbps  ganti 27
+gabungan         mulai 1.4  macet 0.0  rata-rata 1817 kbps  ganti 23`,
+      catatan: `Gabungannya memberi rata-rata tertinggi di antara ketiganya. Pergantiannya masih banyak, karena di atas 10 detik ia tetap memakai aturan buffer. Tambahkan histeresis dari soal sebelumnya untuk mengatasinya.
+
+**Kenapa pembagiannya masuk akal:** saat buffer tipis, yang penting adalah tidak macet, dan untuk itu kecepatan jaringan harus diketahui. Saat buffer tebal, ada waktu untuk mencoba kualitas yang lebih tinggi.`
+    },
+    {
+      petunjuk: 'Dua menit video sekarang hanya 20 segmen. Berapa lama sampai segmen pertama selesai?',
+      bahasa: 'python',
+      kode: `TANGGA = [400, 800, 1500, 3000, 6000]
+POLA = [(10, 5000), (40, 1200), (20, 4500), (30, 700), (60, 3500)]
+
+def laju(t, pola=POLA):
+    for lama, kbps in pola:
+        if t < lama:
+            return kbps
+        t -= lama
+    return pola[-1][1]
+
+def simulasi(pilih, SEG=2, N=60, pola=POLA, DT=0.1):
+    t = buffer = macet = 0.0
+    mulai, ukur, pilihan, catat = None, [], [], []
+    def maju():
+        nonlocal t, buffer, macet
+        if mulai is not None:
+            macet += DT * (buffer <= 0)
+            buffer = max(0.0, buffer - DT)
+        t += DT
+    for _ in range(N):
+        while buffer >= 30:
+            maju()
+        b, t0 = pilih(buffer, ukur), t
+        sisa = b * SEG
+        while sisa > 0:
+            sisa -= laju(t, pola) * DT
+            maju()
+        ukur.append(b * SEG / (t - t0))
+        buffer += SEG
+        pilihan.append(b)
+        catat.append((t - t0, buffer))
+        if mulai is None and buffer >= 4:
+            mulai = t
+    ganti = sum(a != b for a, b in zip(pilihan, pilihan[1:]))
+    return mulai, macet, sum(pilihan) / N, ganti, pilihan, catat
+
+def dari_laju(aman=0.8, harmonik=True):
+    def pilih(buffer, ukur):
+        a = ukur[-3:]
+        if not a:
+            return TANGGA[0]
+        kira = len(a) / sum(1 / x for x in a) if harmonik else sum(a) / len(a)
+        return max([b for b in TANGGA if b <= aman * kira], default=TANGGA[0])
+    return pilih
+
+def dari_buffer(buffer, ukur):
+    return TANGGA[0] if buffer < 6 else TANGGA[-1] if buffer > 20 else TANGGA[int((buffer - 6) / 14 * 4)]
+
+tulis = lambda nama, h: print(f"{nama:<16} mulai {h[0]:.1f}  macet {h[1]:.1f}  rata-rata {h[2]:.0f} kbps  ganti {h[3]}")
+
+for SEG, N in ((2, 60), (6, 20)):
+    tulis(f"laju, {SEG} detik", simulasi(dari_laju(), SEG, N))
+    tulis(f"buffer, {SEG} detik", simulasi(dari_buffer, SEG, N))`,
+      keluaran: `laju, 2 detik    mulai 1.4  macet 0.0  rata-rata 1545 kbps  ganti 8
+buffer, 2 detik  mulai 0.4  macet 0.0  rata-rata 1798 kbps  ganti 27
+laju, 6 detik    mulai 0.5  macet 0.0  rata-rata 1560 kbps  ganti 8
+buffer, 6 detik  mulai 0.5  macet 18.8  rata-rata 2415 kbps  ganti 15`,
+      catatan: `**Pengaruhnya:**
+
+- **Pergantian** lebih jarang pada strategi buffer, karena kesempatannya hanya 20 kali
+- **Macet** muncul pada strategi buffer. Sekali salah memilih 6000 kbps, ia terikat selama 36.000 kilobit, dan jaringannya keburu turun
+- **Waktu mulai** strategi laju malah lebih cepat di sini, karena satu segmen 6 detik sudah melewati syarat buffer 4 detik. Di jaringan yang lambat, segmen pertama itu butuh tiga kali lebih lama
+
+Segmen panjang memampatkan lebih baik, karena I-frame-nya lebih sedikit. Segmen pendek lebih cepat menyesuaikan diri. Untuk siaran langsung, segmen pendek juga mengurangi keterlambatan.`
+    },
+    {
+      petunjuk: 'Setiap kualitas disimpan sebagai berkas sendiri. Jumlahkan semua bitrate-nya.',
+      jawab: `400 + 800 + 1500 + 3000 + 6000 = **11.700 kbps**
+
+11.700 × 3.600 / 8 = 5.265.000 kilobyte = **5,27 GB** untuk satu jam video.
+
+Kualitas tertinggi saja sudah 2,7 GB. Empat kualitas di bawahnya bersama-sama hampir sama besarnya.
+
+Ini belum termasuk salinannya di banyak server dan format lain. Karena itu layanan besar hanya membuat semua kualitas untuk video yang sering ditonton.`
+    },
+    {
+      petunjuk: 'Di tab Network, ganti "No throttling" menjadi "Slow 4G" di tengah video, lalu kembalikan.',
+      jawab: `Buat catatan seperti ini:
+
+| Waktu | Jaringan | Yang terlihat |
+|---|---|---|
+| 0.00 | tanpa batas | 1080p |
+| 0.30 | dibatasi | tetap 1080p, bufernya berkurang |
+| 0.55 | dibatasi | turun ke 480p |
+| 1.30 | tanpa batas | tetap 480p |
+| 1.50 | tanpa batas | kembali ke 1080p |
+
+**Dua hal yang biasanya terlihat:**
+
+1. penurunannya **terlambat** beberapa puluh detik, karena yang diputar masih isi buffer
+2. naiknya lebih **lambat** daripada turunnya. Itu histeresis yang disengaja
+
+Angka di tabel ini contoh. Klik kanan pada video, dan di beberapa layanan ada pilihan "Statistik" yang menampilkan buffer dan kualitas saat itu.`
+    }
   ]
 });
 
@@ -3554,6 +4778,83 @@ Dipetakan ke MDLC, bagian yang paling mudah dilewatkan di tugas seperti itu adal
     'Ubah fungsi halus di contoh kode menjadi ease-out saja, lalu gambarkan perbedaannya.',
     'Petakan proyek video yang pernah kamu buat ke enam tahap MDLC. Tahap mana yang terlewat?',
     'Sebutkan tiga animasi di aplikasi ponselmu yang berguna, dan satu yang hanya menghambat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi 30 detik menjadi 5 atau 6 adegan. Tulis bahan yang belum kamu punya.',
+      jawab: `| No | Waktu | Gambar | Bidikan | Suara | Bahan |
+|---|---|---|---|---|---|
+| 1 | 0–4 | gedung pagi hari, judul muncul | wide | musik mulai | rekaman luar, logo |
+| 2 | 4–10 | tangan mengetik, layar penuh kode | close-up | "Di sini kami belajar memecahkan masalah." | rekaman lab, izin |
+| 3 | 10–17 | tiga orang berdiskusi di papan tulis | medium | "Bukan sendirian." | rekaman, izin orangnya |
+| 4 | 17–24 | aplikasi buatan mahasiswa dipakai orang | medium | "Dan hasilnya dipakai." | rekaman layar |
+| 5 | 24–30 | logo dan alamat situs | – | musik selesai | logo, musik berlisensi |
+
+Total 4 + 6 + 7 + 7 + 6 = **30 detik**.
+
+Sebelas kata narasi untuk 20 detik terdengar sedikit, tetapi memberi gambarnya waktu untuk dilihat.`
+    },
+    {
+      petunjuk: 'On twos berarti satu gambar dipakai untuk dua frame.',
+      jawab: `2 menit = 120 detik
+
+120 × 24 = 2.880 frame
+
+Setiap gambar dipakai dua frame: 2.880 / 2 = **1.440 gambar**.
+
+Kalau satu animator menyelesaikan 20 gambar sehari, itu 72 hari kerja.
+
+Gerakan yang sangat cepat tetap digambar *on ones* supaya tidak patah-patah. Jadi jumlah sebenarnya sedikit lebih banyak.`
+    },
+    {
+      petunjuk: 'Ease-out: cepat di awal, melambat di akhir. Coba 1 − (1 − t)².',
+      bahasa: 'python',
+      kode: `def gambar(cara, n=12, lebar=48):
+    p = [lebar * cara(i / n) for i in range(n + 1)]
+    baris = [" "] * (lebar + 1)
+    for x in p:
+        baris[round(x)] = "o"
+    return "|" + "".join(baris) + f"| langkah pertama {p[1] - p[0]:.1f}, terakhir {p[-1] - p[-2]:.1f}"
+
+print("halus   ", gambar(lambda t: t * t * (3 - 2 * t)))
+print("ease-out", gambar(lambda t: 1 - (1 - t) ** 2))`,
+      keluaran: `halus    |oo  o   o   o     o     o     o     o   o   o  oo| langkah pertama 0.9, terakhir 0.9
+ease-out |o       o      o     o     o    o   o   o  o o oo| langkah pertama 7.7, terakhir 0.3`,
+      catatan: `Pada **halus**, bolanya merapat di kedua ujung: pelan, cepat, pelan. Pada **ease-out**, bolanya langsung melesat, lalu merapat di ujung kanan.
+
+**Kapan dipakai:** ease-out cocok untuk benda yang **masuk** ke layar atau menanggapi sentuhan. Orang langsung melihat ada tanggapan. Kebalikannya, ease-in, cocok untuk yang **keluar**.`
+    },
+    {
+      petunjuk: 'Tulis apa yang benar-benar terjadi, bukan apa yang seharusnya.',
+      jawab: `Contoh untuk video ulasan tempat, tugas kuliah:
+
+| Tahap | Yang terjadi |
+|---|---|
+| Concept | "video ulasan 3 menit", tanpa menentukan penontonnya |
+| Design | **terlewat**: langsung datang ke lokasi, storyboard dibuat setelahnya untuk laporan |
+| Material collecting | satu jam rekaman. Musik diambil sembarangan |
+| Assembly | tiga hari menyunting |
+| Testing | hanya ditonton sendiri |
+| Distribution | diunggah malam terakhir |
+
+**Akibat tahap yang terlewat:** dari satu jam rekaman hanya empat menit yang terpakai, dan ada satu adegan yang tidak pernah direkam. Musiknya harus diganti karena terkena klaim hak cipta.
+
+Kedua masalah itu dicegah oleh storyboard dan daftar bahan, yang masing-masing memakan waktu setengah jam.`
+    },
+    {
+      petunjuk: 'Yang berguna memberi tahu sesuatu. Yang menghambat hanya membuatmu menunggu.',
+      jawab: `**Berguna:**
+
+1. **Ikon mengunduh yang terisi**: memberi tahu kemajuannya
+2. **Kartu yang meluncur keluar saat dihapus**: memberi tahu mana yang hilang dan ke mana perginya
+3. **Kolom sandi yang bergetar saat salah**: memberi tahu tanpa perlu membaca
+
+**Menghambat:** logo yang beranimasi 3 detik setiap kali aplikasinya dibuka. Isinya sudah siap, dan animasinya tidak memberi tahu apa pun.
+
+Pedomannya: 100 sampai 300 milidetik untuk tanggapan antarmuka. Lebih dari itu orang mulai menunggu.
+
+Sediakan juga jalan untuk mematikannya. Di web, hormati \`prefers-reduced-motion\`, karena animasi besar bisa membuat sebagian orang pusing.`
+    }
   ]
 });
 
@@ -3827,5 +5128,69 @@ Contoh naskah parkirnya rekaan. Kalau direkam menurut urutan cerita, kameranya b
     'Batas unggahnya 50 MB dan videomu 4 menit. Berapa bitrate video paling tinggi dengan audio 128 kbps?',
     'Tulis naskah 30 detik untuk demo tugas terakhirmu, lengkap dengan storyboard empat kotak.',
     'Ambil satu slide lamamu. Perbaiki ukuran, jarak baris, dan kontrasnya, lalu jelaskan setiap perubahan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap keperluan: seberapa cepat harus dibaca, dan seberapa lama?',
+      jawab: `| Keperluan | Jenis huruf | Alasan |
+|---|---|---|
+| Aplikasi kasir | **sans serif**, dengan angka selebar sama | dibaca sekilas dari jarak lengan. Angka yang sama lebar membuat kolom harga rapi |
+| Novel | **serif** | dibaca berjam-jam. Orang terbiasa dengannya di buku |
+| Kode program | **monospace** | kolomnya harus sejajar, dan \`l\`, \`1\`, \`I\` mudah dibedakan |
+| Judul poster konser | **display** | hanya beberapa kata besar, dan tugasnya memberi suasana |
+
+Yang terakhir jangan dipakai untuk jadwal dan harga tiketnya. Untuk itu kembali ke sans serif.`
+    },
+    {
+      petunjuk: 'Jumlahkan bitrate-nya dalam Mbps, kalikan detik, bagi 8.',
+      jawab: `- bitrate gabungan: 6 + 0,192 = 6,192 Mbps
+- durasi: 180 detik
+- ukuran: 6,192 × 180 / 8 = **139,3 MB**
+
+Bagi 8 karena bitrate dalam **bit**, dan ukuran berkas dalam **byte**. Ini kesalahan yang paling sering.
+
+Audionya hanya 4,3 MB. Mengecilkan audio hampir tidak menolong. Yang menentukan adalah videonya.`
+    },
+    {
+      petunjuk: 'Balik rumusnya: bitrate total = MB × 8 / detik, lalu kurangi audionya.',
+      jawab: `- durasi: 240 detik
+- bitrate total: 50 × 8 / 240 = 1,667 Mbps
+- video: 1,667 − 0,128 = **1,54 Mbps**
+
+Ambil sekitar **1,45 Mbps**, supaya ada ruang untuk pembungkus berkasnya dan bitrate yang naik turun.
+
+Untuk 1080p, 1,45 Mbps terlalu rendah kalau gambarnya banyak bergerak. **Turunkan ke 720p**. Gambar 720p yang bersih lebih enak dilihat daripada 1080p yang pecah.
+
+Untuk rekaman layar yang jarang berubah, 1080p masih bisa.`
+    },
+    {
+      petunjuk: 'Sebut masalahnya dulu, baru tunjukkan solusinya. Sekitar 50 sampai 70 kata untuk 30 detik.',
+      jawab: `**Naskah** (demo aplikasi pengingat tugas):
+
+"Minggu lalu aku lupa mengumpulkan satu tugas. Bukan karena belum selesai, tetapi karena tenggatnya ada di lima grup berbeda. *(jeda)* Ini aplikasinya. Aku ketik nama tugas dan tanggalnya. Sehari sebelumnya, ponselku mengingatkan. Kalau sudah selesai, tinggal digeser. Semua tugas, satu daftar, urut dari yang paling dekat. Sejak kupakai, belum ada yang terlewat."
+
+| Kotak | Detik | Gambar |
+|---|---|---|
+| 1 | 0–8 | wajah kesal menatap ponsel, lalu layar penuh notifikasi grup |
+| 2 | 8–17 | rekaman layar: mengetik tugas baru |
+| 3 | 17–23 | ponsel di meja menyala, pemberitahuannya terlihat |
+| 4 | 23–30 | daftar tugas, satu digeser dan hilang. Judul aplikasi muncul |
+
+Rekam suaranya dulu, baru sesuaikan panjang gambarnya. Kebalikannya jauh lebih sulit.`
+    },
+    {
+      petunjuk: 'Buka slide dengan teks terbanyak. Mundur dua meter dari layarnya. Apa yang masih terbaca?',
+      jawab: `| | Sebelum | Sesudah | Kenapa |
+|---|---|---|---|
+| Ukuran isi | 16 pt | **28 pt** | orang di baris belakang harus bisa membaca |
+| Judul | 20 pt | **40 pt** | perbedaannya sekarang terlihat jelas |
+| Jarak baris | 1,0 | **1,4** | mata tidak salah baris |
+| Warna teks | abu-abu #999 di atas putih (2,8 : 1) | **#222** (15,9 : 1) | proyektor membuat warna lebih pudar |
+| Isi | 11 baris kalimat | **3 pokok** | sisanya diucapkan |
+
+Ukuran yang membesar memaksa isinya berkurang. Itu bukan efek samping, tetapi gunanya.
+
+Kalau isinya tidak bisa dikurangi, pecah menjadi dua slide. Menambah slide tidak memakan waktu. Membaca slide yang penuh memakan waktu.`
+    }
   ]
 });
