@@ -297,6 +297,91 @@ Kalau hanya buku terlaris yang dibeli lagi, setahun kemudian raknya berisi satu 
     'Hitung peluang individu terbaik terpilih pada turnamen k = 2 dengan 5 individu, lalu bandingkan dengan keluaran program.',
     'Ubah pm menjadi 0 pada bagian 4 dan jelaskan hasilnya.',
     'Fitness-mu adalah rugi yang harus diminimalkan. Tulis dua cara memakainya dalam seleksi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Turnamen dengan k lebih besar lebih sering memuat individu terbaik. Waktu takeover-nya kira-kira log(100) dibagi log(k).',
+      bahasa: 'python',
+      kode: `import math, random
+def takeover(k, n=100):
+    t = []
+    for s in range(30):
+        r = random.Random(s); p = list(range(1, n + 1)); g = 0
+        while len(set(p)) > 1: p = [max(r.choices(p, k=k)) for _ in p]; g += 1
+        t.append(g)
+    return sum(t) / 30
+for k in (2, 5, 10, 50): print(f"k = {k:>2}: {takeover(k):4.1f} generasi | log(100)/log(k) = {math.log(100) / math.log(k):.1f}")`,
+      keluaran: `k =  2:  9.7 generasi | log(100)/log(k) = 6.6
+k =  5:  4.3 generasi | log(100)/log(k) = 2.9
+k = 10:  3.1 generasi | log(100)/log(k) = 2.0
+k = 50:  2.0 generasi | log(100)/log(k) = 1.2`,
+      catatan: `**Dengan k = 10, sekitar tiga generasi.** Setelah itu seluruh populasi berisi salinan satu individu.
+
+**Terlalu cepat untuk kebanyakan soal.** Tiga generasi tidak cukup untuk menggabungkan potongan bagus dari induk yang berbeda. Yang menang hanyalah yang kebetulan paling baik di awal.
+
+**Karena itu k = 2 atau 3 paling sering dipakai.** Naikkan kalau kemajuannya terlalu lambat, bukan sejak awal.`
+    },
+    {
+      petunjuk: 'Lebih mudah menghitung kebalikannya: peluang individu terbaik **tidak** terambil dalam dua undian.',
+      jawab: `Setiap undian: peluang bukan yang terbaik = 4/5. Dua undian (boleh terambil dua kali): (4/5)² = 0,64.
+
+Peluang terbaik terpilih = 1 − 0,64 = **0,36**
+
+**Cocok dengan keluaran programnya:** 0,36 pada baris "turnamen k=2".`,
+      bahasa: 'python',
+      kode: 'for k in (2, 5): print(f"k = {k}:", [round((i / 5) ** k - ((i - 1) / 5) ** k, 2) for i in range(1, 6)])',
+      keluaran: `k = 2: [0.04, 0.12, 0.2, 0.28, 0.36]
+k = 5: [0.0, 0.01, 0.07, 0.25, 0.67]`,
+      catatan: `**Rumus umumnya** untuk peringkat ke-i dari n (1 = terburuk): (i/n)ᵏ − ((i−1)/n)ᵏ. Fitness-nya sendiri tidak muncul di rumus itu. Itulah sebabnya turnamen tidak peduli apakah nilainya 90 atau 1.005.
+
+**Kalau undiannya tanpa pengembalian,** peluangnya sedikit berbeda: 2/5 = 0,40.`
+    },
+    {
+      petunjuk: 'Tanpa mutasi, dari mana datangnya angka 1 di sebuah posisi kalau seluruh populasi sudah berisi 0 di sana?',
+      bahasa: 'python',
+      kode: `import random
+def ga(elit, seed, pm, n=40, gen=60):
+    r = random.Random(seed); p = [[r.randint(0, 1) for _ in range(60)] for _ in range(n)]
+    for _ in range(gen):
+        p.sort(key=sum, reverse=True); baru = [x[:] for x in p[:elit]]
+        while len(baru) < n:
+            a, b = (max(r.choices(p, k=2), key=sum) for _ in "ab"); t = r.randrange(1, 60)
+            baru.append([1 - g if r.random() < pm else g for g in a[:t] + b[t:]])
+        p = baru
+    return max(map(sum, p)), len({tuple(x) for x in p}), sum(not any(k) for k in zip(*p))
+for pm in (.02, 0):
+    for e in (0, 2): h = [ga(e, s, pm) for s in range(30)]; print(f"pm {pm:<4} elit {e}: akhir {sum(x[0] for x in h) / 30:.1f}/60, individu berbeda {sum(x[1] for x in h) / 30:4.1f}, posisi yang angka 1-nya punah {sum(x[2] for x in h) / 30:.1f}")`,
+      keluaran: `pm 0.02 elit 0: akhir 57.1/60, individu berbeda 39.6, posisi yang angka 1-nya punah 0.0
+pm 0.02 elit 2: akhir 59.9/60, individu berbeda 36.6, posisi yang angka 1-nya punah 0.0
+pm 0    elit 0: akhir 51.8/60, individu berbeda  1.0, posisi yang angka 1-nya punah 8.2
+pm 0    elit 2: akhir 50.6/60, individu berbeda  1.0, posisi yang angka 1-nya punah 9.4`,
+      catatan: `**Hasilnya berhenti di bawah 60 dan tidak pernah naik lagi,** walaupun ditambah generasi.
+
+**Sebabnya:** crossover hanya **menyusun ulang** yang sudah ada. Kalau angka 1 di posisi ke-17 hilang dari seluruh populasi, tidak ada crossover yang bisa membuatnya lagi. Kolom terakhir menghitung posisi seperti itu.
+
+**Akhirnya semua individunya sama,** dan crossover dari dua induk yang sama menghasilkan induk itu sendiri.
+
+**Mutasi adalah satu-satunya sumber hal baru.** Kecil saja cukup, tetapi tidak boleh nol.`
+    },
+    {
+      petunjuk: 'Cara pertama: balik pembandingnya. Cara kedua: ubah ruginya menjadi angka yang besar untuk yang baik.',
+      jawab: `**1. Turnamen atau peringkat dengan \`min\`.** Tidak ada yang perlu diubah pada nilainya.
+
+**2. Ubah menjadi fitness positif** untuk roulette: \`1 / (1 + rugi)\`, atau \`rugi terbesar − rugi\`.`,
+      bahasa: 'python',
+      kode: `import random
+rugi = [12.0, 3.5, 40.0, 7.2, 3.4]
+r = random.Random(1); N = 50_000
+turnamen = [min(r.choices(range(5), k=2), key=lambda i: rugi[i]) for _ in range(N)]
+def roda(f): return r.choices(range(5), f, k=N)
+for nama, h in (("turnamen, min", turnamen), ("roda, 1/(1+rugi)", roda([1 / (1 + x) for x in rugi])), ("roda, terbesar - rugi", roda([max(rugi) - x for x in rugi]))): print(f"{nama:<22}", [round(h.count(i) / N, 2) for i in range(5)])`,
+      keluaran: `turnamen, min          [0.12, 0.28, 0.04, 0.2, 0.36]
+roda, 1/(1+rugi)       [0.11, 0.33, 0.04, 0.18, 0.34]
+roda, terbesar - rugi  [0.21, 0.27, 0.0, 0.25, 0.27]`,
+      catatan: `**Pakai cara pertama kalau bisa.** Cara kedua punya kelemahan roulette: hasilnya bergantung pada bentuk rumusnya. Pada \`terbesar − rugi\`, yang terburuk tidak pernah terpilih, dan selisih 3,4 dengan 7,2 hampir tidak terasa.
+
+**Yang salah tetapi sering terjadi:** memakai \`−rugi\` pada roulette. Peluang tidak bisa negatif.`
+    }
   ]
 });
 
@@ -574,6 +659,136 @@ Kamu tidak bisa mengambil baris depan dari denah pertama dan baris belakang dari
     'Terapkan 2-opt pada hasil akhir GA. Apakah rata-ratanya membaik?',
     'Ubah jumlah kota menjadi 40 dan bandingkan lagi OX + balik dengan 2-opt.',
     'Kota pertama harus selalu gudang. Bagian mana dari program yang perlu diubah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Salin ruas dari induk pertama. Lalu isi tempat kosong dengan kota yang belum ada, menurut urutan induk kedua.',
+      jawab: `Induk 1: A B **C D** E F. Induk 2: C F A E B D.
+
+1. Ruas posisi 3–4 dari induk 1: \`_ _ C D _ _\`
+2. Induk 2 tanpa C dan D: F, A, E, B
+3. Isi dari kiri: **F A C D E B**`,
+      bahasa: 'python',
+      kode: `def ox(a, b, i, j): ruas = a[i:j]; sisa = [k for k in b if k not in ruas]; return sisa[:i] + ruas + sisa[i:]
+def ox_buku(a, b, i, j):                                  # mengisi mulai sesudah ruas, lalu berputar ke depan
+    n = len(a); sisa = [k for k in b[j:] + b[:j] if k not in a[i:j]]; h = [None] * n; h[i:j] = a[i:j]
+    for t, k in zip([*range(j, n), *range(i)], sisa): h[t] = k
+    return h
+a, b = list("ABCDEF"), list("CFAEBD")
+print("versi halaman ini :", "-".join(ox(a, b, 2, 4))); print("versi buku (Davis):", "-".join(ox_buku(a, b, 2, 4)))`,
+      keluaran: `versi halaman ini : F-A-C-D-E-B
+versi buku (Davis): A-E-C-D-B-F`,
+      catatan: `**Ada dua versi OX, dan keduanya benar.** Banyak buku mengisi mulai **sesudah** ruasnya, lalu berputar ke depan. Hasilnya berbeda, tetapi sifatnya sama: setiap kota tepat sekali, dan urutannya mengikuti induk kedua. Kalau jawabanmu A-E-C-D-B-F, kamu memakai versi itu.
+
+**Periksa dengan cepat:** hitung hurufnya. Harus enam, dan tidak ada yang kembar.`
+    },
+    {
+      petunjuk: 'Bandingkan rata-rata sebelum dan sesudah. Kalau GA sudah menemukan yang terbaik, tidak ada lagi yang bisa diperbaiki.',
+      bahasa: 'python',
+      kode: `import math, random
+A = random.Random(6); N = 20; kota = [(A.random() * 100, A.random() * 100) for _ in range(N)]; D = [[math.dist(a, b) for b in kota] for a in kota]
+panjang = lambda r: sum(D[r[i - 1]][r[i]] for i in range(N))
+def ox(a, b, r): i, j = sorted(r.sample(range(N + 1), 2)); s = [k for k in b if k not in a[i:j]]; return s[:i] + a[i:j] + s[i:]
+def tukar(x, r): i, j = r.sample(range(N), 2); x[i], x[j] = x[j], x[i]
+def balik(x, r): i, j = sorted(r.sample(range(N + 1), 2)); x[i:j] = x[i:j][::-1]
+def ga(mutasi, seed, n=60, gen=200):
+    r = random.Random(seed); p = [r.sample(range(N), N) for _ in range(n)]
+    for _ in range(gen):
+        p.sort(key=panjang); baru = [p[0][:], p[1][:]]
+        while len(baru) < n:
+            x = ox(*(min(r.sample(p, 3), key=panjang) for _ in "ab"), r)
+            if r.random() < .4: mutasi(x, r)
+            baru.append(x)
+        p = baru
+    return min(p, key=panjang)
+def dua_opt(x):
+    maju = True
+    while maju:
+        maju = False
+        for i in range(N - 1):
+            for j in range(i + 2, N + 1):
+                y = x[:i] + x[i:j][::-1] + x[j:]
+                if panjang(y) < panjang(x) - 1e-9: x, maju = y, True
+    return x
+for nama, m in (("OX + tukar", tukar), ("OX + balik", balik)):
+    h = [ga(m, s) for s in range(8)]; a, b = [panjang(x) for x in h], [panjang(dua_opt(x)) for x in h]
+    print(f"{nama}: rata-rata {sum(a) / 8:.1f} -> {sum(b) / 8:.1f} setelah 2-opt | {sum(q < p - 1e-6 for p, q in zip(a, b))} dari 8 membaik")`,
+      keluaran: `OX + tukar: rata-rata 369.5 -> 355.4 setelah 2-opt | 3 dari 8 membaik
+OX + balik: rata-rata 338.7 -> 338.7 setelah 2-opt | 0 dari 8 membaik`,
+      catatan: `**Ya, terutama untuk mutasi tukar.** 2-opt melepas garis yang bersilangan, dan mutasi tukar meninggalkan banyak silangan.
+
+**Untuk OX + balik, hampir tidak ada yang bisa diperbaiki.** Membalik satu ruas **adalah** langkah 2-opt. GA-nya sudah melakukan hal yang sama selama 200 generasi.
+
+**Yang lebih baik lagi: pasang 2-opt di dalam GA,** pada setiap anak. Itulah algoritma memetik. Generasinya cukup belasan.`
+    },
+    {
+      petunjuk: 'Ruang pencariannya membesar luar biasa, tetapi anggaran GA-nya sama. Siapa yang lebih terganggu?',
+      bahasa: 'python',
+      kode: `import math, random
+def soal(N, seed=6): A = random.Random(seed); k = [(A.random() * 100, A.random() * 100) for _ in range(N)]; return [[math.dist(a, b) for b in k] for a in k]
+def ga(D, seed, n=60, gen=200):
+    N = len(D); r = random.Random(seed); P = lambda x: sum(D[x[i - 1]][x[i]] for i in range(N)); p = [(P(x), x) for x in (r.sample(range(N), N) for _ in range(n))]
+    for _ in range(gen):
+        p.sort(); baru = p[:2]
+        while len(baru) < n:
+            a, b = (min(r.sample(p, 3))[1] for _ in "ab"); i, j = sorted(r.sample(range(N + 1), 2)); s = [k for k in b if k not in a[i:j]]; x = s[:i] + a[i:j] + s[i:]
+            if r.random() < .4: i, j = sorted(r.sample(range(N + 1), 2)); x[i:j] = x[i:j][::-1]
+            baru.append((P(x), x))
+        p = baru
+    return min(p)[0], n * gen
+def dua_opt(D, seed):
+    N = len(D); x = random.Random(seed).sample(range(N), N); maju = True; hitung = 0
+    while maju:
+        maju = False
+        for i in range(N - 1):
+            for j in range(i + 2, N + 1):
+                a, b, c, d = x[i - 1], x[i], x[j - 1], x[j % N]; hitung += 1
+                if a != c and D[a][c] + D[b][d] < D[a][b] + D[c][d] - 1e-9: x[i:j] = x[i:j][::-1]; maju = True
+    return sum(D[x[i - 1]][x[i]] for i in range(N)), hitung
+def ulang(D, seed):                                       # 2-opt diulang sampai jatahnya sama dengan GA
+    h, k = [], 0
+    while k < 12_000: p, n = dua_opt(D, seed * 100 + len(h)); h.append(p); k += n
+    return min(h), k
+for N in (20, 40):
+    D = soal(N)
+    for nama, f in (("OX + balik", ga), ("2-opt sekali", dua_opt), ("2-opt diulang", ulang)): h = [f(D, s) for s in range(8)]; print(f"{N} kota, {nama:<16}: rata-rata {sum(x for x, _ in h) / 8:6.1f}, terbaik {min(h)[0]:6.1f}, rute dinilai sekitar {round(sum(k for _, k in h) / 8, -2):,.0f}")`,
+      keluaran: `20 kota, OX + balik      : rata-rata  338.7, terbaik  337.6, rute dinilai sekitar 12,000
+20 kota, 2-opt sekali    : rata-rata  345.1, terbaik  337.6, rute dinilai sekitar 600
+20 kota, 2-opt diulang   : rata-rata  337.6, terbaik  337.6, rute dinilai sekitar 12,400
+40 kota, OX + balik      : rata-rata  572.5, terbaik  538.8, rute dinilai sekitar 12,000
+40 kota, 2-opt sekali    : rata-rata  575.1, terbaik  526.9, rute dinilai sekitar 3,200
+40 kota, 2-opt diulang   : rata-rata  540.4, terbaik  523.8, rute dinilai sekitar 13,600`,
+      catatan: `**Sekali jalan, 2-opt setara dengan GA pada 40 kota,** dengan penilaian yang jauh lebih sedikit. **Dengan jatah yang sama, 2-opt yang diulang dari titik acak lebih baik di kedua ukuran.**
+
+**Kenapa GA tertinggal:** kemungkinannya naik dari 10¹⁶ menjadi sekitar 10⁴⁶, tetapi jatahnya tetap 12.000 rute.
+
+**2-opt juga menghemat dengan cara lain:** ia hanya menghitung empat sisi yang berubah, bukan panjang seluruh rutenya.
+
+**Kesimpulan yang jujur:** untuk TSP, GA polos bukan pilihan terbaik. Ia berguna saat soalnya punya aturan aneh yang tidak bisa ditangani 2-opt, atau saat digabung dengannya.`
+    },
+    {
+      petunjuk: 'Kota yang tidak pernah berpindah tidak perlu ada di kromosom.',
+      jawab: `**Keluarkan gudang dari kromosomnya.** Kromosom hanya berisi 19 kota lainnya. Gudangnya ditambahkan saat panjangnya dihitung.
+
+| Bagian | Berubah? |
+|---|---|
+| Populasi awal | ya: acak kota 1–19 saja |
+| \`panjang\` | ya: gudang ditambahkan di depan dan di belakang |
+| OX, tukar, balik | **tidak** |
+| Seleksi | tidak |`,
+      bahasa: 'python',
+      kode: `import math, random
+A = random.Random(6); kota = [(A.random() * 100, A.random() * 100) for _ in range(8)]
+def panjang(x): r = [0] + list(x) + [0]; return sum(math.dist(kota[a], kota[b]) for a, b in zip(r, r[1:]))
+from itertools import permutations
+x = min(permutations(range(1, 8)), key=panjang); print("rute:", [0, *x, 0], round(panjang(x), 1), "| kromosomnya hanya", list(x))`,
+      keluaran: 'rute: [0, 6, 1, 2, 5, 4, 3, 7, 0] 223.3 | kromosomnya hanya [6, 1, 2, 5, 4, 3, 7]',
+      catatan: `**Kalau rutenya kembali ke gudang,** sebenarnya tidak ada yang perlu diubah sama sekali. Rutenya melingkar, jadi hasilnya tinggal diputar sampai gudang berada di depan.
+
+**Kalau tidak kembali,** perubahan ini wajib. Rute yang dimulai dari kota lain mempunyai panjang yang berbeda.
+
+**Pelajarannya:** aturan yang selalu berlaku lebih baik dimasukkan ke dalam representasinya daripada dijaga dengan denda.`
+    }
   ]
 });
 
@@ -844,6 +1059,128 @@ Memberi nol untuk 501 kata sama kerasnya dengan memberi nol untuk 5.000 kata, da
     'Terapkan aturan Deb pada turnamen, lalu bandingkan dengan penalti 20.',
     'Tambahkan kendala kedua: paling banyak 8 barang. Bagaimana perbaikannya?',
     'Buat kapasitasnya separuh dari total berat. Cara mana yang paling diuntungkan, dan kenapa?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Denda per unit berat harus melebihi keuntungan terbesar dari membawa satu unit berat tambahan.',
+      bahasa: 'python',
+      kode: `import random
+A = random.Random(8); B = [(A.randint(10, 100), A.randint(5, 40)) for _ in range(30)]; KAP = sum(b for _, b in B) // 4
+u = sorted(((round(v / b, 2), v, b) for v, b in B), reverse=True); print("tiga teratas (nilai per berat, nilai, berat):", u[:3])
+OPT = [0] * (sum(b for _, b in B) + 1)                   # nilai terbaik untuk setiap berat total
+for v, b in B:
+    for k in range(len(OPT) - 1, b - 1, -1): OPT[k] = max(OPT[k], OPT[k - b] + v)
+for d in (2, 4, 6, 10, 16): t = max(range(len(OPT)), key=lambda k: (OPT[k] - d * max(0, k - KAP), -k)); print(f"denda {d:>2}: jawaban dengan skor tertinggi beratnya {t} dari {KAP}, {'melanggar ' + str(t - KAP) if t > KAP else 'muat'}")`,
+      keluaran: `tiga teratas (nilai per berat, nilai, berat): [(15.33, 92, 6), (11.29, 79, 7), (9.8, 98, 10)]
+denda  2: jawaban dengan skor tertinggi beratnya 317 dari 162, melanggar 155
+denda  4: jawaban dengan skor tertinggi beratnya 162 dari 162, muat
+denda  6: jawaban dengan skor tertinggi beratnya 162 dari 162, muat
+denda 10: jawaban dengan skor tertinggi beratnya 162 dari 162, muat
+denda 16: jawaban dengan skor tertinggi beratnya 162 dari 162, muat`,
+      catatan: `**Denda yang pasti aman: lebih besar daripada nilai per berat tertinggi,** yaitu angka pertama di keluaran.
+
+**Sebenarnya denda yang lebih kecil pun sudah cukup di sini.** Barang-barang terbaik sudah pasti dibawa. Yang menggoda untuk melanggar adalah barang **berikutnya**, yang nilai per beratnya lebih rendah. Tetapi batas itu baru diketahui setelah soalnya diselesaikan, jadi pakai yang pasti aman.
+
+**Jangan langsung memakai sejuta.** Dengan denda sebesar itu, yang melanggar 1 kilo dan 100 kilo sama-sama terlihat sangat buruk, dan petunjuk arahnya hilang.`
+    },
+    {
+      petunjuk: 'Tiga aturan: yang layak menang atas yang tidak, sesama layak dibandingkan nilainya, sesama tak layak dibandingkan pelanggarannya.',
+      bahasa: 'python',
+      kode: `import random
+A = random.Random(8); B = [(A.randint(10, 100), A.randint(5, 40)) for _ in range(30)]; KAP = sum(b for _, b in B) // 4
+nilai = lambda x: sum(v for (v, _), g in zip(B, x) if g); berat = lambda x: sum(b for (_, b), g in zip(B, x) if g)
+dp = [0] * (KAP + 1)
+for v, b in B:
+    for k in range(KAP, b - 1, -1): dp[k] = max(dp[k], dp[k - b] + v)
+OPT = dp[KAP]
+deb = lambda x: (1, nilai(x)) if berat(x) <= KAP else (0, KAP - berat(x))     # dibandingkan sebagai pasangan
+denda = lambda d: lambda x: nilai(x) - d * max(0, berat(x) - KAP)
+def ga(fit, seed, n=50, gen=80):
+    r = random.Random(seed); p = [[r.randint(0, 1) for _ in B] for _ in range(n)]; terbaik = 0; pertama = None
+    for g in range(gen):
+        muat = [nilai(x) for x in p if berat(x) <= KAP]
+        if muat: terbaik = max(terbaik, *muat); pertama = g if pertama is None else pertama
+        f = [fit(x) for x in p]; baru = [p[max(range(n), key=lambda i: f[i])][:]]
+        while len(baru) < n:
+            a, b = (p[max(r.sample(range(n), 2), key=lambda i: f[i])] for _ in "ab"); baru.append([1 - q if r.random() < 1 / 30 else q for q in map(r.choice, zip(a, b))])
+        p = baru
+    return terbaik, pertama
+for nama, f in (("aturan Deb", deb), ("penalti 20", denda(20)), ("penalti 8", denda(8))):
+    h = [ga(f, s) for s in range(16)]; print(f"{nama:<11}: rata-rata {sum(x for x, _ in h) / 16 / OPT:.1%} dari optimum, tepat optimum {sum(x == OPT for x, _ in h)}/16, solusi muat pertama di generasi {sum(g for _, g in h) / 16:.1f}")`,
+      keluaran: `aturan Deb : rata-rata 99.1% dari optimum, tepat optimum 5/16, solusi muat pertama di generasi 1.1
+penalti 20 : rata-rata 99.3% dari optimum, tepat optimum 2/16, solusi muat pertama di generasi 1.1
+penalti 8  : rata-rata 99.4% dari optimum, tepat optimum 6/16, solusi muat pertama di generasi 1.2`,
+      catatan: `**Hasilnya setara,** dan aturan Deb **tidak butuh angka denda sama sekali**. Itulah keuntungannya: satu hal lebih sedikit untuk disetel.
+
+**Kelemahannya:** yang tidak layak selalu kalah, betapa pun dekatnya. Padahal jawaban terbaik biasanya berada tepat di tepi batasnya, dan solusi yang melanggar 1 kilo adalah tetangganya. Penalti yang sedang membiarkan pencarian berjalan di kedua sisi tepi itu.
+
+**Di Python, aturannya cukup satu baris:** pasangan dibandingkan dari unsur pertamanya.`
+    },
+    {
+      petunjuk: 'Setelah beratnya muat, hitung barangnya. Kalau lebih dari 8, mana yang dibuang?',
+      bahasa: 'python',
+      kode: `import random
+A = random.Random(8); B = [(A.randint(10, 100), A.randint(5, 40)) for _ in range(30)]; KAP = sum(b for _, b in B) // 4; MAKS = 8
+nilai = lambda s: sum(B[i][0] for i in s); berat = lambda s: sum(B[i][1] for i in s)
+def perbaiki(s):
+    s = set(s)
+    while berat(s) > KAP: s.remove(min(s, key=lambda i: B[i][0] / B[i][1]))      # yang paling tidak hemat berat
+    while len(s) > MAKS: s.remove(min(s, key=lambda i: B[i][0]))                 # tempat terbatas: yang nilainya terkecil
+    for i in sorted(set(range(30)) - s, key=lambda i: -B[i][0]):                 # isi lagi sisa ruangnya
+        if len(s) < MAKS and berat(s) + B[i][1] <= KAP: s.add(i)
+    return s
+dp = [[0] * (KAP + 1) for _ in range(MAKS + 1)]
+for v, b in B:
+    for c in range(MAKS, 0, -1):
+        for k in range(KAP, b - 1, -1): dp[c][k] = max(dp[c][k], dp[c - 1][k - b] + v)
+r = random.Random(1); h = [perbaiki(i for i in range(30) if r.random() < .5) for _ in range(300)]
+print("semua muat:", all(berat(s) <= KAP and len(s) <= MAKS for s in h), "| optimum", dp[MAKS][KAP], "| perbaikan 300 solusi acak: terbaik", max(map(nilai, h)), "rata-rata", round(sum(map(nilai, h)) / 300))`,
+      keluaran: 'semua muat: True | optimum 662 | perbaikan 300 solusi acak: terbaik 661 rata-rata 557',
+      catatan: `**Ukuran "tidak hemat" berbeda untuk setiap kendala.** Kalau yang habis berat, buang yang nilai per **beratnya** kecil. Kalau yang habis tempat, buang yang **nilainya** kecil.
+
+**Urutan langkahnya berpengaruh.** Setelah barang dibuang karena jumlahnya, sisa beratnya bisa cukup untuk barang lain. Karena itu ada langkah pengisian ulang di akhir.
+
+**Makin banyak kendala, makin rumit perbaikannya.** Untuk lima kendala yang saling bertabrakan, aturan Deb atau pustaka khusus (misalnya OR-Tools) lebih masuk akal.`
+    },
+    {
+      petunjuk: 'Berapa peluang solusi acak muat sekarang? Bandingkan dengan 0,68% di halaman ini.',
+      bahasa: 'python',
+      kode: `import random
+A = random.Random(8); B = [(A.randint(10, 100), A.randint(5, 40)) for _ in range(30)]; TOTAL = sum(b for _, b in B)
+nilai = lambda x: sum(v for (v, _), g in zip(B, x) if g); berat = lambda x: sum(b for (_, b), g in zip(B, x) if g); hemat = sorted(range(30), key=lambda i: B[i][0] / B[i][1])
+def uji(KAP):
+    dp = [0] * (KAP + 1)
+    for v, b in B:
+        for k in range(KAP, b - 1, -1): dp[k] = max(dp[k], dp[k - b] + v)
+    def betul(x):
+        b = berat(x)
+        for i in hemat:
+            if b <= KAP: break
+            if x[i]: x[i] = 0; b -= B[i][1]
+        return x
+    CARA = {"nol": (lambda x: nilai(x) if berat(x) <= KAP else 0, False), "penalti 20": (lambda x: nilai(x) - 20 * max(0, berat(x) - KAP), False), "perbaikan": (nilai, True)}
+    def ga(fit, bt, seed, n=50, gen=80):
+        r = random.Random(seed); p = [[r.randint(0, 1) for _ in B] for _ in range(n)]; top = 0
+        for _ in range(gen):
+            if bt: p = [betul(x) for x in p]
+            top = max([top] + [nilai(x) for x in p if berat(x) <= KAP]); f = [fit(x) for x in p]; baru = [p[max(range(n), key=lambda i: f[i])][:]]
+            while len(baru) < n: a, b = (p[max(r.sample(range(n), 2), key=lambda i: f[i])] for _ in "ab"); baru.append([1 - q if r.random() < 1 / 30 else q for q in map(r.choice, zip(a, b))])
+            p = baru
+        return top / dp[KAP]
+    r = random.Random(0); muat = sum(berat([r.randint(0, 1) for _ in B]) <= KAP for _ in range(20000)) / 20000
+    return muat, {k: sum(ga(*c, s) for s in range(8)) / 8 for k, c in CARA.items()}
+for bagi in (6, 4, 2): m, h = uji(TOTAL // bagi); print(f"kapasitas 1/{bagi} dari total: solusi acak muat {m:6.2%} | " + ", ".join(f"{k} {v:.1%}" for k, v in h.items()))`,
+      keluaran: `kapasitas 1/6 dari total: solusi acak muat  0.03% | nol 50.1%, penalti 20 99.2%, perbaikan 100.0%
+kapasitas 1/4 dari total: solusi acak muat  0.65% | nol 98.7%, penalti 20 99.3%, perbaikan 99.8%
+kapasitas 1/2 dari total: solusi acak muat 50.84% | nol 98.6%, penalti 20 99.3%, perbaikan 100.0%`,
+      catatan: `**Yang paling diuntungkan: "nol".** Pada kapasitas separuh, sekitar separuh solusi acaknya sudah muat. Populasi awalnya penuh dengan solusi yang bernilai, jadi seleksinya langsung bekerja.
+
+**Pada kapasitas seperenam, "nol" paling menderita.** Hampir semua individunya bernilai nol, sehingga pada awalnya tidak ada yang bisa dipilih.
+
+**Perbaikan hampir tidak terpengaruh.** Ia selalu menghasilkan solusi yang muat, berapa pun ketatnya batas itu.
+
+**Jadi sebelum memilih caranya, ukur dulu porsi yang layak.** Cukup beberapa baris program, dan jawabannya langsung mengarahkan pilihanmu.`
+    }
   ]
 });
 
@@ -1110,6 +1447,123 @@ Melangkah sejengkal demi sejengkal membuatmu cepat sampai di dasar cekungan terd
     'Coba sigma 0,3 dan 3,0. Apakah 1,0 masih terbaik?',
     'Ubah jadwalnya supaya sigma tetap 1,0 selama separuh pertama, baru mengecil. Bandingkan mediannya.',
     'Terapkan aturan seperlima pada satu individu (1+1)-ES untuk Rastrigin 2 dimensi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kode Gray dari n adalah n XOR (n digeser satu ke kanan).',
+      jawab: `| n | Biner | Gray |
+|---|---|---|
+| 0 | 000 | 000 |
+| 1 | 001 | 001 |
+| 2 | 010 | 011 |
+| 3 | 011 | 010 |
+| 4 | 100 | 110 |
+| 5 | 101 | 111 |
+| 6 | 110 | 101 |
+| 7 | 111 | 100 |`,
+      bahasa: 'python',
+      kode: `gray = lambda n: n ^ (n >> 1); beda = lambda a, b: bin(a ^ b).count("1")
+print("beda bit antartetangga, biner:", [beda(n, n + 1) for n in range(7)]); print("beda bit antartetangga, Gray :", [beda(gray(n), gray(n + 1)) for n in range(7)])
+print("7 kembali ke 0, Gray:", beda(gray(7), gray(0)), "bit")
+print("tetapi satu bit yang berubah bisa melompat jauh: dari 0 ke", sorted(n for n in range(8) if beda(gray(n), gray(0)) == 1))`,
+      keluaran: `beda bit antartetangga, biner: [1, 2, 1, 3, 1, 2, 1]
+beda bit antartetangga, Gray : [1, 1, 1, 1, 1, 1, 1]
+7 kembali ke 0, Gray: 1 bit
+tetapi satu bit yang berubah bisa melompat jauh: dari 0 ke [1, 3, 7]`,
+      catatan: `**Setiap langkah berbeda tepat satu bit,** termasuk dari 7 kembali ke 0.
+
+**Baris terakhir adalah batasnya.** Gray menjamin langkah kecil **bisa** dilakukan dengan satu bit. Ia tidak menjamin satu bit selalu berarti langkah kecil: dari 0, satu bit bisa membawa ke 7.
+
+**Dipakai juga di luar GA:** pada piringan sensor putaran. Saat jarumnya tepat di perbatasan, paling banyak satu bit yang salah dibaca.`
+    },
+    {
+      petunjuk: 'Lembahnya berjarak sekitar 1. Sigma 0,3 terlalu kecil untuk melompat, sigma 3,0 terlalu besar untuk merapikan.',
+      bahasa: 'python',
+      kode: `import math, random
+DIM, HI = 5, 5.12
+ras = lambda x: 10 * len(x) + sum(v * v - 10 * math.cos(2 * math.pi * v) for v in x); jepit = lambda v: min(HI, max(-HI, v))
+def ga(seed, sigma, gen=150):
+    r = random.Random(seed); p = [(ras(x), x) for x in ([r.uniform(-HI, HI) for _ in range(DIM)] for _ in range(40))]
+    for g in range(gen):
+        p.sort(); baru = p[:2]
+        while len(baru) < 40:
+            a, b = (min(r.sample(p, 3))[1] for _ in "ab"); x = [jepit(r.uniform(min(u, v) - .3 * abs(u - v), max(u, v) + .3 * abs(u - v))) for u, v in zip(a, b)]
+            x = [jepit(v + r.gauss(0, sigma)) if r.random() < 1 / DIM else v for v in x]; baru.append((ras(x), x))
+        p = baru
+    return min(p)[0]
+for s in (.01, .1, .3, 1.0, 3.0): h = sorted(ga(i, s) for i in range(12)); print(f"sigma {s:<4}: median {(h[5] + h[6]) / 2:7.4f}, terburuk {h[-1]:7.4f}")`,
+      keluaran: `sigma 0.01: median  4.4773, terburuk 16.9143
+sigma 0.1 : median  2.9849, terburuk  8.9546
+sigma 0.3 : median  1.5929, terburuk  4.9751
+sigma 1.0 : median  0.0929, terburuk  1.0166
+sigma 3.0 : median  1.1149, terburuk  4.4520`,
+      catatan: `**Bandingkan mediannya, lalu yang terburuknya.** Sigma yang terlalu kecil terjebak di lembah palsu. Sigma yang terlalu besar melompat ke mana-mana, tetapi jarang mendarat tepat di dasar.
+
+**Kenapa sigma besar masih lumayan di sini:** crossover BLX mengerjakan perapiannya. Setelah populasinya mengumpul, jarak antarinduk mengecil, dan anaknya jatuh di antara mereka.
+
+**Nilai terbaiknya milik soal ini.** Kalau rentangnya 0 sampai 1.000, sigma 1,0 terlalu kecil. Karena itu sigma sering ditulis sebagai persentase dari rentangnya.`
+    },
+    {
+      petunjuk: 'Pertahankan sigma besar selama masih mencari lembah yang benar. Kecilkan hanya setelah lembahnya ditemukan.',
+      bahasa: 'python',
+      kode: `import math, random
+DIM, HI = 5, 5.12
+ras = lambda x: 10 * len(x) + sum(v * v - 10 * math.cos(2 * math.pi * v) for v in x); jepit = lambda v: min(HI, max(-HI, v))
+def ga(seed, jadwal, gen=150):
+    r = random.Random(seed); p = [(ras(x), x) for x in ([r.uniform(-HI, HI) for _ in range(DIM)] for _ in range(40))]
+    for g in range(gen):
+        p.sort(); baru = p[:2]; s = jadwal(g / gen)
+        while len(baru) < 40:
+            a, b = (min(r.sample(p, 3))[1] for _ in "ab"); x = [jepit(r.uniform(min(u, v) - .3 * abs(u - v), max(u, v) + .3 * abs(u - v))) for u, v in zip(a, b)]
+            x = [jepit(v + r.gauss(0, s)) if r.random() < 1 / DIM else v for v in x]; baru.append((ras(x), x))
+        p = baru
+    return min(p)[0]
+JADWAL = {"tetap 1,0": lambda t: 1, "mengecil sejak awal": lambda t: 10 ** (-3 * t), "1,0 separuh, lalu mengecil": lambda t: 1 if t < .5 else 10 ** (-6 * (t - .5))}
+for n, j in JADWAL.items(): h = sorted(ga(i, j) for i in range(24)); print(f"{n:<27}: median {(h[11] + h[12]) / 2:.1e}, menemukan lembah yang benar {sum(v < .5 for v in h)}/24, terbaik {h[0]:.1e}")`,
+      keluaran: `tetap 1,0                  : median 2.8e-02, menemukan lembah yang benar 20/24, terbaik 1.0e-03
+mengecil sejak awal        : median 2.0e+00, menemukan lembah yang benar 2/24, terbaik 3.1e-07
+1,0 separuh, lalu mengecil : median 2.9e-06, menemukan lembah yang benar 16/24, terbaik 1.0e-07`,
+      catatan: `**Jadwal ketiga mengambil kelebihan keduanya:** lembah yang benar lebih sering ditemukan daripada kalau mengecil sejak awal, dan dasarnya dicapai lebih tepat daripada kalau tetap 1,0.
+
+**Yang tetap 1,0 masih paling sering menemukan lembahnya,** karena menjelajah sampai akhir. Bayarannya, dasarnya tidak pernah tercapai dengan tepat.
+
+**Kesalahan jadwal kedua:** pada sepertiga waktu, sigmanya sudah 0,1. Yang belum menemukan lembah yang benar tidak akan pernah keluar lagi.
+
+**Kelemahan semua jadwal:** titik "separuh" itu tebakan. Pada soal lain, separuh bisa terlalu cepat atau terlalu lama. Karena itu Evolution Strategy membiarkan sigmanya berubah sendiri menurut keadaannya.`
+    },
+    {
+      petunjuk: 'Hitung berapa mutasi yang berhasil dalam 20 percobaan terakhir. Lebih dari 4: besarkan. Kurang dari 4: kecilkan.',
+      bahasa: 'python',
+      kode: `import math, random
+ras = lambda x: 10 * len(x) + sum(v * v - 10 * math.cos(2 * math.pi * v) for v in x)
+def es(seed, sigma, adaptif=True, langkah=2000, catat=False):
+    r = random.Random(seed); x = [r.uniform(-5.12, 5.12) for _ in range(2)]; f = ras(x); berhasil = 0
+    for i in range(1, langkah + 1):
+        y = [v + r.gauss(0, sigma) for v in x]; g = ras(y)
+        if g < f: x, f = y, g; berhasil += 1
+        if i % 20 == 0:
+            if adaptif: sigma *= 1.22 if berhasil > 4 else .82 if berhasil < 4 else 1
+            if catat and i in (20, 100, 200, 400, 1000): print(f"  langkah {i:>4}: f = {f:.6f}, berhasil {berhasil}/20, sigma menjadi {sigma:.5f}")
+            berhasil = 0
+    return f
+print("satu perjalanan:"); es(3, 1.0, catat=True)
+for nama, a in (("seperlima", True), ("sigma tetap 1,0", False)): h = sorted(es(s, 1.0, a) for s in range(40)); print(f"{nama:<16}: lembah yang benar {sum(v < .5 for v in h)}/40, median {h[20]:.2e}, terbaik {h[0]:.1e}")`,
+      keluaran: `satu perjalanan:
+  langkah   20: f = 5.790466, berhasil 5/20, sigma menjadi 1.22000
+  langkah  100: f = 3.072295, berhasil 0/20, sigma menjadi 0.55159
+  langkah  200: f = 2.080200, berhasil 1/20, sigma menjadi 0.20450
+  langkah  400: f = 2.000607, berhasil 0/20, sigma menjadi 0.02811
+  langkah 1000: f = 1.989918, berhasil 0/20, sigma menjadi 0.00007
+seperlima       : lembah yang benar 2/40, median 1.99e+00, terbaik 0.0e+00
+sigma tetap 1,0 : lembah yang benar 29/40, median 1.94e-01, terbaik 5.2e-03`,
+      catatan: `**Aturannya membuat sigma mengecil sendiri,** dan ketepatannya mencapai banyak angka di belakang koma. Sigma tetap tidak akan pernah setepat itu.
+
+**Bayarannya terlihat di kolom lembah.** Aturan seperlima hanya tahu "apakah langkahku berhasil". Di dasar lembah **palsu** pun langkah besar selalu gagal, jadi sigmanya mengecil dan ia terkunci di sana.
+
+**Kenapa seperlima:** pada bentuk mangkuk sederhana, kemajuan tercepat terjadi saat kira-kira satu dari lima langkah berhasil. Rastrigin bukan mangkuk sederhana.
+
+**Perbaikannya:** mulai ulang dari titik lain setiap kali sigmanya sudah sangat kecil, lalu simpan yang terbaik.`
+    }
   ]
 });
 
@@ -1399,6 +1853,139 @@ Warung menawarkan tiga puluh menu. Menu yang lebih mahal dan lebih sedikit darip
     'Ubah populasi NSGA-II menjadi 60. Apakah jarak kerumunan masih berpengaruh besar?',
     'Gambar 45 titik garis depan itu dan tandai 15 titik yang ditemukan cara berbobot.',
     'Ambil keputusan dari hidupmu yang punya dua tujuan. Tulis tiga pilihan yang tak terdominasi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sebuah titik terdominasi kalau ada titik lain yang untungnya tidak lebih kecil dan risikonya tidak lebih besar.',
+      jawab: `- (9, 6) kalah dari (10, 5): untung lebih besar, risiko lebih kecil
+- (12, 9) kalah dari (15, 9): risikonya sama, untungnya lebih besar
+- (15, 14) kalah dari (15, 9): untungnya sama, risikonya lebih kecil
+
+**Yang terdominasi: (9, 6), (12, 9), dan (15, 14).** Garis depannya tinggal **(10, 5) dan (15, 9)**.`,
+      bahasa: 'python',
+      kode: `T = [(10, 5), (12, 9), (9, 6), (15, 9), (15, 14)]
+unggul = lambda a, b: a[0] >= b[0] and a[1] <= b[1] and a != b
+for t in T: k = [s for s in T if unggul(s, t)]; print(t, "terdominasi oleh " + str(k) if k else "di garis depan")`,
+      keluaran: `(10, 5) di garis depan
+(12, 9) terdominasi oleh [(15, 9)]
+(9, 6) terdominasi oleh [(10, 5)]
+(15, 9) di garis depan
+(15, 14) terdominasi oleh [(15, 9)]`,
+      catatan: `**Perhatikan yang seri.** Cukup sama di satu tujuan dan lebih baik di tujuan lain untuk mendominasi.
+
+**Antara (10, 5) dan (15, 9) tidak ada yang menang.** Tambahan untung 5 dibayar dengan tambahan risiko 4. Itu keputusan manusia, bukan hitungan.`
+    },
+    {
+      petunjuk: 'Garis depannya punya 45 titik. Dengan 20 individu, tidak semuanya muat. Bagaimana dengan 60?',
+      bahasa: 'python',
+      kode: `import random
+A = random.Random(5); N = 14; P = [(A.randint(5, 60), A.randint(3, 40)) for _ in range(N)]
+nilai = lambda x: (sum(p[0] for p, g in zip(P, x) if g), sum(p[1] for p, g in zip(P, x) if g)); unggul = lambda a, b: a[0] >= b[0] and a[1] <= b[1] and a != b
+def depan(T):
+    h, m = [], -1
+    for u, r in sorted(set(T), key=lambda t: (t[1], -t[0])):
+        if u > m: h.append((u, r)); m = u
+    return h
+pasti = set(depan(nilai([(k >> i) & 1 for i in range(N)]) for k in range(2 ** N)))
+def nsga2(seed, n, pakai, gen=60):
+    r = random.Random(seed); p = [tuple(r.randint(0, 1) for _ in P) for _ in range(n)]
+    for _ in range(gen):
+        g = list(dict.fromkeys(p + [tuple(1 - q if r.random() < 1 / N else q for q in map(r.choice, zip(*r.sample(p, 2)))) for _ in range(n)])); F = {x: nilai(x) for x in g}; p = []; sisa = g
+        while sisa and len(p) < n:
+            D = set(depan(F[x] for x in sisa)); L = [x for x in sisa if F[x] in D]; sisa = [x for x in sisa if F[x] not in D]
+            if pakai:
+                d = dict.fromkeys(L, 0.0)
+                for m in (0, 1):
+                    u = sorted(L, key=lambda x: F[x][m]); d[u[0]] = d[u[-1]] = 9e9; s = F[u[-1]][m] - F[u[0]][m] or 1
+                    for a, b, c in zip(u, u[1:], u[2:]): d[b] += (F[c][m] - F[a][m]) / s
+                L.sort(key=lambda x: -d[x])
+            p += L[:n - len(p)]
+    h = {nilai(x) for x in p}; return len(h & pasti), max(h)[0] - min(h)[0]
+print(f"garis depan: {len(pasti)} titik, rentang untung {max(pasti)[0]}")
+for n in (20, 60):
+    for pakai in (True, False): h = [nsga2(s, n, pakai) for s in range(8)]; print(f"populasi {n}, {'dengan' if pakai else 'tanpa '} jarak kerumunan: {sum(a for a, _ in h) / 8:4.1f} titik tepat, rentang untung {sum(b for _, b in h) / 8:.0f}")`,
+      keluaran: `garis depan: 45 titik, rentang untung 502
+populasi 20, dengan jarak kerumunan: 16.9 titik tepat, rentang untung 465
+populasi 20, tanpa  jarak kerumunan: 19.6 titik tepat, rentang untung 370
+populasi 60, dengan jarak kerumunan: 43.9 titik tepat, rentang untung 498
+populasi 60, tanpa  jarak kerumunan: 43.4 titik tepat, rentang untung 492`,
+      catatan: `**Pengaruhnya mengecil.** Dengan 60 tempat untuk 45 titik, hampir semua anggota garis depan muat. Tidak ada yang perlu dibuang, jadi hampir tidak ada yang perlu dipilih.
+
+**Jarak kerumunan berguna saat tempatnya kurang:** ia menentukan **siapa yang disisihkan**. Tanpa itu, populasi 20 memang mendapat lebih banyak titik yang tepat, tetapi titiknya berdekatan dan ujung-ujungnya hilang: rentangnya 370, bukan 465.
+
+**Aturan praktisnya:** populasi sekitar dua kali banyak titik yang ingin ditampilkan. Untuk ditunjukkan ke orang, 5 sampai 10 pilihan sudah cukup.`
+    },
+    {
+      petunjuk: 'Sumbu mendatar untuk risiko, sumbu tegak untuk untung. Tandai yang ditemukan bobot dengan huruf lain.',
+      bahasa: 'python',
+      kode: `import random
+A = random.Random(5); N = 14; P = [(A.randint(5, 60), A.randint(3, 40)) for _ in range(N)]
+semua = [(sum(p[0] for i, p in enumerate(P) if k >> i & 1), sum(p[1] for i, p in enumerate(P) if k >> i & 1)) for k in range(2 ** N)]
+depan, m = [], -1
+for u, r in sorted(set(semua), key=lambda t: (t[1], -t[0])):
+    if u > m: depan.append((u, r)); m = u
+bobot = {max(semua, key=lambda t: w / 200 * t[0] - (1 - w / 200) * t[1]) for w in range(201)}
+R, U = 70, 22; G = [[" "] * (R + 1) for _ in range(U + 1)]
+for u, r in depan: G[U - round(u / depan[-1][0] * U)][round(r / depan[-1][1] * R)] = "B" if (u, r) in bobot else "."
+print("untung"); [print("|" + "".join(b).rstrip()) for b in G]; print("+" + "-" * R + " risiko")
+print(f"B = ditemukan jumlah berbobot ({len(bobot & set(depan))}), titik = hanya ditemukan cara Pareto ({len(set(depan) - bobot)})")`,
+      keluaran: `untung
+|                                                             . B      B
+|                                                    . B
+|                                              B.
+|                                      B     .
+|                                    B
+|                                . .
+|                            B .
+|                          .
+|                        B
+|                    . ..
+|                  B.
+|                ..
+|              B .
+|            ..
+|          . .
+|         .
+|      B .
+|     ..
+|    ..
+|  B
+| B
+| .
+|B
++---------------------------------------------------------------------- risiko
+B = ditemukan jumlah berbobot (15), titik = hanya ditemukan cara Pareto (30)`,
+      catatan: `**Semua B berada di sudut-sudut yang menonjol keluar,** seperti paku yang menahan karet gelang yang diregangkan. Titik-titik lainnya berada sedikit di **dalam** karet itu.
+
+**Jumlah berbobot adalah garis lurus yang digeser** dari kiri atas sampai menyentuh titik pertama. Yang disentuh selalu titik yang menonjol. Titik di cekungan tidak akan pernah tersentuh, dengan bobot berapa pun.
+
+**Padahal titik di cekungan itu pilihan yang sah.** Tidak ada yang lebih baik darinya di kedua tujuan sekaligus.`
+    },
+    {
+      petunjuk: 'Pilih keputusan yang benar-benar pernah kamu hadapi. Tulis dua angkanya, lalu periksa apakah ada pilihan yang kalah di keduanya.',
+      jawab: `**Contoh: memilih tempat kos.** Dua tujuannya: sewa semurah mungkin, dan jarak ke kampus sedekat mungkin.
+
+| Kos | Sewa per bulan | Jalan kaki | Status |
+|---|---|---|---|
+| A | Rp450.000 | 25 menit | di garis depan |
+| B | Rp650.000 | 12 menit | di garis depan |
+| C | Rp1.100.000 | 3 menit | di garis depan |
+| D | Rp800.000 | 15 menit | **kalah dari B** di keduanya |
+
+**D langsung dicoret,** tanpa perlu memutuskan mana yang lebih penting. Itu gunanya langkah ini.
+
+**Untuk A, B, dan C, hitung harga pertukarannya:**
+
+- A ke B: tambah Rp200.000, hemat 13 menit sekali jalan. Sekitar Rp15.000 per menit
+- B ke C: tambah Rp450.000, hemat 9 menit. Sekitar Rp50.000 per menit
+
+B terlihat seperti titik lututnya. Setelah itu, setiap menit menjadi tiga kali lebih mahal.
+
+**Periksa punyamu dengan dua pertanyaan:**
+
+1. Adakah pilihan yang kalah di kedua tujuan? Coret
+2. Adakah tujuan ketiga yang diam-diam menentukan, misalnya keamanan? Jadikan **batas**: "harus aman", lalu bandingkan sisanya`
+    }
   ]
 });
 
@@ -1687,6 +2274,121 @@ Ini tidak membuat praktikumnya sia-sia. Soal kecil memang dipilih supaya jawaban
     'Naikkan ANGGARAN menjadi 10.000 pada fungsi jebakan. Cara mana yang pertama mencapai 40?',
     'Ubah laju mutasi menjadi 0,1 / 1 / 3 per kromosom dan buat tabel hasilnya.',
     'Cari satu artikel yang memakai GA. Apakah pembanding dan jumlah ulangannya disebutkan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Peluang satu kali berhasil 12/40 = 0,3. Cari n supaya peluang gagal semuanya paling banyak 5%.',
+      jawab: '0,7ⁿ ≤ 0,05 → n ≥ ln 0,05 / ln 0,7 = 8,4 → **9 kali**',
+      bahasa: 'python',
+      kode: `import math
+p = 12 / 40
+for yakin in (.9, .95, .99): n = math.ceil(math.log(1 - yakin) / math.log(1 - p)); print(f"{yakin:.0%} yakin: {n} kali, peluang gagal semua {(1 - p) ** n:.1%}")
+s = 1.96 * math.sqrt(p * (1 - p) / 40)
+for q in (p - s, p + s): print(f"kalau peluang sebenarnya {q:.0%}: perlu {math.ceil(math.log(.05) / math.log(1 - q))} kali")`,
+      keluaran: `90% yakin: 7 kali, peluang gagal semua 8.2%
+95% yakin: 9 kali, peluang gagal semua 4.0%
+99% yakin: 13 kali, peluang gagal semua 1.0%
+kalau peluang sebenarnya 16%: perlu 18 kali
+kalau peluang sebenarnya 44%: perlu 6 kali`,
+      catatan: `**Dua baris terakhir penting.** Angka 30% itu sendiri hanya taksiran dari 40 percobaan. Nilai sebenarnya bisa saja 16%. Untuk aman, pakai batas bawahnya.
+
+**Gunakan juga untuk membandingkan.** Yang adil bukan "berapa peluang berhasilnya", melainkan "berapa total evaluasi sampai 95% yakin". GA yang berhasil 30% dengan 1.000 evaluasi (9 × 1.000) lebih hemat daripada yang berhasil 60% dengan 5.000 evaluasi (4 × 5.000).`
+    },
+    {
+      petunjuk: 'Yang perlu ditemukan adalah blok 1111. Petunjuk di dalam setiap blok mengarah ke 0000.',
+      bahasa: 'python',
+      kode: `import random
+def jebakan(x): return sum(4 if (k := sum(x[i:i + 4])) == 4 else 3 - k for i in range(0, 40, 4))
+def mendaki(seed, anggaran):
+    r = random.Random(seed); pakai = top = 0
+    while pakai < anggaran:
+        x = [r.randint(0, 1) for _ in range(40)]; v, maju = jebakan(x), True
+        while maju:
+            maju = False
+            for i in r.sample(range(40), 40):
+                x[i] ^= 1; w = jebakan(x); pakai += 1
+                if w > v: v, maju = w, True
+                else: x[i] ^= 1
+        top = max(top, v)
+    return top
+def ga(n, silang):
+    def jalan(seed, anggaran):
+        r = random.Random(seed); p = [(jebakan(x), x) for x in ([r.randint(0, 1) for _ in range(40)] for _ in range(n))]
+        for _ in range(anggaran // n - 1):
+            baru = [max(p)]
+            while len(baru) < n:
+                a, b = (max(r.sample(p, 3))[1] for _ in "ab")
+                if silang: i, j = sorted(r.sample(range(41), 2)); a = a[:i] + b[i:j] + a[j:]
+                x = [g ^ (r.random() < 1 / 40) for g in a]; baru.append((jebakan(x), x))
+            p = baru
+        return max(p)[0]
+    return jalan
+for nama, f in (("mendaki", mendaki), ("GA, populasi 50", ga(50, True)), ("GA, populasi 400", ga(400, True)), ("tanpa crossover, 400", ga(400, False))):
+    print(f"{nama:<21}", end="")
+    for a in (3000, 10_000): h = sorted(f(s, a) for s in range(10)); print(f" | {a:>6} evaluasi: median {h[5]}, mencapai 40 {sum(v == 40 for v in h)}/10", end="")
+    print()`,
+      keluaran: `mendaki               |   3000 evaluasi: median 34, mencapai 40 0/10 |  10000 evaluasi: median 35, mencapai 40 0/10
+GA, populasi 50       |   3000 evaluasi: median 37, mencapai 40 0/10 |  10000 evaluasi: median 37, mencapai 40 0/10
+GA, populasi 400      |   3000 evaluasi: median 33, mencapai 40 0/10 |  10000 evaluasi: median 40, mencapai 40 7/10
+tanpa crossover, 400  |   3000 evaluasi: median 31, mencapai 40 0/10 |  10000 evaluasi: median 37, mencapai 40 1/10`,
+      catatan: `**Dengan pengaturan di halaman ini, tidak ada yang mencapai 40.** Anggaran tiga kali lipat hampir tidak menolong GA berpopulasi 50, karena individunya sudah hampir seragam jauh sebelum anggarannya habis.
+
+**Yang pertama mencapai 40 adalah GA dengan crossover, setelah populasinya diperbesar menjadi 400.** Anggaran tambahannya baru berguna kalau dipakai untuk keragaman, bukan untuk generasi yang lebih banyak.
+
+**Kenapa crossover menolong di sini:** satu individu menemukan 1111 di blok ketiga, individu lain di blok ketujuh. Crossover bisa **menggabungkan** keduanya dalam satu langkah. Tanpa crossover, setiap individu harus menemukan kesepuluh bloknya sendiri.
+
+**Mendaki tidak tertolong oleh anggaran berapa pun.** Setiap kali mulai lagi, ia tergelincir ke 0000 di hampir semua bloknya.
+
+**Perhatikan kolom 3.000:** dengan anggaran kecil, populasi 400 justru lebih buruk. Ia baru sempat menjalani tujuh generasi.`
+    },
+    {
+      petunjuk: 'Laju per kromosom dibagi 40 untuk mendapat peluang setiap gen.',
+      bahasa: 'python',
+      kode: `import random
+def jebakan(x): return sum(4 if (k := sum(x[i:i + 4])) == 4 else 3 - k for i in range(0, 40, 4))
+def ga(f, pm, seed, n=50, gen=60):
+    r = random.Random(seed); p = [(f(x), x) for x in ([r.randint(0, 1) for _ in range(40)] for _ in range(n))]
+    for _ in range(gen - 1):
+        baru = [max(p)]
+        while len(baru) < n:
+            a, b = (max(r.sample(p, 3))[1] for _ in "ab"); i, j = sorted(r.sample(range(41), 2)); x = [g ^ (r.random() < pm / 40) for g in a[:i] + b[i:j] + a[j:]]; baru.append((f(x), x))
+        p = baru
+    return max(p)[0], len({tuple(x) for _, x in p})
+print("mutasi per kromosom   OneMax: median, optimum   Jebakan: median, terbaik   individu berbeda di akhir")
+for pm in (.1, 1, 3, 10):
+    a = sorted(ga(sum, pm, s)[0] for s in range(20)); b = sorted(ga(jebakan, pm, s) for s in range(20))
+    print(f"{pm:>10} {a[10]:>21} {sum(v == 40 for v in a):>7}/20 {b[10][0]:>17} {b[-1][0]:>8} {sum(k for _, k in b) / 20:>21.0f} dari 50")`,
+      keluaran: `mutasi per kromosom   OneMax: median, optimum   Jebakan: median, terbaik   individu berbeda di akhir
+       0.1                    40      20/20                36       39                     5 dari 50
+         1                    40      20/20                36       39                    38 dari 50
+         3                    39       6/20                35       37                    50 dari 50
+        10                    33       0/20                28       32                    50 dari 50`,
+      catatan: `**0,1 dan 1 sama baiknya di sini, dan yang di atasnya merusak.** Aturan 1/panjang, yaitu laju 1, tetap pilihan awal yang baik.
+
+- **0,1:** populasinya cepat seragam. Di akhir hanya tersisa lima individu yang berbeda, jadi menambah generasi tidak akan mengubah apa-apa
+- **1:** hasilnya sama, tetapi populasinya masih beragam
+- **3:** setiap anak dirusak di tiga tempat. Mendekati akhir, hampir semua anak lebih buruk daripada induknya
+- **10:** hampir seperti menebak acak
+
+**Cara melaporkannya:** tulis laju per gen **dan** panjang kromosomnya. "Mutasi 0,1" tanpa keterangan bisa berarti 0,1 per kromosom atau 4 gen per anak. Bedanya 40 kali lipat.`
+    },
+    {
+      petunjuk: 'Cari di bagian metode dan hasilnya. Tidak disebutkan juga merupakan jawaban.',
+      jawab: `**Artikelnya kamu cari sendiri,** misalnya dari jurnal kampus atau Google Scholar dengan kata "algoritma genetika penjadwalan". Baca bagian metode dan hasilnya dengan daftar ini:
+
+| Yang dicari | Kalau tidak ada, artinya |
+|---|---|
+| Banyak ulangan (minimal 30) | hasilnya mungkin satu kali yang kebetulan bagus |
+| Pembanding sederhana, misalnya acak atau mendaki | tidak diketahui apakah GA-nya memang berguna |
+| Anggaran evaluasi yang sama | pembandingnya mungkin diberi waktu lebih sedikit |
+| Median atau rata-rata **dan** sebarannya | "terbaik" saja tidak menggambarkan apa-apa |
+| Cara memilih parameternya | mungkin disetel di data yang sama dengan ujiannya |
+| Jawaban optimum, kalau diketahui | tidak diketahui seberapa jauh sisanya |
+
+**Kalimat yang perlu dicurigai:** "GA menghasilkan solusi optimal". GA tidak pernah bisa membuktikan bahwa jawabannya optimal. Yang boleh dikatakan: "tidak ada pelanggaran", atau "sama dengan optimum yang diketahui".
+
+**Tulis hasilnya tiga baris saja:** apa yang disebutkan, apa yang tidak, dan apakah kamu percaya kesimpulannya. Lalu periksa tugasmu sendiri dengan daftar yang sama.`
+    }
   ]
 });
 
@@ -1960,6 +2662,105 @@ Rute 14 kota tetap paling enak dikerjakan semut, karena jawabannya memang urutan
     'Ubah penguapan ACO menjadi 0 dan 0,9. Apa yang terjadi?',
     'Kenapa SA hanya butuh memori untuk satu jawaban, sedangkan PSO tidak?',
     'Untuk menyetel dua angka pada pengendali suhu, mana yang kamu pilih, dan kenapa?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Nilai setiap jalan = feromon^α × (1/panjang)^β. Lalu bagi dengan jumlahnya.',
+      jawab: `- Jalan pertama: 1¹ × (1/5)² = 0,04
+- Jalan kedua: 2¹ × (1/10)² = 0,02
+
+Peluang jalan pertama = 0,04 / (0,04 + 0,02) = **66,7%**`,
+      bahasa: 'python',
+      kode: `def peluang(F, J, a, b): w = [f ** a * (1 / j) ** b for f, j in zip(F, J)]; return [round(x / sum(w), 3) for x in w]
+for a, b in ((1, 2), (1, 0), (2, 1), (0, 2)): print(f"alfa {a}, beta {b}: {peluang([1, 2], [5, 10], a, b)}")`,
+      keluaran: `alfa 1, beta 2: [0.667, 0.333]
+alfa 1, beta 0: [0.333, 0.667]
+alfa 2, beta 1: [0.333, 0.667]
+alfa 0, beta 2: [0.8, 0.2]`,
+      catatan: `**Jalan kedua feromonnya dua kali lebih banyak, tetapi jalan pertama tetap lebih disukai,** karena β = 2 membuat jarak lebih berpengaruh.
+
+**β = 0:** semut buta terhadap jarak, hanya mengikuti jejak. **α = 0:** semut tidak belajar apa pun, hanya memilih yang dekat.`
+    },
+    {
+      petunjuk: 'Penguapan 0 berarti jejak tidak pernah hilang. Penguapan 0,9 berarti hampir semuanya hilang setiap putaran.',
+      bahasa: 'python',
+      kode: `import math, random
+def aco(N, uap, seed, putaran=60, semut=14):
+    r = random.Random(6); kota = [(r.random() * 100, r.random() * 100) for _ in range(N)]; J = [[math.dist(a, b) or 1e-9 for b in kota] for a in kota]
+    panjang = lambda x: sum(J[a][b] for a, b in zip(x, x[1:] + x[:1])); r = random.Random(seed); F = [[1.0] * N for _ in range(N)]; top = 9e9; beda = 0
+    for p in range(putaran):
+        rute = []
+        for _ in range(semut):
+            x = [r.randrange(N)]; sisa = set(range(N)) - set(x)
+            while sisa: k = sorted(sisa); x.append(r.choices(k, [F[x[-1]][c] / J[x[-1]][c] ** 3 for c in k])[0]); sisa.discard(x[-1])
+            rute.append(x)
+        F = [[v * (1 - uap) for v in b] for b in F]
+        for x in rute:
+            for a, b in zip(x, x[1:] + x[:1]): F[a][b] += 100 / panjang(x); F[b][a] = F[a][b]
+        top = min(top, *map(panjang, rute))
+        if p >= putaran - 10: beda += len({round(panjang(x), 6) for x in rute}) / 10
+    return top, beda
+for N in (14, 35):
+    for u in (0, .3, .9): h = [aco(N, u, s) for s in range(8)]; print(f"{N} kota, penguapan {u:<3}: rata-rata {sum(a for a, _ in h) / 8:.1f}, terbaik {min(h)[0]:.1f}, terburuk {max(h)[0]:.1f} | rute berbeda per putaran di akhir {sum(b for _, b in h) / 8:.1f} dari 14")`,
+      keluaran: `14 kota, penguapan 0  : rata-rata 257.4, terbaik 257.4, terburuk 257.4 | rute berbeda per putaran di akhir 9.5 dari 14
+14 kota, penguapan 0.3: rata-rata 257.4, terbaik 257.4, terburuk 257.4 | rute berbeda per putaran di akhir 5.0 dari 14
+14 kota, penguapan 0.9: rata-rata 257.7, terbaik 257.4, terburuk 259.3 | rute berbeda per putaran di akhir 1.4 dari 14
+35 kota, penguapan 0  : rata-rata 479.9, terbaik 467.4, terburuk 495.5 | rute berbeda per putaran di akhir 14.0 dari 14
+35 kota, penguapan 0.3: rata-rata 469.5, terbaik 463.2, terburuk 478.0 | rute berbeda per putaran di akhir 14.0 dari 14
+35 kota, penguapan 0.9: rata-rata 478.8, terbaik 464.8, terburuk 500.5 | rute berbeda per putaran di akhir 13.9 dari 14`,
+      catatan: `**Pada 14 kota, hasil akhirnya hampir sama,** karena soalnya terlalu mudah. Yang berbeda adalah perilakunya, di kolom terakhir. Pada 35 kota, kedua ujungnya terlihat lebih buruk daripada 0,3.
+
+**Penguapan 0:** jejak lama menumpuk selamanya. Temuan baru yang lebih baik hampir tidak terdengar di antara tumpukan itu, dan semutnya terus berjalan ke mana-mana tanpa pernah sepakat.
+
+**Penguapan 0,9:** yang diingat hanya putaran terakhir. Seluruh kawanan cepat sepakat pada rute yang kebetulan bagus di awal, lalu berhenti mencari. Hasilnya paling bergantung pada nasib: lihat jarak antara yang terbaik dan yang terburuk.
+
+**Penguapan adalah cara melupakan.** Terlalu sedikit membuat tidak pernah belajar, terlalu banyak membuat terburu-buru. Nilai 0,1 sampai 0,5 biasanya aman.`
+    },
+    {
+      petunjuk: 'Apa saja yang harus diingat setiap metode dari satu langkah ke langkah berikutnya?',
+      jawab: `**SA hanya punya satu pejalan.** Setiap langkah: buat satu tetangga, lalu pilih yang lama atau yang baru. Yang tidak dipilih langsung dibuang. Yang disimpan: jawaban sekarang, jawaban terbaik sejauh ini, dan suhunya.
+
+**PSO butuh kawanan,** karena rumusnya menyebut mereka. Setiap partikel harus tahu:
+
+- posisinya sendiri
+- **kecepatannya**, yang dibawa dari langkah sebelumnya
+- tempat terbaik yang pernah **ia** datangi
+- tempat terbaik milik **seluruh kawanan**
+
+Untuk 30 partikel dan D angka, itu sekitar 30 × 3 × D angka. SA cukup 2 × D.
+
+**Akibatnya:**
+
+- **SA** cocok kalau satu jawabannya besar, misalnya tata letak sejuta komponen di sebuah chip
+- **PSO** bisa menilai 30 partikel sekaligus di 30 inti prosesor. SA pada dasarnya berurutan
+
+**Bayaran SA:** kalau jalannya terjebak di daerah yang buruk, tidak ada teman yang bisa menariknya keluar. Karena itu ia mengandalkan suhu.`
+    },
+    {
+      petunjuk: 'Dua angka pecahan, tidak ada urutan. Berapa mahal satu kali penilaiannya?',
+      jawab: `**Aku memilih differential evolution,** kalau pengendalinya bisa disimulasikan.
+
+- Kedua angkanya pecahan, dan itu yang alami untuk DE dan PSO. ACO dibuat untuk urutan, GA biner perlu diubah dulu
+- DE hampir tidak punya kenop yang perlu disetel, dan langkahnya mengecil sendiri`,
+      bahasa: 'python',
+      kode: `import random
+def simulasi(kp, ki):                                     # memanaskan ruangan dari 20 ke 60 derajat
+    T, I, galat = 20.0, 0.0, 0.0
+    for t in range(400): e = 60 - T; I = max(-200, min(200, I + e)); daya = max(0, min(100, kp * e + ki * I)); T += .05 * daya - .04 * (T - 20); galat += abs(e) + (5 * max(0, T - 61))
+    return galat / 400
+r = random.Random(2); n = 12; X = [[r.uniform(0, 20), r.uniform(0, 2)] for _ in range(n)]; f = [simulasi(*x) for x in X]; hitung = n
+for g in range(25):
+    for i in range(n):
+        a, b, c = r.sample([x for j, x in enumerate(X) if j != i], 3); u = [max(0, a[d] + .6 * (b[d] - c[d])) if r.random() < .8 else X[i][d] for d in (0, 1)]; v = simulasi(*u); hitung += 1
+        if v <= f[i]: X[i], f[i] = u, v
+x = X[f.index(min(f))]; print(f"DE, {hitung} simulasi: Kp {x[0]:.1f}, Ki {x[1]:.2f}, galat rata-rata {min(f):.2f} derajat")
+kisi = min((simulasi(a, b / 10), a, b / 10) for a in range(0, 21, 2) for b in range(0, 21, 2)); print(f"kisi 11 x 11 = 121 simulasi: Kp {kisi[1]}, Ki {kisi[2]}, galat rata-rata {kisi[0]:.2f} derajat")`,
+      keluaran: `DE, 312 simulasi: Kp 19.6, Ki 0.16, galat rata-rata 0.49 derajat
+kisi 11 x 11 = 121 simulasi: Kp 20, Ki 0.2, galat rata-rata 0.58 derajat`,
+      catatan: `**Lihat baris keduanya.** Untuk **dua** angka, mencoba semua kombinasi pada kisi kasar sudah hampir sama baiknya, dan hasilnya bisa digambar. Kalau kisinya cukup, tidak perlu DE.
+
+**Kalau tidak ada simulasinya,** setiap penilaian berarti memanaskan ruangan sungguhan selama setengah jam. Ratusan percobaan tidak mungkin. Pakai aturan penyetelan yang sudah ada (misalnya Ziegler–Nichols), lalu rapikan dengan tangan.`
+    }
   ]
 });
 
@@ -2217,5 +3018,106 @@ Itu yang paling menarik bagiku: jawabannya bisa kuperiksa. Kalau rumusnya benar,
     'Hitung batas teorema untuk m = 8, rasio nilai 1,25, pc = 0,7, pm = 0, δ = 2, L = 8.',
     'Sederhanakan rumus yang ditemukan program dengan tangan.',
     'Tambahkan pembagian yang aman terhadap nol ke daftar fungsinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Orde: hitung angka pastinya. Panjang: jarak dari angka pasti pertama ke yang terakhir. Banyaknya: 2 pangkat jumlah bintang.',
+      jawab: `Skema \`1*0**1\`, posisi 1 sampai 6:
+
+- **Orde** = 3 (posisi 1, 3, dan 6)
+- **Panjang** = 6 − 1 = **5**
+- **Banyak kromosom** = 2³ = **8**`,
+      bahasa: 'python',
+      kode: `from itertools import product
+h = "1*0**1"; p = [i for i, c in enumerate(h, 1) if c != "*"]
+cocok = ["".join(k) for k in product("01", repeat=len(h)) if all(a in ("*", b) for a, b in zip(h, k))]
+print("orde", len(p), "| panjang", p[-1] - p[0], "| kromosom", len(cocok), cocok)`,
+      keluaran: `orde 3 | panjang 5 | kromosom 8 ['100001', '100011', '100101', '100111', '110001', '110011', '110101', '110111']`,
+      catatan: '**Panjangnya 5 dari kemungkinan terbesar 5.** Crossover satu titik di mana pun akan memotong di tengahnya. Skema seperti ini hampir selalu terpotong, walaupun ordenya hanya 3.'
+    },
+    {
+      petunjuk: 'm × rasio × (1 − pc × δ / (L − 1) − o × pm). Mutasinya nol, jadi suku terakhir hilang.',
+      jawab: `8 × 1,25 × (1 − 0,7 × 2/7 − 0) = 10 × (1 − 0,2) = **8,0**
+
+**Artinya:** paling sedikit 8 di generasi berikutnya. Seleksi ingin menambahnya menjadi 10, crossover mengambil 2.`,
+      bahasa: 'python',
+      kode: `def batas(m, rasio, pc, pm, d, o, L): return m * rasio * (1 - pc * d / (L - 1) - o * pm)
+for d in (1, 2, 4, 7): print(f"panjang {d}: batas {batas(8, 1.25, .7, 0, d, 2, 8):.1f}")`,
+      keluaran: `panjang 1: batas 9.0
+panjang 2: batas 8.0
+panjang 4: batas 6.0
+panjang 7: batas 3.0`,
+      catatan: `**Skema yang sama bagusnya bisa bertambah atau berkurang,** tergantung panjangnya saja. Panjang 1 bertambah, panjang 2 bertahan, panjang 7 terus menyusut.
+
+**Ini batas bawah.** Yang sebenarnya biasanya lebih banyak, karena skema yang terpotong bisa terbentuk lagi dari induk yang lain.`
+    },
+    {
+      petunjuk: 'Rumusnya (((x+x)*(-1+x))-(x-1)). Cari faktor yang sama.',
+      jawab: `1. x + x = 2x
+2. −1 + x = x − 1
+3. Jadi: 2x(x − 1) − (x − 1)
+4. Keluarkan (x − 1): **(x − 1)(2x − 1)**
+5. Dijabarkan: 2x² − x − 2x + 1 = **2x² − 3x + 1**
+
+Sama persis dengan rumus aslinya.`,
+      bahasa: 'python',
+      kode: `f = lambda x: ((x + x) * (-1 + x)) - (x - 1)
+print("sama di semua titik uji:", all(f(x) == 2 * x * x - 3 * x + 1 for x in range(-100, 101)))
+print("nilainya nol di x =", [x / 2 for x in range(-10, 11) if f(x / 2) == 0])`,
+      keluaran: `sama di semua titik uji: True
+nilainya nol di x = [0.5, 1.0]`,
+      catatan: `**Program tidak menemukan "2x² − 3x + 1".** Ia menemukan rumus lain yang **nilainya sama**. Pohonnya bahkan memuat potongan yang berguna, yaitu (x − 1), dua kali.
+
+**Dua polinom derajat 2 yang sama di tiga titik pasti sama di mana-mana.** Di sini cocok di 201 titik, jadi ini pembuktian, bukan sekadar pengujian.`
+    },
+    {
+      petunjuk: 'Kalau pembaginya nol, kembalikan nilai yang disepakati, misalnya 1. Lalu tambahkan simbolnya di dua tempat.',
+      jawab: `**Tiga tempat yang berubah:** daftar fungsi di \`pohon\`, cabang baru di \`hitung\`, dan kisaran datanya.`,
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(5)
+def pohon(d):
+    if d == 0 or r.random() < .25: return "x" if r.random() < .6 else r.randint(-4, 4)
+    return (r.choice("+-*/"), pohon(d - 1), pohon(d - 1))
+def hitung(p, x):
+    if p == "x": return x
+    if not isinstance(p, tuple): return p
+    a, b = hitung(p[1], x), hitung(p[2], x)
+    if p[0] == "/": return a / b if abs(b) > 1e-6 else 1.0        # aman terhadap nol
+    return a + b if p[0] == "+" else a - b if p[0] == "-" else a * b
+tulis = lambda p: str(p) if not isinstance(p, tuple) else f"({tulis(p[1])}{p[0]}{tulis(p[2])})"
+ukuran = lambda p: 1 + ukuran(p[1]) + ukuran(p[2]) if isinstance(p, tuple) else 1
+def cabang(p, j=()):
+    yield j, p
+    if isinstance(p, tuple): yield from cabang(p[1], j + (1,)); yield from cabang(p[2], j + (2,))
+def ganti(p, j, b):
+    if not j: return b
+    q = list(p); q[j[0]] = ganti(p[j[0]], j[1:], b); return tuple(q)
+DATA = [(x, (x + 3) / (x * x + 1)) for x in range(-5, 6)]
+galat = lambda p: sum(abs(hitung(p, x) - y) for x, y in DATA); skor = lambda p: galat(p) + .02 * ukuran(p)
+P = [pohon(3) for _ in range(400)]
+for g in range(61):
+    P.sort(key=skor)
+    if g in (0, 5, 15, 30, 60) or galat(P[0]) < 1e-9: print(f"generasi {g:>2}: galat {galat(P[0]):.3f}  {tulis(P[0])}")
+    if galat(P[0]) < 1e-9: break
+    T = lambda: min(r.sample(P, 4), key=skor); baru = P[:10]
+    while len(baru) < 400:
+        a, b = T(), T(); c = ganti(a, r.choice(list(cabang(a)))[0], r.choice(list(cabang(b)))[1] if r.random() < .8 else pohon(2))
+        if ukuran(c) <= 31: baru.append(c)
+    P = baru
+print("0/0 dan 5/0 menjadi", hitung(("/", 0, 0), 9), "dan", hitung(("/", 5, 0), 9))`,
+      keluaran: `generasi  0: galat 5.716  (((x--3)/1)/((x+0)*4))
+generasi  5: galat 3.122  (((x--3)/1)/((x+x)*x))
+generasi 15: galat 1.861  (((-1/(((((1-x)*(x-3))+(x*-2))/-4)-(x+x)))/x)*(2+1))
+generasi 22: galat 0.000  (((-1/((1/(x/-1))-x))/x)*(2+(1+x)))
+0/0 dan 5/0 menjadi 1.0 dan 1.0`,
+      catatan: `**Rumus yang dicari: (x + 3) / (x² + 1).** Tanpa pembagian, bentuk itu hanya bisa didekati di beberapa titik, tidak bisa ditemukan.
+
+**Sederhanakan yang ditemukan:** −1 / (−1/x − x) = x / (x² + 1). Dibagi x menjadi 1 / (x² + 1), lalu dikali (3 + x). Tepat rumus yang dicari.
+
+**Tetapi lihat x = 0.** Rumus itu memuat 1 / (x / −1), yang di x = 0 berarti dibagi nol. Hasilnya tetap benar hanya karena aturan "aman" kita kebetulan mengembalikan 1. Kalau aturannya mengembalikan 0, rumus ini salah di satu titik itu.
+
+**Itu bahaya pembagian yang dilindungi:** GP bisa memanfaatkan aturan buatan kita untuk mencocokkan data. Tulis ulang rumusnya dengan tangan sebelum dipakai di program lain.`
+    }
   ]
 });
