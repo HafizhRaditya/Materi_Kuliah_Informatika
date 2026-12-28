@@ -293,6 +293,80 @@ Laporan yang jujur berbunyi: "separuh pasien selesai dalam 5 menit (median), 95 
     'Sebuah halaman memanggil 20 layanan secara paralel. Berapa peluang minimal satu panggilan melewati p99?',
     'Ubah porsi permintaan lambat di contoh kode dari 4,5% menjadi 5,5%. Apa yang terjadi pada p95, dan kenapa?',
     'Tulis target layanan untuk halaman login yang mencakup persentil, beban, dan tingkat galat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Urutkan dulu. Untuk p90 dengan 10 data, ambil data ke berapa?',
+      jawab: `Diurutkan: 10, 11, 11, 12, 12, 12, 13, 13, 14, 900
+
+- **Median**: rata-rata data ke-5 dan ke-6 = **12**
+- **p90** (cara *nearest-rank*): data ke-9 = **14**
+- **Rata-rata**: 1.008 / 10 = **100,8**
+
+Rata-ratanya **delapan kali** mediannya, padahal sembilan dari sepuluh permintaan selesai dalam 14 ms. Tidak ada satu pun permintaan yang mendekati 100 ms.
+
+**Yang harus dilaporkan:** "biasanya 12 ms, dan satu dari sepuluh jauh lebih lambat". Lalu cari tahu apa yang terjadi pada yang 900 itu.
+
+**p90 pun tidak melihatnya.** Dengan hanya 10 data, yang aneh baru muncul di nilai maksimumnya. Karena itu persentil tinggi butuh banyak data: untuk p99, minimal beberapa ratus.`
+    },
+    {
+      petunjuk: 'Lebih mudah menghitung kebalikannya: peluang **semua** panggilan cepat.',
+      jawab: `1 − 0,99²⁰ = 1 − 0,818 = **18,2%**
+
+Hampir satu dari lima halaman terkena, walaupun setiap layanannya hanya lambat sekali dalam seratus.`,
+      bahasa: 'python',
+      kode: `for n in (1, 20, 50): print(f"{n:>2} panggilan: {1 - .99 ** n:.1%} halaman terkena")
+target = 1 - .99 ** (1 / 20)
+print(f"supaya 99% halaman aman, setiap layanan harus cepat di {1 - target:.3%} permintaan")`,
+      keluaran: ` 1 panggilan: 1.0% halaman terkena
+20 panggilan: 18.2% halaman terkena
+50 panggilan: 39.5% halaman terkena
+supaya 99% halaman aman, setiap layanan harus cepat di 99.950% permintaan`,
+      catatan: `**Kesimpulan dari baris terakhir:** untuk menjamin p99 di tingkat halaman, setiap layanan harus dijaga kira-kira di **p99,95**-nya.
+
+**Yang bisa dilakukan:** kurangi banyaknya panggilan, beri batas waktu dan tampilkan halamannya tanpa bagian yang terlambat, atau kirim permintaan kedua ke server lain kalau yang pertama belum menjawab.`
+    },
+    {
+      petunjuk: 'Kelompok lambatnya 4,5%, dan p95 menyisakan 5% di atasnya. Apa yang berubah begitu kelompoknya melewati 5%?',
+      bahasa: 'python',
+      kode: `import random
+random.seed(7)
+def p95(data): return sorted(data)[-(-len(data) * 95 // 100) - 1]
+for persen in (4.0, 4.5, 4.9, 5.0, 5.1, 5.5):
+    lambat = round(10000 * persen / 100)
+    d = [random.lognormvariate(4.0, .45) for _ in range(10000 - lambat)] + [random.uniform(15000, 18500) for _ in range(lambat)]
+    print(f"{persen}% lambat: p95 {p95(d):6.0f} ms, rata-rata {sum(d) / 10000:4.0f} ms")`,
+      keluaran: `4.0% lambat: p95    149 ms, rata-rata  725 ms
+4.5% lambat: p95    181 ms, rata-rata  813 ms
+4.9% lambat: p95    200 ms, rata-rata  876 ms
+5.0% lambat: p95    371 ms, rata-rata  892 ms
+5.1% lambat: p95  15094 ms, rata-rata  913 ms
+5.5% lambat: p95  15271 ms, rata-rata  977 ms`,
+      catatan: `Dari ratusan milidetik, p95 **melompat** menjadi lebih dari 15 detik.
+
+**Sebabnya:** p95 adalah nilai yang tepat dilewati 95% data. Selama kelompok lambatnya kurang dari 5%, nilai itu masih jatuh di kelompok cepat. Begitu lebih dari 5%, nilainya jatuh di kelompok lambat. Tidak ada nilai di antaranya, karena memang tidak ada permintaan yang selesai dalam 5 detik.
+
+**Akibatnya di dasbor:** grafik p95 terlihat tenang berminggu-minggu, lalu meledak dalam sehari. Padahal yang bertambah hanya setengah persen. Rata-ratanya naik perlahan sejak awal, dan itu petunjuk yang lebih dini di kasus ini.`
+    },
+    {
+      petunjuk: 'Empat bagian: persentil berapa, berapa lama, pada beban berapa, dan berapa yang boleh gagal.',
+      jawab: `**Contoh:**
+
+Pada beban sampai 50 login per detik:
+
+- **p95** waktu respons ≤ 500 ms
+- **p99** ≤ 1.500 ms
+- Galat server (kode 5xx) ≤ 0,1%
+- Diukur setiap 5 menit, selama 28 hari berjalan
+
+**Tiga keputusan yang tersembunyi di situ:**
+
+1. **Kata sandi yang salah bukan galat.** Itu jawaban yang benar dari sistem yang sehat. Yang dihitung hanya kegagalan servernya
+2. **500 ms tidak terlalu ketat,** karena memeriksa kata sandi dengan bcrypt sengaja dibuat lambat, sekitar 50 sampai 250 ms
+3. **Bebannya disebut.** Tanpa itu, targetnya tidak bisa diuji. Dengan satu pengguna, semua sistem lolos
+
+**Cara membacanya:** 0,1% dari 28 hari dengan rata-rata 5 login per detik berarti sekitar 12.000 kegagalan masih diperbolehkan. Itu "anggaran galat". Kalau sudah hampir habis, tunda dulu perubahan besar.`
+    }
   ]
 });
 
@@ -569,6 +643,98 @@ Lalu bayangkan kamu mencatat lama tunggu dengan cara memesan, menunggu, makan, b
     'Pada contoh kode, ubah lama macet menjadi 5 detik. Bagaimana p99 kedua model berubah?',
     'Hitung peluang lima percobaan berturut-turut lancar jika program macet 39% dari waktu.',
     'Rancang percobaan untuk menjawab: apakah indeks baru mempercepat halaman pencarian? Sebutkan faktor yang dikunci.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rata-rata, simpangan baku, lalu t × s / √n.',
+      bahasa: 'python',
+      kode: `from statistics import mean, stdev
+d = [101, 98, 104, 99, 103]
+m, s = mean(d), stdev(d)
+h = 2.776 * s / len(d) ** .5
+print(f"rata-rata {m}, simpangan baku {s:.2f}, setengah selang {h:.2f}")
+print(f"selang 95%: {m - h:.1f} sampai {m + h:.1f}")
+s2 = s
+for n, t in ((10, 2.262), (30, 2.045)): print(f"dengan {n} percobaan: kira-kira +- {t * s2 / n ** .5:.1f}")`,
+      keluaran: `rata-rata 101, simpangan baku 2.55, setengah selang 3.17
+selang 95%: 97.8 sampai 104.2
+dengan 10 percobaan: kira-kira +- 1.8
+dengan 30 percobaan: kira-kira +- 1.0`,
+      catatan: `**101 ± 3,2**, yaitu 97,8 sampai 104,2.
+
+**Cara menyebutkannya:** "throughput-nya sekitar 101, dan ketidakpastiannya sekitar 3%". Kalau versi barunya memberi 103, kamu **belum** bisa berkata versi itu lebih cepat.
+
+**Pembagi simpangan bakunya n − 1 = 4,** karena rata-ratanya ditaksir dari data yang sama. Di Python itu \`stdev\`, bukan \`pstdev\`.`
+    },
+    {
+      petunjuk: 'Pada model tertutup, berapa sampel yang tercatat selama servernya macet? Itu tidak bergantung pada lamanya.',
+      bahasa: 'python',
+      kode: `def selesai(mulai, lama, L=10): return 5000 + lama + L if 5000 <= mulai < 5000 + lama else mulai + L
+def pc(d, p): return sorted(d)[-(-len(d) * p // 100) - 1]
+def uji(lama, akhir=20000):
+    tutup, t = [], 0
+    while t < akhir: s = selesai(t, lama); tutup.append(s - t); t = s + 10
+    buka, bebas = [], 0
+    for kirim in range(0, akhir, 20): bebas = selesai(max(kirim, bebas), lama); buka.append(bebas - kirim)
+    return tutup, buka
+for lama in (2000, 5000):
+    for nama, d in zip(("tertutup", "terbuka"), uji(lama)):
+        print(f"macet {lama} ms, {nama:<9}: {len(d):>5} sampel, p95 {pc(d, 95):>5}, p99 {pc(d, 99):>5}, terburuk {max(d)}, lebih dari 1 detik: {sum(x > 1000 for x in d)}")`,
+      keluaran: `macet 2000 ms, tertutup :   900 sampel, p95    10, p99    10, terburuk 2010, lebih dari 1 detik: 1
+macet 2000 ms, terbuka  :  1000 sampel, p95  1510, p99  1910, terburuk 2010, lebih dari 1 detik: 101
+macet 5000 ms, tertutup :   750 sampel, p95    10, p99    10, terburuk 5010, lebih dari 1 detik: 1
+macet 5000 ms, terbuka  :  1000 sampel, p95  4510, p99  4910, terburuk 5010, lebih dari 1 detik: 401`,
+      catatan: `**Model terbuka:** p99 naik mengikuti lamanya macet. **Model tertutup:** p99 tetap **10 ms**, seolah tidak terjadi apa-apa.
+
+**Kenapa:** pada model tertutup, satu-satunya pengguna sedang menunggu. Selama 5 detik itu ia tidak mengirim apa pun, jadi hanya ada **satu** sampel lambat. Bahkan banyaknya sampel ikut turun, dan itu petunjuk yang sering terlewat.
+
+**Petunjuk lain:** nilai terburuknya tetap jujur. Selalu tampilkan nilai maksimum di samping persentilnya.`
+    },
+    {
+      petunjuk: 'Peluang satu percobaan lancar = 1 − 0,39. Lima kali berturut-turut berarti dikalikan lima kali.',
+      jawab: '0,61⁵ = **8,4%**',
+      bahasa: 'python',
+      kode: `import math
+print(f"5 percobaan lancar semua: {.61 ** 5:.1%}")
+for macet in (.39, .10, .01):
+    n = math.ceil(math.log(.05) / math.log(1 - macet))
+    print(f"macet {macet:.0%} dari waktu: perlu {n} percobaan supaya 95% yakin pernah melihatnya")`,
+      keluaran: `5 percobaan lancar semua: 8.4%
+macet 39% dari waktu: perlu 7 percobaan supaya 95% yakin pernah melihatnya
+macet 10% dari waktu: perlu 29 percobaan supaya 95% yakin pernah melihatnya
+macet 1% dari waktu: perlu 299 percobaan supaya 95% yakin pernah melihatnya`,
+      catatan: `**Artinya:** satu dari dua belas orang yang menguji program itu lima kali akan melaporkan "tidak ada masalah".
+
+**Baris terakhir yang perlu diingat.** Gangguan 1% baru hampir pasti terlihat setelah 299 percobaan. Karena itu "sudah kucoba, aman" tidak berarti banyak untuk bug yang jarang.
+
+**Catatan:** hitungan ini menganggap setiap percobaan terpisah satu sama lain. Kalau lima percobaannya dijalankan berturut-turut dalam satu menit yang lancar, bukti yang kamu punya sebenarnya lebih sedikit.`
+    },
+    {
+      petunjuk: 'Yang diubah hanya satu: indeksnya. Sebutkan semua yang harus tetap sama supaya hasilnya bisa dipercaya.',
+      jawab: `**Rancangannya:**
+
+1. **Pertanyaan:** apakah p95 halaman pencarian turun setelah indeks \`(kategori, nama)\` dipasang?
+2. **Dibandingkan:** tanpa indeks dan dengan indeks
+3. **Diulang:** 10 kali masing-masing, **bergantian** (A, B, A, B), bukan sepuluh A lalu sepuluh B
+4. **Pemanasan:** 60 detik pertama dibuang
+5. **Diukur:** p50, p95, throughput, dan galat
+
+**Yang dikunci:**
+
+| Faktor | Dikunci pada |
+|---|---|
+| Isi tabel | salinan yang sama, sebesar data sungguhan |
+| Kata yang dicari | 500 kata yang sama, urutan yang sama |
+| Beban | 50 pencarian per detik, laju tetap |
+| Mesin | mesin uji yang sama, tanpa pekerjaan lain |
+| Cache | keadaan yang sama sebelum setiap percobaan |
+
+**Kenapa bergantian:** kalau komputernya makin panas selama pengujian, sepuluh B di akhir ikut melambat. Bergantian membagi pengaruh itu ke keduanya.
+
+**Yang sering terlupa:** ukur juga waktu **menyimpan** data. Indeks mempercepat pencarian dan memperlambat penulisan.
+
+**Sebelum mulai, tulis keputusannya:** "indeks dipasang kalau p95 turun minimal 20% dan penyimpanan tidak melambat lebih dari 5%".`
+    }
   ]
 });
 
@@ -818,6 +984,58 @@ Kalau yang datang 20 motor per jam, tempat itu tetap hanya menyelesaikan 12. Del
     'Uji beban dengan 100 pengguna memberi X = 40 per detik dan R = 0,5 detik. Berapa jeda penggunanya?',
     'Satu halaman menjalankan 6 query, masing-masing 5 ms, pada satu koneksi basis data. Berapa throughput halaman maksimumnya?',
     'Hitung titik lutut di contoh kode jika Xmaks berhasil dinaikkan menjadi 200 per detik.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hukum Little: N = X × R. Satuan waktunya harus sama.',
+      jawab: `N = 500 × 0,080 = **40 koneksi**
+
+**Itu rata-rata.** Kolam koneksi 40 akan sering penuh. Sediakan lebih, misalnya 60 sampai 80.
+
+**Hukum yang sama dibaca terbalik:** kalau basis datanya melambat sehingga R menjadi 800 ms, koneksi yang dibutuhkan menjadi 400, dengan jumlah permintaan yang **sama**. Itulah kenapa satu query lambat bisa menghabiskan seluruh kolam koneksi, dan halaman lain yang tidak ada hubungannya ikut mati.`
+    },
+    {
+      petunjuk: 'Hukum waktu respons interaktif: R = N / X − Z. Cari Z.',
+      jawab: `Z = N / X − R = 100 / 40 − 0,5 = **2 detik**
+
+**Cara memeriksanya:** setiap pengguna menyelesaikan satu putaran dalam 2,5 detik (2 berpikir, 0,5 menunggu). 100 pengguna ÷ 2,5 detik = 40 per detik. Cocok.
+
+**Kegunaan hukum ini:** memeriksa alat ujinya. Kalau skripmu berkata jedanya 5 detik, tetapi hitungannya 2 detik, ada yang salah. Mungkin sebagian permintaannya gagal cepat, atau jedanya tidak pernah dijalankan.`
+    },
+    {
+      petunjuk: 'Berapa lama satu halaman memegang koneksi itu?',
+      jawab: `Satu halaman butuh 6 × 5 ms = 30 ms di basis data. Satu koneksi hanya bisa melayani satu query pada satu waktu.
+
+Xmaks = 1 / 0,030 = **33,3 halaman per detik**`,
+      bahasa: 'python',
+      kode: `def xmaks(query, ms, koneksi=1): return koneksi / (query * ms / 1000)
+for nama, x in (("sekarang", xmaks(6, 5)), ("query jadi 3", xmaks(3, 5)), ("setiap query 2x lebih cepat", xmaks(6, 2.5)),
+                ("4 koneksi", xmaks(6, 5, 4)), ("tampilan 10x lebih cepat", xmaks(6, 5))):
+    print(f"{nama:<28} {x:6.1f} halaman per detik")`,
+      keluaran: `sekarang                       33.3 halaman per detik
+query jadi 3                   66.7 halaman per detik
+setiap query 2x lebih cepat    66.7 halaman per detik
+4 koneksi                     133.3 halaman per detik
+tampilan 10x lebih cepat       33.3 halaman per detik`,
+      catatan: `**Baris terakhir:** mempercepat bagian lain tidak menaikkan batas ini sama sekali.
+
+**Batas 4 koneksi hanya berlaku kalau basis datanya sanggup** mengerjakan empat query bersamaan. Kalau keempatnya berebut satu disk, hasilnya kembali mendekati 33.`
+    },
+    {
+      petunjuk: 'N* = (R0 + Z) × Xmaks. Apa yang berubah, dan apa yang tetap?',
+      jawab: 'N* = (0,047 + 2) × 200 = **409 pengguna**, dari 241.',
+      bahasa: 'python',
+      kode: `R0, Z = .047, 2.0
+for x in (117.76, 200):
+    print(f"Xmaks {x:>6}: titik lutut {(R0 + Z) * x:.0f} pengguna; pada 350 pengguna R paling rendah {max(R0, 350 / x - Z) * 1000:.0f} ms")`,
+      keluaran: `Xmaks 117.76: titik lutut 241 pengguna; pada 350 pengguna R paling rendah 972 ms
+Xmaks    200: titik lutut 409 pengguna; pada 350 pengguna R paling rendah 47 ms`,
+      catatan: `**Kapasitasnya naik 70%, titik lututnya juga naik 70%.** Keduanya selalu sebanding.
+
+**Yang dirasakan pengguna jauh lebih besar.** Pada 350 pengguna, waktu respons terendahnya turun dari hampir satu detik ke 47 milidetik, karena sekarang bebannya berada **di bawah** titik lutut.
+
+**Peringatan:** setelah hambatan lama hilang, hambatan berikutnya muncul. Angka 200 harus diukur ulang, jangan hanya dihitung.`
+    }
   ]
 });
 
@@ -1091,6 +1309,84 @@ Sekarang bayangkan satu mobil mogok di gardu selama 16 menit. Rumus antrean tida
     'Berapa utilisasi paling tinggi di M/M/1 agar waktu respons tidak lebih dari 4 kali waktu layan?',
     'Ubah simulasi agar waktu layannya tetap (bukan acak). Bandingkan hasilnya dengan M/M/1 pada utilisasi 90%.',
     'Bandingkan lewat simulasi: 4 antrean terpisah dengan 1 pekerja masing-masing, dan 1 antrean bersama dengan 4 pekerja.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Utilisasi dulu: ρ = λ × S. Lalu R = S / (1 − ρ).',
+      jawab: `- ρ = 40 × 0,020 = **0,8**
+- R = 20 / (1 − 0,8) = **100 ms**
+
+Dari 100 ms itu, 20 ms dilayani dan **80 ms menunggu**.`,
+      bahasa: 'python',
+      kode: `S = .020
+for lam in (20, 40, 44, 48): print(f"{lam} per detik: utilisasi {lam * S:.0%}, R = {S / (1 - lam * S) * 1000:.0f} ms")`,
+      keluaran: `20 per detik: utilisasi 40%, R = 33 ms
+40 per detik: utilisasi 80%, R = 100 ms
+44 per detik: utilisasi 88%, R = 167 ms
+48 per detik: utilisasi 96%, R = 500 ms`,
+      catatan: '**Dari 40 ke 48 permintaan per detik, hanya naik 20%.** Waktu responsnya naik lima kali lipat. Karena itu server yang "masih 80%" sebenarnya sudah dekat dengan masalah.'
+    },
+    {
+      petunjuk: 'Tulis syaratnya: S / (1 − ρ) ≤ 4 × S. Coret S di kedua sisi.',
+      jawab: `1 / (1 − ρ) ≤ 4, jadi 1 − ρ ≥ 0,25, sehingga **ρ ≤ 75%**
+
+**Rumus umumnya:** untuk batas k kali waktu layan, ρ ≤ 1 − 1/k.
+
+| Batas | Utilisasi tertinggi |
+|---|---|
+| 2 kali | 50% |
+| 4 kali | 75% |
+| 10 kali | 90% |
+
+**Menariknya, S tidak ikut menentukan.** Server cepat dan server lambat punya batas utilisasi yang sama.
+
+**Ini hanya untuk satu pelayan, dan untuk rata-ratanya.** Kalau yang dibatasi p95, batas utilisasinya lebih rendah. Kalau pekerjanya banyak dan berbagi antrean, batasnya lebih tinggi.`
+    },
+    {
+      petunjuk: `Ganti \`expovariate\` untuk waktu layan dengan angka tetap. Kedatangannya tetap acak.`,
+      bahasa: 'python',
+      kode: `import random
+def simulasi(layan, lam, n=400_000):
+    r = random.Random(11); t = bebas = total = 0.0
+    for _ in range(n):
+        t += r.expovariate(lam); bebas = max(t, bebas) + layan(r); total += bebas - t
+    return total / n
+S = .040; lam = .9 / S
+acak, tetap = simulasi(lambda r: r.expovariate(1 / S), lam), simulasi(lambda r: S, lam)
+print(f"waktu layan acak : {acak * 1000:5.0f} ms (rumus {S / .1 * 1000:.0f})")
+print(f"waktu layan tetap: {tetap * 1000:5.0f} ms (rumus {(S + .9 * S / (2 * .1)) * 1000:.0f})")`,
+      keluaran: `waktu layan acak :   408 ms (rumus 400)
+waktu layan tetap:   225 ms (rumus 220)`,
+      catatan: `**Waktu responsnya hampir separuh,** padahal rata-rata layanannya sama persis. Yang hilang adalah separuh dari waktu **menunggunya**.
+
+**Antreannya tetap ada,** karena kedatangannya masih acak. Kalau kedatangannya juga teratur setiap 44 ms, tidak ada yang pernah menunggu.
+
+**Pelajarannya untuk server:** membuat semua permintaan sama lamanya bisa lebih berguna daripada mempercepat rata-ratanya. Pisahkan ekspor laporan 10 detik dari halaman biasa.`
+    },
+    {
+      petunjuk: 'Empat kasir dengan antrean sendiri-sendiri. Apa yang terjadi kalau kasir 2 kosong sementara antrean 3 panjang?',
+      bahasa: 'python',
+      kode: `import random
+S, n, rho = .040, 300_000, .9
+lam = 4 * rho / S
+def simulasi(bersama):
+    r = random.Random(5); bebas = [0.0] * 4; t = total = 0.0; sia = 0
+    for _ in range(n):
+        t += r.expovariate(lam)
+        i = bebas.index(min(bebas)) if bersama else r.randrange(4)
+        sia += bebas[i] > t and min(bebas) <= t               # menunggu padahal ada pekerja kosong
+        bebas[i] = max(t, bebas[i]) + r.expovariate(1 / S); total += bebas[i] - t
+    return total / n * 1000, sia / n
+for nama, b in (("4 antrean terpisah", False), ("1 antrean bersama", True)):
+    r, sia = simulasi(b); print(f"{nama:<20} R = {r:4.0f} ms, menunggu padahal ada yang kosong: {sia:.0%}")`,
+      keluaran: `4 antrean terpisah   R =  409 ms, menunggu padahal ada yang kosong: 24%
+1 antrean bersama    R =  118 ms, menunggu padahal ada yang kosong: 0%`,
+      catatan: `**Antrean bersama sekitar tiga setengah kali lebih cepat,** dengan jumlah pekerja, beban, dan kecepatan yang sama persis.
+
+**Kolom terakhir menjelaskan sebabnya.** Pada antrean terpisah, sebagian orang menunggu di belakang pekerjaan panjang sementara kasir di sebelahnya menganggur.
+
+**Kapan antrean terpisah tetap dipakai:** kalau memindahkan pekerjaan antar-pekerja itu mahal, misalnya karena datanya sudah ada di memori salah satu server. Jalan tengahnya: pilih antrean yang **terpendek** dari dua yang diambil acak.`
+    }
   ]
 });
 
@@ -1340,6 +1636,78 @@ Pemilik katering yang bijak mencatat bahwa dapurnya sanggup 500 porsi sehari, la
     'Dengan λ = 50, σ = 0,1, dan κ = 0,001, di berapa pekerja throughput mencapai puncak?',
     'Pendaftaran mata kuliah diikuti 3.000 mahasiswa, 20% aktif bersamaan, jeda 5 detik, R = 0,2 detik. Berapa permintaan per detik yang harus disiapkan?',
     'Kamu punya 4 server dan harus tahan kehilangan satu. Berapa utilisasi maksimum setiap server saat normal?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Percepatan = 1 / (s + (1 − s) / n). Untuk batasnya, bayangkan n tidak terhingga.',
+      jawab: `- 8 inti: 1 / (0,08 + 0,92 / 8) = 1 / 0,195 = **5,13 kali**
+- Batasnya: 1 / 0,08 = **12,5 kali**`,
+      bahasa: 'python',
+      kode: `f = lambda s, n: 1 / (s + (1 - s) / n)
+for n in (8, 16, 32, 1000): print(f"{n:>4} inti: {f(.08, n):5.2f} kali, setiap inti terpakai {f(.08, n) / n:.0%}")
+print(f"8 inti dengan bagian serial 4%: {f(.04, 8):.2f} kali")`,
+      keluaran: `   8 inti:  5.13 kali, setiap inti terpakai 64%
+  16 inti:  7.27 kali, setiap inti terpakai 45%
+  32 inti:  9.20 kali, setiap inti terpakai 29%
+1000 inti: 12.36 kali, setiap inti terpakai 1%
+8 inti dengan bagian serial 4%: 6.25 kali`,
+      catatan: `**Dari 8 ke 16 inti,** biayanya dua kali lipat dan percepatannya hanya naik 42%.
+
+**Baris terakhir:** memangkas separuh bagian serialnya memberi 6,25 kali di 8 inti yang sama. Sering kali itu lebih murah daripada membeli mesin baru.`
+    },
+    {
+      petunjuk: 'Rumus puncaknya √((1 − σ) / κ). Lalu masukkan hasilnya ke rumus throughput.',
+      jawab: 'n = √((1 − 0,1) / 0,001) = √900 = **30 pekerja**',
+      bahasa: 'python',
+      kode: `def usl(n, lam=50, s=.1, k=.001): return lam * n / (1 + s * (n - 1) + k * n * (n - 1))
+for n in (1, 10, 20, 30, 40, 60): print(f"{n:>3} pekerja: {usl(n):5.0f} per detik ({usl(n) / 50:4.1f} kali satu pekerja)")
+print("puncak dicari langsung:", max(range(1, 200), key=usl))`,
+      keluaran: `  1 pekerja:    50 per detik ( 1.0 kali satu pekerja)
+ 10 pekerja:   251 per detik ( 5.0 kali satu pekerja)
+ 20 pekerja:   305 per detik ( 6.1 kali satu pekerja)
+ 30 pekerja:   314 per detik ( 6.3 kali satu pekerja)
+ 40 pekerja:   310 per detik ( 6.2 kali satu pekerja)
+ 60 pekerja:   287 per detik ( 5.7 kali satu pekerja)
+puncak dicari langsung: 30`,
+      catatan: `**Di puncaknya, 30 pekerja hanya menghasilkan 6,3 kali satu pekerja.** Sisanya habis untuk saling menunggu dan saling menyelaraskan.
+
+**Dari 20 ke 30 pekerja** hampir tidak ada bedanya. Pilihan yang masuk akal ada di sekitar 20: hampir secepat puncaknya, dengan biaya dua pertiganya, dan masih ada jarak sebelum kurvanya turun.`
+    },
+    {
+      petunjuk: 'Berapa orang yang aktif bersamaan? Setiap orang mengirim satu permintaan setiap Z + R detik.',
+      jawab: `- Aktif bersamaan: 3.000 × 20% = 600
+- Satu putaran: 5 + 0,2 = 5,2 detik
+- 600 / 5,2 = **115 permintaan per detik**
+
+**Itu belum yang harus disiapkan.** Tambahkan cadangan: kalau server dijaga di 70%, kapasitasnya harus sekitar **165 per detik**.`,
+      bahasa: 'python',
+      kode: `Z, R = 5, .2
+for nama, aktif in (("20% aktif", .2), ("50% di menit pertama", .5), ("semua sekaligus", 1)):
+    x = 3000 * aktif / (Z + R); print(f"{nama:<22} {x:4.0f} per detik, kapasitas di 70%: {x / .7:4.0f}")`,
+      keluaran: `20% aktif               115 per detik, kapasitas di 70%:  165
+50% di menit pertama    288 per detik, kapasitas di 70%:  412
+semua sekaligus         577 per detik, kapasitas di 70%:  824`,
+      catatan: `**Anggapan yang paling rapuh adalah 20%.** Pendaftaran dibuka pukul 08.00, dan kelas yang bagus habis dalam lima menit. Di menit pertama, hampir semua orang aktif.
+
+**Dua cara menghadapinya selain membeli server:** buka bergiliran per angkatan, atau pasang ruang tunggu yang memasukkan orang sedikit demi sedikit.`
+    },
+    {
+      petunjuk: 'Setelah satu mati, tiga server harus menanggung semuanya. Setiap server paling banyak 100%.',
+      jawab: `Beban total paling besar = kapasitas 3 server. Saat normal, beban itu dibagi ke 4 server:
+
+3 / 4 = **75%**
+
+| Server | Tahan kehilangan 1 | Tahan kehilangan 2 |
+|---|---|---|
+| 2 | 50% | tidak bisa |
+| 3 | 67% | 33% |
+| 4 | **75%** | 50% |
+| 10 | 90% | 80% |
+
+**Jangan benar-benar memakai 75%.** Setelah satu mati, tiga sisanya berada di 100%, dan antreannya meledak. Kalau setiap server hanya boleh sampai 80%, batas normalnya 75% × 80% = **60%**.
+
+**Yang juga harus diuji:** apakah pembagi bebannya benar-benar berhenti mengirim ke server yang mati? Coba matikan satu di hari yang tenang.`
+    }
   ]
 });
 
@@ -1612,6 +1980,96 @@ Setelah obat diberikan, dokter **mengukur suhu lagi**. Kalau tidak turun, diagno
     'Sebuah permintaan memakan 800 ms, 600 ms di antaranya menunggu API luar. Berapa percepatan terbaik jika kodemu dibuat 10 kali lebih cepat?',
     'Cari pola N+1 di salah satu proyek Laravel-mu dan hitung jumlah query sebelum dan sesudah eager loading.',
     'Kenapa profiler instrumentasi bisa membuat fungsi kecil terlihat lebih mahal dari kenyataannya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Buka Task Manager, bagian Kinerja. Untuk setiap baris, tanyakan: seberapa sibuk, dan apakah ada yang mengantre?',
+      jawab: `**Contoh, saat bermain game** (angka rekaan):
+
+| Sumber daya | Utilisasi | Saturasi | Galat |
+|---|---|---|---|
+| CPU | 45%, satu inti 98% | satu inti penuh terus | tidak ada |
+| GPU | 99% | bingkai menunggu digambar | tidak ada |
+| Memori GPU | 3,9 dari 4 GB | sebagian pindah ke RAM | tekstur terlambat muncul |
+| RAM | 13 dari 16 GB | sedikit *paging* | tidak ada |
+| Disk | 5%, sesekali 100% | melonjak saat pindah area | tidak ada |
+| Suhu | 92 derajat | kecepatan CPU diturunkan | tidak ada |
+
+**Cara membacanya:** GPU 99% itu biasa untuk game. Yang memberi petunjuk adalah kolom **saturasi**: memori GPU-nya penuh, dan itulah yang membuat gambarnya tersendat.
+
+**Baris CPU menunjukkan jebakan rata-rata.** 45% terlihat longgar, tetapi satu intinya penuh. Program yang hanya memakai satu inti sudah mentok di situ.
+
+**Isi tabelmu sambil programnya berjalan,** bukan sesudahnya. Di Windows, *Resource Monitor* menampilkan panjang antrean disknya.`
+    },
+    {
+      petunjuk: 'Hanya 200 ms yang bisa kamu percepat.',
+      jawab: `Setelah kodemu 10 kali lebih cepat: 600 + 20 = 620 ms
+
+800 / 620 = **1,29 kali**`,
+      bahasa: 'python',
+      kode: `total, luar = 800, 600
+for kali in (2, 10, 1e9): print(f"kode {kali:>12,.0f}x lebih cepat: {luar + (total - luar) / kali:.0f} ms, {total / (luar + (total - luar) / kali):.2f} kali")
+print(f"API luar 2x lebih cepat    : {luar / 2 + 200:.0f} ms, {total / (luar / 2 + 200):.2f} kali")`,
+      keluaran: `kode            2x lebih cepat: 700 ms, 1.14 kali
+kode           10x lebih cepat: 620 ms, 1.29 kali
+kode 1,000,000,000x lebih cepat: 600 ms, 1.33 kali
+API luar 2x lebih cepat    : 500 ms, 1.60 kali`,
+      catatan: `**Bahkan kode yang selesai seketika hanya memberi 1,33 kali.**
+
+**Yang lebih berguna:**
+
+- Simpan jawaban API-nya di cache, kalau datanya tidak berubah setiap detik
+- Panggil di latar belakang, kalau penggunanya tidak perlu menunggu
+- Kalau ada beberapa panggilan, lakukan bersamaan
+- Beri batas waktu, supaya API yang macet tidak ikut menahan halamanmu`
+    },
+    {
+      petunjuk: `Cari perulangan di Blade yang menyebut relasi: \`$item->kategori->nama\`. Lalu hitung querynya, jangan ditebak.`,
+      jawab: `**Cara menemukannya:** tambahkan ini di \`AppServiceProvider::boot()\`, hanya untuk pengembangan. Setiap relasi yang dimuat diam-diam akan menjadi kesalahan:`,
+      bahasa: 'php',
+      kode: `Model::preventLazyLoading(! app()->isProduction());
+
+// menghitung querynya
+DB::enableQueryLog();
+$barang = Barang::paginate(20);
+foreach ($barang as $b) { $b->kategori->nama; }
+echo count(DB::getQueryLog());        // N+1
+
+DB::flushQueryLog();
+$barang = Barang::with('kategori')->paginate(20);
+foreach ($barang as $b) { $b->kategori->nama; }
+echo count(DB::getQueryLog());        // eager loading`,
+      belumDijalankan: true,
+      catatan: `**Yang diharapkan** untuk 20 baris per halaman, ditambah satu query penghitung halaman dari \`paginate\`:
+
+| | Query |
+|---|---|
+| Tanpa \`with\` | 1 + 1 + 20 = 22 |
+| Dengan \`with('kategori')\` | 1 + 1 + 1 = 3 |
+
+**Kalau hasilmu lebih sedikit dari 22,** beberapa barang mungkin tidak punya kategori, atau relasinya sudah dimuat lebih dulu.
+
+**Tempat lain yang sering terlewat:** \`$kategori->barang->count()\` di dalam perulangan. Ganti dengan \`withCount('barang')\`.`
+    },
+    {
+      petunjuk: 'Setiap kali fungsi masuk dan keluar, profilernya ikut bekerja. Berapa besar bagian itu untuk fungsi yang hanya butuh sepersejuta detik?',
+      jawab: 'Karena setiap pencatatan punya **biaya tetap**, tidak peduli fungsinya besar atau kecil.',
+      bahasa: 'python',
+      kode: `CATAT = 0.5                                   # mikrodetik untuk setiap pemanggilan yang dicatat (andaian)
+FUNGSI = {"olah_laporan": (1, 60_000), "format_angka": (100_000, 0.4)}
+asli = {n: k * t for n, (k, t) in FUNGSI.items()}
+ukur = {n: k * (t + CATAT) for n, (k, t) in FUNGSI.items()}
+for n in FUNGSI: print(f"{n:<13} sebenarnya {asli[n] / sum(asli.values()):4.0%}, menurut profiler {ukur[n] / sum(ukur.values()):4.0%}")
+print(f"program menjadi {sum(ukur.values()) / sum(asli.values()):.1f} kali lebih lambat")`,
+      keluaran: `olah_laporan  sebenarnya  60%, menurut profiler  40%
+format_angka  sebenarnya  40%, menurut profiler  60%
+program menjadi 1.5 kali lebih lambat`,
+      catatan: `**Urutannya terbalik.** Fungsi kecil yang dipanggil seratus ribu kali terlihat sebagai pelaku utamanya, padahal sebagian besar waktu itu milik profilernya sendiri.
+
+**Cara menghindarinya:** pakai profiler **sampling** untuk mencari tempatnya. Baru setelah itu, instrumentasikan beberapa fungsi yang dicurigai saja.
+
+**Tanda bahayanya:** programmu jauh lebih lambat saat diukur daripada saat tidak diukur.`
+    }
   ]
 });
 
@@ -1870,6 +2328,94 @@ Lima menit per pasien terdengar lancar, sampai satu pasien butuh empat puluh men
     'Berapa bagian serial maksimum supaya 64 prosesor memberi percepatan Amdahl minimal 30?',
     'Hitung Wq untuk layanan 2 detik, Cv = 2, utilisasi 70%.',
     'Tambahkan komponen "jaringan 25 ms" ke MVA. Apakah titik jenuhnya berubah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Gabungkan yang paralel dulu, lalu kalikan dengan yang seri.',
+      jawab: `- Dua peladen web: 1 − 0,01 × 0,01 = 0,9999
+- Seri dengan basis data: 0,9999 × 0,995 = **99,49%**`,
+      bahasa: 'python',
+      kode: `web = lambda n: 1 - .01 ** n
+for nama, a in (("dua web, satu basis data", web(2) * .995), ("satu web, satu basis data", web(1) * .995),
+                ("lima web, satu basis data", web(5) * .995), ("dua web, dua basis data", web(2) * (1 - .005 ** 2))):
+    print(f"{nama:<26} {a:.4%}, mati {(1 - a) * 365 * 24:6.1f} jam per tahun")`,
+      keluaran: `dua web, satu basis data   99.4900%, mati   44.7 jam per tahun
+satu web, satu basis data  98.5050%, mati  131.0 jam per tahun
+lima web, satu basis data  99.5000%, mati   43.8 jam per tahun
+dua web, dua basis data    99.9875%, mati    1.1 jam per tahun`,
+      catatan: `**Basis datanya yang menentukan.** Menambah peladen web dari dua ke lima hampir tidak mengubah apa pun. Menggandakan basis datanya memangkas waktu mati dari 45 jam menjadi sekitar satu jam.
+
+**Angka terakhir itu terlalu bagus.** Rumusnya menganggap keduanya tidak pernah rusak karena sebab yang sama. Kalau keduanya ada di satu ruangan, satu pemadaman listrik mematikan keduanya.`
+    },
+    {
+      petunjuk: 'Balik rumusnya: 1 / 30 harus sama dengan s + (1 − s) / 64.',
+      jawab: `s + (1 − s)/64 = 1/30
+
+64s + 1 − s = 64/30 → 63s = 1,1333 → s = **1,80%**`,
+      bahasa: 'python',
+      kode: `s = (64 / 30 - 1) / 63
+print(f"s maksimum {s:.2%}; diperiksa: {1 / (s + (1 - s) / 64):.1f} kali")
+for t in (10, 30, 50, 60): print(f"untuk {t} kali dari 64 prosesor: bagian serial paling banyak {(64 / t - 1) / 63:.2%}")`,
+      keluaran: `s maksimum 1.80%; diperiksa: 30.0 kali
+untuk 10 kali dari 64 prosesor: bagian serial paling banyak 8.57%
+untuk 30 kali dari 64 prosesor: bagian serial paling banyak 1.80%
+untuk 50 kali dari 64 prosesor: bagian serial paling banyak 0.44%
+untuk 60 kali dari 64 prosesor: bagian serial paling banyak 0.11%`,
+      catatan: `**Kurang dari 2%.** Dan itu hanya untuk mendapat **separuh** dari 64 prosesornya.
+
+**Yang termasuk bagian serial** sering tidak terasa seperti pekerjaan: membaca berkas masukan, menggabungkan hasil, menulis log lewat satu kunci. Semuanya dihitung.
+
+**Kalau tidak tercapai,** bacalah Gustafson: mungkin masalahnya yang diperbesar, bukan waktunya yang dipersingkat.`
+    },
+    {
+      petunjuk: 'Rumus Pollaczek-Khinchine. Kuadratkan Cv-nya.',
+      jawab: `Wq = ρ·S / (1 − ρ) × (1 + Cv²) / 2
+
+- Bagian pertama: 0,7 × 2 / 0,3 = 4,667
+- Bagian kedua: (1 + 4) / 2 = 2,5
+- Wq = 4,667 × 2,5 = **11,7 detik**
+
+| Cv | Tunggu rata-rata |
+|---|---|
+| 0 (selalu 2 detik) | 2,3 detik |
+| 1 (acak biasa) | 4,7 detik |
+| **2** | **11,7 detik** |
+
+**Menunggu hampir enam kali lebih lama daripada dilayani,** padahal pelayannya menganggur 30% waktunya.
+
+**Cv = 2 berarti apa:** kebanyakan permintaan selesai jauh di bawah 2 detik, dan sesekali ada yang belasan detik. Yang sedikit itulah yang menahan semua orang di belakangnya.
+
+**Cara termurah memperbaikinya:** pisahkan yang lama ke antrean sendiri.`
+    },
+    {
+      petunjuk: 'Permintaan layanan terbesar masih yang mana? Bandingkan 25 ms dengan 30 ms.',
+      bahasa: 'python',
+      kode: `def mva(D, maks, Z=1.0):
+    Q = dict.fromkeys(D, 0.0)
+    for n in range(1, maks + 1):
+        R = {k: D[k] * (1 + Q[k]) for k in D}; X = n / (Z + sum(R.values())); Q = {k: X * R[k] for k in D}
+    return X, sum(R.values())
+lama = {"CPU": .010, "disk": .030, "basis data": .020}; baru = {**lama, "jaringan": .025}
+print("pengguna   tanpa jaringan        dengan jaringan")
+for n in (1, 20, 40, 120):
+    a, b = mva(lama, n), mva(baru, n)
+    print(f"{n:>8}   {a[0]:5.1f}/dtk {a[1] * 1000:5.0f} ms   {b[0]:5.1f}/dtk {b[1] * 1000:5.0f} ms")
+for nama, D in (("tanpa", lama), ("dengan", baru)): print(f"{nama:<7} jaringan: Xmaks {1 / max(D.values()):.1f}, titik lutut {(1 + sum(D.values())) / max(D.values()):.1f} pengguna")`,
+      keluaran: `pengguna   tanpa jaringan        dengan jaringan
+       1     0.9/dtk    60 ms     0.9/dtk    85 ms
+      20    18.2/dtk   102 ms    17.5/dtk   141 ms
+      40    31.3/dtk   278 ms    30.1/dtk   329 ms
+     120    33.3/dtk  2600 ms    33.3/dtk  2600 ms
+tanpa   jaringan: Xmaks 33.3, titik lutut 35.3 pengguna
+dengan  jaringan: Xmaks 33.3, titik lutut 36.2 pengguna`,
+      catatan: `**Throughput maksimumnya tidak berubah,** tetap 33,3 per detik. Disk masih yang paling berat.
+
+**Yang berubah:** waktu responsnya, terutama di sekitar titik lutut. Di sana jaringannya ikut mengantre, karena bebannya hampir sama dengan disk.
+
+**Titik lututnya bergeser sedikit** ke kanan, karena setiap putaran penggunanya menjadi 25 ms lebih lama.
+
+**Yang harus diwaspadai:** sekarang ada dua komponen yang hampir seimbang. Kalau diskmu dipercepat dua kali, hambatannya pindah ke jaringan, dan Xmaks hanya naik menjadi 40, bukan 50 seperti di contoh halaman ini.`
+    }
   ]
 });
 
@@ -2105,5 +2651,89 @@ Misinya melihat matahari terbit lalu pulang dengan selamat. **ConOps** adalah ce
     'Tulis tiga skenario ConOps untuk aplikasi kasir: hari biasa, hari sibuk, dan internet mati.',
     'Alur punya batas 2 detik: gateway 100 ms, layanan 400 ms, basis data 900 ms, tampilan 800 ms. Apakah muat? Bagian mana yang dipangkas?',
     'Buat matriks ketertelusuran untuk tugas besarmu, lalu sebutkan fitur yang tidak punya misi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk siapa, apa yang berubah bagi mereka? Jangan sebut layar, nomor, atau aplikasinya.',
+      jawab: `**Misi:** pasien rawat jalan diperiksa pada hari yang sama tanpa harus menghabiskan paginya di ruang tunggu.
+
+**MOE-nya:**
+
+1. 90% pasien dipanggil **kurang dari 30 menit** setelah jam yang dijanjikan
+2. Paling banyak 2% pasien pulang tanpa diperiksa
+3. Pasien gawat dilayani dalam 10 menit, **berapa pun** panjang antreannya
+
+**Nomor 3 menjaga supaya nomor 1 tidak dicapai dengan cara yang salah.** Antrean yang rapi bisa membuat orang yang sesak napas menunggu gilirannya.
+
+**Yang bukan MOE:** "nomor antrean tampil dalam 1 detik". Itu ukuran sistemnya, bukan ukuran keberhasilan rumah sakitnya.
+
+**Uji misimu:** bacakan ke seorang pasien. Kalau ia berkata "ya, itu yang aku mau", misinya benar.`
+    },
+    {
+      petunjuk: 'MOE dirasakan orang. MOP diukur di mesinnya.',
+      jawab: `| Ukuran | Golongan | Alasan |
+|---|---|---|
+| Waktu muat 1 detik | **MOP** | kemampuan sistemnya |
+| 95% mahasiswa selesai mengisi KRS di hari pertama | **MOE** | tujuan sistemnya tercapai |
+| 500 transaksi per detik | **MOP** | kemampuan sistemnya |
+| Keluhan turun setengahnya | **MOE** | perubahan yang dirasakan orang |
+
+**Hubungannya satu arah.** Waktu muat 1 detik dan 500 transaksi per detik **mendukung** 95% selesai di hari pertama. Tetapi keduanya bisa tercapai sementara misinya gagal, misalnya karena halamannya membingungkan.
+
+**Cara cepat membedakannya:** bisakah angka itu diukur sebelum ada satu pun pengguna sungguhan? Kalau bisa, itu MOP.`
+    },
+    {
+      petunjuk: 'Tulis seperti cerita pendek: siapa, sedang apa, lalu apa yang dilakukan sistemnya. Untuk yang ketiga, apa yang **tetap** harus bisa?',
+      jawab: `**1. Hari biasa.** Kasir masuk pukul 08.00 dengan PIN-nya. Setiap pembeli membawa sekitar lima barang. Barang dipindai, total muncul, uang diterima, struk dicetak. Pukul 21.00 kasir menutup kas, dan sistem membandingkan uang di laci dengan catatannya.
+
+**2. Hari sibuk.** Malam takbiran, tiga kasir bekerja bersamaan dan antreannya sepuluh orang. Stok gula tinggal empat, dan dua kasir menjual yang terakhir pada detik yang sama. Sistem menerima keduanya, menandai stoknya minus, dan memberi tahu pemilik. Antrean tidak boleh berhenti karena selisih stok.
+
+**3. Internet mati.** Kasir tetap bisa menjual dan mencetak struk, dengan harga yang terakhir tersimpan. Pembayaran QRIS **tidak** diterima, dan layarnya menjelaskan kenapa. Setelah internet kembali, penjualannya terkirim sendiri tanpa ada yang tercatat dua kali.
+
+**Kenapa skenario ketiga paling berharga:** ia menghasilkan tiga kebutuhan yang tidak ada di dua skenario lain: penyimpanan di tempat, nomor struk yang tidak bentrok antar-kasir, dan pengiriman ulang yang aman.`
+    },
+    {
+      petunjuk: 'Jumlahkan dulu. Lalu pangkas dari yang paling besar, atau dari yang bisa dikerjakan bersamaan.',
+      jawab: '100 + 400 + 900 + 800 = **2.200 ms**. Tidak muat, kelebihan 200 ms.',
+      bahasa: 'python',
+      kode: `A = {"gateway": 100, "layanan": 400, "basis data": 900, "tampilan": 800}
+def lapor(nama, a): s = sum(a.values()); print(f"{nama:<34} {s:>5} ms  {'muat, sisa ' + str(2000 - s) if s <= 2000 else 'lebih ' + str(s - 2000)}")
+lapor("sekarang", A)
+lapor("basis data turun ke 500", {**A, "basis data": 500})
+lapor("tampilan turun ke 500", {**A, "tampilan": 500})
+lapor("gateway dihapus seluruhnya", {**A, "gateway": 0})`,
+      keluaran: `sekarang                            2200 ms  lebih 200
+basis data turun ke 500             1800 ms  muat, sisa 200
+tampilan turun ke 500               1900 ms  muat, sisa 100
+gateway dihapus seluruhnya          2100 ms  lebih 100`,
+      catatan: `**Pangkas basis datanya.** 900 ms biasanya berarti ada satu query tanpa indeks, atau puluhan query kecil. Perbaikannya sering hanya beberapa baris.
+
+**Jangan berhenti tepat di 2.000.** Sisakan 10 sampai 20% untuk hari yang sibuk. Target 500 ms memberi sisa 200 ms.
+
+**Baris terakhir:** menghapus gateway sekalipun tidak cukup. Bagian yang kecil tidak menolong.
+
+**Yang harus ditanyakan lebih dulu:** apakah 2 detik itu untuk rata-rata, atau untuk p95? Persentil setiap bagian **tidak bisa** dijumlahkan begitu saja.`
+    },
+    {
+      petunjuk: 'Baris: misi. Kolom: fitur. Beri tanda di setiap fitur yang membantu misi itu, lalu cari kolom yang kosong.',
+      jawab: `**Contoh untuk aplikasi pencatatan barang gudang:**
+
+| Fitur | M1: barang mudah ditemukan | M2: stok cocok dengan rak | M3: barang tidak kedaluwarsa |
+|---|---|---|---|
+| Pencarian | ya | | |
+| Lokasi rak | ya | ya | |
+| Catat keluar masuk | | ya | |
+| Hitung ulang stok | | ya | |
+| Mode gelap | | | |
+| Grafik penjualan | | | |
+
+**Dibaca ke samping:** mode gelap dan grafik penjualan tidak punya misi. Tanyakan siapa yang memintanya. Kalau tidak ada, jangan dibuat dulu.
+
+**Dibaca ke bawah:** M3 tidak punya fitur satu pun. Itu temuan yang lebih serius, karena janjinya ada tetapi tidak ada yang mengerjakannya.
+
+**Untuk tugas besarmu,** kemungkinan besar kamu menemukan keduanya. Fitur tanpa misi biasanya muncul karena menarik untuk dibuat. Misi tanpa fitur biasanya karena tertulis di Bab 1 lalu dilupakan.
+
+**Fitur seperti login tidak perlu dipaksa punya misi.** Tandai sebagai pendukung, dan pastikan jumlahnya tidak lebih banyak dari yang utama.`
+    }
   ]
 });

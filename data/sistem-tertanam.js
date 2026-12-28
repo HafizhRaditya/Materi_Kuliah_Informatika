@@ -336,6 +336,115 @@ Hotel besar (laptop) punya ratusan kamar dan gudang luas. Tamu bisa membawa kope
     'Kenapa 32767 + 1 menghasilkan -32768 pada int16_t? Jelaskan dengan representasi biner.',
     'Cari lembar data ESP32 dan bandingkan ukuran SRAM serta kecepatannya dengan ATmega328P.',
     'Sebutkan tiga data di sebuah termostat yang cocok disimpan di EEPROM, dan jelaskan kenapa.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Satukan dua topeng dengan \`|\` dulu, baru nyalakan sekaligus dengan \`|=\`.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+
+#define TOPENG_2_4        ((uint8_t)((1u << 2) | (1u << 4)))
+#define NYALAKAN_2_4(r)   ((r) |= TOPENG_2_4)
+
+int main(void) {
+    uint8_t PORTB = 0x01;                  /* pompa di bit 0 sedang menyala */
+    NYALAKAN_2_4(PORTB);
+    printf("topeng 0x%02X, PORTB 0x%02X, pompa tetap menyala: %s\\n", TOPENG_2_4, PORTB, PORTB & 1u ? "ya" : "tidak");
+    PORTB &= (uint8_t)~TOPENG_2_4;
+    printf("dimatikan lagi: 0x%02X\\n", PORTB);
+    return 0;
+}`,
+      keluaran: `topeng 0x14, PORTB 0x15, pompa tetap menyala: ya
+dimatikan lagi: 0x01`,
+      catatan: `**Kenapa satu pernyataan lebih baik daripada dua:** kedua pin berubah **bersamaan**. Dengan dua pernyataan ada jeda sangat singkat ketika baru satu yang menyala. Untuk dua LED itu tidak terlihat. Untuk dua transistor penggerak motor, jeda itu bisa berarti hubung singkat.
+
+Tanda kurung di sekeliling \`r\` dan seluruh makronya bukan hiasan. Tanpa itu, makro di dalam ungkapan yang lebih panjang bisa dibaca dengan urutan yang salah.`
+    },
+    {
+      petunjuk: 'Kalikan banyaknya dengan ukuran setiap tipe. Jangan lupa bagian yang tidak kamu tulis sendiri.',
+      jawab: `| Bagian | Ukuran |
+|---|---|
+| 200 × \`int16_t\` | 400 byte |
+| buffer serial | 64 byte |
+| 10 × \`uint32_t\` | 40 byte |
+| **Jumlah** | **504 byte** |
+
+Dari 2.048 byte, itu 25%. Terlihat longgar.
+
+**Yang belum dihitung:**
+
+- **Stack**: setiap pemanggilan fungsi dan setiap interupsi memakainya. Sisakan minimal 500 byte
+- **Pustaka**: \`Serial\` di Arduino punya dua buffer sendiri, dan pustaka layar bisa memakai 1.024 byte untuk satu layar penuh
+- **Teks**: \`Serial.println("Suhu: ")\` menyalin teksnya ke SRAM, kecuali ditulis \`F("Suhu: ")\`
+
+**Kalau layarnya ikut dipasang,** sisanya tinggal sekitar 500 byte. Saat stack dan data bertemu, tidak ada pesan kesalahan. Variabelnya berubah sendiri, atau alatnya menyala ulang.`
+    },
+    {
+      petunjuk: 'Tulis 32767 sebagai 16 bit, lalu tambah satu. Bit paling kiri berarti apa?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+
+static void biner(int32_t v) { for (int i = 15; i >= 0; i--) { putchar('0' + ((v >> i) & 1)); if (i % 4 == 0 && i) putchar(' '); } }
+
+int main(void) {
+    int16_t a = 32767;
+    int16_t b = (int16_t)(a + 1);
+    biner(a); printf("  =  %d\\n", a);
+    biner(b); printf("  = %d\\n", b);
+    uint16_t c = 32767; c++;
+    biner(c); printf("  =  %u  (kalau uint16_t)\\n", c);
+    int16_t kiri = 32000; int16_t kanan = 1000;
+    printf("rata-rata (32000 + 1000) / 2 di int16_t: %d\\n", (int16_t)(kiri + kanan) / 2);
+    printf("cara yang aman                          : %d\\n", kiri + (kanan - kiri) / 2);
+    return 0;
+}`,
+      keluaran: `0111 1111 1111 1111  =  32767
+1000 0000 0000 0000  = -32768
+1000 0000 0000 0000  =  32768  (kalau uint16_t)
+rata-rata (32000 + 1000) / 2 di int16_t: -16268
+cara yang aman                          : 16500`,
+      catatan: `Menambah satu mengubah semua angka 1 menjadi 0, dan menyalakan **bit paling kiri**. Dalam komplemen dua, bit itu bernilai −32.768, bukan +32.768.
+
+**Susunan bitnya sama persis** dengan 32.768 pada \`uint16_t\`. Yang berbeda hanya cara membacanya.
+
+**Kapan ini menggigit di alat sungguhan:** menjumlahkan 40 bacaan ADC untuk dirata-ratakan. 40 × 1.023 = 40.920, dan sudah meluap di \`int\` milik AVR. Pakai \`uint32_t\` untuk penjumlahnya.`
+    },
+    {
+      petunjuk: 'Cari di lembar data: kecepatan, inti, SRAM, flash, dan tegangan pin.',
+      jawab: `| | ATmega328P | ESP32 (generasi pertama) |
+|---|---|---|
+| Inti | 1 inti, 8-bit | 2 inti, 32-bit |
+| Kecepatan | 16 MHz (di Arduino Uno) | sampai 240 MHz |
+| SRAM | 2 KB | 520 KB |
+| Flash | 32 KB | di luar chip, lazimnya 4 MB |
+| Jaringan | tidak ada | Wi-Fi dan Bluetooth |
+| Tegangan pin | 5 V | **3,3 V** |
+
+SRAM-nya 260 kali lebih besar.
+
+**Baris terakhir yang merusak alat.** Sensor 5 V yang dipasang langsung ke pin ESP32 bisa membakarnya.
+
+**Kapan ATmega tetap lebih baik:** alat yang hanya membaca tombol dan menyalakan relai, harus bertahan berbulan-bulan dengan baterai, dan waktunya harus benar-benar pasti. Wi-Fi yang aktif memakai arus lebih dari 100 miliampere.
+
+ESP32 punya banyak varian (S3, C3, C6) dengan angka berbeda. Cocokkan dengan lembar data chip yang benar-benar kamu pegang.`
+    },
+    {
+      petunjuk: 'Data apa yang harus tetap ada setelah listrik mati, dan jarang berubah?',
+      jawab: `1. **Suhu yang diinginkan pengguna.** Setelah listrik padam, pemilik rumah tidak ingin menyetelnya lagi
+2. **Kalibrasi sensor.** Ditulis sekali saat pabrik atau pemasangan
+3. **Jam kerja kompresor.** Dipakai untuk mengingatkan perawatan
+
+**Yang tidak cocok:** suhu yang dibaca setiap detik. EEPROM dijamin sekitar 100.000 kali tulis per sel. Sekali per detik, itu habis dalam **28 jam**.
+
+**Untuk nomor 3,** jangan ditulis setiap menit. Tulis setiap jam: 100.000 jam lebih dari 11 tahun.
+
+**Dua kebiasaan baik:**
+
+- Tulis hanya kalau nilainya berubah. Di Arduino, \`EEPROM.update()\` sudah melakukannya
+- Simpan juga satu byte penanda dan checksum. EEPROM yang baru berisi 0xFF, dan suhu 255 derajat bukan nilai awal yang baik`
+    }
   ]
 });
 
@@ -643,6 +752,126 @@ Untuk mengatur terangnya toko, lampunya hanya bisa nyala atau mati. Kalau kamu m
     'Berapa nilai analogWrite untuk mendapatkan rata-rata 3,3 V dari 5 V?',
     'Rancang fungsi pembaca sensor yang mengambil median dari 5 bacaan terakhir dan memotong nilai di luar rentang.',
     'Kenapa PWM 490 Hz cocok untuk LED tetapi kurang cocok untuk motor yang berdengung? Cari tahu apa yang berubah kalau frekuensinya dinaikkan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sinyalnya baru diterima setelah stabil 10 ms. Dihitung dari pantulan **terakhir**, bukan dari sentuhan pertama.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+static const char *S = "00000" "1010110111" "11111111111111111111111111111111111111111111" "01001110100" "000000000000000000";
+static int tekan(int stabil, int *kapan) {
+    int keadaan = 0, hitung = 0, n = 0; *kapan = -1;
+    for (int i = 0; S[i]; i++) {
+        int b = S[i] - '0';
+        if (b == keadaan) { hitung = 0; continue; }
+        if (++hitung >= stabil) { keadaan = b; hitung = 0; if (b && ++n == 1) *kapan = i; }
+    }
+    return n;
+}
+int main(void) {
+    int uji[] = {3, 5, 10, 20, 60}, k;
+    for (int i = 0; i < 5; i++) {
+        int n = tekan(uji[i], &k);
+        if (n) printf("stabil %2d ms: %d tekan, dikenali ms ke-%d, terlambat %d ms\\n", uji[i], n, k, k - 5);
+        else printf("stabil %2d ms: tidak pernah dikenali\\n", uji[i]);
+    }
+    return 0;
+}`,
+      keluaran: `stabil  3 ms: 1 tekan, dikenali ms ke-14, terlambat 9 ms
+stabil  5 ms: 1 tekan, dikenali ms ke-16, terlambat 11 ms
+stabil 10 ms: 1 tekan, dikenali ms ke-21, terlambat 16 ms
+stabil 20 ms: 1 tekan, dikenali ms ke-31, terlambat 26 ms
+stabil 60 ms: tidak pernah dikenali`,
+      catatan: `Terlambat **16 ms** dari sentuhan pertama: sekitar 7 ms masa pantulan, lalu 10 ms menunggu stabil.
+
+Tidak ada orang yang merasakannya. Yang mulai terasa kira-kira di atas 50 sampai 100 ms.
+
+**Baris terakhir menunjukkan batas sebaliknya.** Tombolnya hanya tertekan stabil selama kurang dari 50 ms, sehingga ambang 60 ms menelannya.`
+    },
+    {
+      petunjuk: 'Satu langkah = acuan ÷ 1024. Lalu bandingkan rentangnya dengan keluaran sensor.',
+      jawab: `| Acuan | Satu langkah | Sensor 0–3,3 V |
+|---|---|---|
+| 5 V | 5 / 1024 = **4,88 mV** | terbaca 0 sampai sekitar 675, semuanya muat |
+| 1,1 V | 1,07 mV | di atas 1,1 V semuanya terbaca **1023** |
+
+**Yang lebih baik: acuan 5 V.** Acuan 1,1 V memang lebih teliti, tetapi membuang dua pertiga rentang sensornya. Saat ruangan agak terang, bacaannya sudah mentok.
+
+**Yang lebih baik lagi:** sambungkan pin 3,3 V papannya ke pin AREF, lalu panggil \`analogReference(EXTERNAL)\`. Satu langkahnya menjadi 3,22 mV, dan seluruh 1024 langkahnya terpakai.
+
+**Panggil \`analogReference\` sebelum \`analogRead\` yang pertama.** Kalau pin AREF diberi tegangan luar sementara acuannya masih bawaan, keduanya terhubung di dalam chip dan bisa merusaknya.`
+    },
+    {
+      petunjuk: 'Berapa bagian dari 5 V itu 3,3 V? Kalikan dengan 255.',
+      jawab: `3,3 / 5 = 0,66, lalu 0,66 × 255 = 168,3 → **\`analogWrite(pin, 168)\`**
+
+Hasilnya 168 / 255 × 5 V = 3,29 V rata-rata.
+
+**Jangan dipakai untuk menyalakan alat 3,3 V.** Yang 3,3 V hanya **rata-ratanya**. Pinnya tetap berpindah antara 0 V dan 5 V penuh, ratusan kali per detik. Chip 3,3 V akan merasakan 5 V itu, dan rusak.
+
+PWM cocok untuk sesuatu yang lambat menanggapi sehingga meratakannya sendiri: mata yang melihat LED, atau motor yang berputar. Untuk tegangan yang benar-benar rata, tambahkan penyaring RC, atau pakai regulator 3,3 V.`
+    },
+    {
+      petunjuk: 'Simpan lima bacaan terakhir di antrean melingkar. Salin, urutkan salinannya, ambil yang di tengah.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <string.h>
+#define N 5
+static int buf[N], isi = 0, pos = 0;
+
+static int baca_bersih(int mentah, int bawah, int atas) {
+    if (mentah < bawah) mentah = bawah;
+    if (mentah > atas)  mentah = atas;
+    buf[pos] = mentah; pos = (pos + 1) % N; if (isi < N) isi++;
+    int s[N]; memcpy(s, buf, sizeof s);
+    for (int i = 1; i < isi; i++)                       /* insertion sort: cukup untuk lima angka */
+        for (int j = i; j > 0 && s[j] < s[j - 1]; j--) { int t = s[j]; s[j] = s[j - 1]; s[j - 1] = t; }
+    return s[isi / 2];
+}
+int main(void) {
+    int data[] = {270, 271, 272, 1023, 271, 273, 274, -5, 275, 276};
+    double rata = 0;
+    printf("mentah  bersih  rata-rata 5 terakhir\\n");
+    for (int i = 0; i < 10; i++) {
+        int m = baca_bersih(data[i], 0, 500);
+        rata = 0; int n = i < 4 ? i + 1 : 5;
+        for (int j = 0; j < n; j++) rata += data[i - j];
+        printf("%6d  %6d  %8.1f\\n", data[i], m, rata / n);
+    }
+    return 0;
+}`,
+      keluaran: `mentah  bersih  rata-rata 5 terakhir
+   270     270     270.0
+   271     271     270.5
+   272     271     271.0
+  1023     272     459.0
+   271     271     421.4
+   273     272     422.0
+   274     273     422.6
+    -5     273     367.2
+   275     273     217.6
+   276     274     218.6`,
+      catatan: `**Median membuang lonjakan.** Satu bacaan 1023 tidak pernah muncul di kolom bersihnya, sedangkan rata-rata terseret sampai di atas 420 selama empat bacaan berturut-turut.
+
+**Harganya:** perubahan yang sungguhan juga terlambat dua bacaan, karena harus muncul tiga kali dulu untuk menjadi median.
+
+**Urutannya penting:** yang diurutkan adalah **salinannya**. Kalau antreannya sendiri yang diurutkan, urutan waktunya hilang.`
+    },
+    {
+      petunjuk: 'Berapa frekuensi yang bisa didengar telinga manusia? Lalu, siapa yang melambat kalau frekuensinya terlalu tinggi?',
+      jawab: `**Untuk LED:** mata tidak melihat kedipan di atas kira-kira 100 Hz. 490 Hz sudah lebih dari cukup.
+
+**Untuk motor:** 490 Hz ada di tengah rentang pendengaran (20 Hz sampai 20 kHz). Kumparan motornya ikut bergetar pada frekuensi itu, dan terdengar sebagai **dengungan**.
+
+**Kalau dinaikkan ke atas 20 kHz,** dengungannya hilang dari pendengaran, dan arusnya lebih rata sehingga putarannya lebih halus.
+
+**Yang ikut berubah:**
+
+- Transistor penggeraknya lebih sering berpindah, sehingga lebih panas. Sebagian modul penggerak murah tidak sanggup mengikuti
+- Di ATmega328P, frekuensi PWM dan \`millis()\` bisa memakai timer yang sama. Mengubah Timer0 membuat \`delay()\` dan \`millis()\` ikut kacau. Pakai pin 9 atau 10, yang memakai Timer1
+
+**Kalau terlalu rendah,** misalnya 30 Hz, motornya bergetar dan LED-nya berkedip.`
+    }
   ]
 });
 
@@ -969,6 +1198,136 @@ Bahayanya: kasir sedang menghitung kembalian Rp 9.900, baru menulis "9" di kerta
     'Tulis fungsi yang membaca penghitung 16-bit dengan cara membaca dua kali sampai hasilnya sama, tanpa mematikan interupsi.',
     'Gambarkan alur game ular jika penangan tombol hanya memasukkan arah ke antrean. Kenapa bug arah berbalik hilang?',
     'Sebutkan tiga kejadian di sebuah mesin cuci yang cocok ditangani interupsi dan tiga yang cukup di-polling.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'OCR = 16.000.000 × 0,01 / prescaler − 1. Yang harus dipenuhi: bulat, dan paling besar 65.535.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+int main(void) {
+    int pres[] = {1, 8, 64, 256, 1024};
+    for (int i = 0; i < 5; i++) {
+        double x = 16e6 * 0.010 / pres[i];
+        long ocr = (long)(x + 0.5) - 1;
+        double nyata = (ocr + 1.0) * pres[i] / 16e6 * 1000;
+        printf("prescaler %4d: %9.2f detak  ->  ", pres[i], x);
+        if (ocr > 65535) printf("tidak muat di 16 bit\\n");
+        else printf("OCR1A = %-6ld periode %.4f ms%s\\n", ocr, nyata, x == (long)x ? "  tepat" : "");
+    }
+    return 0;
+}`,
+      keluaran: `prescaler    1: 160000.00 detak  ->  tidak muat di 16 bit
+prescaler    8:  20000.00 detak  ->  OCR1A = 19999  periode 10.0000 ms  tepat
+prescaler   64:   2500.00 detak  ->  OCR1A = 2499   periode 10.0000 ms  tepat
+prescaler  256:    625.00 detak  ->  OCR1A = 624    periode 10.0000 ms  tepat
+prescaler 1024:    156.25 detak  ->  OCR1A = 155    periode 9.9840 ms`,
+      catatan: `**Yang bulat dan muat:** prescaler 8 (19.999), 64 (2.499), dan 256 (624). Prescaler 1 bulat, tetapi 159.999 tidak muat di timer 16 bit.
+
+**Pilih yang terkecil yang muat,** yaitu 8. Makin kecil prescalernya, makin halus waktu yang bisa diukur dengan timer yang sama.
+
+**Kenapa dikurangi satu:** timer menghitung dari 0. Sepuluh detak berarti 0 sampai 9.
+
+Prescaler 1024 meleset sekitar 0,16%. Untuk jam dinding itu lebih dari dua menit per hari.`
+    },
+    {
+      petunjuk: 'Antrean melingkar selalu menyisakan satu slot kosong. Berapa yang muat di ukuran 8?',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+static int uji(int ukuran, int tombol) {
+    uint8_t kepala = 0, ekor = 0; int buang = 0;
+    for (int i = 0; i < tombol; i++) {
+        uint8_t berikut = (uint8_t)((kepala + 1) & (ukuran - 1));
+        if (berikut == ekor) { buang++; continue; }
+        kepala = berikut;
+    }
+    return buang;
+}
+int main(void) {
+    int u[] = {4, 8, 16, 6};
+    for (int i = 0; i < 4; i++) printf("ukuran %2d: 6 tombol dibuang %d, 12 tombol dibuang %d\\n", u[i], uji(u[i], 6), uji(u[i], 12));
+    return 0;
+}`,
+      keluaran: `ukuran  4: 6 tombol dibuang 3, 12 tombol dibuang 9
+ukuran  8: 6 tombol dibuang 0, 12 tombol dibuang 5
+ukuran 16: 6 tombol dibuang 0, 12 tombol dibuang 0
+ukuran  6: 6 tombol dibuang 5, 12 tombol dibuang 11`,
+      catatan: `**Nol yang dibuang.** Ukuran 8 memuat 7 kode.
+
+**Baris terakhir adalah jebakan:** ukuran 6 bukan pangkat dua. Topengnya 5 (biner 101), sehingga indeks 1 + 1 = 2 berubah menjadi 0, dan antreannya kacau. Operasi \`&\` hanya sama dengan sisa bagi kalau ukurannya pangkat dua.
+
+**Kenapa satu slot dikosongkan:** kalau semuanya diisi, \`kepala == ekor\` berarti penuh **dan** kosong sekaligus.`
+    },
+    {
+      petunjuk: 'Baca dua kali. Kalau hasilnya berbeda, ada yang menyela, jadi ulangi.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+static volatile uint16_t detak;
+static int bacaan, sela_di;                                  /* bacaan byte ke berapa yang akan disela */
+
+static uint8_t byte_ke(int n) {                              /* CPU 8-bit: satu byte setiap kali */
+    uint8_t v = (uint8_t)(detak >> (8 * n));
+    if (++bacaan == sela_di) detak++;                        /* tiruan ISR yang datang setelah byte ini */
+    return v;
+}
+static uint16_t sekali(void) { uint8_t lo = byte_ke(0); return (uint16_t)(lo | (byte_ke(1) << 8)); }
+static uint16_t aman(void) {
+    uint16_t a, b = sekali();
+    do { a = b; b = sekali(); } while (a != b);
+    return b;
+}
+int main(void) {
+    for (sela_di = 0; sela_di <= 4; sela_di++) {
+        detak = 0x00FF; bacaan = 0; uint16_t x = sekali();
+        detak = 0x00FF; bacaan = 0; uint16_t y = aman();
+        printf("disela setelah byte ke-%d: sekali baca %3u, baca sampai sama %3u (%d byte dibaca)\\n", sela_di, x, y, bacaan);
+    }
+    return 0;
+}`,
+      keluaran: `disela setelah byte ke-0: sekali baca 255, baca sampai sama 255 (4 byte dibaca)
+disela setelah byte ke-1: sekali baca 511, baca sampai sama 256 (6 byte dibaca)
+disela setelah byte ke-2: sekali baca 255, baca sampai sama 256 (6 byte dibaca)
+disela setelah byte ke-3: sekali baca 255, baca sampai sama 256 (8 byte dibaca)
+disela setelah byte ke-4: sekali baca 255, baca sampai sama 255 (4 byte dibaca)`,
+      catatan: `Hasilnya selalu 255 atau 256. Angka 511 yang tidak pernah ada itu tidak muncul lagi.
+
+**Kapan cara ini lebih baik daripada mematikan interupsi:** kalau ada interupsi lain yang tidak boleh tertunda sama sekali.
+
+**Kapan ia tidak cocok:** kalau penghitungnya berubah lebih cepat daripada dua kali pembacaan, perulangannya bisa tidak pernah selesai. Untuk penghitung milidetik tidak masalah, karena satu pembacaan hanya beberapa mikrodetik.`
+    },
+    {
+      petunjuk: 'Penangan tombol hanya mencatat. Siapa yang sekarang memutuskan arah, dan berapa kali per tik?',
+      jawab: `**Alurnya:**
+
+1. Tombol ditekan → penangan memasukkan arahnya ke antrean, lalu selesai
+2. Tombol kedua ditekan → masuk juga, di belakang yang pertama
+3. Tik datang → ambil **satu** arah dari antrean
+4. Kalau arah itu berlawanan dengan arah **gerak terakhir**, abaikan
+5. Gerakkan ular satu sel, lalu gambar
+
+**Kenapa bugnya hilang:** arahnya hanya berubah di langkah 3, sekali per tik, dan setelah itu ular benar-benar bergerak. Tidak mungkin lagi ada dua perubahan arah tanpa gerakan di antaranya.
+
+**Pola yang sama dengan ISR di mikrokontroler:** yang datang tiba-tiba hanya boleh **mencatat**. Yang memutuskan adalah program utama, pada waktu yang ia pilih sendiri.`
+    },
+    {
+      petunjuk: 'Mana yang kalau terlambat 100 ms menjadi berbahaya atau hilang?',
+      jawab: `**Interupsi:**
+
+1. **Pintu terbuka** saat drum berputar. Motornya harus segera berhenti
+2. **Pulsa sensor putaran motor.** Datangnya ratusan kali per detik, dan setiap pulsa harus terhitung
+3. **Arus motor berlebih** karena macet
+
+**Polling:**
+
+1. **Suhu air.** Berubah perlahan. Dibaca sekali per detik sudah cukup
+2. **Tombol pilihan program.** Dibaca setiap 10 ms, sekalian untuk debounce
+3. **Tinggi air**, setiap setengah detik
+
+**Pertanyaan yang memisahkan keduanya:** apakah kejadiannya bisa datang dan **pergi** di antara dua pemeriksaan? Pulsa bisa. Suhu tidak.
+
+**Untuk pintu, jangan bersandar pada program saja.** Saklar pintunya juga memutus listrik motornya secara langsung. Kalau mikrokontrolernya macet, interupsi tidak menolong siapa pun.`
+    }
   ]
 });
 
@@ -1311,6 +1670,161 @@ Pemilik warung memasang **bel di dapur** yang harus ditekan pelayan setiap beber
     'Dua tugas (C, T) = (2, 5) dan (4, 7) gagal di RM. Apakah mereka lolos kalau prioritasnya dibalik? Hitung.',
     'Kenapa bug luapan millis() hampir tidak pernah tertangkap saat pengujian? Bagaimana cara mengujinya tanpa menunggu 49 hari?',
     'Rancang aturan kapan watchdog boleh diberi makan di sebuah alat yang punya tiga tugas: baca sensor, kirim data, dan perbarui layar.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Periode 300 ms berarti menyala 150 dan mati 150. Setiap LED butuh catatan waktunya sendiri.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+
+typedef struct { uint32_t terakhir, jeda; int nyala; void (*kerja)(int); } Tugas;
+static uint32_t sekarang;                                  /* pengganti millis() */
+static void led_a(int n) { printf("%4u ms  A %s\\n", (unsigned)sekarang, n ? "nyala" : "mati"); }
+static void led_b(int n) { printf("%4u ms            B %s\\n", (unsigned)sekarang, n ? "nyala" : "mati"); }
+
+int main(void) {
+    Tugas t[] = {{0, 150, 0, led_a}, {0, 350, 0, led_b}};
+    for (sekarang = 0; sekarang <= 1050; sekarang++)       /* loop() di Arduino */
+        for (int i = 0; i < 2; i++)
+            if (sekarang - t[i].terakhir >= t[i].jeda) {
+                t[i].terakhir += t[i].jeda;
+                t[i].nyala = !t[i].nyala;
+                t[i].kerja(t[i].nyala);
+            }
+    return 0;
+}`,
+      keluaran: ` 150 ms  A nyala
+ 300 ms  A mati
+ 350 ms            B nyala
+ 450 ms  A nyala
+ 600 ms  A mati
+ 700 ms            B mati
+ 750 ms  A nyala
+ 900 ms  A mati
+1050 ms  A nyala
+1050 ms            B nyala`,
+      catatan: `**Kenapa versi \`delay()\` sulit:** kedua LED harus berganti di waktu yang berbeda, dan \`delay()\` hanya bisa menunggu satu hal. Kamu harus menghitung sendiri semua jeda gabungannya: 150, 150, 50, 100, dan seterusnya.
+
+**\`terakhir += jeda\`, bukan \`terakhir = sekarang\`.** Kalau loopnya terlambat 3 ms, cara kedua ikut menggeser semua kedipan berikutnya. Cara pertama tetap pada jadwal aslinya.
+
+Menambah LED ketiga hanya butuh satu baris di tabelnya.`
+    },
+    {
+      petunjuk: 'R = C sendiri + semua gangguan dari tugas yang lebih penting. Ulangi sampai angkanya tidak berubah.',
+      jawab: `**Utilisasi:** 1/5 + 2/8 + 3/20 = 0,20 + 0,25 + 0,15 = **0,60**
+
+**Batas Liu-Layland** untuk tiga tugas: 3 × (2^(1/3) − 1) = **0,780**. Karena 0,60 di bawahnya, ketiganya **pasti** tepat waktu.
+
+**Waktu respons terburuk tugas ketiga:**
+
+| Putaran | Perhitungan | R |
+|---|---|---|
+| 0 | hanya dirinya sendiri | 3 |
+| 1 | 3 + 1×1 + 1×2 | 6 |
+| 2 | 3 + 2×1 + 1×2 | 7 |
+| 3 | 3 + 2×1 + 1×2 | 7, berhenti |`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+int main(void) {
+    int C[] = {1, 2, 3}, T[] = {5, 8, 20};
+    for (int i = 0; i < 3; i++) {
+        int R = C[i], lama = 0;
+        while (R != lama && R <= T[i]) {
+            lama = R; R = C[i];
+            for (int j = 0; j < i; j++) R += (lama + T[j] - 1) / T[j] * C[j];
+        }
+        printf("(%d, %2d) respons terburuk %d, tenggat %2d, sisa %2d\\n", C[i], T[i], R, T[i], T[i] - R);
+    }
+    return 0;
+}`,
+      keluaran: `(1,  5) respons terburuk 1, tenggat  5, sisa  4
+(2,  8) respons terburuk 3, tenggat  8, sisa  5
+(3, 20) respons terburuk 7, tenggat 20, sisa 13`,
+      catatan: '**Sisanya besar.** Tugas ketiga selesai di 7 dari tenggat 20, jadi masih ada ruang untuk satu tugas lagi yang lebih jarang.'
+    },
+    {
+      petunjuk: 'Kalau radio yang diutamakan, berapa lama motor bisa tertahan sebelum mulai bekerja?',
+      jawab: `**Dibalik, radio lebih penting:**
+
+- Radio: R = **4**, tenggat 7. Aman
+- Motor: 2 + 1 × 4 = **6**, tenggat 5. **Terlambat**
+
+Jadi tidak lolos juga. Kedua urutan prioritas tetap gagal, dan memang begitu seharusnya: kalau tenggatnya sama dengan periodenya, RM adalah urutan **terbaik** di antara semua prioritas tetap. Kalau RM gagal, yang lain juga gagal.
+
+**Yang bisa menolong: prioritas yang berubah-ubah.** Setiap saat, kerjakan tugas yang tenggatnya paling dekat (**EDF**). Syaratnya hanya U ≤ 1, dan di sini U = 0,971.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+static int jalan(int cara) {                       /* 0: motor dulu, 1: radio dulu, 2: tenggat terdekat */
+    int C[] = {2, 4}, T[] = {5, 7}, sisa[] = {0, 0}, tenggat[] = {0, 0}, telat = 0;
+    for (int t = 0; t < 35; t++) {
+        for (int i = 0; i < 2; i++) if (t % T[i] == 0) { if (sisa[i] > 0) telat++; sisa[i] = C[i]; tenggat[i] = t + T[i]; }
+        int p = cara == 0 ? 0 : cara == 1 ? 1 : tenggat[0] <= tenggat[1] ? 0 : 1;
+        if (sisa[p] == 0) p = 1 - p;
+        if (sisa[p] > 0) sisa[p]--;
+    }
+    return telat + (sisa[0] > 0) + (sisa[1] > 0);
+}
+int main(void) {
+    const char *n[] = {"motor dulu (RM)", "radio dulu", "tenggat terdekat (EDF)"};
+    for (int c = 0; c < 3; c++) printf("%-24s tenggat terlewat %d kali dalam 35 ms\\n", n[c], jalan(c));
+    return 0;
+}`,
+      keluaran: `motor dulu (RM)          tenggat terlewat 1 kali dalam 35 ms
+radio dulu               tenggat terlewat 2 kali dalam 35 ms
+tenggat terdekat (EDF)   tenggat terlewat 0 kali dalam 35 ms`,
+      catatan: '**Kenapa EDF tidak selalu dipakai:** kalau sistemnya kelebihan beban, sulit ditebak tugas mana yang terlambat. Dengan RM, yang dikorbankan selalu yang prioritasnya paling rendah.'
+    },
+    {
+      petunjuk: 'Berapa lama alat uji biasanya menyala sebelum dimatikan lagi?',
+      jawab: `**Kenapa tidak tertangkap:** penghitungnya baru kembali ke nol setelah **49,7 hari** menyala terus. Di meja kerja, alatnya diprogram ulang beberapa kali sehari, dan setiap kali itu penghitungnya mulai dari nol.
+
+**Cara mengujinya tanpa menunggu:**
+
+1. Jangan panggil \`millis()\` langsung. Bungkus dengan satu fungsi, misalnya \`waktu()\`
+2. Saat pengujian, tambahkan nilai awal yang mendekati luapan:
+
+\`uint32_t waktu(void) { return millis() + MULAI; }\`
+
+Dengan \`MULAI = 4294957296\`, luapannya terjadi **10 detik** setelah alat dinyalakan.
+
+**Yang diperiksa selama menit pertama:** apakah LED tetap berkedip teratur, dan apakah sensornya tetap dibaca. Dengan perbandingan yang salah, tugasnya bisa berjalan terus tanpa jeda, atau berhenti lama sekali.
+
+**Jaga nilai itu tetap terpasang di semua alat uji.** Setiap kali dinyalakan, luapannya ikut teruji.`
+    },
+    {
+      petunjuk: 'Kapan sebuah tugas dianggap sehat? Setiap tugas punya batas yang berbeda.',
+      jawab: `**Aturannya:** watchdog hanya diberi makan kalau **semua** tugas melapor dalam batasnya masing-masing.
+
+| Tugas | Berjalan setiap | Batas diam |
+|---|---|---|
+| Baca sensor | 1 detik | 3 detik |
+| Perbarui layar | 0,5 detik | 3 detik |
+| Kirim data | 60 detik | 150 detik |`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+int main(void) {
+    int tiap[] = {1, 1, 60}, batas[] = {3, 3, 150}, lapor[] = {0, 0, 0}, wd = 0, sudah = 0;
+    const char *nama[] = {"sensor", "layar", "kirim"};
+    for (int t = 1; t < 1000; t++) {
+        for (int i = 0; i < 3; i++)
+            if (t % tiap[i] == 0 && !(i == 0 && t >= 200)) lapor[i] = t;      /* sensor macet mulai detik 200 */
+        int macet = -1;
+        for (int i = 0; i < 3; i++) if (t - lapor[i] > batas[i]) macet = i;
+        if (macet < 0) wd = 0;
+        else if (!sudah) { sudah = 1; printf("detik %d: %s diam, watchdog berhenti diberi makan\\n", t, nama[macet]); }
+        if (++wd > 8) { printf("detik %d: alat menyala ulang\\n", t); break; }
+    }
+    return 0;
+}`,
+      keluaran: `detik 203: sensor diam, watchdog berhenti diberi makan
+detik 210: alat menyala ulang`,
+      catatan: `**Kesalahan yang paling sering:** memberi makan di dalam interupsi timer. Interupsinya tetap berjalan walaupun program utamanya macet, sehingga watchdog tidak pernah menolong.
+
+**Mengirim data tidak boleh menunggu tanpa batas.** Kalau jaringannya putus, tugas itu tetap harus melapor "aku mencoba, dan gagal". Internet yang mati bukan alasan alatnya menyala ulang terus-menerus.
+
+**Simpan sebabnya** di EEPROM sebelum menyala ulang. Tanpa itu kamu hanya tahu bahwa alatnya pernah mati.`
+    }
   ]
 });
 
@@ -1696,6 +2210,163 @@ Petugas ketiga **tidur di pos** dan baru bangun saat palang berbunyi. Ia bisa be
     'Hitung umur baterai 1.000 mAh untuk alat yang aktif 5 mA selama 100 ms setiap menit dan tidur 10 mikroampere.',
     'Kenapa tabel kasar dengan interpolasi cocok untuk fungsi sinus, tetapi tidak cocok untuk kontroler fuzzy ini?',
     'Cari tahu chip apa yang punya unit floating-point. Kapan lebih masuk akal memilih chip itu daripada menulis ulang dengan fixed-point?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dari 0 sampai 70 dengan langkah 2, ada berapa titik? Kuadratkan. Galatnya harus diukur, bukan ditebak.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <math.h>
+static const double IN[3][3] = {{0, 0, 25}, {15, 32.5, 50}, {40, 70, 70}}, OUT[3][3] = {{10, 10, 30}, {20, 35, 50}, {40, 70, 70}};
+static const int ATURAN[3][3] = {{0, 0, 0}, {1, 1, 0}, {2, 2, 1}};
+static double tri(double x, const double *p) {
+    if (x < p[0] || x > p[2]) return 0;
+    if (x == p[1]) return 1;
+    return x < p[1] ? (x - p[0]) / (p[1] - p[0]) : (p[2] - x) / (p[2] - p[1]);
+}
+static double mamdani(double u, double s) {
+    double g[61] = {0}, mom = 0, luas = 0;
+    for (int a = 0; a < 3; a++) for (int b = 0; b < 3; b++)
+        for (int i = 0; i < 61; i++) g[i] = fmax(g[i], fmin(fmin(tri(u, IN[a]), tri(s, IN[b])), tri(10 + i, OUT[ATURAN[a][b]])));
+    for (int i = 1; i < 61; i++) {                          /* luas dan momen setiap trapesium */
+        double p = g[i - 1], q = g[i], x = 9 + i;
+        luas += (p + q) / 2; mom += x * (p + q) / 2 + (p + 2 * q) / 6;
+    }
+    return mom / luas;
+}
+int main(void) {
+    static double B[71][71]; int L[] = {10, 5, 2, 1};
+    for (int u = 0; u <= 70; u++) for (int s = 0; s <= 70; s++) B[u][s] = mamdani(u, s);
+    for (int k = 0; k < 4; k++) {
+        int l = L[k], n = 70 / l + 1; double maks = 0;
+        for (int u = 0; u <= 70; u++) for (int s = 0; s <= 70; s++) {
+            int a = u / l * l, b = s / l * l, c = a < 70 ? a + l : 70, d = b < 70 ? b + l : 70;
+            double x = (double)(u - a) / l, y = (double)(s - b) / l;
+            double v = (1-x)*(1-y)*lround(B[a][b]) + x*(1-y)*lround(B[c][b]) + (1-x)*y*lround(B[a][d]) + x*y*lround(B[c][d]);
+            maks = fmax(maks, fabs(v - B[u][s]));
+        }
+        printf("langkah %2d: %2d x %2d = %4d byte, galat maksimum %.2f detik\\n", l, n, n, n * n, maks);
+    }
+    return 0;
+}`,
+      keluaran: `langkah 10:  8 x  8 =   64 byte, galat maksimum 6.56 detik
+langkah  5: 15 x 15 =  225 byte, galat maksimum 5.08 detik
+langkah  2: 36 x 36 = 1296 byte, galat maksimum 2.36 detik
+langkah  1: 71 x 71 = 5041 byte, galat maksimum 0.50 detik`,
+      catatan: `**Hasilnya untuk langkah 2: 1.296 byte.** Galat maksimumnya 2,36 detik, kurang dari separuh galat langkah 5. Ukurannya hampir enam kali lipat, tetapi masih seperempat dari tabel penuhnya.
+
+**Yang tidak hilang walaupun langkahnya 1:** galat setengah detik dari pembulatan ke bilangan bulat.
+
+Untuk lampu lalu lintas, meleset satu atau dua detik tidak berarti apa-apa. Pilihannya bergantung pada sisa flash, bukan pada galatnya.`
+    },
+    {
+      petunjuk: 'Kedua angka sudah dikali 256. Setelah dikalikan, hasilnya terkali 256 dua kali. Berapa kali harus dibagi lagi?',
+      jawab: `- 0,75 → 192
+- 0,5 → 128
+- 192 × 128 = 24.576. Dibagi 256 = **96**
+- 96 / 256 = **0,375**`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+typedef int16_t q8;
+#define Q8(x) ((q8)((x) * 256 + ((x) < 0 ? -0.5 : 0.5)))
+static q8 kali(q8 a, q8 b) { return (q8)(((int32_t)a * b + 128) >> 8); }        /* +128 supaya membulat */
+int main(void) {
+    double u[][2] = {{0.75, 0.5}, {0.1, 0.1}, {-1.5, 2.25}, {11.0, 11.0}, {12.0, 12.0}};
+    for (int i = 0; i < 5; i++) {
+        q8 h = kali(Q8(u[i][0]), Q8(u[i][1]));
+        printf("%5.2f x %5.2f = Q8 %6d = %9.5f (tepat %8.4f)\\n", u[i][0], u[i][1], h, h / 256.0, u[i][0] * u[i][1]);
+    }
+    return 0;
+}`,
+      keluaran: ` 0.75 x  0.50 = Q8     96 =   0.37500 (tepat   0.3750)
+ 0.10 x  0.10 = Q8      3 =   0.01172 (tepat   0.0100)
+-1.50 x  2.25 = Q8   -864 =  -3.37500 (tepat  -3.3750)
+11.00 x 11.00 = Q8  30976 = 121.00000 (tepat 121.0000)
+12.00 x 12.00 = Q8 -28672 = -112.00000 (tepat 144.0000)`,
+      catatan: `**Baris kedua:** 0,1 tidak bisa disimpan persis. Hasilnya 0,01172, bukan 0,01, meleset 17%. Untuk angka sekecil itu, pakai skala yang lebih besar, misalnya Q15.
+
+**Baris terakhir meluap.** Q8 di dalam 16 bit hanya memuat −128 sampai hampir 128, dan 144 berubah menjadi angka negatif tanpa peringatan apa pun.
+
+**\`int32_t\` di hasil antaranya wajib di AVR.** Di sana \`int\` hanya 16 bit, sehingga 192 × 256 saja sudah meluap.`
+    },
+    {
+      petunjuk: 'Hitung arus rata-ratanya dulu: berapa bagian dari satu menit alatnya aktif?',
+      jawab: `- Aktif: 5 mA × 0,1 / 60 = 0,00833 mA
+- Tidur: 0,010 mA × 59,9 / 60 = 0,00998 mA
+- Rata-rata: **0,0183 mA**
+- 1.000 / 0,0183 ≈ 54.600 jam ≈ 2.275 hari ≈ **6,2 tahun**`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+static double tahun(double ma, double detik, double tiap, double tidur) {
+    double rata = (ma * detik + tidur * (tiap - detik)) / tiap;
+    return 1000 / rata / 24 / 365;
+}
+int main(void) {
+    printf("seperti di soal          : %5.1f tahun\\n", tahun(5, .1, 60, .010));
+    printf("masa aktif dipangkas 1/2 : %5.1f tahun\\n", tahun(5, .05, 60, .010));
+    printf("arus tidur dipangkas 1/2 : %5.1f tahun\\n", tahun(5, .1, 60, .005));
+    printf("arus tidur 1 mA          : %5.2f tahun\\n", tahun(5, .1, 60, 1.0));
+    return 0;
+}`,
+      keluaran: `seperti di soal          :   6.2 tahun
+masa aktif dipangkas 1/2 :   8.1 tahun
+arus tidur dipangkas 1/2 :   8.6 tahun
+arus tidur 1 mA          :  0.11 tahun`,
+      catatan: `**Yang mengejutkan:** lebih dari separuh baterainya habis saat alatnya **tidur**. Mempercepat program tidak lagi banyak menolong.
+
+**Baris terakhir adalah papan Arduino biasa.** Regulator dan LED dayanya tetap menyala. Baterai yang seharusnya bertahan enam tahun habis dalam enam minggu.
+
+**Angka enam tahun itu terlalu indah.** Baterai kehilangan isinya sendiri walaupun tidak dipakai. Untuk baterai isi ulang, itu bisa beberapa persen per bulan.`
+    },
+    {
+      petunjuk: 'Gambarkan kedua fungsinya. Di mana garis lurus di antara dua titik tidak mengikuti kurvanya?',
+      jawab: `**Sinus melengkung halus.** Di antara dua titik yang berdekatan, garis lurus hampir menempel pada kurvanya.
+
+**Keluaran fuzzy punya tekukan.** Saat sebuah aturan mulai atau berhenti berlaku, arahnya berubah mendadak. Kalau tekukannya jatuh di tengah dua titik tabel, garis lurusnya memotong jalan.`,
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <math.h>
+static double sinus(double x) { return sin(x * 1.5707963267948966 / 70); }
+static double tekuk(double x) { return x < 17 ? 0 : x < 27 ? (x - 17) / 10 : 1; }
+static double galat(double (*f)(double), int l) {
+    double m = 0;
+    for (int x = 0; x < 70; x++) { int a = x / l * l; double t = (double)(x - a) / l; m = fmax(m, fabs((1 - t) * f(a) + t * f(a + l) - f(x))); }
+    return m;
+}
+int main(void) {
+    printf("langkah   sinus     bertekuk\\n");
+    for (int l = 10; l >= 5; l -= 5) printf("%7d %8.4f %10.4f\\n", l, galat(sinus, l), galat(tekuk, l));
+    return 0;
+}`,
+      keluaran: `langkah   sinus     bertekuk
+     10   0.0062     0.2100
+      5   0.0015     0.1200`,
+      catatan: `**Perhatikan cara turunnya.** Saat langkahnya dibagi dua, galat sinus turun menjadi **seperempat**. Galat fungsi bertekuk hanya turun **kira-kira separuh**.
+
+**Penyelesaian untuk fungsi bertekuk:** letakkan titik tabelnya tepat **di** tekukannya. Untuk kontroler ini, tekukannya diketahui, yaitu di tepi setiap himpunan: 15, 25, 32,5, 40, dan 50.`
+    },
+    {
+      petunjuk: 'Cari kata "FPU" di lembar datanya. Lalu bandingkan harga chipnya dengan harga waktumu.',
+      jawab: `**Contohnya:**
+
+| Chip | Unit float |
+|---|---|
+| ARM Cortex-M4F, misalnya keluarga STM32F4 | presisi tunggal |
+| ARM Cortex-M7 | tunggal, sebagian juga ganda |
+| ESP32 generasi pertama dan ESP32-S3 | presisi tunggal |
+| ATmega328P, Cortex-M0+, ESP32-C3 | **tidak ada** |
+
+**Lebih masuk akal memilih chip ber-FPU kalau:**
+
+- Rumusnya masih sering berubah. Fixed-point harus diperiksa ulang rentangnya setiap kali
+- Alatnya dibuat sedikit. Selisih harga chip untuk 50 alat lebih murah daripada seminggu kerjamu
+- Rentang angkanya sangat lebar, misalnya penyaring sinyal atau perhitungan posisi
+
+**Lebih masuk akal fixed-point kalau:** alatnya dibuat puluhan ribu, dayanya sangat terbatas, atau hasilnya harus sama persis bit demi bit.
+
+**Jebakannya:** di chip dengan FPU presisi tunggal, \`double\` tetap dihitung dengan perangkat lunak. Menulis \`x * 0.1\` memakai \`double\`, sedangkan \`x * 0.1f\` memakai FPU-nya. Satu huruf itu bisa berarti beda puluhan kali.`
+    }
   ]
 });
 
@@ -2017,6 +2688,93 @@ Fuzzy menangani data yang **samar** dengan baik. Data yang **bohong** harus dita
     'Tambahkan keadaan "baterai lemah" ke mesin keadaan alarm.',
     'Tidurkan mikrokontroler 80% waktu. Berapa jam baterainya sekarang?',
     'Tulis tabel kegagalan untuk pintu otomatis.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Waktu total = gema + olah + getar + reaksi. Kalikan dengan kecepatan jalannya, lalu kurangi juga panjang langkah terakhirnya.',
+      bahasa: 'python',
+      kode: `def sisa(jangkau, laju, olah=.02):
+    telat = 2 * jangkau / 343 + olah + .15 + .7
+    return jangkau - telat * laju - .3
+print(f"0,8 m/detik, ukur 1x      : {sisa(1.5, .8):+.2f} m")
+print(f"0,8 m/detik, rata-rata 5x : {sisa(1.5, .8, .02 + 4 * .06):+.2f} m")
+print(f"1,2 m/detik, ukur 1x      : {sisa(1.5, 1.2):+.2f} m")
+aman = min(j / 100 for j in range(50, 400) if sisa(j / 100, .8, .26) >= .5)
+print(f"jangkauan supaya selalu tersisa 0,5 m: {aman:.2f} m")`,
+      keluaran: `0,8 m/detik, ukur 1x      : +0.50 m
+0,8 m/detik, rata-rata 5x : +0.31 m
+1,2 m/detik, ukur 1x      : +0.15 m
+jangkauan supaya selalu tersisa 0,5 m: 1.70 m`,
+      catatan: `**Tersisa 0,50 meter.** Cukup, dan masih cukup kalau sensornya dirata-ratakan lima kali.
+
+**Yang menentukan bukan sensornya.** Dari 0,88 detik keterlambatan, 0,7 detik adalah waktu reaksi orangnya, dan 0,15 detik waktu motor getarnya mulai terasa. Mengganti mikrokontroler dengan yang lebih cepat tidak mengubah apa pun.
+
+**Angka 0,7 detik itu rata-rata.** Orang yang lelah, atau sedang berbicara, bisa butuh dua kali lebih lama. Rancang untuk hari yang buruk, bukan yang rata-rata.`
+    },
+    {
+      petunjuk: 'Dari keadaan mana saja baterai bisa menjadi lemah? Lalu, apa yang masih harus dijaga alatnya?',
+      bahasa: 'python',
+      kode: `ATUR = {("mati", "kunci"): "siaga", ("siaga", "getar"): "waspada", ("waspada", "tenang"): "siaga",
+        ("waspada", "getar"): "sirene", ("waspada", "gerak"): "sirene", ("siaga", "gerak"): "sirene",
+        ("sirene", "habis"): "siaga"}
+ATUR["siaga", "lemah"] = ATUR["waspada", "lemah"] = "hemat"          # tiga baris baru
+ATUR["hemat", "getar"] = "sirene pendek"
+ATUR["sirene pendek", "habis"] = "hemat"; ATUR["hemat", "diisi"] = "siaga"
+for k in ("siaga", "waspada", "sirene", "hemat", "sirene pendek"): ATUR[k, "pemilik"] = "mati"
+def jalan(kejadian):
+    s = ["mati"]
+    for e in kejadian.split(): s.append(ATUR.get((s[-1], e), s[-1]))
+    return " > ".join(s)
+for nama, k in (("baterai turun", "kunci lemah getar habis"), ("diisi lagi", "kunci lemah diisi getar"),
+                ("saat sirene", "kunci gerak lemah habis"), ("pemilik", "kunci lemah pemilik")):
+    print(f"{nama:<14}: {jalan(k)}")`,
+      keluaran: `baterai turun : mati > siaga > hemat > sirene pendek > hemat
+diisi lagi    : mati > siaga > hemat > siaga > waspada
+saat sirene   : mati > siaga > sirene > sirene > siaga
+pemilik       : mati > siaga > hemat > mati`,
+      catatan: `**Yang dilakukan di keadaan hemat:** Bluetooth dimatikan, sirenenya lebih pendek, dan pemilik diberi tahu lewat bunyi pendek saat kendaraan dikunci.
+
+**Baris ketiga menunjukkan lubangnya.** Kejadian "lemah" datang saat sirene berbunyi, lalu diabaikan. Setelah sirenenya selesai, alatnya kembali ke siaga biasa, dan tidak pernah tahu baterainya lemah.
+
+**Pelajarannya:** baterai lemah adalah **keadaan yang menetap**, bukan kejadian sesaat. Kirim ulang selama masih berlaku, atau periksa setiap kali masuk ke siaga.`
+    },
+    {
+      petunjuk: 'Hanya mikrokontrolernya yang tidur. Arus rata-ratanya menjadi berapa dari 15 mA?',
+      bahasa: 'python',
+      kode: `BAGIAN = {"mikrokontroler": 15 * .2, "ultrasonik": 15 * .3, "motor getar": 80 * .05, "Bluetooth": 12}
+total = sum(BAGIAN.values())
+for n, a in BAGIAN.items(): print(f"{n:<15} {a:5.1f} mA ({a / total:.0%})")
+print(f"total {total:.1f} mA, bertahan {800 / total:.0f} jam (sebelumnya {800 / 35.5:.0f} jam)")
+tanpa_bt = total - 12 + 12 * .1
+print(f"kalau Bluetooth juga hanya 10% waktu: {800 / tanpa_bt:.0f} jam")`,
+      keluaran: `mikrokontroler    3.0 mA (13%)
+ultrasonik        4.5 mA (19%)
+motor getar       4.0 mA (17%)
+Bluetooth        12.0 mA (51%)
+total 23.5 mA, bertahan 34 jam (sebelumnya 23 jam)
+kalau Bluetooth juga hanya 10% waktu: 63 jam`,
+      catatan: `**34 jam,** dari 23 jam. Naik separuh, bukan lima kali lipat, karena mikrokontroler hanya 42% dari pemakaiannya.
+
+**Sekarang yang paling boros adalah Bluetooth.** Menidurkannya menambah lebih banyak lagi. Itu pola umum: setelah satu bagian dihemat, periksa ulang siapa yang terbesar.
+
+**Yang harus diperiksa sebelum menidurkannya:** apakah alatnya bangun cukup cepat? Tongkat ini mengukur setiap 60 milidetik. Tidur 48 dari 60 milidetik masih boleh. Tidur satu detik penuh berarti orangnya sudah berjalan lebih dari satu meter tanpa peringatan.`
+    },
+    {
+      petunjuk: 'Tulis setiap bagiannya, lalu tanyakan: kalau ini diam, atau berbohong, pintunya sebaiknya terbuka atau tertutup?',
+      jawab: `| Bagian | Gejala | Bahayanya | Yang dilakukan |
+|---|---|---|---|
+| Sensor gerak | tidak pernah mendeteksi | orang tertahan di dalam | tombol manual di kedua sisi |
+| Sensor gerak | selalu mendeteksi | pintu terbuka terus | setelah 5 menit, beri tahu petugas |
+| Sensor celah pintu | terhalang atau putus | pintu menjepit orang | anggap **ada orang**: pintu tetap terbuka |
+| Motor | macet | arus naik, motor terbakar | arus dibatasi, berhenti, pintu bisa didorong |
+| Sakelar batas | tidak terbaca | motor mendorong terus | batas waktu 5 detik untuk setiap gerakan |
+| Listrik | padam | orang terkurung | baterai atau pegas membuka pintu |
+| Program | macet | tidak ada tanggapan | watchdog, dan setelah menyala ulang pintu dibuka pelan |
+
+**Aturan di balik semuanya:** saat ragu, pintunya **terbuka**. Itu disebut *fail-safe*. Untuk pintu ruang server mungkin sebaliknya, tetapi jalan keluar untuk orang di dalam tetap harus ada.
+
+**Baris ketiga yang paling sering salah.** Kabel yang putus harus dibaca sebagai bahaya, bukan sebagai "tidak ada orang". Karena itu sensor keselamatan dirancang mengirim sinyal **terus-menerus** saat aman.`
+    }
   ]
 });
 
@@ -2278,5 +3036,103 @@ Itu menjelaskan pengalaman yang umum: layar serial penuh huruf aneh hampir selal
     'Tulis bit yang lewat di kabel untuk huruf Z pada UART.',
     'Rancang topik MQTT untuk kebun dengan 3 lahan, masing-masing punya sensor suhu, tanah, dan satu pompa.',
     'Kenapa suhu cukup QoS 0, sedangkan alarm kebakaran tidak?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung berapa bit untuk satu layar penuh, lalu bagi dengan kecepatan setiap busnya.',
+      jawab: `| Alat | Bus | Alasan |
+|---|---|---|
+| Layar warna besar | **SPI** | datanya paling banyak |
+| Sensor kelembapan | **I2C** | datanya sedikit, dan bisa berbagi dua kabel dengan sensor lain |
+| Penerima GPS | **UART** | mengirim teks terus-menerus tanpa diminta |`,
+      bahasa: 'python',
+      kode: `bit = 320 * 240 * 16
+print(f"satu layar 320 x 240 warna 16 bit: {bit / 1e6:.2f} juta bit")
+for nama, laju in (("UART 115200", 115200 * .8), ("I2C 400 kHz", 400e3 * 8 / 9), ("SPI 40 MHz", 40e6)):
+    print(f"{nama:<12} {bit / laju:7.3f} detik per gambar = {laju / bit:6.2f} gambar per detik")`,
+      keluaran: `satu layar 320 x 240 warna 16 bit: 1.23 juta bit
+UART 115200   13.333 detik per gambar =   0.07 gambar per detik
+I2C 400 kHz    3.456 detik per gambar =   0.29 gambar per detik
+SPI 40 MHz     0.031 detik per gambar =  32.55 gambar per detik`,
+      catatan: `Lewat I2C, satu gambar butuh lebih dari tiga detik. Lewat SPI, layarnya bisa menampilkan gerakan.
+
+**Kenapa GPS tidak memakai I2C:** pada I2C, mikrokontroler yang selalu memulai pembicaraan. GPS punya sesuatu untuk dikatakan setiap detik, dan UART membiarkannya berbicara sendiri.
+
+**Yang harus disiapkan untuk UART:** buffer penerima. Kalau programmu sibuk 100 ms, sebagian kalimat GPS-nya hilang.`
+    },
+    {
+      petunjuk: 'Huruf Z adalah 0x5A. Tulis bitnya, balik urutannya, lalu tambahkan bit mulai dan bit berhenti.',
+      jawab: `Z = 90 = 0x5A = \`01011010\`
+
+Dikirim dari bit **terkecil**: 0 1 0 1 1 0 1 0
+
+Dengan bit mulai (0) di depan dan bit berhenti (1) di belakang:`,
+      bahasa: 'python',
+      kode: `def uart(h):
+    b = ord(h); return [0] + [(b >> i) & 1 for i in range(8)] + [1]
+k = uart("Z")
+print("bit  :", " ".join(map(str, k)))
+print("arti : M", " ".join(str(i) for i in range(8)), "B   (M mulai, B berhenti, angka = nomor bit)")
+print("kabel:", " ".join("-" if x else "_" for x in k), "  (- tinggi, _ rendah)")
+print("lama di 115200 baud:", round(10 / 115200 * 1e6, 1), "mikrodetik")`,
+      keluaran: `bit  : 0 0 1 0 1 1 0 1 0 1
+arti : M 0 1 2 3 4 5 6 7 B   (M mulai, B berhenti, angka = nomor bit)
+kabel: _ _ - _ - - _ - _ -   (- tinggi, _ rendah)
+lama di 115200 baud: 86.8 mikrodetik`,
+      catatan: `**Kenapa harus ada bit mulai:** saat tidak ada data, kabelnya diam di 1. Perubahan pertama ke 0 memberi tahu penerima "mulai hitung dari sini".
+
+**Kenapa harus ada bit berhenti:** supaya kabelnya pasti kembali ke 1, sehingga bit mulai berikutnya terlihat.
+
+Dari 10 bit yang lewat, 8 yang berisi data. Itu sebabnya 9.600 baud berarti 960 huruf per detik, bukan 1.200.`
+    },
+    {
+      petunjuk: 'Susun dari yang umum ke yang khusus. Lalu pisahkan apa yang **dilaporkan** dari apa yang **diperintahkan**.',
+      bahasa: 'python',
+      kode: `topik = [f"kebun/lahan{n}/{t}" for n in (1, 2, 3) for t in ("suhu", "tanah", "pompa/status", "pompa/perintah")]
+def cocok(pola, t):
+    p, t = pola.split("/"), t.split("/")
+    for i, x in enumerate(p):
+        if x == "#": return True
+        if i >= len(t) or x not in ("+", t[i]): return False
+    return len(p) == len(t)
+print("\\n".join(topik[:4])); print("... lahan 2 dan 3 sama, jumlahnya", len(topik), "topik\\n")
+for siapa, pola in (("dasbor", "kebun/#"), ("grafik kelembapan", "kebun/+/tanah"), ("alat di lahan 2", "kebun/lahan2/pompa/perintah")):
+    print(f"{siapa:<18} {pola:<30} menerima {sum(cocok(pola, t) for t in topik)}")`,
+      keluaran: `kebun/lahan1/suhu
+kebun/lahan1/tanah
+kebun/lahan1/pompa/status
+kebun/lahan1/pompa/perintah
+... lahan 2 dan 3 sama, jumlahnya 12 topik
+
+dasbor             kebun/#                        menerima 12
+grafik kelembapan  kebun/+/tanah                  menerima 3
+alat di lahan 2    kebun/lahan2/pompa/perintah    menerima 1`,
+      catatan: `**Kenapa \`status\` dan \`perintah\` dipisah:** perintah "nyala" bukan bukti pompanya menyala. Dasbor harus menampilkan apa yang dilaporkan alatnya.
+
+**Aturan lain yang ikut dirancang:**
+
+- \`status\` dikirim dengan *retained*, supaya dasbor yang baru dibuka langsung tahu keadaannya
+- \`perintah\` **tidak** boleh *retained*. Alat yang menyala ulang akan menjalankan perintah kemarin
+- Isinya "nyala" atau "mati", bukan "balikkan"
+- Setiap alat hanya boleh menulis di lahannya sendiri
+
+**Pengaman yang tetap di alatnya:** pompa berhenti sendiri setelah 10 menit, walaupun perintah "mati" tidak pernah datang.`
+    },
+    {
+      petunjuk: 'Kalau satu pesan hilang, kapan pesan berikutnya memperbaikinya?',
+      jawab: `**Suhu dikirim setiap menit.** Kalau satu hilang, semenit kemudian datang yang baru, dan nilainya hampir sama. Mengulang pesan lama tidak ada gunanya. QoS 0 cukup, dan paling hemat baterai.
+
+**Alarm kebakaran dikirim sekali.** Kalau hilang, tidak ada pesan berikutnya yang memperbaikinya. Pakai **QoS 1**: dikirim ulang sampai broker mengakuinya.
+
+**Kenapa bukan QoS 2:** alarm yang datang dua kali tidak merugikan siapa pun. QoS 2 butuh dua kali lebih banyak bolak-balik, dan justru memperlambat pesan yang paling mendesak.
+
+**QoS tidak cukup sendirian:**
+
+- QoS hanya menjamin sampai ke **broker**. Ponsel yang mati tetap tidak berbunyi
+- Kalau alatnya terbakar sebelum sempat mengirim, tidak ada pesan sama sekali. Untuk itu ada *last will*: broker mengumumkan bahwa alatnya menghilang
+- Alarmnya sendiri harus berbunyi di tempat, tanpa menunggu internet
+
+**Pertanyaan untuk setiap pesan yang kamu rancang:** lebih buruk mana, hilang sekali atau datang dua kali?`
+    }
   ]
 });
