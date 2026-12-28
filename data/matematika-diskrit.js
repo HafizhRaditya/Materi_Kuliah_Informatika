@@ -467,6 +467,81 @@ Menambah roda selalu menang, karena ia bekerja di **pangkat**, bukan di alas.`,
     'Buktikan bahwa C(10,3) sama dengan C(10,7) dengan perhitungan, lalu jelaskan artinya dengan kalimatmu sendiri.',
     'Hitung ruang kata sandi untuk: 8 karakter huruf kecil saja, dan 12 karakter huruf kecil saja. Bandingkan keduanya dengan 8 karakter memakai 95 jenis karakter, lalu simpulkan mana yang paling kuat.',
     'Jelaskan kenapa perhitungan n pangkat r terlalu murah hati dalam menilai keamanan sandi nyata, dan sebutkan satu jenis serangan yang tidak diperhitungkannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanya diri sendiri: "keduanya sekaligus" atau "salah satu saja"?',
+      jawab: `| Kaidah | Kata kuncinya | Kapan dipakai |
+|---|---|---|
+| Perkalian | **dan** | satu langkah diikuti langkah lain |
+| Penjumlahan | **atau** | pilih satu dari kelompok yang terpisah |
+
+- **Satu paket** berarti makanan **dan** minuman: 4 × 3 = **12 cara**.
+- **Satu item saja** berarti makanan **atau** minuman: 4 + 3 = **7 cara**.
+
+Penjumlahan hanya boleh dipakai kalau kelompoknya tidak beririsan. Kalau ada item yang tercatat sebagai makanan dan juga minuman, ia akan terhitung dua kali.`
+    },
+    {
+      petunjuk: 'P(6,3) mengisi tiga kursi bernomor. C(6,3) mengisi satu kantong.',
+      jawab: `**P(6,3)**: kursi pertama punya 6 pilihan, kursi kedua 5, kursi ketiga 4. Jadi 6 × 5 × 4 = **120**.
+
+**C(6,3)**: 120 dibagi 3! = 120 / 6 = **20**.
+
+Kenapa dibagi 6? Ambil tiga huruf A, B, dan C. Permutasi menghitungnya enam kali: ABC, ACB, BAC, BCA, CAB, CBA. Kombinasi menganggap keenamnya satu pilihan yang sama, karena isinya sama.
+
+Setiap pilihan tiga benda terhitung tepat 3! = 6 kali di permutasi. Karena itu selisihnya selalu faktor 3!, bukan angka yang kebetulan.`
+    },
+    {
+      petunjuk: 'Tukar dua benda yang terpilih. Kalau hasilnya jadi berbeda, urutannya penting.',
+      jawab: `| Soal | Jenis | Alasannya | Hasil |
+|---|---|---|---|
+| PIN 4 digit | urutan penting, angka boleh berulang | 1234 berbeda dari 4321, dan 1111 boleh | 10⁴ = 10.000 |
+| 3 panitia dari 12 orang | kombinasi | tugasnya sama, urutan menyebut nama tidak berarti | C(12,3) = 220 |
+| Ketua dan bendahara dari 8 orang | permutasi | jabatannya berbeda | P(8,2) = 56 |
+| 5 kartu dari satu dek | kombinasi | kartu di tangan tidak punya urutan | C(52,5) = 2.598.960 |
+
+PIN bukan permutasi biasa, karena angkanya boleh berulang. Kalau keempat digitnya harus berbeda, barulah P(10,4) = 5.040.`
+    },
+    {
+      petunjuk: 'Memilih 3 orang yang ikut sama saja dengan memilih 7 orang yang tidak ikut.',
+      jawab: `- C(10,3) = (10 × 9 × 8) / (3 × 2 × 1) = 720 / 6 = **120**
+- C(10,7) = 10! / (7! × 3!) = (10 × 9 × 8) / 6 = **120**
+
+Rumusnya memang simetris: C(n, r) = n! / (r! (n − r)!). Menukar r dengan n − r hanya menukar letak dua faktor di penyebut.
+
+Artinya: setiap kali kamu menunjuk 3 orang untuk ikut, kamu otomatis menunjuk 7 orang yang tinggal. Satu keputusan, dua cara menyebutnya. Jadi banyaknya pasti sama.
+
+Gunanya saat menghitung: C(100, 98) lebih mudah dikerjakan sebagai C(100, 2) = 4.950.`
+    },
+    {
+      petunjuk: 'Pakai n pangkat r. Bandingkan juga dalam bit, yaitu log2 dari hasilnya.',
+      bahasa: 'python',
+      kode: `import math
+
+for nama, n, r in (("8 huruf kecil", 26, 8), ("12 huruf kecil", 26, 12), ("8 dari 95 jenis", 95, 8)):
+    ruang = n ** r
+    print(f"{nama:<16} {n}^{r:<3} = {ruang:>26,}   {math.log2(ruang):.1f} bit")
+print("12 huruf kecil dibanding 8 dari 95 jenis:", round(26 ** 12 / 95 ** 8, 1), "kali lebih besar")`,
+      keluaran: `8 huruf kecil    26^8   =            208,827,064,576   37.6 bit
+12 huruf kecil   26^12  =     95,428,956,661,682,176   56.4 bit
+8 dari 95 jenis  95^8   =      6,634,204,312,890,625   52.6 bit
+12 huruf kecil dibanding 8 dari 95 jenis: 14.4 kali lebih besar`,
+      catatan: `Yang paling kuat adalah **12 huruf kecil**, padahal jenis karakternya paling sedikit.
+
+Panjang berada di **pangkat**, sedangkan jenis karakter hanya di bilangan pokok. Menambah empat huruf mengalikan ruangnya 26⁴ = 456.976 kali.
+
+Hitungan ini hanya berlaku kalau sandinya **acak**. "aaaaaaaaaaaa" juga 12 huruf kecil, tetapi ditebak paling awal.`
+    },
+    {
+      petunjuk: 'Rumus itu menganggap penyerang mencoba sandi secara acak. Apakah penyerang sungguhan begitu?',
+      jawab: `Rumus n pangkat r menganggap **semua sandi sama mungkinnya**. Itu benar untuk sandi yang dibuat mesin, tetapi tidak untuk sandi buatan manusia.
+
+Orang memakai nama, tanggal lahir, kata yang mudah diingat, lalu menambah angka di belakang. Sandi yang benar-benar dipakai hanya mengisi sebagian sangat kecil dari ruang itu.
+
+Serangan yang tidak diperhitungkan: **serangan kamus**. Penyerang mencoba daftar sandi yang pernah bocor, ditambah pola umum seperti huruf besar di depan dan angka di belakang. "Rahasia123" punya 10 karakter dari 62 jenis, jadi di atas kertas ruangnya 62¹⁰. Di daftar kamus, ia ketemu dalam hitungan detik.
+
+Yang juga tidak dihitung: pengelabuan (phishing) dan pemakaian ulang sandi. Di kedua kasus itu penyerang tidak menebak sama sekali.`
+    }
   ]
 });
 
@@ -888,6 +963,131 @@ Dan sisi baiknya: sifat inilah yang menjaga **gembok tetap aman**. Kalau membobo
     'Jelaskan kenapa komputer seribu kali lebih cepat hanya menambah sekitar sepuluh pada ukuran persoalan eksponensial yang bisa ditangani. Tunjukkan perhitungannya.',
     'Tuliskan program brute force yang mencari sandi tiga huruf kecil, lalu perkirakan waktunya kalau panjangnya dinaikkan menjadi delapan.',
     'Jelaskan bagaimana brute force bisa dipakai untuk menguji kebenaran algoritma yang lebih cepat. Beri satu contoh pasangan algoritma yang cocok diuji begitu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu sifat menyenangkan, satu lagi menakutkan. Keduanya datang dari kata "semua".',
+      jawab: `Dua sifatnya:
+
+1. **Pasti benar.** Semua kemungkinan diperiksa, jadi tidak ada jawaban yang terlewat.
+2. **Sering terlalu lambat.** Semua kemungkinan diperiksa, dan banyaknya bisa meledak.
+
+Tetap pilihan yang tepat ketika:
+
+- **Datanya kecil.** Mencari pasangan terbaik dari 20 benda hanya butuh 190 pemeriksaan.
+- **Dipakai sebagai pembanding.** Algoritma cepat diuji terhadap brute force pada kasus kecil.
+- **Dijalankan sekali saja.** Kalau programnya selesai dalam lima menit dan tidak akan dijalankan lagi, menghabiskan dua jam untuk mempercepatnya merugikan.`
+    },
+    {
+      petunjuk: 'Tiga bentuk yang berbeda: n pangkat r, n faktorial, dan 2 pangkat n.',
+      bahasa: 'python',
+      kode: `import math
+
+print(f"sandi 6 karakter dari 62 jenis : 62^6 = {62 ** 6:,}")
+print(f"urutan 10 kota                 : 10!  = {math.factorial(10):,}")
+print(f"himpunan bagian 20 benda       : 2^20 = {2 ** 20:,}")`,
+      keluaran: `sandi 6 karakter dari 62 jenis : 62^6 = 56,800,235,584
+urutan 10 kota                 : 10!  = 3,628,800
+himpunan bagian 20 benda       : 2^20 = 1,048,576`,
+      catatan: `Cara mengenalinya:
+
+- Setiap posisi diisi bebas dan boleh berulang: **n pangkat r**.
+- Semua benda dipakai sekali dan urutannya penting: **n!**
+- Setiap benda hanya ikut atau tidak ikut: **2 pangkat n**.
+
+Kalau rutenya berputar dan titik awalnya tidak penting, urutan 10 kota cukup 9! = 362.880. Baca soalnya dulu sebelum memakai rumus.`
+    },
+    {
+      petunjuk: 'Bagi 2 pangkat n dengan satu miliar. Ubah hasilnya ke satuan yang bisa dirasakan.',
+      bahasa: 'python',
+      kode: `for n in (40, 50):
+    detik = 2 ** n / 1e9
+    print(f"n = {n}: {2 ** n:,} langkah = {detik:,.0f} detik = {detik / 60:,.1f} menit = {detik / 86400:.2f} hari")
+print("perbandingan:", 2 ** 50 // 2 ** 40)`,
+      keluaran: `n = 40: 1,099,511,627,776 langkah = 1,100 detik = 18.3 menit = 0.01 hari
+n = 50: 1,125,899,906,842,624 langkah = 1,125,900 detik = 18,765.0 menit = 13.03 hari
+perbandingan: 1024`,
+      catatan: `Dari sekitar 18 menit menjadi 13 hari, padahal n hanya bertambah 10.
+
+Setiap tambahan **satu** pada n menggandakan pekerjaan. Tambahan sepuluh berarti digandakan sepuluh kali: 2¹⁰ = 1.024 kali lipat. Yang membuat lompatannya besar bukan ukuran masalahnya, melainkan penggandaan yang berulang.`
+    },
+    {
+      petunjuk: 'Cari k supaya 2 pangkat k sama dengan 1000.',
+      jawab: `Misalkan komputer lama sanggup menangani ukuran n dalam waktu T. Komputer baru mengerjakan 1000 kali lebih banyak langkah dalam waktu yang sama. Ukuran barunya n + k memenuhi:
+
+2^(n+k) = 1000 × 2^n
+
+2^n di kedua sisi habis dibagi, sehingga 2^k = 1000, atau k = log₂(1000) ≈ **9,97**.
+
+Jadi tambahannya sekitar **10**, berapa pun n-nya. Dari n = 50 kamu hanya naik ke n = 60.
+
+Bandingkan dengan algoritma n²: (kn)² = 1000 n², jadi k ≈ 31,6. Komputer yang sama membuat ukurannya naik **31 kali lipat**, bukan hanya bertambah 10. Untuk persoalan eksponensial, algoritma yang lebih baik jauh lebih berguna daripada mesin yang lebih cepat.`
+    },
+    {
+      petunjuk: `\`itertools.product\` membuat semua gabungan huruf secara berurutan.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+from string import ascii_lowercase as HURUF
+
+def cari(rahasia):
+    for ke, huruf in enumerate(product(HURUF, repeat=len(rahasia)), 1):
+        if "".join(huruf) == rahasia:
+            return ke
+
+for sandi in ("abc", "kue", "zzz"):
+    print(f"{sandi} ketemu pada percobaan ke-{cari(sandi):,}")
+
+print(f"ruang 3 huruf : {26 ** 3:,}")
+print(f"ruang 8 huruf : {26 ** 8:,}, yaitu {26 ** 5:,} kali lebih besar")
+print(f"kalau 5 juta percobaan per detik: {26 ** 8 / 5e6 / 3600:.1f} jam")`,
+      keluaran: `abc ketemu pada percobaan ke-29
+kue ketemu pada percobaan ke-7,285
+zzz ketemu pada percobaan ke-17,576
+ruang 3 huruf : 17,576
+ruang 8 huruf : 208,827,064,576, yaitu 11,881,376 kali lebih besar
+kalau 5 juta percobaan per detik: 11.6 jam`,
+      catatan: `Tiga huruf habis dalam sekejap. Delapan huruf butuh sekitar setengah hari di satu komputer biasa, dengan anggapan 5 juta percobaan per detik.
+
+Ukur sendiri kecepatan di laptopmu, lalu ganti angka 5 juta itu. Alat pembobol yang memakai kartu grafis bisa jauh lebih cepat, jadi delapan huruf kecil tidak aman.`
+    },
+    {
+      petunjuk: 'Kedua program harus menjawab sama pada data acak yang kecil.',
+      jawab: 'Contoh yang cocok: **jumlah subarray terbesar**. Brute force memeriksa semua pasangan awal dan akhir. Algoritma Kadane cukup satu kali jalan.',
+      bahasa: 'python',
+      kode: `import random
+
+def lambat(a):
+    return max(sum(a[i:j]) for i in range(len(a)) for j in range(i + 1, len(a) + 1))
+
+def cepat(a):
+    terbaik = berjalan = a[0]
+    for x in a[1:]:
+        berjalan = max(x, berjalan + x)
+        terbaik = max(terbaik, berjalan)
+    return terbaik
+
+def cepat_salah(a):
+    terbaik = berjalan = 0
+    for x in a:
+        berjalan = max(0, berjalan + x)
+        terbaik = max(terbaik, berjalan)
+    return terbaik
+
+random.seed(1)
+for nama, f in (("cepat", cepat), ("cepat_salah", cepat_salah)):
+    for ke in range(1, 2001):
+        a = [random.randint(-9, 9) for _ in range(random.randint(1, 6))]
+        if f(a) != lambat(a):
+            print(f"{nama}: BEDA di uji ke-{ke}, data {a}: {f(a)} seharusnya {lambat(a)}")
+            break
+    else:
+        print(f"{nama}: 2000 uji acak, semuanya cocok")`,
+      keluaran: `cepat: 2000 uji acak, semuanya cocok
+cepat_salah: BEDA di uji ke-4, data [-9, -9]: 0 seharusnya -9`,
+      catatan: `Versi kedua salah kalau semua angkanya negatif. Kesalahan seperti itu sulit terpikir, tetapi data acak kecil menemukannya sendiri.
+
+Pakai data yang **kecil** (1 sampai 6 angka). Kasus tepi lebih sering muncul di sana, dan contoh gagalnya mudah diperiksa dengan tangan.`
+    }
   ]
 });
 
@@ -1738,6 +1938,223 @@ Empat baris, lima menit. Dan itulah tabel kebenaran.`,
     'Tulis dual dari enam hukum aljabar Boolean, lalu buktikan salah satunya dengan tabel kebenaran.',
     'Ambil satu syarat gabungan dari kode nyata, negasikan dengan de Morgan, lalu uji apakah negasi naifnya berbeda hasilnya.',
     'Cari satu potongan kode dengan tiga kondisi bersarang, sederhanakan syaratnya, dan jalankan uji yang ada untuk memastikan perilakunya tidak berubah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Empat peubah memberi berapa baris tabel? Lalu setiap baris boleh berisi apa?',
+      jawab: `Tabel kebenaran empat peubah punya 2⁴ = **16 baris**.
+
+Setiap baris boleh diisi 0 atau 1 dengan bebas, jadi ada dua pilihan untuk setiap baris. Dengan kaidah perkalian: 2 × 2 × … sebanyak 16 kali = 2¹⁶ = **65.536 fungsi**.
+
+Rumus umumnya **2^(2^n)**. Pangkat dalam menghitung baris, pangkat luar menghitung cara mengisi baris itu.`
+    },
+    {
+      petunjuk: 'Mulai dari hukum penyerapan atau sebaran, lalu bandingkan kolomnya.',
+      jawab: `Tiga ekspresi untuk fungsi "a benar, atau b dan c sama-sama benar":
+
+- E1 = a + bc
+- E2 = (a + b)(a + c)
+- E3 = a + a'bc`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+E1 = lambda a, b, c: a | (b & c)
+E2 = lambda a, b, c: (a | b) & (a | c)
+E3 = lambda a, b, c: a | ((1 - a) & b & c)
+
+print("a b c   E1 E2 E3")
+for v in product((0, 1), repeat=3):
+    print(*v, "  ", E1(*v), "", E2(*v), "", E3(*v))
+print("sama di semua baris:", all(E1(*v) == E2(*v) == E3(*v) for v in product((0, 1), repeat=3)))`,
+      keluaran: `a b c   E1 E2 E3
+0 0 0    0  0  0
+0 0 1    0  0  0
+0 1 0    0  0  0
+0 1 1    1  1  1
+1 0 0    1  1  1
+1 0 1    1  1  1
+1 1 0    1  1  1
+1 1 1    1  1  1
+sama di semua baris: True`,
+      catatan: `E2 datang dari hukum sebaran bentuk kedua: a + bc = (a + b)(a + c). Di aljabar biasa rumus itu salah, dan justru di situ aljabar Boolean berbeda.
+
+Kedelapan barisnya cocok, jadi buktinya lengkap. Untuk tiga peubah tidak ada kasus lain.`
+    },
+    {
+      petunjuk: 'Untuk setiap baris yang bernilai 1, tulis satu suku. Peubah yang bernilai 0 diberi tanda aksen.',
+      jawab: `Contoh fungsinya: **suara terbanyak** dari tiga orang. Hasilnya 1 kalau paling sedikit dua orang setuju.
+
+| a b c | f | Suku |
+|---|---|---|
+| 0 0 0 | 0 | |
+| 0 0 1 | 0 | |
+| 0 1 0 | 0 | |
+| 0 1 1 | 1 | a'bc |
+| 1 0 0 | 0 | |
+| 1 0 1 | 1 | ab'c |
+| 1 1 0 | 1 | abc' |
+| 1 1 1 | 1 | abc |
+
+**f = a'bc + ab'c + abc' + abc**
+
+Caranya mekanis. Setiap suku hanya bernilai 1 di satu baris, lalu semuanya digabung dengan OR. Tidak perlu memikirkan arti fungsinya sama sekali.`
+    },
+    {
+      petunjuk: 'Dua suku bisa digabung kalau bedanya tepat satu posisi. Satu suku boleh dipakai lebih dari sekali.',
+      jawab: `Mulai dari f = a'bc + ab'c + abc' + abc.
+
+| Putaran | Bentuk | Suku | Literal |
+|---|---|---|---|
+| Awal | a'bc + ab'c + abc' + abc | 4 | 12 |
+| Gabung a'bc dengan abc | bc + ab'c + abc' | 3 | 8 |
+| Gabung ab'c dengan abc | bc + ac + abc' | 3 | 7 |
+| Gabung abc' dengan abc | **bc + ac + ab** | 3 | 6 |
+
+Suku abc dipakai **tiga kali**. Itu boleh karena x + x = x: menulis suku yang sama berulang tidak mengubah hasilnya.
+
+Hasil akhirnya terbaca jelas: "ada dua orang yang setuju, siapa pun pasangannya".`
+    },
+    {
+      petunjuk: 'Hitung kedua bentuk untuk semua baris, lalu bandingkan satu per satu.',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+N = lambda x: 1 - x
+awal = lambda a, b, c: (N(a) & b & c) | (a & N(b) & c) | (a & b & N(c)) | (a & b & c)
+akhir = lambda a, b, c: (b & c) | (a & c) | (a & b)
+keliru = lambda a, b, c: (b & c) | (a & c)          # suku ab terlupa
+
+for nama, f in (("akhir", akhir), ("keliru", keliru)):
+    beda = [v for v in product((0, 1), repeat=3) if f(*v) != awal(*v)]
+    print(f"{nama:<7} cocok di {8 - len(beda)} dari 8 baris, beda di {beda}")`,
+      keluaran: `akhir   cocok di 8 dari 8 baris, beda di []
+keliru  cocok di 7 dari 8 baris, beda di [(1, 1, 0)]`,
+      catatan: `Bentuk "keliru" cocok di **7 dari 8 baris**. Kalau kamu hanya memeriksa beberapa baris, kemungkinan besar kesalahannya lolos.
+
+Setiap baris berdiri sendiri. Kebenaran di tujuh baris tidak memberi tahu apa pun tentang baris kedelapan. Memeriksa semuanya hanya butuh 8 hitungan, jadi tidak ada alasan untuk melewatkannya.`
+    },
+    {
+      petunjuk: `Coba gabungkan ab'c dengan a'bc. Apa yang tersisa kalau kedua posisi yang berbeda dibuang?`,
+      jawab: `ab'c dan a'bc berbeda di posisi a **dan** posisi b. Kalau keduanya dibuang, yang tersisa hanya **c**.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+N = lambda x: 1 - x
+benar = lambda a, b, c: (a & N(b) & c) | (N(a) & b & c)
+paksa = lambda a, b, c: c
+
+print("a b c  benar  paksa")
+for v in product((0, 1), repeat=3):
+    print(*v, "  ", benar(*v), "    ", paksa(*v), " SALAH" if benar(*v) != paksa(*v) else "")`,
+      keluaran: `a b c  benar  paksa
+0 0 0    0      0 
+0 0 1    0      1  SALAH
+0 1 0    0      0 
+0 1 1    1      1 
+1 0 0    0      0 
+1 0 1    1      1 
+1 1 0    0      0 
+1 1 1    0      1  SALAH`,
+      catatan: `Dua baris jadi salah: 0 0 1 dan 1 1 1. Suku "c" ternyata mencakup **empat** baris, sedangkan dua suku aslinya hanya mencakup dua.
+
+Penggabungan satu posisi aman karena ab'c + abc = ac(b' + b) = ac. Yang hilang adalah b' + b, yang selalu 1. Untuk dua posisi, yang harus hilang adalah ab' + a'b, dan itu tidak selalu 1.`
+    },
+    {
+      petunjuk: 'Satu gerbang AND per suku yang isinya lebih dari satu peubah, satu OR untuk menggabung, satu NOT per tanda aksen.',
+      jawab: `Dengan gerbang yang boleh punya banyak masukan:
+
+| Bentuk | AND | OR | NOT | Total |
+|---|---|---|---|---|
+| a'bc + ab'c + abc' + abc | 4 | 1 | 3 | 8 |
+| bc + ac + ab | 3 | 1 | 0 | 4 |
+
+Kalau yang tersedia hanya gerbang dua masukan, hitungannya berubah:
+
+| Bentuk | AND | OR | NOT | Total |
+|---|---|---|---|---|
+| Awal | 8 | 3 | 3 | 14 |
+| Akhir | 3 | 2 | 0 | 5 |
+
+Satu AND tiga masukan butuh dua AND dua masukan, dan menggabungkan empat suku butuh tiga OR.
+
+Sebutkan jenis gerbangnya setiap kali melaporkan jumlah. Tanpa itu, angkanya tidak bisa dibandingkan.`
+    },
+    {
+      petunjuk: 'Tukar + dengan titik, tukar 0 dengan 1. Peubahnya jangan diubah.',
+      jawab: `| Hukum | Dualnya |
+|---|---|
+| a + 0 = a | a · 1 = a |
+| a + 1 = 1 | a · 0 = 0 |
+| a + a = a | a · a = a |
+| a + a' = 1 | a · a' = 0 |
+| a + ab = a | a(a + b) = a |
+| a(b + c) = ab + ac | a + bc = (a + b)(a + c) |
+
+Bukti untuk a(a + b) = a:
+
+| a | b | a + b | a(a + b) |
+|---|---|---|---|
+| 0 | 0 | 0 | 0 |
+| 0 | 1 | 1 | 0 |
+| 1 | 0 | 1 | 1 |
+| 1 | 1 | 1 | 1 |
+
+Kolom terakhir sama persis dengan kolom a di keempat baris.`
+    },
+    {
+      petunjuk: 'Ambil syarat "umur cukup dan punya kartu". Apa lawannya yang benar?',
+      jawab: `Syarat aslinya: boleh masuk kalau \`umur >= 17 and punya_kartu\`.`,
+      bahasa: 'python',
+      kode: `kasus = [(20, True), (20, False), (15, True), (15, False)]
+
+print("umur kartu   not(...)  de Morgan  naif")
+for umur, kartu in kasus:
+    asli = not (umur >= 17 and kartu)
+    morgan = umur < 17 or not kartu
+    naif = umur < 17 and not kartu
+    print(f"{umur}   {str(kartu):<6}  {str(asli):<8}  {str(morgan):<9}  {str(naif):<5}", "" if asli == naif else " BEDA")`,
+      keluaran: `umur kartu   not(...)  de Morgan  naif
+20   True    False     False      False 
+20   False   True      True       False  BEDA
+15   True    True      True       False  BEDA
+15   False   True      True       True`,
+      catatan: `Negasi naif membalik setiap bagian tetapi lupa mengganti \`and\` menjadi \`or\`. Akibatnya orang 20 tahun **tanpa kartu** tidak ditolak, begitu juga anak 15 tahun yang punya kartu.
+
+Ingat satu kalimat: untuk **gagal** memenuhi "A dan B", cukup salah satu yang gagal.`
+    },
+    {
+      petunjuk: 'Balik syaratnya supaya yang gagal keluar lebih dulu. Bandingkan kedua versi untuk semua gabungan masukan.',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+def lama(masuk, lunas, blokir):
+    if masuk:
+        if not blokir:
+            if lunas:
+                return "boleh unduh"
+            else:
+                return "ditolak"
+        else:
+            return "ditolak"
+    else:
+        return "ditolak"
+
+def baru(masuk, lunas, blokir):
+    if masuk and lunas and not blokir:
+        return "boleh unduh"
+    return "ditolak"
+
+semua = list(product((False, True), repeat=3))
+print("gabungan diperiksa:", len(semua))
+print("hasilnya sama     :", all(lama(*v) == baru(*v) for v in semua))
+print("yang boleh unduh  :", [v for v in semua if baru(*v) == "boleh unduh"])`,
+      keluaran: `gabungan diperiksa: 8
+hasilnya sama     : True
+yang boleh unduh  : [(True, True, False)]`,
+      catatan: `Tiga tingkat \`if\` menjadi satu syarat, karena ketiga cabang \`else\` memberi hasil yang sama.
+
+Ini hanya aman kalau semua cabang \`else\` memang sama. Kalau setiap cabang punya pesan sendiri, misalnya "belum masuk" dan "akun diblokir", menyatukannya akan menghapus keterangan yang dibutuhkan pengguna.`
+    }
   ]
 });
 
@@ -2586,6 +3003,218 @@ Papan tulis itu memoisasi. Dan selisihnya, pada Fibonacci ke-30, adalah 2,7 juta
     'Pasang pencacah pada Fibonacci rekursif, jalankan untuk n = 10 sampai 30, dan bandingkan pertumbuhannya dengan F(n) itu sendiri.',
     'Cari satu algoritme rekursif yang memoisasinya TIDAK menolong, lalu jelaskan kenapa dengan melihat tumpang tindih submasalahnya.',
     'Untuk lima bentuk rekurens di tabel, jelaskan mana yang membagi dan mana yang mengurangi ukuran masalahnya, beserta akibatnya pada kedalaman rekursi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk n = 40, tulis 40² + 40 + 41 dan cari faktor yang sama.',
+      bahasa: 'python',
+      kode: `def prima(x):
+    return x > 1 and all(x % d for d in range(2, int(x ** 0.5) + 1))
+
+gagal = [n for n in range(46) if not prima(n * n + n + 41)]
+print("tidak prima di n =", gagal)
+for n in gagal:
+    x = n * n + n + 41
+    d = next(d for d in range(2, x) if x % d == 0)
+    print(f"  n = {n}: {x} = {d} x {x // d}")`,
+      keluaran: `tidak prima di n = [40, 41, 44]
+  n = 40: 1681 = 41 x 41
+  n = 41: 1763 = 41 x 43
+  n = 44: 2021 = 43 x 47`,
+      catatan: `**n = 40**: 40² + 40 + 41 = 40(40 + 1) + 41 = 41(40 + 1) = 41 × 41.
+
+**n = 41**: 41² + 41 + 41 = 41(41 + 1 + 1) = 41 × 43.
+
+**n = 44**: 1.980 + 41 = 2.021 = 43 × 47. Yang ini tidak punya alasan sesederhana dua kasus di atas, tetapi tetap tidak prima.
+
+Secara umum, setiap n kelipatan 41 membuat ketiga sukunya habis dibagi 41. Jadi rumusnya gagal tak terhingga kali, walaupun 40 kasus pertama semuanya prima.`
+    },
+    {
+      petunjuk: 'Bilangan ganjil ke-(n+1) adalah 2n + 1. Tambahkan ke n².',
+      jawab: `**Pernyataan P(n)**: 1 + 3 + 5 + … + (2n − 1) = n².
+
+**Basis, n = 1.** Ruas kiri 1, ruas kanan 1² = 1. Benar.
+
+**Langkah induktif.** Andaikan P(n) benar untuk suatu n ≥ 1. Kita tunjukkan P(n + 1).
+
+Bilangan ganjil berikutnya adalah 2(n + 1) − 1 = 2n + 1. Maka:
+
+1 + 3 + … + (2n − 1) + (2n + 1)
+
+- menurut pengandaian, bagian depannya n², sehingga menjadi n² + 2n + 1
+- dan n² + 2n + 1 = (n + 1)²
+
+Itu tepat P(n + 1). Karena basis dan langkahnya benar, P(n) berlaku untuk semua n ≥ 1.
+
+**Bayangannya**: persegi n × n diperbesar satu baris dan satu kolom. Yang ditambahkan adalah n + n + 1 = 2n + 1 kotak, yaitu bilangan ganjil berikutnya.`
+    },
+    {
+      petunjuk: 'Coba pernyataan "n = n + 1", atau "2n + 1 adalah bilangan genap".',
+      jawab: `**Pernyataan P(n)**: 2n + 1 adalah bilangan genap.
+
+**Langkah induktifnya benar.** Andaikan 2n + 1 genap. Maka 2(n + 1) + 1 = (2n + 1) + 2. Bilangan genap ditambah 2 tetap genap. Jadi P(n) memang mengakibatkan P(n + 1).
+
+**Basisnya gagal.** Untuk n = 0, 2 × 0 + 1 = 1, dan 1 ganjil. Untuk n = 1 hasilnya 3, juga ganjil. Tidak ada satu pun n yang bisa menjadi titik awal.
+
+Kenyataannya P(n) salah untuk **semua** n. Ini seperti barisan domino yang jaraknya sempurna, tetapi tidak ada yang pernah mendorong domino pertama.`
+    },
+    {
+      petunjuk: 'Hitung ruas kiri dengan perulangan dan ruas kanan dengan rumus. Sertakan satu rumus yang sengaja salah.',
+      bahasa: 'python',
+      kode: `rumus = {
+    "1+2+...+n = n(n+1)/2": (lambda k: k, lambda n: n * (n + 1) // 2),
+    "1+3+...+(2n-1) = n^2": (lambda k: 2 * k - 1, lambda n: n * n),
+    "1^2+...+n^2 = n(n+1)(2n+1)/6": (lambda k: k * k, lambda n: n * (n + 1) * (2 * n + 1) // 6),
+    "1^3+...+n^3 = (n(n+1)/2)^2": (lambda k: k ** 3, lambda n: (n * (n + 1) // 2) ** 2),
+    "SALAH TULIS: n(n-1)/2": (lambda k: k, lambda n: n * (n - 1) // 2),
+}
+for nama, (suku, tutup) in rumus.items():
+    jumlah, gagal = 0, None
+    for n in range(1, 201):
+        jumlah += suku(n)
+        if jumlah != tutup(n):
+            gagal = n
+            break
+    print(f"{nama:<30}", "cocok untuk n = 1..200" if gagal is None else f"GAGAL di n = {gagal}")`,
+      keluaran: `1+2+...+n = n(n+1)/2           cocok untuk n = 1..200
+1+3+...+(2n-1) = n^2           cocok untuk n = 1..200
+1^2+...+n^2 = n(n+1)(2n+1)/6   cocok untuk n = 1..200
+1^3+...+n^3 = (n(n+1)/2)^2     cocok untuk n = 1..200
+SALAH TULIS: n(n-1)/2          GAGAL di n = 1`,
+      catatan: `**Bisa disimpulkan:** rumus yang gagal pasti salah. Satu contoh yang tidak cocok sudah cukup.
+
+**Tidak bisa disimpulkan:** rumus yang cocok 200 kali pasti benar untuk semua n. Rumus n² + n + 41 di soal nomor 1 cocok 40 kali lalu gagal.
+
+Jadi kode ini menangkap salah tulis, sedangkan induksi yang membuktikan.`
+    },
+    {
+      petunjuk: 'Jawab tiga pertanyaan: berapa kali memanggil dirinya, dengan ukuran berapa, dan apa kerja di luar panggilan itu.',
+      jawab: `Tiga fungsi yang sering kamu tulis sendiri:
+
+| Fungsi | Isi pokoknya | Rekurens |
+|---|---|---|
+| Faktorial | \`return n * f(n - 1)\` | T(n) = T(n − 1) + 1 |
+| Pencarian biner | memanggil salah satu paruh | T(n) = T(n/2) + 1 |
+| Merge sort | dua paruh, lalu digabung | T(n) = 2T(n/2) + n |
+
+Penyelesaiannya O(n), O(log n), dan O(n log n).
+
+Kesalahan yang sering terjadi ada pada **kerja di luar panggilan**. Di Python, \`f(daftar[1:])\` menyalin n − 1 unsur setiap kali. Rekurensnya bukan T(n − 1) + 1, melainkan T(n − 1) + n, sehingga hasilnya O(n²), padahal kodenya terlihat hanya memanggil sekali.`
+    },
+    {
+      petunjuk: 'Ganti T(n−1) dengan 2T(n−2) + 1, lalu ulangi. Perhatikan angka yang menumpuk di belakang.',
+      jawab: `**Membuka rekurensnya**, dari T(n) = 2T(n − 1) + 1 dan T(0) = 0:
+
+- T(n) = 2T(n − 1) + 1
+- T(n) = 4T(n − 2) + 2 + 1
+- T(n) = 8T(n − 3) + 4 + 2 + 1
+- setelah k kali: T(n) = 2^k T(n − k) + 2^(k−1) + … + 2 + 1
+
+Pilih k = n supaya sampai ke T(0) = 0. Yang tersisa 1 + 2 + 4 + … + 2^(n−1) = **2^n − 1**.
+
+**Membuktikannya dengan induksi.**
+
+Basis: T(0) = 0 dan 2⁰ − 1 = 0. Cocok.
+
+Langkah: andaikan T(n) = 2^n − 1. Maka T(n + 1) = 2T(n) + 1 = 2(2^n − 1) + 1 = 2^(n+1) − 2 + 1 = 2^(n+1) − 1. Itu tepat bentuk yang diminta.
+
+Membuka rekurens hanya memberi **dugaan** dari pola. Induksilah yang memastikan titik-titik "…" itu tidak menyembunyikan kesalahan.`
+    },
+    {
+      petunjuk: 'Persamaan karakteristiknya x² = 3x − 2. Cari kedua akarnya.',
+      jawab: `1. x² − 3x + 2 = 0, jadi (x − 1)(x − 2) = 0. Akarnya **1** dan **2**.
+2. Bentuk umumnya a(n) = A × 1^n + B × 2^n = A + B × 2^n.
+3. a(0) = 2 memberi A + B = 2. a(1) = 3 memberi A + 2B = 3.
+4. Kurangkan keduanya: B = 1, lalu A = 1.
+
+Jadi **a(n) = 2^n + 1**.`,
+      bahasa: 'python',
+      kode: `a = [2, 3]
+for n in range(2, 16):
+    a.append(3 * a[-1] - 2 * a[-2])
+print("iterasi :", a)
+print("rumus   :", [2 ** n + 1 for n in range(16)])
+print("cocok   :", a == [2 ** n + 1 for n in range(16)])`,
+      keluaran: `iterasi : [2, 3, 5, 9, 17, 33, 65, 129, 257, 513, 1025, 2049, 4097, 8193, 16385, 32769]
+rumus   : [2, 3, 5, 9, 17, 33, 65, 129, 257, 513, 1025, 2049, 4097, 8193, 16385, 32769]
+cocok   : True`,
+      catatan: 'Akar terbesarnya 2, jadi barisannya tumbuh seperti 2^n. Itu sudah terlihat di langkah pertama, sebelum A dan B dihitung.'
+    },
+    {
+      petunjuk: 'Bagi jumlah panggilannya dengan F(n). Apakah angkanya menuju nilai tertentu?',
+      bahasa: 'python',
+      kode: `def fib(n):
+    global panggilan
+    panggilan += 1
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print("  n       F(n)   panggilan   panggilan/F(n)")
+for n in (10, 15, 20, 25, 30):
+    panggilan = 0
+    f = fib(n)
+    print(f" {n:>2} {f:>10,} {panggilan:>11,}   {panggilan / f:.4f}")`,
+      keluaran: `  n       F(n)   panggilan   panggilan/F(n)
+ 10         55         177   3.2182
+ 15        610       1,973   3.2344
+ 20      6,765      21,891   3.2359
+ 25     75,025     242,785   3.2361
+ 30    832,040   2,692,537   3.2361`,
+      catatan: `Perbandingannya menetap di sekitar **3,236**, yaitu 2 × 1,618 (dua kali rasio emas). Jadi banyaknya panggilan tumbuh dengan laju yang **sama** seperti F(n).
+
+Rumus tepatnya: panggilan(n) = 2F(n + 1) − 1. Untuk n = 10: 2 × 89 − 1 = 177, sesuai dengan tabel.
+
+Sebabnya: setiap panggilan paling bawah hanya menyumbang 0 atau 1. Untuk mencapai jumlah 832.040, dibutuhkan paling sedikit 832.040 panggilan yang bernilai 1.`
+    },
+    {
+      petunjuk: 'Memoisasi berguna kalau pertanyaan yang sama muncul lagi. Cari yang setiap pertanyaannya baru.',
+      jawab: '**Merge sort.** Ia memecah larik menjadi paruh kiri dan paruh kanan. Keduanya tidak punya unsur yang sama, lalu dipecah lagi menjadi bagian yang juga terpisah.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+
+def catat_merge(a, b, log):
+    log[(a, b)] += 1
+    if b - a > 1:
+        m = (a + b) // 2
+        catat_merge(a, m, log)
+        catat_merge(m, b, log)
+
+def catat_fib(n, log):
+    log[n] += 1
+    if n > 1:
+        catat_fib(n - 1, log)
+        catat_fib(n - 2, log)
+
+for nama, f, arg in (("merge sort 16 unsur", catat_merge, (0, 16)), ("fibonacci 16", catat_fib, (16,))):
+    log = Counter()
+    f(*arg, log)
+    print(f"{nama:<20} panggilan {sum(log.values()):>5}, submasalah berbeda {len(log):>3}, paling sering diulang {max(log.values())} kali")`,
+      keluaran: `merge sort 16 unsur  panggilan    31, submasalah berbeda  31, paling sering diulang 1 kali
+fibonacci 16         panggilan  3193, submasalah berbeda  17, paling sering diulang 987 kali`,
+      catatan: `Di merge sort, ke-31 submasalahnya berbeda semua. Tabel ingatan hanya menambah memori dan tidak pernah terpakai.
+
+Di Fibonacci, ribuan panggilan hanya menanyakan 17 hal yang berbeda. Di situlah memoisasi menolong.
+
+Contoh lain yang sejenis: quicksort, telusur pohon biner, dan Menara Hanoi kalau yang diminta adalah daftar langkahnya.`
+    },
+    {
+      petunjuk: 'Lihat ukuran di dalam tanda kurung T: dibagi dua, atau dikurangi satu?',
+      jawab: `| Rekurens | Jenis | Kedalaman | Hasil |
+|---|---|---|---|
+| T(n) = T(n/2) + 1 | membagi | log₂ n | O(log n) |
+| T(n) = 2T(n/2) + n | membagi | log₂ n | O(n log n) |
+| T(n) = 2T(n/2) + 1 | membagi | log₂ n | O(n) |
+| T(n) = T(n − 1) + n | mengurangi | n | O(n²) |
+| T(n) = 2T(n − 1) + 1 | mengurangi | n | O(2^n) |
+
+Untuk n = 1.000.000, yang **membagi** hanya sedalam 20 tingkat. Yang **mengurangi** sedalam satu juta tingkat.
+
+Akibatnya ada dua:
+
+- **Tumpukan.** Python menghentikan rekursi pada sekitar 1.000 tingkat. Fungsi yang mengurangi satu akan gagal, sedangkan yang membagi dua aman.
+- **Waktu.** Dua panggilan per tingkat dengan 20 tingkat menghasilkan sekitar satu juta daun. Dua panggilan per tingkat dengan sejuta tingkat menghasilkan 2 pangkat sejuta.
+
+Baris ketiga dan kelima hampir sama bentuknya: dua panggilan ditambah satu. Yang membedakan O(n) dengan O(2^n) hanya n/2 dan n − 1.`
+    }
   ]
 });
 
@@ -3581,6 +4210,274 @@ Dan itu berarti keamanannya bisa berubah tanpa gemboknya berubah sedikit pun —
     'Jalankan uji Fermat pada seluruh bilangan komposit di bawah 3000 dan kumpulkan yang lolos, lalu bandingkan dengan daftar bilangan Carmichael.',
     'Bangun RSA dengan p dan q pilihanmu sendiri, sandikan lima pesan, dan buktikan semuanya kembali utuh.',
     'Ukur jumlah percobaan pembagian untuk memfaktorkan lima bilangan berukuran naik, lalu tunjukkan pertumbuhannya mengikuti akar dari n.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bandingkan hasil Python dengan C atau JavaScript. Lalu masukkan q dan r masing-masing ke a = bq + r.',
+      jawab: 'Python memberi **3**. C, Java, dan JavaScript memberi **−2**.',
+      bahasa: 'python',
+      kode: `import math
+
+a, b = -17, 5
+q, r = a // b, a % b
+print(f"Python         : q = {q}, r = {r}, b*q + r = {b * q + r}")
+q, r = int(a / b), int(math.fmod(a, b))       # cara C, Java, dan JavaScript
+print(f"cara C dan Java: q = {q}, r = {r}, b*q + r = {b * q + r}")`,
+      keluaran: `Python         : q = -4, r = 3, b*q + r = -17
+cara C dan Java: q = -3, r = -2, b*q + r = -17`,
+      catatan: `Keduanya memenuhi a = bq + r, jadi keduanya konsisten. Bedanya ada pada cara membulatkan q:
+
+- **Python** membulatkan ke bawah: −3,4 menjadi −4, sehingga sisanya 3.
+- **C dan Java** memotong ke arah nol: −3,4 menjadi −3, sehingga sisanya −2.
+
+Akibat praktisnya: \`daftar[i % n]\` aman untuk i negatif di Python, tetapi bisa memberi indeks negatif di C. Di bahasa itu tulis \`((i % n) + n) % n\`.`
+    },
+    {
+      petunjuk: 'Versi pertama mencoba semua pembagi dari yang terbesar. Versi kedua mengganti (a, b) dengan (b, a mod b).',
+      bahasa: 'python',
+      kode: `import math
+
+def fpb_coba(a, b):
+    langkah = 0
+    for d in range(min(a, b), 0, -1):
+        langkah += 1
+        if a % d == 0 and b % d == 0:
+            return d, langkah
+
+def fpb_euclid(a, b):
+    langkah = 0
+    while b:
+        a, b = b, a % b
+        langkah += 1
+    return a, langkah
+
+print("pasangan              FPB   mencoba   Euclid")
+for a, b in ((48, 18), (1071, 462), (99991, 65537), (1234567, 7654321)):
+    (g, n1), (h, n2) = fpb_coba(a, b), fpb_euclid(a, b)
+    assert g == h == math.gcd(a, b)
+    print(f"{a:>8}, {b:<10} {g:>5} {n1:>9,} {n2:>8}")`,
+      keluaran: `pasangan              FPB   mencoba   Euclid
+      48, 18             6        13        3
+    1071, 462           21       442        3
+   99991, 65537          1    65,537       14
+ 1234567, 7654321        1 1,234,567        9`,
+      catatan: `Bilangannya membesar puluhan ribu kali, sedangkan langkah Euclid hanya naik dari 3 menjadi belasan. Pasangan terbesar bahkan tidak butuh langkah terbanyak.
+
+Cara mencoba bergantung pada **nilai** bilangannya. Euclid bergantung pada **banyak digitnya**, karena sisa pembagian menyusut paling sedikit setengahnya setiap dua langkah.`
+    },
+    {
+      petunjuk: 'Barisan mana yang setiap sukunya sedekat mungkin dengan jumlah dua suku sebelumnya?',
+      bahasa: 'python',
+      kode: `def langkah(a, b):
+    n = 0
+    while b:
+        a, b = b, a % b
+        n += 1
+    return n
+
+fib = [1, 1]
+while fib[-1] + fib[-2] < 1_000_000:
+    fib.append(fib[-1] + fib[-2])
+a, b = fib[-1], fib[-2]
+print(f"FPB({a}, {b}) butuh {langkah(a, b)} langkah")
+
+terburuk = max((langkah(x, y), x, y) for x in range(2, 2001) for y in range(1, x))
+print(f"dicari satu per satu di bawah 2000: {terburuk[0]} langkah, pada ({terburuk[1]}, {terburuk[2]})")`,
+      keluaran: `FPB(832040, 514229) butuh 28 langkah
+dicari satu per satu di bawah 2000: 15 langkah, pada (1597, 987)`,
+      catatan: `Jawabannya **dua bilangan Fibonacci berurutan**: 832.040 dan 514.229.
+
+Euclid cepat kalau hasil baginya besar, karena sisanya langsung mengecil. Pada bilangan Fibonacci, hasil baginya selalu **1**. Contohnya 832.040 mod 514.229 = 317.811, yaitu bilangan Fibonacci sebelumnya. Setiap langkah hanya mundur satu suku.
+
+Pencarian menyeluruh di bawah 2000 juga menemukan pasangan Fibonacci: 1.597 dan 987. Dan bahkan untuk kasus terburuk enam angka, langkahnya belum sampai 30.`
+    },
+    {
+      petunjuk: 'Fungsinya mengembalikan (g, x, y). Dari hasil untuk (b, a mod b), susun hasil untuk (a, b).',
+      bahasa: 'python',
+      kode: `def euclid_luas(a, b):
+    if b == 0:
+        return a, 1, 0
+    g, x, y = euclid_luas(b, a % b)
+    return g, y, x - (a // b) * y
+
+for a, b in ((48, 18), (17, 3120), (101, 23), (270, 192), (35, 64)):
+    g, x, y = euclid_luas(a, b)
+    print(f"{a} x ({x}) + {b} x ({y}) = {a * x + b * y}   FPB = {g}   {'cocok' if a * x + b * y == g else 'SALAH'}")`,
+      keluaran: `48 x (-1) + 18 x (3) = 6   FPB = 6   cocok
+17 x (-367) + 3120 x (2) = 1   FPB = 1   cocok
+101 x (-5) + 23 x (22) = 1   FPB = 1   cocok
+270 x (5) + 192 x (-7) = 6   FPB = 6   cocok
+35 x (11) + 64 x (-6) = 1   FPB = 1   cocok`,
+      catatan: `Dari mana baris terakhir fungsinya? Panggilan dalam menjamin b·x + (a mod b)·y = g. Ganti a mod b dengan a − (a // b)·b, lalu kumpulkan:
+
+g = a·y + b·(x − (a // b)·y)
+
+Jadi pengali barunya adalah y dan x − (a // b)·y.
+
+Pasangan kedua yang dipakai RSA. Karena 17 × (−367) + 3120 × 2 = 1, invers 17 modulo 3120 adalah −367, atau 2753 setelah ditambah 3120.`
+    },
+    {
+      petunjuk: 'Hitung FPB(a, 15) untuk setiap a. Yang bernilai 1 punya invers.',
+      bahasa: 'python',
+      kode: `import math
+
+for a in range(1, 15):
+    g = math.gcd(a, 15)
+    print(f"{a:>2}  FPB {g:<2} ", f"invers {pow(a, -1, 15)}" if g == 1 else "tidak punya invers")`,
+      keluaran: ` 1  FPB 1   invers 1
+ 2  FPB 1   invers 8
+ 3  FPB 3   tidak punya invers
+ 4  FPB 1   invers 4
+ 5  FPB 5   tidak punya invers
+ 6  FPB 3   tidak punya invers
+ 7  FPB 1   invers 13
+ 8  FPB 1   invers 2
+ 9  FPB 3   tidak punya invers
+10  FPB 5   tidak punya invers
+11  FPB 1   invers 11
+12  FPB 3   tidak punya invers
+13  FPB 1   invers 7
+14  FPB 1   invers 14`,
+      catatan: `Yang punya invers: **1, 2, 4, 7, 8, 11, 13, 14**. Ada delapan.
+
+Polanya: a punya invers kalau FPB(a, 15) = 1, yaitu kalau a tidak habis dibagi 3 maupun 5.
+
+Alasannya: kalau a = 6, maka 6 × x selalu kelipatan 3. Dikurangi kelipatan 15, hasilnya tetap kelipatan 3. Jadi tidak mungkin sampai ke 1.
+
+Banyaknya bisa dihitung langsung: φ(15) = (3 − 1)(5 − 1) = 8.`
+    },
+    {
+      petunjuk: 'Mulai dari 0, tambah terus, dan ambil sisa bagi 12. Catat kapan kamu kembali ke 0.',
+      bahasa: 'python',
+      kode: `import math
+
+for lompat in (5, 4, 8, 7):
+    jalan, x = [0], lompat % 12
+    while x:
+        jalan.append(x)
+        x = (x + lompat) % 12
+    print(f"langkah {lompat} (FPB {math.gcd(lompat, 12)}): {len(jalan):>2} angka  {jalan}")`,
+      keluaran: `langkah 5 (FPB 1): 12 angka  [0, 5, 10, 3, 8, 1, 6, 11, 4, 9, 2, 7]
+langkah 4 (FPB 4):  3 angka  [0, 4, 8]
+langkah 8 (FPB 4):  3 angka  [0, 8, 4]
+langkah 7 (FPB 1): 12 angka  [0, 7, 2, 9, 4, 11, 6, 1, 8, 3, 10, 5]`,
+      catatan: `Langkah 5 mengunjungi ke-12 angka. Langkah 4 hanya bolak-balik di 0, 4, dan 8.
+
+Penyebabnya FPB. Kelipatan 4 dikurangi kelipatan 12 selalu kelipatan 4, jadi angka lain tidak akan pernah tersentuh. Banyaknya angka yang dikunjungi adalah **12 / FPB(langkah, 12)**.
+
+Dipakai di tabel hash: ukuran lompatan harus relatif prima dengan ukuran tabel, supaya semua slot bisa dicapai.`
+    },
+    {
+      petunjuk: 'Baca eksponennya bit demi bit. Setiap bit butuh satu pengkuadratan, dan bit 1 butuh satu perkalian lagi.',
+      bahasa: 'python',
+      kode: `def pangkat(a, e, m):
+    hasil, kali = 1, 0
+    a %= m
+    while e:
+        if e & 1:
+            hasil = hasil * a % m
+            kali += 1
+        e >>= 1
+        if e:
+            a = a * a % m
+            kali += 1
+    return hasil, kali
+
+print("eksponen         bit  bit 1  perkalian")
+for e in (10, 1000, 65537, 10 ** 9, 2 ** 64 - 1):
+    h, k = pangkat(7, e, 1_000_003)
+    assert h == pow(7, e, 1_000_003)
+    print(f"{e:<20} {e.bit_length():>2} {bin(e).count('1'):>5} {k:>8}")`,
+      keluaran: `eksponen         bit  bit 1  perkalian
+10                    4     2        5
+1000                 10     6       15
+65537                17     2       18
+1000000000           30    13       42
+18446744073709551615 64    64      127`,
+      catatan: `Banyaknya perkalian = (bit − 1) + (jumlah bit 1). Jadi paling banyak **dua kali** jumlah bitnya.
+
+Untuk pangkat satu miliar, cara biasa butuh hampir satu miliar perkalian. Cara ini butuh 42.
+
+Lihat 65537: hanya punya dua bit bernilai 1, sehingga perkaliannya cuma 18. Itu alasan bilangan ini hampir selalu dipilih sebagai kunci publik RSA.`
+    },
+    {
+      petunjuk: 'Carmichael lolos untuk semua basis yang relatif prima. Lolos basis 2 saja belum cukup.',
+      bahasa: 'python',
+      kode: `import math
+
+def prima(n):
+    return n > 1 and all(n % d for d in range(2, int(n ** 0.5) + 1))
+
+lolos = [n for n in range(4, 3000) if not prima(n) and pow(2, n - 1, n) == 1]
+carmichael = [n for n in lolos if all(pow(a, n - 1, n) == 1 for a in range(2, n) if math.gcd(a, n) == 1)]
+print("komposit yang lolos basis 2:", lolos)
+print("di antaranya Carmichael    :", carmichael)
+print("341 dengan basis 3         :", pow(3, 340, 341))`,
+      keluaran: `komposit yang lolos basis 2: [341, 561, 645, 1105, 1387, 1729, 1905, 2047, 2465, 2701, 2821]
+di antaranya Carmichael    : [561, 1105, 1729, 2465, 2821]
+341 dengan basis 3         : 56`,
+      catatan: `Ada sebelas komposit di bawah 3000 yang menipu basis 2, dan lima di antaranya bilangan Carmichael.
+
+Yang bukan Carmichael bisa ditangkap dengan mengganti basis. 341 lolos basis 2, tetapi basis 3 memberi 56, bukan 1. Ketahuan bukan prima.
+
+Bilangan **Carmichael** tidak bisa ditangkap begitu. Karena itu uji yang dipakai sungguhan adalah Miller-Rabin, yang memeriksa akar dari 1 dan bukan hanya hasil akhirnya.`
+    },
+    {
+      petunjuk: 'Urutannya: n = pq, φ = (p−1)(q−1), pilih e yang relatif prima dengan φ, lalu d invers dari e.',
+      bahasa: 'python',
+      kode: `import math
+
+p, q = 101, 113
+n, phi = p * q, (p - 1) * (q - 1)
+e = next(e for e in range(3, phi, 2) if math.gcd(e, phi) == 1)
+d = pow(e, -1, phi)
+print(f"n = {n}, phi = {phi}, e = {e}, d = {d}, e*d mod phi = {e * d % phi}")
+
+for pesan in (0, 7, 65, 2026, 11412):
+    sandi = pow(pesan, e, n)
+    balik = pow(sandi, d, n)
+    print(f"  {pesan:>5} disandi {sandi:>5} dibuka {balik:>5}  {'utuh' if balik == pesan else 'RUSAK'}")
+print("semua pesan 0 sampai n-1 utuh:", all(pow(pow(m, e, n), d, n) == m for m in range(n)))`,
+      keluaran: `n = 11413, phi = 11200, e = 3, d = 7467, e*d mod phi = 1
+      0 disandi     0 dibuka     0  utuh
+      7 disandi   343 dibuka     7  utuh
+     65 disandi   713 dibuka    65  utuh
+   2026 disandi  2539 dibuka  2026  utuh
+  11412 disandi 11412 dibuka 11412  utuh
+semua pesan 0 sampai n-1 utuh: True`,
+      catatan: `Pesan harus **lebih kecil dari n**. Pesan 11.413 akan kembali sebagai 0, karena semuanya dihitung modulo n.
+
+Lihat pesan 7: sandinya 343, yaitu 7³. Karena e hanya 3 dan pesannya kecil, hasilnya tidak pernah melewati n. Siapa pun bisa membukanya dengan akar pangkat tiga, tanpa kunci. Pesan 0 malah tidak berubah sama sekali.
+
+Karena itu RSA sungguhan selalu menambahkan isian acak (padding) sebelum menyandikan. Contoh ini untuk belajar, bukan untuk melindungi data.`
+    },
+    {
+      petunjuk: 'Pilih n hasil kali dua prima yang hampir sama besar. Itu kasus terberat untuk pembagian coba-coba.',
+      bahasa: 'python',
+      kode: `import math
+
+def faktor(n):
+    percobaan = 0
+    for d in range(2, math.isqrt(n) + 1):
+        percobaan += 1
+        if n % d == 0:
+            return d, n // d, percobaan
+
+print("            n   faktor            percobaan   akar n   percobaan/akar")
+for p, q in ((11, 13), (101, 103), (1009, 1013), (10007, 10009), (100003, 100019)):
+    n = p * q
+    a, b, k = faktor(n)
+    print(f"{n:>13}   {str(a) + ' x ' + str(b):<16} {k:>10,} {math.isqrt(n):>8,}   {k / math.isqrt(n):.3f}")`,
+      keluaran: `            n   faktor            percobaan   akar n   percobaan/akar
+          143   11 x 13                  10       11   0.909
+        10403   101 x 103               100      101   0.990
+      1022117   1009 x 1013           1,008    1,010   0.998
+    100160063   10007 x 10009        10,006   10,007   1.000
+  10002200057   100003 x 100019     100,002  100,010   1.000`,
+      catatan: `Setiap baris membuat n sekitar 100 kali lebih besar, dan percobaannya naik sekitar **10 kali**. Itu ciri pertumbuhan akar n.
+
+Akar n terdengar ringan, tetapi ukurlah dengan banyak digit. Menambah **dua digit** pada n mengalikan pekerjaannya sepuluh kali. Kunci RSA 2048 bit punya 617 digit, sehingga akarnya sekitar 10³⁰⁸. Tidak ada komputer yang sanggup dengan cara ini.`
+    }
   ]
 });
 
@@ -4710,6 +5607,219 @@ Itu sebabnya bab ini berisi banyak **syarat yang bisa diperiksa** dan sedikit pe
     'Uji batas e <= 3v - 6 pada lima graf, lalu jelaskan kenapa lolos batas tidak membuktikan planaritas.',
     'Warnai satu graf dengan tiga urutan simpul berbeda, dan catat jumlah warna yang dihasilkan masing-masing.',
     'Bangun graf mahkota dengan enam pasang simpul, lalu tunjukkan urutan yang membuat pewarnaan rakus memakai enam warna padahal dua sudah cukup.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis dua kalimat: "simpulnya adalah …" dan "dua simpul bersisi kalau …".',
+      jawab: `Contoh: **jadwal ujian**.
+
+- **Simpul**: setiap mata kuliah yang diujikan.
+- **Sisi**: ada di antara dua mata kuliah kalau paling sedikit satu mahasiswa mengambil keduanya.
+- **Arah dan bobot**: tidak ada. "Bentrok" berlaku dua arah.
+
+| Mata kuliah | Bentrok dengan |
+|---|---|
+| Basis Data (BD) | SO, Jarkom, RPL |
+| Sistem Operasi (SO) | BD, Jarkom |
+| Jaringan (Jarkom) | BD, SO, RPL |
+| RPL | BD, Jarkom, Statistika |
+| Statistika | RPL |
+
+Definisi sisinya menentukan segalanya. Kalau sisinya berarti "diajar di ruang yang sama", grafnya berbeda dan pertanyaannya juga berbeda.
+
+Pertanyaan yang sekarang bisa dijawab: berapa paling sedikit sesi ujian yang dibutuhkan? Itu persoalan **pewarnaan graf**.`
+    },
+    {
+      petunjuk: 'Jumlahkan semua derajat, lalu bandingkan dengan dua kali jumlah sisi.',
+      jawab: `Dari graf jadwal ujian: derajat BD 3, SO 2, Jarkom 3, RPL 3, Statistika 1. Jumlahnya **12**.
+
+Sisinya: BD-SO, BD-Jarkom, BD-RPL, SO-Jarkom, Jarkom-RPL, RPL-Statistika. Ada **6**, dan 2 × 6 = 12. Cocok.
+
+**Yang bisa ditangkap:** sisi yang hanya tercatat di satu sisi. Misalnya BD mencatat bentrok dengan SO, tetapi SO lupa mencatat BD. Jumlah derajatnya menjadi 11, dan jumlah ganjil tidak mungkin terjadi.
+
+**Yang tidak bisa ditangkap:** sisi yang salah tujuan tetapi tercatat di kedua sisi, sisi yang terlupa sama sekali, atau dua kesalahan yang saling menutupi. Cocok berarti "tidak ada tanda salah", bukan "pasti benar".`
+    },
+    {
+      petunjuk: 'Tujuh simpul punya berapa pasangan? Setiap pasangan bersisi atau tidak.',
+      jawab: `1. Banyaknya pasangan simpul: C(7,2) = 7 × 6 / 2 = **21**.
+2. Setiap pasangan punya dua kemungkinan: ada sisi atau tidak ada.
+3. Jadi banyaknya graf 2²¹ = **2.097.152**.
+
+Itu baru tujuh simpul. Dengan 20 simpul, pasangannya 190 dan banyaknya graf 2¹⁹⁰, yaitu bilangan dengan 58 digit.
+
+**Akibatnya:** memeriksa semua graf hanya mungkin untuk ukuran sangat kecil. Persoalan graf harus diselesaikan dengan memakai **sifatnya**. Sirkuit Euler, misalnya, cukup diperiksa dari derajat setiap simpul, tanpa mencoba satu rute pun.
+
+Angka tadi menghitung graf **berlabel**. Kalau graf yang bentuknya sama dianggap satu, untuk tujuh simpul hanya ada 1.044.`
+    },
+    {
+      petunjuk: 'Matriks butuh v² sel. Daftar butuh satu catatan per simpul dan dua per sisi.',
+      jawab: `Untuk graf jadwal ujian dengan 5 simpul dan 6 sisi:
+
+- **Matriks**: 5 × 5 = 25 sel
+- **Daftar ketetanggaan**: 5 + 2 × 6 = 17 catatan
+
+Pada ukuran ini keduanya sama saja. Bedanya baru terasa kalau grafnya besar:
+
+| Graf | Simpul | Sisi | Matriks | Daftar |
+|---|---|---|---|---|
+| Jadwal ujian | 5 | 6 | 25 | 17 |
+| Pertemanan | 10.000 | 100.000 | 100.000.000 | 210.000 |
+
+**Pilihan untuk jadwal ujian: daftar ketetanggaan**, karena yang paling sering ditanyakan adalah "mata kuliah ini bentrok dengan apa saja?".
+
+Pilih matriks kalau grafnya hampir penuh, atau kalau yang paling sering ditanyakan adalah "apakah A dan B bertetangga?". Pertanyaan itu dijawab dalam satu langkah.`
+    },
+    {
+      petunjuk: 'Coba enam simpul yang semuanya berderajat 2.',
+      jawab: `- **Graf 1**: satu siklus enam simpul, A-B-C-D-E-F-A.
+- **Graf 2**: dua segitiga terpisah, A-B-C-A dan D-E-F-D.
+
+Keduanya punya 6 simpul, 6 sisi, dan barisan derajat (2, 2, 2, 2, 2, 2).`,
+      bahasa: 'python',
+      kode: `def tetangga(sisi):
+    t = {}
+    for a, b in sisi:
+        t.setdefault(a, set()).add(b)
+        t.setdefault(b, set()).add(a)
+    return t
+
+def terjangkau(t, awal):
+    lihat, antre = {awal}, [awal]
+    while antre:
+        for y in t[antre.pop()] - lihat:
+            lihat.add(y)
+            antre.append(y)
+    return len(lihat)
+
+for nama, sisi in (("siklus 6", ["AB", "BC", "CD", "DE", "EF", "FA"]),
+                   ("dua segitiga", ["AB", "BC", "CA", "DE", "EF", "FD"])):
+    t = tetangga(sisi)
+    segitiga = any(t[a] & t[b] for a, b in sisi)      # dua ujung sisi punya tetangga bersama
+    print(f"{nama:<13} derajat {sorted(map(len, t.values()))}  terjangkau dari A: {terjangkau(t, 'A')}  punya segitiga: {segitiga}")`,
+      keluaran: `siklus 6      derajat [2, 2, 2, 2, 2, 2]  terjangkau dari A: 6  punya segitiga: False
+dua segitiga  derajat [2, 2, 2, 2, 2, 2]  terjangkau dari A: 3  punya segitiga: True`,
+      catatan: `Sifat yang membedakan: graf 1 **terhubung**, graf 2 tidak. Isomorfisme mempertahankan keterhubungan, jadi keduanya tidak mungkin sama.
+
+Barisan derajat yang **berbeda** membuktikan dua graf tidak isomorfik. Barisan yang **sama** tidak membuktikan apa pun.`
+    },
+    {
+      petunjuk: 'Ada empat daratan dan tujuh jembatan. Sirkuit Euler menuntut semua derajat genap.',
+      jawab: `Sebut pulau di tengah A, kedua tepi sungai B dan C, serta daratan timur D. Jembatannya: A-B dua buah, A-C dua buah, lalu A-D, B-D, dan C-D masing-masing satu.
+
+| Daratan | Derajat |
+|---|---|
+| A | 5 |
+| B | 3 |
+| C | 3 |
+| D | 3 |
+
+Jumlahnya 14 = 2 × 7. Keempatnya **ganjil**, jadi tidak ada sirkuit maupun jalur Euler.
+
+Satu jembatan baru mengubah derajat dua daratan sekaligus. Karena ada empat yang ganjil, dibutuhkan **dua jembatan** yang memasangkan keempatnya, misalnya **A-B dan C-D**. Setelah itu derajatnya A 6, B 4, C 4, D 4, semuanya genap.
+
+Kalau yang ditambahkan hanya satu, misalnya A-B, tersisa C dan D yang ganjil. Jalur Euler sudah ada, tetapi harus mulai di C dan berakhir di D. Itu belum sirkuit.`
+    },
+    {
+      petunjuk: 'Tetapkan simpul pertama supaya putaran yang sama tidak dihitung enam kali.',
+      bahasa: 'python',
+      kode: `import math
+from itertools import permutations
+
+sisi = {frozenset(s) for s in ("AB", "BC", "CD", "DE", "EF", "FA", "AD", "BE")}
+dicoba, ketemu = 0, []
+for urut in permutations("BCDEF"):
+    dicoba += 1
+    jalan = ("A",) + urut + ("A",)
+    if all(frozenset(p) in sisi for p in zip(jalan, jalan[1:])):
+        ketemu.append("".join(jalan))
+print("permutasi dicoba:", dicoba)
+print("sirkuit ketemu  :", ketemu)
+print(f"untuk 20 simpul : 19! = {math.factorial(19):,}")
+print(f"pada satu miliar per detik: {math.factorial(19) / 1e9 / 86400 / 365:.1f} tahun")`,
+      keluaran: `permutasi dicoba: 120
+sirkuit ketemu  : ['ABCDEFA', 'ADCBEFA', 'AFEBCDA', 'AFEDCBA']
+untuk 20 simpul : 19! = 121,645,100,408,832,000
+pada satu miliar per detik: 3.9 tahun`,
+      catatan: `Setiap sirkuit muncul **dua kali**, sekali untuk setiap arah putar.
+
+Dengan simpul pertama ditetapkan, yang dicoba 5! = 120, bukan 6! = 720. Untuk 20 simpul butuh hampir empat tahun, dan menambah satu simpul lagi menjadikannya 77 tahun.
+
+Bandingkan dengan sirkuit **Euler**: cukup memeriksa derajat setiap simpul, 20 pemeriksaan. Dua pertanyaan yang terdengar mirip bisa sangat berbeda beratnya.`
+    },
+    {
+      petunjuk: 'Sertakan K5 dan K3,3 di antara kelimanya.',
+      bahasa: 'python',
+      kode: `graf = [("segitiga", 3, 3, True), ("K4", 4, 6, True), ("kubus", 8, 12, True), ("K5", 5, 10, False), ("K3,3", 6, 9, False)]
+print("graf        v   e  3v-6  lolos batas  sebenarnya planar")
+for nama, v, e, planar in graf:
+    batas = 3 * v - 6
+    print(f"{nama:<10} {v:>2} {e:>3} {batas:>4}   {'ya' if e <= batas else 'TIDAK':<11}  {'ya' if planar else 'TIDAK'}")`,
+      keluaran: `graf        v   e  3v-6  lolos batas  sebenarnya planar
+segitiga    3   3    3   ya           ya
+K4          4   6    6   ya           ya
+kubus       8  12   18   ya           ya
+K5          5  10    9   TIDAK        TIDAK
+K3,3        6   9   12   ya           TIDAK`,
+      catatan: `K5 tertolak: 10 sisi melewati batas 9.
+
+**K3,3 lolos batas tetapi tidak planar.** Itu contoh yang membantah "lolos berarti planar".
+
+Penjelasannya: batas 3v − 6 berasal dari anggapan bahwa setiap daerah dibatasi paling sedikit 3 sisi. Itu **akibat** dari planaritas, bukan syarat yang membentuknya. Di K3,3 tidak ada segitiga, sehingga setiap daerah butuh paling sedikit 4 sisi. Batasnya mengetat menjadi 2v − 4 = 8, dan 9 sisi melewatinya.`
+    },
+    {
+      petunjuk: 'Pakai graf jadwal ujian, ditambah empat mata kuliah lain. Beri warna terkecil yang belum dipakai tetangganya.',
+      bahasa: 'python',
+      kode: `T = {"BD": ["SO", "JK", "RPL"], "SO": ["BD", "JK"], "JK": ["BD", "SO", "RPL"], "RPL": ["BD", "JK", "ST"], "ST": ["RPL"],
+     "KWU": ["ETIKA"], "ETIKA": ["KWU", "AI"], "AI": ["ETIKA", "WEB"], "WEB": ["AI"]}
+
+def warnai(urut):
+    w = {}
+    for s in urut:
+        dipakai = {w[t] for t in T[s] if t in w}
+        w[s] = next(k for k in range(1, len(T) + 1) if k not in dipakai)
+    assert all(w[a] != w[b] for a in T for b in T[a])
+    return w
+
+for nama, urut in (("sesuai abjad", sorted(T)),
+                   ("derajat terbesar dulu", sorted(T, key=lambda s: -len(T[s]))),
+                   ("ujung-ujung dulu", ["KWU", "WEB", "AI", "ETIKA", "ST", "SO", "RPL", "BD", "JK"])):
+    w = warnai(urut)
+    print(f"{nama:<22} {max(w.values())} warna  {w}")`,
+      keluaran: `sesuai abjad           3 warna  {'AI': 1, 'BD': 1, 'ETIKA': 2, 'JK': 2, 'KWU': 1, 'RPL': 3, 'SO': 3, 'ST': 1, 'WEB': 2}
+derajat terbesar dulu  3 warna  {'BD': 1, 'JK': 2, 'RPL': 3, 'SO': 3, 'ETIKA': 1, 'AI': 2, 'ST': 1, 'KWU': 2, 'WEB': 1}
+ujung-ujung dulu       4 warna  {'KWU': 1, 'WEB': 1, 'AI': 2, 'ETIKA': 3, 'ST': 1, 'SO': 1, 'RPL': 2, 'BD': 3, 'JK': 4}`,
+      catatan: `Setiap warna berarti satu sesi ujian. BD, SO, dan JK saling bentrok, jadi paling sedikit butuh **3** sesi.
+
+Urutan ketiga menghabiskan satu warna lebih banyak pada graf yang sama. SO dan RPL tidak bentrok, jadi keduanya boleh memakai warna yang sama. Tetapi ST sudah mengambil warna 1, sehingga RPL mendapat 2 sedangkan SO mendapat 1. BD harus menghindari keduanya dan mendapat 3, lalu JK terpaksa membuka warna 4.
+
+Kesimpulannya: hasil pewarnaan rakus adalah **batas atas**. Kalau kamu mendapat 4, jawaban terbaiknya mungkin lebih kecil.`
+    },
+    {
+      petunjuk: 'Urutannya a0, b0, a1, b1, dan seterusnya. ai bertetangga dengan bj kalau i berbeda dari j.',
+      bahasa: 'python',
+      kode: `N = 6
+tetangga = lambda p, q: p[0] != q[0] and p[1] != q[1]
+
+def rakus(urut):
+    w = {}
+    for s in urut:
+        dipakai = {w[t] for t in w if tetangga(s, t)}
+        w[s] = next(k for k in range(1, 2 * N + 1) if k not in dipakai)
+    return w
+
+A = [("a", i) for i in range(N)]
+B = [("b", i) for i in range(N)]
+baik, buruk = rakus(A + B), rakus([s for p in zip(A, B) for s in p])
+print("semua a, lalu semua b:", max(baik.values()), "warna")
+print("a0 b0 a1 b1 ...      :", max(buruk.values()), "warna")
+print("urutan buruk:", {h + str(i): k for (h, i), k in buruk.items()})`,
+      keluaran: `semua a, lalu semua b: 2 warna
+a0 b0 a1 b1 ...      : 6 warna
+urutan buruk: {'a0': 1, 'b0': 1, 'a1': 2, 'b1': 2, 'a2': 3, 'b2': 3, 'a3': 4, 'b3': 4, 'a4': 5, 'b4': 5, 'a5': 6, 'b5': 6}`,
+      catatan: `Begini kejadiannya. a0 dan b0 **tidak** bertetangga, jadi keduanya mendapat warna 1. Lalu a1 bertetangga dengan b0 dan b1 bertetangga dengan a0, sehingga keduanya naik ke warna 2. Pasangan berikutnya bertetangga dengan semua warna sebelumnya, dan begitu seterusnya sampai 6.
+
+Dengan n pasang simpul, urutan buruk ini memakai **n** warna, sedangkan yang dibutuhkan selalu 2. Jadi selisihnya bisa sebesar apa pun.`
+    }
   ]
 });
 
@@ -5708,6 +6818,243 @@ Dan cara paling mudah menjamin aturan itu: gambar pohon keputusan pendek-panjang
     'Jelaskan dengan argumen tukar kenapa sisi termurah yang menyambung dua kelompok pasti bisa masuk pohon rentang minimum.',
     'Susun kode Huffman untuk satu paragraf teks, lalu bandingkan jumlah bitnya dengan kode panjang tetap dan dengan entropinya.',
     'Sandikan teks itu dengan kode Huffman-mu lalu bongkar kembali, dan tunjukkan apa yang terjadi bila satu karakter ditaruh di simpul dalam.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pohon harus terhubung dan tidak punya siklus. Empat sisi saja belum tentu cukup.',
+      jawab: `Ketiganya punya simpul A, B, C, D, E dan empat sisi:
+
+| Graf | Sisi | Terhubung | Siklus | Pohon? |
+|---|---|---|---|---|
+| 1 | AB, BC, CD, DE | ya | tidak ada | **ya** |
+| 2 | AB, BC, CA, DE | tidak | A-B-C | bukan |
+| 3 | AB, BC, CD, DA | tidak, E sendirian | A-B-C-D | bukan |
+
+Graf 2 dan 3 kena masalah yang sama. Satu sisi terpakai untuk menutup siklus, sehingga tidak ada lagi sisi untuk menyambungkan bagian yang tersisa.
+
+Untuk 5 simpul, tepat 4 sisi **dan** terhubung sudah memastikan pohon. Salah satunya saja tidak cukup.`
+    },
+    {
+      petunjuk: 'Dengan empat simpul hanya ada dua bentuk pohon: bintang dan lintasan.',
+      jawab: `**Bintang**: satu simpul di tengah, tiga lainnya menempel. Yang menentukan hanya siapa pusatnya: **4** pohon.
+
+**Lintasan**: keempat simpul berjajar. Ada 4! = 24 urutan, tetapi A-B-C-D dan D-C-B-A adalah pohon yang sama. Jadi 24 / 2 = **12** pohon.
+
+Totalnya 4 + 12 = **16**, sama dengan rumus Cayley: 4^(4−2) = 4² = 16.
+
+Tidak ada bentuk ketiga. Pohon empat simpul punya 3 sisi, jadi jumlah derajatnya 6. Pembagian yang mungkin hanya (3, 1, 1, 1), yaitu bintang, dan (2, 2, 1, 1), yaitu lintasan.`
+    },
+    {
+      petunjuk: 'Pohon delapan simpul punya tujuh sisi. Dari berapa sisi yang mungkin?',
+      bahasa: 'python',
+      kode: `import math
+
+for n in (4, 6, 8, 10, 12):
+    pasangan = math.comb(n, 2)
+    pilihan = math.comb(pasangan, n - 1)
+    print(f"n = {n:>2}: C({pasangan}, {n - 1}) = {pilihan:>17,} pilihan, {n ** (n - 2):>14,} di antaranya pohon")`,
+      keluaran: `n =  4: C(6, 3) =                20 pilihan,             16 di antaranya pohon
+n =  6: C(15, 5) =             3,003 pilihan,          1,296 di antaranya pohon
+n =  8: C(28, 7) =         1,184,040 pilihan,        262,144 di antaranya pohon
+n = 10: C(45, 9) =       886,163,135 pilihan,    100,000,000 di antaranya pohon
+n = 12: C(66, 11) = 1,074,082,795,968 pilihan, 61,917,364,224 di antaranya pohon`,
+      catatan: `Untuk 8 simpul ada C(8,2) = 28 sisi yang mungkin, dan harus dipilih 7. Hasilnya **1.184.040** pilihan, dengan 262.144 di antaranya benar-benar pohon.
+
+Komputer masih sanggup mengerjakannya. Untuk 12 simpul jumlahnya sudah ratusan miliar.
+
+**Akibatnya:** mencari pohon rentang termurah dengan mencoba semua pohon tidak masuk akal, bahkan untuk belasan titik. Kruskal dan Prim menemukan jawaban yang sama tanpa memeriksa satu pohon pun secara utuh.`
+    },
+    {
+      petunjuk: 'Tingkat ke-k paling banyak punya 2^k simpul. Jumlahkan dari tingkat 0 sampai h.',
+      jawab: `**Langkah 1: tingkat k punya paling banyak 2^k simpul.** Dengan induksi:
+
+- Basis: tingkat 0 hanya berisi akar, dan 2⁰ = 1.
+- Langkah: andaikan tingkat k punya paling banyak 2^k simpul. Setiap simpul punya paling banyak 2 anak, jadi tingkat k + 1 punya paling banyak 2 × 2^k = 2^(k+1).
+
+**Langkah 2: jumlahkan semua tingkat.**
+
+S = 1 + 2 + 4 + … + 2^h
+
+Kalikan dengan 2: 2S = 2 + 4 + … + 2^h + 2^(h+1). Kurangkan S darinya, dan semua suku tengah habis:
+
+2S − S = 2^(h+1) − 1, sehingga **S = 2^(h+1) − 1**.
+
+**Contoh:** pohon setinggi 19 (dua puluh tingkat) bisa memuat 1.048.575 simpul. Karena itu mencari di antara satu juta data cukup sekitar 20 langkah, asalkan pohonnya seimbang.`
+    },
+    {
+      petunjuk: 'Urutkan sisi dari yang termurah. Tolak sisi yang kedua ujungnya sudah berada di kelompok yang sama.',
+      jawab: 'Data karangan: tujuh gedung dengan panjang kabel dalam meter.',
+      bahasa: 'python',
+      kode: `SISI = [("Rektorat", "Pustaka", 70), ("Pustaka", "Lab", 40), ("Rektorat", "Lab", 90), ("Lab", "Kantin", 55),
+        ("Pustaka", "Kantin", 65), ("Kantin", "Aula", 80), ("Lab", "Aula", 120), ("Aula", "Asrama", 110),
+        ("Kantin", "Masjid", 60), ("Masjid", "Asrama", 95), ("Aula", "Masjid", 75)]
+
+induk = {s: s for a, b, _ in SISI for s in (a, b)}
+def cari(x):
+    while induk[x] != x:
+        x = induk[x]
+    return x
+
+total = 0
+for a, b, m in sorted(SISI, key=lambda s: s[2]):
+    ra, rb = cari(a), cari(b)
+    if ra != rb:
+        induk[ra] = rb
+        total += m
+        print(f"{m:>4} m  {a}-{b}: AMBIL")
+    else:
+        print(f"{m:>4} m  {a}-{b}: tolak, sudah tersambung lewat jalur lain")
+print("total:", total, "m")`,
+      keluaran: `  40 m  Pustaka-Lab: AMBIL
+  55 m  Lab-Kantin: AMBIL
+  60 m  Kantin-Masjid: AMBIL
+  65 m  Pustaka-Kantin: tolak, sudah tersambung lewat jalur lain
+  70 m  Rektorat-Pustaka: AMBIL
+  75 m  Aula-Masjid: AMBIL
+  80 m  Kantin-Aula: tolak, sudah tersambung lewat jalur lain
+  90 m  Rektorat-Lab: tolak, sudah tersambung lewat jalur lain
+  95 m  Masjid-Asrama: AMBIL
+ 110 m  Aula-Asrama: tolak, sudah tersambung lewat jalur lain
+ 120 m  Lab-Aula: tolak, sudah tersambung lewat jalur lain
+total: 395 m`,
+      catatan: `Tujuh gedung butuh tepat enam kabel. Setelah sisi keenam diambil, sisanya pasti ditolak.
+
+"Sudah tersambung lewat jalur lain" adalah kata lain untuk "akan membentuk siklus". Memasang kabel itu menambah biaya tanpa menambah gedung yang tersambung.`
+    },
+    {
+      petunjuk: 'Setiap langkah, ambil sisi termurah yang keluar dari kelompok yang sudah terbentuk.',
+      bahasa: 'python',
+      kode: `import heapq
+
+SISI = [("Rektorat", "Pustaka", 70), ("Pustaka", "Lab", 40), ("Rektorat", "Lab", 90), ("Lab", "Kantin", 55),
+        ("Pustaka", "Kantin", 65), ("Kantin", "Aula", 80), ("Lab", "Aula", 120), ("Aula", "Asrama", 110),
+        ("Kantin", "Masjid", 60), ("Masjid", "Asrama", 95), ("Aula", "Masjid", 75)]
+G = {}
+for a, b, m in SISI:
+    G.setdefault(a, []).append((m, a, b))
+    G.setdefault(b, []).append((m, b, a))
+
+def prim(awal):
+    sudah, antre, pilih = {awal}, list(G[awal]), []
+    heapq.heapify(antre)
+    while antre:
+        m, a, b = heapq.heappop(antre)
+        if b not in sudah:
+            sudah.add(b)
+            pilih.append((m, a, b))
+            for s in G[b]:
+                heapq.heappush(antre, s)
+    return pilih
+
+hasil = {}
+for awal in ("Rektorat", "Asrama", "Kantin"):
+    p = prim(awal)
+    hasil[awal] = {frozenset((a, b)) for _, a, b in p}
+    print(f"dari {awal:<9} total {sum(m for m, _, _ in p)}, urutan bobot {[m for m, _, _ in p]}")
+print("himpunan sisinya sama:", len(set(map(frozenset, hasil.values()))) == 1)`,
+      keluaran: `dari Rektorat  total 395, urutan bobot [70, 40, 55, 60, 75, 95]
+dari Asrama    total 395, urutan bobot [95, 60, 55, 40, 70, 75]
+dari Kantin    total 395, urutan bobot [55, 40, 60, 70, 75, 95]
+himpunan sisinya sama: True`,
+      catatan: `Urutan pengambilannya berbeda, tetapi sisi yang terpilih persis sama, dan totalnya sama dengan Kruskal di soal sebelumnya.
+
+Itu terjadi karena semua bobotnya **berbeda**. Kalau ada bobot yang sama, himpunan sisinya boleh berbeda, sedangkan totalnya tetap sama.`
+    },
+    {
+      petunjuk: 'Segitiga dengan dua sisi yang sama mahal sudah cukup.',
+      jawab: `Tiga simpul A, B, C dengan bobot AB = 1, BC = 2, AC = 2.
+
+- **Pohon 1**: AB dan BC, total 1 + 2 = **3**
+- **Pohon 2**: AB dan AC, total 1 + 2 = **3**
+
+Pohon ketiga, BC dan AC, totalnya 4, jadi tidak minimum.
+
+AB selalu terpilih karena paling murah. Sesudah itu C harus disambungkan, dan dua jalurnya sama mahal. Kruskal akan mengambil yang lebih dulu muncul dalam urutan.
+
+Kalau semua bobotnya berbeda, pohon rentang minimumnya **tunggal**. Bobot seri membuka kemungkinan lebih dari satu, tetapi tidak menjaminnya.`
+    },
+    {
+      petunjuk: 'Andaikan pohon terbaiknya tidak memakai sisi itu. Tambahkan sisinya, lalu lihat apa yang terjadi.',
+      jawab: `Bagi semua simpul menjadi dua kelompok. Misalkan **e** adalah sisi termurah yang menyambung keduanya. Kita tunjukkan ada pohon rentang minimum yang memuat e.
+
+1. Ambil satu pohon rentang minimum T. Kalau T sudah memuat e, selesai.
+2. Kalau belum, tambahkan e ke T. Sekarang terbentuk **satu siklus**, karena kedua ujung e sebelumnya sudah tersambung lewat jalur lain di T.
+3. Siklus itu menyeberang antar-kelompok lewat e. Untuk kembali ke tempat semula, ia harus menyeberang lagi lewat sisi lain, sebut **f**.
+4. Buang f. Siklusnya putus dan semua simpul tetap tersambung, jadi hasilnya pohon rentang lagi.
+5. Bobot e paling besar sama dengan bobot f, karena e yang termurah. Jadi total yang baru **tidak lebih besar** dari T.
+
+T sudah minimum, sehingga pohon baru juga minimum, dan ia memuat e.
+
+Inilah alasan Kruskal dan Prim boleh rakus. Setiap kali mengambil sisi termurah antar-kelompok, tidak ada kemungkinan baik yang tertutup.`
+    },
+    {
+      petunjuk: 'Gabungkan dua simpul berfrekuensi terkecil sampai tersisa satu. Entropinya jumlah dari −p log2 p.',
+      bahasa: 'python',
+      kode: `import heapq, math
+from collections import Counter
+
+teks = "belajar sedikit setiap hari lebih baik daripada belajar banyak sehari lalu berhenti"
+f = Counter(teks)
+antre = [(n, i, {h: ""}) for i, (h, n) in enumerate(sorted(f.items()))]
+heapq.heapify(antre)
+nomor = len(antre)
+while len(antre) > 1:
+    n1, _, a = heapq.heappop(antre)
+    n2, _, b = heapq.heappop(antre)
+    gabung = {h: "0" + k for h, k in a.items()} | {h: "1" + k for h, k in b.items()}
+    heapq.heappush(antre, (n1 + n2, nomor, gabung))
+    nomor += 1
+kode = antre[0][2]
+
+n = len(teks)
+tetap = math.ceil(math.log2(len(f)))
+huffman = sum(f[h] * len(kode[h]) for h in f)
+entropi = -sum(c / n * math.log2(c / n) for c in f.values())
+print(f"{n} karakter, {len(f)} jenis")
+for h, c in f.most_common(4) + f.most_common()[-2:]:
+    print(f"  {h!r} muncul {c:>2} kali, panjang kode {len(kode[h])}")
+print(f"panjang tetap : {n * tetap} bit ({tetap} bit per karakter)")
+print(f"Huffman       : {huffman} bit ({huffman / n:.3f} bit per karakter)")
+print(f"entropi       : {entropi:.3f} bit per karakter")`,
+      keluaran: `83 karakter, 17 jenis
+  'a' muncul 14 kali, panjang kode 3
+  ' ' muncul 11 kali, panjang kode 3
+  'i' muncul  9 kali, panjang kode 3
+  'e' muncul  8 kali, panjang kode 3
+  'y' muncul  1 kali, panjang kode 6
+  'u' muncul  1 kali, panjang kode 6
+panjang tetap : 415 bit (5 bit per karakter)
+Huffman       : 312 bit (3.759 bit per karakter)
+entropi       : 3.730 bit per karakter`,
+      catatan: `Huffman selalu berada di antara entropi dan entropi + 1. Ia tidak bisa lebih kecil dari entropi, dan selisihnya muncul karena panjang kode harus bilangan bulat.
+
+Hitungan ini belum memasukkan **tabel kodenya**, yang juga harus dikirim. Untuk teks sependek ini, tabelnya bisa menghabiskan seluruh penghematan.`
+    },
+    {
+      petunjuk: 'Beri satu karakter kode yang menjadi awalan kode lain, lalu coba bongkar.',
+      bahasa: 'python',
+      kode: `def semua_bacaan(bit, kode, awal=""):
+    """Semua cara membaca deretan bit."""
+    if not bit:
+        return [awal]
+    return [h for huruf, k in kode.items() if bit.startswith(k)
+            for h in semua_bacaan(bit[len(k):], kode, awal + huruf)]
+
+daun = {"a": "0", "n": "10", "s": "110", "i": "111"}      # semua karakter di daun
+dalam = {"n": "0", "a": "1", "s": "10", "i": "11"}        # a berada di jalan menuju s dan i
+
+for nama, kode in (("semua di daun", daun), ("a di simpul dalam", dalam)):
+    bit = "".join(kode[h] for h in "nasi")
+    bacaan = semua_bacaan(bit, kode)
+    print(f"{nama:<18} nasi -> {bit:<9}  {len(bacaan)} cara dibaca: {bacaan}")`,
+      keluaran: `semua di daun      nasi -> 100110111  1 cara dibaca: ['nasi']
+a di simpul dalam  nasi -> 011011     6 cara dibaca: ['naanaa', 'naani', 'nasaa', 'nasi', 'ninaa', 'nini']`,
+      catatan: `Kode pertama selalu punya **satu** cara baca. Begitu potongan bitnya cocok dengan sebuah kode, karakternya pasti.
+
+Kode kedua memang lebih pendek, 6 bit dibanding 9. Tetapi "1" adalah awalan dari "10" dan "11". Setelah membaca 1, pembaca tidak tahu apakah itu "a" atau awal dari huruf lain. Deretan yang sama bisa dibaca dengan beberapa cara, dan tidak ada petunjuk mana yang dikirim.
+
+Karena itu Huffman hanya menaruh karakter di **daun**. Tidak ada karakter yang berada di jalan menuju karakter lain.`
+    }
   ]
 });
 
@@ -5929,6 +7276,68 @@ Kamu menggabungkan daftar hadir seminar dan lomba untuk memesan makan siang. Kal
     'Jabarkan (2x − 1)⁴ dengan teorema binomial.',
     'Buktikan: di antara 8 orang, ada dua yang lahir di hari yang sama dalam seminggu.',
     'Paling sedikit berapa orang yang dibutuhkan supaya pasti ada 5 orang dengan bulan lahir yang sama?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung dulu yang bisa paling sedikit satu bahasa. Yang bisa keduanya terhitung dua kali.',
+      jawab: `1. Bisa Python atau Java: 30 + 25 − 12 = **43**.
+2. Tidak bisa keduanya: 50 − 43 = **7 orang**.
+
+Kenapa dikurangi 12? Orang yang bisa dua-duanya masuk ke hitungan 30 dan juga ke hitungan 25. Mereka harus dikeluarkan sekali.
+
+Periksa dengan memecahnya: hanya Python 18, hanya Java 13, keduanya 12, tidak keduanya 7. Jumlahnya 18 + 13 + 12 + 7 = 50.`
+    },
+    {
+      petunjuk: 'Irisannya adalah kelipatan KPK dari 4 dan 6, bukan kelipatan 24.',
+      jawab: `- Habis dibagi 4: 1000 // 4 = 250
+- Habis dibagi 6: 1000 // 6 = 166
+- Habis dibagi keduanya: kelipatan KPK(4, 6) = **12**, jadi 1000 // 12 = 83
+
+Hasilnya 250 + 166 − 83 = **333**.`,
+      bahasa: 'python',
+      kode: `print(1000 // 4 + 1000 // 6 - 1000 // 12, sum(x % 4 == 0 or x % 6 == 0 for x in range(1, 1001)))
+print("kalau memakai 24:", 1000 // 4 + 1000 // 6 - 1000 // 24)`,
+      keluaran: `333 333
+kalau memakai 24: 375`,
+      catatan: 'Jebakannya ada di 4 × 6 = 24. Angka 12 habis dibagi 4 dan juga 6, padahal bukan kelipatan 24. Perkalian biasa hanya benar kalau kedua bilangannya relatif prima.'
+    },
+    {
+      petunjuk: 'Koefisiennya 1, 4, 6, 4, 1. Suku pertamanya 2x, suku keduanya −1.',
+      jawab: `| k | C(4,k) | (2x)^(4−k) | (−1)^k | Hasil |
+|---|---|---|---|---|
+| 0 | 1 | 16x⁴ | 1 | 16x⁴ |
+| 1 | 4 | 8x³ | −1 | −32x³ |
+| 2 | 6 | 4x² | 1 | 24x² |
+| 3 | 4 | 2x | −1 | −8x |
+| 4 | 1 | 1 | 1 | 1 |
+
+**(2x − 1)⁴ = 16x⁴ − 32x³ + 24x² − 8x + 1**
+
+Periksa dengan x = 1: ruas kiri (2 − 1)⁴ = 1. Ruas kanan 16 − 32 + 24 − 8 + 1 = 1. Cocok.
+
+Kesalahan yang paling sering: angka 2 lupa ikut dipangkatkan. (2x)⁴ adalah 16x⁴, bukan 2x⁴.`
+    },
+    {
+      petunjuk: 'Siapa merpatinya, dan apa sarangnya?',
+      jawab: `- **Merpati**: 8 orang
+- **Sarang**: 7 hari dalam seminggu
+
+Andaikan tidak ada dua orang yang lahir di hari yang sama. Maka setiap hari diisi paling banyak satu orang, sehingga jumlah orangnya paling banyak 7. Padahal ada 8. Pengandaiannya bertentangan dengan kenyataan, jadi **pasti ada** dua orang yang lahir di hari yang sama.
+
+Bukti ini tidak memberi tahu siapa orangnya atau hari apa. Ia hanya menjamin pasangan itu ada.
+
+Dengan 7 orang jaminannya hilang, karena mereka bisa saja lahir di tujuh hari yang berbeda.`
+    },
+    {
+      petunjuk: 'Bayangkan keadaan paling sial: setiap bulan sudah berisi 4 orang.',
+      jawab: `Sarangnya 12 bulan. Keadaan terburuk tanpa ada bulan yang berisi 5 orang: setiap bulan berisi tepat 4 orang, jadi 12 × 4 = 48 orang.
+
+Orang berikutnya pasti masuk ke salah satu bulan itu dan membuatnya berisi 5. Jadi jawabannya 48 + 1 = **49 orang**.
+
+Rumus umumnya: supaya pasti ada r benda di satu sarang dari m sarang, dibutuhkan m(r − 1) + 1 benda. Di sini 12 × 4 + 1 = 49.
+
+"Pasti" berbeda dari "mungkin". Dengan 20 orang pun bisa saja ada lima yang lahir di bulan yang sama, tetapi tidak ada jaminannya.`
+    }
   ]
 });
 
@@ -6163,5 +7572,121 @@ Kakek di atas ayah, ayah di atas anak. Kamu tidak perlu menarik garis dari kakek
     'Apakah `⊆` pada semua himpunan bagian {a, b} urutan total? Jelaskan.',
     'Berikan dua urutan total berbeda yang mematuhi: A sebelum C, B sebelum C, C sebelum D.',
     'Dengan fungsi pembangkit, berapa cara membayar 6 memakai koin 1, 2, dan 5 tanpa batas jumlah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pembagi 30: 1, 2, 3, 5, 6, 10, 15, 30. Tarik garis hanya kalau hasil baginya bilangan prima.',
+      bahasa: 'python',
+      kode: `P = [d for d in range(1, 31) if 30 % d == 0]
+langsung = [(a, b) for a in P for b in P if a < b and b % a == 0
+            and not any(b % c == 0 and c % a == 0 for c in P if a < c < b)]
+
+tinggi = {1: 0}
+for a, b in langsung:
+    tinggi[b] = tinggi[a] + 1
+for t in range(max(tinggi.values()), -1, -1):
+    isi = [d for d in P if tinggi[d] == t]
+    print(f"tingkat {t}: " + "   ".join(map(str, isi)).center(14))
+for a in P[:-1]:
+    print(f"  dari {a:>2} naik ke {[b for x, b in langsung if x == a]}")
+print("banyaknya garis:", len(langsung))`,
+      keluaran: `tingkat 3:       30      
+tingkat 2:  6   10   15  
+tingkat 1:   2   3   5   
+tingkat 0:       1       
+  dari  1 naik ke [2, 3, 5]
+  dari  2 naik ke [6, 10]
+  dari  3 naik ke [6, 15]
+  dari  5 naik ke [10, 15]
+  dari  6 naik ke [30]
+  dari 10 naik ke [30]
+  dari 15 naik ke [30]
+banyaknya garis: 12`,
+      catatan: `Garisnya ada **12**: tiga dari 1, enam dari tingkat 1 ke tingkat 2, dan tiga menuju 30.
+
+Garis 1 ke 6 **tidak** digambar, karena sudah terwakili lewat 2 atau 3.
+
+Bentuknya sama dengan kubus, yang juga punya 8 titik dan 12 rusuk. 30 = 2 × 3 × 5, jadi setiap pembagi ditentukan oleh tiga pilihan ya atau tidak: memakai 2, memakai 3, memakai 5.`
+    },
+    {
+      petunjuk: 'Maksimal: tidak ada unsur lain yang bisa dibaginya. Minimal: tidak ada unsur lain yang membaginya.',
+      jawab: `| Unsur | Membagi | Dibagi oleh |
+|---|---|---|
+| 2 | 4, 10, 12, 20 | tidak ada |
+| 4 | 12, 20 | 2 |
+| 5 | 10, 20, 25 | tidak ada |
+| 10 | 20 | 2, 5 |
+| 12 | tidak ada | 2, 4 |
+| 20 | tidak ada | 2, 4, 5, 10 |
+| 25 | tidak ada | 5 |
+
+- **Maksimal**: 12, 20, 25
+- **Minimal**: 2, 5
+
+Karena unsur maksimalnya tiga, tidak ada unsur **terbesar**. 25 lebih besar dari 20 sebagai angka, tetapi menurut relasi "habis membagi" keduanya tidak bisa dibandingkan.`
+    },
+    {
+      petunjuk: 'Urutan total menuntut setiap pasangan bisa dibandingkan. Coba {a} dan {b}.',
+      jawab: `**Bukan urutan total.** Himpunan bagiannya ada empat: ∅, {a}, {b}, dan {a, b}.
+
+Ambil {a} dan {b}. {a} bukan himpunan bagian dari {b}, dan {b} juga bukan himpunan bagian dari {a}. Keduanya **tidak bisa dibandingkan**.
+
+Relasinya tetap **urutan parsial**, karena ketiga syaratnya terpenuhi:
+
+- **Refleksif**: setiap himpunan adalah bagian dari dirinya.
+- **Antisimetris**: kalau A ⊆ B dan B ⊆ A, maka A = B.
+- **Transitif**: kalau A ⊆ B dan B ⊆ C, maka A ⊆ C.
+
+Kalau himpunannya cuma {a}, bagiannya ∅ dan {a}. Keduanya bisa dibandingkan, sehingga di situ relasinya total.`
+    },
+    {
+      petunjuk: 'A dan B tidak punya aturan satu sama lain, jadi keduanya boleh ditukar.',
+      jawab: `1. **A, B, C, D**
+2. **B, A, C, D**
+
+Keduanya mematuhi semua aturan: A sebelum C, B sebelum C, C sebelum D.
+
+Hanya ada dua ini. C harus menunggu A dan B, lalu D harus menunggu C, sehingga posisi ketiga dan keempat sudah pasti.
+
+Inilah **pengurutan topologis**. Contohnya: "beli bahan" dan "panaskan oven" boleh dikerjakan dalam urutan mana pun, tetapi keduanya harus selesai sebelum "panggang", dan "hias kue" paling akhir.`
+    },
+    {
+      petunjuk: 'Kalikan tiga deret: satu untuk setiap jenis koin. Cari koefisien x⁶.',
+      jawab: `Deret setiap koin:
+
+- koin 1: 1 + x + x² + x³ + …
+- koin 2: 1 + x² + x⁴ + x⁶ + …
+- koin 5: 1 + x⁵ + …
+
+Jawabannya koefisien x⁶ dari hasil kali ketiganya: **5 cara**.`,
+      bahasa: 'python',
+      kode: `def kali(p, q, batas):
+    r = [0] * (batas + 1)
+    for i, a in enumerate(p):
+        for j, b in enumerate(q):
+            if i + j <= batas:
+                r[i + j] += a * b
+    return r
+
+N = 6
+hasil = [1] + [0] * N
+for koin in (1, 2, 5):
+    hasil = kali(hasil, [1 if k % koin == 0 else 0 for k in range(N + 1)], N)
+    print(f"setelah koin {koin}: {hasil}")
+print("koefisien x^6 =", hasil[6])`,
+      keluaran: `setelah koin 1: [1, 1, 1, 1, 1, 1, 1]
+setelah koin 2: [1, 1, 2, 2, 3, 3, 4]
+setelah koin 5: [1, 1, 2, 2, 3, 4, 5]
+koefisien x^6 = 5`,
+      catatan: `Kelima caranya:
+
+- 5 + 1
+- 2 + 2 + 2
+- 2 + 2 + 1 + 1
+- 2 + 1 + 1 + 1 + 1
+- 1 + 1 + 1 + 1 + 1 + 1
+
+Setiap baris keluaran sama persis dengan isi tabel pemrograman dinamis untuk persoalan penukaran koin. Mengalikan deret dan mengisi tabel ternyata pekerjaan yang sama.`
+    }
   ]
 });

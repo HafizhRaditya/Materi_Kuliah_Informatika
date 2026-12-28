@@ -4,6 +4,8 @@
    dilewati.
    Program yang hasilnya memang berubah tiap dijalankan diberi field berubah:
    'urutan' (hanya urutan barisnya), atau regex untuk bagian yang berubah.
+   Semua kode berjalan di folder sementara, jadi berkas yang ditulisnya tidak
+   tertinggal di repo.
    Jalankan: node tools/uji-kunci.js */
 const fs = require('fs');
 const os = require('os');
@@ -27,7 +29,7 @@ function bentuk(teks, berubah) {
   return teks.trimEnd().replace(new RegExp(berubah, 'g'), '(berubah)');
 }
 
-const jalan = (cmd, arg) => new Promise(r => execFile(cmd, arg, { timeout: 60000, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
+const jalan = (cmd, arg) => new Promise(r => execFile(cmd, arg, { timeout: 60000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
   (e, out, err) => r({ gagal: e || err ? String(err || e.message) : '', out: out.replace(/\r/g, '').trimEnd() })));
 
 async function uji({ nama, k, berkas }) {
@@ -50,7 +52,7 @@ async function uji({ nama, k, berkas }) {
 (async function () {
   const salah = [];
   const antre = tugas.slice();
-  await Promise.all([1, 2, 3, 4].map(async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
+  await Promise.all(Array.from({ length: Math.max(2, os.cpus().length >> 1) }, async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   salah.forEach(s => console.log('! ' + s));
   console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, dan yang bertanda belum dijalankan).');

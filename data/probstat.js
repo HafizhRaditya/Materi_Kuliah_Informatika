@@ -555,6 +555,181 @@ Untuk pertanyaan **khas**, median.`,
     'Susun contoh paradoks Simpson sendiri dengan angka yang kamu tentukan, dan tunjukkan pembalikannya.',
     'Ambil satu berita yang menyebut rata-rata, lalu jelaskan apakah median akan menceritakan hal yang berbeda.',
     'Sebutkan satu keadaan di mana rata-rata justru lebih tepat daripada median, beserta alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pakai data yang punya nilai kembar dan satu orang yang jauh lebih berat.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+berat = [48, 52, 55, 55, 58, 60, 63, 67, 72, 95]
+print("rata-rata:", st.mean(berat))
+print("median   :", st.median(berat))
+print("modus    :", st.mode(berat))
+print("di bawah rata-rata:", sum(b < st.mean(berat) for b in berat), "dari", len(berat), "orang")`,
+      keluaran: `rata-rata: 62.5
+median   : 59.0
+modus    : 55
+di bawah rata-rata: 6 dari 10 orang`,
+      catatan: `Ketiganya menjawab pertanyaan yang berbeda:
+
+- **Rata-rata**: kalau berat totalnya dibagi rata, setiap orang mendapat berapa? Orang 95 kg ikut menariknya ke atas.
+- **Median**: siapa yang berdiri di tengah kalau diurutkan? Yang dilihat hanya urutannya.
+- **Modus**: berat mana yang paling sering muncul? Di sini 55, hanya karena ada dua orang.
+
+Kalau rata-rata lebih besar dari median, datanya biasanya punya ekor panjang di kanan.`
+    },
+    {
+      petunjuk: 'Tambahkan 150 kg, lalu hitung selisih masing-masing.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+berat = [48, 52, 55, 55, 58, 60, 63, 67, 72, 95]
+baru = berat + [150]
+for nama, f in (("rata-rata", st.mean), ("median", st.median)):
+    print(f"{nama:<10} {f(berat):.2f} menjadi {f(baru):.2f}, bergeser {f(baru) - f(berat):.2f}")
+baru[-1] = 1500
+print(f"kalau salah ketik 1500: rata-rata {st.mean(baru):.2f}, median {st.median(baru):.2f}")`,
+      keluaran: `rata-rata  62.50 menjadi 70.45, bergeser 7.95
+median     59.00 menjadi 60.00, bergeser 1.00
+kalau salah ketik 1500: rata-rata 193.18, median 60.00`,
+      catatan: `Rata-rata bergeser delapan kali lebih jauh daripada median.
+
+Baris terakhir memperlihatkan bedanya dengan jelas. Salah ketik satu angka nol membuat rata-ratanya hampir 200 kg, sedangkan mediannya tetap 60. Median tidak peduli **seberapa jauh** pencilannya, hanya peduli di sisi mana ia berada.`
+    },
+    {
+      petunjuk: 'Bayangkan dua kurir dengan waktu antar rata-rata 30 menit.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+A = [29, 30, 31, 30, 29, 31, 30, 30]
+B = [10, 55, 15, 50, 12, 48, 20, 30]
+for nama, d in (("Kurir A", A), ("Kurir B", B)):
+    print(f"{nama}: rata-rata {st.mean(d):.1f} menit, simpangan baku {st.stdev(d):.1f}, terlambat dari 35 menit: {sum(x > 35 for x in d)} dari {len(d)}")`,
+      keluaran: `Kurir A: rata-rata 30.0 menit, simpangan baku 0.8, terlambat dari 35 menit: 0 dari 8
+Kurir B: rata-rata 30.0 menit, simpangan baku 18.5, terlambat dari 35 menit: 3 dari 8`,
+      catatan: `Kalau kamu hanya melihat rata-rata, kedua kurir sama saja. Kalau kamu berjanji "sampai dalam 35 menit", kurir A selalu menepatinya, sedangkan kurir B gagal 3 dari 8 kali.
+
+Rata-rata dipakai untuk menghitung **total**, misalnya gaji per jam. Simpangan baku dipakai untuk membuat **janji**.`
+    },
+    {
+      petunjuk: 'Jumlahkan dulu selisihnya tanpa kuadrat. Berapa hasilnya?',
+      jawab: `Selisih terhadap rata-rata kalau dijumlahkan selalu **nol**, karena yang positif dan negatif saling menghapus. Jadi tandanya memang harus dibuang. Ada dua cara: nilai mutlak atau kuadrat.
+
+Kuadrat dipilih karena:
+
+- **Ragam bisa dijumlahkan.** Untuk dua peubah yang saling bebas, Var(X + Y) = Var(X) + Var(Y). Rata-rata nilai mutlak tidak punya sifat ini. Rumus galat baku σ/√n berasal dari sini.
+- **Cocok dengan rata-rata.** Nilai yang membuat jumlah kuadrat selisih paling kecil adalah rata-rata. Kalau yang dipakai nilai mutlak, jawabannya median.
+- **Mulus.** Kuadrat bisa diturunkan di semua titik, sedangkan nilai mutlak patah di nol.
+
+Ada harganya: selisih besar dihukum jauh lebih berat, sehingga satu pencilan bisa menguasai ragam. Kalau datanya banyak pencilan, simpangan mutlak malah pilihan yang lebih baik.`
+    },
+    {
+      petunjuk: 'Ambil banyak sampel kecil dari populasi yang ragamnya sudah diketahui. Hitung dengan kedua cara, lalu rata-ratakan.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(5)
+n, ulang = 5, 40000
+bagi_n = bagi_n1 = 0
+for _ in range(ulang):
+    d = [random.gauss(0, 2) for _ in range(n)]      # ragam sebenarnya 4
+    m = sum(d) / n
+    jk = sum((x - m) ** 2 for x in d)
+    bagi_n += jk / n
+    bagi_n1 += jk / (n - 1)
+print("ragam sebenarnya: 4")
+print(f"dibagi n        : rata-rata {bagi_n / ulang:.3f}")
+print(f"dibagi n - 1    : rata-rata {bagi_n1 / ulang:.3f}")`,
+      keluaran: `ragam sebenarnya: 4
+dibagi n        : rata-rata 3.195
+dibagi n - 1    : rata-rata 3.994`,
+      catatan: `Pembagi n memberi hasil yang terlalu kecil, sekitar 4/5 dari yang sebenarnya. Itu sesuai dengan (n − 1)/n untuk n = 5.
+
+Sebabnya: selisihnya diukur dari rata-rata **sampel**, bukan rata-rata populasi. Rata-rata sampel dihitung dari data yang sama, jadi ia selalu lebih dekat ke datanya. Pembagi yang lebih kecil mengimbangi kekurangan itu.
+
+Untuk n besar bedanya hampir hilang. Pada n = 1.000 selisihnya hanya 0,1 persen.`
+    },
+    {
+      petunjuk: 'Coba pada data yang isinya sedikit. Hitung juga jarak terjauh yang mungkin dalam satuan simpangan baku.',
+      jawab: 'Contoh ini memakai waktu muat 10 halaman dalam detik. Ganti angkanya dengan data nyatamu.',
+      bahasa: 'python',
+      kode: `import math, statistics as st
+
+data = [1.2, 1.3, 1.1, 1.4, 1.2, 1.3, 1.5, 1.2, 1.4, 9.8]
+m, s = st.mean(data), st.stdev(data)
+print(f"3 simpangan baku: batas {m - 3 * s:.2f} sampai {m + 3 * s:.2f}, pencilan {[x for x in data if abs(x - m) > 3 * s]}")
+
+q1, _, q3 = st.quantiles(data, n=4)
+iqr = q3 - q1
+print(f"IQR             : batas {q1 - 1.5 * iqr:.2f} sampai {q3 + 1.5 * iqr:.2f}, pencilan {[x for x in data if x < q1 - 1.5 * iqr or x > q3 + 1.5 * iqr]}")
+
+print(f"jarak 9.8 dari rata-rata: {(9.8 - m) / s:.3f} simpangan baku")
+print(f"jarak terjauh yang mungkin untuk n = 10: {9 / math.sqrt(10):.3f}")`,
+      keluaran: `3 simpangan baku: batas -5.94 sampai 10.22, pencilan []
+IQR             : batas 0.86 sampai 1.76, pencilan [9.8]
+jarak 9.8 dari rata-rata: 2.843 simpangan baku
+jarak terjauh yang mungkin untuk n = 10: 2.846`,
+      catatan: `Aturan tiga simpangan baku **tidak menemukan apa-apa**, padahal 9,8 jelas aneh. Pencilan itu memperbesar simpangan bakunya sendiri, sehingga ia bersembunyi di balik ukuran yang dirusaknya.
+
+Lebih dari itu, untuk n = 10 jarak terjauh yang mungkin hanya 2,846 simpangan baku. Jadi aturan 3 simpangan baku **tidak akan pernah** menandai apa pun pada 10 data atau kurang.
+
+IQR memakai kuartil, yang tidak ikut terseret. Untuk data kecil, pakai IQR.`
+    },
+    {
+      petunjuk: 'Cari keadaan di mana yang aneh justru yang dicari.',
+      jawab: `**Deteksi penyusupan.** Sebuah akun biasanya mengunduh 20 sampai 50 berkas per hari. Suatu malam ia mengunduh 4.000 berkas pada pukul 3 pagi.
+
+Kalau angka itu dibuang sebagai "gangguan data", rata-ratanya memang jadi rapi, tetapi satu-satunya tanda pencurian data ikut hilang.
+
+Contoh lain: transaksi kartu yang tidak biasa, sensor mesin yang tiba-tiba panas, atau satu permintaan yang butuh 30 detik di antara ribuan yang selesai dalam 0,1 detik.
+
+Aturannya: tanyakan dulu **kenapa** nilainya aneh. Hapus kalau terbukti salah catat. Simpan dan selidiki kalau nilainya benar.`
+    },
+    {
+      petunjuk: 'Buat satu kelompok yang mudah dan satu yang sulit, lalu bagi pesertanya tidak seimbang.',
+      jawab: 'Dua metode belajar, dibandingkan dari persentase lulus. Angkanya karangan.',
+      bahasa: 'python',
+      kode: `data = {"Metode A": {"mudah": (19, 20), "sulit": (48, 80)},
+        "Metode B": {"mudah": (72, 80), "sulit": (10, 20)}}
+for nama, d in data.items():
+    lulus, ikut = (sum(v[i] for v in d.values()) for i in (0, 1))
+    rinci = "  ".join(f"{k} {a}/{b} = {a / b:.0%}" for k, (a, b) in d.items())
+    print(f"{nama}: {rinci}  gabungan {lulus}/{ikut} = {lulus / ikut:.0%}")`,
+      keluaran: `Metode A: mudah 19/20 = 95%  sulit 48/80 = 60%  gabungan 67/100 = 67%
+Metode B: mudah 72/80 = 90%  sulit 10/20 = 50%  gabungan 82/100 = 82%`,
+      catatan: `Metode A menang di mata kuliah mudah **dan** di mata kuliah sulit. Tetapi secara gabungan, metode B yang terlihat menang.
+
+Penyebabnya pembagian pesertanya. 80 dari 100 pengguna metode A mengambil mata kuliah sulit, sedangkan metode B kebanyakan dipakai di mata kuliah mudah. Angka gabungan lebih banyak bercerita tentang **siapa mengambil apa**, bukan tentang metodenya.
+
+Yang benar di sini adalah membandingkan per kelompok, karena tingkat kesulitan memengaruhi kelulusan dan juga pilihan metodenya.`
+    },
+    {
+      petunjuk: 'Cari berita tentang gaji, harga rumah, atau pengeluaran. Biasanya sebarannya melenceng ke kanan.',
+      jawab: `Contoh karangan: *"Rata-rata gaji lulusan baru di perusahaan itu Rp9 juta."*
+
+Misalkan sepuluh orang diterima. Sembilan orang digaji Rp5 juta dan satu orang Rp45 juta. Rata-ratanya (9 × 5 + 45) / 10 = **Rp9 juta**. Mediannya **Rp5 juta**.
+
+Kalimat beritanya benar, tetapi pembacanya akan salah menduga. Hampir semua orang di sana menerima jauh di bawah angka yang disebut.
+
+Yang perlu ditanyakan saat membaca berita seperti itu:
+
+- Apakah mediannya disebutkan?
+- Berapa orang yang dihitung?
+- Apakah datanya bisa punya beberapa nilai yang sangat besar?
+
+Untuk tinggi badan jawabannya tidak akan berbeda jauh, karena sebarannya hampir simetris.`
+    },
+    {
+      petunjuk: 'Kapan yang kamu butuhkan sebenarnya adalah totalnya?',
+      jawab: `**Saat menghitung total atau anggaran.** Sebuah warung menghabiskan rata-rata 12 kg beras per hari. Untuk 30 hari, siapkan 12 × 30 = 360 kg. Median tidak bisa dipakai begini, karena median dikali banyaknya hari **bukan** total.
+
+Contoh yang sama di komputer: kalau sebuah permintaan rata-rata butuh 0,2 detik CPU dan ada 1.000 permintaan, beban totalnya 200 detik. Beberapa permintaan yang sangat berat harus ikut dihitung, karena server tetap mengerjakannya.
+
+Rata-rata juga lebih tepat kalau datanya simetris tanpa pencilan. Ia memakai semua nilai, sehingga taksirannya lebih stabil daripada median.
+
+Ringkasnya: **rata-rata untuk total, median untuk "yang biasa dialami orang"**.`
+    }
   ]
 });
 
@@ -1106,6 +1281,205 @@ Itulah Bayes, dan itulah kenapa "akurat 99 persen" harus selalu ditanya balik: *
     'Hitung presisi penyaring spam untuk tiga tingkat kejadian spam yang berbeda, dengan uji yang sama akuratnya.',
     'Jelaskan kenapa spesifisitas lebih menentukan daripada sensitivitas ketika kejadiannya jarang.',
     'Rancang deteksi dua tingkat untuk satu masalah nyata, dan jelaskan kenapa presisinya membaik.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis semua pasangan (a, b), lalu hitung yang memenuhi syarat.',
+      bahasa: 'python',
+      kode: `from fractions import Fraction
+from itertools import product
+
+S = list(product(range(1, 7), repeat=2))
+P = lambda syarat: Fraction(sum(syarat(a, b) for a, b in S), len(S))
+print("isi ruang sampel:", len(S), "pasangan, dari", S[0], "sampai", S[-1])
+for nama, syarat in (("jumlahnya 7", lambda a, b: a + b == 7),
+                     ("jumlahnya 2", lambda a, b: a + b == 2),
+                     ("jumlahnya 10 atau lebih", lambda a, b: a + b >= 10),
+                     ("kedua dadu sama", lambda a, b: a == b),
+                     ("paling sedikit satu enam", lambda a, b: 6 in (a, b)),
+                     ("hasil kalinya ganjil", lambda a, b: a * b % 2 == 1)):
+    print(f"  {nama:<26} {P(syarat)}")`,
+      keluaran: `isi ruang sampel: 36 pasangan, dari (1, 1) sampai (6, 6)
+  jumlahnya 7                1/6
+  jumlahnya 2                1/36
+  jumlahnya 10 atau lebih    1/6
+  kedua dadu sama            1/6
+  paling sedikit satu enam   11/36
+  hasil kalinya ganjil       1/4`,
+      catatan: `(2, 5) dan (5, 2) dihitung sebagai dua hasil. Kedua dadu adalah benda yang berbeda, walaupun warnanya sama.
+
+Kalau kamu menganggapnya satu, ruang sampelnya tinggal 21 dan peluangnya tidak lagi sama rata. Rumus "banyak yang cocok dibagi banyak semuanya" hanya sah kalau setiap hasil **sama mungkinnya**.`
+    },
+    {
+      petunjuk: 'Hitung ada berapa pasangan yang menghasilkan 7, dan ada berapa yang menghasilkan 2.',
+      jawab: `- Jumlah **7**: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1). Ada **6** cara.
+- Jumlah **2**: (1,1). Hanya **1** cara.
+
+Setiap pasangan peluangnya sama, yaitu 1/36. Jadi peluangnya 6/36 dan 1/36, dengan perbandingan enam banding satu.
+
+Yang sama mungkinnya adalah **pasangannya**, bukan jumlahnya. Untuk mendapat 2, kedua dadu harus tepat di satu angka. Untuk mendapat 7, berapa pun dadu pertamanya, selalu ada satu angka di dadu kedua yang cocok.`
+    },
+    {
+      petunjuk: 'Lawan dari "minimal satu" adalah "tidak ada sama sekali".',
+      jawab: `Peluang sekali lempar bukan enam: 5/6. Tiga lemparan saling bebas, jadi peluang tidak ada enam (5/6)³ = 125/216.
+
+Peluang minimal satu enam = 1 − 125/216 = **91/216 ≈ 42,1 persen**.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+
+semua = list(product(range(1, 7), repeat=3))
+ada = sum(6 in t for t in semua)
+print(f"dicacah    : {ada} dari {len(semua)} = {ada / len(semua):.4f}")
+print(f"cara lawan : {1 - (5 / 6) ** 3:.4f}")
+print(f"cara keliru: 3 x 1/6 = {3 / 6:.4f}")`,
+      keluaran: `dicacah    : 91 dari 216 = 0.4213
+cara lawan : 0.4213
+cara keliru: 3 x 1/6 = 0.5000`,
+      catatan: 'Menjumlahkan 1/6 tiga kali memberi 50 persen, dan itu salah. Lemparan yang menghasilkan dua angka enam terhitung dua kali. Dengan cara keliru itu, tujuh lemparan memberi peluang 7/6, lebih dari 100 persen.'
+    },
+    {
+      petunjuk: 'Syaratnya menyusutkan ruang sampel. Hitung hanya di antara hasil yang memenuhi syarat.',
+      bahasa: 'python',
+      kode: `from fractions import Fraction
+from itertools import product
+
+S = list(product(range(1, 7), repeat=2))
+def bersyarat(kejadian, syarat):
+    sisa = [t for t in S if syarat(*t)]
+    return Fraction(sum(kejadian(*t) for t in sisa), len(sisa)), len(sisa)
+
+for nama, k, s in (("jumlah 8, diberi dadu pertama 3", lambda a, b: a + b == 8, lambda a, b: a == 3),
+                   ("ada angka 6, diberi jumlah 10 atau lebih", lambda a, b: 6 in (a, b), lambda a, b: a + b >= 10),
+                   ("jumlah ganjil, diberi kedua dadu sama", lambda a, b: (a + b) % 2 == 1, lambda a, b: a == b)):
+    p, n = bersyarat(k, s)
+    print(f"P({nama}) = {p}   dari {n} hasil yang tersisa")`,
+      keluaran: `P(jumlah 8, diberi dadu pertama 3) = 1/6   dari 6 hasil yang tersisa
+P(ada angka 6, diberi jumlah 10 atau lebih) = 5/6   dari 6 hasil yang tersisa
+P(jumlah ganjil, diberi kedua dadu sama) = 0   dari 6 hasil yang tersisa`,
+      catatan: `Yang ketiga **nol**. Dua angka yang sama selalu berjumlah genap, jadi jumlah ganjil menjadi mustahil begitu syaratnya diketahui.
+
+Yang kedua naik jauh: tanpa syarat, peluang ada angka 6 hanya 11/36. Setelah tahu jumlahnya paling sedikit 10, peluangnya menjadi 5/6.`
+    },
+    {
+      petunjuk: 'Dua kejadian saling bebas kalau P(A dan B) tepat sama dengan P(A) × P(B).',
+      bahasa: 'python',
+      kode: `from fractions import Fraction
+from itertools import product
+
+S = list(product(range(1, 7), repeat=2))
+P = lambda f: Fraction(sum(f(*t) for t in S), len(S))
+for nama, A, B in (("dadu1 = 6 dan dadu2 = 6", lambda a, b: a == 6, lambda a, b: b == 6),
+                   ("jumlah 7 dan dadu1 = 4", lambda a, b: a + b == 7, lambda a, b: a == 4),
+                   ("jumlah 8 dan dadu1 = 4", lambda a, b: a + b == 8, lambda a, b: a == 4)):
+    gabung, kali = P(lambda a, b: A(a, b) and B(a, b)), P(A) * P(B)
+    print(f"{nama:<25} P(A dan B) = {gabung}, P(A)P(B) = {str(kali):<6} {'BEBAS' if gabung == kali else 'tidak bebas'}")`,
+      keluaran: `dadu1 = 6 dan dadu2 = 6   P(A dan B) = 1/36, P(A)P(B) = 1/36   BEBAS
+jumlah 7 dan dadu1 = 4    P(A dan B) = 1/36, P(A)P(B) = 1/36   BEBAS
+jumlah 8 dan dadu1 = 4    P(A dan B) = 1/36, P(A)P(B) = 5/216  tidak bebas`,
+      catatan: `Yang mengejutkan adalah baris kedua. Jumlah 7 jelas dihitung **dari** dadu pertama, tetapi keduanya tetap saling bebas. Berapa pun dadu pertamanya, peluang jumlahnya 7 selalu 1/6.
+
+Jumlah 8 tidak begitu. Kalau dadu pertama 1, jumlah 8 mustahil. Jadi mengetahui dadu pertama memang mengubah peluangnya.
+
+Saling bebas bukan soal "ada hubungannya atau tidak", melainkan soal **apakah mengetahui yang satu mengubah peluang yang lain**.`
+    },
+    {
+      petunjuk: 'P(sakit jika positif) = positif yang benar dibagi semua yang positif.',
+      jawab: 'Dengan uji yang benar 99 persen, baik pada orang sakit maupun orang sehat:',
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+def bayes(kejadian, benar=F(99, 100)):
+    positif_benar = kejadian * benar
+    positif_palsu = (1 - kejadian) * (1 - benar)
+    return positif_benar / (positif_benar + positif_palsu)
+
+for k in (F(1, 1000), F(1, 10)):
+    p = bayes(k)
+    print(f"kejadian {k}: P(sakit | positif) = {p} = {float(p):.1%}")`,
+      keluaran: `kejadian 1/1000: P(sakit | positif) = 11/122 = 9.0%
+kejadian 1/10: P(sakit | positif) = 11/12 = 91.7%`,
+      catatan: `Ujinya **sama persis**, tetapi artinya berubah dari 9 persen menjadi 92 persen. Yang berbeda hanya seberapa umum penyakitnya.
+
+Karena itu dokter memeriksa gejala dulu. Orang yang punya gejala berasal dari kelompok dengan kejadian lebih tinggi, sehingga hasil positifnya jauh lebih bisa dipercaya.`
+    },
+    {
+      petunjuk: 'Pisahkan 100.000 orang menjadi yang sakit dan yang sehat, lalu hitung siapa saja yang positif.',
+      jawab: `Kejadiannya satu per seribu:
+
+| Kelompok | Jumlah | Positif |
+|---|---|---|
+| Sakit | 100 | 99 |
+| Sehat | 99.900 | 999 |
+| Semua | 100.000 | 1.098 |
+
+Dari 1.098 orang yang positif, hanya 99 yang benar-benar sakit: 99 / 1.098 = **9 persen**.
+
+Ujinya hanya keliru pada 1 dari 100 orang sehat. Tetapi orang sehatnya hampir seratus ribu, jadi satu persen dari kelompok itu tetap 999 orang. Jumlah itu mengalahkan 99 orang yang sakit.
+
+"Akurat 99 persen" menjawab pertanyaan "kalau aku sakit, seberapa sering ujinya benar?". Yang ingin diketahui pasien adalah kebalikannya: "kalau ujinya positif, seberapa mungkin aku sakit?".`
+    },
+    {
+      petunjuk: 'Presisi adalah spam yang tertangkap dibagi semua yang ditandai sebagai spam.',
+      bahasa: 'python',
+      kode: `TANGKAP, SALAH_TANDAI = 0.95, 0.02
+print("spam di kotak masuk   ditandai per 10.000   di antaranya spam   presisi")
+for spam in (0.01, 0.20, 0.60):
+    benar = 10_000 * spam * TANGKAP
+    palsu = 10_000 * (1 - spam) * SALAH_TANDAI
+    print(f"{spam:>10.0%} {benar + palsu:>22.0f} {benar:>19.0f} {benar / (benar + palsu):>14.1%}")`,
+      keluaran: `spam di kotak masuk   ditandai per 10.000   di antaranya spam   presisi
+        1%                    293                  95          32.4%
+       20%                   2060                1900          92.2%
+       60%                   5780                5700          98.6%`,
+      catatan: `Penyaringnya sama: menangkap 95 persen spam dan salah menandai 2 persen email biasa.
+
+Di kotak masuk yang hampir bersih, dua dari tiga email yang ditandai ternyata bukan spam. Di kotak masuk yang penuh spam, hampir semua tandanya benar.
+
+Jadi angka presisi dari pembuat penyaring hanya berlaku untuk campuran email yang mereka pakai. Ukur ulang dengan data milikmu.`
+    },
+    {
+      petunjuk: 'Sensitivitas mengurus kelompok yang kecil. Spesifisitas mengurus kelompok yang besar.',
+      bahasa: 'python',
+      kode: `def presisi(kejadian, sensitivitas, spesifisitas):
+    benar = kejadian * sensitivitas
+    palsu = (1 - kejadian) * (1 - spesifisitas)
+    return benar / (benar + palsu)
+
+k = 1 / 1000
+print(f"awal, keduanya 99%           : {presisi(k, 0.99, 0.99):.1%}")
+print(f"sensitivitas naik jadi 99,9% : {presisi(k, 0.999, 0.99):.1%}")
+print(f"spesifisitas naik jadi 99,9% : {presisi(k, 0.99, 0.999):.1%}")`,
+      keluaran: `awal, keduanya 99%           : 9.0%
+sensitivitas naik jadi 99,9% : 9.1%
+spesifisitas naik jadi 99,9% : 49.8%`,
+      catatan: `Menaikkan sensitivitas hampir tidak mengubah apa-apa. Menaikkan spesifisitas membuat presisinya sekitar lima kali lebih besar.
+
+Dari 100.000 orang, yang sakit hanya 100. Sensitivitas yang lebih baik paling banyak menambah **satu** orang yang tertangkap. Yang sehat 99.900 orang, sehingga spesifisitas yang lebih baik menghapus sekitar **900** alarm palsu.
+
+Bukan berarti sensitivitas tidak penting. Kalau yang dikejar adalah tidak ada kasus yang terlewat, sensitivitaslah yang dijaga. Untuk **presisi** pada kejadian langka, spesifisitas yang menentukan.`
+    },
+    {
+      petunjuk: 'Tahap pertama murah dan menyaring kasar. Tahap kedua lebih teliti dan hanya memeriksa yang lolos.',
+      jawab: `**Masalahnya: menemukan login yang dibajak.** Misalkan 1 dari 1.000 login adalah pembajakan.
+
+- **Tahap 1**, otomatis untuk semua login: perangkat baru atau lokasi yang tidak biasa.
+- **Tahap 2**, hanya untuk yang ditandai: minta kode verifikasi dan periksa pola pemakaiannya.`,
+      bahasa: 'python',
+      kode: `def tahap(jahat, wajar, sensitivitas, spesifisitas):
+    return jahat * sensitivitas, wajar * (1 - spesifisitas)
+
+jahat, wajar = 1_000, 999_000                 # satu juta login
+print(f"awal    : {jahat / (jahat + wajar):.1%} di antaranya jahat")
+for nama, sens, spes in (("tahap 1", 0.98, 0.95), ("tahap 2", 0.95, 0.99)):
+    jahat, wajar = tahap(jahat, wajar, sens, spes)
+    print(f"{nama} : {jahat + wajar:>7,.0f} ditandai, {jahat:.0f} benar, presisi {jahat / (jahat + wajar):.1%}")`,
+      keluaran: `awal    : 0.1% di antaranya jahat
+tahap 1 :  50,930 ditandai, 980 benar, presisi 1.9%
+tahap 2 :   1,431 ditandai, 931 benar, presisi 65.1%`,
+      catatan: `Presisinya membaik karena tahap 2 bekerja pada kelompok yang **kejadiannya sudah tidak langka**. Setelah tahap 1, pembajakan naik dari 0,1 persen menjadi sekitar 2 persen. Itu persis pelajaran dari soal Bayes: uji yang sama lebih bisa dipercaya kalau kejadian awalnya lebih tinggi.
+
+Ada dua syaratnya. Kesalahan kedua tahap harus **tidak seiring**. Kalau tahap 2 memeriksa hal yang sama dengan tahap 1, ia akan tertipu oleh login yang sama. Dan setiap tahap membuang sebagian kasus sungguhan: dari 1.000 pembajakan, sekitar 70 lolos.`
+    }
   ]
 });
 
@@ -1698,6 +2072,207 @@ Yang tidak bisa diperbaiki dengan menambah orang: kalau kamu **hanya bertanya di
     'Hitung ukuran sampel yang dibutuhkan untuk empat batas galat berbeda, lalu jelaskan akibatnya bagi biaya survei.',
     'Buat selang keyakinan 95 persen dari satu sampel, lalu jelaskan artinya dengan tepat tanpa memakai kata peluang untuk nilai sejatinya.',
     'Jelaskan kenapa menambah ukuran sampel tidak memperbaiki data yang cara pengambilannya berat sebelah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Peluang tepat k gambar adalah C(10, k) dibagi 2¹⁰.',
+      bahasa: 'python',
+      kode: `import math
+
+p = [math.comb(10, k) / 2 ** 10 for k in range(11)]
+for k, q in enumerate(p):
+    print(f"{k:>2} gambar: {math.comb(10, k):>3}/1024 = {q:.4f}  {'#' * round(q * 100)}")
+print("jumlahnya:", sum(p))`,
+      keluaran: ` 0 gambar:   1/1024 = 0.0010  
+ 1 gambar:  10/1024 = 0.0098  #
+ 2 gambar:  45/1024 = 0.0439  ####
+ 3 gambar: 120/1024 = 0.1172  ############
+ 4 gambar: 210/1024 = 0.2051  #####################
+ 5 gambar: 252/1024 = 0.2461  #########################
+ 6 gambar: 210/1024 = 0.2051  #####################
+ 7 gambar: 120/1024 = 0.1172  ############
+ 8 gambar:  45/1024 = 0.0439  ####
+ 9 gambar:  10/1024 = 0.0098  #
+10 gambar:   1/1024 = 0.0010  
+jumlahnya: 1.0`,
+      catatan: `Jumlahnya tepat 1 bukan karena kebetulan. Jumlah C(10,0) + C(10,1) + … + C(10,10) = 2¹⁰ = 1.024, menurut teorema binomial dengan kedua sukunya 1.
+
+Perhatikan: hasil "tepat 5 gambar" hanya terjadi 24,6 persen. Hasil yang **paling mungkin** tetap lebih sering tidak terjadi.`
+    },
+    {
+      petunjuk: 'Peluang minimal satu gagal sama dengan 1 dikurangi peluang semuanya berhasil.',
+      bahasa: 'python',
+      kode: `for n in (5, 20, 50):
+    print(f"{n:>2} permintaan: 1 - 0.95^{n:<2} = {1 - 0.95 ** n:.4f}")`,
+      keluaran: ` 5 permintaan: 1 - 0.95^5  = 0.2262
+20 permintaan: 1 - 0.95^20 = 0.6415
+50 permintaan: 1 - 0.95^50 = 0.9231`,
+      catatan: `Kalau setiap permintaan gagal 5 persen, halaman dengan 50 permintaan **hampir selalu** punya sesuatu yang gagal.
+
+Dua jalan keluarnya:
+
+- **Kurangi permintaannya.** Gabungkan berkas supaya 50 menjadi 5.
+- **Coba ulang.** Satu kali percobaan ulang menurunkan kegagalan dari 5 persen menjadi 0,25 persen. Untuk 50 permintaan, peluangnya turun ke sekitar 12 persen.
+
+Hitungan ini menganggap kegagalannya saling bebas. Kalau penyebabnya sinyal yang putus, semuanya gagal bersama-sama.`
+    },
+    {
+      petunjuk: 'Jumlahkan peluang 0 sampai 7, lalu kurangkan dari 1.',
+      bahasa: 'python',
+      kode: `import math
+
+poisson = lambda k, laju: math.exp(-laju) * laju ** k / math.factorial(k)
+for k in range(8):
+    print(f"P({k}) = {poisson(k, 3):.4f}")
+p = 1 - sum(poisson(k, 3) for k in range(8))
+print(f"P(8 atau lebih) = {p:.4f}")`,
+      keluaran: `P(0) = 0.0498
+P(1) = 0.1494
+P(2) = 0.2240
+P(3) = 0.2240
+P(4) = 0.1680
+P(5) = 0.1008
+P(6) = 0.0504
+P(7) = 0.0216
+P(8 atau lebih) = 0.0119`,
+      catatan: `Hasilnya sekitar **1,2 persen**.
+
+Kenapa tidak menjumlahkan 8, 9, 10, dan seterusnya? Karena tidak ada batas atasnya. Lawannya hanya delapan suku.
+
+Perhatikan P(2) dan P(3) sama besar. Itu selalu terjadi kalau lajunya bilangan bulat: P(3) = P(2) × 3/3.`
+    },
+    {
+      petunjuk: '"Rata-rata 3 per detik" tidak berarti setiap detik berisi 3. Ada 86.400 detik dalam sehari.',
+      bahasa: 'python',
+      kode: `import math
+
+poisson = lambda k: math.exp(-3) * 3 ** k / math.factorial(k)
+print("kapasitas   peluang terlampaui   detik per hari")
+for kapasitas in (3, 5, 7, 10):
+    p = 1 - sum(poisson(k) for k in range(kapasitas + 1))
+    print(f"{kapasitas:>5} {p:>20.4f} {p * 86400:>17,.0f}")`,
+      keluaran: `kapasitas   peluang terlampaui   detik per hari
+    3               0.3528            30,479
+    5               0.0839             7,251
+    7               0.0119             1,029
+   10               0.0003                25`,
+      catatan: `Server yang hanya sanggup 3 permintaan per detik terlampaui di **sekitar sepertiga** dari seluruh detik, yaitu 30 ribu kali sehari. Dengan kapasitas 7, masih sekitar 1.000 kali sehari.
+
+Permintaan datang bergerombol secara alami, tanpa ada yang mengaturnya. Yang datang saat server penuh harus mengantre, dan antrean itu menambah beban detik berikutnya.
+
+Karena itu kapasitas ditentukan dari **puncaknya**, bukan dari rata-ratanya. Kenyataannya lebih berat lagi, sebab lajunya sendiri berubah antara jam sibuk dan jam sepi.`
+    },
+    {
+      petunjuk: `Pakai fungsi sebaran normal lewat \`math.erf\`.`,
+      bahasa: 'python',
+      kode: `import math
+
+for k in (1, 2, 3, 4):
+    dalam = math.erf(k / math.sqrt(2))
+    print(f"dalam {k} simpangan baku: {dalam:.4%}   di luar: 1 dari {1 / (1 - dalam):,.0f}")`,
+      keluaran: `dalam 1 simpangan baku: 68.2689%   di luar: 1 dari 3
+dalam 2 simpangan baku: 95.4500%   di luar: 1 dari 22
+dalam 3 simpangan baku: 99.7300%   di luar: 1 dari 370
+dalam 4 simpangan baku: 99.9937%   di luar: 1 dari 15,787`,
+      catatan: `Aturan 68-95-99,7 terlihat di tiga baris pertama.
+
+Angka di kolom terakhir membantu mengenali data yang **tidak** normal. Kalau kamu melihat nilai di luar 4 simpangan baku beberapa kali dalam 1.000 data, hampir pasti sebarannya bukan normal. Waktu respons dan harga saham sering begitu.`
+    },
+    {
+      petunjuk: 'Ambil banyak sampel, hitung rata-rata masing-masing, lalu ukur simpangan baku dari kumpulan rata-rata itu.',
+      bahasa: 'python',
+      kode: `import math, random, statistics as st
+
+random.seed(4)
+# populasi melenceng: kebanyakan cepat, sedikit yang sangat lambat
+populasi = [random.expovariate(1 / 10) ** 1.5 for _ in range(50_000)]
+sigma = st.pstdev(populasi)
+print(f"populasi: rata-rata {st.fmean(populasi):.1f}, median {st.median(populasi):.1f}, simpangan baku {sigma:.1f}")
+print("   n   galat baku diukur   sigma/akar n   |rata-rata - median|")
+for n in (4, 16, 64, 256):
+    rata = [st.fmean(random.choices(populasi, k=n)) for _ in range(3000)]
+    print(f"{n:>4} {st.stdev(rata):>15.2f} {sigma / math.sqrt(n):>16.2f} {abs(st.fmean(rata) - st.median(rata)):>17.2f}")`,
+      keluaran: `populasi: rata-rata 42.3, median 18.1, simpangan baku 65.8
+   n   galat baku diukur   sigma/akar n   |rata-rata - median|
+   4           32.56            32.89              8.08
+  16           16.50            16.44              2.11
+  64            8.22             8.22              0.75
+ 256            4.15             4.11              0.14`,
+      catatan: `Kolom kedua dan ketiga berdekatan di setiap ukuran sampel.
+
+Kolom terakhir menunjukkan kemiringannya hilang. Di populasi, rata-rata dan mediannya berbeda jauh. Untuk rata-rata dari 256 data, keduanya hampir sama, yang berarti sebarannya sudah hampir simetris.
+
+Populasinya sendiri **tidak** berubah. Yang menjadi normal adalah sebaran **rata-ratanya**.`
+    },
+    {
+      petunjuk: 'Mulai dari ragam jumlah n data yang saling bebas.',
+      jawab: `1. Ragam satu data adalah σ².
+2. Data yang saling bebas ragamnya dijumlahkan, jadi ragam jumlahnya **nσ²**.
+3. Simpangan baku jumlahnya √n × σ. Ini tumbuh seperti √n, bukan n, karena kesalahan ke atas dan ke bawah sebagian saling menghapus.
+4. Rata-rata adalah jumlah dibagi n. Simpangan bakunya √n × σ / n = **σ/√n**.
+
+Bayangkan orang yang melangkah maju atau mundur secara acak. Setelah 100 langkah ia tidak berada 100 langkah dari awal, melainkan sekitar 10 langkah, karena langkahnya sering saling meniadakan.
+
+Akibatnya: data 100 kali lebih banyak hanya membuat taksiran 10 kali lebih teliti.`
+    },
+    {
+      petunjuk: 'Untuk proporsi, n = 1,96² × 0,25 / e². Bulatkan ke atas.',
+      bahasa: 'python',
+      kode: `import math
+
+BIAYA = 5000                    # rupiah per responden, angka karangan
+for galat in (0.10, 0.05, 0.025, 0.01):
+    n = math.ceil(1.96 ** 2 * 0.25 / galat ** 2 - 1e-9)
+    print(f"galat {galat:>5.1%}: {n:>6,} responden, biaya Rp{n * BIAYA:>12,}")`,
+      keluaran: `galat 10.0%:     97 responden, biaya Rp     485,000
+galat  5.0%:    385 responden, biaya Rp   1,925,000
+galat  2.5%:  1,537 responden, biaya Rp   7,685,000
+galat  1.0%:  9,604 responden, biaya Rp  48,020,000`,
+      catatan: `Memotong galat menjadi setengahnya membuat biayanya **empat kali lipat**. Dari 10 persen ke 1 persen, biayanya menjadi seratus kali lipat.
+
+Karena itu banyak survei berhenti di sekitar 1.000 responden, dengan galat sekitar 3 persen. Melangkah lebih jauh jarang sebanding dengan uangnya.
+
+Angka 0,25 berasal dari p(1 − p) saat p = 0,5. Itu kasus terburuk, jadi aman dipakai sebelum datanya ada.`
+    },
+    {
+      petunjuk: 'Hitung selangnya, lalu ulangi percobaannya berkali-kali dan hitung berapa selang yang memuat nilai sejati.',
+      bahasa: 'python',
+      kode: `import math, random, statistics as st
+
+random.seed(8)
+SEJATI, N, T = 50, 30, 2.045              # t untuk 29 derajat bebas
+def selang():
+    d = [random.gauss(SEJATI, 12) for _ in range(N)]
+    m, g = st.fmean(d), T * st.stdev(d) / math.sqrt(N)
+    return m - g, m + g
+
+a, b = selang()
+print(f"satu sampel: {a:.1f} sampai {b:.1f}")
+kena = sum(a <= SEJATI <= b for a, b in (selang() for _ in range(5000)))
+print(f"diulang 5000 kali: {kena / 5000:.1%} selang memuat nilai sejatinya")`,
+      keluaran: `satu sampel: 50.6 sampai 60.1
+diulang 5000 kali: 94.7% selang memuat nilai sejatinya`,
+      catatan: `**Artinya yang tepat:** cara membuat selang ini, kalau diulang pada banyak sampel, menghasilkan selang yang memuat nilai sejatinya sekitar 95 kali dari setiap 100.
+
+Lihat selang pertama di atas: 50,6 sampai 60,1. Ia **tidak** memuat 50, padahal dibuat dengan cara yang benar. Kebetulan ia termasuk sekitar 5 persen yang meleset. Di penelitian sungguhan kamu tidak akan tahu, karena nilai sejatinya tidak diketahui.
+
+Jadi yang 95 persen adalah **caranya**, bukan selang yang satu ini. Selang yang sudah jadi hanya punya dua kemungkinan: memuat nilai sejatinya atau tidak. Nilai sejatinya tidak bergerak. Yang berubah-ubah adalah selangnya.`
+    },
+    {
+      petunjuk: 'Rumus galat baku hanya mengukur kesalahan karena kebetulan. Apa yang terjadi pada kesalahan yang selalu ke arah yang sama?',
+      jawab: `Kesalahan survei ada dua macam:
+
+| Macam | Sifatnya | Kalau n ditambah |
+|---|---|---|
+| Acak | kadang ke atas, kadang ke bawah | mengecil |
+| Berat sebelah | selalu ke arah yang sama | **tidak berubah** |
+
+Contoh: kamu ingin tahu berapa jam mahasiswa belajar, lalu bertanya di perpustakaan. Orang yang jarang belajar jarang berada di sana. Bertanya kepada 50 orang atau 5.000 orang sama saja melesetnya.
+
+Sampel besar malah memperburuk keadaan. Selangnya menjadi sempit, sehingga jawaban yang salah terlihat sangat meyakinkan.
+
+Obatnya ada pada cara mengambilnya: pilih orang secara **acak dari seluruh mahasiswa**, bukan dari yang kebetulan mudah ditemui. 200 orang yang dipilih acak lebih berharga daripada 5.000 orang dari satu tempat.`
+    }
   ]
 });
 
@@ -2217,6 +2792,191 @@ Menghitungnya dengan mengikuti setiap mahasiswa itu rumit. Cara yang lebih mudah
     'Berapa orang yang dibutuhkan supaya rata-rata banyaknya pasangan yang berulang tahun sama mencapai 1?',
     'Pakai peubah indikator untuk menghitung rata-rata banyaknya sisi 6 dalam 60 lemparan dadu.',
     'Jelaskan kenapa rata-rata 0,69 pasangan berulang tahun sama di antara 23 orang tidak sama dengan peluang 50,7 persen setidaknya satu pasangan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Var(X) = E[X²] − (E[X])². Hitung E[X²] dengan cara yang sama seperti E[X].',
+      bahasa: 'python',
+      kode: `import random, statistics as st
+from fractions import Fraction as F
+
+X = {0: F(1, 4), 1: F(1, 2), 2: F(1, 4)}
+harapan = sum(x * p for x, p in X.items())
+ragam = sum(x * x * p for x, p in X.items()) - harapan ** 2
+print("tepat    : E[X] =", harapan, " Var(X) =", ragam)
+
+random.seed(1)
+contoh = random.choices(list(X), weights=list(X.values()), k=100_000)
+print(f"simulasi : E[X] = {st.fmean(contoh):.4f}  Var(X) = {st.pvariance(contoh):.4f}")`,
+      keluaran: `tepat    : E[X] = 1  Var(X) = 1/2
+simulasi : E[X] = 0.9994  Var(X) = 0.5016`,
+      catatan: `Peubah acak ini sama dengan banyaknya gambar pada dua lemparan koin. Rumus binomial memberi jawaban yang sama: np = 2 × 1/2 = 1 dan np(1 − p) = 1/2.
+
+\`Fraction\` dipakai supaya hasilnya tepat 1/2, bukan 0,49999.`
+    },
+    {
+      petunjuk: 'Kalikan setiap sisi dengan peluangnya. Periksa dulu jumlah peluangnya 1.',
+      jawab: `Periksa: 1/2 + 5 × 1/10 = 1. Benar.
+
+- E[X] = 6 × 1/2 + (1 + 2 + 3 + 4 + 5) × 1/10 = 3 + 1,5 = **4,5**
+- E[X²] = 36 × 1/2 + (1 + 4 + 9 + 16 + 25) × 1/10 = 18 + 5,5 = 23,5
+- Var(X) = 23,5 − 4,5² = 23,5 − 20,25 = **3,25**
+
+Dadu adil punya nilai harapan 3,5 dan ragam 2,92. Dadu curang ini lebih tinggi rata-ratanya dan juga sedikit lebih tersebar, karena separuh hasilnya menumpuk di ujung.`
+    },
+    {
+      petunjuk: 'Bandingkan rata-rata dari hasil kali dengan hasil kali dari rata-rata.',
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(2)
+N = 200_000
+rata = lambda d: sum(d) / len(d)
+X = [random.randint(1, 6) for _ in range(N)]
+Z = [random.randint(1, 6) for _ in range(N)]          # dadu lain, saling bebas
+
+for nama, Y in (("Y dadu lain", Z), ("Y = X", X)):
+    print(f"{nama:<12} E[XY] = {rata([a * b for a, b in zip(X, Y)]):.3f}   E[X]E[Y] = {rata(X) * rata(Y):.3f}")
+print(f"nilai tepat  3,5 x 3,5 = {3.5 * 3.5}   E[X^2] = 91/6 = {91 / 6:.3f}")`,
+      keluaran: `Y dadu lain  E[XY] = 12.297   E[X]E[Y] = 12.289
+Y = X        E[XY] = 15.188   E[X]E[Y] = 12.277
+nilai tepat  3,5 x 3,5 = 12.25   E[X^2] = 91/6 = 15.167`,
+      catatan: `Untuk Y = X, yang dihitung adalah E[X²]. Angka besar selalu berpasangan dengan angka besar, sehingga hasil kalinya lebih tinggi. Selisihnya, 15,17 − 12,25 = 2,92, tidak lain adalah **ragam X**.
+
+Hati-hati ke arah sebaliknya: E[XY] = E[X]E[Y] **tidak** membuktikan keduanya saling bebas.`
+    },
+    {
+      petunjuk: 'Var(X + Y) = Var(X) + Var(Y) + 2 Cov(X, Y). Hitung dulu kovariansnya.',
+      jawab: `Untuk dadu, Var(X) = 35/12.
+
+- Var(Y) = Var(7 − X) = 35/12. Menggeser dan membalik tidak mengubah sebaran.
+- Cov(X, 7 − X) = −Var(X) = −35/12.
+- Var(X + Y) = 35/12 + 35/12 + 2 × (−35/12) = **0**
+
+**Tanpa rumus:** X + Y = X + (7 − X) = 7, selalu. Sesuatu yang nilainya selalu 7 tidak punya sebaran sama sekali.
+
+Contohnya sisi atas dan sisi bawah dadu. Masing-masing acak, tetapi jumlahnya selalu 7.`
+    },
+    {
+      petunjuk: 'Hitung rata-rata untuk setiap paruh, lalu gabungkan dengan bobot 3/4 dan 1/4.',
+      jawab: `Misalkan panjang lariknya n dan n genap.
+
+- Target di paruh pertama: rata-rata (1 + n/2) / 2
+- Target di paruh kedua: n/2 ditambah rata-rata tadi
+
+E = (n/2 + 1)/2 + 1/4 × n/2 = **3n/8 + 1/2**`,
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+for n in (10, 1000):
+    p = [F(3, 4) / (n // 2) if i <= n // 2 else F(1, 4) / (n // 2) for i in range(1, n + 1)]
+    harapan = sum(i * q for i, q in enumerate(p, 1))
+    print(f"n = {n:>4}: dihitung {float(harapan)}, rumus {3 * n / 8 + 0.5}, kalau merata {(n + 1) / 2}")`,
+      keluaran: `n =   10: dihitung 4.25, rumus 4.25, kalau merata 5.5
+n = 1000: dihitung 375.5, rumus 375.5, kalau merata 500.5`,
+      catatan: `Turun dari 500,5 menjadi 375,5, atau sekitar 25 persen lebih sedikit, tanpa mengubah algoritmanya.
+
+Karena itu data yang paling sering dicari sebaiknya ditaruh di depan. Ide yang sama dipakai oleh cache.`
+    },
+    {
+      petunjuk: 'Rata-ratanya 1/p. Untuk batasnya, cari k supaya 0,3 pangkat k di bawah 0,001.',
+      jawab: 'Rata-rata percobaan: 1 / 0,7 ≈ **1,43**.',
+      bahasa: 'python',
+      kode: `k = 1
+while 0.3 ** k >= 0.001:
+    print(f"{k} percobaan: semuanya gagal {0.3 ** k:.4%}")
+    k += 1
+print(f"{k} percobaan: semuanya gagal {0.3 ** k:.4%}  cukup")`,
+      keluaran: `1 percobaan: semuanya gagal 30.0000%
+2 percobaan: semuanya gagal 9.0000%
+3 percobaan: semuanya gagal 2.7000%
+4 percobaan: semuanya gagal 0.8100%
+5 percobaan: semuanya gagal 0.2430%
+6 percobaan: semuanya gagal 0.0729%  cukup`,
+      catatan: `Batasnya **6 percobaan**, yaitu 1 percobaan awal ditambah 5 kali mengulang.
+
+Rata-ratanya cuma 1,43, tetapi batasnya harus 6. Rata-rata menggambarkan yang biasa terjadi, sedangkan batas dibuat untuk yang jarang terjadi.
+
+Beri jeda yang makin panjang di antara percobaan. Kalau server sedang penuh, mengulang tanpa jeda hanya menambah bebannya.`
+    },
+    {
+      petunjuk: 'Banyaknya pasangan kunci dibagi banyaknya ember.',
+      jawab: 'Setiap pasangan bertabrakan dengan peluang 1/m. Banyaknya pasangan C(50.000, 2). Nilai harapan boleh dijumlahkan walaupun tabrakannya tidak saling bebas.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+
+K, M = 50_000, 2 ** 20
+print(f"rumus   : {math.comb(K, 2):,} / {M:,} = {math.comb(K, 2) / M:.1f}")
+
+random.seed(3)
+hasil = []
+for _ in range(20):
+    isi = Counter(random.randrange(M) for _ in range(K))
+    hasil.append(sum(math.comb(c, 2) for c in isi.values()))
+print(f"simulasi: rata-rata {sum(hasil) / len(hasil):.1f} dari 20 kali, antara {min(hasil)} dan {max(hasil)}")`,
+      keluaran: `rumus   : 1,249,975,000 / 1,048,576 = 1192.1
+simulasi: rata-rata 1181.6 dari 20 kali, antara 1094 dan 1228`,
+      catatan: `Tabelnya baru terisi kurang dari **5 persen**, tetapi sudah ada sekitar 1.192 tabrakan.
+
+Banyaknya pasangan tumbuh seperti k², bukan k. Karena itu tabel hash selalu harus punya cara menangani tabrakan, sebesar apa pun ukurannya.`
+    },
+    {
+      petunjuk: 'Rata-ratanya C(k, 2) / 365. Cari k terkecil yang membuatnya paling sedikit 1.',
+      jawab: `Syaratnya k(k − 1)/2 ≥ 365, atau k(k − 1) ≥ 730.
+
+- k = 27: 27 × 26 = 702, belum cukup. Rata-ratanya 351/365 = 0,96.
+- k = 28: 28 × 27 = 756, cukup. Rata-ratanya 378/365 = **1,04**.
+
+Jawabannya **28 orang**.
+
+Bandingkan dengan 23 orang, yang dibutuhkan supaya **peluang** ada pasangan melewati 50 persen. Keduanya pertanyaan yang berbeda, seperti dibahas di soal nomor 10.`
+    },
+    {
+      petunjuk: 'Buat 60 peubah yang bernilai 1 kalau lemparan itu menghasilkan 6, dan 0 kalau tidak.',
+      jawab: `Misalkan Iₖ = 1 kalau lemparan ke-k menghasilkan 6, dan 0 kalau tidak.
+
+1. E[Iₖ] = 1 × 1/6 + 0 × 5/6 = 1/6.
+2. Banyaknya sisi 6 adalah I₁ + I₂ + … + I₆₀.
+3. Nilai harapan jumlah sama dengan jumlah nilai harapan: 60 × 1/6 = **10**.
+
+Tanpa cara ini, kamu harus menjumlahkan 61 suku k × C(60, k) × (1/6)^k × (5/6)^(60−k). Hasilnya sama.
+
+Langkah 3 tidak menuntut lemparannya saling bebas. Kalau setiap lemparan selalu menyalin hasil lemparan pertama pun, rata-ratanya tetap 10. Yang berubah hanya ragamnya.`
+    },
+    {
+      petunjuk: 'Satu kelompok bisa punya dua atau tiga pasangan sekaligus. Bagaimana pengaruhnya pada rata-rata?',
+      jawab: '**Rata-rata** menghitung banyaknya pasangan. **Peluang** hanya bertanya ada atau tidak.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+from math import comb
+
+random.seed(6)
+N = 40_000
+hitung = Counter()
+for _ in range(N):
+    hari = Counter(random.randrange(365) for _ in range(23))
+    hitung[sum(comb(c, 2) for c in hari.values())] += 1
+
+print("pasangan   bagian")
+for k in range(4):
+    print(f"{k:>5} {hitung[k] / N:>12.1%}")
+print(f"4 atau lebih {sum(v for k, v in hitung.items() if k > 3) / N:>4.1%}")
+print(f"rata-rata pasangan   : {sum(k * v for k, v in hitung.items()) / N:.3f}")
+print(f"peluang ada pasangan : {1 - hitung[0] / N:.3f}")`,
+      keluaran: `pasangan   bagian
+    0        49.4%
+    1        36.2%
+    2        11.2%
+    3         2.5%
+4 atau lebih 0.7%
+rata-rata pasangan   : 0.692
+peluang ada pasangan : 0.506`,
+      catatan: `Kelompok dengan dua pasangan menyumbang 2 ke rata-rata, tetapi hanya dihitung sekali untuk peluang. Karena itu rata-ratanya **lebih besar**: 0,69 dibanding 0,507.
+
+Keduanya hanya sama kalau tidak mungkin ada lebih dari satu pasangan. Selalu berlaku: peluang paling sedikit satu ≤ rata-ratanya.`
+    }
   ]
 });
 
@@ -2701,6 +3461,219 @@ Dengan cara itu, **koin paling biasa pun** akan sering terlihat istimewa — kar
     'Beri contoh hasil yang signifikan secara statistik tetapi tidak berarti secara praktis, lengkap dengan angkanya.',
     'Sebuah uji dengan 300 pengunjung per kelompok tidak signifikan. Tulis kesimpulan yang benar, dan jelaskan apa yang harus dilakukan berikutnya.',
     'Jelaskan kenapa uji A/A berguna untuk memeriksa sistem uji A/B, dan apa yang kamu curigai kalau 15 persen uji A/A-mu signifikan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'H0 selalu berisi "tidak ada beda". Tentukan juga ukuran apa yang dibandingkan.',
+      jawab: `Misalkan μ₁ adalah rata-rata waktu muat sebelum pemampatan, dan μ₂ sesudahnya.
+
+- **H0**: μ₁ = μ₂. Pemampatan tidak mengubah waktu muat.
+- **H1**: μ₁ ≠ μ₂. Pemampatan mengubah waktu muat.
+
+Pakai dua arah, karena pemampatan bisa saja memperlambat: peramban harus membongkar gambarnya. Kalau kamu memakai satu arah (μ₂ < μ₁), putuskan itu **sebelum** melihat datanya.
+
+H0 tidak pernah "dibuktikan". Pilihannya hanya menolak H0, atau belum punya cukup bukti untuk menolaknya.
+
+Waktu muat biasanya punya ekor panjang. Membandingkan median atau persentil ke-95 sering lebih berguna daripada rata-rata.`
+    },
+    {
+      petunjuk: 'Hitung dulu proporsi gabungannya: 330 dari 3000.',
+      bahasa: 'python',
+      kode: `import math
+
+def uji_z(x1, n1, x2, n2):
+    p1, p2, g = x1 / n1, x2 / n2, (x1 + x2) / (n1 + n2)
+    se = math.sqrt(g * (1 - g) * (1 / n1 + 1 / n2))
+    z = (p2 - p1) / se
+    return z, math.erfc(abs(z) / math.sqrt(2)), se
+
+z, p, se = uji_z(150, 1500, 180, 1500)
+print(f"A = {150 / 1500:.1%}, B = {180 / 1500:.1%}, galat baku = {se:.5f}")
+print(f"z = {z:.3f}, p = {p:.4f}")
+print("keputusan di taraf 5%:", "tolak H0" if p < 0.05 else "H0 belum bisa ditolak")`,
+      keluaran: `A = 10.0%, B = 12.0%, galat baku = 0.01143
+z = 1.751, p = 0.0800
+keputusan di taraf 5%: H0 belum bisa ditolak`,
+      catatan: `Perbedaannya 2 poin, **sama** dengan contoh di halaman ini (200 dan 240 dari 2.000). Di sana hasilnya signifikan, di sini tidak.
+
+Yang berbeda hanya banyaknya pengunjung. Nilai p menggabungkan besar beda **dan** banyaknya data, jadi tidak bisa dibaca sebagai ukuran besarnya beda.`
+    },
+    {
+      petunjuk: 'Kalau H0 benar, 330 pembeli itu tersebar acak ke 3000 pengunjung. Hitung peluang selisihnya 30 atau lebih.',
+      bahasa: 'python',
+      kode: `import math
+
+n, total_beli, total = 1500, 330, 3000
+semua = math.comb(total, n)
+cara = lambda k: math.comb(total_beli, k) * math.comb(total - total_beli, n - k)
+p = sum(cara(k) for k in range(total_beli + 1) if abs((total_beli - k) - k) >= 30) / semua
+z = (180 - 150) / n / math.sqrt(0.11 * 0.89 * 2 / n)
+print(f"uji eksak : p = {p:.4f}")
+print(f"uji z     : p = {math.erfc(z / math.sqrt(2)):.4f}")`,
+      keluaran: `uji eksak : p = 0.0905
+uji z     : p = 0.0800`,
+      catatan: `Keputusannya sama: H0 belum bisa ditolak.
+
+Uji eksak memberi nilai p yang sedikit lebih besar. Banyaknya pembeli hanya bisa bilangan bulat, sedangkan uji z memakai kurva yang mulus. Makin banyak datanya, makin dekat keduanya.
+
+Untuk data kecil, misalnya hanya beberapa pembeli per kelompok, pakai uji eksak.`
+    },
+    {
+      petunjuk: 'Simpan jumlah pembeli berjalan supaya tidak menghitung ulang dari awal di setiap intipan.',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(7)
+ULANG, AKHIR = 1500, 2000
+
+def signifikan(x1, x2, n):
+    g = (x1 + x2) / (2 * n)
+    if g in (0, 1):
+        return False
+    return abs(x2 - x1) / n / math.sqrt(g * (1 - g) * 2 / n) > 1.96
+
+salah = {50: 0, 100: 0, AKHIR: 0}
+for _ in range(ULANG):
+    a = b = 0
+    kena = set()
+    for n in range(1, AKHIR + 1):
+        a += random.random() < 0.10
+        b += random.random() < 0.10
+        if n % 50 == 0 and signifikan(a, b, n):
+            kena |= {j for j in salah if n % j == 0}
+    for j in kena:
+        salah[j] += 1
+
+for j, k in salah.items():
+    print(f"{'uji sekali di akhir' if j == AKHIR else f'mengintip setiap {j}':<22} {AKHIR // j:>2} kali melihat: {k / ULANG:.1%} salah")`,
+      keluaran: `mengintip setiap 50    40 kali melihat: 31.7% salah
+mengintip setiap 100   20 kali melihat: 25.7% salah
+uji sekali di akhir     1 kali melihat: 5.7% salah`,
+      catatan: `Kedua tombolnya sama persis, jadi setiap "temuan" di sini palsu.
+
+Mengintip dua kali lebih sering menaikkan kesalahannya lagi, tetapi tidak dua kali lipat. Intipan yang berdekatan melihat data yang hampir sama, sehingga hasilnya juga mirip.
+
+Kalau memang perlu melihat di tengah jalan, pakai uji berurutan (sequential testing), yang batasnya dibuat lebih ketat untuk setiap intipan.`
+    },
+    {
+      petunjuk: 'Hitung peluang tidak ada satu pun yang palsu, lalu kurangkan dari 1.',
+      bahasa: 'python',
+      kode: `k = 10
+print(f"tanpa koreksi, batas 0.05        : {1 - 0.95 ** k:.1%}")
+print(f"Bonferroni, batas 0.05/10 = 0.005: {1 - (1 - 0.05 / k) ** k:.1%}")`,
+      keluaran: `tanpa koreksi, batas 0.05        : 40.1%
+Bonferroni, batas 0.05/10 = 0.005: 4.9%`,
+      catatan: `Tanpa koreksi, hampir **40 persen** kemungkinan ada "temuan" padahal tidak ada apa-apa. Dengan Bonferroni kembali ke sekitar 5 persen.
+
+Hitungan ini menganggap ke-10 ukurannya saling bebas. Bonferroni sendiri tetap aman walaupun tidak bebas.
+
+Harganya: batas 0,005 lebih sulit ditembus, sehingga beda yang nyata lebih sering terlewat. Cara yang lebih baik adalah menetapkan **satu** ukuran utama sebelum uji dimulai.`
+    },
+    {
+      petunjuk: 'Naikkan n sampai rumus dayanya mencapai 0,8.',
+      bahasa: 'python',
+      kode: `import math
+
+phi = lambda z: 0.5 * (1 + math.erf(z / math.sqrt(2)))
+def daya(n, p1, p2):
+    se = math.sqrt(p1 * (1 - p1) / n + p2 * (1 - p2) / n)
+    return 1 - phi(1.96 - abs(p2 - p1) / se)
+
+def butuh(p1, p2):
+    n = 10
+    while daya(n, p1, p2) < 0.8:
+        n += 1
+    return n
+
+for p2 in (0.11, 0.12, 0.15):
+    n = butuh(0.10, p2)
+    print(f"10% ke {p2:.0%}: {n:>6,} per kelompok, {2 * n:>6,} semuanya")`,
+      keluaran: `10% ke 11%: 14,749 per kelompok, 29,498 semuanya
+10% ke 12%:  3,839 per kelompok,  7,678 semuanya
+10% ke 15%:    683 per kelompok,  1,366 semuanya`,
+      catatan: `Dibutuhkan hampir **15 ribu pengunjung per kelompok** untuk melihat kenaikan satu poin.
+
+Beda yang dua kali lebih kecil butuh sekitar **empat kali** lebih banyak orang. Kalau situsmu hanya didatangi 500 orang per hari, uji ini butuh hampir dua bulan. Lebih masuk akal menguji perubahan yang lebih besar.
+
+Hitung ini **sebelum** uji dimulai. Kalau pengunjungnya tidak akan cukup, ujinya tidak perlu dijalankan.`
+    },
+    {
+      petunjuk: 'Galat baku untuk nilai p dihitung dengan menganggap H0 benar. Apa isi H0?',
+      jawab: `Nilai p menjawab: "**kalau H0 benar**, seberapa sering beda sebesar ini muncul?". Jadi semua hitungannya harus dilakukan di dunia tempat H0 benar.
+
+H0 mengatakan kedua kelompok punya proporsi yang **sama**. Kalau begitu, hanya ada satu proporsi yang perlu ditaksir, dan taksiran terbaiknya memakai semua data: (x₁ + x₂) / (n₁ + n₂).
+
+Memakai dua proporsi terpisah berarti menganggap keduanya boleh berbeda. Itu bertentangan dengan H0 yang sedang diuji.
+
+Proporsi terpisah **dipakai** kalau yang dihitung adalah selang kepercayaan untuk selisihnya, atau daya uji. Di situ kita tidak menganggap H0 benar. Rumus daya di soal nomor 6 memang memakai proporsi terpisah.`
+    },
+    {
+      petunjuk: 'Buat sampelnya sangat besar dan bedanya sangat kecil.',
+      bahasa: 'python',
+      kode: `import math
+
+n = 5_000_000
+a, b = 500_000, 502_500
+g = (a + b) / (2 * n)
+z = (b - a) / n / math.sqrt(g * (1 - g) * 2 / n)
+print(f"A = {a / n:.2%}, B = {b / n:.2%}, z = {z:.2f}, p = {math.erfc(z / math.sqrt(2)):.4f}")
+print(f"tambahan pembeli per 10.000 pengunjung: {10_000 * (b - a) / n:.0f}")`,
+      keluaran: `A = 10.00%, B = 10.05%, z = 2.63, p = 0.0085
+tambahan pembeli per 10.000 pengunjung: 5`,
+      catatan: `Secara statistik bedanya meyakinkan: p di bawah 0,01. Secara praktis, versi B hanya menambah **5 pembeli dari setiap 10.000 pengunjung**.
+
+Apakah itu berharga? Tergantung biayanya. Untuk toko besar, mungkin ya. Kalau versi B butuh tiga bulan kerja dan membuat halamannya lebih lambat, jelas tidak.
+
+"Signifikan" hanya berarti bedanya kemungkinan bukan kebetulan. Laporkan selalu **besar bedanya** beserta selangnya, bukan hanya nilai p.`
+    },
+    {
+      petunjuk: 'Jangan menulis "tidak ada beda". Hitung selang untuk selisihnya.',
+      bahasa: 'python',
+      kode: `import math
+
+n, a, b = 300, 30, 36
+p1, p2 = a / n, b / n
+g = (p1 + p2) / 2
+z = (p2 - p1) / math.sqrt(g * (1 - g) * 2 / n)
+se = math.sqrt(p1 * (1 - p1) / n + p2 * (1 - p2) / n)
+print(f"A = {p1:.0%}, B = {p2:.0%}, p = {math.erfc(abs(z) / math.sqrt(2)):.2f}")
+print(f"selang 95% untuk selisih: {p2 - p1 - 1.96 * se:+.1%} sampai {p2 - p1 + 1.96 * se:+.1%}")`,
+      keluaran: `A = 10%, B = 12%, p = 0.43
+selang 95% untuk selisih: -3.0% sampai +7.0%`,
+      catatan: `**Kesimpulan yang benar:** "Dengan 300 pengunjung per kelompok, kami belum menemukan bukti adanya beda. Data ini masih cocok dengan penurunan 3 poin sampai kenaikan 7 poin."
+
+**Kesimpulan yang salah:** "Kedua versi sama bagusnya."
+
+**Langkah berikutnya:**
+
+1. Tentukan beda terkecil yang berarti bagimu, misalnya 2 poin.
+2. Hitung ukuran sampel untuk daya 80 persen, yaitu sekitar 3.800 per kelompok.
+3. Jalankan uji **baru** sampai jumlah itu tercapai.
+
+Jangan menambah pengunjung sedikit demi sedikit sampai p-nya turun di bawah 0,05. Itu sama dengan mengintip.`
+    },
+    {
+      petunjuk: 'Di uji A/A kedua kelompok sama persis. Berapa persen yang seharusnya signifikan?',
+      jawab: `Uji A/A membandingkan dua kelompok yang mendapat halaman **sama persis**. Jawaban yang benar sudah diketahui: tidak ada beda. Jadi kalau sistemnya melaporkan beda, yang salah adalah sistemnya.
+
+Pada taraf 5 persen, seharusnya sekitar 5 persen uji A/A signifikan.`,
+      bahasa: 'python',
+      kode: `import math
+
+P = lambda batas, n: sum(math.comb(n, k) * 0.05 ** k * 0.95 ** (n - k) for k in range(batas, n + 1))
+print(f"20 uji, 3 atau lebih signifikan  : {P(3, 20):.1%}")
+print(f"100 uji, 15 atau lebih signifikan: {P(15, 100):.3%}")`,
+      keluaran: `20 uji, 3 atau lebih signifikan  : 7.5%
+100 uji, 15 atau lebih signifikan: 0.014%`,
+      catatan: `Kalau baru 20 uji, 15 persen berarti 3 uji, dan itu masih wajar karena kebetulan. Kalau sudah 100 uji, hampir pasti ada yang rusak.
+
+Yang dicurigai:
+
+- **Mengintip**: uji dihentikan begitu p-nya kecil.
+- **Pembagian tidak acak**: pengguna ponsel lebih banyak masuk ke satu kelompok.
+- **Satu orang dihitung berkali-kali**: 10 kunjungan dari satu orang dianggap 10 orang yang berbeda, sehingga galat bakunya terlalu kecil.
+- **Banyak ukuran** diuji tanpa koreksi.`
+    }
   ]
 });
 
@@ -3226,6 +4199,221 @@ Satu-satunya cara memastikan kopi tidak berpengaruh pada kemacetan: minum kopi d
     'Buat data tiruan dengan penyebab bersama sendiri, misalnya jam belajar yang menaikkan nilai UTS dan nilai UAS, lalu tunjukkan korelasi parsialnya.',
     'Beri tiga contoh korelasi dari kehidupan kampus yang kemungkinan disebabkan penyebab bersama, dan sebutkan penyebab bersamanya.',
     'Rancang percobaan dengan pengacakan untuk menguji apakah fitur pengingat tugas di aplikasi kampus benar-benar menaikkan jumlah tugas yang dikumpulkan tepat waktu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rata-ratanya x̄ = 3 dan ȳ = 4,2. Buat tabel selisihnya.',
+      jawab: `| x | y | x − 3 | y − 4,2 | hasil kali | (x − 3)² | (y − 4,2)² |
+|---|---|---|---|---|---|---|
+| 1 | 2 | −2 | −2,2 | 4,4 | 4 | 4,84 |
+| 2 | 4 | −1 | −0,2 | 0,2 | 1 | 0,04 |
+| 3 | 5 | 0 | 0,8 | 0 | 0 | 0,64 |
+| 4 | 4 | 1 | −0,2 | −0,2 | 1 | 0,04 |
+| 5 | 6 | 2 | 1,8 | 3,6 | 4 | 3,24 |
+| **Jumlah** | | | | **8** | **10** | **8,8** |
+
+- Kemiringan: b = Sxy / Sxx = 8 / 10 = **0,8**
+- Titik potong: a = 4,2 − 0,8 × 3 = **1,8**
+- r = 8 / √(10 × 8,8) = 8 / 9,381 = **0,853**`,
+      bahasa: 'python',
+      kode: `import statistics as st
+
+x, y = [1, 2, 3, 4, 5], [2, 4, 5, 4, 6]
+g = st.linear_regression(x, y)
+print(f"y = {g.intercept:.2f} + {g.slope:.2f} x,  r = {st.correlation(x, y):.4f}")`,
+      keluaran: 'y = 1.80 + 0.80 x,  r = 0.8528',
+      catatan: 'Hasilnya cocok. Garisnya **y = 1,8 + 0,8x**.'
+    },
+    {
+      petunjuk: 'Masukkan x = 3 ke persamaan garisnya.',
+      jawab: `Titik rata-ratanya (3; 4,2). Masukkan x = 3: y = 1,8 + 0,8 × 3 = 1,8 + 2,4 = **4,2**. Tepat di garis.
+
+Ini berlaku untuk data apa pun, bukan hanya data ini. Rumus titik potongnya a = ȳ − b × x̄. Pindahkan sukunya: ȳ = a + b × x̄. Itu persis pernyataan bahwa (x̄, ȳ) berada di garis.
+
+Garis kuadrat terkecil bisa dibayangkan sebagai papan yang bertumpu di titik rata-rata, lalu diputar sampai jumlah kuadrat jaraknya paling kecil.`
+    },
+    {
+      petunjuk: 'Kalikan semua y dengan 1000, lalu hitung ulang b dan r.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+x, y = [1, 2, 3, 4, 5], [2, 4, 5, 4, 6]
+for nama, yy in (("y asli", y), ("y x 1000", [1000 * v for v in y])):
+    g = st.linear_regression(x, yy)
+    print(f"{nama:<9} kemiringan {g.slope:>6.1f}, titik potong {g.intercept:>7.1f}, r = {st.correlation(x, yy):.4f}")`,
+      keluaran: `y asli    kemiringan    0.8, titik potong     1.8, r = 0.8528
+y x 1000  kemiringan  800.0, titik potong  1800.0, r = 0.8528`,
+      catatan: `Kemiringan punya **satuan**: y per x. Mengganti kilogram dengan gram pasti mengubah angkanya.
+
+r tidak punya satuan. Faktor 1000 muncul di Sxy dan di √Syy, sehingga saling menghapus.
+
+Akibatnya, kemiringan yang besar tidak berarti hubungan yang kuat. Kemiringan 800 dan 0,8 di sini menggambarkan data yang sama.`
+    },
+    {
+      petunjuk: 'Lihat bentuknya: turun dari 0 sampai 5, lalu naik dari 5 sampai 10.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+x = list(range(11))
+y = [(v - 5) ** 2 for v in x]
+print("y:", y)
+print(f"r seluruh data   : {abs(st.correlation(x, y)):.4f}")
+print(f"r untuk x 0..5   : {st.correlation(x[:6], y[:6]):.4f}")
+print(f"r untuk x 5..10  : {st.correlation(x[5:], y[5:]):.4f}")`,
+      keluaran: `y: [25, 16, 9, 4, 1, 0, 1, 4, 9, 16, 25]
+r seluruh data   : 0.0000
+r untuk x 0..5   : -0.9599
+r untuk x 5..10  : 0.9599`,
+      catatan: `Hubungannya sempurna: kalau x diketahui, y pasti. Tetapi r = 0.
+
+r hanya mengukur seberapa dekat datanya dengan **garis lurus**. Paruh kiri menurun kuat dan paruh kanan menaik kuat, sehingga keduanya saling menghapus.
+
+Jadi r = 0 berarti "tidak ada hubungan **lurus**", bukan "tidak ada hubungan". Gambar dulu datanya sebelum percaya pada r.`
+    },
+    {
+      petunjuk: 'Kalau tidak punya alat grafik, tulis berkas SVG. Isinya teks biasa dan bisa dibuka di peramban.',
+      jawab: `Program ini membuat \`anscombe.svg\`. Jalankan di laptopmu, lalu buka berkasnya di peramban.`,
+      bahasa: 'python',
+      kode: `X = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
+SET = {"I": (X, [8.04, 6.95, 7.58, 8.81, 8.33, 9.96, 7.24, 4.26, 10.84, 4.82, 5.68]),
+       "II": (X, [9.14, 8.14, 8.74, 8.77, 9.26, 8.10, 6.13, 3.10, 9.13, 7.26, 4.74]),
+       "III": (X, [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73]),
+       "IV": ([8] * 7 + [19] + [8] * 3, [6.58, 5.76, 7.71, 8.84, 8.47, 7.04, 5.25, 12.50, 5.56, 7.91, 6.89])}
+
+L, T = 300, 200                                     # ukuran satu panel
+kx = lambda x: 20 + (x - 2) / 18 * (L - 40)         # x dari 2 sampai 20
+ky = lambda y: T - 20 - (y - 2) / 12 * (T - 40)     # y dari 2 sampai 14
+isi = []
+for i, (nama, (xs, ys)) in enumerate(SET.items()):
+    isi.append(f'<g transform="translate({i % 2 * L},{i // 2 * T})">')
+    isi.append(f'<text x="24" y="20" font-family="sans-serif" font-size="14">Set {nama}</text>')
+    isi.append(f'<line x1="{kx(2)}" y1="{ky(4)}" x2="{kx(20)}" y2="{ky(13)}" stroke="gray"/>')    # y = 3 + 0.5x
+    isi += [f'<circle cx="{kx(x):.1f}" cy="{ky(y):.1f}" r="4" fill="green"/>' for x, y in zip(xs, ys)]
+    isi.append("</g>")
+with open("anscombe.svg", "w") as f:
+    f.write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{2 * L}" height="{2 * T}">' + "".join(isi) + "</svg>")
+print("anscombe.svg berisi", sum(s.startswith("<circle") for s in isi), "titik di", len(SET), "panel")`,
+      keluaran: 'anscombe.svg berisi 44 titik di 4 panel',
+      catatan: `- **Set I**: titiknya menyebar di sekitar garis naik. Garis lurus memang cocok.
+- **Set II**: titiknya membentuk lengkungan. Yang cocok adalah parabola.
+- **Set III**: sepuluh titik berjajar lurus sempurna, dan satu titik jauh di atasnya.
+- **Set IV**: sepuluh titik punya x yang sama. Kemiringannya ditentukan oleh satu titik saja.
+
+Garis abu-abunya sama di keempat gambar, yaitu y = 3 + 0,5x.`
+    },
+    {
+      petunjuk: 'Hapus satu titik, hitung r dari 10 titik sisanya, lalu ulangi untuk setiap titik.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+X = [10, 8, 13, 9, 11, 14, 6, 4, 12, 7, 5]
+Y = [7.46, 6.77, 12.74, 7.11, 7.81, 8.84, 6.08, 5.39, 8.15, 6.42, 5.73]
+r_semua = st.correlation(X, Y)
+print(f"semua titik: r = {r_semua:.3f}")
+hasil = []
+for i in range(len(X)):
+    r = st.correlation(X[:i] + X[i + 1:], Y[:i] + Y[i + 1:])
+    hasil.append((abs(r - r_semua), X[i], Y[i], r))
+for beda, x, y, r in sorted(hasil, reverse=True):
+    print(f"  tanpa ({x:>2}; {y:>5}): r = {r:.3f}, berubah {r - r_semua:+.3f}")`,
+      keluaran: `semua titik: r = 0.816
+  tanpa (13; 12.74): r = 1.000, berubah +0.184
+  tanpa ( 4;  5.39): r = 0.792, berubah -0.024
+  tanpa (14;  8.84): r = 0.836, berubah +0.020
+  tanpa ( 5;  5.73): r = 0.799, berubah -0.018
+  tanpa ( 6;  6.08): r = 0.805, berubah -0.012
+  tanpa (12;  8.15): r = 0.827, berubah +0.011
+  tanpa (11;  7.81): r = 0.824, berubah +0.008
+  tanpa ( 7;  6.42): r = 0.810, berubah -0.006
+  tanpa (10;  7.46): r = 0.821, berubah +0.005
+  tanpa ( 8;  6.77): r = 0.814, berubah -0.002
+  tanpa ( 9;  7.11): r = 0.818, berubah +0.002`,
+      catatan: `Titik **(13; 12,74)** yang paling berpengaruh. Tanpa dia, r naik dari 0,816 menjadi hampir 1.
+
+Menghapus titik lain hanya menggeser r sedikit. Urutan kedua dan ketiga adalah (4; 5,39) dan (14; 8,84). Keduanya berada di ujung kiri dan ujung kanan, dan titik di ujung lebih kuat menarik garis daripada titik di tengah.
+
+Ini **bukan** izin untuk menghapus titik itu. Periksa dulu apakah ia salah catat. Kalau nilainya benar, laporkan hasil dengan dan tanpa titik itu.`
+    },
+    {
+      petunjuk: 'Bandingkan ramalan garisnya dengan perilaku sebenarnya. Periksa juga arah kesalahannya di dalam rentang data.',
+      jawab: 'Garisnya waktu = 31,70 + 1,306 × pengguna, dari data 10 sampai 80 pengguna.',
+      bahasa: 'python',
+      kode: `import statistics as st
+
+x = [10, 20, 30, 40, 50, 60, 70, 80]
+y = [54.9, 65.0, 62.9, 79.0, 84.7, 99.0, 127.6, 150.6]
+g = st.linear_regression(x, y)
+for a, b in zip(x, y):
+    s = b - (g.intercept + g.slope * a)
+    print(f"{a:>3} pengguna: nyata {b:>5.1f}, garis {g.intercept + g.slope * a:>5.1f}, selisih {s:>+6.1f}")
+print(f"110 pengguna: garis {g.intercept + g.slope * 110:.0f} ms, perilaku sebenarnya {50 / (1 - 110 / 120):.0f} ms")`,
+      keluaran: ` 10 pengguna: nyata  54.9, garis  44.8, selisih  +10.1
+ 20 pengguna: nyata  65.0, garis  57.8, selisih   +7.2
+ 30 pengguna: nyata  62.9, garis  70.9, selisih   -8.0
+ 40 pengguna: nyata  79.0, garis  83.9, selisih   -4.9
+ 50 pengguna: nyata  84.7, garis  97.0, selisih  -12.3
+ 60 pengguna: nyata  99.0, garis 110.1, selisih  -11.1
+ 70 pengguna: nyata 127.6, garis 123.1, selisih   +4.5
+ 80 pengguna: nyata 150.6, garis 136.2, selisih  +14.4
+110 pengguna: garis 175 ms, perilaku sebenarnya 600 ms`,
+      catatan: `Garisnya meramalkan 175 ms, sedangkan kenyataannya **600 ms**, lebih dari tiga kali lipat.
+
+Tandanya sudah terlihat di dalam data. Selisihnya positif di kedua ujung dan negatif di tengah. Pola seperti itu berarti datanya **melengkung**. Kalau garis lurus memang cocok, tanda selisihnya akan acak.
+
+Kenaikannya juga makin curam: dari 10 ke 20 pengguna naik 10 ms, sedangkan dari 70 ke 80 naik 23 ms.
+
+Yang harus dilakukan: uji beban sampai 110 pengguna, atau pakai model antrean yang memang melonjak saat mendekati kapasitas.`
+    },
+    {
+      petunjuk: 'Buat UTS dan UAS dari jam belajar ditambah kebetulan masing-masing. Buang pengaruh jam belajar, lalu korelasikan sisanya.',
+      bahasa: 'python',
+      kode: `import random, statistics as st
+
+random.seed(12)
+jam = [random.uniform(0, 20) for _ in range(300)]
+uts = [45 + 2.2 * j + random.gauss(0, 6) for j in jam]
+uas = [40 + 2.4 * j + random.gauss(0, 7) for j in jam]
+
+def sisa(y, x):
+    g = st.linear_regression(x, y)
+    return [b - g.intercept - g.slope * a for a, b in zip(x, y)]
+
+print(f"r(UTS, UAS)                    = {st.correlation(uts, uas):.3f}")
+print(f"korelasi parsial tanpa jam     = {st.correlation(sisa(uts, jam), sisa(uas, jam)):.3f}")
+a, b, c = st.correlation(uts, uas), st.correlation(uts, jam), st.correlation(uas, jam)
+print(f"dengan rumus                   = {(a - b * c) / ((1 - b * b) * (1 - c * c)) ** 0.5:.3f}")`,
+      keluaran: `r(UTS, UAS)                    = 0.800
+korelasi parsial tanpa jam     = 0.003
+dengan rumus                   = 0.003`,
+      catatan: `Korelasinya kuat, tetapi hampir hilang setelah jam belajar diperhitungkan. Di data ini UTS memang tidak memengaruhi UAS, karena kita sendiri yang membuatnya begitu.
+
+Pada data nyata kamu tidak tahu itu. Korelasi parsial hanya bisa membuang penyebab bersama yang **kamu ukur**. Kemampuan awal atau kondisi kesehatan mungkin ikut berperan tanpa tercatat.`
+    },
+    {
+      petunjuk: 'Untuk setiap pasangan, tanyakan: apa yang bisa membuat keduanya naik bersamaan?',
+      jawab: `| Yang berkorelasi | Kemungkinan penyebab bersama |
+|---|---|
+| Sering duduk di depan dan nilai tinggi | minat pada mata kuliahnya |
+| Banyak buku yang dipinjam dan IPK tinggi | waktu luang untuk belajar, misalnya karena tidak bekerja |
+| Banyak yang membeli kopi dan banyak yang kurang tidur | musim ujian |
+
+Untuk setiap baris, menaikkan yang kiri belum tentu menaikkan yang kanan. Memaksa semua orang duduk di depan tidak membuat mereka lebih berminat.
+
+"Kemungkinan" penting ditulis di sini. Bisa juga ada pengaruh langsung: duduk di depan mungkin memang membantu orang lebih fokus. Data korelasi saja tidak bisa memisahkan keduanya. Yang bisa memisahkannya adalah **percobaan**.`
+    },
+    {
+      petunjuk: 'Siapa yang mendapat pengingat harus ditentukan oleh undian, bukan oleh pilihan mahasiswanya.',
+      jawab: `1. **Pertanyaan**: apakah pengingat menaikkan persentase tugas yang dikumpulkan tepat waktu?
+2. **Peserta**: 400 mahasiswa pengguna aplikasi yang sudah menyetujui ikut penelitian.
+3. **Pengacakan**: undi 200 orang untuk mendapat pengingat dan 200 orang tidak. Komputer yang mengundi, bukan mahasiswanya yang memilih.
+4. **Perlakuan**: satu-satunya beda adalah pengingat sehari sebelum tenggat. Selain itu aplikasinya sama.
+5. **Ukuran**: persentase tugas tepat waktu untuk setiap mahasiswa selama satu semester, ditetapkan sebelum mulai.
+6. **Analisis**: bandingkan rata-rata kedua kelompok, laporkan selisih beserta selang 95 persennya. Hitung semua orang sesuai undiannya, termasuk yang mematikan pengingat.
+
+**Kenapa harus diundi?** Kalau mahasiswa memilih sendiri, yang menyalakan pengingat kemungkinan memang lebih rajin. Undian membuat orang rajin tersebar rata di kedua kelompok, begitu juga semua penyebab lain yang tidak terpikirkan.
+
+**Yang perlu diwaspadai:** teman sekelas bisa saling mengingatkan, sehingga kelompok tanpa pengingat ikut terbantu. Mengundi per **kelas** mengurangi masalah itu, dengan akibat butuh lebih banyak kelas.`
+    }
   ]
 });
 
@@ -3455,5 +4643,90 @@ Tabel yang sama, sepersepuluh orangnya
     'Hitung frekuensi harapan dan χ² untuk tabel [[30, 20], [20, 30]]. Apakah ada hubungan pada taraf 5 persen?',
     'Berapa derajat bebas tabel 3 × 4?',
     'Dua versi halaman punya selang konversi 4 sampai 6 persen dan 5 sampai 8 persen. Bolehkah kamu langsung menyebut versi kedua lebih baik? Jelaskan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Proporsinya 130/200. Pakai p ± 1,96 × √(p(1 − p)/n).',
+      jawab: `1. p = 130/200 = **0,65**
+2. Galat baku = √(0,65 × 0,35 / 200) = √0,0011375 = 0,0337
+3. Margin = 1,96 × 0,0337 = 0,0661
+
+Selangnya **58,4 sampai 71,6 persen**.`,
+      bahasa: 'python',
+      kode: `import math
+
+n, p = 200, 130 / 200
+g = 1.96 * math.sqrt(p * (1 - p) / n)
+print(f"rumus biasa : {p - g:.1%} sampai {p + g:.1%}")
+z = 1.96
+tengah = (p + z * z / (2 * n)) / (1 + z * z / n)
+lebar = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+print(f"Wilson      : {tengah - lebar:.1%} sampai {tengah + lebar:.1%}")`,
+      keluaran: `rumus biasa : 58.4% sampai 71.6%
+Wilson      : 58.2% sampai 71.3%`,
+      catatan: `Batas bawahnya di atas 50 persen, jadi kamu boleh berkata bahwa sebagian besar pengguna menyelesaikan pendaftaran.
+
+Selang Wilson hampir sama karena n cukup besar dan p tidak dekat 0 atau 1.`
+    },
+    {
+      petunjuk: 'Balik rumus marginnya: n = 1,96² × p(1 − p) / margin².',
+      jawab: `n = 1,96² × 0,5 × 0,5 / 0,05² = 3,8416 × 0,25 / 0,0025 = 384,16
+
+Bulatkan **ke atas**: **385 responden**. Dengan 384 orang, marginnya masih sedikit di atas 5 persen.
+
+p = 0,5 dipilih karena p(1 − p) paling besar di sana. Kalau kenyataannya p = 0,2, marginnya malah lebih kecil dari 5 persen. Jadi 385 aman untuk semua kemungkinan.
+
+385 adalah jumlah yang **menjawab**. Kalau biasanya hanya separuh orang yang membalas, sebarkan ke sekitar 770 orang.`
+    },
+    {
+      petunjuk: 'Semua baris dan kolom berjumlah 50. Jadi frekuensi harapannya sama di keempat kotak.',
+      jawab: `1. Frekuensi harapan: 50 × 50 / 100 = **25** di setiap kotak.
+2. Setiap kotak menyimpang 5, sehingga menyumbang 5² / 25 = 1.
+3. χ² = 1 + 1 + 1 + 1 = **4**.
+4. Derajat bebas (2 − 1)(2 − 1) = 1, dengan nilai kritis 3,841.
+
+Karena 4 > 3,841, H₀ **ditolak**: ada hubungan pada taraf 5 persen.`,
+      bahasa: 'python',
+      kode: `import math
+
+T = [[30, 20], [20, 30]]
+baris, kolom = [sum(b) for b in T], [sum(k) for k in zip(*T)]
+E = [[b * k / sum(baris) for k in kolom] for b in baris]
+chi = sum((o - e) ** 2 / e for bo, be in zip(T, E) for o, e in zip(bo, be))
+print("harapan:", E, " kai-kuadrat:", chi)
+print(f"nilai p: {math.erfc(math.sqrt(chi / 2)):.4f}")`,
+      keluaran: `harapan: [[25.0, 25.0], [25.0, 25.0]]  kai-kuadrat: 4.0
+nilai p: 0.0455`,
+      catatan: 'Nilai p-nya 0,0455, jadi hanya **tipis** di bawah 5 persen. Kalau satu orang saja berpindah kotak, keputusannya bisa berubah. Sebutkan nilai p-nya, jangan hanya menulis "ada hubungan".'
+    },
+    {
+      petunjuk: 'Rumusnya (baris − 1) × (kolom − 1).',
+      jawab: `(3 − 1) × (4 − 1) = 2 × 3 = **6**.
+
+**Artinya:** kalau jumlah setiap baris dan kolom sudah ditetapkan, hanya 6 kotak yang bebas diisi. Enam kotak sisanya bisa dihitung dari jumlahnya.
+
+Coba gambarkan: isi dua baris pertama, masing-masing di tiga kolom pertama. Kolom keempat di kedua baris itu langsung pasti, lalu seluruh baris ketiga juga pasti.
+
+Nilai kritis untuk 6 derajat bebas pada taraf 5 persen adalah 12,592.`
+    },
+    {
+      petunjuk: 'Kedua selangnya bertumpang tindih di 5 sampai 6 persen. Tetapi yang perlu diperiksa adalah selisihnya.',
+      jawab: `**Belum boleh.** Nilai seperti 5,5 persen masih mungkin untuk kedua versi.
+
+Tetapi selang yang bertumpang tindih juga **tidak membuktikan** keduanya sama. Cara yang benar adalah menghitung selang untuk **selisihnya**.`,
+      bahasa: 'python',
+      kode: `import math
+
+p1, m1 = 0.05, 0.01             # 4 sampai 6 persen
+p2, m2 = 0.065, 0.015           # 5 sampai 8 persen
+selisih, margin = p2 - p1, math.sqrt(m1 ** 2 + m2 ** 2)
+print(f"selisih {selisih:.1%}, selang {selisih - margin:+.1%} sampai {selisih + margin:+.1%}")`,
+      keluaran: 'selisih 1.5%, selang -0.3% sampai +3.3%',
+      catatan: `Selang selisihnya masih memuat **nol**, jadi datanya belum cukup untuk menyebut versi kedua lebih baik.
+
+Marginnya digabung dengan akar jumlah kuadrat, bukan dijumlahkan, karena kedua kesalahannya saling bebas. Itu juga alasan dua selang bisa sedikit bertumpang tindih, padahal selisihnya tetap signifikan.
+
+Langkah berikutnya: tambah jumlah pengunjung yang sudah direncanakan sejak awal, lalu hitung lagi.`
+    }
   ]
 });
