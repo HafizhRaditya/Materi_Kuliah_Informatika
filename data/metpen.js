@@ -409,6 +409,108 @@ Dan **rumusan masalah** adalah koordinat tujuanmu. "Pergi ke tempat yang bagus" 
     'Pada contoh kode, kenapa celah "LSTM × berita" dinilai berisiko padahal metodenya sudah lama dikenal?',
     'Buat matriks sintesis dari lima artikel di bidang minatmu, lalu tunjukkan satu calon celah beserta penilaian kebaruan dan kelayakannya.',
     'Tulis satu kalimat kontribusi untuk penelitian yang menjawab RQ1 dan RQ2 pada contoh kode.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Topik itu wilayah, masalah itu lubang di wilayah itu, dan judul itu ringkasan jawabannya.',
+      jawab: `- **Topik** adalah wilayah yang luas.
+- **Masalah** adalah sesuatu yang belum diketahui di wilayah itu, dan ada yang dirugikan karenanya.
+- **Judul** adalah ringkasan penelitian yang sudah punya masalah dan metode.
+
+| | Contoh, bidang aplikasi mobile |
+|---|---|
+| Topik | aplikasi yang bisa dipakai tanpa internet |
+| Masalah | belum diketahui cara penyelesaian konflik mana yang paling sedikit menghilangkan data, saat dua orang mengubah catatan yang sama secara luring |
+| Judul | Perbandingan Last-Write-Wins dan CRDT untuk Sinkronisasi Catatan Luring pada Aplikasi Mobile |
+
+**Cara memeriksa apakah kamu sudah punya masalah:** lanjutkan kalimat "belum diketahui …". Kalau yang keluar "belum ada aplikasinya", itu masih kebutuhan produk, bukan masalah penelitian.`
+    },
+    {
+      petunjuk: 'Konteks, pertentangan, metode baru, dan keterbatasan yang diakui penulisnya.',
+      jawab: `1. **Konteks yang belum diuji**
+2. **Hasil yang bertentangan** antara dua penelitian
+3. **Metode baru** yang belum dibandingkan dengan metode lama pada data yang sama
+4. **Keterbatasan** yang disebut penulisnya sendiri
+
+**Kenapa "belum ada yang meneliti di tempat Y" belum tentu celah:** hampir semua hal belum pernah diteliti di tempat Y. Pertanyaan yang menentukan: **apakah ada alasan hasilnya akan berbeda di sana?**
+
+- "Penerimaan LMS belum diteliti di kampus Y" → bukan celah, kalau kampus Y serupa dengan kampus lain yang sudah diteliti.
+- "Penerimaan LMS belum diteliti di kampus yang separuh mahasiswanya tidak punya sinyal di rumah" → celah, karena teorinya mengandaikan akses internet.
+
+Yang menjadikannya celah bukan nama tempatnya, melainkan **sifatnya**.`
+    },
+    {
+      petunjuk: '"Efektif" itu apa, diukur dengan apa, dibandingkan dengan apa, pada siapa?',
+      jawab: `**Kata yang harus diganti:** "efektif" tidak bisa diukur, dan "bagaimana membangun" dijawab dengan tutorial.
+
+**Hasilnya:**
+
+1. Berapa **lama** waktu rata-rata mencatat kehadiran satu kelas berisi 40 mahasiswa memakai presensi kode QR, dibandingkan dengan presensi kertas?
+2. Berapa **persen** catatan yang keliru pada kedua cara itu selama empat pekan?
+3. Berapa **skor SUS** yang diberikan dosen dan mahasiswa?
+
+**Yang sekarang ada dan tadinya tidak:** ukuran (detik, persen, skor), pembanding (kertas), subjek (kelas 40 orang), dan waktu (empat pekan).
+
+Pertanyaan pertama bisa dijawab "ternyata lebih lambat". Itu tanda pertanyaan yang baik. Kalau jawabannya sudah pasti sebelum penelitian dimulai, tidak ada yang diteliti.`
+    },
+    {
+      petunjuk: 'Dari mengenali masalah sampai menyampaikan. Yang mana yang menjawab "apakah masalahnya berkurang?"',
+      jawab: `1. Identifikasi masalah dan alasannya
+2. Menetapkan tujuan solusinya
+3. Merancang dan membangun artefak
+4. Demonstrasi
+5. **Evaluasi**
+6. Komunikasi
+
+**Yang paling sering terlewat: evaluasi.** Yang menggantikannya biasanya "pengujian black box: 25 dari 25 berhasil". Itu termasuk demonstrasi: programnya jalan. Belum menjawab apakah masalah di nomor 1 berkurang.
+
+**Cara mencegahnya:** tulis nomor 5 bersamaan dengan nomor 2. Kalau tujuannya "waktu mencatat turun dari 95 detik menjadi di bawah 60 detik", evaluasinya sudah tertulis di situ. Kalau tujuannya "mempermudah pencatatan", tidak ada yang bisa dievaluasi.`
+    },
+    {
+      petunjuk: 'Lihat matriks kedua, khusus data berbahasa Indonesia. Ada berapa isian di baris LSTM?',
+      jawab: `Baris LSTM di matriks kedua **kosong seluruhnya**. Semua makalah LSTM di daftar itu (P05, P07, P11) memakai data berbahasa Inggris.
+
+Penilaiannya memakai dua pertanyaan: apakah metodenya baru, dan apakah sudah **terbukti jalan di data Indonesia** pada domain lain. LSTM gagal di pertanyaan kedua.
+
+**Risikonya:** kalau hasilnya buruk, kamu tidak tahu penyebabnya. Bisa karena metodenya tidak cocok untuk berita, karena bahasanya, atau karena datanya terlalu sedikit. Tidak ada penelitian sebelumnya untuk membandingkan.
+
+**Bandingkan dengan IndoBERT × ulasan:** metodenya sudah jalan di berita dan media sosial berbahasa Indonesia. Kalau hasilnya buruk di ulasan, kesimpulannya bisa diarahkan ke domainnya.
+
+"Berisiko" bukan berarti dilarang. Artinya, siapkan rencana kalau hasilnya tidak sesuai harapan.`
+    },
+    {
+      petunjuk: 'Kolom minimal: tahun, metode, data, ukuran, hasil, dan keterbatasan yang diakui penulisnya.',
+      jawab: `**Contoh bentuknya** (isinya rekaan; ganti dengan artikel yang benar-benar kamu baca):
+
+| Kode | Metode | Data | Hasil | Keterbatasan yang ditulis |
+|---|---|---|---|---|
+| R1, 2021 | last-write-wins | 2 perangkat, catatan teks | 7% suntingan hilang | hanya dua perangkat |
+| R2, 2022 | CRDT | simulasi | tidak ada yang hilang | tidak diukur memorinya |
+| R3, 2023 | CRDT | aplikasi desktop | berkas membesar 4 kali | belum dicoba di ponsel |
+| R4, 2024 | last-write-wins per kolom | aplikasi formulir | 1% hilang | formulirnya sederhana |
+| R5, 2025 | gabungan | peladen | cepat | butuh peladen yang kuat |
+
+**Calon celah:** pemakaian memori dan baterai CRDT **di ponsel kelas bawah**. R2 dan R3 sama-sama menyebutnya, dan tidak ada yang mengukurnya.
+
+- **Kebaruan:** cukup. Metodenya sudah dikenal, tetapi lingkungannya belum diuji, dan ada alasan hasilnya berbeda karena memorinya kecil
+- **Kelayakan:** tinggi. Butuh dua ponsel murah dan pustaka CRDT yang sudah ada
+
+Kolom **keterbatasan** adalah kolom yang paling banyak menghasilkan celah. Di situ penulisnya sendiri memberi tahu apa yang belum dikerjakan.`
+    },
+    {
+      petunjuk: 'Bentuknya: "Penelitian ini memberikan … yang sebelumnya …, sehingga …".',
+      jawab: `"Penelitian ini memberikan **hasil pembanding pertama** antara IndoBERT dan SVM pada ulasan aplikasi berbahasa Indonesia, lengkap dengan uji signifikansinya, sehingga pengembang aplikasi bisa menilai apakah kenaikan F1-nya sepadan dengan biaya komputasinya."
+
+**Yang membuatnya kuat:**
+
+- menyebut **apa yang bertambah** (hasil pembanding), bukan apa yang dikerjakan
+- menyebut **siapa yang bisa memakainya**, dan untuk keputusan apa
+- tetap benar **walaupun hasilnya SVM yang menang**
+
+**Bandingkan dengan yang lemah:** "Kontribusi penelitian ini adalah menerapkan IndoBERT untuk analisis sentimen." Kalimat itu menceritakan kegiatan. Pembacanya tidak tahu apa yang sekarang diketahui dan kemarin belum.
+
+Kata "pertama" harus didukung penelusuran pustaka. Tulis di mana dan dengan kata kunci apa kamu mencarinya.`
+    }
   ]
 });
 
@@ -774,6 +876,107 @@ Dan kalau dua penilai sepakat 85%, itu belum tentu hebat. Kalau 80% warung meman
     'Dua penyaring sepakat pada 90 dari 100 abstrak, dan masing-masing memilih "masuk" pada 10% abstrak. Hitung kappa-nya dan jelaskan kenapa jauh lebih kecil dari 90%.',
     'Jelaskan beda backward dan forward snowballing, serta kenapa keduanya berguna walaupun string pencarian sudah disusun teliti.',
     'Sebutkan tiga ancaman validitas yang perlu ditulis di artikel SLR.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bandingkan pencarian, pemilihan, dan apakah orang lain bisa mengulanginya.',
+      jawab: `| | Tinjauan biasa | SLR |
+|---|---|---|
+| **Pencarian** | mengikuti yang ditemukan | string, basis data, dan tanggalnya dicatat |
+| **Pemilihan** | menurut penulisnya | kriteria ditulis **sebelum** menyaring |
+| **Bisa diulang** | tidak | ya, dan hasilnya hampir sama |
+
+**Akibatnya:** tinjauan biasa bisa hanya memuat artikel yang mendukung pendapat penulisnya, dan pembacanya tidak akan tahu. Pada SLR, artikel yang bertentangan ikut terjaring, karena yang menentukan stringnya, bukan selera.
+
+SLR juga lebih mahal: biasanya berbulan-bulan, dan butuh dua orang. Untuk bab dua skripsi, tinjauan biasa yang mencatat string pencariannya sudah jauh lebih baik daripada rata-rata.`
+    },
+    {
+      petunjuk: 'Rencanakan, laksanakan, laporkan. Protokol masuk di mana?',
+      jawab: `1. **Perencanaan:** merumuskan pertanyaan, menulis protokol (string, basis data, kriteria), lalu mencobanya pada sedikit artikel
+2. **Pelaksanaan:** mencari, membuang duplikat, menyaring, menilai mutu, mengekstraksi data, dan menyintesis
+3. **Pelaporan:** menulis hasil, diagram alir PRISMA, dan ancaman validitas
+
+**Yang paling sering dilanggar:** mengubah kriteria di tengah tahap 2, setelah melihat artikelnya. Kalau memang harus diubah, catat tanggal dan alasannya, lalu **saring ulang semuanya** dengan kriteria baru.`
+    },
+    {
+      petunjuk: 'Pecah menjadi beberapa konsep. Sinonim dihubungkan dengan OR, dan antar-konsep dengan AND.',
+      jawab: `**Tiga konsep:** berita palsu, deteksi, bahasa Indonesia.
+
+\`("fake news" OR hoax OR misinformation OR "berita palsu" OR hoaks) AND (detect* OR classif* OR deteksi OR klasifikasi) AND (Indonesia* OR "bahasa Indonesia")\`
+
+**Yang perlu diperiksa setelah menyusunnya:**
+
+- Uji dengan dua atau tiga artikel yang **sudah kamu tahu** relevan. Kalau tidak muncul, ada sinonim yang terlewat
+- Kata "metode" sengaja tidak dimasukkan. Itu yang ingin dijawab, dan menuliskannya hanya membuang artikel yang memakai istilah lain
+- Setiap basis data punya aturan sendiri tentang \`*\` dan tanda kutip. Catat string persisnya untuk masing-masing, beserta tanggal dan jumlah hasilnya`
+    },
+    {
+      petunjuk: 'Kriteria yang baik bisa dijawab ya atau tidak dalam semenit, oleh dua orang berbeda, dengan jawaban yang sama.',
+      jawab: `**Inklusi:**
+
+1. Terbit tahun 2019 sampai 2026
+2. Datanya berbahasa Indonesia, seluruhnya atau sebagian
+3. Melaporkan minimal satu ukuran kinerja (akurasi, F1, atau sejenisnya)
+
+**Eksklusi:**
+
+4. Bukan studi primer: survei, tinjauan, editorial
+5. Teks lengkapnya tidak bisa diakses, atau kurang dari empat halaman
+
+**Yang bukan kriteria yang baik:** "artikelnya berkualitas". Dua orang akan berbeda pendapat. Kalau mutu ingin dinilai, buat daftar pertanyaan terpisah, misalnya "apakah pembagian data latih dan ujinya dijelaskan?".
+
+Batas tahun juga butuh alasan. Contohnya, "2019, karena model transformer untuk bahasa Indonesia baru muncul setelahnya".`
+    },
+    {
+      petunjuk: 'Ikuti diagram alirnya dari atas: ditemukan, duplikat, disaring, dikeluarkan, diikutkan.',
+      jawab: `- Ditemukan **10**, duplikat dibuang 2
+- **Disaring: 8**
+- Dikeluarkan 3
+- **Diikutkan: 5**
+
+**Alasan keluarnya:** bukan studi primer (1), di luar topik (1), dan terbit sebelum 2019 (1).
+
+**Pemeriksaan yang selalu dilakukan:** jumlahnya harus cocok. 10 − 2 = 8, dan 8 − 3 = 5. Pembaca artikel SLR sering menjumlahkannya sendiri, dan angka yang tidak cocok langsung merusak kepercayaan pada seluruh isinya.`
+    },
+    {
+      petunjuk: 'po = 0,90. pe = peluang keduanya memilih "masuk" karena kebetulan + peluang keduanya memilih "keluar".',
+      bahasa: 'python',
+      kode: `def kappa(sepakat, masuk1, masuk2):
+    pe = masuk1 * masuk2 + (1 - masuk1) * (1 - masuk2)
+    return pe, (sepakat - pe) / (1 - pe)
+for ket, m in (("masuk 10%", .10), ("masuk 30%", .30), ("masuk 50%", .50)):
+    pe, k = kappa(0.90, m, m)
+    print(f"{ket}: sepakat 90%, kebetulan {pe:.0%}, kappa {k:.2f}")`,
+      keluaran: `masuk 10%: sepakat 90%, kebetulan 82%, kappa 0.44
+masuk 30%: sepakat 90%, kebetulan 58%, kappa 0.76
+masuk 50%: sepakat 90%, kebetulan 50%, kappa 0.80`,
+      catatan: `**Kappa-nya 0,44**, atau "sedang".
+
+**Kenapa jauh lebih kecil:** keduanya membuang 90% abstrak. Kalau mereka menyaring dengan mata tertutup pun, mereka tetap sepakat pada 82% abstrak. Yang bisa dibanggakan hanya 8 dari 18 poin sisanya.
+
+Baris terakhir menunjukkan sebaliknya. Kesepakatan 90% yang sama bernilai 0,80 kalau pilihannya seimbang.
+
+**Yang dilakukan sesudahnya:** bahas satu per satu abstrak yang berbeda, perjelas kriterianya, lalu saring lagi.`
+    },
+    {
+      petunjuk: 'Yang satu melihat ke belakang lewat daftar pustaka. Yang lain melihat ke depan lewat siapa yang mengutip.',
+      jawab: `- **Backward:** membaca daftar pustaka artikel yang sudah diikutkan. Yang ditemukan selalu **lebih tua**.
+- **Forward:** mencari artikel yang **mengutip** artikel itu, lewat Google Scholar atau Scopus. Yang ditemukan selalu **lebih baru**.
+
+**Kenapa tetap berguna walaupun stringnya teliti:** string hanya menemukan artikel yang memakai kata-katamu. Artikel yang menyebutnya "disinformation" atau "kabar bohong" tidak terjaring, tetapi hampir pasti ada di daftar pustaka artikel lain.
+
+**Kapan berhenti:** setelah satu putaran penuh tidak menghasilkan artikel baru yang lolos kriteria. Catat jumlah yang ditemukan di setiap putaran, karena angka itu masuk ke diagram alir.`
+    },
+    {
+      petunjuk: 'Apa yang mungkin tidak ikut terjaring? Siapa yang menilai?',
+      jawab: `1. **Cakupan basis data.** Hanya tiga basis data yang dicari, dan jurnal kampus yang tidak terindeks di sana terlewat.
+2. **Bias bahasa dan publikasi.** Hanya artikel berbahasa Indonesia dan Inggris. Selain itu, penelitian yang hasilnya tidak bagus jarang diterbitkan, sehingga rata-rata kinerjanya terlihat terlalu tinggi.
+3. **Subjektivitas.** Penyaringan dan ekstraksi dilakukan manusia.
+
+**Untuk setiap ancaman, tulis juga apa yang sudah dilakukan.** Nomor 1 dikurangi dengan snowballing. Nomor 3 dikurangi dengan dua penyaring dan kappa.
+
+Ancaman yang ditulis tanpa penanganannya terbaca seperti permintaan maaf.`
+    }
   ]
 });
 
@@ -1134,6 +1337,115 @@ Model yang praprosesnya melihat data uji persis seperti pelari yang sudah hafal 
     'Hitung simpangan baku banyaknya jawaban benar untuk metode dengan akurasi 0,9 yang diuji pada 400 contoh.',
     'Jelaskan apa itu ablation study, dan rancang satu ablation untuk metode "TF-IDF + seleksi fitur chi-square + SVM".',
     'Sebutkan empat jenis ancaman validitas beserta satu contoh untuk penelitian skripsimu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang diubah, yang diukur, dan yang dijaga tetap sama.',
+      jawab: `- **Bebas:** yang sengaja diubah
+- **Terikat:** yang diukur akibatnya
+- **Kontrol:** yang dijaga sama, supaya tidak ikut menjadi penyebab
+
+**Untuk Naive Bayes dan SVM pada data ulasan:**
+
+| Variabel | Isinya |
+|---|---|
+| Bebas | algoritma (Naive Bayes, SVM) |
+| Terikat | F1-score, dan waktu latih |
+| Kontrol | data dan pembagiannya, praproses, fitur (TF-IDF yang sama), benih acak, komputer |
+
+**Jebakan yang sering terjadi:** SVM disetel parameternya dengan teliti, sedangkan Naive Bayes memakai bawaan. Kalau begitu yang berubah ada dua, yaitu algoritmanya dan usaha menyetelnya. Beri keduanya kesempatan yang sama, misalnya masing-masing 20 percobaan parameter.`
+    },
+    {
+      petunjuk: 'Dari 1.000 contoh ada 58 positif. Apa hasil model yang selalu menjawab "negatif"?',
+      jawab: 'Model yang **selalu menjawab negatif** benar pada 942 dari 1.000 contoh. Akurasinya 94,2%, dan ia tidak menemukan satu pun yang dicari.',
+      bahasa: 'python',
+      kode: `def ukur(tp, fp, fn, tn):
+    p = tp / (tp + fp) if tp + fp else 0
+    r = tp / (tp + fn)
+    return (tp + tn) / (tp + fp + fn + tn), p, r, 2 * p * r / (p + r) if p + r else 0
+for nama, m in (("selalu negatif", (0, 0, 58, 942)), ("model sungguhan", (41, 49, 17, 893))):
+    print(f"{nama:<16} akurasi {ukur(*m)[0]:.1%}  presisi {ukur(*m)[1]:.2f}  recall {ukur(*m)[2]:.2f}  F1 {ukur(*m)[3]:.2f}")`,
+      keluaran: `selalu negatif   akurasi 94.2%  presisi 0.00  recall 0.00  F1 0.00
+model sungguhan  akurasi 93.4%  presisi 0.46  recall 0.71  F1 0.55`,
+      catatan: `**Baris kedua yang mengejutkan:** model yang menemukan 41 dari 58 justru akurasinya **lebih rendah**.
+
+**Yang dilaporkan:** presisi, recall, dan F1 **untuk kelas positif**, ditambah baseline mayoritasnya. Kalau hanya ada tempat untuk satu angka, pakai F1 atau luas di bawah kurva presisi-recall.`
+    },
+    {
+      petunjuk: 'Praproses, duplikat, waktu, fitur, dan parameter.',
+      jawab: `| Bentuk | Contoh |
+|---|---|
+| Praproses sebelum membagi | TF-IDF dihitung dari seluruh ulasan, termasuk ulasan uji |
+| Duplikat | ulasan "mantap" yang sama persis ada di data latih dan data uji |
+| Waktu | penjualan bulan Maret dipakai memprediksi bulan Februari, karena datanya diacak |
+| Fitur bocoran | memprediksi mahasiswa berhenti kuliah dengan fitur "tanggal pengembalian kartu mahasiswa" |
+| Parameter dipilih di data uji | mencoba 50 nilai C, lalu melaporkan yang terbaik di data uji |
+
+**Pertanyaan yang menangkap semuanya:** "Saat model ini dipakai sungguhan, apakah informasi ini sudah ada di tanganku?"
+
+Yang paling sulit terlihat biasanya fitur bocoran, karena hasilnya sangat bagus dan tidak ada yang ingin mencurigainya.`
+    },
+    {
+      petunjuk: 'Lihat selisih terbesar dan terkecil dari sepuluh benih.',
+      jawab: `Selisihnya merentang dari **−0,13 sampai +0,05**, padahal kedua metodenya disimulasikan **sama kuat** (0,80).
+
+**Artinya bagi penelitian yang hanya menguji sekali:** kalau kebetulan mendapat benih 9, kesimpulannya "A lebih unggul 5 poin". Kalau mendapat benih 3, "B lebih unggul 13 poin". Keduanya salah, dan keduanya terlihat meyakinkan di tabel.
+
+**Yang dilakukan:**
+
+1. Ulangi dengan minimal 10 benih atau pembagian data
+2. Laporkan rata-rata **dan** simpangan bakunya
+3. Pakai benih yang **sama** untuk kedua metode, sehingga hasilnya berpasangan
+4. Uji selisihnya
+
+Selisih yang lebih kecil daripada goyangan antar-benih belum boleh disebut keunggulan.`
+    },
+    {
+      petunjuk: 'Banyaknya jawaban benar mengikuti sebaran binomial: √(n × p × (1 − p)).',
+      jawab: '√(400 × 0,9 × 0,1) = √36 = **6** jawaban benar.',
+      bahasa: 'python',
+      kode: `from math import sqrt
+for n in (100, 400, 1600, 10000):
+    s = sqrt(n * 0.9 * 0.1)
+    print(f"n = {n:>5}: {n * 0.9:>6.0f} benar +/- {s:>4.0f}  -> akurasi 90% +/- {s / n:.2%}, rentang 95%: {0.9 - 1.96 * s / n:.1%} sampai {0.9 + 1.96 * s / n:.1%}")`,
+      keluaran: `n =   100:     90 benar +/-    3  -> akurasi 90% +/- 3.00%, rentang 95%: 84.1% sampai 95.9%
+n =   400:    360 benar +/-    6  -> akurasi 90% +/- 1.50%, rentang 95%: 87.1% sampai 92.9%
+n =  1600:   1440 benar +/-   12  -> akurasi 90% +/- 0.75%, rentang 95%: 88.5% sampai 91.5%
+n = 10000:   9000 benar +/-   30  -> akurasi 90% +/- 0.30%, rentang 95%: 89.4% sampai 90.6%`,
+      catatan: `Untuk 400 contoh, simpangannya **1,5 poin persen**. Jadi akurasi 90% bisa saja keluar sebagai 87% atau 93% hanya karena contohnya berbeda.
+
+**Akibatnya:** metode lain yang mendapat 91,5% pada data uji 400 contoh belum terbukti lebih baik. Untuk memperkecil goyangannya menjadi separuh, contohnya harus **empat kali** lebih banyak.`
+    },
+    {
+      petunjuk: 'Buang satu komponen, ukur lagi. Berapa versi yang harus dijalankan untuk tiga komponen?',
+      jawab: `**Ablation study** membuang satu komponen metode dan menjaga sisanya tetap sama. Penurunan hasilnya menunjukkan jasa komponen itu.
+
+**Rancangan untuk TF-IDF + chi-square + SVM:**
+
+| Versi | Fitur | Seleksi | Pengklasifikasi | Menjawab |
+|---|---|---|---|---|
+| Lengkap | TF-IDF | chi-square | SVM | patokan |
+| A | **hitungan kata** | chi-square | SVM | apakah pembobotan TF-IDF berguna? |
+| B | TF-IDF | **tidak ada** | SVM | apakah seleksi fitur berguna? |
+| C | TF-IDF | chi-square | **Naive Bayes** | apakah SVM-nya berjasa? |
+
+Keempatnya memakai pembagian data dan benih yang sama, diulang 10 kali.
+
+**Hasil yang paling sering muncul:** versi B sama baiknya. SVM sudah tahan terhadap banyak fitur, jadi chi-square mungkin hanya mempercepat. Itu temuan yang layak dilaporkan, karena berarti metodenya bisa dibuat lebih sederhana.`
+    },
+    {
+      petunjuk: 'Internal, eksternal, konstruk, kesimpulan.',
+      jawab: `**Contoh, perbandingan dua cara sinkronisasi di ponsel:**
+
+| Ancaman | Pertanyaannya | Contoh |
+|---|---|---|
+| **Internal** | benarkah penyebabnya perlakuan? | percobaan kedua dijalankan saat baterai tinggal 15%, dan ponselnya memperlambat diri |
+| **Eksternal** | berlakukah di tempat lain? | hanya diuji di dua ponsel dari satu merek |
+| **Konstruk** | apakah yang diukur mewakili yang dimaksud? | "keandalan" hanya diukur dari jumlah suntingan yang hilang, padahal urutannya juga bisa salah |
+| **Kesimpulan** | cukupkah datanya, tepatkah ujinya? | hanya lima ulangan, sehingga selisih kecil tidak terlihat |
+
+**Penanganannya ditulis di sebelahnya.** Contohnya, untuk yang internal: isi baterai di atas 80%, dan urutan percobaannya diacak.`
+    }
   ]
 });
 
@@ -1545,6 +1857,121 @@ Itulah butir negatif yang lupa dibalik.`,
     'Hitung skor SUS responden yang menjawab 5, 1, 5, 2, 4, 2, 5, 1, 4, 2.',
     'Untuk populasi 2.000 mahasiswa dengan galat 5%, berapa ukuran sampel menurut Slovin dan Cochran? Asumsi apa yang dipakai keduanya?',
     'Perbaiki butir "Aplikasi ini cepat, mudah digunakan, dan tampilannya menarik" agar memenuhi aturan satu butir satu gagasan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu tentang mengukur hal yang benar. Yang lain tentang hasil yang tetap.',
+      jawab: `- **Validitas:** apakah yang diukur memang yang dimaksud
+- **Reliabilitas:** apakah hasilnya konsisten kalau diulang
+
+**Reliabel tetapi tidak valid:** mengukur kemampuan memprogram dengan **kecepatan mengetik**. Diukur Senin dan Kamis, hasilnya hampir sama. Tetapi yang diukur jari, bukan cara berpikirnya.
+
+**Contoh yang lebih halus:** kuesioner "kepuasan terhadap aplikasi" yang dibagikan dosen pembuat aplikasinya, dengan nama responden tercantum. Jawabannya konsisten tinggi, dan yang terukur adalah kesopanan.
+
+Alpha yang tinggi tidak menangkap masalah kedua itu. Alpha hanya memeriksa apakah butir-butirnya bergerak bersama, bukan ke mana arahnya.`
+    },
+    {
+      petunjuk: 'df = n − 2 = 28, lalu masukkan ke rumusnya.',
+      jawab: 'r = 2,048 / √(28 + 2,048²) = 2,048 / √32,194 = 2,048 / 5,674 = **0,361**',
+      bahasa: 'python',
+      kode: `from math import sqrt
+for n, t in ((20, 2.101), (30, 2.048), (50, 2.011), (100, 1.984)):
+    print(f"n = {n:>3}: r tabel = {t / sqrt(n - 2 + t * t):.3f}")`,
+      keluaran: `n =  20: r tabel = 0.444
+n =  30: r tabel = 0.361
+n =  50: r tabel = 0.279
+n = 100: r tabel = 0.197`,
+      catatan: `**Yang perlu diperhatikan:** batasnya turun kalau respondennya bertambah. Butir dengan r = 0,25 "gugur" pada 30 responden dan "valid" pada 100 responden, padahal butirnya sama.
+
+Karena itu lihat juga besarnya. Banyak buku ukur menyarankan r minimal sekitar 0,30, berapa pun respondennya.`
+    },
+    {
+      petunjuk: 'Di dalam "total semua butir" ada butir itu sendiri.',
+      jawab: 'Karena total semua butir **mengandung butir itu sendiri**. Butir yang isinya acak pun akan berkorelasi dengan total, hanya karena ia bagian dari total.',
+      bahasa: 'python',
+      kode: `import random
+from statistics import correlation, mean
+random.seed(1)
+def sekali(n_butir, n=30):
+    acak = [[random.randint(1, 5) for _ in range(n_butir)] for _ in range(n)]     # semua butir tidak berhubungan
+    b = [r[0] for r in acak]
+    return correlation(b, [sum(r) for r in acak]), correlation(b, [sum(r[1:]) for r in acak])
+for k in (4, 6, 10, 20):
+    h = [sekali(k) for _ in range(400)]
+    print(f"{k:>2} butir acak: dengan semua {mean(x for x, _ in h):+.2f}   dengan butir lain {mean(y for _, y in h):+.2f}")`,
+      keluaran: ` 4 butir acak: dengan semua +0.51   dengan butir lain +0.02
+ 6 butir acak: dengan semua +0.41   dengan butir lain +0.01
+10 butir acak: dengan semua +0.31   dengan butir lain -0.01
+20 butir acak: dengan semua +0.22   dengan butir lain +0.00`,
+      catatan: `Semua butir di sini **acak**, jadi korelasi yang jujur adalah nol. Korelasi dengan total semua butir memberi 0,5 untuk kuesioner 4 butir, cukup untuk dinyatakan "valid" pada 30 responden.
+
+Makin sedikit butirnya, makin besar kesalahannya. Untuk 20 butir pun masih 0,2.`
+    },
+    {
+      petunjuk: 'Bandingkan setiap r dengan 0,361. Lalu lihat dua angka alpha.',
+      jawab: `**Yang tidak valid: B6**, dengan r = 0,077, jauh di bawah 0,361.
+
+**Setelah dibuang, alpha naik** dari 0,780 menjadi **0,875**.
+
+**Kenapa naik:** alpha mengukur apakah butirnya bergerak bersama. B6 bergerak sendiri, sehingga keberadaannya hanya menambah kebisingan.
+
+**Sebelum membuangnya, baca lagi kalimatnya.** Ada tiga kemungkinan, dan penanganannya berbeda:
+
+- kalimatnya membingungkan → perbaiki, lalu uji lagi
+- mengukur hal lain yang juga penting → pindahkan ke bagian tersendiri
+- memang tidak berguna → buang
+
+Baris "alpha jika B1 tertukar" (0,375) menunjukkan kemungkinan keempat: butir negatif yang lupa **dibalik** skornya. Itu kesalahan pengolahan, bukan kesalahan butirnya.`
+    },
+    {
+      petunjuk: 'Butir ganjil: skor − 1. Butir genap: 5 − skor. Jumlahkan, lalu kali 2,5.',
+      jawab: `| Butir | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Jawaban | 5 | 1 | 5 | 2 | 4 | 2 | 5 | 1 | 4 | 2 |
+| Nilai | 4 | 4 | 4 | 3 | 3 | 3 | 4 | 4 | 3 | 3 |
+
+Jumlahnya 35, dikali 2,5 = **87,5**.
+
+Itu jauh di atas rata-rata 68. Satu responden belum berarti apa-apa. Yang dilaporkan rata-rata dari semua responden, beserta simpangan bakunya.
+
+**Pemeriksaan data:** responden yang menjawab 5 untuk semua butir mendapat tepat 50. Pola itu berarti ia setuju pada kalimat positif **dan** negatifnya, jadi kemungkinan tidak membaca.`
+    },
+    {
+      petunjuk: 'Slovin: N / (1 + N × e²). Cochran: 384,16 / (1 + 383,16 / N).',
+      bahasa: 'python',
+      kode: `from math import ceil
+N, e = 2000, 0.05
+print("Slovin :", ceil(N / (1 + N * e * e)))
+n0 = 1.96 ** 2 * 0.25 / e ** 2
+print("Cochran:", ceil(n0 / (1 + (n0 - 1) / N)), f"(sebelum dikoreksi {n0:.2f})")
+print("Cochran, kalau hasil sebelumnya 80:20:", ceil((m := 1.96 ** 2 * .16 / e ** 2) / (1 + (m - 1) / N)))`,
+      keluaran: `Slovin : 334
+Cochran: 323 (sebelum dikoreksi 384.16)
+Cochran, kalau hasil sebelumnya 80:20: 220`,
+      catatan: `Slovin **334**, Cochran **323**.
+
+**Asumsi keduanya:**
+
+- Sampelnya **acak**. Ini yang terpenting, dan paling sering tidak terpenuhi
+- Yang ditaksir adalah **proporsi**, dengan p = 0,5 (keadaan yang paling boros)
+- Tingkat kepercayaan 95%. Slovin membulatkan 1,96 menjadi 2, dan karena itu hasilnya sedikit lebih besar
+
+**Kalau kuesionernya disebar di grup angkatan**, 334 responden pun tidak menjadikannya mewakili 2.000 mahasiswa. Tulis apa adanya sebagai *convenience sampling*, dan batasi kesimpulannya.`
+    },
+    {
+      petunjuk: 'Ada tiga gagasan di satu kalimat. Apa yang dijawab orang yang setuju pada dua di antaranya?',
+      jawab: `Butirnya berisi **tiga** gagasan. Orang yang merasa aplikasinya cepat tetapi jelek tidak punya jawaban yang benar.
+
+**Menjadi tiga butir:**
+
+1. Halaman aplikasi terbuka tanpa membuatku menunggu lama.
+2. Aku bisa menyelesaikan pesanan tanpa bertanya kepada orang lain.
+3. Tampilan aplikasi ini enak dilihat.
+
+**Yang ikut diperbaiki:** kata "cepat" dan "mudah" diganti dengan pengalaman yang bisa diingat responden. "Mudah digunakan" berarti berbeda bagi setiap orang, sedangkan "tanpa bertanya kepada orang lain" tidak.
+
+**Cara menemukan butir seperti ini:** cari kata "dan" serta tanda koma di setiap kalimat.`
+    }
   ]
 });
 
@@ -1926,6 +2353,116 @@ Dan tentang perbandingan ganda: kalau kamu menguji 20 merek sepatu dan satu tern
     'Hitung peluang minimal satu hasil bermakna karena kebetulan bila kamu menjalankan 10 uji independen pada taraf 0,05, lalu tentukan batas Bonferroni-nya.',
     'Seorang penulis menyimpulkan "metode A dan B sama baiknya karena p = 0,21". Perbaiki kalimat kesimpulannya.',
     'Jelaskan kenapa uji t berpasangan pada hasil validasi silang 10-fold dianggap terlalu optimis, dan sebutkan satu alternatifnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Nilai-p dihitung **dengan anggapan** H0 benar. Jadi apa yang tidak mungkin dikatakannya?',
+      jawab: `**Nilai-p** adalah peluang memperoleh data seekstrem ini atau lebih ekstrem, **kalau H0 benar**.
+
+**Tiga tafsiran yang keliru:**
+
+1. **"p = 0,03 berarti peluang H0 benar hanya 3%."** Nilai-p dihitung dengan menganggap H0 benar, jadi tidak bisa sekaligus menjadi peluang H0 benar.
+2. **"p kecil berarti pengaruhnya besar."** Selisih 0,1% bisa menghasilkan p yang sangat kecil kalau datanya banyak.
+3. **"p = 0,21 berarti tidak ada perbedaan."** Bisa saja datanya terlalu sedikit untuk melihatnya.
+
+**Kebalikan yang membantu mengingat:** peluang jalanan basah kalau hujan hampir 100%. Peluang hujan kalau jalanan basah tidak 100%, karena bisa saja ada yang menyiram.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah orang atau datasetnya sama di setiap kelompok? Ada berapa kelompok?',
+      jawab: `| Desain | Uji | Alasannya |
+|---|---|---|
+| (a) SUS 20 orang, sebelum dan sesudah | **t berpasangan**, atau **Wilcoxon bertanda** kalau selisihnya jauh dari normal | orangnya sama |
+| (b) waktu muat, orangnya berbeda | **Mann–Whitney** | dua kelompok bebas, dan waktu muat hampir selalu condong ke kanan |
+| (c) empat algoritma di sepuluh dataset | **Friedman**, lalu uji lanjut | lebih dari dua, dan datasetnya sama |
+
+**Kenapa bukan Welch untuk (b):** boleh saja kalau datanya ribuan. Untuk data sedikit, beberapa pengguna dengan koneksi sangat lambat menarik rata-ratanya terlalu jauh.
+
+**Kenapa bukan ANOVA untuk (c):** F1 dari dataset yang berbeda sulit dibandingkan langsung. Friedman hanya memakai **peringkat** di setiap dataset, dan itu lebih masuk akal.`
+    },
+    {
+      petunjuk: 'Bandingkan goyangan antar-fold dengan goyangan selisihnya.',
+      bahasa: 'python',
+      kode: `from statistics import mean, stdev
+A = [0.81, 0.74, 0.88, 0.79, 0.70, 0.85, 0.77, 0.83, 0.72, 0.86]
+B = [0.79, 0.73, 0.85, 0.78, 0.67, 0.84, 0.74, 0.82, 0.71, 0.83]
+d = [round(a - b, 2) for a, b in zip(A, B)]
+print("goyangan A antar-fold :", f"{stdev(A):.3f}")
+print("goyangan selisih A - B:", f"{stdev(d):.3f}")
+print("rata-rata selisih     :", f"{mean(d):.3f}")
+print("selisih di setiap fold:", d)`,
+      keluaran: `goyangan A antar-fold : 0.062
+goyangan selisih A - B: 0.010
+rata-rata selisih     : 0.019
+selisih di setiap fold: [0.02, 0.01, 0.03, 0.01, 0.03, 0.01, 0.03, 0.01, 0.01, 0.03]`,
+      catatan: `Keduanya mencari selisih yang sama, 0,019. Yang berbeda adalah **pembandingnya**.
+
+- **Welch** membandingkannya dengan goyangan antar-fold, 0,062. Fold ketiga mudah (0,88) dan fold kelima sulit (0,70), sehingga selisih 0,019 tenggelam.
+- **Berpasangan** membandingkannya dengan goyangan **selisihnya**, 0,010. Di setiap fold A selalu unggul, 1 sampai 3 poin, dan kesulitan foldnya ikut terhapus saat dikurangkan.
+
+**Uji yang benar adalah yang berpasangan**, karena kedua metode memang dijalankan di fold yang sama. Memakai Welch di sini membuang keterangan yang sudah kamu punya.`
+    },
+    {
+      petunjuk: 'Kesepuluh selisihnya positif. Kalau H0 benar, setiap tanda seperti lemparan koin.',
+      jawab: `Kalau H0 benar, setiap selisih punya peluang yang sama untuk positif atau negatif. Ada 2¹⁰ = **1.024** kemungkinan susunan tanda, dan semuanya sama mungkin.
+
+Pada data ini **semua** selisihnya positif, sehingga W+ mencapai nilai paling besar, 55. Susunan yang seekstrem itu hanya dua: semuanya positif, dan semuanya negatif (karena ujinya dua sisi).
+
+Jadi p = 2/1.024 = 0,00195.
+
+**Akibat yang menarik:** dengan 10 pasangan, itu nilai p **terkecil** yang mungkin, sebesar apa pun selisihnya. Dengan 5 pasangan, yang terkecil 2/32 = 0,0625. Artinya Wilcoxon pada 5 fold **tidak akan pernah** bermakna di taraf 5%.`
+    },
+    {
+      petunjuk: '1 − 0,95 pangkat 10, dan 0,05 ÷ 10.',
+      bahasa: 'python',
+      kode: `import random
+for m in (1, 3, 10, 20):
+    print(f"{m:>2} uji: peluang minimal satu 'bermakna' = {1 - 0.95 ** m:.1%}, batas Bonferroni {0.05 / m:.4f}")
+random.seed(3)
+n = 20000
+print("simulasi 10 uji, batas 0.05 :", f"{sum(min(random.random() for _ in range(10)) < 0.05 for _ in range(n)) / n:.1%}")
+print("simulasi 10 uji, batas 0.005:", f"{sum(min(random.random() for _ in range(10)) < 0.005 for _ in range(n)) / n:.1%}")`,
+      keluaran: ` 1 uji: peluang minimal satu 'bermakna' = 5.0%, batas Bonferroni 0.0500
+ 3 uji: peluang minimal satu 'bermakna' = 14.3%, batas Bonferroni 0.0167
+10 uji: peluang minimal satu 'bermakna' = 40.1%, batas Bonferroni 0.0050
+20 uji: peluang minimal satu 'bermakna' = 64.2%, batas Bonferroni 0.0025
+simulasi 10 uji, batas 0.05 : 40.0%
+simulasi 10 uji, batas 0.005: 4.8%`,
+      catatan: `Peluangnya sekitar **40%**, dan batas Bonferroni-nya **0,005**.
+
+Simulasinya memakai kenyataan bahwa kalau H0 benar, nilai-p tersebar merata antara 0 dan 1. Dengan batas 0,005, peluang salahnya kembali ke sekitar 5%.
+
+**Yang jujur dilakukan:** tulis berapa uji yang dijalankan, termasuk yang tidak bermakna. Menjalankan 10 uji lalu hanya melaporkan satu yang "berhasil" disebut *p-hacking*, dan pembacanya tidak bisa mengetahuinya.`
+    },
+    {
+      petunjuk: '"Tidak ditemukan perbedaan" bukan "terbukti sama". Apa yang bisa dikatakan dengan rentang kepercayaan?',
+      jawab: `**Perbaikannya:** "Pada 10 dataset yang diuji, **tidak ditemukan cukup bukti** bahwa kinerja A dan B berbeda (p = 0,21). Rata-rata selisihnya 0,8 poin F1, dengan rentang kepercayaan 95% dari −0,5 sampai 2,1 poin."
+
+**Kenapa rentangnya penting:** pembaca bisa melihat sendiri bahwa A mungkin sedikit lebih buruk, atau sampai 2 poin lebih baik. Data ini belum bisa memutuskan.
+
+**Kalau memang ingin menunjukkan keduanya setara**, pakai **uji ekuivalensi** (misalnya TOST). Tentukan dulu selisih yang dianggap tidak berarti, misalnya 1 poin, lalu buktikan bahwa seluruh rentangnya berada di dalam ±1 poin. Pada contoh ini tidak terpenuhi.`
+    },
+    {
+      petunjuk: 'Fold ke-1 dan fold ke-2 dilatih dengan data yang berapa persen sama?',
+      jawab: `Uji t mengandaikan setiap pengamatan **bebas**. Pada 10-fold, dua model mana pun dilatih dengan data yang 8/9-nya sama. Hasilnya cenderung mirip, sehingga goyangannya terlihat lebih kecil daripada yang sebenarnya, dan nilai-p-nya terlalu kecil.
+
+**Alternatif: corrected resampled t-test** (Nadeau dan Bengio). Pembaginya ditambah perbandingan ukuran data uji dan data latih.`,
+      bahasa: 'python',
+      kode: `from math import sqrt, gamma, pi
+from statistics import mean, variance
+d = [0.02, 0.01, 0.03, 0.01, 0.03, 0.01, 0.03, 0.01, 0.01, 0.03]
+k = len(d)
+def p_dua_sisi(t, df, n=20000):               # luas ekor sebaran t, dengan aturan trapesium
+    c = gamma((df + 1) / 2) / (sqrt(df * pi) * gamma(df / 2))
+    f = lambda x: c * (1 + x * x / df) ** (-(df + 1) / 2)
+    h = t / n
+    return 1 - 2 * h * (sum(f(i * h) for i in range(1, n)) + (f(0) + f(t)) / 2)
+for nama, faktor in (("t biasa", 1 / k), ("t terkoreksi", 1 / k + 1 / 9)):
+    t = mean(d) / sqrt(faktor * variance(d))
+    print(f"{nama:<13} t = {t:.2f}, p = {p_dua_sisi(t, k - 1):.4f}")`,
+      keluaran: `t biasa       t = 6.04, p = 0.0002
+t terkoreksi  t = 4.16, p = 0.0025`,
+      catatan: 'Kesimpulannya di sini tidak berubah, tetapi nilai-p-nya menjadi lebih dari sepuluh kali lebih besar. Pada selisih yang pas-pasan, koreksi itu bisa mengubah "bermakna" menjadi "belum".'
+    }
   ]
 });
 
@@ -2288,6 +2825,123 @@ Parafrase yang sah adalah **membuat papan sendiri** dengan kata-katamu, sambil t
     'Sebutkan empat bentuk plagiarisme yang sering terjadi tanpa disadari mahasiswa.',
     'Sebutkan empat ciri jurnal predator, dan jelaskan cara memeriksa peringkat jurnal Indonesia.',
     'Tulis abstrak 150 kata untuk penelitian fiktif "perbandingan IndoBERT dan SVM untuk ulasan aplikasi", dengan hasil utama dalam angka.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kenapa, bagaimana, apa, lalu apa artinya.',
+      jawab: `| Bagian | Menjawab |
+|---|---|
+| **Introduction** | kenapa ini penting, dan apa yang belum diketahui? |
+| **Method** | bagaimana dikerjakan, cukup rinci supaya bisa diulang? |
+| **Results** | apa yang ditemukan, tanpa ditafsirkan? |
+| **Discussion** | apa artinya, dan bagaimana dibandingkan dengan penelitian lain? |
+
+**Cara memeriksa apakah kalimatnya ada di bagian yang benar:** kalau ada kata "mungkin karena" di Results, pindahkan ke Discussion. Kalau ada angka baru yang belum pernah disebut di Discussion, pindahkan ke Results.
+
+Banyak orang membaca abstrak, lalu langsung melompat ke tabel dan pembahasan. Tulis setiap bagian supaya bisa dimengerti tanpa yang lain.`
+    },
+    {
+      petunjuk: 'Bangun wilayahnya, tunjukkan celahnya, lalu isi. Satu atau dua kalimat untuk masing-masing.',
+      jawab: `1. **Membangun wilayah:** topiknya penting, dan inilah yang sudah diketahui
+2. **Menunjukkan celah:** tetapi ada yang belum
+3. **Mengisi celah:** penelitian ini melakukan …
+
+**Contoh:**
+
+"Aplikasi pencatatan makin sering dipakai di tempat yang sambungan internetnya terputus-putus, dan beberapa cara menggabungkan suntingan luring sudah diusulkan [1], [2]. **(1)** Namun pengujiannya dilakukan di komputer desktop, dan pemakaian memorinya pada ponsel berkapasitas kecil belum dilaporkan, padahal penulisnya sendiri menyebutnya sebagai keterbatasan [2]. **(2)** Penelitian ini mengukur memori, daya baterai, dan jumlah suntingan yang hilang dari dua cara penggabungan pada dua ponsel dengan RAM 3 GB, supaya pengembang bisa memilih cara yang sesuai dengan perangkat penggunanya. **(3)**"
+
+**Kata yang menandai gerakan kedua** hampir selalu "namun", "tetapi", atau "belum". Kalau pendahuluanmu tidak punya satu pun, kemungkinan celahnya memang belum ditulis.`
+    },
+    {
+      petunjuk: 'Lihat empat baris pertama keluarannya. Setiap baris yang tidak kosong adalah satu masalah.',
+      jawab: `| Masalah | Cara memperbaiki |
+|---|---|
+| **[5] dikutip, tetapi tidak ada di daftar pustaka** | cari sumbernya dan tambahkan, atau hapus kutipannya kalau memang tidak ada. Jangan mengarang isinya |
+| **[3] ada di daftar, tetapi tidak pernah dikutip** | hapus, atau kutip kalau memang dipakai |
+| **Nomornya tidak urut** (2, 4, 1, 5) | nomori ulang menurut kemunculan pertama |
+
+Program itu mengganti [5] menjadi **[?]**, bukan menghapusnya diam-diam. Itu disengaja, karena yang tahu sumber aslinya hanya penulisnya.
+
+**Ketiganya hilang dengan sendirinya** kalau memakai Zotero atau Mendeley sejak awal. Yang tidak hilang: metadata yang salah, dan sumber yang dikutip tanpa pernah dibaca.`
+    },
+    {
+      petunjuk: 'Nomor, atau nama dan tahun? Urut kemunculan, atau urut abjad?',
+      jawab: `| | IEEE | APA |
+|---|---|---|
+| Di dalam teks | "… sudah diuji [3]." | "… sudah diuji (Wohlin, 2014)." |
+| Kalau penulisnya disebut | "Wohlin [3] menyusun …" | "Wohlin (2014) menyusun …" |
+| Daftar pustaka | urut **kemunculan pertama** | urut **abjad** nama belakang |
+| Lazim di | teknik dan informatika | sistem informasi dan ilmu sosial |
+
+**Kelebihan masing-masing:** IEEE hemat tempat, terutama kalau satu kalimat merujuk lima sumber: [3]–[7]. APA memberi tahu pembaca siapa dan kapan, tanpa harus membuka halaman terakhir.
+
+**Di IEEE, satu sumber punya satu nomor** dari awal sampai akhir naskah. Kalau dikutip lagi di bab lain, nomornya tetap sama.`
+    },
+    {
+      petunjuk: 'Hitung potongan tiga kata yang tersisa kalau satu kata di tengah kalimat diganti.',
+      jawab: 'Pemeriksa kemiripan membandingkan **potongan beberapa kata berturutan**. Mengganti satu kata hanya merusak tiga potongan di sekitarnya, dan semua potongan lain tetap sama.',
+      bahasa: 'python',
+      kode: `import re
+def potongan(t, n=3):
+    k = re.findall(r"[a-z]+", t.lower())
+    return [tuple(k[i:i + n]) for i in range(len(k) - n + 1)]
+asli = "metode Naive Bayes dipakai untuk mengklasifikasikan ulasan aplikasi ke dalam kelas positif dan negatif"
+for jumlah, ganti in ((0, {}), (1, {"dipakai": "digunakan"}), (2, {"dipakai": "digunakan", "kelas": "golongan"})):
+    baru = " ".join(ganti.get(w, w) for w in asli.split())
+    a, b = set(potongan(asli)), set(potongan(baru))
+    print(f"{jumlah} kata diganti: {len(a & b)} dari {len(a)} potongan masih sama")`,
+      keluaran: `0 kata diganti: 12 dari 12 potongan masih sama
+1 kata diganti: 9 dari 12 potongan masih sama
+2 kata diganti: 6 dari 12 potongan masih sama`,
+      catatan: `**Versi 0% tetap wajib disitasi.** Yang dipinjam adalah gagasannya, bukan kata-katanya. Kalau pembaca mengira itu temuanmu sendiri, itu plagiarisme, walaupun tidak ada alat yang bisa menangkapnya.
+
+Sebaliknya, kalimat 100% mirip yang diberi tanda kutip dan sitasi **bukan** plagiarisme.`
+    },
+    {
+      petunjuk: 'Tiga tentang kalimat orang lain, satu tentang kalimatmu sendiri.',
+      jawab: `1. **Menyalin tanpa tanda kutip**, walaupun sitasinya ada. Pembaca mengira susunan katanya milikmu
+2. **Mengganti sinonim** dan menyebutnya parafrase
+3. **Parafrase tanpa sitasi**
+4. **Plagiarisme diri:** memakai ulang laporan semester lalu sebagai tugas baru, tanpa menyebutnya
+
+**Yang kelima, dan makin sering:** gambar. Diagram dari blog yang diunduh lalu ditempel tanpa sumber juga termasuk.
+
+**Cara menghindari nomor 2:** baca paragrafnya, tutup, lalu jelaskan dengan kata-katamu seolah-olah kepada teman. Baru setelah itu bandingkan dengan aslinya. Kalau menulisnya sambil melihat sumbernya, hasilnya hampir pasti hanya ganti sinonim.`
+    },
+    {
+      petunjuk: 'Janji yang terlalu cepat, penelaahan yang kabur, undangan massal, dan cakupan yang terlalu luas.',
+      jawab: `1. **Menjanjikan terbit dalam hitungan hari.** Penelaahan yang sungguhan butuh pekan sampai bulan
+2. **Tidak menjelaskan proses penelaahannya**
+3. **Mengirim undangan massal** lewat surel, sering dengan pujian berlebihan
+4. **Lingkupnya terlalu luas**, misalnya "teknik, kedokteran, hukum, dan pertanian"
+
+Biaya terbit saja **bukan** tanda predator, karena banyak jurnal bereputasi memungutnya. Yang mencurigakan kalau biayanya baru disebut setelah naskahnya diterima.
+
+**Memeriksa peringkat jurnal Indonesia:** buka situs Sinta, cari nama jurnalnya atau ISSN-nya, lalu lihat peringkatnya (S1 sampai S6) dan masa berlakunya.
+
+**Cocokkan alamat situsnya** dengan yang tercantum di Sinta. Ada situs tiruan yang memakai nama jurnal bereputasi dan menerima naskah beserta uangnya.`
+    },
+    {
+      petunjuk: 'Latar belakang satu kalimat, tujuan, cara, hasil dalam angka, dan arti. Hitung katanya.',
+      bahasa: 'python',
+      kode: `abstrak = """Ulasan pengguna di toko aplikasi berguna bagi pengembang, tetapi jumlahnya terlalu banyak untuk dibaca satu per satu.
+Model berbasis transformer dilaporkan unggul pada berita dan media sosial berbahasa Indonesia, sedangkan pada ulasan aplikasi yang
+pendek dan penuh singkatan hasilnya belum banyak dibandingkan. Penelitian ini membandingkan IndoBERT dengan Support Vector Machine
+(SVM) berfitur TF-IDF untuk klasifikasi sentimen tiga kelas. Data terdiri atas 6.000 ulasan dari tiga aplikasi, dilabeli dua orang
+dengan Cohen's kappa 0,78. Kedua metode diuji dengan validasi silang berstrata sepuluh lipatan pada pembagian data yang sama.
+IndoBERT mencapai rata-rata F1 makro 0,84, dan SVM 0,79. Selisih 5 poin itu bermakna pada uji t terkoreksi (p = 0,004). Keunggulan
+terbesar ada pada kelas netral, yaitu 11 poin. Namun waktu prediksi IndoBERT di prosesor biasa 60 kali lebih lama. Untuk aplikasi
+dengan ulasan sedikit atau tanpa kartu grafis, SVM masih merupakan pilihan yang masuk akal."""
+print("jumlah kata:", len(abstrak.split()))
+print("angka yang disebut:", sum(any(c.isdigit() for c in k) for k in abstrak.split()))`,
+      keluaran: `jumlah kata: 144
+angka yang disebut: 9`,
+      catatan: `**Semua angkanya fiktif**, sesuai permintaan soalnya.
+
+**Yang membuatnya berguna:** pembaca yang hanya membaca abstrak sudah tahu besarnya selisih, ukuran datanya, cara mengujinya, **dan** kerugiannya. Kalimat "hasil penelitian menunjukkan IndoBERT lebih baik" tidak memberi satu pun dari itu.
+
+Tidak ada sitasi di dalamnya, dan singkatan dijelaskan saat pertama kali muncul.`
+    }
   ]
 });
 
@@ -2552,6 +3206,75 @@ petugas yang memakai (%)        awal  40, target  80, hasil  85 -> tercapai`,
     'Susun enam kegiatan design science untuk aplikasi yang pernah kamu buat.',
     'Pilih rancangan metode campuran untuk menjelaskan kenapa skor SUS turun setelah pembaruan.',
     'Tulis paragraf persetujuan narasumber dengan bahasa yang mudah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu dijawab dengan cerita, yang lain dengan angka.',
+      jawab: `**Kualitatif:** "**Bagaimana** petugas peminjaman menyesuaikan cara kerjanya setelah aplikasi dipakai, dan **kenapa** sebagian tetap mencatat di buku?"
+
+**Kuantitatif:** "**Berapa** selisih rata-rata waktu mencatat satu peminjaman antara aplikasi dan buku?"
+
+**Kenapa keduanya dibutuhkan:** yang kuantitatif bisa menunjukkan aplikasinya dua kali lebih cepat. Yang kualitatif menjelaskan kenapa kenyataannya tidak dipakai, misalnya karena atasan tetap meminta bukunya.
+
+**Cara mengenali pertanyaan kualitatif yang belum jadi:** kalau bisa dijawab "ya" atau "tidak", ia belum mengundang cerita.`
+    },
+    {
+      petunjuk: 'Minta mereka menceritakan **satu kejadian terakhir**, bukan pendapat umum. Kodekan sendiri-sendiri dulu, baru bandingkan.',
+      jawab: `**Pertanyaannya:** "Ceritakan tugas terakhir yang kamu kerjakan mendekati tenggat. Apa yang terjadi sejak tugasnya diberikan?"
+
+**Contoh potongan dan kodenya** (rekaan):
+
+| Kutipan | Kodeku | Kode temanku |
+|---|---|---|
+| "Aku buka soalnya, terus bingung mulai dari mana, ya kututup." | tidak tahu langkah pertama | tugas terasa besar |
+| "Kalau masih sepekan rasanya santai." | tenggat terasa jauh | tenggat terasa jauh |
+| "Nunggu teman selesai bagiannya dulu." | bergantung pada orang lain | alasan |
+| "Takut salah, jadi nunggu ada contohnya." | takut salah | takut salah |
+
+**Yang dibahas bukan siapa yang benar.** Kode "alasan" di baris ketiga berisi penilaian penelitinya, sedangkan "bergantung pada orang lain" berasal dari kata-kata narasumber. Yang kedua lebih baik.
+
+Baris pertama mungkin satu hal yang sama dengan dua nama. Sepakati satu nama dan tulis artinya, lalu kodekan ulang.
+
+Samarkan namanya, dan minta izin sebelum merekam.`
+    },
+    {
+      petunjuk: 'Yang keempat menunjukkan bahwa ia jalan. Yang kelima menunjukkan bahwa masalahnya berkurang.',
+      jawab: `**Contoh, aplikasi peminjaman alat lab:**
+
+1. **Masalah:** peminjaman dicatat di buku. Rata-rata enam catatan hilang atau tidak terbaca setiap bulan
+2. **Tujuan solusi:** catatan hilang menjadi nol, dan waktu mencatat di bawah 60 detik
+3. **Rancang dan buat:** aplikasi web dengan pemindai kode pada setiap alat
+4. **Demonstrasi:** dipakai meminjamkan 10 alat di depan dua petugas
+5. **Evaluasi:** dipakai empat pekan, lalu dihitung catatan yang hilang dan waktu mencatatnya, dibandingkan dengan empat pekan sebelumnya
+6. **Komunikasi:** laporan, dan panduan satu halaman untuk petugas
+
+**Nomor 5 sudah bisa ditulis sejak nomor 2 ditetapkan.** Kalau aplikasinya sudah jadi dan data "sebelum"-nya tidak pernah dicatat, evaluasinya tidak punya pembanding. Karena itu, kumpulkan data awalnya sebelum aplikasinya dipasang.`
+    },
+    {
+      petunjuk: 'Angkanya sudah ada: skornya turun. Yang dibutuhkan sekarang adalah penjelasannya. Mana yang lebih dulu?',
+      jawab: `**Eksplanatori berurutan:** angka dulu, lalu wawancara untuk menjelaskannya.
+
+1. **Kuantitatif:** bandingkan skor SUS sebelum dan sesudah pembaruan. Lihat **butir mana** yang turun paling banyak
+2. **Memilih narasumber dari angkanya:** misalnya 4 orang yang skornya turun paling jauh, dan 2 orang yang justru naik
+3. **Kualitatif:** minta mereka mengerjakan tugas yang sama sambil bercerita
+4. **Menggabungkan:** untuk setiap butir yang turun, tulis penjelasan yang muncul dari wawancara
+
+**Kenapa bukan eksploratori:** itu dipakai kalau kamu belum tahu apa yang harus diukur. Di sini ukurannya sudah ada, dan yang hilang alasannya.
+
+**Kenapa dua orang yang naik ikut diwawancarai:** mereka memakai pembaruan yang sama. Kalau ternyata mereka tidak pernah memakai fitur yang dipindahkan, penyebabnya sudah hampir terjawab.`
+    },
+    {
+      petunjuk: 'Sebutkan siapa kamu, apa yang diminta, berapa lama, apa risikonya, dan bahwa ia boleh berhenti kapan saja.',
+      jawab: `"Aku mahasiswa Informatika yang sedang meneliti cara orang meminjam alat lab. Aku ingin mengobrol sekitar 30 menit tentang pengalamanmu.
+
+Kalau kamu setuju, obrolannya akan kurekam supaya tidak ada yang salah kucatat. Rekamannya hanya didengar olehku dan pembimbingku, dan kuhapus setelah skripsinya selesai. Namamu tidak akan ditulis di laporan. Yang mungkin kukutip adalah kalimatmu, tanpa keterangan yang bisa menunjukkan siapa kamu.
+
+Kamu boleh tidak menjawab pertanyaan apa pun, dan boleh berhenti kapan saja tanpa harus memberi alasan. Ini tidak berpengaruh pada nilaimu atau pada peminjamanmu.
+
+Kalau di kemudian hari kamu berubah pikiran, hubungi aku sebelum tanggal … supaya datamu bisa kukeluarkan."
+
+**Bagian yang paling sering lupa:** tanggal batas menarik diri. Setelah datanya dianalisis bersama yang lain, mengeluarkan satu orang tidak selalu mungkin, jadi sebaiknya dikatakan di awal.`
+    }
   ]
 });
 
@@ -2790,5 +3513,110 @@ Rancangan yang baik mengecilkan desisnya **sebelum** kamu mulai mendengarkan. It
     'Kamu membandingkan 4 algoritma di 3 laptop berbeda. Rancangan apa yang dipilih, dan apa bloknya?',
     'Buat empat pernyataan Guttman tentang pemakaian Git, dari yang paling mudah sampai yang paling sulit.',
     'Rancang percobaan faktorial untuk skripsi tentang kecepatan pencarian. Sebutkan faktor, taraf, jumlah sel, dan ulangannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rata-rata kelompoknya 5, 7, 9. Rata-rata keseluruhannya 7.',
+      jawab: `| Sumber | Jumlah kuadrat | Derajat bebas | Rata-rata kuadrat |
+|---|---|---|---|
+| Antar | 3 × (4 + 0 + 4) = 24 | 2 | 12 |
+| Dalam | 2 + 2 + 2 = 6 | 6 | 1 |
+
+**F = 12 / 1 = 12**`,
+      bahasa: 'python',
+      kode: `from statistics import mean
+from itertools import combinations
+data = [(4, 5, 6), (6, 7, 8), (8, 9, 10)]
+def F(kel):
+    semua = [x for k in kel for x in k]; g = mean(semua)
+    antar = sum(len(k) * (mean(k) - g) ** 2 for k in kel)
+    dalam = sum((x - mean(k)) ** 2 for k in kel for x in k)
+    return antar / (len(kel) - 1) / (dalam / (len(semua) - len(kel))), antar / (antar + dalam)
+f, eta = F(data)
+print(f"F = {f:g}, eta kuadrat = {eta:.2f}, p = {(1 + 2 * f / 6) ** -3:.3f}")
+semua, sama = [x for k in data for x in k], [0, 0]
+for a in combinations(range(9), 3):                      # semua cara membagi 9 nilai menjadi 3 kelompok
+    sisa = [i for i in range(9) if i not in a]
+    for b in combinations(sisa, 3):
+        kel = [[semua[i] for i in g] for g in (a, b, [i for i in sisa if i not in b])]
+        sama[1] += 1; sama[0] += F(kel)[0] >= f - 1e-9
+print(f"uji permutasi: {sama[0]} dari {sama[1]} pembagian = {sama[0] / sama[1]:.4f}")`,
+      keluaran: `F = 12, eta kuadrat = 0.80, p = 0.008
+uji permutasi: 24 dari 1680 pembagian = 0.0143`,
+      catatan: `Kedua cara menghitung p sepakat bahwa beda sebesar ini jarang terjadi karena kebetulan. Yang belum terjawab adalah **pasangan mana** yang berbeda, dan itu tugas Tukey HSD.
+
+Rumus p yang pendek itu hanya berlaku kalau derajat bebas antarnya 2.`
+    },
+    {
+      petunjuk: 'Banyak pasangan = 6 × 5 ÷ 2. Lalu 1 − 0,95 pangkat banyaknya.',
+      jawab: `6 × 5 / 2 = **15 uji**, dan 1 − 0,95¹⁵ = **0,54**.
+
+Lebih dari separuh. Artinya, membandingkan enam kelompok yang sebenarnya sama dengan 15 uji t lebih mungkin menghasilkan "temuan" daripada tidak.
+
+**Angkanya kira-kira**, karena ke-15 ujinya tidak benar-benar bebas. Kelompok pertama dipakai di lima uji. Peluang sebenarnya sedikit lebih kecil, tetapi tetap jauh dari 5%.
+
+**Yang dilakukan:** satu ANOVA dulu. Kalau bermakna, lanjutkan dengan Tukey HSD, yang memang dirancang untuk semua pasangan sekaligus.`
+    },
+    {
+      petunjuk: 'Laptopnya berbeda kecepatan, dan kamu tahu itu. Apa yang dilakukan supaya bedanya tidak mengganggu?',
+      jawab: `**Rancangan acak kelompok (RAK), dengan laptop sebagai blok.** Setiap laptop menjalankan **keempat** algoritma.
+
+**Kenapa bukan acak lengkap:** kalau algoritma A kebetulan sering jatuh di laptop yang cepat, ia terlihat unggul. Dengan blok, setiap algoritma dibandingkan **di laptop yang sama**, dan beda antar-laptop dikeluarkan dari galatnya.
+
+**Rinciannya:**
+
+- 4 algoritma × 3 laptop = 12 sel, masing-masing diulang misalnya 10 kali
+- **Urutan** keempat algoritma di setiap laptop diacak, karena laptop yang sudah panas lebih lambat
+- Yang dilaporkan: pengaruh algoritma setelah memperhitungkan laptop
+
+Pengulangan di setiap sel juga memungkinkan melihat **interaksi**, misalnya algoritma B unggul hanya di laptop yang memorinya besar.`
+    },
+    {
+      petunjuk: 'Yang setuju pada nomor 4 seharusnya juga setuju pada 1, 2, dan 3.',
+      jawab: `1. Aku pernah memakai \`git commit\` untuk menyimpan perubahan.
+2. Aku pernah membuat cabang dan menggabungkannya.
+3. Aku pernah menyelesaikan konflik penggabungan tanpa bantuan.
+4. Aku pernah merapikan riwayat dengan \`git rebase\` interaktif.`,
+      bahasa: 'python',
+      kode: `jawab = {"R1": "1000", "R2": "1100", "R3": "1110", "R4": "1111", "R5": "1010", "R6": "0000", "R7": "1100", "R8": "1110"}
+galat = 0
+for r, j in jawab.items():
+    harap = "1" * j.count("1") + "0" * j.count("0")
+    g = sum(a != b for a, b in zip(j, harap)); galat += g
+    print(r, j, "cocok" if g == 0 else f"menyimpang, seharusnya {harap}")
+n = 4 * len(jawab)
+print(f"koefisien reprodusibilitas = 1 - {galat}/{n} = {1 - galat / n:.3f}")`,
+      keluaran: `R1 1000 cocok
+R2 1100 cocok
+R3 1110 cocok
+R4 1111 cocok
+R5 1010 menyimpang, seharusnya 1100
+R6 0000 cocok
+R7 1100 cocok
+R8 1110 cocok
+koefisien reprodusibilitas = 1 - 2/32 = 0.938`,
+      catatan: `Di atas 0,90, jadi urutannya bisa dipakai. Setelah itu satu angka sudah cukup: skor 2 berarti "bisa cabang, belum bisa menyelesaikan konflik".
+
+**R5 menarik.** Ia pernah menyelesaikan konflik tanpa pernah membuat cabang. Itu mungkin saja, karena konflik juga muncul saat \`git pull\`. Kalau banyak yang seperti R5, urutan nomor 2 dan 3 perlu dipikirkan lagi.`
+    },
+    {
+      petunjuk: 'Pilih dua atau tiga hal yang kamu ubah dengan sengaja. Kalikan banyak tarafnya.',
+      jawab: `**Pertanyaannya:** apakah indeks selalu mempercepat pencarian?
+
+| Faktor | Taraf |
+|---|---|
+| Cara mencari | tanpa indeks, B-tree, indeks teks penuh |
+| Ukuran data | 10 ribu, 1 juta baris |
+| Jenis kueri | sama persis, awalan, kata di tengah |
+
+- **Jumlah sel:** 3 × 2 × 3 = **18**
+- **Ulangan:** 30 kali per sel, jadi **540** pengukuran, dalam urutan acak
+- **Yang diukur:** waktu median, dalam milidetik
+- **Yang dijaga sama:** mesin, versi basis data, isi data, dan keadaan cache (selalu dipanaskan dulu)
+
+**Yang dicari terutama interaksinya.** B-tree diperkirakan jauh lebih cepat untuk "sama persis" pada sejuta baris, dan tidak menolong sama sekali untuk "kata di tengah". Kalau yang dilaporkan hanya rata-rata B-tree dari semua sel, temuan itu hilang.
+
+Kalau 18 sel terlalu banyak, kurangi **taraf**, bukan ulangannya.`
+    }
   ]
 });
