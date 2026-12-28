@@ -331,6 +331,92 @@ Pelanggan tidak bisa memeriksa rem sendiri, sama seperti pengguna tidak bisa mem
     'Bedakan izin penugasan dan izin pemilik sistem. Kegiatan apa saja yang membutuhkan izin pemilik sistem?',
     'Ambil satu tugas kelompokmu. Tulis analisis dilema singkat tentang pembagian kontribusi yang tidak seimbang memakai enam langkah di bagian praktik.',
     'Ubah bobot instansi di contoh kode menjadi 1000, lalu cari bobot terkecil yang membuat pilihan A menang di kacamata utilitarian.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung akibatnya, periksa kewajibannya, lalu bayangkan orang yang kamu hormati melakukannya.',
+      jawab: `| Kacamata | Pertanyaannya | Kelemahannya |
+|---|---|---|
+| Utilitarian | pilihan mana yang memberi manfaat terbesar bagi paling banyak orang? | bisa membenarkan kerugian kelompok kecil demi yang banyak |
+| Deontologi | kewajiban apa yang tidak boleh dilanggar, apa pun hasilnya? | kaku ketika dua kewajiban bertabrakan |
+| Etika keutamaan | apa yang akan dilakukan profesional yang jujur dan cakap? | sulit dihitung, dan orang bisa membayangkan sosok yang berbeda |
+
+**Contoh tabrakan dua kewajiban:** kamu wajib menjaga rahasia klien, dan wajib jujur kepada pengguna. Saat klien menyembunyikan kebocoran data, keduanya tidak bisa dipenuhi bersamaan. Deontologi saja tidak memberi tahu mana yang didahulukan.
+
+Karena itu ketiganya dipakai berurutan: kewajiban untuk menyaring, akibat untuk menimbang sisanya, dan keutamaan sebagai pemeriksa akhir.`
+    },
+    {
+      petunjuk: 'Siapa yang bisa berhenti memakai jasamu kalau tidak puas, dan siapa yang bahkan tidak tahu kamu ada?',
+      jawab: `**Klien dan pemberi kerja punya kontrak.** Mereka bisa bertanya, menawar, menolak, dan menggugat.
+
+**Publik tidak punya semua itu.** Orang yang datanya bocor tidak pernah duduk di rapatmu, tidak tahu siapa yang menulis kodenya, dan tidak bisa memeriksa apakah kodenya aman. Satu-satunya yang mewakili mereka di ruangan itu adalah pengembangnya.
+
+Kalau urutannya dibalik, "klien yang meminta" menjadi alasan yang sah untuk apa saja.
+
+**Bukan berarti klien diabaikan.** Pada hampir semua pekerjaan, kepentingan klien dan publik searah. Urutan itu baru berguna saat keduanya bertabrakan, dan justru di situ orang membutuhkan pegangan.`
+    },
+    {
+      petunjuk: 'Lihat dari mana angka 1.320 berasal. Lalu, di langkah mana A dicoret?',
+      jawab: `**Kenapa A bisa menang di kacamata utilitarian:** angkanya hanya penjumlahan. Kerugian 400 pegawai (−3 masing-masing) bisa **ditutup** oleh keuntungan instansi, asal bobot instansinya cukup besar. Pada bobot 2.000, A menang.
+
+**Kenapa tetap gugur:** langkah ketiga menyaring kewajiban **lebih dulu**. A melanggar 1.2, 1.3, dan 1.6, sehingga tidak ikut ditimbang, berapa pun angkanya.
+
+**Pelajaran yang lebih penting dari programnya:** bobot 500 itu ditentukan oleh orang yang menulis kodenya. Mengubah satu angka sudah cukup untuk mengubah kesimpulannya. Hitungan etika terlihat objektif, padahal yang menentukan hasilnya sering kali anggapan yang tidak ditulis.`
+    },
+    {
+      petunjuk: 'Dosen bisa memberimu izin mengerjakan tugas. Bisakah dosen memberi izin memindai server milik orang lain?',
+      jawab: `| | Izin penugasan | Izin pemilik sistem |
+|---|---|---|
+| **Dari siapa** | dosen atau atasan | yang memiliki atau mengelola sistemnya |
+| **Cukup untuk** | membaca sumber publik | menyentuh sistemnya |
+| **Bentuk** | soal tugasnya | tertulis, dengan batas sasaran dan waktu |
+
+**Yang butuh izin pemilik sistem:**
+
+- memindai port atau mencari celah
+- mencoba masuk, walaupun hanya dengan kata sandi bawaan
+- mengirim masukan uji seperti tanda kutip ke formulir
+- uji beban
+- memasang alat pemantau di jaringannya
+
+**Batas sasarannya harus jelas.** Izin untuk \`uji.contoh.id\` tidak mencakup server lain di jaringan yang sama. Kalau layanannya disewa dari pihak ketiga, pihak itu juga perlu ditanya.
+
+**Cara termudah untuk belajar tanpa urusan izin:** pakai mesin virtual milikmu sendiri.`
+    },
+    {
+      petunjuk: 'Pisahkan dulu yang kamu ketahui dari yang kamu duga tentang anggota yang diam.',
+      jawab: `**Contoh** (kasus rekaan, empat anggota, satu tidak mengerjakan bagiannya):
+
+1. **Fakta:** tiga dari empat bagian selesai. Mahasiswa 4 tidak membalas pesan selama enam hari. **Dugaan:** "ia malas". Penyebabnya belum diketahui
+2. **Pihak:** tiga anggota lain, Mahasiswa 4, dosen yang menilai, dan kelompok lain yang dinilai dengan ukuran yang sama
+3. **Pilihan:** (A) kerjakan bagiannya dan diam, (B) coret namanya tanpa bicara, (C) hubungi langsung, beri tenggat dan bagian yang lebih kecil, lalu tulis pembagian kerja yang sebenarnya di laporan
+4. **Kewajiban:** A melanggar kejujuran, karena laporannya mengatakan semua ikut mengerjakan. B melanggar keadilan, karena ia belum didengar
+5. **Dampak:** C memakan satu hari. A membuat nilainya tidak mencerminkan siapa pun
+6. **Keputusan:** C. Kalau tetap tidak ada kabar, sampaikan kepada dosennya **sebelum** pengumpulan, dan beri tahu Mahasiswa 4 bahwa kamu akan melakukannya
+
+**Langkah pertama yang paling banyak mengubah hasilnya.** Orang yang tidak membalas enam hari bisa saja sedang sakit.`
+    },
+    {
+      petunjuk: 'Tulis nilai A dan B sebagai fungsi dari bobot w. Kapan A melewati B?',
+      bahasa: 'python',
+      kode: `PIHAK = {"pegawai": 400, "tim": 5}
+A = {"pegawai": -3, "instansi": 5, "tim": 4}
+B = {"pegawai": 1, "instansi": 2, "tim": 1}
+def nilai(d, w): return d["instansi"] * w + sum(d[p] * n for p, n in PIHAK.items())
+print("bobot 1000: A =", nilai(A, 1000), " B =", nilai(B, 1000))
+w = next(w for w in range(5000) if nilai(A, w) > nilai(B, w))
+for x in (w - 1, w): print(f"bobot {x}: A = {nilai(A, x)}, B = {nilai(B, x)}")
+print("bobot bulat terkecil yang membuat A menang:", w)`,
+      keluaran: `bobot 1000: A = 3820  B = 2405
+bobot 528: A = 1460, B = 1461
+bobot 529: A = 1465, B = 1463
+bobot bulat terkecil yang membuat A menang: 529`,
+      catatan: `Pada bobot 1.000, A **sudah menang**. Batasnya **529**.
+
+**Dengan aljabar:** A = 5w − 1.180 dan B = 2w + 405. A > B kalau 3w > 1.585, jadi w > 528,3.
+
+**Yang mengkhawatirkan:** bobot di contohnya 500. Hanya 29 lagi, dan kesimpulannya berbalik. Hitungan yang serapuh itu tidak boleh menjadi satu-satunya dasar keputusan, dan karena itulah saringan kewajiban diletakkan di depan.`
+    }
   ]
 });
 
@@ -615,6 +701,94 @@ Dan soal KUHP: masuk ke rumah orang tanpa izin tetap pelanggaran walaupun pintun
     'Sejak kapan akses ilegal dijerat KUHP baru? Kenapa angka pidana dari artikel lama perlu dicek ulang?',
     'Susun catatan rantai penguasaan untuk satu berkas log dari tugas Suricata-mu, minimal tiga baris perpindahan.',
     'Ubah contoh kode agar yang diubah hanya satu spasi di akhir dokumen. Berapa digit hash yang berbeda?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bisa dibuka, bisa dilihat, tidak berubah, dan ada yang bertanggung jawab.',
+      jawab: `1. **Dapat diakses:** berkasnya masih bisa dibuka
+2. **Dapat ditampilkan:** isinya bisa ditunjukkan kepada orang lain
+3. **Dijamin keutuhannya:** tidak berubah ← **dijawab oleh hash**
+4. **Dapat dipertanggungjawabkan:** jelas dari mana asalnya dan siapa yang memegangnya
+
+**Hash hanya menjawab nomor 3**, dan itu pun dengan syarat: hash pertamanya dicatat di tempat yang tidak bisa diubah oleh pemegang berkasnya.
+
+**Yang menjawab nomor 4** adalah catatan rantai penguasaan dan tanda tangan digital. Nomor 1 dan 2 terdengar sepele, sampai kamu harus membuka berkas dari aplikasi yang sudah lima tahun tidak ada.`
+    },
+    {
+      petunjuk: 'Siapa yang menghitung hash yang ditempelkan di paket itu?',
+      jawab: `Karena hash yang menyertainya **dihitung ulang oleh pemalsunya**. Programnya hanya bertanya "apakah hash ini cocok dengan isi ini?", dan jawabannya memang cocok.
+
+Hash tidak memakai rahasia apa pun. Siapa saja yang punya isinya bisa menghitungnya.
+
+**Tiga cara memperbaikinya:**
+
+1. Simpan hash **di tempat lain** yang tidak bisa diubah pemalsu, misalnya di berita acara yang ditandatangani
+2. Pakai **HMAC**, sehingga membuat tanda membutuhkan kunci
+3. Pakai **tanda tangan digital**, sehingga hanya pemilik kunci privat yang bisa membuatnya
+
+Itu juga alasan situs yang menaruh berkas unduhan dan hash-nya di server yang sama hanya melindungimu dari unduhan yang rusak, bukan dari server yang dibobol.`
+    },
+    {
+      petunjuk: 'Berapa orang yang memegang kunci untuk membuat tanda pada masing-masing cara?',
+      jawab: `| | HMAC | Tanda tangan digital |
+|---|---|---|
+| Kunci | satu, dipakai bersama | sepasang: privat dan publik |
+| **Yang bisa membuat tanda** | **semua** yang memegang kunci, termasuk pemeriksanya | **hanya** pemilik kunci privat |
+| Yang bisa memeriksa | pemegang kunci | siapa pun |
+| Bisa membuktikan kepada pihak ketiga | tidak | ya |
+
+**Kenapa baris terakhir penting di pengadilan:** kalau bank dan nasabah memakai kunci HMAC yang sama, bank bisa membuat sendiri "bukti" bahwa nasabahnya menyetujui. Nasabahnya bisa berkata begitu, dan tidak ada yang bisa membantahnya.
+
+Dengan tanda tangan digital, hanya nasabah yang bisa membuatnya. Sifat itu disebut *nonrepudiation*.`
+    },
+    {
+      petunjuk: 'Cari tanggal berlakunya KUHP baru. Lalu ada undang-undang lain yang menyesuaikan ancamannya.',
+      jawab: `Sejak **2 Januari 2026**, saat UU 1/2023 mulai berlaku. Aksesnya dijerat **Pasal 332 KUHP**, menggantikan Pasal 30 jo. Pasal 46 UU ITE.
+
+**Kenapa angka dari artikel lama perlu dicek ulang:** ada tiga perubahan yang bertumpuk.
+
+1. Pasalnya pindah, dan rumusan ancamannya tidak harus sama
+2. KUHP baru memakai **kategori denda**, bukan angka rupiah di setiap pasal
+3. UU 1/2026 menyesuaikan ancaman pidana di undang-undang lain
+
+Artikel dari tahun 2023 bisa saja benar saat ditulis, dan salah sekarang.
+
+**Cara mengutip yang aman:** sebutkan pasal beserta undang-undangnya, dan tanggal kamu memeriksa naskahnya. Ambil naskahnya dari situs peraturan resmi, bukan dari artikel yang mengutip artikel lain.`
+    },
+    {
+      petunjuk: 'Siapa, kapan, menerima dari siapa, untuk apa, dan hash-nya masih sama atau tidak.',
+      jawab: `**Contoh** (data rekaan). Berkas: \`eve.json\`, dari latihan Suricata di mesin virtual.
+
+| No | Waktu (WIB) | Dari | Kepada | Untuk | Hash cocok? |
+|---|---|---|---|---|---|
+| 1 | 05-11-2026 20.14 | mesin virtual | Mahasiswa 1 | disalin setelah pengujian selesai | dicatat pertama kali |
+| 2 | 05-11-2026 21.02 | Mahasiswa 1 | Mahasiswa 2 | dianalisis, dalam bentuk salinan | ya |
+| 3 | 07-11-2026 19.30 | Mahasiswa 2 | Mahasiswa 3 | dimasukkan ke lampiran laporan | ya |
+
+SHA-256 dicatat **sekali di atas tabel**, lalu dihitung ulang pada setiap perpindahan.
+
+**Kesalahan yang sering terjadi:** membuka log aslinya dengan editor lalu menyimpannya. Beberapa editor mengubah akhir barisnya, dan hash-nya tidak cocok lagi walaupun tidak ada yang "diubah". Kerjakan selalu di salinannya.`
+    },
+    {
+      petunjuk: 'Setiap digit hex punya 16 kemungkinan. Kalau hasilnya benar-benar acak, berapa persen yang kebetulan sama?',
+      bahasa: 'python',
+      kode: `import hashlib
+def sha(t): return hashlib.sha256(t.encode()).hexdigest()
+asli = "Surat Keterangan Lulus\\nNama: Rina Anggraini\\nPredikat: Sangat Memuaskan\\n"
+a, b = sha(asli), sha(asli + " ")
+print("berbeda:", sum(x != y for x, y in zip(a, b)), "dari 64 digit")
+print("bit yang berbeda:", bin(int(a, 16) ^ int(b, 16)).count("1"), "dari 256")
+r = [sum(x != y for x, y in zip(a, sha(asli + " " * k))) for k in range(1, 1001)]
+print(f"rata-rata dari 1000 perubahan: {sum(r) / len(r):.1f} digit; paling sedikit {min(r)}")`,
+      keluaran: `berbeda: 59 dari 64 digit
+bit yang berbeda: 121 dari 256
+rata-rata dari 1000 perubahan: 60.0 digit; paling sedikit 53`,
+      catatan: `Hampir semuanya berubah. Perubahan satu spasi sama besarnya dengan mengganti seluruh kalimat. Sifat ini disebut *avalanche effect*.
+
+**Kenapa rata-ratanya 60, bukan 64:** dua digit hex yang acak kebetulan sama 1 dari 16 kali. Jadi yang diharapkan berbeda 64 × 15/16 = 60.
+
+Akibatnya, hash tidak memberi tahu **seberapa besar** perubahannya, hanya bahwa ada perubahan.`
+    }
   ]
 });
 
@@ -939,6 +1113,101 @@ Kalau jasa penitipanmu memakai **petugas dari perusahaan lain**, merekalah prose
     'Kebocoran diketahui Kamis pukul 23.00. Kapan tenggat pemberitahuan tertulisnya, dan kepada siapa saja?',
     'Buat inventaris data untuk salah satu proyekmu dengan kolom: nama kolom, jenis, dasar, masa simpan, pengamanan.',
     'Apa yang diputuskan MK dalam Putusan 151/PUU-XXII/2024, dan apa dampaknya bagi kewajiban menunjuk pejabat PDP?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang memutuskan datanya dikumpulkan **untuk apa**?',
+      jawab: `- **Pengendali:** menentukan tujuan dan mengendalikan pemrosesannya
+- **Prosesor:** memproses atas nama pengendali, sesuai perintahnya
+
+**Aplikasi presensi untuk instansi:** instansinya **pengendali**, dan kamu **prosesor**.
+
+**Kapan posisimu berubah menjadi pengendali:** begitu kamu memakai datanya untuk tujuanmu sendiri. Contohnya, menyalin foto wajah pegawai untuk melatih modelmu, atau memakai data mereka di portofolio.
+
+**Yang harus ada di antara keduanya:** perjanjian tertulis. Isinya data apa, untuk apa, berapa lama, siapa yang boleh mengakses, dan apa yang terjadi pada datanya setelah kerja sama berakhir. Yang terakhir paling sering lupa: banyak pengembang masih menyimpan basis data klien bertahun-tahun setelah proyeknya selesai.`
+    },
+    {
+      petunjuk: 'Persetujuan hanya nomor satu. Kenapa alamat pengiriman tidak membutuhkannya?',
+      jawab: `| Dasar | Contoh kolom |
+|---|---|
+| Persetujuan | foto wajah untuk presensi, kalau ada cara lain bagi yang menolak |
+| Perjanjian | alamat pengiriman di toko daring |
+| Kewajiban hukum | nomor pajak pegawai untuk pelaporan pajak |
+| Kepentingan vital | golongan darah pasien yang tidak sadar |
+| Kepentingan umum atau kewenangan | data penduduk di layanan pemerintah |
+| Kepentingan sah lainnya | alamat IP di log, untuk mendeteksi percobaan pembobolan |
+
+**Kenapa memilih persetujuan untuk semuanya itu keliru:** persetujuan bisa **ditarik** kapan saja. Kalau alamat pengiriman bersandar pada persetujuan, pembeli bisa menariknya setelah barang dikirim. Selain itu, persetujuan pegawai kepada atasannya sulit disebut bebas.
+
+Kolom yang tidak cocok dengan satu pun dasar di atas sebaiknya tidak dikumpulkan.`
+    },
+    {
+      petunjuk: 'Ada berapa nomor induk yang mungkin? Berapa lama menghitung semuanya?',
+      jawab: `Bentuknya tetap, \`IF24\` diikuti empat angka. Kemungkinannya hanya **10.000**. Penyerang menghitung hash semuanya lalu mencocokkannya, dan selesai dalam waktu kurang dari sedetik.
+
+SHA-256 tidak dibobol di sini. Yang lemah adalah **ruang nilainya yang kecil**. Hal yang sama berlaku untuk nomor telepon, tanggal lahir, dan nomor kependudukan.`,
+      bahasa: 'python',
+      kode: `import hashlib, hmac
+nilai = "IF240731"
+KUNCI = b"rahasia-yang-tidak-ikut-bocor"
+biasa = hashlib.sha256(nilai.encode()).hexdigest()
+dgn_kunci = hmac.new(KUNCI, nilai.encode(), hashlib.sha256).hexdigest()
+def tebak(bocor):
+    for i in range(10000):
+        c = f"IF24{i:04d}"
+        if hashlib.sha256(c.encode()).hexdigest() == bocor: return c
+    return "tidak ketemu"
+print("hash biasa :", tebak(biasa))
+print("HMAC       :", tebak(dgn_kunci))`,
+      keluaran: `hash biasa : IF240731
+HMAC       : tidak ketemu`,
+      catatan: `**HMAC mencegahnya** karena penyerang tidak bisa menghitung hash calonnya tanpa kunci. Syaratnya, kuncinya **tidak** disimpan di basis data yang sama.
+
+Ini disebut **pseudonimisasi**, bukan anonimisasi. Pemegang kuncinya masih bisa mengenali orangnya, sehingga datanya tetap data pribadi.`
+    },
+    {
+      petunjuk: 'Tambahkan 72 jam. Akhir pekan tetap dihitung.',
+      jawab: `**Minggu pukul 23.00.** Kamis + 3 hari.
+
+Pemberitahuan tertulisnya kepada **subjek data** dan **lembaga pengawas**. Dalam keadaan tertentu, misalnya layanan publik terganggu, masyarakat juga diberi tahu.
+
+**Isi minimalnya:** data apa yang terungkap, kapan dan bagaimana, serta apa yang sudah dilakukan.
+
+**Yang membuat tenggatnya sulit:** tiga hari itu jatuh di Jumat, Sabtu, dan Minggu. Kalau baru pada saat itu kamu mencari siapa yang berwenang menandatangani, waktunya habis.
+
+**Yang disiapkan sebelumnya:** naskah pemberitahuan yang tinggal diisi, daftar kontak, dan satu orang yang boleh memutuskan di akhir pekan. Kalau belum semua fakta diketahui, kirim yang sudah pasti dan susulkan sisanya.`
+    },
+    {
+      petunjuk: 'Buka struktur tabelnya, lalu tanyakan setiap kolom: untuk apa, dan sampai kapan?',
+      jawab: `**Contoh, aplikasi pesan antar milik sebuah warung** (rekaan):
+
+| Kolom | Jenis | Dasar | Masa simpan | Pengamanan |
+|---|---|---|---|---|
+| nama | umum | perjanjian | sampai akun ditutup | hak akses |
+| nomor telepon | umum | perjanjian | sampai akun ditutup | hak akses, disamarkan di layar kasir |
+| alamat | umum | perjanjian | 90 hari setelah pesanan terakhir | hak akses |
+| kata sandi | umum | perjanjian | sampai akun ditutup | bcrypt |
+| lokasi kurir | umum | perjanjian kerja | 7 hari | hanya pemilik |
+| tanggal lahir | umum | — | — | **dihapus dari formulir** |
+
+**Baris terakhir yang paling berguna.** Tanggal lahir ada di formulir karena contoh tutorialnya memilikinya. Tidak ada fitur yang memakainya. Data yang tidak dikumpulkan tidak bisa bocor.
+
+**Kolom masa simpan** hanya berarti kalau ada tugas terjadwal yang benar-benar menghapusnya.`
+    },
+    {
+      petunjuk: 'Lihat satu kata penghubung di Pasal 53. Bedanya "dan" dengan "dan/atau".',
+      jawab: `Menurut ringkasan di situs Mahkamah Konstitusi, kata **"dan"** di Pasal 53 ayat (1) huruf b dimaknai menjadi **"dan/atau"**.
+
+**Sebelumnya** pasal itu bisa dibaca bahwa ketiga kondisinya harus terpenuhi bersamaan:
+
+- untuk kepentingan pelayanan publik
+- kegiatan intinya butuh pemantauan teratur dan sistematis berskala besar
+- kegiatan intinya memproses data spesifik berskala besar
+
+**Dampaknya:** satu kondisi saja sudah cukup untuk mewajibkan penunjukan pejabat pelindungan data. Rumah sakit swasta, misalnya, memproses data kesehatan dalam jumlah besar. Dengan bacaan lama, ia bisa berdalih tidak memenuhi dua kondisi lainnya.
+
+**Pelajaran untuk pengembang:** itu persis beda \`&&\` dan \`||\`. Saat menerjemahkan aturan menjadi kode, satu kata penghubung mengubah siapa yang terkena.`
+    }
   ]
 });
 
@@ -1207,6 +1476,115 @@ Dan **takaran rempah** yang tidak pernah ditulis di buku dan hanya diketahui kel
     'Pada contoh kode, kenapa kemiripan "ditulis sendiri" tetap 19% setelah dinormalkan, bukan 0%?',
     'Tandai asal setiap berkas di salah satu proyekmu: tulis sendiri, diadaptasi, atau disalin. Tulis bagian "Sumber" untuk README-nya.',
     'Bedakan plagiarisme dan pelanggaran hak cipta. Beri satu contoh yang plagiat tetapi tidak melanggar hak cipta.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang dua otomatis, yang dua harus didaftarkan.',
+      jawab: `| Rezim | Yang dilindungi di aplikasimu | Cara memperoleh | Lama |
+|---|---|---|---|
+| **Hak cipta** | kode, tampilan, dokumentasi | otomatis | 50 tahun sejak diumumkan, untuk program komputer |
+| **Paten** | cara kerja teknis yang baru | didaftarkan | 20 tahun, atau 10 tahun untuk paten sederhana |
+| **Merek** | nama dan logonya | didaftarkan | 10 tahun, bisa diperpanjang |
+| **Rahasia dagang** | rumus harga, data pelatihan | otomatis, selama dijaga | selama tetap rahasia |
+
+**Yang saling bertentangan:** paten dan rahasia dagang. Paten mengharuskan caranya **dibuka** kepada umum. Rahasia dagang hilang begitu caranya diketahui umum. Untuk satu hal yang sama, kamu harus memilih.
+
+**Urutan yang masuk akal untuk aplikasi mahasiswa:** hak cipta sudah ada dengan sendirinya. Kalau aplikasinya akan dijual, dahulukan pendaftaran mereknya.`
+    },
+    {
+      petunjuk: 'Langkah quicksort bisa diceritakan. Baris kode yang kamu tulis untuk menjalankannya tidak sama dengan milik orang lain.',
+      jawab: `- **Ide, tidak dilindungi:** "pilih satu unsur, pisahkan yang lebih kecil dan yang lebih besar, lalu ulangi pada kedua bagian"
+- **Ekspresi, dilindungi:** baris-baris kode yang kamu tulis untuk melakukannya
+
+**Akibatnya:**
+
+- Kamu boleh membaca kode quicksort orang, memahaminya, menutupnya, lalu menulis sendiri
+- Kamu tidak boleh menyalin kodenya lalu mengganti nama variabelnya
+
+**Kenapa hukumnya begitu:** kalau ide ikut dilindungi, orang pertama yang menulis quicksort bisa melarang semua orang mengurutkan dengan cara itu.
+
+**Daerah abu-abunya:** kalau hanya ada satu cara wajar untuk menulis sesuatu, misalnya tiga baris menukar dua variabel, kemiripannya tidak berarti apa-apa.`
+    },
+    {
+      petunjuk: 'Kalau kontraknya tidak mengatur apa-apa, siapa yang memegang hak ciptanya?',
+      jawab: `**Kecuali diperjanjikan lain, hak ciptanya ada pada yang membuat**, termasuk untuk ciptaan dalam hubungan kerja atau pesanan.
+
+**Kenapa penting bagi pekerja lepas:**
+
+- Kalau kontraknya diam, kodenya **tetap milikmu**. Kliennya memperoleh hak memakainya, dan bukan otomatis hak menjualnya kembali
+- Klien yang paham akan meminta pasal **pengalihan hak**. Itu wajar, dan sebaiknya tercermin di harganya
+- Kalau haknya dialihkan seluruhnya, kamu tidak boleh memakai lagi potongan kodenya di proyek berikutnya. Karena itu minta pengecualian untuk pustaka umum yang sudah kamu miliki sebelumnya
+
+**Hak moral tetap padamu.** Yang bisa dialihkan hanya hak ekonominya.
+
+Untuk kontrak bernilai besar, mintalah orang yang paham hukum membacanya.`
+    },
+    {
+      petunjuk: 'Setelah semua nama menjadi ID, potongan apa yang pasti ada di setiap perulangan?',
+      jawab: `Karena setelah nama diganti \`ID\` dan angka diganti \`ANGKA\`, yang tersisa adalah **bentuk umum bahasanya**. Setiap program yang menjumlahkan nilai pasti memilikinya.`,
+      bahasa: 'python',
+      kode: `import re
+ASLI = "int total = 0; for (int i = 0; i < nilai.length; i++) { if (nilai[i] >= 60) { total = total + nilai[i]; } } return total / nilai.length;"
+SENDIRI = "int lulus = 0, n = 0; for (int s : skor) { n++; lulus += (s >= 60) ? s : 0; } return n == 0 ? 0 : lulus / n;"
+KUNCI = {"int", "for", "if", "return", "length"}
+def potongan(kode):
+    t = [x if x in KUNCI or not (x[0].isalnum() or x[0] == "_") else ("ANGKA" if x.isdigit() else "ID")
+         for x in re.findall(r"[A-Za-z_]\\w*|\\d+|\\S", kode)]
+    return {tuple(t[i:i + 3]) for i in range(len(t) - 2)}
+a, b = potongan(ASLI), potongan(SENDIRI)
+print(f"{len(a & b)} dari {len(a | b)} = {len(a & b) / len(a | b):.0%}")
+for p in sorted(a & b): print("  ", " ".join(p))`,
+      keluaran: `14 dari 74 = 19%
+   ( int ID
+   ) { ID
+   ; ID +
+   ; for (
+   = ANGKA )
+   = ANGKA ;
+   > = ANGKA
+   ANGKA ; for
+   ID + +
+   ID / ID
+   ID = ANGKA
+   for ( int
+   int ID =
+   } return ID`,
+      catatan: `Tidak ada satu pun yang menunjukkan penyalinan. Semuanya sekadar cara C dan Java menulis penugasan, perbandingan, dan perulangan.
+
+**Pelajarannya:** angka kemiripan harus dibandingkan dengan **dasarnya**. Dua tugas yang soalnya sama memang akan mirip. Yang mencurigakan adalah pasangan yang jauh di atas pasangan lain di kelas yang sama.`
+    },
+    {
+      petunjuk: 'Untuk setiap berkas, tanyakan: kalau dihapus, bisakah aku menulisnya lagi tanpa melihat?',
+      jawab: `**Contoh tabel dan bagian README-nya** (rekaan):
+
+| Berkas | Asal | Keterangan |
+|---|---|---|
+| \`src/keranjang.php\` | tulis sendiri | |
+| \`src/unggah.php\` | diadaptasi | dari dokumentasi PHP, ditambah pemeriksaan jenis berkas |
+| \`css/reset.css\` | disalin | berlisensi MIT |
+| \`img/latar.jpg\` | disalin | foto berlisensi CC BY |`,
+      bahasa: 'teks',
+      kode: `## Sumber
+- Proses unggah berkas diadaptasi dari contoh di dokumentasi PHP (php.net), bagian "Handling file uploads".
+- css/reset.css: <nama pustaka> oleh <pembuat>, lisensi MIT. Teks lisensinya ada di LICENSES/reset.txt.
+- img/latar.jpg: foto oleh <nama>, CC BY 4.0, dipotong menjadi 1200 x 600.
+- Sebagian fungsi di src/laporan.php ditulis dengan bantuan alat AI, lalu diperiksa dan diuji.`,
+      catatan: `**Yang paling sering lupa disebut:** gambar, fon, dan kode dari jawaban forum. Kode di Stack Overflow juga punya lisensi, dan lisensinya meminta sumbernya disebut.`
+    },
+    {
+      petunjuk: 'Yang satu urusan kejujuran, yang lain urusan izin. Cari karya yang tidak butuh izin, tetapi tetap bukan buatanmu.',
+      jawab: `| | Plagiarisme | Pelanggaran hak cipta |
+|---|---|---|
+| Persoalannya | mengaku karya orang lain sebagai karyamu | memakai tanpa izin pemiliknya |
+| Aturannya | akademik | hukum |
+| Selesai dengan | menyebut sumber | mendapat izin |
+
+**Plagiat tetapi tidak melanggar hak cipta:** mengumpulkan sebagai tulisan sendiri sebuah esai dari tahun 1890 yang masa perlindungannya sudah habis. Tidak ada yang bisa menggugat, tetapi kamu tetap berbohong tentang siapa penulisnya.
+
+**Kebalikannya, melanggar hak cipta tetapi tidak plagiat:** mengunggah seluruh buku teks ke internet, lengkap dengan nama penulisnya. Kamu jujur tentang sumbernya, dan tetap tidak punya izin.
+
+"Sudah kucantumkan sumbernya" hanya menjawab satu dari dua persoalan itu.`
+    }
   ]
 });
 
@@ -1491,6 +1869,86 @@ Dan kalau posternya hanya kamu tempel di kamarmu sendiri? Kamu belum membagikan 
     'Pada contoh kode, kenapa JUnit dinilai aman padahal lisensinya EPL-2.0?',
     'Keluarkan pohon dependensi salah satu proyekmu dan buat tabel lisensinya dengan kode SPDX.',
     'Pilih lisensi untuk satu proyekmu sendiri dan tulis alasannya dalam tiga kalimat.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanyakan: kalau kodenya kugabung ke programku lalu programnya kubagikan, seberapa banyak kodeku yang ikut dibuka?',
+      jawab: `| Keluarga | Yang harus dibuka saat dibagikan | Contoh |
+|---|---|---|
+| **Permisif** | tidak ada, cukup sertakan pemberitahuannya | MIT, BSD, Apache-2.0 |
+| **Weak copyleft** | perubahan pada **pustakanya** | LGPL, MPL-2.0, EPL-2.0 |
+| **Copyleft kuat** | **seluruh** program gabungannya | GPL-3.0 |
+
+**Cara mengingatnya:** bayangkan pustakanya sebagai bahan kue. Yang permisif hanya meminta namanya ditulis di bungkus. Yang weak copyleft meminta resep bahan itu dibuka kalau kamu mengubahnya. Yang kuat meminta resep seluruh kuenya.
+
+AGPL satu tingkat lagi di atasnya: resepnya juga dibuka untuk orang yang hanya mencicipi di tempat.`
+    },
+    {
+      petunjuk: 'Apache-2.0 menambah satu syarat tentang paten. GPL versi mana yang bisa menerimanya?',
+      jawab: `Apache-2.0 memuat syarat paten: siapa yang menggugat dengan tuduhan bahwa program itu melanggar patennya akan kehilangan lisensi paten yang diberikan kepadanya.
+
+- **GPL-2.0** melarang penambahan syarat apa pun di luar yang tertulis di dalamnya. Syarat paten Apache termasuk tambahan, jadi menurut Free Software Foundation keduanya tidak bisa digabung
+- **GPL-3.0** ditulis belakangan, dan mengatur soal paten sendiri. Karena itu Apache-2.0 bisa masuk
+
+**Arahnya hanya satu.** Kode Apache boleh masuk ke proyek GPL-3.0, dan hasilnya berlisensi GPL-3.0. Kode GPL-3.0 tidak boleh masuk ke proyek yang ingin tetap Apache-2.0.
+
+**Perhatikan akhirannya.** Proyek berlisensi \`GPL-2.0-or-later\` boleh memilih memakai GPL-3.0, sehingga bisa menerima Apache-2.0. Itulah kenapa menulis "GPL" saja tidak cukup.`
+    },
+    {
+      petunjuk: 'Kapan sebuah **salinan program** berpindah tangan pada aplikasi web?',
+      jawab: `Kewajiban GPL muncul saat kamu **membagikan salinan** programnya. Pada aplikasi web yang berjalan di servermu, pengunjung hanya menerima HTML-nya. Salinan programnya tidak pernah meninggalkan servermu.
+
+**AGPL menambah satu pemicu:** pengguna yang **berinteraksi lewat jaringan** dengan versi yang sudah kamu ubah berhak memperoleh kode sumbernya.
+
+**Yang sering terlewat:** JavaScript yang dikirim ke peramban **adalah** salinan. Pustaka GPL di sisi depan tetap memicu kewajiban, walaupun aplikasinya "hanya web".
+
+Begitu juga kalau kamu menyerahkan aplikasinya untuk dipasang di server klien. Itu sudah pembagian.`
+    },
+    {
+      petunjuk: 'JUnit dipakai saat apa? Apakah ia ikut di dalam JAR yang dikirim?',
+      jawab: `Karena JUnit hanya dipakai **saat menguji**, dan tidak ikut di dalam berkas yang dibagikan. Tidak ada salinan yang berpindah tangan, jadi kewajiban EPL-nya tidak terpicu.
+
+Di Maven, itulah arti \`<scope>test</scope>\`.
+
+**Kalau scope-nya lupa ditulis,** JUnit ikut masuk ke JAR gabungan. EPL-2.0 termasuk weak copyleft, jadi programmu tetap tidak harus dibuka, tetapi kamu wajib menyertakan lisensinya dan memberi tahu di mana kode sumbernya.
+
+**Cara memeriksanya:** buka JAR-nya dan lihat apakah ada kelas \`org.junit\` di dalamnya. Memeriksa isi yang benar-benar dikirim lebih dapat dipercaya daripada membaca \`pom.xml\`.`
+    },
+    {
+      petunjuk: 'Untuk Maven, npm, Composer, dan pip, ada perintah yang mencetak seluruh pohonnya.',
+      jawab: `| Alat | Pohon dependensi | Lisensinya |
+|---|---|---|
+| Maven | \`mvn dependency:tree\` | \`mvn license:third-party-report\` |
+| npm | \`npm ls --all\` | kolom \`license\` di setiap \`package.json\` |
+| Composer | \`composer show --tree\` | \`composer licenses\` |
+| pip | \`pip list\` | \`pip show nama-paket\` |
+
+**Contoh hasilnya, proyek Laravel kecil:**
+
+| Paket | SPDX | Ikut dibagikan? | Kewajiban |
+|---|---|---|---|
+| laravel/framework | MIT | ya | sertakan teks lisensi |
+| monolog/monolog | MIT | ya | sertakan teks lisensi |
+| phpunit/phpunit | BSD-3-Clause | tidak, hanya pengujian | — |
+
+**Yang mengejutkan saat pertama kali melakukannya:** kamu memasang lima paket, dan pohonnya berisi puluhan. Lisensi yang bermasalah biasanya ada pada cabang yang tidak pernah kamu pilih sendiri.
+
+Versi dan lisensi paket bisa berubah, jadi catat tanggal pemeriksaannya.`
+    },
+    {
+      petunjuk: 'Mulai dari pertanyaan ini: relakah kamu kalau ada yang memakainya di produk tertutup?',
+      jawab: `**Contoh jawaban:**
+
+"Aku memilih **MIT** untuk pustaka kecil pengubah angka menjadi terbilang. Aku ingin orang memakainya sebanyak mungkin, termasuk di aplikasi berbayar, dan aku tidak keberatan kalau perubahannya tidak dikembalikan. Semua dependensinya juga MIT, sehingga tidak ada yang bertabrakan."
+
+**Kalau jawabannya berbeda:**
+
+- tidak rela dipakai di produk tertutup → \`GPL-3.0-or-later\`, atau \`AGPL-3.0-or-later\` untuk aplikasi web
+- rela, tetapi khawatir soal paten → \`Apache-2.0\`
+- belum memutuskan → jangan menulis apa-apa dulu. Tanpa lisensi, semua haknya tetap padamu
+
+**Sebelum memilih, periksa dua hal:** apakah semua kontributornya setuju, dan apakah kodenya memang milikmu. Tugas kelompok adalah milik bersama.`
+    }
   ]
 });
 
@@ -1760,6 +2218,100 @@ Cara yang benar adalah memeriksa catatannya: **dari tamu yang punya janji resmi,
     'Jelaskan isi Pasal 10 UU PDP, dan kenapa kata "hanya" di dalamnya penting bagi perancang SPK.',
     'Sebutkan empat kategori risiko EU AI Act, dan tentukan kategori SPK seleksi pegawai.',
     'Audit satu model klasifikasi dari tugas Data Mining atau Kecerdasan Buatanmu: hitung tingkat lolos per kelas atau per kelompok dan tulis kartu model singkatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Datanya, labelnya, wakilnya, dan kolom yang diam-diam mewakili kolom lain.',
+      jawab: `| Sumber | Contoh |
+|---|---|
+| **Data historis** | model seleksi belajar dari sepuluh tahun penerimaan yang hampir semuanya laki-laki |
+| **Label yang bias** | "pegawai berkinerja baik" diambil dari penilaian atasan yang pilih kasih |
+| **Data yang tidak mewakili** | pengenal wajah dilatih dengan sedikit foto orang berkulit gelap |
+| **Variabel proksi** | kode pos ikut menentukan kelayakan kredit, dan daerahnya mewakili penghasilan |
+
+**Yang paling sulit ditemukan nomor empat,** karena kolom terlarangnya memang tidak ada di data. Cara memeriksanya: coba tebak atribut sensitifnya dari kolom-kolom yang tersisa. Kalau tebakannya sering benar, proksinya masih ada.`
+    },
+    {
+      petunjuk: 'Yang satu menghitung siapa yang diterima. Yang lain bertanya, "dari yang memang layak, berapa yang diterima?"',
+      jawab: `- **Demographic parity:** tingkat penerimaan setiap kelompok harus sama
+- **Equal opportunity:** dari yang benar-benar layak, tingkat lolosnya harus sama
+
+**Yang butuh label kebenaran: equal opportunity.** Untuk menghitungnya, kamu harus tahu siapa yang "benar-benar layak". Demographic parity hanya butuh daftar yang diterima dan kelompoknya.
+
+**Masalah yang tersembunyi:** label "layak" itu dari mana? Pelamar yang ditolak tidak pernah sempat membuktikan dirinya, jadi labelnya hanya ada untuk yang diterima. Selain itu, yang memberi label adalah manusia yang mungkin juga bias.
+
+Karena itu, equal opportunity terdengar lebih adil, tetapi hanya sebaik labelnya.`
+    },
+    {
+      petunjuk: 'Bandingkan skor orang-orang yang layak di kedua kelompok.',
+      bahasa: 'python',
+      kode: `X = [(82, 1), (77, 1), (74, 0), (71, 1), (69, 1), (66, 0), (63, 1), (58, 0), (52, 0), (45, 0)]
+Y = [(76, 1), (68, 1), (64, 1), (61, 1), (59, 1), (55, 0), (51, 1), (47, 0), (42, 0), (38, 0)]
+for nama, k in (("X", X), ("Y", Y)):
+    layak = [s for s, l in k if l]
+    print(f"{nama}: {len(layak)} layak, rata-rata skornya {sum(layak) / len(layak):.1f}, {sum(s >= 65 for s in layak)} yang melewati 65; "
+          f"tidak layak tetapi lolos: {sum(s >= 65 for s, l in k if not l)}")`,
+      keluaran: `X: 5 layak, rata-rata skornya 72.4, 4 yang melewati 65; tidak layak tetapi lolos: 2
+Y: 6 layak, rata-rata skornya 63.2, 2 yang melewati 65; tidak layak tetapi lolos: 0`,
+      catatan: `Karena **skornya** yang bermasalah, bukan orangnya. Yang layak dari kelompok Y rata-rata mendapat skor 9 poin lebih rendah daripada yang layak dari kelompok X. Ambang 65 yang "sama untuk semua" jatuh di tengah-tengah orang yang layak dari Y.
+
+**Yang terjadi di kedua sisi:** empat orang Y yang layak ditolak, sedangkan dua orang X yang tidak layak diterima. Jadi seleksinya juga **kurang baik**, bukan hanya kurang adil.
+
+**Yang diperbaiki lebih dulu** adalah cara menghitung skornya. Memakai ambang berbeda untuk setiap kelompok hanya menutupi gejalanya, dan bisa menjadi persoalan hukum tersendiri.`
+    },
+    {
+      petunjuk: '"Keputusan yang **hanya** didasarkan pada pemrosesan otomatis." Apa yang berubah kalau ada orang yang benar-benar memeriksa?',
+      jawab: `**Isinya:** subjek data berhak mengajukan keberatan atas keputusan yang hanya didasarkan pada pemrosesan otomatis, termasuk pemrofilan, yang berakibat hukum atau berdampak signifikan baginya.
+
+**Kenapa "hanya" penting:** kalau ada manusia yang sungguh-sungguh menimbang, keputusannya bukan lagi "hanya otomatis". Itu menentukan rancangan sistemnya.
+
+**Yang tidak cukup:** petugas yang menekan "setuju" untuk 200 baris dalam sepuluh menit. Secara teknis ada manusianya, tetapi ia tidak memutuskan apa pun.
+
+**Yang membuatnya sungguhan:**
+
+- tampilkan **alasan** skornya, bukan hanya peringkatnya
+- petugas bisa mengubah hasilnya, dan harus menulis alasannya
+- catat berapa sering hasilnya diubah. Kalau tidak pernah, pemeriksaannya mungkin hanya di atas kertas
+- sediakan jalur keberatan yang dijawab orang lain, bukan sistem yang sama`
+    },
+    {
+      petunjuk: 'Dilarang, tinggi, terbatas, minimal. Seleksi pegawai disebut secara khusus di salah satunya.',
+      jawab: `1. **Tidak dapat diterima:** dilarang, misalnya penilaian sosial
+2. **Risiko tinggi:** boleh dengan kewajiban ketat
+3. **Risiko terbatas:** wajib memberi tahu, misalnya bahwa pengguna sedang berbicara dengan bot
+4. **Risiko minimal:** tanpa kewajiban khusus, misalnya penyaring spam
+
+**SPK seleksi pegawai: risiko tinggi.** Rekrutmen dan seleksi pekerja disebut secara khusus.
+
+**Apakah SPK dengan SAW termasuk "AI"?** Bisa diperdebatkan. SAW hanya menjumlahkan nilai berbobot yang ditetapkan manusia, tanpa belajar dari data. Tetapi akibatnya bagi pelamar sama saja. Lebih baik memakai kewajibannya sebagai daftar periksa: catat datanya, jelaskan hasilnya, dan pastikan ada manusia yang mengawasi.
+
+Aturan ini berlaku di Uni Eropa. Di Indonesia ia hanya pembanding.`
+    },
+    {
+      petunjuk: 'Hitung dulu berapa persen setiap kelas ditemukan. Lalu tulis untuk apa modelnya **tidak** boleh dipakai.',
+      jawab: '**Contoh, klasifikasi kelulusan tepat waktu** (angka rekaan):',
+      bahasa: 'python',
+      kode: `# (kelas sebenarnya, ditebak, banyaknya)
+hasil = [("tepat", "tepat", 412), ("tepat", "terlambat", 38), ("terlambat", "tepat", 61), ("terlambat", "terlambat", 89)]
+benar = sum(n for a, b, n in hasil if a == b); total = sum(n for *_, n in hasil)
+print(f"akurasi: {benar / total:.1%}")
+for k in ("tepat", "terlambat"):
+    semua = sum(n for a, _, n in hasil if a == k)
+    print(f"kelas {k:<10} ditemukan {sum(n for a, b, n in hasil if a == b == k) / semua:.0%} dari {semua}")`,
+      keluaran: `akurasi: 83.5%
+kelas tepat      ditemukan 92% dari 450
+kelas terlambat  ditemukan 59% dari 150`,
+      catatan: `**Kartu modelnya:**
+
+- **Kegunaan:** membantu wali memilih mahasiswa yang perlu diajak bicara lebih dulu
+- **Bukan untuk:** menentukan beasiswa, peringatan, atau penerimaan
+- **Data:** 600 mahasiswa dari dua angkatan, satu program studi
+- **Kinerja:** akurasi 83,5%, tetapi hanya 59% dari yang terlambat ditemukan
+- **Batasannya:** belum diuji pada angkatan lain. Mahasiswa yang bekerja sambil kuliah kemungkinan salah ditebak
+- **Penanggung jawab dan tanggal pemeriksaan ulang:** …
+
+**Yang terlihat setelah dihitung per kelas:** akurasinya terdengar baik, tetapi 4 dari 10 mahasiswa yang justru dicari terlewat.`
+    }
   ]
 });
 
@@ -2002,5 +2554,70 @@ Punya SIM tidak menjamin kamu tidak akan menabrak. Tetapi tanpa daftar yang sama
     'Golongkan jabatan berikut: administrator basis data, auditor TI, perancang UI, teknisi awan, penguji.',
     'Ambil satu lowongan nyata, tulis lima unit kemampuannya, dan nilai dirimu beserta buktinya.',
     'Seorang teman ditawari sertifikat "ahli keamanan" setelah pelatihan dua jam. Apa yang sebaiknya ia tanyakan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pengetahuan khusus, standar, kode etik, dan tanggung jawab kepada masyarakat.',
+      jawab: `| Ciri | Programmer |
+|---|---|
+| Pengetahuan khusus yang dipelajari lama | ya, walaupun bisa diperoleh tanpa gelar |
+| Standar kompetensi | ada (SKKNI), tetapi tidak wajib |
+| Kode etik dan organisasi | ada (ACM, IEEE), tetapi tidak mengikat yang bukan anggota |
+| Tanggung jawab kepada masyarakat | seharusnya ya |
+
+**Kesimpulannya:** memenuhi sebagian besar cirinya, tetapi tidak ada yang **mencabut izinnya** kalau dilanggar. Dokter yang lalai bisa kehilangan izin praktiknya. Programmer yang menyimpan kata sandi sebagai teks biasa bisa melamar di tempat lain besoknya.
+
+**Kenapa itu bukan alasan untuk longgar:** justru karena tidak ada yang mengawasi dari luar, satu-satunya penjaganya adalah kebiasaan orangnya.`
+    },
+    {
+      petunjuk: 'Satu standar kemampuan, satu tangga jenjang, satu penjamin, dan satu pelaksana ujian.',
+      jawab: `**SKKNI** merumuskan kemampuan kerja yang dibutuhkan di suatu bidang. **KKNI** menyusun kualifikasi menjadi sembilan jenjang, sehingga hasil pendidikan dan hasil kerja bisa disetarakan. **BNSP** menjamin mutu sertifikasinya, dan memberi lisensi kepada lembaga yang boleh menguji. **LSP** adalah lembaga berlisensi itu, yang benar-benar menguji pesertanya dengan acuan seperti SKKNI.
+
+**Pengingatnya, dengan ujian mengemudi:** SKKNI adalah daftar yang harus bisa dilakukan, KKNI adalah golongan SIM-nya, BNSP yang memberi wewenang, dan LSP tempat ujiannya.`
+    },
+    {
+      petunjuk: 'Lihat apa yang dihasilkan masing-masing: perangkat lunak, sistem yang hidup, data, keamanan, keputusan, atau pengalaman pengguna?',
+      jawab: `| Jabatan | Kelompok |
+|---|---|
+| Administrator basis data | data |
+| Auditor TI | tata kelola |
+| Perancang UI | desain dan konten |
+| Teknisi awan | infrastruktur |
+| Penguji | pengembangan |
+
+**Yang bisa diperdebatkan:** administrator basis data juga menjaga sistemnya tetap hidup, sehingga di sebagian perusahaan ia masuk infrastruktur. Penguji keamanan masuk kelompok keamanan, bukan pengembangan.
+
+Karena itu yang dibaca **tugasnya**, bukan nama jabatannya. "Engineer" di satu perusahaan bisa berarti menulis kode, dan di perusahaan lain memasang kabel.`
+    },
+    {
+      petunjuk: 'Pilih lowongannya dulu. Ubah setiap syarat menjadi sesuatu yang bisa **ditunjukkan**.',
+      jawab: `**Contoh, lowongan "junior web developer"** (rekaan):
+
+| Unit kemampuan | Nilai diri | Buktinya |
+|---|---|---|
+| Membuat halaman responsif | bisa | situs proyek mata kuliah web, dibuka di ponsel |
+| Merancang basis data relasional | bisa | skema 8 tabel beserta ERD-nya |
+| Memakai Git dalam tim | cukup | riwayat repositori kelompok |
+| Menulis pengujian otomatis | kurang | baru pernah mengikuti latihan |
+| Memasang aplikasi ke server | belum | — |
+
+**Yang dilakukan dengan dua baris terakhir:** jadikan rencana satu bulan. Tambahkan pengujian ke proyek yang sudah ada, lalu pasang di layanan gratis.
+
+**Aturan yang membuatnya jujur:** kalau kolom bukti kosong, nilainya tidak boleh "bisa".`
+    },
+    {
+      petunjuk: 'Siapa yang menguji, dengan acuan apa, dan apa yang harus ditunjukkan pesertanya?',
+      jawab: `**Yang ditanyakan:**
+
+1. **Siapa yang menerbitkan?** LSP berlisensi, vendor yang dikenal, atau penyelenggara pelatihannya sendiri?
+2. **Apa acuannya?** SKKNI, kisi-kisi vendor, atau tidak disebutkan?
+3. **Bagaimana diujinya?** Kalau tidak ada ujian, yang dibuktikan hanya kehadiran
+4. **Berapa lama berlakunya, dan bisakah diperiksa orang lain** lewat nomor atau tautannya?
+5. **Siapa yang mengakuinya?** Cari di beberapa lowongan, apakah namanya pernah disebut
+
+**Tanda paling jelas:** kata "ahli" setelah dua jam. Tidak ada bidang yang keahliannya bisa diperoleh secepat itu.
+
+Pelatihan dua jam bisa tetap berguna untuk mengenal suatu topik. Yang keliru hanya menuliskannya di CV sebagai keahlian. Pewawancara yang menanyakannya akan tahu dalam lima menit.`
+    }
   ]
 });

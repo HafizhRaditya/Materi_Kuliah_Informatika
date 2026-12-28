@@ -255,6 +255,106 @@ Dan ada **colokan terminal sambungan** yang dipasang penghuni sendiri tanpa sepe
     'Jelaskan apa itu shadow IT, kenapa ia muncul, dan bagaimana menanganinya.',
     'Buat peta lapisan dan inventaris untuk salah satu proyekmu, termasuk tanggal akhir dukungan setiap komponen.',
     'Ukur pemakaian RAM laptopmu saat sepi dan saat membuka semua aplikasi kuliah, lalu hitung berapa RAM yang aman diberikan ke satu VM.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Urutkan dari bawah: listrik, jaringan, mesin, disk, sistem operasi, platform, aplikasi.',
+      jawab: `| Lapisan | Pertanyaannya | Cara memeriksanya |
+|---|---|---|
+| Fasilitas | apakah perangkatnya menyala? | lihat lampunya |
+| Jaringan | apakah paketnya sampai? | \`ping\`, \`traceroute\` |
+| Komputasi | apakah prosesnya berjalan? | \`systemctl status\`, daftar VM |
+| Penyimpanan | apakah datanya terbaca? | \`df -h\`, status RAID |
+| Sistem operasi | apakah ada yang habis? | \`free -m\`, \`top\` |
+| Platform | apakah layanannya merespons? | \`curl -I\`, log web server |
+| Aplikasi | apakah logikanya benar? | log aplikasi |
+
+**Kenapa dari bawah:** gangguan menjalar ke atas. Disk penuh membuat basis data menolak menulis, lalu aplikasinya menampilkan "gagal menyimpan". Kalau kamu mulai dari kodenya, kamu bisa mencari dua jam di tempat yang tidak rusak.
+
+**Jalan pintas yang jujur:** kalau baru saja ada perubahan kode, mulai dari situ. Penyebab gangguan yang paling sering adalah perubahan terakhir.`
+    },
+    {
+      petunjuk: 'Yang satu menjawab "apa saja yang kupunya?". Yang lain menjawab "kalau ini mati, siapa yang ikut mati?"',
+      jawab: '**CMDB menyimpan hubungan antarkomponen**, bukan hanya komponennya.',
+      bahasa: 'python',
+      kode: `BERGANTUNG = {"presensi": ["server-X"], "laporan": ["server-X", "db-1"], "db-1": ["switch-Y"],
+              "server-X": ["switch-Y"], "situs profil": ["hosting luar"]}
+def terdampak(mati):
+    kena, berubah = {mati}, True
+    while berubah:
+        baru = {k for k, v in BERGANTUNG.items() if set(v) & kena} - kena
+        kena |= baru; berubah = bool(baru)
+    return sorted(kena - {mati})
+print("switch-Y mati ->", terdampak("switch-Y"))
+print("db-1 mati     ->", terdampak("db-1"))`,
+      keluaran: `switch-Y mati -> ['db-1', 'laporan', 'presensi', 'server-X']
+db-1 mati     -> ['laporan']`,
+      catatan: `Daftar aset biasa hanya bisa menjawab "switch-Y dibeli tahun 2022". Dari CMDB, sebelum mematikan switch itu untuk perawatan, kamu tahu siapa yang harus diberi tahu.
+
+**Kelemahannya:** CMDB yang tidak diperbarui lebih berbahaya daripada tidak punya, karena orang mempercayainya.`
+    },
+    {
+      petunjuk: 'Berapa yang sudah dipakai host **sebelum** VM pertama menyala?',
+      jawab: `Karena host-nya sendiri sudah memakai **6.355 dari 8.013 MB**, atau 79%. Sisanya hanya 1.658 MB, sedangkan dua VM meminta 2.048 MB.
+
+6.355 + 2 × 1.024 = 8.403 MB, atau 105%.
+
+**Mengecilkan VM menyerang bagian yang salah.** Yang besar justru yang tidak terlihat: browser dengan banyak tab, dan aplikasi lain di latar belakang. Menutup browser (1.500 MB) membuatnya turun menjadi 86% tanpa menyentuh VM.
+
+**Yang belum dihitung di contohnya:** setiap VM juga membutuhkan sedikit memori tambahan di host, di luar jatahnya. Jadi 86% itu sebenarnya lebih mepet lagi.`
+    },
+    {
+      petunjuk: 'Orang memakai yang tersedia supaya pekerjaannya selesai. Apa yang tidak disediakan sistem resminya?',
+      jawab: `**Shadow IT** adalah sistem yang dipakai untuk bekerja, tetapi tidak dikelola unit TI. Contohnya spreadsheet pribadi berisi data pelanggan, atau grup percakapan untuk mengirim berkas kontrak.
+
+**Kenapa muncul:** sistem resminya lambat, sulit, atau tidak ada. Yang memakainya biasanya justru orang yang ingin pekerjaannya cepat selesai.
+
+**Risikonya:** datanya tidak dicadangkan, masih bisa dibuka pegawai yang sudah keluar, dan tidak ada yang tahu kalau bocor.
+
+**Menanganinya:**
+
+1. Tanyakan apa yang dipakai, tanpa mengancam. Kalau diancam, mereka hanya akan menyembunyikannya
+2. Nilai risikonya. Daftar piket di spreadsheet boleh dibiarkan, data gaji tidak
+3. Pindahkan yang penting, dan **perbaiki sistem resminya** di bagian yang membuat orang pergi
+
+Shadow IT adalah daftar kebutuhan yang tidak pernah masuk ke rapat.`
+    },
+    {
+      petunjuk: 'Mulai dari dasar, dan jangan lupa layanan milik orang lain yang kamu pakai.',
+      jawab: `**Contoh, aplikasi catatan pesanan** (rekaan):
+
+| Lapisan | Komponen | Versi | Akhir dukungan |
+|---|---|---|---|
+| Fasilitas | pusat data penyedia hosting | — | mengikuti kontrak |
+| Jaringan | domain dan DNS | — | **domain habis 14 Mei 2027** |
+| Komputasi | 1 VM, 1 vCPU, 1 GB | — | — |
+| Sistem operasi | Ubuntu Server | 24.04 LTS | 2029, dukungan standar |
+| Platform | PHP | lihat php.net | diperiksa di halaman "Supported Versions" |
+| Platform | MySQL | 8.4 LTS | diperiksa di situs Oracle |
+| Aplikasi | kode sendiri | v1.3 | selama ada yang merawat |
+
+**Tiga hal yang hampir selalu terlupa:** tanggal habis **domain**, tanggal habis **sertifikat TLS**, dan akun layanan pihak ketiga yang didaftarkan dengan surel pribadi seorang anggota.
+
+Ambil tanggal akhir dukungan dari situs resmi setiap produknya, lalu masukkan ke kalender. Tanggal di tabel tidak mengingatkan siapa pun.`
+    },
+    {
+      petunjuk: 'Buka Task Manager, catat dua angka. Lalu: 85% dari total dikurangi yang terpakai saat **sibuk**.',
+      jawab: '**Rumusnya:** RAM aman untuk VM = 0,85 × total − terpakai saat sibuk',
+      bahasa: 'python',
+      kode: `def aman(total, sepi, sibuk):
+    return round(.85 * total - sepi), round(.85 * total - sibuk)
+for total, sepi, sibuk in ((8, 3.6, 6.4), (16, 5.1, 9.8), (32, 6.0, 12.0)):
+    a, b = aman(total * 1024, sepi * 1024, sibuk * 1024)
+    print(f"{total} GB: dihitung saat sepi {a} MB, saat sibuk {b} MB")`,
+      keluaran: `8 GB: dihitung saat sepi 3277 MB, saat sibuk 410 MB
+16 GB: dihitung saat sepi 8704 MB, saat sibuk 3891 MB
+32 GB: dihitung saat sepi 21709 MB, saat sibuk 15565 MB`,
+      catatan: `Angka sepi dan sibuknya rekaan. Ganti dengan hasil pengukuranmu.
+
+**Kenapa memakai angka sibuk:** VM dipakai bersama browser dan aplikasi lain, bukan sendirian. Di laptop 8 GB, dua cara itu memberi jawaban yang sangat berbeda: 3 GB atau hampir tidak ada.
+
+**Angka yang dibaca di Task Manager:** "In use", bukan "Cached". Memori cache bisa dilepas kapan saja, jadi tidak perlu dihitung.`
+    }
   ]
 });
 
@@ -497,6 +597,94 @@ Dan rumah yang **tidak punya pintu servis sama sekali**, hanya bisa dirombak den
     'Kenapa overcommit CPU umumnya lebih aman daripada overcommit RAM?',
     'Kenapa penyedia cloud tetap memisahkan pelanggan dengan VM walaupun kontainer lebih hemat?',
     'Jalankan aplikasi yang sama di VM dan di kontainer, lalu buat tabel perbandingan memori, ukuran, dan waktu mulai.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Apa yang ada tepat di bawah hypervisornya: perangkat keras, atau sistem operasi biasa?',
+      jawab: `| | Tipe 1 | Tipe 2 |
+|---|---|---|
+| Berjalan di atas | langsung perangkat keras | sistem operasi biasa |
+| Contoh | VMware ESXi, Microsoft Hyper-V | VirtualBox, VMware Workstation |
+| Dipakai untuk | server pusat data dan cloud | laptop, lab, pengembangan |
+
+**Akibat yang terasa:** di tipe 2, VM bersaing dengan browser dan aplikasi lain. Kalau Windows memutuskan memasang pembaruan, VM-mu ikut melambat.
+
+**Yang membingungkan:** KVM adalah bagian dari kernel Linux, dan Hyper-V bisa dinyalakan di Windows 11 biasa. Keduanya tetap digolongkan tipe 1, karena hypervisornya bekerja langsung dengan perangkat keras. Saat Hyper-V menyala, Windows yang kamu pakai sebenarnya ikut berjalan di atasnya.`
+    },
+    {
+      petunjuk: 'Yang satu mengatur apa yang **terlihat**. Yang lain mengatur seberapa banyak yang **dipakai**.',
+      jawab: `- **Namespace** membatasi apa yang bisa dilihat proses. Di dalam kontainer, aplikasimu merasa dirinya proses nomor 1, punya nama host sendiri, dan tidak melihat proses lain
+- **cgroup** membatasi berapa CPU, memori, dan I/O yang boleh dipakai
+
+**Kalau hanya ada namespace:** satu kontainer bisa menghabiskan seluruh RAM server, walaupun ia tidak bisa melihat kontainer lainnya.
+
+**Kalau hanya ada cgroup:** pemakaiannya terbatas, tetapi ia bisa melihat dan mengganggu proses tetangganya.
+
+**Melihatnya sendiri di Linux:** \`ls -l /proc/self/ns\` menampilkan namespace prosesmu, dan \`docker run --memory=256m\` memasang batas cgroup.
+
+Kontainer bukan mesin kecil. Ia proses biasa yang dipasangi penutup mata dan jatah.`
+    },
+    {
+      petunjuk: 'Bandingkan 300 MB dengan 1.324 MB. Lalu ganti 300 menjadi 3.072.',
+      jawab: 'Karena setiap layanan 300 MB membawa **1.024 MB sistem operasi tamu**. 300 / 1.324 = 23%. Tiga perempat memorinya habis untuk hal yang sama, diulang 39 kali.',
+      bahasa: 'python',
+      kode: `tersedia = 64 * 1024 * 0.8
+for app in (300, 1024, 3072, 8192):
+    teks = []
+    for nama, ekstra in (("VM", 1024), ("kontainer", 30)):
+        per = app + ekstra
+        teks.append(f"{nama} {app / per:.0%} muat {int(tersedia // per)}")
+    print(f"aplikasi {app:>4} MB: " + ", ".join(teks))`,
+      keluaran: `aplikasi  300 MB: VM 23% muat 39, kontainer 91% muat 158
+aplikasi 1024 MB: VM 50% muat 25, kontainer 97% muat 49
+aplikasi 3072 MB: VM 75% muat 12, kontainer 99% muat 16
+aplikasi 8192 MB: VM 89% muat 5, kontainer 100% muat 6`,
+      catatan: `**Kalau aplikasinya 3 GB,** efisiensi VM naik menjadi 75%, dan selisih jumlah yang muat tinggal 12 lawan 16. Biaya tetapnya sama, tetapi dibagi ke sesuatu yang lebih besar.
+
+**Kesimpulannya:** keunggulan hemat memori kontainer paling terasa untuk banyak layanan **kecil**. Untuk satu basis data besar, alasan memilih kontainer harus dicari di tempat lain, misalnya cara memasangnya yang mudah diulang.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi pada masing-masing saat semua orang memintanya bersamaan? Mana yang bisa menunggu giliran?',
+      jawab: `**CPU bisa bergiliran.** Kalau semua VM sibuk, masing-masing mendapat giliran lebih sedikit. Semuanya melambat, lalu pulih sendiri begitu bebannya turun.
+
+**RAM tidak bisa bergiliran.** Isinya harus ada di suatu tempat. Kalau habis, host memindahkan sebagian ke disk, yang jauh lebih lambat. Yang melambat bukan hanya VM yang rakus, tetapi semuanya. Kalau disk pun tidak cukup, sistem operasi mulai mematikan proses.
+
+**Patokan kasarnya:** overcommit CPU beberapa kali lipat lazim untuk beban ringan. Untuk RAM, jangan melewati 1,0 kecuali kamu memantau pemakaian nyatanya.
+
+Pada contoh kodenya, 40 VM sudah menjanjikan 1,25 kali. Itu berjalan baik, sampai suatu pagi semuanya sibuk bersamaan.`
+    },
+    {
+      petunjuk: 'Kalau ada celah di kernel, berapa pelanggan yang terkena pada masing-masing cara?',
+      jawab: `Karena semua kontainer di satu mesin memakai **kernel yang sama**. Satu celah di kernel bisa membuat pelanggan A keluar dari kontainernya dan membaca data pelanggan B.
+
+VM punya kernel sendiri-sendiri. Penyerang harus menembus kernelnya, **lalu** hypervisornya. Permukaan hypervisor jauh lebih kecil daripada kernel yang punya ratusan panggilan sistem.
+
+**Praktiknya di cloud:** pelanggan dipisahkan dengan VM, dan di dalam VM-nya masing-masing bebas memakai kontainer sebanyak yang diinginkan.
+
+**Jalan tengahnya:** VM sangat kecil yang menyala dalam waktu kurang dari sedetik, misalnya Firecracker, dibuat untuk menjalankan fungsi milik banyak pelanggan. Batas keamanannya VM, dan rasanya seperti kontainer.`
+    },
+    {
+      petunjuk: 'Ukur tiga hal yang sama di keduanya. Waktu mulai dihitung sampai **aplikasinya menjawab**, bukan sampai layarnya muncul.',
+      jawab: `**Cara mengukurnya:**
+
+| Yang diukur | VM | Kontainer |
+|---|---|---|
+| Memori | \`free -m\` di dalam VM | \`docker stats --no-stream\` |
+| Ukuran | besar berkas \`.vdi\` | \`docker image ls\` |
+| Waktu mulai | dari menyalakan sampai \`curl\` berhasil | sama |
+
+**Contoh hasil** (rekaan, halaman statis dengan nginx):
+
+| | VM Ubuntu Server | Kontainer nginx |
+|---|---|---|
+| Memori | 410 MB | 9 MB |
+| Ukuran | 4,1 GB | 190 MB |
+| Waktu sampai menjawab | 38 detik | 1 detik |
+
+**Yang membuat perbandingannya adil:** aplikasi dan versinya sama, diulang minimal lima kali, dan laptopnya tidak sedang mengerjakan hal lain.
+
+**Kalau kamu memakai Docker Desktop di Windows,** kontainernya berjalan di dalam VM. Memori VM itu juga dihitung, dan biasanya mengejutkan.`
+    }
   ]
 });
 
@@ -749,6 +937,101 @@ Dan kalau tamunya bertambah 3% setiap bulan, tagihan katering ikut naik, sedangk
     'Pada contoh kode, kenapa titik impas maju dari bulan ke-36 menjadi bulan ke-21?',
     'Apa itu vendor lock-in, dan bagaimana memilih layanan yang mengurangi risikonya?',
     'Buat tabel tanggung jawab dan perkiraan biaya bulanan untuk salah satu proyekmu yang memakai layanan cloud.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Swalayan, jaringan luas, digabung, elastis, terukur. Bandingkan dengan menyewa hosting setahun dan mengirim surel untuk menambah kuota.',
+      jawab: `1. **Swalayan sesuai kebutuhan**
+2. **Akses jaringan yang luas**
+3. **Penggabungan sumber daya**
+4. **Elastisitas cepat**
+5. **Layanan terukur**
+
+**Yang tidak dimiliki hosting sewa tahunan:** nomor **4** dan **5**, dan sering kali nomor **1**. Kapasitasnya tetap sepanjang tahun, tagihannya tetap walaupun tidak ada pengunjung, dan menambah kapasitas harus menghubungi seseorang.
+
+Nomor 2 dan 3 dimilikinya. Hosting bersama bahkan contoh penggabungan sumber daya yang paling lama dikenal.
+
+**Ujian cepatnya:** bisakah kamu menambah server pada pukul dua pagi, memakainya tiga jam, menghapusnya, dan hanya membayar tiga jam?`
+    },
+    {
+      petunjuk: 'Mulai dari IaaS yang kamu urus hampir semuanya. Naik satu tingkat, satu tumpuk pekerjaan hilang.',
+      jawab: `| | IaaS | PaaS | SaaS |
+|---|---|---|---|
+| Data dan hak akses | **kamu** | **kamu** | **kamu** |
+| Aplikasi | **kamu** | **kamu** | penyedia |
+| Runtime | **kamu** | penyedia | penyedia |
+| Sistem operasi | **kamu** | penyedia | penyedia |
+| Perangkat keras | penyedia | penyedia | penyedia |
+| Contoh | AWS EC2 | Vercel, Supabase | Google Workspace |
+
+**Baris pertama tidak pernah berpindah.** Di SaaS pun, kalau kamu membagikan dokumen ke "siapa saja yang punya tautannya", yang bocor bukan kesalahan penyedianya.
+
+**Cara memilihnya:** ambil tingkat tertinggi yang masih bisa mengerjakan kebutuhanmu. Mengurus sistem operasi sendiri hanya masuk akal kalau ada alasan yang jelas.`
+    },
+    {
+      petunjuk: 'Supabase menjaga servernya. Siapa yang menulis aturan "pengguna hanya boleh melihat barisnya sendiri"?',
+      jawab: `**Tanggung jawab Supabase:** servernya menyala, PostgreSQL-nya diperbarui, disknya terenkripsi, dan jaringannya aman.
+
+**Tanggung jawabmu:** mengaktifkan **Row Level Security** dan menulis aturannya.`,
+      bahasa: 'sql',
+      kode: `ALTER TABLE catatan ENABLE ROW LEVEL SECURITY;
+CREATE POLICY "hanya milik sendiri" ON catatan
+  FOR ALL USING (auth.uid() = pemilik_id) WITH CHECK (auth.uid() = pemilik_id);`,
+      dialek: 'PostgreSQL',
+      belumDijalankan: true,
+      catatan: `**Kenapa ini contoh yang bagus:** kunci publik (*anon*) memang dirancang untuk ada di dalam aplikasi, jadi siapa pun bisa mengambilnya. Kalau tabelnya bisa diakses kunci itu dan RLS-nya mati, semua orang bisa membaca seluruh isinya. Supabase tidak dibobol. Pintunya memang tidak dikunci oleh yang punya rumah.`
+    },
+    {
+      petunjuk: 'Biaya cloud-nya bukan lagi 3.200 setiap bulan. Berapa pada bulan ke-21?',
+      jawab: 'Tanpa pertumbuhan, cloud 3.200 ribu per bulan melawan server sendiri 1.500 ribu. Selisih 1.700 ribu itu mengejar harga beli 60.000 ribu, jadi 60.000 / 1.700 = 35,3, dan impas di **bulan ke-36**.',
+      bahasa: 'python',
+      kode: `from itertools import count
+biaya, cloud, server = 3200.0, 0.0, 60000.0
+for b in count(1):
+    cloud += biaya; server += 1500
+    if b in (1, 12, 21): print(f"bulan {b:>2}: tagihan cloud {biaya:,.0f}, jumlah cloud {cloud:,.0f}, jumlah server {server:,.0f}")
+    if cloud >= server: break
+    biaya *= 1.03
+print("impas di bulan ke-", b, sep="")`,
+      keluaran: `bulan  1: tagihan cloud 3,200, jumlah cloud 3,200, jumlah server 61,500
+bulan 12: tagihan cloud 4,430, jumlah cloud 45,414, jumlah server 78,000
+bulan 21: tagihan cloud 5,780, jumlah cloud 91,765, jumlah server 91,500
+impas di bulan ke-21`,
+      catatan: `Dengan pertumbuhan 3%, tagihannya **berbunga**. Pada bulan ke-21 sudah 5.780 ribu, hampir dua kali tagihan awal. Yang mengejar harga beli bukan lagi selisih yang tetap, melainkan selisih yang membesar setiap bulan.
+
+**Yang disembunyikan perbandingan ini:** server sendiri dianggap cukup, seberapa pun bebannya tumbuh. Kalau bebannya memang naik 3% setiap bulan, dalam dua tahun bebannya dua kali lipat, dan mungkin kamu harus membeli server kedua.`
+    },
+    {
+      petunjuk: 'Berapa banyak kode yang harus ditulis ulang kalau besok harus pindah?',
+      jawab: `**Vendor lock-in** adalah keadaan ketika pindah penyedia terlalu mahal, sehingga kamu terpaksa bertahan walaupun harganya naik.
+
+**Memilih yang mengurangi risikonya:**
+
+| Kebutuhan | Yang mengikat | Yang mudah dipindah |
+|---|---|---|
+| Basis data | basis data dengan bahasa kueri sendiri | PostgreSQL atau MySQL terkelola |
+| Berkas | format khusus | penyimpanan yang mengikuti antarmuka S3 |
+| Menjalankan kode | fungsi serverless dengan pemicu khusus | kontainer |
+
+**Cara mengujinya:** sekali setahun, ekspor datanya dan coba jalankan aplikasinya di tempat lain. Kalau belum pernah dicoba, kamu tidak tahu apakah bisa.
+
+**Menghindari lock-in juga ada biayanya.** Untuk proyek yang belum pasti hidup, memakai layanan yang mengikat tetapi menghemat sebulan kerja bisa menjadi pilihan yang benar. Yang penting diputuskan dengan sadar.`
+    },
+    {
+      petunjuk: 'Untuk setiap layanan, tulis: siapa yang mengurus, berapa biayanya, dan apa yang terjadi kalau kuota gratisnya habis.',
+      jawab: `**Contoh, aplikasi catatan pesanan** (angka rekaan; harga berubah, jadi periksa halaman resminya):
+
+| Bagian | Layanan | Diurus penyedia | Diurus kamu | Per bulan |
+|---|---|---|---|---|
+| Tampilan | hosting statis | server, TLS | kode | Rp0 |
+| Basis data | PostgreSQL terkelola | pembaruan, disk | skema, hak akses, **cadangan** | Rp0, lalu Rp400.000 |
+| Gambar | penyimpanan objek | perangkat keras | siapa yang boleh membaca | Rp15.000 |
+| Domain | pendaftar domain | DNS | perpanjangan | Rp15.000 |
+
+**Yang paling berguna adalah angka "lalu Rp400.000".** Itu harga saat kuota gratisnya terlampaui. Tulis juga pemicunya, misalnya ukuran basis data melewati 500 MB, dan perkiraan kapan itu terjadi.
+
+**Pasang batas atau peringatan tagihan** sebelum aplikasinya dibuka untuk umum. Beberapa layanan tidak berhenti saat kuotanya habis, melainkan terus menagih.`
+    }
   ]
 });
 
@@ -1005,6 +1288,113 @@ Lalu **aturan 3-2-1**: buku asli di tas, fotokopi di laci kamar, satu fotokopi l
     'Pada contoh kode, kenapa rantai inkremental lebih rentan daripada diferensial?',
     'Jelaskan RPO dan RTO, lalu tentukan angka yang masuk akal untuk folder tugas kuliahmu.',
     'Rancang dan uji cadangan 3-2-1 untuk folder proyekmu, lalu catat waktu pemulihannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu dicolok langsung, yang satu terlihat sebagai folder, yang satu terlihat sebagai disk.',
+      jawab: `| | DAS | NAS | SAN |
+|---|---|---|---|
+| Tersambung | langsung ke satu server | lewat jaringan biasa | jaringan khusus penyimpanan |
+| Dilihat server sebagai | disk lokal | **folder** bersama | **disk** kosong |
+| Yang mengatur sistem berkas | server itu | NAS-nya | server yang memakainya |
+
+**Baris terakhir yang membedakan NAS dan SAN.** Pada SAN, server memformat disknya sendiri. Kalau dua server memformat atau menulis ke disk SAN yang sama tanpa sistem berkas khusus klaster, datanya rusak. Pada NAS hal itu tidak terjadi, karena NAS-nya yang mengatur siapa menulis kapan.
+
+**Contoh memilih:** folder bersama satu kantor → NAS. Tempat disk puluhan VM di pusat data → SAN.`
+    },
+    {
+      petunjuk: 'RAID 5 kehilangan satu disk, RAID 6 dua disk, RAID 10 separuhnya.',
+      bahasa: 'python',
+      kode: `from itertools import combinations
+n, tb = 6, 8
+def hidup(level, mati):
+    if level == "RAID 5": return len(mati) <= 1
+    if level == "RAID 6": return len(mati) <= 2
+    return all(not {2 * i, 2 * i + 1} <= set(mati) for i in range(n // 2))     # RAID 10: pasangan (0,1) (2,3) (4,5)
+for level, pakai in (("RAID 5", n - 1), ("RAID 6", n - 2), ("RAID 10", n // 2)):
+    selamat = [sum(hidup(level, c) for c in combinations(range(n), k)) / len(list(combinations(range(n), k))) for k in (1, 2, 3)]
+    print(f"{level:<8}{pakai * tb:>3} TB   selamat kalau rusak 1: {selamat[0]:.0%}, 2: {selamat[1]:.0%}, 3: {selamat[2]:.0%}")`,
+      keluaran: `RAID 5   40 TB   selamat kalau rusak 1: 100%, 2: 0%, 3: 0%
+RAID 6   32 TB   selamat kalau rusak 1: 100%, 2: 100%, 3: 0%
+RAID 10  24 TB   selamat kalau rusak 1: 100%, 2: 80%, 3: 40%`,
+      catatan: `| | Kapasitas | Pasti tahan |
+|---|---|---|
+| RAID 5 | 40 TB | 1 disk |
+| RAID 6 | 32 TB | 2 disk |
+| RAID 10 | 24 TB | 1 disk, dan sampai 3 kalau berbeda pasangan |
+
+**Yang menarik:** RAID 10 "hanya pasti" tahan satu, tetapi 80% kerusakan dua disk pun masih selamat. Membangun ulangnya juga lebih cepat, karena cukup menyalin satu disk pasangannya.
+
+Semua peluang itu menganggap disknya rusak secara acak. Disk yang dibeli bersamaan dari satu kiriman sering rusak pada waktu yang berdekatan.`
+    },
+    {
+      petunjuk: 'Berapa lama membaca 20 TB? Selama itu, berapa disk lagi yang boleh rusak?',
+      jawab: 'Karena setelah satu disk rusak, RAID 5 **tidak punya cadangan sama sekali** sampai pembangunan ulangnya selesai. Makin besar disknya, makin lama masa itu, dan makin banyak data yang harus dibaca tanpa satu kesalahan pun.',
+      bahasa: 'python',
+      kode: `from math import exp
+for tb in (1, 4, 20):
+    jam = tb * 1e12 / 200e6 / 3600
+    bit = 3 * tb * 1e12 * 8                         # RAID 5 dengan 4 disk: 3 disk sisanya dibaca penuh
+    print(f"{tb:>2} TB: minimal {jam:4.1f} jam; peluang ada bagian yang gagal dibaca: "
+          f"{1 - exp(-bit / 1e15):.0%} (laju 1 per 10^15 bit), {1 - exp(-bit / 1e14):.0%} (1 per 10^14)")`,
+      keluaran: ` 1 TB: minimal  1.4 jam; peluang ada bagian yang gagal dibaca: 2% (laju 1 per 10^15 bit), 21% (1 per 10^14)
+ 4 TB: minimal  5.6 jam; peluang ada bagian yang gagal dibaca: 9% (laju 1 per 10^15 bit), 62% (1 per 10^14)
+20 TB: minimal 27.8 jam; peluang ada bagian yang gagal dibaca: 38% (laju 1 per 10^15 bit), 99% (1 per 10^14)`,
+      catatan: `Kecepatannya dianggap 200 MB/detik tanpa beban lain. Pada kenyataannya bisa berhari-hari, karena server tetap melayani pengguna.
+
+**Angka peluangnya adalah batas dari lembar data pabrik**, dan disk nyata umumnya lebih baik dari itu. Arahnya tetap sama: risikonya tumbuh bersama kapasitasnya.
+
+RAID 6 mengatasinya karena saat satu disk sedang dibangun ulang, masih ada satu paritas tersisa.`
+    },
+    {
+      petunjuk: 'Untuk memulihkan hari Jumat, berapa set yang harus **semuanya** baik?',
+      jawab: 'Karena inkremental membutuhkan **enam set**, dan semuanya harus terbaca. Kalau set hari Selasa rusak, data hari Rabu, Kamis, dan Jumat ikut tidak bisa dipulihkan dengan benar. Diferensial hanya membutuhkan **dua**.',
+      bahasa: 'python',
+      kode: `for p in (0.01, 0.03):
+    print(f"peluang satu set rusak {p:.0%}: inkremental gagal {1 - (1 - p) ** 6:.1%}, diferensial gagal {1 - (1 - p) ** 2:.1%}")
+print("ruang seminggu (Minggu-Sabtu): inkremental", 200 + 6 * 10, "GB, diferensial", 200 + sum(10 * i for i in range(1, 7)), "GB")`,
+      keluaran: `peluang satu set rusak 1%: inkremental gagal 5.9%, diferensial gagal 2.0%
+peluang satu set rusak 3%: inkremental gagal 16.7%, diferensial gagal 5.9%
+ruang seminggu (Minggu-Sabtu): inkremental 260 GB, diferensial 410 GB`,
+      catatan: `**Harga ketahanannya adalah ruang.** Diferensial menyimpan ulang perubahan hari Senin pada hari Selasa, Rabu, dan seterusnya.
+
+**Yang dilakukan kebanyakan alat modern:** menyimpan seperti inkremental, tetapi setiap potongan diberi hash dan diperiksa berkala. Rantai yang rusak diketahui sebelum dibutuhkan.`
+    },
+    {
+      petunjuk: 'RPO: berapa jam pekerjaan yang rela kamu ulangi? RTO: berapa lama kamu boleh tidak bisa mengerjakan apa-apa?',
+      jawab: `- **RPO** (*recovery point objective*): batas data yang boleh hilang, diukur dalam waktu
+- **RTO** (*recovery time objective*): batas lama sampai pulih
+
+**Untuk folder tugas kuliah:**
+
+| | Hari biasa | Pekan pengumpulan |
+|---|---|---|
+| **RPO** | 1 hari | 1 jam |
+| **RTO** | 1 hari | 2 jam |
+
+**Akibatnya pada cara mencadangkan:** RPO 1 jam tidak bisa dipenuhi dengan menyalin ke flashdisk setiap malam. Dibutuhkan sinkronisasi otomatis, atau \`git push\` setiap kali selesai satu bagian.
+
+RTO 2 jam berarti kamu harus bisa bekerja di **laptop lain**. Kalau berkasnya ada di awan, tetapi aplikasinya hanya terpasang di laptopmu, RTO-nya belum terpenuhi.`
+    },
+    {
+      petunjuk: 'Tiga salinan, dua media, satu di tempat lain. Uji dengan memulihkan ke folder baru, lalu bandingkan.',
+      jawab: `**Rancangannya:** (1) laptop, (2) disk luar, dicolok seminggu sekali lalu **dicabut**, (3) penyimpanan awan. Media ada dua jenis, dan satu di tempat lain.
+
+**Yang menentukan adalah ujian pemulihannya:**`,
+      bahasa: 'bash',
+      kode: `mkdir -p proyek/data && echo "kode penting" > proyek/app.py && seq 1 5000 > proyek/data/angka.txt
+(cd proyek && find . -type f -exec sha256sum {} + | sort) > sebelum.txt
+tar -czf cadangan.tgz proyek && rm -r proyek
+tar -tzf cadangan.tgz > /dev/null && echo "arsip bisa dibaca"
+mkdir pulih && tar -xzf cadangan.tgz -C pulih
+(cd pulih/proyek && find . -type f -exec sha256sum {} + | sort) > sesudah.txt
+cmp sebelum.txt sesudah.txt && echo "isi sama: $(wc -l < sesudah.txt) berkas"`,
+      keluaran: `arsip bisa dibaca
+isi sama: 2 berkas`,
+      catatan: `Pulihkan ke folder **lain**, supaya kalau cadangannya rusak, yang asli tidak ikut tertimpa.
+
+**Waktu yang dicatat** dimulai dari saat kamu memutuskan memulihkan, sampai proyeknya bisa dijalankan lagi. Biasanya yang paling lama bukan menyalin berkasnya, melainkan memasang ulang dependensinya dan mencari isi \`.env\` yang tidak ikut dicadangkan.`
+    }
   ]
 });
 
@@ -1273,6 +1663,101 @@ Dan **rencana pemulihan bencana** adalah rencana kalau stasiunnya kebanjiran: le
     'Jelaskan kenapa replica set dua anggota tidak bisa failover, dan dua cara memperbaikinya.',
     'Kenapa klaster empat anggota tidak lebih tahan kegagalan daripada tiga anggota?',
     'Gambar jalur permintaan salah satu proyekmu, tandai semua SPOF, lalu hitung ketersediaannya dengan angka perkiraan.'
+  ],
+  kunci: [
+    {
+      petunjuk: '30 hari = 43.200 menit. Yang boleh mati 0,05%-nya.',
+      jawab: `43.200 × 0,0005 = **21,6 menit** per bulan.
+
+**Artinya sehari-hari:** satu kali memulai ulang server sambil memasang pembaruan bisa menghabiskan separuhnya. Dengan 99,95%, pemeliharaan yang direncanakan pun harus dilakukan tanpa mematikan layanan.
+
+**Yang harus dibaca di perjanjiannya:** apakah pemeliharaan terjadwal ikut dihitung sebagai henti? Banyak SLA mengecualikannya. Selain itu, dihitung per bulan atau per tahun? Henti 4 jam dalam satu hari melanggar batas bulanan, dan tetap di bawah batas tahunan (4,38 jam).`
+    },
+    {
+      petunjuk: 'Yang diukur, yang ditargetkan sendiri, dan yang dijanjikan.',
+      jawab: `| | Contoh pada LMS kampus |
+|---|---|
+| **SLI** | persentase permintaan ke halaman pengumpulan tugas yang berhasil dalam 2 detik |
+| **SLO** | 99,9% setiap bulan, target tim pengelola |
+| **SLA** | 99,5% setiap bulan, tertulis. Kalau tidak tercapai, tenggat tugas diperpanjang |
+
+**Kenapa SLA lebih longgar:** saat SLO terlewat, tim sudah bisa bertindak, sementara janjinya belum dilanggar.
+
+**SLI yang keliru:** "server menyala". Server bisa menyala sepanjang ujian, sementara halaman pengumpulannya selalu gagal. Ukur yang dirasakan mahasiswa.`
+    },
+    {
+      petunjuk: 'Hitung batas atasnya: seandainya server tidak pernah mati, berapa hasilnya?',
+      jawab: 'Karena server hanya **satu dari tiga** bagian yang disusun seri. Router dan basis datanya masih tunggal.',
+      bahasa: 'python',
+      kode: `router, server, db = .995, .99, .99
+dua = lambda a: 1 - (1 - a) ** 2
+awal = router * server * db
+print(f"awal                      {awal:.3%}")
+for nama, a in (("server digandakan", router * dua(server) * db), ("server tidak pernah mati", router * db),
+                ("DB digandakan", router * server * dua(db)), ("server dan DB digandakan", router * dua(server) * dua(db))):
+    print(f"{nama:<26}{a:.3%}")`,
+      keluaran: `awal                      97.520%
+server digandakan         98.495%
+server tidak pernah mati  98.505%
+DB digandakan             98.495%
+server dan DB digandakan  99.480%`,
+      catatan: `Seandainya servernya **tidak pernah** mati pun, hasilnya hanya 98,505%. Batas atasnya ditentukan router × basis data = 0,995 × 0,99.
+
+**Pelajarannya:** menambah cadangan di satu bagian cepat mencapai batasnya. Setelah itu, uangnya lebih berguna di bagian lain yang masih tunggal. Sesudah server, giliran basis data.`
+    },
+    {
+      petunjuk: 'Mayoritas dari dua adalah berapa? Kalau satu mati, berapa yang tersisa?',
+      jawab: `Mayoritas dari dua anggota adalah **dua**. Kalau satu mati, tersisa satu, dan satu bukan mayoritas. Yang tersisa tidak boleh mengangkat dirinya menjadi pemimpin.
+
+**Kenapa ia tidak langsung saja menjadi pemimpin:** dari sudut pandangnya, "temanku mati" dan "kabel di antara kami putus" terlihat **sama persis**. Kalau ternyata kabelnya yang putus, akan ada dua pemimpin yang menerima tulisan berbeda.
+
+**Dua perbaikannya:**
+
+1. Tambah **anggota ketiga** yang menyimpan data. Ini yang dianjurkan
+2. Tambah **arbiter**: hanya ikut memilih, tanpa menyimpan data. Lebih murah, tetapi begitu satu anggota data mati, tinggal satu salinan datanya
+
+Letakkan anggota ketiga itu di mesin yang lain. Arbiter di mesin yang sama dengan pemimpinnya akan mati bersamanya.`
+    },
+    {
+      petunjuk: 'Mayoritas dari empat adalah tiga.',
+      jawab: `| Anggota | Mayoritas | Boleh mati |
+|---|---|---|
+| 3 | 2 | 1 |
+| 4 | **3** | 1 |
+| 5 | 3 | 2 |
+
+Menambah anggota keempat ikut menaikkan syarat mayoritasnya, sehingga yang boleh mati tetap satu.
+
+**Bahkan lebih buruk.** Kalau setiap mesin hidup 99% dari waktunya:`,
+      bahasa: 'python',
+      kode: `from math import comb
+for n in (3, 4, 5):
+    m = n // 2 + 1
+    hidup = sum(comb(n, k) * .99 ** k * .01 ** (n - k) for k in range(m, n + 1))
+    print(f"{n} anggota: kuorum hilang {(1 - hidup) * 1e6:,.0f} dari sejuta kali pengamatan")`,
+      keluaran: `3 anggota: kuorum hilang 298 dari sejuta kali pengamatan
+4 anggota: kuorum hilang 592 dari sejuta kali pengamatan
+5 anggota: kuorum hilang 10 dari sejuta kali pengamatan`,
+      catatan: 'Dengan empat anggota ada lebih banyak mesin yang bisa rusak, sedangkan jatah rusaknya sama, sehingga kuorumnya hilang dua kali lebih sering. Karena itu klaster selalu dibuat **ganjil**.'
+    },
+    {
+      petunjuk: 'Ikuti satu permintaan dari ponsel pengguna sampai ke baris di basis data. Tandai setiap benda yang jumlahnya hanya satu.',
+      jawab: `**Contoh, aplikasi catatan pesanan** (angka perkiraan):
+
+pengguna → DNS → **VM tunggal** (nginx + PHP) → **basis data di VM yang sama** → penyimpanan gambar`,
+      bahasa: 'python',
+      kode: `bagian = {"DNS": .9999, "VM": .995, "MySQL di VM itu": .998, "penyimpanan gambar": .999}
+a = 1
+for n, x in bagian.items(): a *= x
+print(f"ketersediaan: {a:.2%}, henti sekitar {(1 - a) * 8760:.0f} jam per tahun")
+lemah = min(bagian, key=bagian.get)
+print("yang paling lemah:", lemah, f"-> menyumbang {(1 - bagian[lemah]) * 8760:.0f} jam")`,
+      keluaran: `ketersediaan: 99.19%, henti sekitar 71 jam per tahun
+yang paling lemah: VM -> menyumbang 44 jam`,
+      catatan: `**SPOF-nya:** VM, basis datanya, dan **satu-satunya orang** yang tahu cara menyalakannya lagi. Yang terakhir jarang digambar.
+
+**Yang dikerjakan lebih dulu bukan membeli VM kedua.** Untuk aplikasi sekecil ini, cadangan otomatis dan panduan pemulihan satu halaman lebih murah, dan memendekkan setiap kejadian henti.`
+    }
   ]
 });
 
@@ -1548,6 +2033,107 @@ Dan **monitor pasien** tidak hanya menampilkan apakah pasien bernapas. Perawat j
     'Bedakan Tier II dan Tier III menurut Uptime Institute.',
     'Pada contoh kode, kenapa ambang 80% lebih berguna daripada menunggu disk penuh?',
     'Pasang pemantauan tiga lapis untuk salah satu proyekmu, lalu matikan basis datanya dan catat lapis mana yang menangkap masalah itu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'PLN, panel, UPS, PDU, catu daya. Siapa yang mengisi beberapa menit pertama, dan siapa yang mengisi beberapa jam berikutnya?',
+      jawab: `PLN → panel distribusi → **UPS** → PDU di rak → catu daya server
+
+- **UPS** mengambil alih seketika dari baterainya. Ia dirancang untuk bertahan beberapa menit
+- **Genset** butuh waktu untuk menyala dan stabil. Setelah itu ia menanggung bebannya berjam-jam, selama ada bahan bakar
+
+**Keduanya tidak bisa saling menggantikan.** Tanpa UPS, server mati di jeda sebelum genset siap. Tanpa genset, server mati saat baterainya habis.
+
+**Dua kegagalan yang sering terjadi:** baterai UPS sudah tua dan tidak pernah diuji, sehingga bertahan 30 detik, bukan 10 menit. Dan pendinginnya tidak ikut disuplai genset, sehingga servernya mati kepanasan padahal listriknya ada.`
+    },
+    {
+      petunjuk: 'Bandingkan jalur listrik saat PLN **normal**. Mana yang selalu lewat baterai dan inverternya?',
+      jawab: `| | Saat PLN normal | Saat padam | Cocok untuk |
+|---|---|---|---|
+| **Offline** | langsung dari PLN | pindah ke baterai, ada jeda beberapa milidetik | PC |
+| **Line-interactive** | dari PLN, tegangannya dirapikan | pindah ke baterai, ada jeda singkat | ruang server kecil |
+| **Online** | selalu diubah ke DC lalu ke AC lagi | tidak ada perpindahan | pusat data |
+
+**Kelebihan online yang jarang disebut:** karena listriknya selalu dibuat ulang, gangguan lain seperti lonjakan dan frekuensi yang goyah juga tidak sampai ke server.
+
+**Kekurangannya:** sebagian energinya hilang sebagai panas saat diubah dua kali, dan itu ikut menaikkan PUE.
+
+Untuk satu PC di rumah, offline sudah cukup. Catu daya komputer umumnya masih bertahan selama jeda beberapa milidetik itu.`
+    },
+    {
+      petunjuk: 'PUE = energi total ÷ energi TI. Totalnya berapa?',
+      jawab: `(500 + 250) / 500 = **1,5**
+
+Artinya setiap 1 kWh untuk server ditemani 0,5 kWh untuk pendingin dan lainnya. Itu sekitar rata-rata industri.`,
+      bahasa: 'python',
+      kode: `TI, lain, tarif = 500, 250, 1500
+print("PUE:", (TI + lain) / TI)
+for target in (1.4, 1.25):
+    hemat = (TI + lain) - TI * target
+    print(f"turun ke {target}: hemat {hemat:.0f} kW = Rp{hemat * 8760 * tarif / 1e9:.2f} miliar per tahun")`,
+      keluaran: `PUE: 1.5
+turun ke 1.4: hemat 50 kW = Rp0.66 miliar per tahun
+turun ke 1.25: hemat 125 kW = Rp1.64 miliar per tahun`,
+      catatan: `Tarifnya rekaan, Rp1.500 per kWh.
+
+**Jebakan PUE:** kalau separuh server yang menganggur dimatikan, energi TI turun, tetapi pendinginnya tidak langsung ikut turun. PUE-nya **memburuk**, padahal listrik yang dipakai berkurang. Lihat juga angka mutlaknya.`
+    },
+    {
+      petunjuk: 'Keduanya punya cadangan. Di Tier mana kamu bisa mengganti satu panel listrik tanpa mematikan server?',
+      jawab: `- **Tier II:** komponen daya dan pendingin punya cadangan, tetapi **jalurnya** masih satu
+- **Tier III:** setiap komponen **dan jalurnya** bisa dirawat tanpa mematikan perangkat TI
+
+**Contoh:** genset kedua ada di keduanya. Tetapi kalau panel distribusinya harus diganti, pusat data Tier II harus mati dulu, sedangkan Tier III memindahkan beban ke jalur kedua.
+
+**Tier III belum tentu tahan terhadap kerusakan mendadak.** Yang dijamin adalah perawatan yang **direncanakan**. Kerusakan tak terduga saat jalur lainnya sedang dirawat tetap bisa mematikannya. Itu yang membedakannya dari Tier IV.`
+    },
+    {
+      petunjuk: 'Kalau peringatannya baru berbunyi saat penuh, berapa hari waktumu untuk bertindak?',
+      jawab: `Karena peringatan hanya berguna kalau masih ada **waktu untuk bertindak**. Dari pemakaian hari ini:
+
+- 80% tercapai sekitar 7 hari lagi, dan setelah itu masih tersisa **18 hari** sampai penuh
+- Kalau menunggu penuh, sisanya nol, dan yang pertama tahu adalah pengguna
+
+**Yang terjadi saat disk penuh:** basis data menolak menulis, log berhenti sehingga penyebabnya tidak tercatat, dan kadang kamu bahkan tidak bisa masuk untuk membersihkannya.
+
+**Ambangnya mengikuti laju dan waktu pengadaan:**`,
+      bahasa: 'python',
+      kode: `KAPASITAS, terpakai = 500, 361
+for laju in (5.48, 11, 25):
+    for siap in (3, 14):
+        ambang = (KAPASITAS - laju * siap) / KAPASITAS
+        print(f"laju {laju:>5} GB/hari, butuh {siap:>2} hari menambah disk -> peringatan paling lambat di {ambang:.0%}")`,
+      keluaran: `laju  5.48 GB/hari, butuh  3 hari menambah disk -> peringatan paling lambat di 97%
+laju  5.48 GB/hari, butuh 14 hari menambah disk -> peringatan paling lambat di 85%
+laju    11 GB/hari, butuh  3 hari menambah disk -> peringatan paling lambat di 93%
+laju    11 GB/hari, butuh 14 hari menambah disk -> peringatan paling lambat di 69%
+laju    25 GB/hari, butuh  3 hari menambah disk -> peringatan paling lambat di 85%
+laju    25 GB/hari, butuh 14 hari menambah disk -> peringatan paling lambat di 30%`,
+      catatan: 'Kalau membeli disk butuh dua minggu dan lajunya 25 GB per hari, 80% sudah **terlambat**. Peringatan yang lebih baik memakai ramalan: "akan penuh dalam 14 hari".'
+    },
+    {
+      petunjuk: 'Mesinnya, portnya, dan halamannya. Matikan basis datanya, lalu lihat siapa yang berteriak.',
+      jawab: `**Tiga lapisnya:**
+
+1. **Ping:** apakah mesinnya menjawab?
+2. **Port 443:** apakah layanan webnya menerima sambungan?
+3. **\`GET /sehat\`:** halaman yang benar-benar menjalankan satu kueri ringan, lalu menjawab 200 atau 503`,
+      bahasa: 'python',
+      kode: `def ping(k): return k["mesin"]
+def port(k): return k["mesin"] and k["web"]
+def sehat(k): return port(k) and k["db"]
+kejadian = {"normal": (1, 1, 1), "basis data mati": (1, 1, 0), "nginx mati": (1, 0, 1), "mesin mati": (0, 0, 0)}
+for nama, (m, w, d) in kejadian.items():
+    k = {"mesin": bool(m), "web": bool(w), "db": bool(d)}
+    print(f"{nama:<16}", "  ".join(f"{f.__name__}: {'ok' if f(k) else 'GAGAL'}" for f in (ping, port, sehat)))`,
+      keluaran: `normal           ping: ok  port: ok  sehat: ok
+basis data mati  ping: ok  port: ok  sehat: GAGAL
+nginx mati       ping: ok  port: GAGAL  sehat: GAGAL
+mesin mati       ping: GAGAL  port: GAGAL  sehat: GAGAL`,
+      catatan: `Hanya lapis ketiga yang menangkap basis data mati. Dua lapis lainnya tetap berguna untuk **menunjuk tempatnya**: kalau hanya lapis ketiga yang gagal, periksa basis datanya, bukan jaringannya.
+
+**Jalankan pemeriksanya dari luar mesin itu.** Pemantau yang ikut mati bersama servernya tidak akan mengirim peringatan.`
+    }
   ]
 });
 
@@ -1808,6 +2394,92 @@ dijalankan kedua kali: tidak ada perubahan (idempoten)`,
     'Tentukan Cache-Control untuk logo, halaman beranda, dan halaman tagihan.',
     'Tulis perbedaan insiden dan masalah untuk kasus "situs lambat setiap Senin pagi".',
     'Kembangkan contoh rencana supaya menolak menghapus basis data tanpa persetujuan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setahun = 525.600 menit. Yang boleh mati 0,05%-nya.',
+      jawab: `525.600 × 0,0005 = **262,8 menit**, atau sekitar 4 jam 23 menit per tahun.
+
+**Bandingkan:** 99,9% memberi 525,6 menit, dan 99,99% memberi 52,6 menit. Jadi 99,95% tepat separuh dari 99,9%.
+
+**Kenapa angka setahun bisa menipu:** 4 jam itu bisa habis dalam satu kejadian di hari pengumpulan tugas. Karena itu banyak perjanjian menghitungnya per bulan (21,6 menit), supaya satu kejadian besar tidak tertutup sebelas bulan yang tenang.`
+    },
+    {
+      petunjuk: 'Kapan seorang pengguna **harus** kembali ke server yang sama?',
+      jawab: `**Hash alamat lebih baik** kalau ada sesuatu yang hanya tersimpan di satu server: sesi di memori, sambungan WebSocket, atau cache lokal yang mahal dibangun ulang.
+
+**Kelemahannya:**
+
+1. Beban tidak rata. Satu kampus di balik satu alamat IP publik dianggap satu pengguna
+2. Kalau jumlah servernya berubah, hampir semua pengguna **berpindah**`,
+      bahasa: 'python',
+      kode: `import hashlib
+h = lambda s: int(hashlib.md5(s.encode()).hexdigest(), 16)
+orang = [f"10.0.{i // 256}.{i % 256}" for i in range(10000)]
+sisa = lambda n: [h(o) % n for o in orang]
+teratur = lambda n: [max(range(n), key=lambda s: h(f"{o}-{s}")) for o in orang]
+for nama, f in (("hash dibagi jumlah server", sisa), ("rendezvous hashing", teratur)):
+    print(f"{nama:<27} 3 -> 4 server: {sum(a != b for a, b in zip(f(3), f(4))) / len(orang):.0%} pengguna pindah")`,
+      keluaran: `hash dibagi jumlah server   3 -> 4 server: 75% pengguna pindah
+rendezvous hashing          3 -> 4 server: 25% pengguna pindah`,
+      catatan: `Baris kedua memakai cara yang memilih server dengan nilai hash tertinggi untuk setiap pengguna, sehingga yang pindah hanya yang memang kebagian server baru.
+
+**Yang lebih baik daripada keduanya:** simpan sesinya di Redis, lalu pakai least connections. Setelah itu tidak ada lagi alasan untuk mengikat pengguna ke satu server.`
+    },
+    {
+      petunjuk: 'Mana yang sama untuk semua orang dan tidak pernah berubah? Mana yang hanya milik satu orang?',
+      jawab: `| Yang dikirim | Cache-Control | Alasannya |
+|---|---|---|
+| Logo, dengan nama berkas berisi hash | \`public, max-age=31536000, immutable\` | kalau logonya berubah, namanya juga berubah |
+| Halaman beranda | \`public, max-age=60\` | sama untuk semua, boleh terlambat satu menit |
+| Halaman tagihan | \`private, no-store\` | milik satu orang, dan tidak boleh tersimpan di mana pun |
+
+**Beda \`private\` dan \`no-store\`:** \`private\` melarang CDN menyimpannya, tetapi peramban masih boleh. \`no-store\` melarang keduanya. Untuk tagihan yang mungkin dibuka di komputer lab, yang kedua yang dibutuhkan.
+
+**\`no-cache\` tidak berarti "jangan disimpan".** Artinya "boleh disimpan, tetapi tanyakan dulu ke server sebelum dipakai".
+
+**Kalau berandanya menampilkan nama pengguna,** ia bukan lagi halaman yang sama untuk semua orang, jadi tidak boleh \`public\`.`
+    },
+    {
+      petunjuk: 'Yang satu tentang Senin **ini**. Yang lain tentang kenapa selalu Senin.',
+      jawab: `**Insiden:** "Senin, 4 Januari, pukul 08.05 sampai 08.50, situs lambat dibuka." Tujuannya memulihkan layanan **secepatnya**. Tindakannya: tambah satu server, atau matikan sementara laporan yang berat. Selesai saat situsnya normal lagi.
+
+**Masalah:** "Situs lambat **setiap** Senin pagi." Tujuannya menemukan penyebabnya. Tindakannya: bandingkan log Senin dengan hari lain. Selesai saat Senin berikutnya tidak lambat.
+
+**Contoh penyebabnya:** laporan mingguan dijadwalkan pukul 08.00, dan mengunci tabel yang dipakai semua orang. Perbaikannya: pindahkan ke pukul 03.00.
+
+**Kenapa harus dipisah:** kalau hanya insidennya yang ditutup, setiap Senin ada satu orang yang menambah server, menutup tiketnya, dan mengulanginya pekan depan. Setiap tiketnya terlihat berhasil.`
+    },
+    {
+      petunjuk: 'Tambahkan jenis di setiap sumber daya. Sebelum mengembalikan rencananya, periksa apakah ada penghapusan yang belum disetujui.',
+      bahasa: 'python',
+      kode: `ingin = {"web-1": {"jenis": "web", "ram": 2}, "web-2": {"jenis": "web", "ram": 2}}
+nyata = {"web-1": {"jenis": "web", "ram": 2}, "db-1": {"jenis": "basis data", "ram": 4}, "uji-lama": {"jenis": "web", "ram": 1}}
+
+def rencana(ingin, nyata, disetujui=()):
+    r = [("+ buat", k) for k in ingin if k not in nyata]
+    r += [("~ ubah", k) for k in ingin if k in nyata and ingin[k] != nyata[k]]
+    hapus = [k for k in nyata if k not in ingin]
+    tahan = [k for k in hapus if nyata[k]["jenis"] == "basis data" and k not in disetujui]
+    if tahan:
+        raise PermissionError(f"menghapus basis data {', '.join(tahan)} butuh persetujuan")
+    return r + [("- hapus", k) for k in hapus]
+
+for setuju in ((), ("db-lain",), ("db-1",)):
+    try:
+        print(setuju, "->", rencana(ingin, nyata, setuju))
+    except PermissionError as e:
+        print(setuju, "-> DITOLAK:", e)`,
+      keluaran: `() -> DITOLAK: menghapus basis data db-1 butuh persetujuan
+('db-lain',) -> DITOLAK: menghapus basis data db-1 butuh persetujuan
+('db-1',) -> [('+ buat', 'web-2'), ('- hapus', 'db-1'), ('- hapus', 'uji-lama')]`,
+      catatan: `**Dua hal yang disengaja:**
+
+- Seluruh rencananya dibatalkan, bukan hanya penghapusannya. Rencana yang dijalankan sebagian lebih sulit dipahami daripada yang gagal
+- Persetujuannya menyebut **nama**, bukan \`--force\`. Menyetujui db-lain tidak ikut menyetujui db-1
+
+**Penyebab paling sering:** seseorang mengganti **nama** sumber dayanya di kode. Bagi alatnya, itu berarti "hapus yang lama, buat yang baru". Terraform punya pengaman serupa bernama \`prevent_destroy\`.`
+    }
   ]
 });
 
@@ -2043,5 +2715,106 @@ Jantung dan pembuluh besar hanya mengalirkan, secepat mungkin. Pembuluh sedang m
     'Tulis sepuluh pertanyaan wawancara untuk merancang jaringan sebuah klinik.',
     'Tentukan lapisan yang tepat untuk: keamanan port, perutean antar-VLAN, sambungan antargedung berkecepatan tinggi, dan VLAN tamu.',
     'Rancang jaringan sekolah tiga lantai dengan 300 siswa: VLAN, subnet, jumlah switch, dan jalur cadangannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jumlahkan kapasitas semua port, lalu bagi dengan uplink-nya. Bandingkan dengan patokan 20 : 1.',
+      jawab: `40 × 1 Gbps / 1 Gbps = **40 : 1**, dua kali patokan 20 : 1 untuk akses ke distribusi.
+
+| Perbaikan | Rasio |
+|---|---|
+| dua uplink 1 Gbps digabung (LACP) | 20 : 1 |
+| satu uplink 10 Gbps | 4 : 1 |
+
+**Kapan 40 : 1 mulai terasa:** saat semuanya meminta bersamaan, misalnya 40 komputer mengunduh berkas 2 GB di awal praktikum. Masing-masing hanya mendapat 25 Mbps, dan butuh sekitar 11 menit.
+
+**Yang lebih murah daripada mengganti uplink:** letakkan server berkasnya di switch yang sama dengan lab. Lalu lintasnya tidak pernah melewati uplink.
+
+LACP juga punya batas: satu unduhan tetap memakai satu kabel, jadi tidak ada satu komputer pun yang mendapat 2 Gbps.`
+    },
+    {
+      petunjuk: 'Seri dikalikan. Untuk yang paralel, hitung dulu peluang keduanya mati.',
+      bahasa: 'python',
+      kode: `router, switch = .999, .995
+for nama, a in (("router - switch", router * switch), ("router - 2 switch paralel", router * (1 - (1 - switch) ** 2)),
+                ("2 router - 2 switch", (1 - (1 - router) ** 2) * (1 - (1 - switch) ** 2))):
+    print(f"{nama:<27}{a:.4%}  mati {(1 - a) * 8760:.1f} jam per tahun")`,
+      keluaran: `router - switch            99.4005%  mati 52.5 jam per tahun
+router - 2 switch paralel  99.8975%  mati 9.0 jam per tahun
+2 router - 2 switch        99.9974%  mati 0.2 jam per tahun`,
+      catatan: `Dari sekitar **52,5 jam** menjadi **9 jam** hanya dengan menambah switch kedua.
+
+**Setelah itu, router menjadi yang paling lemah.** 8,76 dari 9 jam itu berasal dari router. Switch ketiga hampir tidak ada gunanya.
+
+**Syaratnya:** komputer dan servernya benar-benar tersambung ke kedua switch, dan keduanya tidak dicolok ke stopkontak yang sama.`
+    },
+    {
+      petunjuk: 'Mulai dari pekerjaan dan orangnya. Pertanyaan tentang kabel datang belakangan.',
+      jawab: `1. Apa yang **tidak boleh berhenti** kalau jaringannya mati? Pendaftaran, resep, atau alat pemantau?
+2. Berapa lama klinik bisa bekerja dengan kertas sebelum pasien mulai pulang?
+3. Aplikasi apa saja yang dipakai, dan berjalan di mana: di klinik, atau di internet?
+4. Berapa orang bekerja bersamaan di jam tersibuk? Jam berapa itu?
+5. Data pasien disimpan di mana, dan siapa saja yang boleh membukanya?
+6. Perangkat medis apa yang tersambung ke jaringan? Siapa yang merawatnya?
+7. Apakah pasien akan diberi Wi-Fi?
+8. Dalam tiga tahun, apakah akan ada cabang atau lantai baru?
+9. Siapa yang akan mengurusnya sehari-hari setelah selesai dipasang?
+10. Berapa anggarannya, dan adakah masa ketika pekerjaan boleh dilakukan?
+
+**Nomor 9 yang paling mengubah rancangan.** Jaringan dengan sepuluh VLAN tidak ada gunanya kalau yang merawatnya adalah petugas pendaftaran.
+
+Nomor 5 dan 6 menentukan pemisahan VLAN: perangkat medis, pegawai, dan tamu tidak boleh berada di jaringan yang sama.`
+    },
+    {
+      petunjuk: 'Access menyentuh pengguna, distribution membuat aturan, core hanya berlari.',
+      jawab: `| Kebutuhan | Lapisan |
+|---|---|
+| Keamanan port | **access** |
+| Perutean antar-VLAN | **distribution** |
+| Sambungan antargedung berkecepatan tinggi | **core** |
+| VLAN tamu | **access** untuk memasukkan perangkatnya, **distribution** untuk aturan "tamu hanya boleh ke internet" |
+
+**Yang terakhir sengaja terbagi dua.** VLAN hanya memisahkan. Yang melarang tamu membuka server keuangan adalah aturan akses di lapisan yang merutekan antar-VLAN. Tanpa aturan itu, tamu tetap bisa sampai ke sana lewat router.
+
+Di kantor kecil, distribution dan core digabung di satu perangkat (*collapsed core*).`
+    },
+    {
+      petunjuk: 'Hitung perangkatnya, bukan orangnya. Setelah itu baru pilih ukuran subnet, dimulai dari yang terbesar.',
+      jawab: '**Anggapannya** (rekaan): 300 siswa dengan rata-rata 1,5 perangkat, 40 guru dan staf, 2 lab berisi 36 komputer di lantai 2, 4 titik akses dan 6 kamera per lantai.',
+      bahasa: 'python',
+      kode: `from ipaddress import ip_network
+from math import ceil
+VLAN = [("Siswa (Wi-Fi)", 10, 450), ("Tamu", 20, 100), ("Guru dan staf", 30, 80), ("Lab", 40, 72), ("Kamera", 50, 18), ("Pengelolaan", 60, 25)]
+alamat = int(ip_network("10.30.0.0/16").network_address)
+jaring = []
+for nama, no, n in VLAN:
+    bit = 0
+    while 2 ** bit - 2 < n * 1.1: bit += 1                    # sisakan 10%
+    alamat = ceil(alamat / 2 ** bit) * 2 ** bit
+    s = ip_network((alamat, 32 - bit)); jaring.append(s); alamat += 2 ** bit
+    print(f"VLAN {no}  {nama:<15}{n:>4} perangkat  {s}  (muat {s.num_addresses - 2})")
+print("ada yang tumpang tindih:", any(a.overlaps(b) for i, a in enumerate(jaring) for b in jaring[i + 1:]))
+port = {"lantai 1": 40 + 4 + 6, "lantai 2": 72 + 4 + 6, "lantai 3": 4 + 6}
+for l, p in port.items(): print(f"{l}: {p} port -> {ceil(p / 44)} switch 48 port")`,
+      keluaran: `VLAN 10  Siswa (Wi-Fi)   450 perangkat  10.30.0.0/23  (muat 510)
+VLAN 20  Tamu            100 perangkat  10.30.2.0/25  (muat 126)
+VLAN 30  Guru dan staf    80 perangkat  10.30.2.128/25  (muat 126)
+VLAN 40  Lab              72 perangkat  10.30.3.0/25  (muat 126)
+VLAN 50  Kamera           18 perangkat  10.30.3.128/27  (muat 30)
+VLAN 60  Pengelolaan      25 perangkat  10.30.3.160/27  (muat 30)
+ada yang tumpang tindih: False
+lantai 1: 50 port -> 2 switch 48 port
+lantai 2: 82 port -> 2 switch 48 port
+lantai 3: 10 port -> 1 switch 48 port`,
+      catatan: `**Jalur cadangannya:**
+
+- Dua switch inti (collapsed core). Setiap switch lantai tersambung ke **keduanya**
+- STP mencegah putaran di antara jalur ganda itu
+- Dua penyedia internet kalau anggarannya ada. Kalau tidak, satu modem seluler untuk ruang tata usaha
+
+**Aturan terpentingnya:** siswa dan tamu hanya boleh ke internet. Kamera tidak boleh ke mana-mana selain ke perekamnya. Pengelolaan switch hanya bisa dibuka dari VLAN 60.
+
+**Switch untuk titik akses dan kamera harus PoE**, supaya listriknya lewat kabel jaringan. Kalau ini lupa, kamu harus menambah stopkontak di setiap langit-langit.`
+    }
   ]
 });

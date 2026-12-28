@@ -337,7 +337,7 @@
     // menambah bahasa baru cukup dilakukan di satu tempat.
     const spek = LANGS[bahasa];
     return '<div class="code-block"><div class="code-bar">' +
-        '<span class="code-file">' + esc(spek ? spek.file : 'kode') + '</span>' +
+        '<span class="code-file">' + esc(spek ? spek.file : bahasa === 'teks' ? 'teks' : 'kode') + '</span>' +
         (cara ? '<button class="copy-btn" type="button" data-ubah aria-pressed="false">Ubah kode</button>' : '') +
         '<button class="copy-btn" type="button" data-salin>' + IKON_SALIN + '<span>Salin</span></button>' +
         (cara ? '<button class="run-btn" type="button" data-jalan="' + cara + '">' + (cara === 'lihat' ? 'Lihat hasil' : 'Jalankan') + '</button>' : '') +
@@ -359,7 +359,7 @@
     return lipat('Petunjuk', p(k.petunjuk)) + lipat('Kunci jawaban', p(k.jawab) +
       (k.kode ? blokKode(k.kode, k.bahasa) : '') +
       (k.keluaran ? '<div class="out-block"><div class="out-label">Keluaran</div><pre class="out">' + esc(k.keluaran) + '</pre></div>' : '') +
-      (k.belumDijalankan ? '<p class="bantu-ket">' + (k.bahasa === 'sql' ? 'Sintaks Oracle. ' : '') + 'Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
+      (k.belumDijalankan ? '<p class="bantu-ket">' + (k.bahasa === 'sql' ? 'Sintaks ' + (k.dialek || 'Oracle') + '. ' : '') + 'Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
       p(k.catatan));
   }
 

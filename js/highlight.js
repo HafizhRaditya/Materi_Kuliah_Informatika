@@ -295,6 +295,7 @@ const WARNA = { com: 'c-com', str: 'c-str', prep: 'c-prep', num: 'c-num', kw: 'c
 
 /** Ubah kode mentah menjadi HTML berwarna. */
 function hl(code, lang) {
+  if (lang === 'teks') return esc(code);                 // berkas biasa atau gambar dari huruf
   if (!LANGS[lang]) lang = 'cpp';
   const re = _re(lang);
   let out = '', last = 0, m;
