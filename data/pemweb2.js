@@ -658,6 +658,180 @@ Basis data sama persis: ia **menyusun rencana** sebelum nilainya datang. Nilai b
     'Tulis kelas AppointmentModel yang mewarisi BaseModel untuk tabel appointments, beserta satu fungsi khusus untuk mencari janji temu berdasarkan tanggal.',
     'Jelaskan kenapa placeholder PDO tidak bisa dipakai untuk nama tabel, dan bagaimana cara aman menangani pengurutan berdasarkan kolom pilihan pengguna.',
     'Jelaskan apa yang dilakukan ON DELETE CASCADE, dan kenapa aturan itu lebih baik ditaruh di basis data daripada di kode aplikasi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bayangkan nama satu kolom berubah. Berapa berkas yang harus kamu buka?',
+      jawab: `**Kelas model** adalah kelas yang mewakili satu tabel. Semua kueri yang menyentuh tabel itu ditulis di dalamnya, dan halaman cukup memanggil fungsinya, misalnya \`$pasien->getById(3)\`.
+
+Keuntungannya:
+
+- **Satu tempat untuk diubah.** Kalau kolom \`name\` diganti menjadi \`full_name\`, yang disunting hanya \`PatientModel\`, bukan setiap halaman yang menampilkan pasien.
+- **Tidak ada kueri kembar.** Dua halaman yang butuh daftar pasien memakai fungsi yang sama.
+- **Lebih mudah diperiksa.** Untuk memastikan semua kueri memakai prepared statement, kamu cukup membaca beberapa berkas model.
+- **Halamannya lebih pendek.** Isinya tinggal menampilkan data.`
+    },
+    {
+      petunjuk: `Tanyakan: \`new BaseModel()\` itu mewakili tabel apa?`,
+      jawab: `\`BaseModel\` hanya menampung fungsi yang dipakai bersama. Ia tidak punya nama tabel, sehingga objeknya tidak bisa melakukan apa pun yang berguna. Kata \`abstract\` melarang objek itu dibuat.`,
+      bahasa: 'php',
+      kode: `<?php
+abstract class BaseModel {
+    protected $table;
+    public function kueri() { return "SELECT * FROM {$this->table}"; }
+}
+class PatientModel extends BaseModel { protected $table = 'patients'; }
+class IndukBiasa { protected $table; public function kueri() { return "SELECT * FROM {$this->table}"; } }
+
+echo (new PatientModel)->kueri(), "\\n";
+try {
+    new BaseModel();
+} catch (Error $e) {
+    echo $e->getMessage(), "\\n";
+}
+echo "tanpa abstract: [", (new IndukBiasa)->kueri(), "]\\n";`,
+      keluaran: `SELECT * FROM patients
+Cannot instantiate abstract class BaseModel
+tanpa abstract: [SELECT * FROM ]`,
+      catatan: `Baris terakhir menunjukkan gunanya. Tanpa \`abstract\`, objeknya berhasil dibuat dan menghasilkan kueri tanpa nama tabel. Galatnya baru muncul di basis data, jauh dari tempat salahnya.`
+    },
+    {
+      petunjuk: 'Siapa saja yang perlu menyentuh sambungan? Siapa yang perlu menyentuh kata sandi?',
+      jawab: `| Modifier | Kelas sendiri | Kelas turunan | Kode luar |
+|---|---|---|---|
+| \`public\` | ya | ya | ya |
+| \`protected\` | ya | ya | tidak |
+| \`private\` | ya | tidak | tidak |
+
+- **Sambungan basis data: \`protected\`.** Setiap kelas turunan butuh \`$this->db\` untuk menulis kuerinya sendiri. Kode di luar model tidak perlu memakainya.
+- **Kata sandi: \`private\`.** Tidak ada yang perlu membacanya, termasuk kelas turunan. Yang disediakan cukup fungsi seperti \`cocok($sandi)\`, yang menjawab ya atau tidak.
+
+Aturan mudahnya: mulai dari \`private\`, lalu longgarkan hanya kalau memang ada yang membutuhkannya.`
+    },
+    {
+      petunjuk: 'Satu halaman memakai lima model. Berapa sambungan yang dibuka?',
+      jawab: '**Singleton** adalah pola yang memastikan sebuah kelas hanya punya **satu objek**. Objek itu diminta lewat fungsi statis, dan permintaan berikutnya mendapat objek yang sama.',
+      bahasa: 'php',
+      kode: `<?php
+class Database {
+    private static $satu = null;
+    public static $dibuka = 0;
+    private function __construct() {}
+    public static function ambil() {
+        if (self::$satu === null) {
+            self::$satu = new PDO('sqlite::memory:');
+            self::$dibuka++;
+        }
+        return self::$satu;
+    }
+}
+$sambungan = [];
+for ($model = 1; $model <= 5; $model++) {
+    $sambungan[] = Database::ambil();
+}
+echo "lima model, sambungan dibuka: ", Database::$dibuka, "\\n";
+echo "model 1 dan 5 memakai objek yang sama: ", var_export($sambungan[0] === $sambungan[4], true), "\\n";`,
+      keluaran: `lima model, sambungan dibuka: 1
+model 1 dan 5 memakai objek yang sama: true`,
+      catatan: `Masalah yang selesai:
+
+- **Boros.** Membuka sambungan butuh waktu, dan peladen basis data membatasi jumlahnya.
+- **Transaksi.** Transaksi hanya berlaku di satu sambungan. Kalau dua model memakai sambungan berbeda, \`rollBack()\` di yang satu tidak membatalkan pekerjaan yang lain.
+
+Kelemahannya: kelas yang memanggil \`Database::ambil()\` sendiri sulit diuji dengan basis data palsu. Kerangka kerja seperti Laravel karena itu menyerahkan sambungannya dari luar.`
+    },
+    {
+      petunjuk: `Ikuti bentuk \`PatientModel\`: isi \`$table\`, lalu tambah satu fungsi dengan placeholder.`,
+      bahasa: 'php',
+      kode: `<?php
+abstract class BaseModel {
+    protected $table;
+    public function __construct(protected PDO $db) {}
+    public function hitung() {
+        return (int) $this->db->query("SELECT COUNT(*) FROM {$this->table}")->fetchColumn();
+    }
+}
+
+class AppointmentModel extends BaseModel {
+    protected $table = 'appointments';
+
+    public function cariTanggal(string $tanggal): array {
+        $stmt = $this->db->prepare(
+            "SELECT jam, pasien FROM appointments WHERE tanggal = :t ORDER BY jam");
+        $stmt->execute([':t' => $tanggal]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE appointments (id INTEGER PRIMARY KEY, tanggal TEXT, jam TEXT, pasien TEXT)");
+$db->exec("INSERT INTO appointments (tanggal, jam, pasien) VALUES
+    ('2026-10-05', '10:30', 'Nadia'), ('2026-10-05', '09:00', 'Haikal'), ('2026-10-06', '09:00', 'Rizky')");
+
+$janji = new AppointmentModel($db);
+echo "semua janji: ", $janji->hitung(), "\\n";
+foreach ($janji->cariTanggal('2026-10-05') as $j) {
+    echo "  {$j['jam']} {$j['pasien']}\\n";
+}
+echo "tanggal kosong: ", count($janji->cariTanggal('2026-12-25')), " janji\\n";`,
+      keluaran: `semua janji: 3
+  09:00 Haikal
+  10:30 Nadia
+tanggal kosong: 0 janji`,
+      catatan: `\`hitung()\` tidak ditulis di \`AppointmentModel\`. Ia didapat dari \`BaseModel\`, dan bekerja karena \`$table\` sudah diisi.
+
+Sambungannya di sini dikirim lewat konstruktor supaya contohnya pendek. Di klinik, \`parent::__construct()\` mengambilnya dari Singleton.`
+    },
+    {
+      petunjuk: 'Basis data harus tahu tabelnya **sebelum** nilainya datang. Untuk pengurutan, cocokkan dengan daftar yang kamu tulis sendiri.',
+      jawab: `Saat \`prepare()\` dipanggil, basis data menyusun rencana: tabel mana dibaca, indeks mana dipakai. Rencana itu tidak bisa disusun kalau nama tabelnya belum diketahui. Karena itu placeholder hanya berlaku untuk **nilai**.
+
+Untuk kolom urutan, yang terjadi lebih menipu: kuerinya tidak gagal, tetapi tidak mengurutkan apa pun.`,
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("CREATE TABLE produk (nama TEXT, harga INTEGER)");
+$db->exec("INSERT INTO produk VALUES ('Teh', 5000), ('Kopi', 9000), ('Air', 3000)");
+
+try {
+    $db->prepare("SELECT * FROM :tabel");
+} catch (PDOException $e) {
+    echo "nama tabel lewat placeholder: GAGAL\\n";
+}
+$q = $db->prepare("SELECT nama FROM produk ORDER BY :kolom");
+$q->execute([':kolom' => 'harga']);
+echo "ORDER BY :kolom  -> ", implode(', ', $q->fetchAll(PDO::FETCH_COLUMN)), "\\n";
+
+function urut($db, $pilihan) {
+    $boleh = ['nama' => 'nama ASC', 'termurah' => 'harga ASC', 'termahal' => 'harga DESC'];
+    $urutan = $boleh[$pilihan] ?? $boleh['nama'];
+    return $db->query("SELECT nama FROM produk ORDER BY $urutan")->fetchAll(PDO::FETCH_COLUMN);
+}
+foreach (['termurah', 'termahal', 'harga; DROP TABLE produk'] as $p) {
+    echo str_pad($p, 25), "-> ", implode(', ', urut($db, $p)), "\\n";
+}`,
+      keluaran: `nama tabel lewat placeholder: GAGAL
+ORDER BY :kolom  -> Teh, Kopi, Air
+termurah                 -> Air, Teh, Kopi
+termahal                 -> Kopi, Teh, Air
+harga; DROP TABLE produk -> Air, Kopi, Teh`,
+      catatan: `\`ORDER BY :kolom\` mengurutkan berdasarkan **teks** "harga", yang sama untuk semua baris. Urutannya tetap seperti saat dimasukkan.
+
+**Cara aman:** buat **daftar yang diizinkan**. Pilihan pengguna hanya menjadi kunci untuk mencari di daftar itu, dan teks yang masuk ke kueri selalu tulisanmu sendiri. Pilihan yang tidak dikenal jatuh ke urutan bawaan.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi pada pasien kalau baris pengguna dihapus lewat phpMyAdmin, bukan lewat aplikasimu?',
+      jawab: `\`ON DELETE CASCADE\` berarti: kalau baris induk dihapus, semua baris anak yang menunjuk kepadanya ikut dihapus. Menghapus pengguna nomor 6 otomatis menghapus data pasien miliknya.
+
+Lebih baik di basis data karena:
+
+- **Berlaku untuk semua jalan.** Aplikasi web, skrip impor, dan phpMyAdmin semuanya terkena aturan yang sama.
+- **Tidak bisa lupa.** Kalau ditulis di kode, setiap tempat yang menghapus pengguna harus ingat menghapus pasiennya juga.
+- **Tidak bisa setengah jadi.** Penghapusan induk dan anaknya terjadi sebagai satu pernyataan. Kalau dilakukan dengan dua kueri dari PHP, program bisa mati di antaranya.
+
+**Hati-hati memakainya.** Untuk data yang harus disimpan, seperti rekam medis atau transaksi, lebih aman memakai \`ON DELETE RESTRICT\`: penghapusan ditolak selama masih ada anaknya.`
+    }
   ]
 });
 
@@ -1432,6 +1606,156 @@ Dan **garam** adalah menambahkan **serpihan acak yang berbeda** ke setiap cetaka
     'Jelaskan kenapa SQL injection dicegah saat masuk sedangkan XSS dicegah saat keluar, dan apa akibatnya kalau keduanya ditukar.',
     'Jelaskan cara kerja token CSRF, dan kenapa penyerang tidak bisa menebaknya.',
     'Jelaskan kenapa pesan login gagal harus sama untuk username salah dan kata sandi salah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis kuerinya, lalu cari di mana komentarnya dimulai.',
+      jawab: `Kueri yang terbentuk:
+
+\`SELECT * FROM users WHERE username = 'admin' --' AND password = 'apa saja'\`
+
+- Tanda petik pertama dari penyerang **menutup** teks username. Sampai di situ syaratnya sudah lengkap: \`username = 'admin'\`.
+- Tanda \`--\` memulai **komentar**. Semua yang ada di kanannya diabaikan, termasuk \`AND password = …\`.
+
+Yang benar-benar dijalankan tinggal \`SELECT * FROM users WHERE username = 'admin'\`. Baris admin ditemukan, dan aplikasi menganggapnya berhasil masuk. Kata sandinya tidak pernah diperiksa.`
+    },
+    {
+      petunjuk: 'Yang satu menebak masukan apa yang berbahaya. Yang satu lagi membuat tebakan itu tidak perlu.',
+      jawab: `- **Menyaring karakter:** masukan dan perintah tetap dicampur menjadi satu teks. Sebelum dicampur, karakter yang dianggap berbahaya dibuang atau diganti.
+- **Memisahkan jalur:** perintah dikirim lebih dulu dengan \`prepare()\`, dan nilainya menyusul dengan \`execute()\`. Keduanya tidak pernah menjadi satu teks.
+
+Yang kedua lebih kuat karena:
+
+- Penyaring harus mengenali **semua** cara menyerang. Satu yang terlewat sudah cukup untuk membobolnya. Contohnya \`WHERE id = $id\` bisa diserang dengan \`1 OR 1=1\`, tanpa tanda petik sama sekali.
+- Pada jalur terpisah tidak ada yang perlu dikenali. Susunan kuerinya sudah tetap sebelum nilainya datang.
+- Penyaring merusak masukan yang sah. Orang bernama O'Brien kehilangan tanda petiknya.`
+    },
+    {
+      petunjuk: 'Dua perbaikan: username lewat placeholder, dan kata sandi **tidak** ikut dicari di kueri.',
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT UNIQUE, password TEXT)");
+$db->prepare("INSERT INTO users (username, password) VALUES (?, ?)")
+   ->execute(['admin', password_hash('contoh-sandi-1', PASSWORD_BCRYPT)]);
+
+function login(PDO $db, string $user, string $sandi): ?array {
+    $q = $db->prepare("SELECT id, username, password FROM users WHERE username = :u");
+    $q->execute([':u' => $user]);
+    $baris = $q->fetch(PDO::FETCH_ASSOC);
+    if ($baris && password_verify($sandi, $baris['password'])) {
+        unset($baris['password']);
+        return $baris;
+    }
+    return null;
+}
+
+foreach ([['admin', 'contoh-sandi-1'], ['admin', 'salah'], ["admin' --", 'apa saja'], ["' OR '1'='1' --", 'x']] as [$u, $s]) {
+    echo str_pad($u, 18), login($db, $u, $s) ? "masuk" : "ditolak", "\\n";
+}`,
+      keluaran: `admin             masuk
+admin             ditolak
+admin' --         ditolak
+' OR '1'='1' --   ditolak`,
+      catatan: `- **Kata sandi tidak ada di \`WHERE\`.** Hash bcrypt berbeda setiap kali dibuat, jadi tidak bisa dicari dengan \`=\`. Ambil dulu barisnya, lalu periksa dengan \`password_verify()\`.
+- **\`unset($baris['password'])\`** supaya hash-nya tidak terbawa ke sesi atau ke halaman.`
+    },
+    {
+      petunjuk: 'Teracak bukan berarti sulit ditebak. Berapa tebakan per detik yang bisa dicoba?',
+      jawab: `Penyerang tidak perlu **membalik** hash-nya. Ia menebak: ambil calon kata sandi, hitung MD5-nya, lalu cocokkan.
+
+- **MD5 terlalu cepat.** Di pengukuran materi, PHP biasa di satu laptop sudah mencoba sekitar 3 juta tebakan per detik. Kartu grafis mencapai miliaran per detik.
+- **Hasilnya selalu sama.** MD5 dari \`rahasia123\` sama di seluruh dunia. Orang sudah membuat tabel berisi miliaran pasangan kata sandi dan hash-nya, sehingga banyak hash bisa ditemukan hanya dengan mencarinya.
+- **Kata sandi kembar terlihat.** Dua pengguna dengan hash yang sama pasti memakai kata sandi yang sama.
+
+MD5 dibuat untuk memeriksa berkas dengan cepat. Untuk kata sandi, kecepatan itu justru merugikan.`
+    },
+    {
+      petunjuk: 'Garam adalah nilai acak yang dicampur ke kata sandi sebelum di-hash. Serangan apa yang bergantung pada "hash yang sama untuk sandi yang sama"?',
+      jawab: '**Garam** adalah nilai acak yang berbeda untuk setiap pengguna. Ia dicampurkan ke kata sandi sebelum di-hash, lalu disimpan bersama hash-nya. Garam tidak perlu dirahasiakan.',
+      bahasa: 'php',
+      kode: `<?php
+$sandi = 'contoh-sandi-1';
+echo "tanpa garam: ", var_export(hash('sha256', $sandi) === hash('sha256', $sandi), true), "\\n";
+$a = password_hash($sandi, PASSWORD_BCRYPT);
+$b = password_hash($sandi, PASSWORD_BCRYPT);
+echo "dengan garam, dua hash sama: ", var_export($a === $b, true), "\\n";
+echo "garam di dalam hash (panjang): ", strlen(substr($a, 7, 22)), " huruf\\n";
+echo "keduanya tetap cocok: ", var_export(password_verify($sandi, $a) && password_verify($sandi, $b), true), "\\n";`,
+      keluaran: `tanpa garam: true
+dengan garam, dua hash sama: false
+garam di dalam hash (panjang): 22 huruf
+keduanya tetap cocok: true`,
+      catatan: `Dua serangan yang dipatahkannya:
+
+- **Rainbow table**, yaitu tabel hash yang sudah dihitung sebelumnya. Dengan garam, penyerang harus membuat tabel baru untuk setiap garam.
+- **Menyerang semua akun sekaligus.** Tanpa garam, satu tebakan bisa dicocokkan ke seluruh tabel pengguna. Dengan garam, setiap tebakan harus dihitung ulang untuk setiap pengguna, dan pengguna dengan sandi yang sama tidak terlihat kembar.
+
+Garam **tidak** membuat kata sandi yang lemah menjadi kuat. \`123456\` tetap ditemukan dalam beberapa tebakan pertama.`
+    },
+    {
+      petunjuk: 'Bagi satu miliar dengan sepuluh, lalu ubah detiknya menjadi tahun.',
+      jawab: `Setiap tebakan butuh satu hash. Pengguna sah hanya butuh satu tebakan, sedangkan penyerang butuh jutaan. Memperlambat setiap hash hampir tidak terasa bagi yang pertama, dan sangat mahal bagi yang kedua.
+
+**Hitungannya:**
+
+- 1.000.000.000 / 10 = 100.000.000 detik
+- 100.000.000 / 86.400 = sekitar 1.157 hari
+- 1.157 / 365 = **sekitar 3,2 tahun**
+
+Dengan MD5 pada 3 juta tebakan per detik, satu miliar tebakan selesai dalam **5,6 menit**.
+
+Angka ini untuk satu komputer dan satu akun. Penyerang bisa memakai banyak komputer, jadi *cost*-nya perlu dinaikkan seiring komputer makin cepat. \`password_needs_rehash()\` membantu memperbarui hash lama saat penggunanya masuk.`
+    },
+    {
+      petunjuk: 'Karakter apa yang berbahaya untuk SQL? Karakter apa yang berbahaya untuk HTML?',
+      jawab: `Sebuah nilai baru berbahaya saat **dicampurkan ke suatu bahasa**. Cara menjinakkannya bergantung pada bahasa itu:
+
+- **SQL injection** terjadi saat nilainya bertemu SQL, yaitu ketika dikirim ke basis data. Pencegahnya prepared statement.
+- **XSS** terjadi saat nilainya bertemu HTML, yaitu ketika ditampilkan. Pencegahnya \`htmlspecialchars()\`.
+
+**Kalau ditukar:**
+
+- **\`htmlspecialchars()\` saat menyimpan:** datanya rusak. Nama \`Toko A & B\` tersimpan sebagai \`Toko A &amp; B\`, dan akan salah tampil di berkas CSV, email, atau aplikasi ponsel. SQL injection juga tidak tertutup, karena serangan pada angka tidak butuh tanda petik.
+- **Mengandalkan prepared statement untuk XSS:** skripnya tersimpan dengan selamat, lalu dijalankan di peramban setiap orang yang membuka halaman itu.
+
+Pegangannya: **simpan apa adanya, jinakkan saat dipakai**, sesuai tempatnya dipakai.`
+    },
+    {
+      petunjuk: 'Peramban mengirim cookie secara otomatis. Apa yang **tidak** dikirim otomatis?',
+      jawab: `**Cara kerjanya:**
+
+1. Saat menampilkan formulir, peladen membuat nilai acak, menyimpannya di sesi, dan menaruhnya di kolom tersembunyi.
+2. Saat formulir dikirim, peladen membandingkan kolom itu dengan yang ada di sesi.
+3. Kalau tidak cocok atau tidak ada, permintaannya ditolak.
+
+Situs penyerang bisa membuat peramban korban mengirim permintaan ke aplikasimu, dan cookie sesinya ikut terkirim. Tetapi token tidak ikut, karena ia ada di dalam formulir.
+
+**Kenapa tidak bisa ditebak atau dicuri:**
+
+- **Acak dan panjang.** \`bin2hex(random_bytes(32))\` punya 2^256 kemungkinan.
+- **Tidak bisa dibaca.** Peramban melarang skrip dari situs lain membaca isi halamanmu.
+
+Kalau aplikasimu punya celah XSS, perlindungan ini runtuh, karena skrip yang berjalan di halamanmu sendiri bisa membaca tokennya.`
+    },
+    {
+      petunjuk: 'Apa yang dipelajari penyerang dari pesan "username tidak ditemukan"?',
+      jawab: `Kalau pesannya berbeda, penyerang bisa mencoba ribuan username atau email dan mencatat mana yang dijawab "kata sandi salah". Itulah daftar akun yang benar-benar ada.
+
+Daftar itu dipakai untuk:
+
+- mencoba kata sandi yang sering dipakai, hanya pada akun yang pasti ada
+- mengirim email penipuan ke orang yang memang pelanggan
+- mengetahui siapa yang punya akun, yang bisa sensitif untuk situs kesehatan
+
+Pakai satu pesan: **"Username atau kata sandi salah."**
+
+**Tempat lain yang sering terlupa:**
+
+- Halaman "lupa kata sandi" sebaiknya selalu menjawab "Kalau email itu terdaftar, tautannya sudah kami kirim."
+- **Waktu jawabannya.** Kalau username tidak ada, bcrypt tidak dijalankan dan jawabannya jauh lebih cepat. Jalankan \`password_verify()\` dengan hash palsu supaya lamanya sama.`
+    }
   ]
 });
 
@@ -2177,6 +2501,284 @@ Karena itu arsip yang cermat meminta setiap formulir penambahan diberi **nomor t
     'Jelaskan kenapa pemeriksaan data kembar dengan SELECT lalu INSERT tidak cukup, dengan menggambarkan urutan kejadian dua permintaan yang tiba bersamaan.',
     'Rancang jalur dan badan permintaan untuk mencatat penerimaan buku dengan kunci idempotensi, lalu jelaskan apa yang disimpan peladen.',
     'Tambahkan paginasi ke GET koleksi dengan batas atas 100 per halaman, dan tentukan apa yang terjadi kalau pemanggil meminta per_halaman=5000.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari **bendanya** dulu, lalu pilih metodenya. "Ubah stok" itu mengubah apa?',
+      jawab: `| Jalur lama | Jalur REST |
+|---|---|
+| \`/tambahBuku\` | \`POST /buku\` |
+| \`/hapusBuku?id=1\` | \`DELETE /buku/1\` |
+| \`/semuaBuku\` | \`GET /buku\` |
+| \`/ubahStok\` | \`PATCH /buku/1\` dengan badan \`{"stok": 5}\` |
+
+Untuk \`/ubahStok\`, pilihannya bergantung pada maksudnya:
+
+- **Menetapkan nilai akhir** ("stoknya sekarang 5"): \`PATCH\`, karena hanya sebagian isi buku yang berubah. Permintaan ini aman diulang.
+- **Menambah atau mengurangi** ("datang 3 buku lagi"): \`POST /buku/1/penerimaan\` dengan badan \`{"jumlah": 3}\`. Perintah relatif tidak aman diulang, jadi dicatat sebagai kejadian.`
+    },
+    {
+      petunjuk: 'Bacakah peladen badannya? Benarkah isinya? Bertabrakankah dengan data? Adakah bendanya? Didukungkah metodenya?',
+      jawab: `| Keadaan | Kode | Alasan |
+|---|---|---|
+| badan bukan JSON | **400** | tidak bisa dibaca sama sekali |
+| ISBN 12 angka | **422** | bisa dibaca, isinya melanggar aturan |
+| ISBN sudah ada | **409** | isinya sah, tetapi bertabrakan dengan data |
+| buku nomor 500 tidak ada | **404** | jalurnya benar, bendanya tidak ada |
+| PATCH ke jalur yang hanya menerima PUT | **405** | bendanya ada, metodenya tidak didukung |
+
+Jawaban 405 harus disertai header \`Allow\` yang menyebutkan metode yang didukung.`
+    },
+    {
+      petunjuk: 'Apa yang harus dilakukan aplikasi setelah menerima masing-masing kode?',
+      jawab: `Aplikasi ponsel tidak membaca kalimat di jawabannya. Ia memutuskan dari kodenya.
+
+- **422:** masukannya salah tulis. Aplikasi menandai kolom yang salah dengan warna merah, pengguna memperbaikinya, lalu mengirim lagi. Daftar galat per kolom ada di badan jawabannya.
+- **409:** masukannya benar, tetapi bukunya sudah terdaftar. Menandai kolom ISBN dan menyuruh memperbaikinya akan membingungkan, karena tidak ada yang salah tulis. Aplikasi sebaiknya menawarkan: "Buku ini sudah ada. Buka datanya?"
+
+Kalau keduanya dijawab 422, pengguna akan mengetik ulang ISBN yang sama berkali-kali. Kalau keduanya dijawab 409, pengguna yang salah ketik malah diberi tahu bukunya sudah ada.`
+    },
+    {
+      petunjuk: `\`$_SERVER['REQUEST_METHOD']\`, \`parse_url\`, dan \`php://input\`. Lalu \`http_response_code()\` untuk menjawab.`,
+      bahasa: 'php',
+      kode: `<?php
+// index.php
+require __DIR__ . '/tangani.php';      // berisi jawab(), validasi(), tangani()
+
+$db = new PDO('sqlite:' . __DIR__ . '/buku.db');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("CREATE TABLE IF NOT EXISTS buku (
+    id INTEGER PRIMARY KEY AUTOINCREMENT, isbn TEXT UNIQUE NOT NULL,
+    judul TEXT NOT NULL, stok INTEGER NOT NULL DEFAULT 0)");
+
+$metode = $_SERVER['REQUEST_METHOD'];
+$jalur  = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$badan  = file_get_contents('php://input');
+
+try {
+    [$status, $isi] = tangani($db, $metode, $jalur, $badan);
+} catch (Throwable $e) {
+    error_log($e->getMessage());        // rinciannya ke catatan, bukan ke pemanggil
+    [$status, $isi] = [500, ['galat' => 'kesalahan di peladen']];
+}
+
+http_response_code($status);
+if ($isi !== null) {
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode($isi, JSON_UNESCAPED_UNICODE);
+}`,
+      belumDijalankan: true,
+      catatan: `Jalankan dengan \`php -S localhost:8000 index.php\`. Dengan menyebut nama berkasnya, semua jalur diarahkan ke \`index.php\`. Di Apache, pengarahan itu ditulis di \`.htaccess\`.
+
+- **\`php://input\`** dipakai karena \`$_POST\` hanya terisi untuk formulir HTML, bukan untuk badan JSON.
+- **204 tidak boleh punya badan**, jadi JSON hanya dikirim kalau \`$isi\` tidak \`null\`.`
+    },
+    {
+      petunjuk: `Tiga perintah curl. Baris pertama keluaran \`-i\` adalah baris statusnya.`,
+      jawab: 'Dengan peladen dari nomor 4 berjalan di port 8000:',
+      bahasa: 'bash',
+      kode: `rm -rf api && mkdir api && cd api
+cat > index.php <<'PHP'
+<?php
+$metode = $_SERVER['REQUEST_METHOD'];
+$jalur = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+$data = json_decode(file_get_contents('php://input'), true);
+if ($metode === 'POST' && $jalur === '/buku') {
+    $sah = preg_match('/^\\d{13}$/', $data['isbn'] ?? '');
+    http_response_code($sah ? 201 : 422);
+    $isi = $sah ? ['id' => 1] : ['galat' => ['isbn' => 'harus 13 angka']];
+} else {
+    http_response_code(404);
+    $isi = ['galat' => 'buku tidak ada'];
+}
+header('Content-Type: application/json');
+echo json_encode($isi);
+PHP
+php -S 127.0.0.1:8791 index.php >/dev/null 2>&1 &
+pid=$!
+sleep 1
+J='Content-Type: application/json'
+minta() { curl -s -i "$@" | tr -d '\\r' | sed -n '1p;$p'; echo; }
+minta -X POST -H "$J" -d '{"isbn":"9786020332956","judul":"Laskar Pelangi"}' http://127.0.0.1:8791/buku
+minta http://127.0.0.1:8791/buku/99
+minta -X POST -H "$J" -d '{"isbn":"123"}' http://127.0.0.1:8791/buku
+kill $pid`,
+      keluaran: `HTTP/1.1 201 Created
+{"id":1}
+HTTP/1.1 404 Not Found
+{"galat":"buku tidak ada"}
+HTTP/1.1 422 Unknown Status Code
+{"galat":{"isbn":"harus 13 angka"}}`,
+      catatan: `Peladen di sini dipendekkan, hanya untuk memperlihatkan tiga kode itu. Fungsi \`minta\` menampilkan baris status dan badannya saja.
+
+Tulisan "Unknown Status Code" di belakang 422 hanya berarti peladen bawaan PHP tidak punya nama untuk kode itu. Pemanggil membaca angkanya, bukan namanya.
+
+Tanpa \`-i\`, curl hanya mencetak badannya dan kodenya tidak terlihat. Untuk mengambil kodenya saja: \`curl -s -o /dev/null -w '%{http_code}'\`.`
+    },
+    {
+      petunjuk: 'Tambah isi ketiga pada larik jawaban, berupa daftar header.',
+      bahasa: 'php',
+      kode: `<?php
+function jawab($status, $isi = null, $header = []) {
+    return [$status, $isi, $header];
+}
+function tangani($metode, $jalur) {
+    static $id = 0;
+    $boleh = $jalur === '/buku' ? ['GET', 'POST'] : ['GET', 'PUT', 'DELETE'];
+    if (!in_array($metode, $boleh, true)) {
+        return jawab(405, ['galat' => 'metode tidak diizinkan'], ['Allow' => implode(', ', $boleh)]);
+    }
+    if ($metode === 'POST') {
+        $id++;
+        return jawab(201, ['id' => $id], ['Location' => "/buku/$id"]);
+    }
+    return jawab(200, []);
+}
+
+foreach ([['POST', '/buku'], ['PATCH', '/buku/1'], ['DELETE', '/buku']] as [$m, $j]) {
+    [$status, , $header] = tangani($m, $j);
+    echo "$m $j -> $status\\n";
+    foreach ($header as $nama => $nilai) {
+        echo "    $nama: $nilai\\n";
+    }
+}`,
+      keluaran: `POST /buku -> 201
+    Location: /buku/1
+PATCH /buku/1 -> 405
+    Allow: GET, PUT, DELETE
+DELETE /buku -> 405
+    Allow: GET, POST`,
+      catatan: `Di \`index.php\`, kirim semuanya sebelum mencetak badannya: \`foreach ($header as $n => $v) header("$n: $v");\`
+
+- **\`Location\`** memberi tahu alamat benda yang baru dibuat, sehingga pemanggil tidak perlu menyusunnya sendiri.
+- **\`Allow\`** wajib ada di jawaban 405. Isinya bisa berbeda untuk koleksi dan untuk satu benda.`
+    },
+    {
+      petunjuk: `Jalankan dua kali: dengan \`UNIQUE\` dan tanpa.`,
+      bahasa: 'php',
+      kode: `<?php
+foreach (['dengan UNIQUE' => 'UNIQUE', 'tanpa UNIQUE' => ''] as $nama => $batas) {
+    $db = new PDO('sqlite::memory:');
+    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db->exec("CREATE TABLE buku (id INTEGER PRIMARY KEY, isbn TEXT $batas NOT NULL, judul TEXT)");
+    $kode = [];
+    for ($i = 1; $i <= 3; $i++) {
+        try {
+            $db->prepare("INSERT INTO buku (isbn, judul) VALUES (?, ?)")
+               ->execute(['9786020332956', 'Laskar Pelangi']);
+            $kode[] = 201;
+        } catch (PDOException $e) {
+            $kode[] = $e->getCode() === '23000' ? 409 : 500;
+        }
+    }
+    $n = $db->query("SELECT COUNT(*) FROM buku")->fetchColumn();
+    echo str_pad($nama, 14), implode(', ', $kode), "  jumlah buku: $n\\n";
+}`,
+      keluaran: `dengan UNIQUE 201, 409, 409  jumlah buku: 1
+tanpa UNIQUE  201, 201, 201  jumlah buku: 3`,
+      catatan: `**Tiga buku kembar.** Tidak ada satu baris PHP pun yang berubah. Yang membedakan hanya batasan di tabelnya.
+
+Tiga kiriman yang sama bukan kejadian aneh. Itu terjadi kalau tombol simpan ditekan berkali-kali, atau kalau ponsel mengirim ulang karena jawaban pertama tidak sampai.`
+    },
+    {
+      petunjuk: 'Tulis garis waktunya. Di antara SELECT dan INSERT milik A, apa yang bisa dilakukan B?',
+      jawab: `| Waktu | Permintaan A | Permintaan B |
+|---|---|---|
+| 1 | SELECT: ISBN ini belum ada | |
+| 2 | | SELECT: ISBN ini belum ada |
+| 3 | INSERT: berhasil | |
+| 4 | | INSERT: **berhasil juga** |
+
+Saat B memeriksa, A memang belum menyimpan apa-apa. Jawaban "belum ada" yang diterima B benar **pada saat itu**, tetapi sudah tidak berlaku ketika B menyimpan.
+
+Memperpendek jarak antara SELECT dan INSERT hanya membuatnya lebih jarang, bukan menghilangkannya.
+
+**Yang benar:** beri kolom ISBN batasan \`UNIQUE\`, langsung INSERT, lalu tangkap galat 23000 dan jawab 409. Basis data memeriksa dan menyimpan sebagai satu langkah yang tidak bisa disela.
+
+SELECT lebih dulu masih boleh untuk memberi pesan yang lebih ramah, asalkan \`UNIQUE\` tetap ada sebagai penjaganya.`
+    },
+    {
+      petunjuk: 'Penerimaan adalah benda baru. Kuncinya dibuat pemanggil, dan dipakai lagi saat mengirim ulang.',
+      jawab: `**Permintaannya:** \`POST /buku/2/penerimaan\` dengan header \`Idempotency-Key: 7f3c…\` dan badan \`{"jumlah": 3}\`.`,
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("CREATE TABLE buku (id INTEGER PRIMARY KEY, stok INTEGER)");
+$db->exec("CREATE TABLE penerimaan (id INTEGER PRIMARY KEY, kunci TEXT UNIQUE NOT NULL, buku_id INTEGER, jumlah INTEGER)");
+$db->exec("INSERT INTO buku VALUES (2, 5)");
+
+function terima(PDO $db, int $buku, int $jumlah, string $kunci): array {
+    $db->beginTransaction();
+    try {
+        $db->prepare("INSERT INTO penerimaan (kunci, buku_id, jumlah) VALUES (?, ?, ?)")
+           ->execute([$kunci, $buku, $jumlah]);
+        $id = (int) $db->lastInsertId();
+        $db->prepare("UPDATE buku SET stok = stok + ? WHERE id = ?")->execute([$jumlah, $buku]);
+        $db->commit();
+        return [201, $id];
+    } catch (PDOException $e) {
+        $db->rollBack();
+        if ($e->getCode() !== '23000') throw $e;
+        $q = $db->prepare("SELECT id, buku_id, jumlah FROM penerimaan WHERE kunci = ?");
+        $q->execute([$kunci]);
+        [$id, $b, $j] = $q->fetch(PDO::FETCH_NUM);
+        return [$b == $buku && $j == $jumlah ? 201 : 422, $id];
+    }
+}
+foreach ([['kunci-a', 3], ['kunci-a', 3], ['kunci-a', 3], ['kunci-b', 3], ['kunci-a', 9]] as [$k, $n]) {
+    [$kode, $id] = terima($db, 2, $n, $k);
+    $stok = $db->query("SELECT stok FROM buku WHERE id = 2")->fetchColumn();
+    echo "$k jumlah $n -> $kode, penerimaan nomor $id, stok $stok\\n";
+}`,
+      keluaran: `kunci-a jumlah 3 -> 201, penerimaan nomor 1, stok 8
+kunci-a jumlah 3 -> 201, penerimaan nomor 1, stok 8
+kunci-a jumlah 3 -> 201, penerimaan nomor 1, stok 8
+kunci-b jumlah 3 -> 201, penerimaan nomor 2, stok 11
+kunci-a jumlah 9 -> 422, penerimaan nomor 1, stok 11`,
+      catatan: `**Yang disimpan peladen:** kuncinya dengan batasan \`UNIQUE\`, isi permintaannya, dan nomor penerimaan yang dihasilkan. Permintaan ulang mendapat jawaban yang **sama** seperti yang pertama, dan stoknya tidak bertambah lagi.
+
+- **Pencatatan kunci dan perubahan stok ada dalam satu transaksi.** Kalau dipisah, program bisa mati di antaranya.
+- **Kunci yang sama dengan isi berbeda ditolak**, karena itu pasti kesalahan di pemanggil.
+- Pengiriman kedua dengan jumlah yang sama tetapi memang kiriman baru memakai **kunci baru**, seperti \`kunci-b\`.`
+    },
+    {
+      petunjuk: `Pakai \`min\` dan \`max\` untuk menjepit angkanya, dan beri tahu pemanggil berapa yang dipakai.`,
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE buku (id INTEGER PRIMARY KEY, judul TEXT)");
+$q = $db->prepare("INSERT INTO buku (judul) VALUES (?)");
+for ($i = 1; $i <= 250; $i++) $q->execute(["Buku $i"]);
+
+function daftar(PDO $db, array $param): array {
+    $per = min(100, max(1, (int) ($param['per_halaman'] ?? 20)));
+    $hal = max(1, (int) ($param['halaman'] ?? 1));
+    $total = (int) $db->query("SELECT COUNT(*) FROM buku")->fetchColumn();
+    $q = $db->prepare("SELECT id, judul FROM buku ORDER BY id LIMIT :l OFFSET :o");
+    $q->bindValue(':l', $per, PDO::PARAM_INT);
+    $q->bindValue(':o', ($hal - 1) * $per, PDO::PARAM_INT);
+    $q->execute();
+    return ['data' => $q->fetchAll(PDO::FETCH_ASSOC),
+            'meta' => ['halaman' => $hal, 'per_halaman' => $per, 'total' => $total,
+                       'jumlah_halaman' => (int) ceil($total / $per)]];
+}
+foreach ([[], ['per_halaman' => '5000'], ['per_halaman' => '5000', 'halaman' => '3'], ['per_halaman' => '-7'], ['halaman' => '99']] as $p) {
+    $j = daftar($db, $p);
+    echo str_pad(http_build_query($p) ?: '(tanpa parameter)', 29), count($j['data']), " baris, meta ", json_encode($j['meta']), "\\n";
+}`,
+      keluaran: `(tanpa parameter)            20 baris, meta {"halaman":1,"per_halaman":20,"total":250,"jumlah_halaman":13}
+per_halaman=5000             100 baris, meta {"halaman":1,"per_halaman":100,"total":250,"jumlah_halaman":3}
+per_halaman=5000&halaman=3   50 baris, meta {"halaman":3,"per_halaman":100,"total":250,"jumlah_halaman":3}
+per_halaman=-7               1 baris, meta {"halaman":1,"per_halaman":1,"total":250,"jumlah_halaman":250}
+halaman=99                   0 baris, meta {"halaman":99,"per_halaman":20,"total":250,"jumlah_halaman":13}`,
+      catatan: `Untuk \`per_halaman=5000\`, ada dua pilihan yang sama-sama wajar:
+
+- **Dijepit menjadi 100** dan nilai yang dipakai dicantumkan di \`meta\`, seperti di atas. Pemanggil yang membaca \`meta\` tetap mendapat semua datanya.
+- **Ditolak dengan 422.** Lebih tegas, tetapi pemanggil lama bisa berhenti bekerja saat batasnya diturunkan.
+
+Yang tidak boleh: menjepitnya diam-diam **tanpa** memberi tahu. Pemanggil akan mengira 100 baris itu sudah semuanya.`
+    }
   ]
 });
 
@@ -2918,6 +3520,329 @@ Bendahara yang cermat mencatat pemindahan di **selembar kertas kerja** lebih dul
     'Ulangi percobaan kabar baru dengan tiga kabar yang masuk di antara halaman 1 dan 2, lalu tentukan kabar mana yang tampil dua kali dengan OFFSET.',
     'Tulis fungsi pemesanan yang mengurangi stok dan membuat baris pesanan dalam satu transaksi, lalu uji dengan stok yang tidak cukup.',
     'Hapus batasan \`CHECK\` dari tabel dompet, jalankan ulang pemindahan dengan transaksi, lalu jelaskan kenapa transaksinya sekarang berhasil dan apa akibatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Buat turunan \`PDO\` yang menaikkan angka di \`prepare()\` dan \`query()\`, lalu cetak angkanya di akhir halaman.`,
+      bahasa: 'php',
+      kode: `<?php
+class DB extends PDO {
+    public array $catatan = [];
+    public function prepare(string $sql, array $opsi = []): PDOStatement|false {
+        $this->catatan[] = $sql;
+        return parent::prepare($sql, $opsi);
+    }
+    public function query(string $sql, ?int $mode = null, mixed ...$arg): PDOStatement|false {
+        $this->catatan[] = $sql;
+        return $mode === null ? parent::query($sql) : parent::query($sql, $mode, ...$arg);
+    }
+    public function laporan(): string {
+        $teks = count($this->catatan) . " kueri\\n";
+        $kelompok = array_count_values($this->catatan);
+        arsort($kelompok);
+        foreach ($kelompok as $sql => $n) $teks .= sprintf("  %3d x  %s\\n", $n, $sql);
+        return $teks;
+    }
+}
+$db = new DB('sqlite::memory:');
+$db->exec("CREATE TABLE kategori (id INTEGER PRIMARY KEY, nama TEXT); CREATE TABLE produk (id INTEGER PRIMARY KEY, kategori_id INTEGER, nama TEXT)");
+$db->exec("INSERT INTO kategori VALUES (1, 'Minuman'), (2, 'Makanan')");
+for ($i = 1; $i <= 12; $i++) $db->exec("INSERT INTO produk VALUES ($i, " . (1 + $i % 2) . ", 'Produk $i')");
+
+foreach ($db->query("SELECT id, nama, kategori_id FROM produk") as $p) {
+    $q = $db->prepare("SELECT nama FROM kategori WHERE id = ?");
+    $q->execute([$p['kategori_id']]);
+}
+echo $db->laporan();`,
+      keluaran: `13 kueri
+   12 x  SELECT nama FROM kategori WHERE id = ?
+    1 x  SELECT id, nama, kategori_id FROM produk`,
+      catatan: `Baca laporannya dari atas. Kueri yang **sama persis** dan berjalan belasan kali adalah tanda N+1. Angkanya mengikuti jumlah baris di halaman.
+
+Penghitung ini menghitung \`prepare()\`, bukan \`execute()\`. Kalau \`prepare()\` ditaruh di luar perulangan, hitung juga \`execute()\`-nya, karena setiap \`execute()\` tetap satu perjalanan ke basis data.
+
+Halaman daftar yang sehat biasanya memakai 2 sampai 5 kueri, dan jumlahnya **tidak berubah** saat barisnya bertambah.`
+    },
+    {
+      petunjuk: `Ketiganya harus memberi larik yang sama. Bandingkan dengan \`===\`.`,
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+$db->exec("CREATE TABLE penulis (id INTEGER PRIMARY KEY, nama TEXT); CREATE TABLE artikel (id INTEGER PRIMARY KEY, penulis_id INTEGER, judul TEXT)");
+$db->exec("INSERT INTO penulis VALUES (1, 'Ani'), (2, 'Budi'), (3, 'Citra')");
+for ($i = 1; $i <= 30; $i++) $db->exec("INSERT INTO artikel VALUES ($i, " . (1 + $i * 7 % 3) . ", 'Artikel $i')");
+
+// 1. N+1
+$cara1 = $db->query("SELECT id, penulis_id, judul FROM artikel ORDER BY id")->fetchAll();
+foreach ($cara1 as $i => $a) {
+    $q = $db->prepare("SELECT nama FROM penulis WHERE id = ?");
+    $q->execute([$a['penulis_id']]);
+    $cara1[$i]['penulis'] = $q->fetchColumn();
+}
+// 2. JOIN
+$cara2 = $db->query("SELECT a.id, a.penulis_id, a.judul, p.nama AS penulis
+                     FROM artikel a JOIN penulis p ON p.id = a.penulis_id ORDER BY a.id")->fetchAll();
+// 3. WHERE IN
+$cara3 = $db->query("SELECT id, penulis_id, judul FROM artikel ORDER BY id")->fetchAll();
+$ids = array_values(array_unique(array_column($cara3, 'penulis_id')));
+$tanda = implode(',', array_fill(0, count($ids), '?'));
+$q = $db->prepare("SELECT id, nama FROM penulis WHERE id IN ($tanda)");
+$q->execute($ids);
+$nama = $q->fetchAll(PDO::FETCH_KEY_PAIR);
+foreach ($cara3 as $i => $a) $cara3[$i]['penulis'] = $nama[$a['penulis_id']];
+
+echo "N+1 = JOIN     : ", var_export($cara1 === $cara2, true), "\\n";
+echo "N+1 = WHERE IN : ", var_export($cara1 === $cara3, true), "\\n";
+echo "kueri: ", 1 + count($cara1), " / 1 / 2\\n";`,
+      keluaran: `N+1 = JOIN     : true
+N+1 = WHERE IN : true
+kueri: 31 / 1 / 2`,
+      catatan: `**Yang sering membuat hasilnya tidak sama:**
+
+- Tidak ada \`ORDER BY\`, sehingga urutannya berbeda.
+- Artikel yang penulisnya sudah dihapus. \`JOIN\` membuang barisnya, sedangkan cara lain tetap menampilkannya tanpa nama. Pakai \`LEFT JOIN\` kalau barisnya harus tetap ada.
+
+\`array_unique\` membuat setiap penulis diminta sekali saja, walaupun menulis banyak artikel.`
+    },
+    {
+      petunjuk: 'Halaman 100 baris dengan N+1 menjalankan berapa kueri?',
+      jawab: `| Cara | Kueri | Waktu tunggu |
+|---|---|---|
+| N+1 | 1 + 100 = 101 | 101 × 3 ms = **303 ms** |
+| JOIN | 1 | 1 × 3 ms = **3 ms** |
+
+N+1 menunggu **101 kali** lebih lama. 303 ms sudah terasa oleh pengguna, dan itu belum termasuk waktu basis data bekerja dan waktu menyusun halamannya.
+
+Kuerinya sendiri bisa sangat cepat. Yang mahal adalah **perjalanannya**, jadi menambah indeks tidak akan membantu di sini.`
+    },
+    {
+      petunjuk: `Coba bayangkan halaman daftar yang memang tidak ada isinya. Apa isi \`IN\`-nya?`,
+      jawab: `Kalau halamannya kosong, daftar id-nya juga kosong, dan \`implode\` menghasilkan teks kosong. Kuerinya menjadi \`WHERE id IN ()\`.
+
+- Di **MySQL**, itu galat sintaks. Halaman yang seharusnya menampilkan "belum ada data" malah menampilkan galat.
+- Di **SQLite**, itu diterima dan hasilnya kosong. Artinya salahnya tidak terlihat di laptop, lalu muncul di peladen.`,
+      bahasa: 'php',
+      kode: `<?php
+function namaPenulis(PDO $db, array $ids): array {
+    if ($ids === []) {
+        return [];                       // penjaga: tidak ada yang perlu dicari
+    }
+    $tanda = implode(',', array_fill(0, count($ids), '?'));
+    $q = $db->prepare("SELECT id, nama FROM penulis WHERE id IN ($tanda)");
+    $q->execute(array_values($ids));
+    return $q->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE penulis (id INTEGER PRIMARY KEY, nama TEXT)");
+$db->exec("INSERT INTO penulis VALUES (1, 'Ani'), (2, 'Budi')");
+echo json_encode(namaPenulis($db, [2])), " ", json_encode(namaPenulis($db, [])), "\\n";`,
+      keluaran: '{"2":"Budi"} []',
+      catatan: `Penjaganya mengembalikan larik kosong tanpa menyentuh basis data. Itu sekaligus menghemat satu kueri.
+
+Jangan menggantinya dengan \`IN (0)\` sebagai akal-akalan. Itu bekerja sampai suatu hari ada baris bernomor 0.`
+    },
+    {
+      petunjuk: `Setelah perulangan pertama, \`$a\` masih menunjuk ke unsur terakhir. Apa yang terjadi saat \`$a\` diisi lagi?`,
+      bahasa: 'php',
+      kode: `<?php
+$angka = [1, 2, 3];
+foreach ($angka as &$a) {
+    $a = $a * 10;
+}
+echo "setelah perulangan pertama: ", implode(', ', $angka), "\\n";
+foreach ($angka as $a) {
+    echo "  isi larik saat ini: ", implode(', ', $angka), "\\n";
+}
+echo "akhirnya, tanpa unset     : ", implode(', ', $angka), "\\n";
+
+$angka = [1, 2, 3];
+foreach ($angka as &$a) {
+    $a = $a * 10;
+}
+unset($a);
+foreach ($angka as $a) {}
+echo "akhirnya, dengan unset    : ", implode(', ', $angka), "\\n";`,
+      keluaran: `setelah perulangan pertama: 10, 20, 30
+  isi larik saat ini: 10, 20, 10
+  isi larik saat ini: 10, 20, 20
+  isi larik saat ini: 10, 20, 20
+akhirnya, tanpa unset     : 10, 20, 20
+akhirnya, dengan unset    : 10, 20, 30`,
+      catatan: `Unsur terakhir berubah dari 30 menjadi 20, padahal perulangan kedua tidak mengubah apa pun.
+
+**Kenapa:** setelah perulangan pertama, \`$a\` masih terikat ke unsur terakhir. Perulangan kedua mengisi \`$a\` dengan setiap unsur, dan setiap kali itu pula unsur terakhir ikut terisi: 10, lalu 20. Saat gilirannya sendiri tiba, isinya sudah 20.
+
+Pada N+1 di halaman ini, akibatnya artikel terakhir berubah menjadi salinan artikel sebelum terakhir. \`unset($a)\` hanya memutus ikatannya dan tidak menghapus datanya.
+
+Cara yang lebih aman: \`foreach ($angka as $i => $a) { $angka[$i] = $a * 10; }\`, tanpa \`&\`.`
+    },
+    {
+      petunjuk: `Pakai \`hrtime(true)\`, ulangi setidaknya ratusan kali, dan isi tabelnya minimal 20.000 baris.`,
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('mysql:host=127.0.0.1;dbname=toko;charset=utf8mb4', 'root', '');
+$per = 20;
+
+function ukur(PDO $db, string $sql, array $param, int $ulang = 200): float {
+    $q = $db->prepare($sql);
+    $t = hrtime(true);
+    for ($i = 0; $i < $ulang; $i++) {
+        foreach ($param as $ke => $nilai) $q->bindValue($ke + 1, $nilai, PDO::PARAM_INT);
+        $q->execute();
+        $q->fetchAll();
+    }
+    return (hrtime(true) - $t) / $ulang / 1000;      // mikrodetik
+}
+
+foreach ([1, 100, 1000] as $hal) {
+    $lewat = ($hal - 1) * $per;
+    $q = $db->prepare("SELECT id FROM produk ORDER BY id LIMIT 1 OFFSET ?");
+    $q->bindValue(1, max(0, $lewat - 1), PDO::PARAM_INT);
+    $q->execute();
+    $akhir = $hal === 1 ? 0 : (int) $q->fetchColumn();   // id terakhir halaman sebelumnya
+    printf("halaman %4d   OFFSET %8.1f us   keyset %8.1f us\\n", $hal,
+        ukur($db, "SELECT * FROM produk ORDER BY id LIMIT ? OFFSET ?", [$per, $lewat]),
+        ukur($db, "SELECT * FROM produk WHERE id > ? ORDER BY id LIMIT ?", [$akhir, $per]));
+}`,
+      belumDijalankan: true,
+      catatan: `**Yang seharusnya terlihat:** waktu keyset hampir sama di ketiga halaman, sedangkan waktu OFFSET naik mengikuti nomor halamannya. Di program halaman ini, halaman 900 sudah 23 kali lebih lambat.
+
+- **Halaman 1.000 butuh 20.000 baris.** Dengan tabel yang lebih kecil, hasilnya kosong dan waktunya tidak berarti.
+- **Jangan menebak id terakhirnya** dengan \`$lewat\`. Itu hanya benar kalau nomor id tidak pernah bolong.
+- Ukur beberapa kali. Yang penting perbandingannya, bukan angkanya.`
+    },
+    {
+      petunjuk: 'Dua kabar bisa dibuat di detik yang sama. Syaratnya harus membandingkan tanggal **dan** id.',
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE kabar (id INTEGER PRIMARY KEY, dibuat TEXT)");
+$db->exec("CREATE INDEX i_dibuat ON kabar (dibuat, id)");
+$db->exec("INSERT INTO kabar VALUES (1,'10:00'),(2,'10:05'),(3,'10:05'),(4,'10:05'),(5,'10:05'),(6,'10:09'),(7,'10:12')");
+
+function halaman(PDO $db, ?array $akhir): array {
+    $syarat = $akhir ? "WHERE dibuat < :t OR (dibuat = :t AND id < :id)" : "";
+    $q = $db->prepare("SELECT id, dibuat FROM kabar $syarat ORDER BY dibuat DESC, id DESC LIMIT 3");
+    $q->execute($akhir ? [':t' => $akhir['dibuat'], ':id' => $akhir['id']] : []);
+    return $q->fetchAll(PDO::FETCH_ASSOC);
+}
+$akhir = null;
+while ($baris = halaman($db, $akhir)) {
+    echo implode('  ', array_map(fn($b) => "#{$b['id']} {$b['dibuat']}", $baris)), "\\n";
+    $akhir = end($baris);
+}
+$q = $db->query("SELECT id FROM kabar WHERE dibuat < '10:05' ORDER BY dibuat DESC, id DESC LIMIT 3");
+echo "tanpa pemecah seri, setelah #5: ", implode(', ', array_map(fn($i) => "#$i", $q->fetchAll(PDO::FETCH_COLUMN))), "\\n";`,
+      keluaran: `#7 10:12  #6 10:09  #5 10:05
+#4 10:05  #3 10:05  #2 10:05
+#1 10:00
+tanpa pemecah seri, setelah #5: #1`,
+      catatan: `Kabar nomor 2 sampai 5 dibuat pada menit yang sama, dan halaman pertama berhenti di nomor 5. Tanpa pemecah seri, \`dibuat < '10:05'\` langsung melompat ke nomor 1, sehingga kabar 4, 3, dan 2 **tidak pernah tampil**.
+
+**Tiga hal yang harus sama:** kolom di \`ORDER BY\`, kolom di syaratnya, dan kolom di indeksnya.
+
+Di MySQL dan PostgreSQL, syaratnya bisa ditulis lebih pendek: \`WHERE (dibuat, id) < (?, ?)\`.`
+    },
+    {
+      petunjuk: 'Tiga kabar baru mendorong daftarnya turun tiga posisi.',
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE kabar (id INTEGER PRIMARY KEY)");
+for ($i = 1; $i <= 10; $i++) $db->exec("INSERT INTO kabar VALUES ($i)");
+$h1 = $db->query("SELECT id FROM kabar ORDER BY id DESC LIMIT 5")->fetchAll(PDO::FETCH_COLUMN);
+$db->exec("INSERT INTO kabar VALUES (11), (12), (13)");
+$offset = $db->query("SELECT id FROM kabar ORDER BY id DESC LIMIT 5 OFFSET 5")->fetchAll(PDO::FETCH_COLUMN);
+$keyset = $db->query("SELECT id FROM kabar WHERE id < " . end($h1) . " ORDER BY id DESC LIMIT 5")->fetchAll(PDO::FETCH_COLUMN);
+echo "halaman 1          : ", implode(', ', $h1), "\\n";
+echo "halaman 2, OFFSET  : ", implode(', ', $offset), "\\n";
+echo "halaman 2, keyset  : ", implode(', ', $keyset), "\\n";
+echo "tampil dua kali    : ", implode(', ', array_intersect($h1, $offset)), "\\n";`,
+      keluaran: `halaman 1          : 10, 9, 8, 7, 6
+halaman 2, OFFSET  : 8, 7, 6, 5, 4
+halaman 2, keyset  : 5, 4, 3, 2, 1
+tampil dua kali    : 8, 7, 6`,
+      catatan: `Yang tampil dua kali adalah kabar **8, 7, dan 6**, yaitu sebanyak kabar baru yang masuk.
+
+Kalau kabarnya **dihapus**, akibatnya terbalik: daftarnya naik, dan ada kabar yang **terlewat** tanpa pernah tampil. Itu lebih berbahaya, karena pengguna tidak punya cara untuk menyadarinya.`
+    },
+    {
+      petunjuk: `Kurangi stok dengan syarat di \`WHERE\`-nya, lalu periksa \`rowCount()\`.`,
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("CREATE TABLE produk (id INTEGER PRIMARY KEY, stok INTEGER CHECK (stok >= 0))");
+$db->exec("CREATE TABLE pesanan (id INTEGER PRIMARY KEY, produk_id INTEGER, jumlah INTEGER)");
+$db->exec("INSERT INTO produk VALUES (1, 5), (2, 1)");
+
+function pesan(PDO $db, array $keranjang): string {
+    $db->beginTransaction();
+    try {
+        foreach ($keranjang as $id => $jumlah) {
+            $q = $db->prepare("UPDATE produk SET stok = stok - :n WHERE id = :id AND stok >= :n");
+            $q->execute([':n' => $jumlah, ':id' => $id]);
+            if ($q->rowCount() === 0) {
+                throw new RuntimeException("stok produk $id tidak cukup");
+            }
+            $db->prepare("INSERT INTO pesanan (produk_id, jumlah) VALUES (?, ?)")->execute([$id, $jumlah]);
+        }
+        $db->commit();
+        return "berhasil";
+    } catch (Throwable $e) {
+        $db->rollBack();
+        return "dibatalkan: " . $e->getMessage();
+    }
+}
+function keadaan(PDO $db) {
+    $s = $db->query("SELECT stok FROM produk ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+    return "stok " . implode(' dan ', $s) . ", baris pesanan " . $db->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
+}
+echo "awal: ", keadaan($db), "\\n";
+echo pesan($db, [1 => 2, 2 => 3]), "\\n  ", keadaan($db), "\\n";
+echo pesan($db, [1 => 2, 2 => 1]), "\\n  ", keadaan($db), "\\n";`,
+      keluaran: `awal: stok 5 dan 1, baris pesanan 0
+dibatalkan: stok produk 2 tidak cukup
+  stok 5 dan 1, baris pesanan 0
+berhasil
+  stok 3 dan 0, baris pesanan 2`,
+      catatan: `Pada pesanan pertama, produk 1 sempat dikurangi dan baris pesanannya sempat dibuat. Saat produk 2 ternyata kurang, **semuanya kembali** seperti semula.
+
+- **\`AND stok >= :n\`** membuat pemeriksaan dan pengurangan menjadi satu langkah. Kalau diperiksa dulu dengan SELECT, dua pembeli bisa sama-sama melihat stok 1.
+- **\`CHECK (stok >= 0)\`** tetap dipasang untuk kode lain yang lupa memeriksanya.
+- \`catch\` menangkap \`Throwable\`, bukan hanya \`PDOException\`, supaya kesalahan apa pun membatalkan transaksinya.`
+    },
+    {
+      petunjuk: 'Transaksi membatalkan kalau ada langkah yang **gagal**. Sekarang, langkah mana yang gagal?',
+      bahasa: 'php',
+      kode: `<?php
+foreach (['dengan CHECK' => 'CHECK (saldo >= 0)', 'tanpa CHECK' => ''] as $nama => $batas) {
+    $db = new PDO('sqlite::memory:');
+    $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $db->exec("CREATE TABLE dompet (id INTEGER PRIMARY KEY, saldo INTEGER $batas)");
+    $db->exec("INSERT INTO dompet VALUES (1, 100000), (2, 50000)");
+    $db->beginTransaction();
+    try {
+        $db->exec("UPDATE dompet SET saldo = saldo + 150000 WHERE id = 2");
+        $db->exec("UPDATE dompet SET saldo = saldo - 150000 WHERE id = 1");
+        $db->commit();
+        $hasil = 'BERHASIL';
+    } catch (PDOException $e) {
+        $db->rollBack();
+        $hasil = 'dibatalkan';
+    }
+    $s = $db->query("SELECT saldo FROM dompet ORDER BY id")->fetchAll(PDO::FETCH_COLUMN);
+    echo str_pad($nama, 13), $hasil, "  dompet 1 = $s[0], dompet 2 = $s[1], total ", array_sum($s), "\\n";
+}`,
+      keluaran: `dengan CHECK dibatalkan  dompet 1 = 100000, dompet 2 = 50000, total 150000
+tanpa CHECK  BERHASIL  dompet 1 = -50000, dompet 2 = 200000, total 150000`,
+      catatan: `**Kenapa berhasil:** bagi basis data, mengurangi 100.000 dengan 150.000 adalah hitungan yang sah. Tidak ada langkah yang gagal, jadi tidak ada yang perlu dibatalkan.
+
+**Akibatnya:** dompet 1 menjadi −50.000. Pemiliknya berhasil mengirim uang yang tidak ia punya. Totalnya tetap 150.000, sehingga pemeriksaan jumlah total pun tidak akan menemukannya.
+
+Transaksi menjamin **semua atau tidak sama sekali**. Ia tidak tahu aturan mana yang masuk akal untuk bisnismu. Aturan itu harus kamu tulis sendiri, dengan \`CHECK\` atau dengan syarat di \`WHERE\`.`
+    }
   ]
 });
 
@@ -3585,6 +4510,228 @@ Jalan tengahnya: surat jalan yang berlaku cuma **lima belas menit**, dan kalau h
     'Tunjukkan bahwa token masih sah setelah pengguna keluar, lalu tambahkan daftar cabut dan jelaskan apa yang hilang dari keunggulan token.',
     'Rancang pasangan token akses dan token penyegar: umur masing-masing, di mana disimpan, dan apa yang terjadi saat pengguna keluar.',
     'Untuk proyek web kelompokmu, tentukan apakah sesi atau token yang lebih cocok, dan jelaskan alasannya dengan tabel perbandingan di topik ini.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'HTTP memperlakukan setiap permintaan sebagai permintaan pertama. Apa yang harus dikirim di permintaan kedua?',
+      jawab: `HTTP tidak mengingat apa pun. Setiap permintaan berdiri sendiri, dan peladen tidak tahu bahwa permintaan kedua datang dari orang yang baru saja masuk.
+
+Tanpa sesi atau token, satu-satunya cara membuktikan diri adalah **mengirim kata sandi di setiap permintaan**. Itu buruk karena:
+
+- Peramban harus menyimpan kata sandinya, dan setiap permintaan menjadi kesempatan untuk bocor.
+- Bcrypt sengaja lambat. Menghitungnya di setiap permintaan membuat seluruh aplikasi lambat.
+- Untuk mengeluarkan seseorang, kata sandinya harus diganti.
+
+Sesi atau token adalah **bukti sementara**: kata sandi diperiksa sekali, lalu diganti dengan sesuatu yang acak atau bertanda tangan, punya batas waktu, dan bisa dicabut.`
+    },
+    {
+      petunjuk: 'Urutannya: atur cookie, mulai sesi, periksa sandi, **ganti id sesi**, baru simpan siapa penggunanya.',
+      bahasa: 'php',
+      kode: `<?php
+// sesi.php, dipanggil di awal setiap halaman
+session_set_cookie_params([
+    'lifetime' => 0,              // hilang saat peramban ditutup
+    'path'     => '/',
+    'secure'   => true,           // hanya lewat HTTPS
+    'httponly' => true,           // tidak terbaca JavaScript
+    'samesite' => 'Lax',
+]);
+session_start();
+
+// masuk.php
+require 'sesi.php';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $q = $db->prepare("SELECT id, password FROM users WHERE username = ?");
+    $q->execute([$_POST['username'] ?? '']);
+    $u = $q->fetch(PDO::FETCH_ASSOC);
+    if ($u && password_verify($_POST['password'] ?? '', $u['password'])) {
+        session_regenerate_id(true);             // id lama dibuang
+        $_SESSION['id_pengguna'] = $u['id'];
+        header('Location: beranda.php');
+        exit;
+    }
+    $galat = 'Username atau kata sandi salah.';
+}
+
+// keluar.php
+require 'sesi.php';
+$_SESSION = [];
+setcookie(session_name(), '', ['expires' => 1, 'path' => '/',
+    'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+session_destroy();
+header('Location: masuk.php');
+exit;`,
+      belumDijalankan: true,
+      catatan: `- **\`session_regenerate_id(true)\`** mencegah *session fixation*: penyerang menanam id sesi yang ia ketahui di peramban korban, lalu menunggu korban masuk. Dengan id baru, id yang ia ketahui tidak berlaku lagi.
+- **\`session_destroy()\` saja tidak cukup.** Ia menghapus data di peladen, tetapi \`$_SESSION\` di halaman itu masih terisi dan cookie-nya masih ada di peramban.
+- Di \`http://localhost\`, sebagian peramban tidak mengirim cookie \`secure\`. Kalau tidak bisa masuk saat mencoba, itu penyebab pertama yang perlu diperiksa.
+- Halaman keluar sebaiknya memakai POST dengan token CSRF, supaya situs lain tidak bisa mengeluarkan penggunamu.`
+    },
+    {
+      petunjuk: 'F12, tab Application (Chrome) atau Storage (Firefox), lalu Cookies.',
+      jawab: `1. Buka aplikasimu dan masuk.
+2. Tekan F12, buka **Application → Cookies**, lalu pilih alamat aplikasimu. Cari \`PHPSESSID\` atau \`laravel_session\`.
+3. Periksa kolom **HttpOnly**, **Secure**, dan **SameSite**. HttpOnly harus bertanda centang.
+4. Pindah ke tab **Console**, lalu ketik \`document.cookie\`.
+
+**Yang seharusnya terlihat:** cookie sesinya **tidak ada** di hasil nomor 4, padahal jelas terlihat di nomor 2. Cookie lain tanpa HttpOnly, misalnya \`XSRF-TOKEN\` milik Laravel, tetap muncul.
+
+**Kalau cookie sesinya muncul**, HttpOnly belum aktif. Di PHP biasa, itulah keadaan bawaannya. Perbaiki dengan \`session_set_cookie_params\` seperti nomor 2, lalu hapus cookie lamanya dan masuk lagi.
+
+Cookie-nya tetap ikut di setiap permintaan. Buka tab **Network**, pilih satu permintaan, dan lihat header \`Cookie\`. Yang dilarang hanya pembacaan oleh JavaScript.`
+    },
+    {
+      petunjuk: 'Potong tokennya di titik, ambil bagian pertama, lalu balik base64url-nya.',
+      bahasa: 'php',
+      kode: `<?php
+function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+
+function buatToken(array $isi, string $rahasia): string {
+    $bagian = b64u(json_encode($isi));
+    return $bagian . '.' . b64u(hash_hmac('sha256', $bagian, $rahasia, true));
+}
+$token = buatToken(['pengguna' => 'sari', 'peran' => 'kasir', 'kedaluwarsa' => 1900], 'rahasia-contoh');
+echo "token:\\n  ", substr($token, 0, 50), "...\\n";
+
+// di komputer orang lain, tanpa tahu rahasianya:
+[$bagian] = explode('.', $token);
+echo "isi yang terbaca:\\n  ", base64_decode(strtr($bagian, '-_', '+/')), "\\n";`,
+      keluaran: `token:
+  eyJwZW5nZ3VuYSI6InNhcmkiLCJwZXJhbiI6Imthc2lyIiwia2...
+isi yang terbaca:
+  {"pengguna":"sari","peran":"kasir","kedaluwarsa":1900}`,
+      catatan: `Tidak ada rahasia yang dipakai di bagian kedua. Base64 hanya cara menulis, bukan cara menyembunyikan.
+
+**Yang tidak boleh ada di dalam token:** kata sandi, nomor kartu, NIK, dan keterangan kesehatan. Yang wajar: id pengguna, peran, dan waktu kedaluwarsa.`
+    },
+    {
+      petunjuk: 'Buat isi baru dengan peran admin, lalu tempelkan tanda tangan yang lama.',
+      bahasa: 'php',
+      kode: `<?php
+function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+function tanda(string $bagian, string $rahasia): string { return b64u(hash_hmac('sha256', $bagian, $rahasia, true)); }
+function periksa(string $token, string $rahasia): string {
+    [$bagian, $t] = array_pad(explode('.', $token), 2, '');
+    if (!hash_equals(tanda($bagian, $rahasia), $t)) return 'DITOLAK: tanda tangan tidak cocok';
+    return 'sah, peran = ' . json_decode(base64_decode(strtr($bagian, '-_', '+/')), true)['peran'];
+}
+$rahasia = 'rahasia-contoh';
+$bagian = b64u(json_encode(['pengguna' => 'sari', 'peran' => 'kasir']));
+$asli = $bagian . '.' . tanda($bagian, $rahasia);
+echo "asli                 : ", periksa($asli, $rahasia), "\\n";
+
+$palsu = b64u(json_encode(['pengguna' => 'sari', 'peran' => 'admin']));
+echo "tanda tangan lama    : ", periksa($palsu . '.' . explode('.', $asli)[1], $rahasia), "\\n";
+echo "rahasia tebakan      : ", periksa($palsu . '.' . tanda($palsu, 'rahasia'), $rahasia), "\\n";
+echo "tanpa tanda tangan   : ", periksa($palsu, $rahasia), "\\n";
+echo "kalau rahasianya bocor: ", periksa($palsu . '.' . tanda($palsu, $rahasia), $rahasia), "\\n";`,
+      keluaran: `asli                 : sah, peran = kasir
+tanda tangan lama    : DITOLAK: tanda tangan tidak cocok
+rahasia tebakan      : DITOLAK: tanda tangan tidak cocok
+tanpa tanda tangan   : DITOLAK: tanda tangan tidak cocok
+kalau rahasianya bocor: sah, peran = admin`,
+      catatan: `Peladen menghitung ulang tanda tangan dari isi yang diterimanya. Isi yang berbeda menghasilkan tanda tangan yang berbeda, jadi yang lama tidak cocok lagi.
+
+Baris terakhir adalah peringatannya. Siapa pun yang tahu rahasianya bisa membuat token admin yang sah. Karena itu rahasia disimpan di luar kode, dan segera diganti kalau pernah masuk ke repo.`
+    },
+    {
+      petunjuk: 'Bagian mana dari token yang ikut dihitung dalam tanda tangan?',
+      jawab: `Waktu kedaluwarsa ada **di dalam isi** token, dan tanda tangan dihitung dari seluruh isinya. Mengubah satu angka saja membuat tanda tangannya tidak cocok.
+
+Hasil pemeriksaannya sama dengan nomor 5: **ditolak karena tanda tangan tidak cocok**, sebelum waktunya sempat diperiksa.
+
+**Urutan pemeriksaannya penting:**
+
+1. Periksa tanda tangan.
+2. Baru baca isinya dan periksa waktunya.
+
+Kalau dibalik, peladen membuat keputusan dari isi yang belum terbukti asli.
+
+Kesalahan yang sering terjadi: menaruh waktu kedaluwarsa **di luar** bagian yang ditandatangani, misalnya sebagai cookie terpisah. Itu bisa diubah siapa saja.`
+    },
+    {
+      petunjuk: `Kapan \`===\` berhenti membandingkan? Apa yang bisa dipelajari dari lamanya?`,
+      jawab: `\`===\` boleh berhenti begitu menemukan huruf pertama yang berbeda. Tanda tangan yang awalnya benar butuh waktu **sedikit lebih lama** untuk ditolak daripada yang salah sejak huruf pertama.
+
+Penyerang yang bisa mengukur waktunya dengan teliti menebak satu huruf demi satu huruf: coba semua kemungkinan huruf pertama, ambil yang paling lama, lalu lanjut ke huruf kedua. Ini disebut *timing attack*.
+
+Jumlah tebakannya turun sangat jauh. Untuk 43 huruf dengan 64 kemungkinan, menebak sekaligus butuh 64^43 percobaan. Menebak huruf demi huruf hanya sekitar 43 × 64 = 2.752 langkah, masing-masing dengan banyak pengukuran.
+
+\`hash_equals()\` selalu memeriksa semua huruf, sehingga lamanya tidak bergantung pada berapa huruf yang cocok.
+
+Lewat internet, selisih sekecil itu sangat sulit diukur. Tetapi karena perbaikannya hanya mengganti satu fungsi, tidak ada alasan untuk membiarkannya.`
+    },
+    {
+      petunjuk: 'Kirim token yang sama dua kali: sebelum dan sesudah hash-nya masuk ke daftar cabut.',
+      bahasa: 'php',
+      kode: `<?php
+function b64u(string $s): string { return rtrim(strtr(base64_encode($s), '+/', '-_'), '='); }
+$rahasia = 'rahasia-contoh';
+$bagian = b64u(json_encode(['pengguna' => 'sari', 'kedaluwarsa' => 1900]));
+$token = $bagian . '.' . b64u(hash_hmac('sha256', $bagian, $rahasia, true));
+
+function periksa(string $token, string $rahasia, int $sekarang, array $cabut): string {
+    [$bagian, $t] = explode('.', $token);
+    if (!hash_equals(b64u(hash_hmac('sha256', $bagian, $rahasia, true)), $t)) return 'tanda tangan salah';
+    $isi = json_decode(base64_decode(strtr($bagian, '-_', '+/')), true);
+    if ($isi['kedaluwarsa'] < $sekarang) return 'kedaluwarsa';
+    if (isset($cabut[hash('sha256', $token)])) return 'sudah dicabut';
+    return 'sah';
+}
+$cabut = [];
+echo "sebelum keluar                 : ", periksa($token, $rahasia, 1000, $cabut), "\\n";
+echo "sesudah keluar, tanpa daftar   : ", periksa($token, $rahasia, 1300, $cabut), "\\n";
+$cabut[hash('sha256', $token)] = 1900;                 // simpan sampai kapan
+echo "sesudah keluar, dengan daftar  : ", periksa($token, $rahasia, 1300, $cabut), "\\n";
+$cabut = array_filter($cabut, fn($sampai) => $sampai >= 2000);
+echo "pukul 2000, daftar dibersihkan : ", count($cabut), " isi, token ", periksa($token, $rahasia, 2000, $cabut), "\\n";`,
+      keluaran: `sebelum keluar                 : sah
+sesudah keluar, tanpa daftar   : sah
+sesudah keluar, dengan daftar  : sudah dicabut
+pukul 2000, daftar dibersihkan : 0 isi, token kedaluwarsa`,
+      catatan: `**Yang hilang:** peladen tidak lagi bisa memeriksa token hanya dengan rahasianya. Daftar cabut harus dibaca di **setiap** permintaan, dan kalau ada beberapa peladen, daftarnya harus dipakai bersama. Itu persis pekerjaan yang tadinya ingin dihindari dengan memakai token.
+
+**Yang masih tersisa:** daftarnya jauh lebih kecil daripada daftar sesi. Isinya hanya token yang dicabut sebelum waktunya, dan boleh dihapus setelah tokennya kedaluwarsa.
+
+Yang disimpan adalah **hash** tokennya, bukan tokennya. Kalau daftar itu bocor, tidak ada token yang bisa dipakai orang.`
+    },
+    {
+      petunjuk: 'Yang sering dikirim harus berumur pendek. Yang berumur panjang harus jarang dikirim dan bisa dicabut.',
+      jawab: `| | Token akses | Token penyegar |
+|---|---|---|
+| Umur | 10 menit | 14 hari |
+| Dikirim ke | setiap permintaan | hanya \`POST /segarkan\` |
+| Bentuk | bertanda tangan, tidak dicatat | nilai acak, hash-nya dicatat di basis data |
+| Disimpan di aplikasi web | memori JavaScript | cookie \`HttpOnly; Secure; SameSite=Strict; Path=/segarkan\` |
+| Disimpan di ponsel | memori | Keystore atau Keychain |
+
+**Alurnya:**
+
+1. Masuk berhasil: peladen memberikan keduanya.
+2. Token akses habis: aplikasi mengirim token penyegar dan mendapat token akses baru.
+3. Token penyegar **diganti setiap kali dipakai**. Kalau yang lama dipakai lagi, berarti ada salinannya di tangan orang lain, dan semua token penggunanya dicabut.
+
+**Saat pengguna keluar:** hash token penyegar dihapus dari basis data dan cookie-nya dihapus. Token akses yang masih beredar tetap berlaku, tetapi paling lama 10 menit.
+
+Untuk tindakan yang berbahaya, seperti mengganti kata sandi, mintalah kata sandinya sekali lagi. Jangan mengandalkan token akses saja.`
+    },
+    {
+      petunjuk: 'Berapa peladennya? Siapa pemanggilnya: peramban, atau aplikasi lain?',
+      jawab: `Untuk proyek web kelompok yang dibuka lewat peramban dan berjalan di satu peladen, **sesi lebih cocok**.
+
+| Pertanyaan | Jawaban umum proyek kuliah | Artinya |
+|---|---|---|
+| Berapa peladen? | satu | tidak perlu simpanan sesi bersama |
+| Siapa pemanggilnya? | peramban | cookie sudah ditangani otomatis |
+| Perlu keluar seketika? | ya | sesi cukup dihapus |
+| Perlu mencabut hak pengguna saat itu juga? | ya, misalnya akun dinonaktifkan | sesi membaca data terbaru |
+
+Alasan yang paling jujur: sesi sudah tersedia di PHP dan Laravel, sudah teruji, dan lebih sedikit yang bisa salah.
+
+**Token menjadi pilihan** kalau proyeknya punya aplikasi ponsel yang memanggil API yang sama. Di Laravel, pakai **Sanctum**: halaman webnya tetap memakai sesi, dan aplikasi ponselnya memakai token yang dicatat di basis data sehingga bisa dicabut.
+
+Jangan memilih JWT hanya karena sering disebut di tutorial. Kelebihannya baru terasa saat ada banyak layanan yang harus memeriksa identitas sendiri-sendiri.`
+    }
   ]
 });
 
@@ -4102,6 +5249,191 @@ Filter kategori katalog berjalan di browser lewat atribut \`data-category\`, seh
     'Pindahkan satu kueri yang ada di file Blade ke controller, dan hitung jumlah kueri sebelum dan sesudahnya.',
     'Buat layout dengan @yield(\'content\') dan dua halaman yang memakai @extends, lalu jelaskan apa yang terjadi kalau @section tidak ditulis.',
     'Tambahkan satu rute bernama biasa dengan ->name(), lalu pakai route() dengan nama itu di sebuah tautan.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tambahkan \`--path=products\` supaya rute lain tidak ikut tampil.`,
+      jawab: `| Metode | Alamat | Nama rute | Method controller |
+|---|---|---|---|
+| GET, HEAD | products | products.index | index |
+| POST | products | products.store | store |
+| GET, HEAD | products/create | products.create | create |
+| GET, HEAD | products/{product} | products.show | show |
+| PUT, PATCH | products/{product} | products.update | update |
+| DELETE | products/{product} | products.destroy | destroy |
+| GET, HEAD | products/{product}/edit | products.edit | edit |
+
+Itulah isi keluaran \`php artisan route:list --path=products\` di Laravel 13.14.
+
+- **HEAD:** Laravel otomatis menerimanya di setiap rute GET. HEAD sama dengan GET, tetapi tanpa badan jawaban.
+- **\`products/create\` ada di atas \`products/{product}\`.** Urutan itu penting. Kalau dibalik, kata \`create\` akan dianggap sebagai nomor produk.
+- Kalau jumlahnya kurang dari tujuh, mungkin ada \`->only([...])\` atau \`->except([...])\`. Kalau rutenya tidak muncul sama sekali, jalankan \`php artisan route:clear\`.`
+    },
+    {
+      petunjuk: `Bandingkan nama parameter di \`route:list\` dengan nama variabel di controller.`,
+      jawab: `**Sebelum diperbaiki.** \`Route::resource('produk', …)\` menghasilkan parameter \`{produk}\`, sedangkan controller meminta \`$product\`. Namanya berbeda, sehingga Laravel membuat \`Product\` yang kosong.
+
+Yang terlihat bergantung pada isi formnya:
+
+- Kalau \`action\`-nya memakai \`route('…update', $product)\`, halamannya **galat 500**: \`Missing required parameter for [Route: products.update] [URI: products/{product}] [Missing parameter: product]\`.
+- Kalau \`action\`-nya ditulis tangan, form tampil dengan isian **kosong**, tanpa pesan apa pun. Ini yang lebih sulit ditemukan.
+
+**Perbaikannya:**`,
+      bahasa: 'php',
+      kode: `<?php
+Route::resource('produk', ProductController::class)
+    ->parameters(['produk' => 'product']);`,
+      belumDijalankan: true,
+      catatan: `Sekarang \`route:list\` menampilkan \`produk/{product}/edit\`, dan produknya terisi.
+
+Nama rutenya tetap \`produk.edit\`, bukan \`products.edit\`. Sesuaikan semua \`route()\` di Blade.`
+    },
+    {
+      petunjuk: 'Controller-mu belum sempat berjalan. Siapa yang mencari produknya?',
+      jawab: `Hasilnya **404 Not Found**.
+
+Yang menghasilkannya adalah **route model binding**, yaitu middleware \`SubstituteBindings\`, **sebelum** controller dijalankan. Urutannya:
+
+1. Router menemukan rutenya. \`/products/99/edit\` cocok dengan \`products/{product}/edit\`.
+2. \`SubstituteBindings\` mencari produk nomor 99, dan tidak menemukannya.
+3. Laravel melempar \`ModelNotFoundException\`.
+4. Penangan galat mengubahnya menjadi 404.
+
+**Buktinya:** taruh \`dd('sampai sini')\` di baris pertama method \`edit\`. Untuk id 99, tulisan itu tidak pernah muncul.
+
+Ini berbeda dari 404 karena alamatnya salah, misalnya \`/prodcts/1/edit\`. Yang itu berhenti di langkah 1.`
+    },
+    {
+      petunjuk: `Tanpa kolom \`_method\`, metode apa yang sampai ke router?`,
+      jawab: `Hasilnya **405 Method Not Allowed**. Dengan \`APP_DEBUG=true\`, pesannya menyebutkan bahwa metode POST tidak didukung untuk rute \`products/1\`, beserta daftar metode yang didukung: GET, HEAD, PUT, PATCH, DELETE.
+
+**Kenapa:** form HTML hanya bisa mengirim GET dan POST. \`@method('PUT')\` menambahkan kolom tersembunyi \`_method\`, dan dari situlah Laravel tahu bahwa ini sebenarnya PUT. Tanpanya, yang sampai adalah \`POST /products/1\`, dan tidak ada rute seperti itu.
+
+Pesannya menunjuk ke rute, padahal rutenya sudah benar. Yang salah **formnya**.`
+    },
+    {
+      petunjuk: 'Pemeriksaannya terjadi di middleware, sebelum controller.',
+      jawab: `Halamannya menampilkan **419 Page Expired**.
+
+**Kenapa 419:** middleware pemeriksa CSRF berjalan di setiap POST, PUT, PATCH, dan DELETE. Ia mencari \`_token\` di kiriman dan mencocokkannya dengan token di sesi. Karena tidak ada, permintaannya ditolak sebelum validasi dan controller dijalankan.
+
+419 bukan kode resmi HTTP. Laravel memakainya dengan pesan "Page Expired" karena penyebab yang paling sering adalah **halaman yang dibiarkan terbuka terlalu lama**: sesinya habis, dan token di formnya tidak berlaku lagi.
+
+**Penyebab 419 lain yang sering ditemui:**
+
+- Kolom \`_token\` ada, tetapi cookie sesinya tidak tersimpan. Misalnya karena \`SESSION_SECURE_COOKIE=true\` di alamat \`http://\`.
+- Permintaan dari \`fetch()\` tanpa header \`X-CSRF-TOKEN\`.
+
+Jangan memperbaikinya dengan mengecualikan rutenya dari pemeriksaan CSRF.`
+    },
+    {
+      petunjuk: 'Nama berkasnya berupa kode acak. Cari berdasarkan isinya, bukan namanya.',
+      jawab: `Nama berkasnya seperti \`05da9f25df0c0a9df77262790b3d8a1a.php\`. Baris terakhir setiap berkas menyebutkan templat asalnya, di dalam komentar \`PATH … ENDPATH\`.
+
+**Templatnya:**
+
+\`<input name="name" value="{{ old('name', $product->name) }}">\`
+
+**Hasil kompilasinya:**
+
+\`<input name="name" value="<?php echo e(old('name', $product->name)); ?>">\`
+
+**Yang bisa dipelajari:**
+
+- \`{{ }}\` menjadi \`e(...)\`, dan di situlah pengamanan XSS-nya terjadi.
+- \`@csrf\` menjadi \`csrf_field()\`, dan \`@method('PUT')\` menjadi \`method_field('PUT')\`.
+- Setelah dikompilasi, yang dijalankan adalah PHP biasa. Blade hampir tidak menambah waktu.
+
+Isinya aman dihapus dengan \`php artisan view:clear\`. Laravel akan membuatnya lagi. Jangan menyunting berkas di sana, karena perubahannya akan tertimpa.`
+    },
+    {
+      petunjuk: `Buat produk bernama \`Kopi "Gayo" 250g\`, buka halaman edit, lalu lihat dengan Ctrl+U.`,
+      jawab: `Di kode sumbernya tertulis:
+
+\`<input name="name" value="Kopi &quot;Gayo&quot; 250g">\`
+
+Di kotak isiannya tampil seperti biasa: \`Kopi "Gayo" 250g\`. Peramban mengubah \`&quot;\` kembali menjadi tanda kutip.
+
+**Tanpa pengamanan**, dengan \`{!! $product->name !!}\`, kodenya menjadi \`value="Kopi "Gayo" 250g"\`. Peramban menganggap nilainya selesai di tanda kutip kedua, sehingga kotaknya hanya berisi \`Kopi \`. Kalau formnya disimpan, nama produknya **ikut rusak**.
+
+Nama seperti \`" onfocus="alert(1)\` bahkan bisa menambahkan atribut baru dan menjalankan skrip. Jadi \`{{ }}\` bukan hanya untuk teks di antara tag, tetapi juga untuk nilai atribut.
+
+Tanda kutipnya harus tetap ditulis di templat. \`value={{ $nama }}\` tanpa kutip masih bisa dibobol dengan spasi.`
+    },
+    {
+      petunjuk: `Pakai \`DB::enableQueryLog()\` lalu \`count(DB::getQueryLog())\`, atau Laravel Debugbar.`,
+      jawab: `**Sebelum**, di Blade:
+
+\`@foreach (App\\Models\\Category::all() as $k)\`
+
+dan di dalam perulangan produknya, \`{{ $p->category->name }}\`.
+
+**Sesudah**, di controller:`,
+      bahasa: 'php',
+      kode: `<?php
+public function index()
+{
+    return view('products.index', [
+        'products'   => Product::with('category')->paginate(10),
+        'categories' => Category::orderBy('name')->get(),
+    ]);
+}`,
+      belumDijalankan: true,
+      catatan: `Untuk halaman dengan 10 produk:
+
+| | Sebelum | Sesudah |
+|---|---|---|
+| menghitung total untuk paginasi | 1 | 1 |
+| mengambil produk | 1 | 1 |
+| kategori untuk pilihan | 1 | 1 |
+| kategori tiap produk | **10** | **1** |
+| Jumlah | 13 | 4 |
+
+Memindahkan kuerinya **saja** tidak mengurangi jumlahnya. Yang menguranginya adalah \`with('category')\`. Tetapi setelah kuerinya terkumpul di satu tempat, N+1 seperti ini jauh lebih mudah terlihat.
+
+Supaya tidak terulang, tambahkan \`Model::preventLazyLoading(! app()->isProduction())\` di \`AppServiceProvider\`. Laravel akan melempar galat setiap kali ada relasi yang diambil satu per satu.`
+    },
+    {
+      petunjuk: `Buat halaman kedua yang isinya langsung ditulis, tanpa \`@section\`.`,
+      jawab: `**\`layout.blade.php\`:**
+
+\`<title>@yield('judul', 'Toko')</title>\` lalu \`<main>@yield('content')</main>\`
+
+**\`satu.blade.php\`:** \`@extends('layout')\`, \`@section('judul', 'Produk')\`, lalu isinya di antara \`@section('content')\` dan \`@endsection\`.
+
+**\`dua.blade.php\`:** \`@extends('layout')\`, lalu langsung \`<p>Ditulis di luar section</p>\`.
+
+**Hasil halaman kedua:**`,
+      bahasa: 'html',
+      kode: `<p>Ditulis di luar section</p>
+
+<title>Toko</title>
+<main></main>`,
+      catatan: `Tidak ada galat. Yang terjadi:
+
+- \`<main>\` **kosong**, karena tidak ada yang mengisi \`content\`.
+- Tulisannya muncul **di atas** seluruh layout, bahkan sebelum \`<title>\`. Layout baru dirender setelah isi halamannya selesai.
+- Judulnya memakai nilai bawaan "Toko" dari \`@yield('judul', 'Toko')\`.
+
+Kalau ada teks yang muncul di pojok paling atas halaman, periksa apakah ia tertulis di luar \`@section\`.`
+    },
+    {
+      petunjuk: `\`->name('tentang')\` di rute, \`route('tentang')\` di Blade.`,
+      bahasa: 'php',
+      kode: `<?php
+// routes/web.php
+Route::get('/tentang-kami', fn () => view('tentang'))->name('tentang');`,
+      belumDijalankan: true,
+      catatan: `Di Blade: \`<a href="{{ route('tentang') }}">Tentang</a>\`
+
+Hasilnya: \`<a href="http://localhost/tentang-kami">Tentang</a>\`
+
+**Gunanya:** kalau alamatnya diganti menjadi \`/profil\`, hanya satu baris di \`routes/web.php\` yang berubah. Semua tautan ikut benar dengan sendirinya.
+
+- Salah ketik nama langsung ketahuan: \`Route [tentag] not defined\`. Kalau alamatnya ditulis tangan, salah ketik baru ketahuan saat tautannya diklik.
+- Untuk rute dengan parameter: \`route('products.edit', $product)\`.
+- Untuk menandai menu yang sedang aktif: \`request()->routeIs('tentang')\`.`
+    }
   ]
 });
 
@@ -4684,5 +6016,218 @@ Soft delete menambahkan syarat \`deleted_at is null\` ke setiap kueri model. Pad
     'Hapus satu produk dengan soft delete, lalu bandingkan hasil Product::count() dengan DB::table(\'products\')->count().',
     'Buat tabel pengguna dengan email unik dan soft delete, hapus satu pengguna, lalu coba daftarkan email yang sama.',
     'Tampilkan penomoran baris di halaman 2 paginasi dengan firstItem(), lalu jelaskan kenapa $loop->iteration saja tidak cukup.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Buka tabel \`migrations\`. Perhatikan kolom \`batch\`.`,
+      jawab: `| Langkah | Isi tabel \`migrations\` |
+|---|---|
+| \`migrate\` pertama | batch 1: create_products_table |
+| \`make:migration add_soft_deletes_to_products\` | **tidak berubah**, berkasnya baru dibuat |
+| \`migrate\` lagi | batch 1: create_products_table, batch 2: add_soft_deletes_to_products |
+| \`migrate\` sekali lagi | tidak berubah, pesannya \`Nothing to migrate\` |
+
+Di proyek Laravel baru, batch 1 juga berisi tabel bawaan seperti \`users\`, \`cache\`, dan \`jobs\`.
+
+**Yang perlu diperhatikan:**
+
+- Yang dicatat hanya **nama berkasnya**, bukan isinya. Mengubah isi berkas yang sudah tercatat tidak berpengaruh apa-apa.
+- \`migrate:rollback\` membatalkan **satu batch**, bukan satu berkas. Kalau lima berkas dijalankan sekaligus, kelimanya dibatalkan bersama.
+- \`php artisan migrate:status\` menampilkan semua ini tanpa membuka basis data.`
+    },
+    {
+      petunjuk: `\`rollback\` hanya menjalankan \`down()\`. Kalau \`down()\` kosong, apa yang dihapus? Apa yang dicatat?`,
+      jawab: `**Langkah 1, \`migrate:rollback\`:** berhasil tanpa pesan galat. Catatan batch 2 dihapus dari tabel \`migrations\`. Tetapi kolom \`deleted_at\` **masih ada**, karena \`down()\` tidak melakukan apa-apa.
+
+**Langkah 2, \`migrate\`:** gagal. Di SQLite pesannya \`duplicate column name: deleted_at\`. Di MySQL: \`Duplicate column name 'deleted_at'\`.
+
+**Kenapa:** Laravel percaya pada catatannya. Menurut catatan, berkas itu belum dijalankan, sehingga \`up()\` dijalankan lagi dan mencoba menambah kolom yang sudah ada.
+
+**Memperbaikinya:** isi \`down()\` dengan \`$table->dropSoftDeletes()\`, hapus kolomnya sekali secara manual, lalu jalankan \`migrate\` lagi.
+
+Rollback yang terlihat berhasil bukan bukti bahwa \`down()\`-nya benar. Uji setiap migration baru dengan urutan **migrate, rollback, migrate**. Kalau yang ketiga berhasil, pasangannya sudah benar.`
+    },
+    {
+      petunjuk: `Kirim \`is_featured=1\` dari form, lalu baca nilainya di basis data.`,
+      bahasa: 'php',
+      kode: `<?php
+// migration
+Schema::table('products', function (Blueprint $table) {
+    $table->boolean('is_featured')->default(false);
+});
+
+// percobaan, misalnya di php artisan tinker
+$p = Product::create(['name' => 'Kopi', 'price' => 9000, 'stock' => 3, 'is_featured' => 1]);
+$p->fresh()->is_featured;      // 0`,
+      belumDijalankan: true,
+      catatan: `Nilainya tetap **0**. Kolomnya ada, nilainya dikirim, tetapi Eloquent membuangnya karena tidak terdaftar di \`$fillable\`.
+
+**Dari form:** buka DevTools, tambahkan \`<input name="is_featured" value="1">\` ke dalam form, lalu kirim. Hasilnya sama.
+
+\`->fresh()\` penting di sini. Ia membaca ulang dari basis data, sehingga yang terlihat adalah nilai yang benar-benar tersimpan.
+
+**Cara mengubahnya yang benar:** lewat kode yang memeriksa hak pengguna dulu, lalu \`$product->is_featured = true; $product->save();\`. Mengisi properti langsung tidak dibatasi \`$fillable\`.
+
+Perlindungan ini hilang kalau kamu memakai \`$guarded = []\` lalu \`Product::create($request->all())\`.`
+    },
+    {
+      petunjuk: `Taruh di \`boot()\` milik \`AppServiceProvider\`, dan hanya untuk lingkungan pengembangan.`,
+      bahasa: 'php',
+      kode: `<?php
+// app/Providers/AppServiceProvider.php
+public function boot(): void
+{
+    Model::preventSilentlyDiscardingAttributes(! app()->isProduction());
+}`,
+      belumDijalankan: true,
+      catatan: `Mengirim form dengan kolom titipan sekarang menghasilkan galat 500:
+
+\`Illuminate\\Database\\Eloquent\\MassAssignmentException: Add fillable property [is_featured] to allow mass assignment on [App\\Models\\Product].\`
+
+Ini hanya terjadi kalau controller meneruskan **semua** kiriman, misalnya \`Product::create($request->all())\`. Dengan \`validated()\`, kolom titipannya sudah terbuang sebelum sampai ke model.
+
+**Gunanya:** tanpa ini, lupa mendaftarkan kolom di \`$fillable\` membuat datanya hilang tanpa pesan. Kamu bisa menghabiskan satu jam mencari kenapa deskripsi produk selalu kosong.
+
+**Hati-hati dengan sarannya.** Pesannya menyuruh menambahkan kolom ke \`$fillable\`. Itu benar untuk \`description\`, tetapi **salah** untuk \`is_admin\` atau \`role\`. Untuk kolom seperti itu, buang dari kirimannya dengan \`validate()\`.`
+    },
+    {
+      petunjuk: 'Isian form sampai sebagai teks. "50" itu berapa **huruf**?',
+      jawab: `| Masukan | \`between:1,10\` saja | \`integer\` dan \`between:1,10\` |
+|---|---|---|
+| \`'50'\` | **LOLOS** | The stock field must be between 1 and 10. |
+| \`'5'\` | LOLOS | LOLOS |
+| \`'abc'\` | **LOLOS** | The stock field must be an integer. |
+
+Tanpa \`integer\`, yang diukur adalah **panjang teksnya**. \`'50'\` punya 2 huruf, dan 2 ada di antara 1 dan 10. \`'abc'\` lolos dengan alasan yang sama.
+
+Pengujian dengan masukan \`5\` tidak akan pernah menemukan kesalahan ini, karena \`5\` lolos di kedua aturan. Selalu uji nilai yang **seharusnya ditolak**.`
+    },
+    {
+      petunjuk: `\`php artisan make:request StoreProductRequest\`. Aturannya pindah ke \`rules()\`.`,
+      bahasa: 'php',
+      kode: `<?php
+// app/Http/Requests/StoreProductRequest.php
+class StoreProductRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;               // berkas buatan artisan berisi false: semua ditolak dengan 403
+    }
+
+    public function rules(): array
+    {
+        return [
+            'name'  => ['required', 'min:3', 'max:255'],
+            'price' => ['required', 'numeric', 'min:0'],
+            'stock' => ['required', 'integer', 'min:0'],
+        ];
+    }
+}
+
+// app/Http/Controllers/ProductController.php
+public function store(StoreProductRequest $request)
+{
+    Product::create($request->validated());
+
+    return redirect()->route('products.index')->with('success', 'Produk ditambahkan.');
+}`,
+      belumDijalankan: true,
+      catatan: `Validasinya berjalan **sebelum** baris pertama \`store()\`. Kalau gagal, controller tidak dijalankan sama sekali.
+
+- **\`validated()\`** hanya berisi kolom yang punya aturan. Kolom titipan ikut terbuang di sini, selain di \`$fillable\`.
+- **Lupa mengubah \`authorize()\`** adalah kesalahan yang paling sering. Gejalanya 403, padahal pengguna sudah masuk.
+- Tipe parameternya harus \`StoreProductRequest\`. Dengan \`Request\` biasa, \`validated()\` tidak ada.`
+    },
+    {
+      petunjuk: `Yang membedakan hanya header \`Accept: application/json\`.`,
+      bahasa: 'js',
+      kode: `const token = 'isi dari meta csrf-token';
+const permintaan = {
+  method: 'POST',
+  headers: { 'Accept': 'application/json', 'Content-Type': 'application/json', 'X-CSRF-TOKEN': token },
+  body: JSON.stringify({ name: 'Ko', stock: '2.5' }),
+};
+// const jawaban = await fetch('/products', permintaan);
+
+// Isi jawaban 422 yang dikembalikan Laravel:
+const isi = JSON.parse('{"message":"The name field must be at least 3 characters. (and 1 more error)",' +
+  '"errors":{"name":["The name field must be at least 3 characters."],"stock":["The stock field must be an integer."]}}');
+for (const [kolom, pesan] of Object.entries(isi.errors)) {
+  console.log(\`\${kolom}: \${pesan[0]}\`);
+}`,
+      keluaran: `name: The name field must be at least 3 characters.
+stock: The stock field must be an integer.`,
+      catatan: `| | Form biasa | Minta JSON |
+|---|---|---|
+| Kode | **302** ke halaman form | **422** |
+| Pesan galat | disimpan di sesi, dibaca lewat \`$errors\` | ada di badan jawabannya |
+| Isian lama | disimpan di sesi, dibaca lewat \`old()\` | tidak perlu, halamannya tidak dimuat ulang |
+
+Aturan di controller-nya **sama persis**. Laravel memilih bentuk jawabannya dari header \`Accept\`.
+
+Tanpa header itu, \`fetch\` mengikuti pengalihan 302 dan menerima **HTML** halaman form dengan kode 200. Kodemu akan mengira penyimpanannya berhasil.`
+    },
+    {
+      petunjuk: 'Yang satu lewat Eloquent, yang satu langsung ke tabel.',
+      jawab: `Dengan 23 produk dan satu dihapus:
+
+| Cara | Hasil |
+|---|---|
+| \`Product::count()\` | **22** |
+| \`DB::table('products')->count()\` | **23** |
+| \`Product::withTrashed()->count()\` | 23 |
+| \`Product::onlyTrashed()->count()\` | 1 |
+
+Barisnya masih ada, dengan \`deleted_at\` terisi. Eloquent menambahkan syarat \`deleted_at is null\` di setiap kueri model itu. \`DB::table()\` tidak tahu apa-apa tentang aturan model.
+
+**Di mana ini menjebak:** laporan penjualan atau ekspor data yang ditulis dengan \`DB::table()\` akan ikut menghitung produk yang sudah dihapus. Tambahkan \`->whereNull('deleted_at')\`.`
+    },
+    {
+      petunjuk: 'Menurut Eloquent, email itu tidak ada. Menurut indeks unik di tabel?',
+      jawab: `Setelah penggunanya dihapus, \`Pengguna::where('email', …)->count()\` menghasilkan **0**. Tetapi mendaftarkan email yang sama gagal, dan bentuk gagalnya bergantung pada validasinya:
+
+| Validasi | Hasil |
+|---|---|
+| \`unique:pengguna,email\` | ditolak dengan sopan: \`The email has already been taken.\` |
+| \`Rule::unique('pengguna', 'email')->withoutTrashed()\` | validasinya lolos, lalu **galat 500** \`UniqueConstraintViolationException\` |
+| tanpa aturan unik | galat 500 yang sama |
+
+Barisnya masih ada di tabel, dan indeks unik tidak mengenal \`deleted_at\`.
+
+Pengguna akan bingung: menurut layar akunnya sudah dihapus, tetapi emailnya "sudah dipakai".
+
+**Pilihan penyelesaiannya:**
+
+- **Pulihkan akun lamanya:** \`Pengguna::withTrashed()->where('email', $email)->first()?->restore()\`. Cocok kalau datanya memang ingin dilanjutkan.
+- **Ubah emailnya saat dihapus**, misalnya menjadi \`terhapus-15-a@contoh.id\`. Email aslinya bebas dipakai lagi.
+- **Hapus sungguhan** dengan \`forceDelete()\` kalau memang tidak perlu disimpan.
+
+Menghapus indeks uniknya bukan penyelesaian. Dua akun aktif dengan email yang sama jauh lebih merepotkan.`
+    },
+    {
+      petunjuk: `\`$loop->iteration\` mulai dari 1 di setiap halaman. Dari berapa \`firstItem()\` mulai?`,
+      bahasa: 'php',
+      kode: `<?php
+$total = 22;
+$per = 10;
+foreach ([1, 2, 3] as $hal) {
+    $firstItem = ($hal - 1) * $per + 1;
+    $lastItem = min($hal * $per, $total);
+    $banyak = $lastItem - $firstItem + 1;
+    echo "halaman $hal  \\$loop->iteration: 1 sampai $banyak   nomor yang benar: $firstItem sampai ", $firstItem + $banyak - 1, "\\n";
+}`,
+      keluaran: `halaman 1  $loop->iteration: 1 sampai 10   nomor yang benar: 1 sampai 10
+halaman 2  $loop->iteration: 1 sampai 10   nomor yang benar: 11 sampai 20
+halaman 3  $loop->iteration: 1 sampai 2   nomor yang benar: 21 sampai 22`,
+      catatan: `Di Blade:
+
+\`{{ $products->firstItem() + $loop->index }}\`
+
+\`$loop->index\` mulai dari 0, sehingga baris pertama halaman 2 bernomor 11 + 0 = **11**. Kalau memakai \`$loop->iteration\`, kurangi satu.
+
+\`$loop\` hanya tahu perulangan yang sedang berjalan. Ia tidak tahu ada halaman lain, jadi di setiap halaman nomornya kembali ke 1.
+
+Kalau hasilnya kosong, \`firstItem()\` mengembalikan \`null\`. Pakai \`@forelse\` supaya baris nomornya tidak ditampilkan.`
+    }
   ]
 });
