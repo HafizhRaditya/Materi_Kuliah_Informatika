@@ -448,6 +448,124 @@ Terakhir, **session**: pelayan restoran punya ingatan seburuk ikan. Setiap kali 
     'Tuliskan kueri PHP yang mencari produk berdasarkan masukan pengguna, sekali dengan penyambungan mentah dan sekali dengan prepared statement. Tunjukkan masukan yang membobol versi pertama.',
     'Jelaskan kenapa HTTP disebut tidak punya ingatan, dan bagaimana session menambalnya. Sebutkan apa yang disimpan di server dan apa yang disimpan di peramban.',
     'Jelaskan perbedaan hasil "5" + "3" dan "5" . "3" di PHP, lalu jelaskan kenapa kebiasaan dari JavaScript sering menyebabkan bug di sini.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanyakan: kodenya dijalankan di komputer siapa, dan siapa yang bisa membacanya?',
+      jawab: `| | Sisi klien | Sisi server |
+|---|---|---|
+| Berjalan di | peramban pengguna | komputer server |
+| Contoh | JavaScript | PHP |
+| Bisa dibaca pengguna | **ya**, seluruhnya | tidak, hanya hasilnya |
+| Bisa diubah pengguna | ya | tidak |
+
+**Kata sandi basis data** boleh ada di PHP karena yang dikirim ke peramban hanya HTML hasilnya. Kode PHP-nya sendiri tetap di server.
+
+Di JavaScript, seluruh berkasnya diunduh ke komputer pengguna. Siapa pun bisa membukanya lewat alat pengembang dan membaca sandinya.
+
+Lebih baik lagi kalau sandinya disimpan di berkas pengaturan seperti \`.env\`, bukan langsung di dalam kode PHP, supaya tidak ikut masuk Git.`
+    },
+    {
+      petunjuk: `Setiap data dari pengguna harus melewati \`htmlspecialchars\` sebelum dicetak ke halaman.`,
+      bahasa: 'php',
+      kode: `<?php
+function sapa(array $get): string {
+    $nama = trim($get['nama'] ?? '');
+    if ($nama === '') $nama = 'tamu';
+    return '<p>Halo, ' . htmlspecialchars($nama, ENT_QUOTES, 'UTF-8') . '</p>';
+}
+
+// di halaman sungguhan: echo sapa($_GET);
+echo sapa(['nama' => 'Rina']), "\\n";
+echo sapa([]), "\\n";
+echo sapa(['nama' => '<script>alert(1)</script>']), "\\n";`,
+      keluaran: `<p>Halo, Rina</p>
+<p>Halo, tamu</p>
+<p>Halo, &lt;script&gt;alert(1)&lt;/script&gt;</p>`,
+      catatan: `Tanpa \`htmlspecialchars\`, baris ketiga menjadi tag \`<script>\` sungguhan, dan peramban **menjalankannya**.
+
+Penyerang cukup mengirim tautan berisi \`?nama=<script>...\` kepada korban. Kodenya berjalan di halamanmu, sehingga bisa mengambil sesi korban. Serangan ini bernama **XSS**.`
+    },
+    {
+      petunjuk: 'Apakah permintaan itu mengubah sesuatu? Dan siapa saja yang bisa membuka tautan tanpa bertanya?',
+      jawab: `- **GET** untuk **mengambil**: pencarian, membuka halaman, menyaring daftar. Datanya ada di alamat, sehingga bisa disimpan dan dibagikan.
+- **POST** untuk **mengubah**: mendaftar, menyimpan, menghapus, dan masuk.
+
+**Bahaya tautan \`hapus.php?id=5\`:**
+
+- **Mesin pencari atau pemuat awal** mengikuti semua tautan di halaman, dan semua data ikut terhapus.
+- **Orang lain** bisa menaruh \`<img src="https://situsmu/hapus.php?id=5">\` di halamannya. Begitu kamu membukanya saat masih masuk, permintaannya terkirim dengan sesimu. Ini **CSRF**.
+- Menekan tombol kembali atau membuka riwayat bisa mengulang penghapusannya.
+
+POST saja belum cukup untuk mencegah CSRF. Tambahkan token rahasia di formulirnya.`
+    },
+    {
+      petunjuk: 'Bandingkan apa yang diterima basis data: satu teks gabungan, atau perintah dan datanya terpisah?',
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+$db->exec("CREATE TABLE produk (nama TEXT, harga INT, tampil INT);
+           INSERT INTO produk VALUES ('Buku tulis', 5000, 1), ('Pulpen', 3000, 1), ('Barang rahasia', 1, 0)");
+
+function mentah(PDO $db, string $cari): array {                      // JANGAN ditiru
+    return $db->query("SELECT nama FROM produk WHERE tampil = 1 AND nama LIKE '%$cari%'")->fetchAll(PDO::FETCH_COLUMN);
+}
+function aman(PDO $db, string $cari): array {
+    $q = $db->prepare('SELECT nama FROM produk WHERE tampil = 1 AND nama LIKE ?');
+    $q->execute(["%$cari%"]);
+    return $q->fetchAll(PDO::FETCH_COLUMN);
+}
+
+foreach (['Buku', "x' OR '1' LIKE '1"] as $cari) {
+    echo "cari: $cari\\n  mentah: ", json_encode(mentah($db, $cari)), "\\n  aman  : ", json_encode(aman($db, $cari)), "\\n";
+}`,
+      keluaran: `cari: Buku
+  mentah: ["Buku tulis"]
+  aman  : ["Buku tulis"]
+cari: x' OR '1' LIKE '1
+  mentah: ["Buku tulis","Pulpen","Barang rahasia"]
+  aman  : []`,
+      catatan: `Pada versi mentah, tanda kutip dari pengguna **menutup** teksnya, dan sisanya dibaca sebagai perintah. Syaratnya menjadi selalu benar, sehingga barang yang disembunyikan ikut keluar.
+
+Pada *prepared statement*, perintahnya dikirim lebih dulu. Isian pengguna menyusul sebagai **data**, sehingga tidak pernah dibaca sebagai perintah, apa pun isinya.`
+    },
+    {
+      petunjuk: 'Setiap permintaan datang seperti dari orang asing. Apa yang membuat server mengenalinya lagi?',
+      jawab: `**HTTP tidak punya ingatan** karena setiap permintaan berdiri sendiri. Server menjawab, lalu melupakannya. Permintaan berikutnya dari orang yang sama terlihat seperti orang baru.
+
+**Session** menambalnya dengan nomor pengenal:
+
+1. Saat pertama datang, server membuat nomor acak dan mengirimkannya sebagai cookie.
+2. Peramban mengirim cookie itu pada setiap permintaan.
+3. Server mencari data yang tersimpan untuk nomor itu.
+
+| Di server | Di peramban |
+|---|---|
+| isi sesinya: id pengguna, peran, keranjang | hanya nomor pengenalnya, misalnya \`PHPSESSID\` |
+
+Ini mirip penitipan tas: tasnya disimpan petugas, dan kamu hanya memegang nomor. Kalau nomornya dicuri, orang lain bisa mengambil tasmu. Karena itu cookie sesi diberi tanda \`HttpOnly\` dan \`Secure\`.`
+    },
+    {
+      petunjuk: 'Di PHP, titik untuk menyambung dan plus hanya untuk angka.',
+      bahasa: 'php',
+      kode: `<?php
+var_dump("5" + "3", "5" . "3");
+try {
+    var_dump("Halo " + "Rina");
+} catch (TypeError $e) {
+    echo get_class($e), ": ", $e->getMessage(), "\\n";
+}`,
+      keluaran: `int(8)
+string(2) "53"
+TypeError: Unsupported operand types: string + string`,
+      catatan: `- \`"5" + "3"\`: PHP mengubah keduanya menjadi angka, hasilnya **8**.
+- \`"5" . "3"\`: disambung sebagai teks, hasilnya **"53"**.
+
+Di JavaScript, \`"5" + "3"\` menghasilkan \`"53"\`. Orang yang terbiasa dengan itu menulis \`"Halo " + $nama\` di PHP dan mendapat galat.
+
+Yang lebih berbahaya kalau kedua isinya kebetulan angka, misalnya kode pos \`"53" + "122"\`. Tidak ada galat, dan hasilnya 175.`
+    }
   ]
 });
 
@@ -844,6 +962,132 @@ Dan **tanda pembagian yang dilanggar**:
     'Jelaskan apa itu fat controller, kenapa ia bermasalah, dan ke mana logikanya seharusnya dipindahkan.',
     'Jelaskan bagaimana satu Model bisa melayani halaman web dan aplikasi ponsel sekaligus. Tuliskan dua method Controller yang membuktikannya.',
     'Kaitkan pemisahan MVC dengan pemisahan HTML, CSS, dan JavaScript di Web Desain. Prinsip apa yang sama di antara keduanya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Model mengurus data, View mengurus tampilan. Siapa yang menghubungkan keduanya?',
+      jawab: `| Bagian | Tanggung jawab |
+|---|---|
+| **Model** | mengambil dan menyimpan data, menegakkan aturan datanya |
+| **View** | menyusun tampilan dari data yang sudah jadi |
+| **Controller** | menerima permintaan, meminta data ke Model, memilih View |
+
+**Yang tidak boleh bicara langsung: Model dan View.**
+
+- Model yang mencetak HTML tidak bisa dipakai untuk API.
+- View yang menjalankan kueri membuat perancang tampilan bisa merusak data, dan kuerinya tersebar di mana-mana.`
+    },
+    {
+      petunjuk: 'Router lebih dulu. HTML dibuat paling akhir.',
+      jawab: `1. **Peramban** meminta \`/produk/5\`.
+2. **Router** mencocokkan alamatnya dengan \`Produk::tampil(5)\`.
+3. **Controller** memeriksa isiannya, lalu meminta produk nomor 5.
+4. **Model** menjalankan kueri ke basis data dan mengembalikan datanya.
+5. **Controller** memutuskan: kalau datanya tidak ada, jawab 404. Kalau ada, serahkan ke View.
+6. **View** menyusun HTML dari data itu.
+7. **Controller** mengirim HTML ke peramban.
+
+Basis data hanya disentuh di langkah 4, dan HTML hanya dibuat di langkah 6. Kalau ada yang salah di halaman, urutan ini juga urutan mencarinya.`
+    },
+    {
+      petunjuk: 'Kueri pindah ke Model, HTML pindah ke View, sisanya di Controller.',
+      jawab: `Contoh berkas awalnya: satu halaman yang membuka basis data, menjalankan \`SELECT\`, lalu mencetak \`<li>\` di dalam perulangan. Setelah dipecah:`,
+      bahasa: 'php',
+      kode: `<?php
+class ProdukModel {
+    public function __construct(private PDO $db) {}
+    public function tersedia(): array {
+        return $this->db->query('SELECT nama, harga FROM produk WHERE stok > 0 ORDER BY nama')->fetchAll(PDO::FETCH_ASSOC);
+    }
+}
+
+function lihatDaftar(array $produk): string {                       // View
+    $baris = array_map(fn($p) => '  <li>' . htmlspecialchars($p['nama']) . ', Rp ' . number_format($p['harga'], 0, ',', '.') . '</li>', $produk);
+    return "<ul>\\n" . implode("\\n", $baris) . "\\n</ul>";
+}
+
+class ProdukController {
+    public function __construct(private ProdukModel $model) {}
+    public function index(): string {
+        return lihatDaftar($this->model->tersedia());
+    }
+}
+
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE produk (nama TEXT, harga INT, stok INT); INSERT INTO produk VALUES ('Pulpen', 3000, 12), ('Buku <A5>', 5000, 4), ('Tas', 90000, 0)");
+echo (new ProdukController(new ProdukModel($db)))->index(), "\\n";`,
+      keluaran: `<ul>
+  <li>Buku &lt;A5&gt;, Rp 5.000</li>
+  <li>Pulpen, Rp 3.000</li>
+</ul>`,
+      catatan: `**Yang jadi lebih mudah:**
+
+- mengganti \`<ul>\` menjadi tabel tanpa menyentuh kueri
+- memakai \`tersedia()\` di halaman lain
+- menguji Model tanpa membuka peramban, seperti pada kode ini dengan basis data di memori`
+    },
+    {
+      petunjuk: 'Kalau Controller-mu panjangnya 300 baris, apa saja yang seharusnya bukan miliknya?',
+      jawab: `**Fat controller** adalah Controller yang mengerjakan semuanya: memeriksa isian, menghitung diskon, menjalankan kueri, dan mengirim email.
+
+**Masalahnya:**
+
+- Logikanya tidak bisa dipakai ulang. Aturan diskon yang sama harus disalin ke Controller untuk API.
+- Sulit diuji, karena untuk menguji satu hitungan harus membuat permintaan HTTP.
+- Semua orang mengubah berkas yang sama.
+
+**Pindahkan ke:**
+
+| Isi | Tempatnya |
+|---|---|
+| kueri dan aturan data | Model |
+| hitungan bisnis, misalnya diskon | kelas layanan (*service*) |
+| aturan isian | aturan validasi |
+| susunan tampilan | View |
+
+Controller yang baik biasanya terbaca seperti daftar isi: terima, minta, pilih tampilan, jawab.`
+    },
+    {
+      petunjuk: 'Model mengembalikan data, bukan HTML. Jadi hanya cara menampilkannya yang berbeda.',
+      bahasa: 'php',
+      kode: `<?php
+class ProdukModel {
+    public function semua(): array {
+        return [['id' => 1, 'nama' => 'Pulpen', 'harga' => 3000], ['id' => 2, 'nama' => 'Buku', 'harga' => 5000]];
+    }
+}
+
+class ProdukController {
+    public function __construct(private ProdukModel $model) {}
+
+    public function halaman(): string {                             // untuk peramban
+        $baris = '';
+        foreach ($this->model->semua() as $p) $baris .= '<li>' . htmlspecialchars($p['nama']) . '</li>';
+        return "<ul>$baris</ul>";
+    }
+    public function api(): string {                                 // untuk aplikasi ponsel
+        return json_encode(['data' => $this->model->semua()]);
+    }
+}
+
+$c = new ProdukController(new ProdukModel());
+echo $c->halaman(), "\\n", $c->api(), "\\n";`,
+      keluaran: `<ul><li>Pulpen</li><li>Buku</li></ul>
+{"data":[{"id":1,"nama":"Pulpen","harga":3000},{"id":2,"nama":"Buku","harga":5000}]}`,
+      catatan: `Kedua method memanggil \`semua()\` yang sama. Kalau kelak produk yang tidak aktif harus disembunyikan, cukup diubah di Model, dan keduanya langsung mengikuti.`
+    },
+    {
+      petunjuk: 'Cari kalimat yang sama untuk keduanya: "satu bagian, satu ..."',
+      jawab: `| MVC | Web Desain |
+|---|---|
+| Model: datanya | HTML: isinya |
+| View: tampilannya | CSS: tampilannya |
+| Controller: pengaturnya | JavaScript: perilakunya |
+
+**Prinsip yang sama:** setiap bagian punya **satu alasan untuk berubah**. Namanya *separation of concerns*. Mengganti warna tidak boleh berisiko merusak data, dan mengganti kueri tidak boleh merusak warna.
+
+Padanannya tidak sempurna. HTML, CSS, dan JavaScript semuanya berada di dalam View kalau dilihat dari MVC. Yang sama adalah cara berpikirnya, bukan pasangan satu-satunya.`
+    }
   ]
 });
 
@@ -1267,6 +1511,88 @@ Terakhir, **migration** adalah **denah bangunan yang tersimpan rapi**. Tanpa itu
     'Jelaskan perbedaan (:num), (:segment), dan (:any), lalu jelaskan kenapa memilih yang paling ketat adalah lapis pertahanan pertama.',
     'Jelaskan kenapa berkas .env tidak boleh masuk Git, dan kenapa menghapusnya belakangan tidak menyelesaikan masalah.',
     'Jelaskan empat keuntungan memakai migration dibanding membuat tabel langsung lewat phpMyAdmin.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Composer mengunduh kerangkanya, lalu \`spark\` menjalankan servernya.`,
+      jawab: `1. Nyalakan Laragon, lalu buka terminalnya.
+2. Pastikan Composer ada: \`composer --version\`.
+3. Buat proyeknya: \`composer create-project codeigniter4/appstarter belajar-ci\`.
+4. Masuk ke foldernya: \`cd belajar-ci\`.
+5. Salin \`env\` menjadi \`.env\`, lalu ubah \`CI_ENVIRONMENT\` menjadi \`development\` supaya pesan galatnya terlihat.
+6. Jalankan: \`php spark serve\`.
+7. Buka \`http://localhost:8080\`.
+
+Kalau pemasangannya gagal, sebab yang paling sering adalah ekstensi **intl** yang belum aktif. Nyalakan dari menu PHP di Laragon. Kalau pesannya soal versi, pilih versi PHP yang lebih baru dari menu yang sama.`
+    },
+    {
+      petunjuk: 'Folder public berisi pintu masuknya. Sisanya tidak boleh punya alamat.',
+      jawab: `| Folder | Isi |
+|---|---|
+| \`app/Controllers\` | pengatur permintaan |
+| \`app/Models\` | data |
+| \`app/Views\` | tampilan |
+| \`app/Config\` | pengaturan, termasuk rute dan basis data |
+| \`public\` | \`index.php\`, CSS, JavaScript, gambar |
+| \`writable\` | log, cache, unggahan |
+| \`vendor\` | pustaka dari Composer |
+
+**Kenapa hanya public:** semua permintaan harus masuk lewat \`public/index.php\`. Kalau seluruh proyek bisa diakses, orang bisa membuka \`/.env\` dan mengunduh sandi basis datamu, atau membaca log di \`writable\`.
+
+Dengan hanya \`public\` yang dilayani, berkas lain **tidak punya alamat**. Jadi walaupun ada salah pengaturan, tidak ada yang bisa dibuka.`
+    },
+    {
+      petunjuk: `Dua kali GET, satu kali POST. Angka id memakai \`(:num)\`.`,
+      bahasa: 'php',
+      kode: `<?php
+// app/Config/Routes.php
+$routes->get('artikel', 'Artikel::index');
+$routes->get('artikel/(:num)', 'Artikel::tampil/$1');
+$routes->post('artikel', 'Artikel::simpan');`,
+      belumDijalankan: true,
+      catatan: `Alamat \`artikel\` muncul dua kali, tetapi tidak bertabrakan karena **metodenya** berbeda. GET menampilkan daftar, POST menyimpan yang baru.
+
+\`$1\` berisi angka yang tertangkap oleh \`(:num)\`, dan diteruskan ke \`tampil($id)\`.
+
+Menulis \`$routes->add(...)\` untuk menerima semua metode memang bisa, tetapi itu membuat penyimpanan bisa dipicu lewat tautan biasa.`
+    },
+    {
+      petunjuk: 'Urutkan dari yang paling sempit: angka saja, satu bagian alamat, lalu apa saja.',
+      jawab: `| Penanda | Yang cocok | \`artikel/12\` | \`artikel/halo\` | \`artikel/a/b\` |
+|---|---|---|---|---|
+| \`(:num)\` | angka saja | ya | tidak | tidak |
+| \`(:segment)\` | apa saja tanpa garis miring | ya | ya | tidak |
+| \`(:any)\` | apa saja, termasuk garis miring | ya | ya | ya |
+
+**Kenapa yang paling ketat dulu:** kalau id-nya memang angka, \`(:num)\` langsung menolak \`artikel/1' OR '1'='1\`, sebelum satu baris Controller pun dijalankan. Masukan yang tidak pernah masuk tidak bisa merusak apa-apa.
+
+Ini lapis **pertama**, bukan satu-satunya. Kuerinya tetap harus memakai *prepared statement* atau Query Builder.`
+    },
+    {
+      petunjuk: 'Git menyimpan semua versi, termasuk yang sudah dihapus.',
+      jawab: `\`.env\` berisi sandi basis data dan kunci aplikasi. Kalau masuk Git, semua orang yang bisa membuka repositorinya bisa membacanya, termasuk siapa pun kalau repositorinya umum.
+
+**Kenapa menghapusnya tidak cukup:** Git menyimpan **riwayat**. Berkas yang dihapus di commit terbaru masih utuh di commit sebelumnya. Ada juga program yang terus memindai repositori umum, dan sandinya bisa terambil dalam hitungan menit.
+
+**Yang harus dilakukan kalau telanjur:**
+
+1. **Ganti sandi dan kuncinya sekarang.** Anggap sudah bocor.
+2. Tambahkan \`.env\` ke \`.gitignore\`.
+3. Baru bersihkan riwayatnya kalau perlu.
+
+Untuk teman satu tim, simpan berkas \`env\` contoh yang nama kolomnya lengkap dan isinya kosong.`
+    },
+    {
+      petunjuk: 'Bayangkan tim empat orang yang masing-masing punya basis data di laptopnya.',
+      jawab: `1. **Semua orang punya tabel yang sama.** Cukup \`php spark migrate\`, tidak perlu saling mengirim berkas \`.sql\`.
+2. **Perubahannya tercatat di Git.** Terlihat siapa menambah kolom apa, dan kapan.
+3. **Bisa dibatalkan** dengan \`php spark migrate:rollback\`, selama method \`down()\`-nya ditulis.
+4. **Server produksi mengikuti perintah yang sama**, sehingga tidak ada kolom yang lupa dibuat.
+
+Dengan phpMyAdmin, perubahannya hanya ada di laptop yang mengkliknya. Orang lain baru tahu saat programnya galat dengan "Unknown column".
+
+Hati-hati dengan \`migrate:rollback\` di produksi. Kalau \`down()\` menghapus tabel, isinya ikut hilang.`
+    }
   ]
 });
 
@@ -1773,6 +2099,178 @@ Uji ulang untuk catatan ini (PHP 8.4) juga menemukan bahwa membuka \`edit.php?id
     'Kirim POST dengan Content-Length yang lebih kecil dari badan sebenarnya, lalu jelaskan apa yang diterima PHP.',
     'Tampilkan semua kepala permintaan yang diterima PHP dengan getallheaders() atau $_SERVER, lalu cocokkan namanya dengan aturan awalan HTTP_.',
     'Jelaskan perbedaan Cache-Control no-cache dan no-store dengan contoh halaman yang cocok untuk masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tekan F12, buka Network, lalu muat ulang halamannya. Baris paling atas adalah halamannya sendiri.',
+      jawab: `Isinya bergantung pada halamanmu. Yang harus ada di catatan:
+
+| Bagian | Contoh |
+|---|---|
+| Baris permintaan | \`GET /produk.php?id=5 HTTP/1.1\` |
+| Kepala permintaan | \`Host\`, \`User-Agent\`, \`Accept\`, \`Cookie\` |
+| Baris status | \`HTTP/1.1 200 OK\` |
+| Kepala jawaban | \`Content-Type\`, \`Set-Cookie\`, \`Cache-Control\` |
+
+Peramban merapikan tampilannya. Untuk melihat teks aslinya, nyalakan pilihan **Raw** di bagian kepala.
+
+**Jangan menyalin nilai \`Cookie\` ke catatan yang dibagikan.** Di dalamnya ada nomor sesimu, dan siapa pun yang memegangnya bisa masuk sebagai kamu.
+
+Perhatikan juga banyaknya baris lain: satu halaman memicu permintaan terpisah untuk setiap CSS, skrip, dan gambar.`
+    },
+    {
+      petunjuk: `Di \`curl -v\`, tanda \`>\` berarti dikirim dan \`<\` berarti diterima.`,
+      jawab: `Contoh hasil dari peladen bawaan PHP, setelah baris tentang sambungannya dibuang:
+
+| Baris | Bagian |
+|---|---|
+| \`> GET /halo HTTP/1.1\` | **baris permintaan** |
+| \`> Host: 127.0.0.1:8099\` | kepala permintaan |
+| \`> User-Agent: curl/8.18.0\` | kepala permintaan |
+| \`> Accept: */*\` | kepala permintaan |
+| \`>\` | **baris kosong**, akhir permintaan |
+| \`< HTTP/1.1 200 OK\` | **baris status** |
+| \`< Content-type: text/plain;charset=UTF-8\` | kepala jawaban |
+| \`<\` | **baris kosong**, akhir kepala |
+| \`Halo, ini badannya\` | **badan** |
+
+Badannya tidak punya tanda di depan, karena baris yang bertanda itu keterangan dari curl. Perintah \`curl -s URL\` hanya mencetak badannya.`
+    },
+    {
+      petunjuk: 'Pada HEAD, peladen menjalankan semuanya lalu membuang badannya.',
+      jawab: `Ubah permintaannya menjadi \`"HEAD /halo?nama=Rina HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n"\`. Cara cepatnya: \`curl -I URL\`.
+
+| | GET | HEAD |
+|---|---|---|
+| Baris status | 200 OK | 200 OK |
+| Kepala | lengkap | **sama** |
+| Badan | ada | **tidak ada** |
+
+Kepalanya sama karena HEAD memang dibuat untuk bertanya "apa yang akan kudapat kalau GET?" tanpa mengunduhnya.
+
+Kegunaannya: memeriksa apakah tautan masih hidup, atau melihat ukuran berkas besar sebelum mengunduh.
+
+Di PHP, kodenya tetap dijalankan sampai selesai. Kalau halamanmu butuh 3 detik untuk GET, HEAD pun kira-kira 3 detik.`
+    },
+    {
+      petunjuk: 'Dari mana peladen tahu bahwa kepalanya sudah habis?',
+      jawab: `Baris kosong adalah satu-satunya tanda bahwa kepalanya selesai. Tanpa itu, peladen mengira masih ada baris kepala lain yang belum tiba, jadi ia **menunggu**.
+
+Klien juga menunggu, yaitu menunggu jawaban. Keduanya saling menunggu sampai salah satu menyerah. Saat dicoba pada peladen bawaan PHP dengan batas tunggu 2 detik, tidak ada satu byte pun yang diterima.
+
+Peladen sungguhan memasang batas waktu, lalu menjawab **408 Request Timeout** atau memutus sambungan. Batas itu penting, karena ada serangan bernama *Slowloris* yang sengaja membuka ribuan permintaan dan tidak pernah menyelesaikannya.`
+    },
+    {
+      petunjuk: `Kepala harus dikirim sebelum badan. Lihat juga pengaturan \`output_buffering\` di php.ini.`,
+      jawab: 'Kodenya:',
+      bahasa: 'php',
+      kode: `<?php
+echo "oops";
+header('Location: /halo');`,
+      belumDijalankan: true,
+      catatan: `Hasil dari dua pengaturan \`output_buffering\`:
+
+| \`output_buffering\` | Status | Yang terlihat |
+|---|---|---|
+| 0 | **200 OK** | \`oops\`, lalu peringatan "Cannot modify header information - headers already sent" |
+| 4096 | **302 Found** | pengalihannya berhasil |
+
+Dengan nilai 0, \`echo\` langsung mengirim badan, dan kepala sudah telanjur berangkat bersamanya. Pengalihannya gagal, dan pengguna tetap di halaman itu.
+
+Dengan 4096, tulisannya ditampung dulu, sehingga kesalahannya **tersembunyi**. Itu sebab klasik dari "di laptopku jalan, di hosting tidak".
+
+Perbaikannya selalu sama: letakkan \`header()\` sebelum keluaran apa pun, termasuk spasi sebelum tag pembuka PHP.`
+    },
+    {
+      petunjuk: 'ETag tidak harus dihitung dari isinya. Cukup sesuatu yang pasti berubah kalau datanya berubah.',
+      bahasa: 'php',
+      kode: `<?php
+function daftarMatkul(PDO $db, ?string $punyaKlien): array {
+    [$waktu, $banyak] = $db->query('SELECT MAX(diubah), COUNT(*) FROM matkul')->fetch(PDO::FETCH_NUM);
+    $etag = '"' . substr(md5("$waktu|$banyak"), 0, 8) . '"';
+    if ($punyaKlien === $etag) return [304, $etag, ''];             // tanpa mengambil daftarnya
+    $isi = json_encode($db->query('SELECT nama FROM matkul ORDER BY nama')->fetchAll(PDO::FETCH_COLUMN));
+    return [200, $etag, $isi];
+}
+
+$db = new PDO('sqlite::memory:');
+$db->exec("CREATE TABLE matkul (nama TEXT, diubah TEXT);
+           INSERT INTO matkul VALUES ('Basis Data', '2026-12-01 08:00'), ('Jaringan', '2026-12-01 08:00')");
+
+$j = daftarMatkul($db, null);           echo implode('  ', $j), "\\n";
+$j = daftarMatkul($db, $j[1]);          echo implode('  ', $j), "(badan kosong)\\n";
+$db->exec("INSERT INTO matkul VALUES ('Aljabar', '2026-12-02 09:30')");
+$j = daftarMatkul($db, $j[1]);          echo implode('  ', $j), "\\n";`,
+      keluaran: `200  "ae16e911"  ["Basis Data","Jaringan"]
+304  "ae16e911"  (badan kosong)
+200  "c88ce669"  ["Aljabar","Basis Data","Jaringan"]`,
+      catatan: `Di halaman sungguhan, \`$punyaKlien\` adalah \`$_SERVER['HTTP_IF_NONE_MATCH'] ?? null\`. Kirim hasilnya dengan \`http_response_code()\` dan \`header('ETag: ...')\`.
+
+**Kenapa banyaknya baris ikut dihitung:** kalau satu baris dihapus, \`MAX(diubah)\` bisa tetap sama, dan klien akan terus melihat data lama.
+
+Kelemahan yang tersisa: satu baris dihapus lalu satu ditambah dengan waktu yang sama. Kalau itu mungkin terjadi, simpan nomor versi yang dinaikkan pada setiap perubahan.`
+    },
+    {
+      petunjuk: 'Arti "Permanently" ditangkap peramban secara harfiah.',
+      jawab: `**301** berarti pindah **selamanya**. Peramban boleh mengingatnya, dan biasanya memang begitu. Kunjungan berikutnya langsung ke alamat baru **tanpa bertanya** ke peladen lagi.
+
+Jadi setelah kodemu diganti menjadi 302, peramban yang sudah telanjur ingat tidak pernah tahu. Permintaannya tidak sampai ke peladen.
+
+**Cara mengujinya:** buka alat pengembang, centang **Disable cache**, atau pakai jendela penyamaran. \`curl -I\` juga selalu bertanya langsung.
+
+**Pelajarannya:** pakai 302 selama masih mencoba-coba. Ganti ke 301 setelah yakin alamat lama tidak akan dipakai lagi, karena salah 301 sulit ditarik kembali dari peramban orang lain.`
+    },
+    {
+      petunjuk: 'Peladen hanya membaca sebanyak yang dijanjikan. Lalu apa yang terjadi dengan sisanya?',
+      jawab: `Badan yang dikirim: \`nama=Rina&kota=Solo\`, yaitu 19 byte. Hasil percobaan pada peladen bawaan PHP:
+
+| Content-Length | Yang terjadi |
+|---|---|
+| 19 | \`nama\` = Rina, \`kota\` = Solo |
+| 15 | \`nama\` = Rina, \`kota\` **kosong** |
+| 10 | ditolak: "Malformed HTTP request", tanpa jawaban |
+| 40 | peladen menunggu 21 byte yang tidak pernah datang |
+
+Peladen berhenti membaca tepat pada angka itu. Sisanya dianggap **awal permintaan berikutnya**. Karena "kota=Solo" bukan permintaan yang sah, seluruhnya ditolak. Peladen lain bisa berbeda. Node.js, misalnya, menjawab 400 Bad Request.
+
+Perbedaan cara membaca panjang ini bukan sekadar keanehan. Kalau dua peladen yang berderet membacanya berbeda, penyerang bisa menyelipkan permintaan tersembunyi. Namanya *HTTP request smuggling*.`
+    },
+    {
+      petunjuk: 'Huruf besar, tanda hubung menjadi garis bawah, dan diberi awalan.',
+      bahasa: 'php',
+      kode: `<?php
+function namaServer(string $kepala): string {
+    $nama = strtoupper(str_replace('-', '_', $kepala));
+    return in_array($nama, ['CONTENT_TYPE', 'CONTENT_LENGTH']) ? $nama : "HTTP_$nama";
+}
+foreach (['Host', 'Accept-Language', 'If-None-Match', 'X-Kelas', 'Content-Type'] as $k) {
+    echo str_pad($k, 16), '-> $_SERVER[\\'', namaServer($k), "']\\n";
+}`,
+      keluaran: `Host            -> $_SERVER['HTTP_HOST']
+Accept-Language -> $_SERVER['HTTP_ACCEPT_LANGUAGE']
+If-None-Match   -> $_SERVER['HTTP_IF_NONE_MATCH']
+X-Kelas         -> $_SERVER['HTTP_X_KELAS']
+Content-Type    -> $_SERVER['CONTENT_TYPE']`,
+      catatan: `Untuk mencobanya, buat halaman berisi \`print_r(getallheaders());\`, lalu panggil dengan \`curl -H "X-Kelas: A" URL\`.
+
+\`Content-Type\` dan \`Content-Length\` adalah pengecualian: keduanya **tanpa** awalan \`HTTP_\`.
+
+Awalan itu ada gunanya. Tanpa awalan, klien bisa mengirim kepala bernama \`Remote-Addr\` dan menimpa nilai asli dari peladen. Artinya semua yang berawalan \`HTTP_\` ditulis klien, jadi jangan dipercaya begitu saja.`
+    },
+    {
+      petunjuk: 'Satu berarti "simpan, tapi tanya dulu". Satu lagi berarti "jangan simpan".',
+      jawab: `| | \`no-cache\` | \`no-store\` |
+|---|---|---|
+| Boleh disimpan? | ya | **tidak** |
+| Sebelum dipakai lagi | tanya peladen, bisa dijawab 304 | unduh ulang seluruhnya |
+| Cocok untuk | jadwal kuliah, daftar berita | mutasi rekening, hasil pemeriksaan medis |
+
+**Jadwal kuliah** jarang berubah, tetapi harus selalu benar. \`no-cache\` dengan ETag membuat pertanyaannya murah dan jawabannya selalu baru.
+
+**Mutasi rekening** tidak boleh tertinggal di komputer warnet. Dengan \`no-store\`, orang berikutnya yang menekan tombol kembali tidak menemukan apa-apa.
+
+Yang sering terjadi: orang menulis \`no-cache\` untuk halaman rahasia karena namanya terdengar seperti "jangan disimpan".`
+    }
   ]
 });
 
@@ -2265,6 +2763,212 @@ Atribut \`required\` dan \`min="1"\` hanya berlaku di browser. Validasi server c
     'Bandingkan strlen dan mb_strlen untuk nama "Andé Siregar" dan jelaskan hasilnya.',
     'Tambahkan aturan yang menolak nama berisi tag HTML dengan membandingkan isian dengan strip_tags-nya.',
     'Terjemahkan fungsi validasi di topik ini menjadi aturan validasi CodeIgniter 4, lalu bandingkan pesan galatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kembalikan larik berisi nama kolom dan pesannya. Larik kosong berarti semuanya benar.',
+      bahasa: 'php',
+      kode: `<?php
+function validasiPinjam(array $d): array {
+    $galat = [];
+    if (!in_array($d['ruang'] ?? '', ['R101', 'R102', 'Aula'], true)) $galat['ruang'] = 'pilih ruang dari daftar';
+    $tgl = DateTime::createFromFormat('!Y-m-d', $d['tanggal'] ?? '');
+    if (!$tgl || $tgl->format('Y-m-d') !== $d['tanggal']) $galat['tanggal'] = 'format tahun-bulan-tanggal yang sah';
+    $jam = '/^([01]\\d|2[0-3]):[0-5]\\d$/';
+    if (!preg_match($jam, $d['mulai'] ?? '')) $galat['mulai'] = 'format jam 00:00 sampai 23:59';
+    if (!preg_match($jam, $d['selesai'] ?? '')) $galat['selesai'] = 'format jam 00:00 sampai 23:59';
+    elseif (!isset($galat['mulai']) && $d['selesai'] <= $d['mulai']) $galat['selesai'] = 'harus setelah jam mulai';
+    $n = mb_strlen(trim($d['keperluan'] ?? ''));
+    if ($n < 10 || $n > 200) $galat['keperluan'] = 'panjang 10 sampai 200 karakter';
+    return $galat;
+}
+
+$benar = ['ruang' => 'Aula', 'tanggal' => '2027-02-15', 'mulai' => '09:00', 'selesai' => '11:00', 'keperluan' => 'Rapat panitia seminar'];
+$uji = ['benar' => $benar, 'tanggal 30 Februari' => ['tanggal' => '2027-02-30'] + $benar,
+        'selesai lebih awal' => ['selesai' => '08:00'] + $benar, 'kosong' => []];
+foreach ($uji as $nama => $d) echo $nama, ': ', json_encode(validasiPinjam($d)), "\\n";`,
+      keluaran: `benar: []
+tanggal 30 Februari: {"tanggal":"format tahun-bulan-tanggal yang sah"}
+selesai lebih awal: {"selesai":"harus setelah jam mulai"}
+kosong: {"ruang":"pilih ruang dari daftar","tanggal":"format tahun-bulan-tanggal yang sah","mulai":"format jam 00:00 sampai 23:59","selesai":"format jam 00:00 sampai 23:59","keperluan":"panjang 10 sampai 200 karakter"}`,
+      catatan: `Pemeriksaan tanggalnya dua kali. \`createFromFormat\` menerima 30 Februari dan menggesernya menjadi 2 Maret, jadi hasilnya harus dibandingkan lagi dengan isian aslinya.
+
+Aturan yang masih kurang: apakah ruangnya sudah dipakai pada jam itu? Itu harus ditanyakan ke basis data, dan dikunci supaya dua orang tidak lolos bersamaan.`
+    },
+    {
+      petunjuk: `Pakai \`$_POST['nama'] ?? ''\`, bukan \`$_POST['nama']\`.`,
+      jawab: `Perintahnya: \`curl -i -X POST http://localhost:8000/pendaftaran\`
+
+Yang benar: status **422** dan pesan untuk setiap kolom.
+
+Kalau kodenya menulis \`strlen($_POST['nama'])\` tanpa pengaman, inilah yang keluar:
+
+- \`Warning: Undefined array key "nama" in ... on line 7\`
+- \`Deprecated: strlen(): Passing null to parameter #1 ($string) of type string is deprecated\`
+
+Ada tiga kerugiannya: pesannya tidak berguna untuk pengguna, letak berkas di servermu terbaca orang lain, dan statusnya tetap 200 seolah berhasil.
+
+**Dua perbaikan:** pakai \`??\` untuk setiap kolom, dan matikan \`display_errors\` di server produksi. Galatnya tetap dicatat di log.`
+    },
+    {
+      petunjuk: `Dua hal per kolom: nilai lama di \`value\`, pesannya di bawah. Keduanya diamankan.`,
+      bahasa: 'php',
+      kode: `<?php
+$e = fn($s) => htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8');
+
+function kolom(string $nama, string $label, array $isi, array $galat): string {
+    global $e;
+    $pesan = $galat[$nama] ?? '';
+    return "<label for=\\"$nama\\">{$e($label)}</label>\\n"
+         . "<input id=\\"$nama\\" name=\\"$nama\\" value=\\"{$e($isi[$nama] ?? '')}\\"" . ($pesan ? " aria-invalid=\\"true\\" aria-describedby=\\"g-$nama\\"" : '') . ">\\n"
+         . ($pesan ? "<p id=\\"g-$nama\\" class=\\"galat\\">{$e($pesan)}</p>\\n" : '');
+}
+
+$isi = ['nama' => 'Rina "Ina" Kartika', 'email' => 'rina@<b>'];
+$galat = ['email' => 'bukan alamat email yang sah'];
+echo "<form method=\\"post\\">\\n", kolom('nama', 'Nama', $isi, $galat), kolom('email', 'Email', $isi, $galat), "<button>Kirim</button>\\n</form>\\n";`,
+      keluaran: `<form method="post">
+<label for="nama">Nama</label>
+<input id="nama" name="nama" value="Rina &quot;Ina&quot; Kartika">
+<label for="email">Email</label>
+<input id="email" name="email" value="rina@&lt;b&gt;" aria-invalid="true" aria-describedby="g-email">
+<p id="g-email" class="galat">bukan alamat email yang sah</p>
+<button>Kirim</button>
+</form>`,
+      catatan: `\`ENT_QUOTES\` penting di sini. Tanpa mengamankan tanda kutip, isian \`"Ina"\` menutup atribut \`value\` di tengah jalan, dan penyerang bisa menambahkan atribut lain seperti \`onfocus\`.
+
+Atribut \`aria-describedby\` membuat pembaca layar membacakan pesan galatnya saat kolom itu dipilih.`
+    },
+    {
+      petunjuk: 'Lihat dua hal: tampilan di halaman, dan *View Source*-nya.',
+      bahasa: 'php',
+      kode: `<?php
+$nama = '<script>alert("kena")</script>';
+echo 'mentah    : <p>Halo, ', $nama, "</p>\\n";
+echo 'diamankan : <p>Halo, ', htmlspecialchars($nama, ENT_QUOTES, 'UTF-8'), "</p>\\n";`,
+      keluaran: `mentah    : <p>Halo, <script>alert("kena")</script></p>
+diamankan : <p>Halo, &lt;script&gt;alert(&quot;kena&quot;)&lt;/script&gt;</p>`,
+      catatan: `- **Mentah**: peramban menemukan tag skrip dan menjalankannya. Kotak peringatan muncul.
+- **Diamankan**: peramban menampilkan tulisan \`<script>...\` apa adanya, karena \`&lt;\` berarti "gambar tanda kurung sudut", bukan "mulai tag".
+
+Untuk bukti, muat halamannya dan pastikan **tidak ada** kotak peringatan. Lalu buka *View Source* dan cari \`&lt;script&gt;\`.
+
+Amankan saat **mencetak**, bukan saat menyimpan. Data yang sama bisa keluar sebagai HTML, JSON, atau CSV, dan masing-masing butuh pengamanan yang berbeda.`
+    },
+    {
+      petunjuk: 'Jawab POST langsung dengan halaman, lalu tekan F5 dan pilih "kirim ulang".',
+      jawab: `Hasil yang kamu harapkan:
+
+| Tindakan | Baris di tabel |
+|---|---|
+| kirim formulir | 1 |
+| F5, lalu setuju mengirim ulang | **2** |
+| F5 sekali lagi | **3** |
+
+Periksa dengan \`SELECT COUNT(*) FROM pendaftar WHERE nim = 'A1B000000'\`.
+
+Peramban memang bertanya dulu, tetapi pertanyaannya tentang "mengirim ulang data". Kebanyakan orang tidak tahu artinya "mendaftar dua kali".
+
+Untuk pendaftaran, akibatnya data kembar. Untuk pembayaran, akibatnya tagihan kembar.`
+    },
+    {
+      petunjuk: 'Tiga langkah: simpan pesannya ke sesi, alihkan dengan 303, lalu berhenti.',
+      bahasa: 'php',
+      kode: `<?php
+session_start();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $galat = validasi($_POST);
+    if (!$galat) {
+        simpan($_POST);
+        $_SESSION['kilat'] = 'Pendaftaran berhasil.';
+        header('Location: /pendaftaran', true, 303);
+        exit;
+    }
+    http_response_code(422);
+}
+$kilat = $_SESSION['kilat'] ?? '';
+unset($_SESSION['kilat']);`,
+      belumDijalankan: true,
+      catatan: `Ulangi percobaannya: setelah mengirim, F5 berapa kali pun, barisnya tetap **1**. Pesannya hanya muncul sekali.
+
+PRG tidak menutup semuanya. Pengguna yang menekan tombol **Kirim** dua kali dengan cepat tetap mengirim dua POST. Untuk itu, pasang \`UNIQUE\` pada kolom NIM di basis data.`
+    },
+    {
+      petunjuk: `\`header()\` hanya menambah satu baris kepala. Ia tidak menghentikan programnya.`,
+      jawab: `Kode yang dicoba: \`header('Location: /tujuan', true, 303);\` lalu \`echo "bocoran setelah header";\` dan satu baris yang menulis ke berkas, tanpa \`exit\`.
+
+| Di mana | Yang terjadi |
+|---|---|
+| Peladen | semua baris di bawahnya **tetap dijalankan**, dan berkasnya tertulis |
+| Isi jawaban | kepala \`303 See Other\`, lalu badan berisi "bocoran setelah header" |
+| Peramban | langsung pindah, sehingga bocorannya **tidak terlihat** |
+| curl | bocorannya terbaca |
+
+Inilah yang berbahaya. Contoh yang sering terjadi: \`if (!masuk()) header('Location: /login');\` tanpa \`exit\`, lalu halaman admin dicetak di bawahnya. Di peramban tampak aman. Dengan curl, seluruh halaman admin terbaca tanpa masuk.
+
+Biasakan menulis \`header(...); exit;\` sebagai satu pasang.`
+    },
+    {
+      petunjuk: `\`strlen\` menghitung byte. Berapa byte huruf é di UTF-8?`,
+      bahasa: 'php',
+      kode: `<?php
+$nama = "Andé Siregar";
+echo strlen($nama), ' byte, ', mb_strlen($nama), " karakter\\n";
+echo bin2hex("é"), "\\n";
+echo json_encode(substr($nama, 0, 4), JSON_INVALID_UTF8_SUBSTITUTE), ' ', json_encode(mb_substr($nama, 0, 4), JSON_UNESCAPED_UNICODE), "\\n";`,
+      keluaran: `13 byte, 12 karakter
+c3a9
+"And\\ufffd" "Andé"`,
+      catatan: `Huruf **é** memakai dua byte di UTF-8, jadi \`strlen\` memberi 13, sedangkan manusia menghitung 12.
+
+Baris ketiga menunjukkan akibat yang lebih buruk. \`substr\` memotong di **tengah** huruf é, sehingga hasilnya rusak. \`\\ufffd\` adalah tanda "karakter ini tidak bisa dibaca".
+
+Pakai \`mb_\` untuk apa pun yang dilihat pengguna. \`strlen\` tetap benar untuk hal yang memang diukur dalam byte, misalnya \`Content-Length\`.`
+    },
+    {
+      petunjuk: `Kalau hasil \`strip_tags\` berbeda dari aslinya, berarti ada yang dibuang.`,
+      bahasa: 'php',
+      kode: `<?php
+function berisiTag(string $nama): bool { return strip_tags($nama) !== $nama; }
+
+foreach (['Rina Kartika', "O'Brien", '<b>Rina</b>', 'Rina <3 kopi', 'a < b'] as $n) {
+    echo str_pad($n, 14), berisiTag($n) ? 'ditolak' : 'diterima', "   sisa: ", strip_tags($n), "\\n";
+}`,
+      keluaran: `Rina Kartika  diterima   sisa: Rina Kartika
+O'Brien       diterima   sisa: O'Brien
+<b>Rina</b>   ditolak   sisa: Rina
+Rina <3 kopi  ditolak   sisa: Rina 
+a < b         diterima   sisa: a < b`,
+      catatan: `\`Rina <3 kopi\` ikut ditolak, padahal tidak berbahaya. \`strip_tags\` hanya menebak mana yang tampak seperti tag, dan tebakannya bisa keliru.
+
+Aturan ini **tambahan** untuk kerapian data, bukan pengganti \`htmlspecialchars\`. Untuk nama, aturan yang lebih tepat adalah daftar putih: huruf, spasi, titik, tanda hubung, dan apostrof.`
+    },
+    {
+      petunjuk: `Setiap \`if\` di fungsi itu punya padanan satu kata di CodeIgniter.`,
+      bahasa: 'php',
+      kode: `<?php
+$aturan = [
+    'nama'     => 'required|min_length[3]|max_length[50]',
+    'email'    => 'required|valid_email',
+    'nim'      => 'required|regex_match[/^A1B\\d{6}$/]',
+    'angkatan' => 'required|integer|greater_than_equal_to[2019]|less_than_equal_to[2026]',
+    'setuju'   => 'required|in_list[ya]',
+];
+$pesan = ['nim' => ['regex_match' => 'Format NIM: A1B diikuti 6 angka.']];
+
+if (!$this->validate($aturan, $pesan)) {
+    return redirect()->back()->withInput()->with('errors', $this->validator->getErrors());
+}
+$data = $this->validator->getValidated();`,
+      belumDijalankan: true,
+      catatan: `| | Fungsi sendiri | CodeIgniter |
+|---|---|---|
+| Pesan | tulisanmu | bawaan berbahasa Inggris, misalnya "The nama field is required." |
+| Mengganti pesan | langsung | larik \`$pesan\`, atau berkas bahasa |
+| Beberapa galat per kolom | yang pertama saja | yang pertama saja |
+
+\`getValidated()\` hanya mengembalikan kolom yang punya aturan. Kolom tambahan yang diselipkan pengirim, misalnya \`peran=admin\`, tidak ikut.`
+    }
   ]
 });
 
@@ -2672,6 +3376,226 @@ Pemeriksaan jenis dengan finfo murah, karena cuma membaca awal berkas. Membuat u
     'Jelaskan kenapa daftar putih lebih aman dari daftar hitam, dengan contoh ekstensi berbahaya yang mudah terlupa.',
     'Tambahkan batas banyaknya unggahan per pengguna per jam memakai sesi atau basis data.',
     'Periksa satu fitur unggah di projek kelompokmu terhadap enam langkah praktik di topik ini, dan catat yang belum dipenuhi.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Dua atribut wajib di formulirnya. Tanpa salah satunya, \`$_FILES\` kosong.`,
+      bahasa: 'html',
+      kode: `<form action="/unggah.php" method="post" enctype="multipart/form-data">
+  <label for="berkas">Pas foto (PNG atau JPG, paling besar 200 KB)</label>
+  <input id="berkas" name="berkas" type="file" accept="image/png,image/jpeg" required>
+  <button>Unggah</button>
+</form>`,
+      catatan: `Di \`unggah.php\`, tulis \`<pre><?php print_r($_FILES); ?></pre>\`. Isinya enam hal:
+
+| Kunci | Isi |
+|---|---|
+| \`name\`, \`full_path\` | nama dari pengirim |
+| \`type\` | jenis menurut pengirim |
+| \`tmp_name\` | letak berkas sementara di server |
+| \`error\` | 0 kalau berhasil |
+| \`size\` | ukurannya dalam byte |
+
+\`accept\` hanya menyaring kotak pemilihan berkas. Pengguna tetap bisa memilih "semua berkas", jadi pemeriksaannya harus diulang di server.
+
+Berkas sementaranya dihapus otomatis begitu skripnya selesai. Kalau tidak dipindahkan, berkasnya hilang.`
+    },
+    {
+      petunjuk: 'Kecilkan dulu batasnya supaya mudah dicoba. Kode galatnya 1.',
+      jawab: `Jalankan peladen dengan batas kecil: \`php -d upload_max_filesize=2K -d post_max_size=8K -S 127.0.0.1:8099\`
+
+| Kiriman | Yang diterima |
+|---|---|
+| 3 KB, di atas \`upload_max_filesize\` | \`error\` = **1** (\`UPLOAD_ERR_INI_SIZE\`), \`size\` = 0 |
+| 9 KB, di atas \`post_max_size\` | \`$_FILES\` **kosong sama sekali** |
+
+Kasus kedua sering membingungkan. Tidak ada kode galat, dan semua isian formulir lain ikut hilang, sehingga pengguna mendapat pesan "nama wajib diisi" padahal sudah diisi.
+
+Cara mengenalinya: kalau metodenya POST, \`$_POST\` dan \`$_FILES\` kosong, tetapi \`CONTENT_LENGTH\` lebih dari 0, berarti kirimannya terlalu besar.`
+    },
+    {
+      petunjuk: `\`finfo\` melihat isi berkasnya, jadi mengganti nama tidak menolong.`,
+      bahasa: 'php',
+      kode: `<?php
+const BOLEH = ['image/png' => 'png', 'image/jpeg' => 'jpg'];
+
+function ekstensiDari(string $jalur): ?string {
+    return BOLEH[(new finfo(FILEINFO_MIME_TYPE))->file($jalur)] ?? null;
+}
+
+ob_start(); imagepng(imagecreatetruecolor(8, 8)); $png = ob_get_clean();
+$uji = ['asli.png' => $png, 'teks.png' => "ini hanya teks\\n", 'skrip.png' => "<?php echo 'bukan foto';", 'foto.txt' => $png];
+foreach ($uji as $nama => $isi) {
+    $sementara = tempnam(sys_get_temp_dir(), 'uji');
+    file_put_contents($sementara, $isi);
+    $jenis = (new finfo(FILEINFO_MIME_TYPE))->file($sementara);
+    echo str_pad($nama, 10), str_pad($jenis, 14), ekstensiDari($sementara) ? 'diterima sebagai .' . ekstensiDari($sementara) : 'ditolak', "\\n";
+    unlink($sementara);
+}`,
+      keluaran: `asli.png  image/png     diterima sebagai .png
+teks.png  text/plain    ditolak
+skrip.png text/x-php    ditolak
+foto.txt  image/png     diterima sebagai .png`,
+      catatan: `\`teks.png\` ditolak karena isinya teks. \`foto.txt\` diterima, lalu disimpan sebagai \`.png\`, karena yang menentukan adalah isinya.
+
+\`finfo\` hanya membaca penanda di awal berkas. Gambar PNG sungguhan yang diberi sisipan kode PHP di belakangnya tetap terbaca \`image/png\`. Karena itu nama dan foldernya juga harus aman.`
+    },
+    {
+      petunjuk: `Setelah \`@\` nama berkas aslinya. Setelah \`;filename=\` nama yang diakui.`,
+      jawab: `Perintahnya: \`curl -F "berkas=@foto.png;filename=tugas.php" http://localhost:8000/unggah.php\`
+
+Hasil dua percobaan:
+
+| Pilihan curl | \`name\` | \`type\` | Isi menurut finfo |
+|---|---|---|---|
+| \`;filename=tugas.php\` | tugas.php | image/png | image/png |
+| \`;type=text/plain\` | foto.png | **text/plain** | image/png |
+
+Nama dan jenisnya bisa ditulis sesuka hati oleh pengirim, dan PHP meneruskannya apa adanya. Yang tidak bisa dipalsukan hanya **isinya**.
+
+Kalau servermu menyimpan dengan \`move_uploaded_file(..., 'unggahan/' . $_FILES['berkas']['name'])\`, sekarang ada berkas bernama \`tugas.php\` di foldermu.`
+    },
+    {
+      petunjuk: 'Terima id, bukan nama berkas. Periksa polanya, periksa haknya, baru kirim isinya.',
+      bahasa: 'php',
+      kode: `<?php
+// tampil.php?b=3f9a1c0d5e7b2a48.png
+session_start();
+$nama = $_GET['b'] ?? '';
+if (!preg_match('/^[0-9a-f]{16}\\.(png|jpg)$/', $nama, $m)) { http_response_code(400); exit('nama tidak sah'); }
+
+$jalur = __DIR__ . '/../simpanan/' . $nama;
+if (!is_file($jalur) || !bolehMelihat($_SESSION['id'] ?? null, $nama)) { http_response_code(404); exit('tidak ditemukan'); }
+
+header('Content-Type: ' . ['png' => 'image/png', 'jpg' => 'image/jpeg'][$m[1]]);
+header('Content-Length: ' . filesize($jalur));
+header('X-Content-Type-Options: nosniff');
+readfile($jalur);`,
+      belumDijalankan: true,
+      catatan: `Pola di baris ketiga menutup \`../../.env\`. Nama yang tidak berbentuk 16 karakter heksadesimal tidak pernah sampai ke sistem berkas.
+
+\`nosniff\` melarang peramban menebak jenisnya sendiri.
+
+Jawaban untuk "tidak ada" dan "tidak berhak" sengaja dibuat sama, supaya orang tidak bisa memeriksa berkas mana saja yang ada.`
+    },
+    {
+      petunjuk: 'Bandingkan isi berkas sebelum dan sesudah dibuat ulang. Cari kode yang disisipkan.',
+      bahasa: 'php',
+      kode: `<?php
+ob_start(); imagepng(imagecreatetruecolor(8, 8)); $png = ob_get_clean();
+$sisip = $png . "<?php echo 'sisipan'; ?>";
+
+function buatUlang(string $isi): ?string {
+    $g = @imagecreatefromstring($isi);
+    if (!$g) return null;                                  // bukan gambar yang bisa dibaca
+    ob_start();
+    imagepng($g);
+    return ob_get_clean();
+}
+
+$cek = fn($s) => str_contains($s, '<?php') ? 'berisi kode PHP' : 'bersih';
+echo 'finfo menilai sisipan: ', (new finfo(FILEINFO_MIME_TYPE))->buffer($sisip), "\\n";
+echo 'sebelum: ', $cek($sisip), "\\nsesudah: ", $cek(buatUlang($sisip)), "\\n";
+echo 'berkas teks: ', var_export(buatUlang('ini teks'), true), "\\n";`,
+      keluaran: `finfo menilai sisipan: image/png
+sebelum: berisi kode PHP
+sesudah: bersih
+berkas teks: NULL`,
+      catatan: `GD membaca **piksel-pikselnya**, lalu menulis berkas baru dari nol. Semua yang bukan piksel terbuang:
+
+- kode yang disisipkan di belakang gambar
+- keterangan EXIF, termasuk **koordinat GPS** tempat fotonya diambil
+
+Yang ikut hilang juga: arah foto dari EXIF, sehingga foto dari HP bisa tampil miring, dan sedikit mutu untuk JPG.
+
+Batasi ukuran pikselnya sebelum membaca. Gambar 20.000 × 20.000 yang berkasnya kecil bisa menghabiskan memori server.`
+    },
+    {
+      petunjuk: 'Dua kolom nama: satu untuk sistem berkas, satu untuk dibaca orang.',
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->exec('CREATE TABLE unggahan (id INTEGER PRIMARY KEY, nama_acak TEXT UNIQUE, nama_asli TEXT)');
+
+function catat(PDO $db, string $namaKiriman, string $acak): void {
+    $bersih = mb_substr(basename(str_replace('\\\\', '/', $namaKiriman)), 0, 100);
+    $db->prepare('INSERT INTO unggahan (nama_acak, nama_asli) VALUES (?, ?)')->execute([$acak, $bersih]);
+}
+
+catat($db, 'pas foto.png', '3f9a1c0d5e7b2a48.png');
+catat($db, '../../<img src=x onerror=alert(1)>.png', '91be07aa42cd6610.png');
+
+foreach ($db->query('SELECT nama_acak, nama_asli FROM unggahan') as $b) {
+    echo '<li><a href="tampil.php?b=', rawurlencode($b['nama_acak']), '">', htmlspecialchars($b['nama_asli'], ENT_QUOTES, 'UTF-8'), "</a></li>\\n";
+}`,
+      keluaran: `<li><a href="tampil.php?b=3f9a1c0d5e7b2a48.png">pas foto.png</a></li>
+<li><a href="tampil.php?b=91be07aa42cd6610.png">&lt;img src=x onerror=alert(1)&gt;.png</a></li>`,
+      catatan: `Di program sungguhan, \`$acak\` dibuat dengan \`bin2hex(random_bytes(8))\`. Di sini ditulis langsung supaya hasilnya tetap.
+
+Nama asli tidak pernah menyentuh sistem berkas. Ia hanya teks, dan diperlakukan seperti isian lain: *prepared statement* saat menyimpan, \`htmlspecialchars\` saat mencetak.`
+    },
+    {
+      petunjuk: 'Daftar hitam harus memikirkan semua yang buruk. Daftar putih cukup menyebut yang kamu butuhkan.',
+      jawab: `**Daftar hitam** menolak yang dikenal berbahaya. Kalau satu saja terlupa, pertahanannya bocor. Di luar \`.php\`, masih ada:
+
+- \`.phtml\`, \`.phar\`, \`.php5\`, \`.pht\`: bisa dijalankan sebagai PHP di sebagian pengaturan server
+- \`.htaccess\`: bisa mengubah aturan Apache di folder itu
+- \`.svg\`: gambar yang boleh berisi JavaScript
+- \`.html\`: halaman palsu di domainmu
+- \`.PHP\` atau \`foto.php.jpg\`: lolos dari pemeriksaan yang ceroboh
+
+**Daftar putih** hanya menerima yang disebut, misalnya PNG dan JPG. Jenis yang belum kamu ketahui otomatis ditolak.
+
+Perbedaannya terlihat saat kamu lupa. Lupa menulis satu jenis di daftar putih membuat pengguna mengeluh. Lupa menulis satu jenis di daftar hitam membuat servermu diambil alih.`
+    },
+    {
+      petunjuk: 'Hitung unggahan dalam satu jam terakhir sebelum menerima yang baru.',
+      bahasa: 'php',
+      kode: `<?php
+$db = new PDO('sqlite::memory:');
+$db->exec('CREATE TABLE unggahan (id_pengguna INT, waktu INT)');
+
+function boleh(PDO $db, int $pengguna, int $sekarang, int $batas = 3): bool {
+    $q = $db->prepare('SELECT COUNT(*) FROM unggahan WHERE id_pengguna = ? AND waktu > ?');
+    $q->execute([$pengguna, $sekarang - 3600]);
+    if ($q->fetchColumn() >= $batas) return false;
+    $db->prepare('INSERT INTO unggahan VALUES (?, ?)')->execute([$pengguna, $sekarang]);
+    return true;
+}
+
+foreach ([0, 10, 20, 30, 59, 61, 65] as $menit) {
+    echo 'menit ', str_pad($menit, 3), boleh($db, 7, 1_000_000 + $menit * 60) ? 'diterima' : 'ditolak (429)', "\\n";
+}`,
+      keluaran: `menit 0  diterima
+menit 10 diterima
+menit 20 diterima
+menit 30 ditolak (429)
+menit 59 ditolak (429)
+menit 61 diterima
+menit 65 ditolak (429)`,
+      catatan: `Pada menit 61, unggahan pertama sudah lewat satu jam, jadi satu tempat kosong lagi. Pada menit 65, tempat itu sudah terpakai.
+
+**Kenapa basis data, bukan sesi:** pengguna bisa menghapus cookie dan mendapat sesi baru dengan hitungan nol. Kalau dihitung menurut id pengguna, ia harus membuat akun baru.
+
+Kirim kepala \`Retry-After\` bersama status 429 supaya klien tahu kapan boleh mencoba lagi.`
+    },
+    {
+      petunjuk: 'Pakai enam langkah sebagai daftar periksa, lalu tulis bukti untuk setiap jawaban "ya".',
+      jawab: `| Langkah | Dipenuhi? | Bukti di kode |
+|---|---|---|
+| Formulir memakai POST dan \`multipart/form-data\` | | |
+| Kode galat diperiksa lebih dulu | | |
+| Ukuran diukur dari berkas yang diterima | | |
+| Jenis ditentukan dari isi, dengan \`finfo\` | | |
+| Nama dibuat server, ekstensi dari jenis isi | | |
+| Disimpan di luar folder publik | | |
+
+Kolom "bukti" harus berisi nomor baris. Kalau tidak bisa menunjuk barisnya, jawabannya belum.
+
+Yang paling sering belum dipenuhi: ekstensi diambil dari \`pathinfo($_FILES[...]['name'])\`, dan berkasnya disimpan di \`public/uploads\`.
+
+Tambahan yang sering terlupa: apakah gambarnya ikut dihapus saat datanya dihapus?`
+    }
   ]
 });
 
@@ -2937,5 +3861,95 @@ Pada contoh kodenya, perhatikan asal \`http://lain.test\`. Server tetap menjawab
     'Pilih cookie, localStorage, atau sessionStorage untuk: sesi login, pilihan tema, dan isian formulir tiga langkah.',
     'Kenapa menampilkan data dari server dengan `innerHTML` berbahaya?',
     'Pilih polling, Server-Sent Events, atau WebSocket untuk: obrolan, skor pertandingan, dan status pesanan yang berubah tiap beberapa menit.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Dua macam kegagalan: jaringannya putus, atau server menjawab 404 dan 500. \`fetch\` hanya menganggap yang pertama sebagai galat.`,
+      bahasa: 'js',
+      kode: `const http = require("node:http");
+
+async function ambilMahasiswa(alamat) {
+  try {
+    const j = await fetch(alamat);
+    if (!j.ok) return \`Gagal: server menjawab \${j.status}\`;
+    const data = await j.json();
+    return data.length ? data.map((m) => m.nama).join(", ") : "Belum ada mahasiswa.";
+  } catch {
+    return "Gagal: tidak bisa menghubungi server.";
+  }
+}
+
+const server = http.createServer((q, r) => {
+  r.writeHead(q.url === "/api/mahasiswa" ? 200 : 500, { "Content-Type": "application/json" });
+  r.end(JSON.stringify([{ nama: "Rina" }, { nama: "Dodi" }]));
+}).listen(0, "127.0.0.1", async () => {
+  const asal = \`http://127.0.0.1:\${server.address().port}\`;
+  console.log(await ambilMahasiswa(asal + "/api/mahasiswa"));
+  console.log(await ambilMahasiswa(asal + "/api/rusak"));
+  server.closeAllConnections();
+  await new Promise((s) => server.close(s));
+  console.log(await ambilMahasiswa(asal + "/api/mahasiswa"));
+});`,
+      keluaran: `Rina, Dodi
+Gagal: server menjawab 500
+Gagal: tidak bisa menghubungi server.`,
+      catatan: `Tanpa pemeriksaan \`j.ok\`, panggilan kedua akan menampilkan data dari jawaban 500 seolah-olah berhasil.
+
+Di halaman, tampilkan hasilnya dengan \`textContent\`, dan beri tulisan "Memuat..." sebelum panggilannya dimulai.`
+    },
+    {
+      petunjuk: 'Asal terdiri dari skema, host, dan port. Bagian mana yang berbeda?',
+      jawab: `**Portnya berbeda**: 5500 dan 8000. Untuk peramban, itu dua asal yang berlainan, jadi jawabannya tidak boleh dibaca oleh skrip.
+
+**Memperbaikinya di server** \`localhost:8000\`, dengan menambahkan kepala:
+
+\`Access-Control-Allow-Origin: http://localhost:5500\`
+
+Kalau permintaannya berisi JSON, server juga harus menjawab **OPTIONS** dengan \`Access-Control-Allow-Methods\` dan \`Access-Control-Allow-Headers: Content-Type\`.
+
+Tidak ada perbaikan di JavaScript, karena aturan ini memang dibuat supaya halaman tidak bisa mengizinkan dirinya sendiri. Pilihan \`mode: "no-cors"\` hanya menyembunyikan galatnya. Jawabannya tetap tidak bisa dibaca.
+
+Jangan menulis \`*\` untuk API yang memakai cookie. Peramban akan menolaknya, dan memang seharusnya begitu.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah server perlu tahu, dan sampai kapan data itu berguna?',
+      jawab: `| Data | Pilihan | Alasan |
+|---|---|---|
+| Sesi login | **cookie** dengan \`HttpOnly\`, \`Secure\`, \`SameSite\` | server membutuhkannya di setiap permintaan, dan JavaScript tidak boleh membacanya |
+| Pilihan tema | **localStorage** | harus tetap ada besok, dan server tidak perlu tahu |
+| Isian tiga langkah | **sessionStorage** | hanya berguna selama tab ini terbuka |
+
+Untuk isian formulir, sessionStorage juga mencegah data tertinggal di komputer umum setelah tabnya ditutup. Dua tab pun tidak saling menimpa.
+
+Jangan menaruh token login di localStorage. Satu celah XSS sudah cukup untuk mencurinya.`
+    },
+    {
+      petunjuk: 'Data itu ditulis oleh siapa? Lalu apa yang dilakukan peramban dengan tag di dalamnya?',
+      jawab: `\`innerHTML\` membaca teksnya sebagai **HTML**. Kalau seseorang mendaftar dengan nama \`<img src=x onerror="kirimCookie()">\`, kodenya berjalan di peramban semua orang yang membuka daftar itu. Ini **XSS tersimpan**.
+
+"Datanya dari server sendiri" bukan jaminan, karena server mendapatkannya dari pengguna.
+
+**Yang aman:** \`li.textContent = m.nama;\`
+
+\`textContent\` selalu menampilkan tulisannya apa adanya.
+
+Catatan kecil: tag \`<script>\` yang dimasukkan lewat \`innerHTML\` memang tidak dijalankan. Banyak orang mencobanya, melihat tidak terjadi apa-apa, lalu menyimpulkan aman. Atribut seperti \`onerror\` tetap berjalan.
+
+Kalau memang butuh HTML dari pengguna, misalnya tulisan bercetak tebal, bersihkan dulu dengan pustaka seperti DOMPurify.`
+    },
+    {
+      petunjuk: 'Siapa yang berbicara: satu arah atau dua arah? Seberapa sering?',
+      jawab: `| Kebutuhan | Pilihan | Alasan |
+|---|---|---|
+| Obrolan | **WebSocket** | kedua pihak mengirim, dan harus seketika |
+| Skor pertandingan | **Server-Sent Events** | hanya server yang mengirim |
+| Status pesanan | **polling** tiap 1 atau 2 menit | jarang berubah, dan paling sederhana |
+
+Hitungan untuk status pesanan: 200 pengguna yang bertanya tiap menit hanya menghasilkan sekitar 3 permintaan per detik. Tidak perlu menjaga 200 sambungan tetap terbuka.
+
+Server-Sent Events punya kelebihan yang sering dilupakan: peramban **menyambung ulang sendiri** kalau terputus. Pada WebSocket, bagian itu harus kamu tulis.
+
+Aturan praktisnya: mulai dari yang paling sederhana, lalu naik kalau memang terasa lambat.`
+    }
   ]
 });

@@ -433,6 +433,101 @@ Dan **masalah pengecualian**? Itu ketika buku bilang *"semua mesin bermerek X me
     'Buat knowledge base berisi lima aturan untuk mendiagnosis masalah komputer yang tidak menyala, lalu telusuri penalarannya dari dua fakta awal.',
     'Jelaskan apa itu pewarisan pada jaringan semantik, dan kaitkan dengan pewarisan kelas yang kamu pelajari di OOP.',
     'Jelaskan masalah pengecualian pada representasi simbolik dengan contoh pinguin, lalu jelaskan kenapa masalah ini mendorong AI bergeser ke pendekatan berbasis data.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga cirinya tentang asal dan bentuk pengetahuannya. Yang keempat tentang bisa tidaknya ia ditanya.',
+      jawab: `Empat cirinya:
+
+1. memakai **pengetahuan eksplisit**, yang tertulis dan bisa dibaca
+2. berbasis **aturan logika**
+3. pengetahuannya **diberikan oleh pakar**, lewat *knowledge engineering*
+4. **dapat dijelaskan** cara kerjanya
+
+**Kenapa ciri keempat penting:** orang yang menerima keputusan berhak bertanya "kenapa?". Kalau pengajuan pinjaman ditolak, sistem simbolik bisa menjawab "karena aturan 7: cicilan melebihi 40 persen penghasilan". Pakar juga bisa membaca aturan itu, menemukan yang keliru, lalu memperbaikinya.
+
+Jaringan syaraf menjawab dengan angka bobot. Angkanya bisa tepat, tetapi tidak bisa dibaca sebagai alasan.`
+    },
+    {
+      petunjuk: 'Yang satu berisi apa yang diketahui, yang lain berisi cara memakainya.',
+      jawab: `**Knowledge Base** berisi fakta dan aturan tentang satu bidang. **Inference Engine** menghubungkan keduanya untuk menarik kesimpulan.
+
+**Keuntungan memisahkannya:**
+
+- Aturan bisa ditambah tanpa mengubah program. Dokter menambah gejala baru, dan pemrogram tidak perlu dipanggil.
+- Mesin yang sama bisa dipakai untuk bidang lain. Ganti aturan penyakit dengan aturan kerusakan motor, dan mesinnya tetap jalan.
+- Kesalahan lebih mudah dicari: kesimpulannya keliru karena aturannya salah, atau karena mesinnya salah?
+
+Ini gagasan yang sama dengan memisahkan data dari program.`
+    },
+    {
+      petunjuk: 'Logika, pohon, jaringan semantik, frame, naskah, kaidah.',
+      jawab: `Enam jenisnya: logika, pohon, jaringan semantik, frame, naskah, dan kaidah.
+
+Tiga contoh untuk hal yang sama, yaitu seekor kucing:
+
+- **Jaringan semantik**: Kucing —adalah→ Mamalia —punya→ Rambut
+- **Frame**: \`Kucing { jenis: mamalia, kaki: 4, suara: "meong" }\`
+- **Kaidah**: JIKA hewan mengeong DAN berkaki empat MAKA hewan itu kucing
+
+Yang dipilih bergantung pada pertanyaannya. Untuk "apakah kucing punya rambut?" jaringan semantik paling mudah. Untuk "hewan apa ini?" kaidah lebih cocok.`
+    },
+    {
+      petunjuk: 'Mulai dari gejala yang bisa dilihat, lalu biarkan aturan menghasilkan fakta baru.',
+      bahasa: 'python',
+      kode: `ATURAN = [
+    ({"lampu mati", "kipas diam"}, "tidak ada daya"),
+    ({"tidak ada daya", "stopkontak normal"}, "power supply rusak"),
+    ({"tidak ada daya", "stopkontak mati"}, "periksa listrik ruangan"),
+    ({"kipas berputar", "layar gelap"}, "daya masuk tetapi gagal mulai"),
+    ({"daya masuk tetapi gagal mulai", "bunyi bip berulang"}, "RAM longgar atau rusak"),
+]
+
+def telusuri(fakta):
+    fakta, berubah = set(fakta), True
+    print("fakta awal:", sorted(fakta))
+    while berubah:
+        berubah = False
+        for no, (jika, maka) in enumerate(ATURAN, 1):
+            if jika <= fakta and maka not in fakta:
+                fakta.add(maka)
+                berubah = True
+                print(f"  aturan {no}: karena {sorted(jika)} -> {maka}")
+
+telusuri({"lampu mati", "kipas diam"})
+telusuri({"lampu mati", "kipas diam", "stopkontak normal"})`,
+      keluaran: `fakta awal: ['kipas diam', 'lampu mati']
+  aturan 1: karena ['kipas diam', 'lampu mati'] -> tidak ada daya
+fakta awal: ['kipas diam', 'lampu mati', 'stopkontak normal']
+  aturan 1: karena ['kipas diam', 'lampu mati'] -> tidak ada daya
+  aturan 2: karena ['stopkontak normal', 'tidak ada daya'] -> power supply rusak`,
+      catatan: `Dari dua fakta awal, sistemnya hanya sampai pada "tidak ada daya". Untuk melangkah lebih jauh, ia butuh fakta ketiga: keadaan stopkontak.
+
+Di situlah gunanya sistem yang bisa **bertanya**. Ia melihat aturan 2 dan 3 tinggal menunggu satu fakta, lalu menanyakan hal itu.`
+    },
+    {
+      petunjuk: 'Fakta ditulis sekali di tempat paling umum, lalu diwarisi oleh yang lebih khusus.',
+      jawab: `**Pewarisan** berarti sebuah simpul memiliki semua sifat dari simpul yang lebih umum di atasnya. Kalau "Mamalia menyusui" dan "Kucing adalah Mamalia", sistem bisa menjawab bahwa kucing menyusui, walaupun tidak pernah ditulis.
+
+| Jaringan semantik | OOP |
+|---|---|
+| "adalah" (*is-a*) | \`extends\` |
+| "punya" (*has-a*) | atribut |
+| sifat turun ke bawah | method dan atribut diwarisi |
+| sifat yang lebih khusus menang | *override* |
+
+Keuntungannya juga sama. Fakta yang berlaku umum cukup ditulis **sekali**, sehingga kalau berubah, cukup diubah di satu tempat.`
+    },
+    {
+      petunjuk: 'Aturannya benar untuk hampir semua burung. Apa yang harus ditulis untuk sisanya?',
+      jawab: `Aturan "semua burung bisa terbang" benar untuk elang dan merpati, lalu salah untuk **pinguin**. Kamu menambah pengecualian: "kecuali pinguin".
+
+Lalu muncul burung unta, kasuari, kiwi, burung yang sayapnya patah, dan anak burung yang baru menetas. Daftarnya tidak pernah selesai, dan setiap pengecualian harus ditulis oleh **orang**.
+
+Dunia nyata penuh dengan aturan yang "biasanya benar". Representasi simbolik kesulitan menyatakan kata "biasanya".
+
+**Kenapa mendorong ke pendekatan data:** daripada menulis semua pengecualian, sistemnya diberi ribuan contoh dan belajar sendiri kapan aturannya berlaku. Harganya, ia kehilangan kemampuan menjelaskan. Banyak sistem sekarang menggabungkan keduanya.`
+    }
   ]
 });
 
@@ -549,7 +644,7 @@ Manfaat yang disebut slide: dengan sistem pakar, **orang awam pun dapat menyeles
 
 **Sejarah: satu kegagalan yang mengajarkan segalanya**
 
-Slide mencatat bahwa sistem pakar pertama adalah **GPS** (*General-purpose Problem Solver*), dikembangkan **Newell dan Simon** pada pertengahan 1960-an.
+Slide mencatat bahwa sistem pakar pertama adalah **GPS** (*General-purpose Problem Solver*), dikembangkan **Newell dan Simon** pada pertengahan 1960-an. Sumber sejarah lain mencatat GPS dibuat mulai 1957, dan menyebut DENDRAL (1965) sebagai sistem pakar pertama.
 
 **GPS gagal.** Dan alasannya persis yang disebut slide: **cakupannya terlalu luas**, sehingga terkadang justru **meninggalkan pengetahuan penting** yang seharusnya disediakan.
 
@@ -833,6 +928,110 @@ Terakhir, dan ini yang paling penting untuk diingat: **buku itu tidak punya akal
     'Jelaskan perbedaan forward chaining dan backward chaining, lalu tentukan mana yang lebih tepat untuk: diagnosis penyakit, pemantauan sensor pabrik, dan penentuan kelayakan kredit.',
     'Buat sistem pakar sederhana berisi lima aturan untuk menentukan jenis laptop yang cocok bagi seorang mahasiswa. Telusuri penalarannya dengan backward chaining.',
     'Jelaskan apa itu faktor kepastian dan kenapa MYCIN membutuhkannya. Hitung kepercayaan akhir kalau aturan berbobot 0,8 diterapkan pada fakta berkepercayaan 0,6.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari kata yang berbeda di tiap definisi: memodelkan, meniru, domain tertentu.',
+      jawab: `- **Durkin**: program yang **memodelkan** kemampuan pakar dalam menyelesaikan masalah
+- **Giarratano dan Riley**: sistem yang bisa **menyamai atau meniru** kemampuan pakar
+- **Ignizio**: model dan prosedur **dalam domain tertentu**, yang keahliannya sebanding dengan pakar
+
+**Kenapa "domain tertentu" penting:** keahlian seorang pakar memang sempit. Dokter mata tidak diminta memperbaiki mesin. Dengan bidang yang sempit, aturannya bisa ditulis sampai lengkap, dan orang bisa memeriksa kebenarannya.
+
+Kalau bidangnya diperluas, jumlah aturannya membengkak dan mulai saling bertentangan, sementara pakarnya sendiri tidak menguasai semuanya.`
+    },
+    {
+      petunjuk: 'GPS ingin menyelesaikan masalah apa saja. Pengetahuan apa yang harus dibawanya?',
+      jawab: `**GPS** (*General Problem Solver*) dikembangkan oleh **Newell dan Simon**. Ia mencoba menyelesaikan **semua jenis** masalah dengan satu cara umum. Menurut slide, ia gagal karena cakupannya terlalu luas, sehingga pengetahuan penting tentang masalahnya malah tertinggal.
+
+**Pelajarannya:** cara berpikir yang umum tidak cukup. Yang membuat seorang pakar hebat adalah **pengetahuan khusus** yang banyak tentang satu bidang.
+
+Untuk sistem hari ini: mulai dari satu masalah yang jelas batasnya, misalnya "diagnosis printer tidak mencetak", bukan "asisten TI untuk semua hal".
+
+Catatan sejarah: sumber lain mencatat GPS dibuat mulai 1957, dan sistem pakar pertama yang umum disebut adalah DENDRAL (1965). Untuk ujian, ikuti versi slide-mu.`
+    },
+    {
+      petunjuk: 'Enam bagian. Satu di antaranya menjawab pertanyaan "bagaimana kamu tahu?"',
+      jawab: `| Komponen | Tugas |
+|---|---|
+| Knowledge base | fakta dan aturan |
+| Inference engine | menalar |
+| Working memory | fakta tentang kasus yang sedang ditangani |
+| Antarmuka pengguna | bertanya dan menjawab |
+| **Fasilitas penjelasan** | menunjukkan alasannya |
+| Akuisisi pengetahuan | jalan bagi pakar untuk menambah aturan |
+
+**Kenapa fasilitas penjelasan membedakannya:** program biasa memberi hasil tanpa alasan. Sistem pakar bisa menjawab dua pertanyaan:
+
+- **Kenapa kamu menanyakan ini?** "Karena aturan 4 butuh suhu badan."
+- **Bagaimana kamu menyimpulkan itu?** "Dari aturan 2, lalu aturan 4."
+
+Tanpa penjelasan, dokter tidak akan memakai sarannya, karena yang bertanggung jawab tetap dokternya.`
+    },
+    {
+      petunjuk: 'Mulai dari fakta menuju kesimpulan, atau dari dugaan menuju faktanya?',
+      jawab: `**Forward chaining** mulai dari fakta, lalu menerapkan aturan sampai muncul kesimpulan. **Backward chaining** mulai dari dugaan, lalu mencari fakta yang mendukungnya.
+
+| Kasus | Pilihan | Alasan |
+|---|---|---|
+| Diagnosis penyakit | **backward** | dugaannya sedikit, dan setiap pemeriksaan ada biayanya |
+| Pemantauan sensor | **forward** | datanya terus berdatangan, dan belum tentu ada masalah |
+| Kelayakan kredit | **backward** | pertanyaannya sudah pasti: layak atau tidak |
+
+Uji cepatnya: kalau pertanyaannya "apa yang sedang terjadi?", pakai forward. Kalau "apakah benar X?", pakai backward.`
+    },
+    {
+      petunjuk: 'Mulai dari kesimpulan, lalu tanyakan syaratnya satu per satu. Syarat yang bukan kesimpulan aturan lain harus berupa fakta.',
+      bahasa: 'python',
+      kode: `ATURAN = [
+    ("laptop gaming", ["butuh GPU", "anggaran besar"]),
+    ("laptop tipis", ["sering dibawa", "tugas ringan"]),
+    ("laptop serbaguna", ["butuh RAM besar", "anggaran sedang"]),
+    ("butuh GPU", ["membuat game 3D"]),
+    ("butuh RAM besar", ["menjalankan mesin virtual"]),
+]
+FAKTA = {"menjalankan mesin virtual", "anggaran sedang", "sering dibawa"}
+
+def buktikan(tujuan, dalam=0):
+    pinggir = "  " * dalam
+    if tujuan in FAKTA:
+        print(pinggir + tujuan + ": fakta")
+        return True
+    aturan = [syarat for maka, syarat in ATURAN if maka == tujuan]
+    print(pinggir + tujuan + (": periksa " + ", ".join(aturan[0]) if aturan else ": tidak diketahui"))
+    return any(all(buktikan(s, dalam + 1) for s in syarat) for syarat in aturan)
+
+for calon in ("laptop gaming", "laptop tipis", "laptop serbaguna"):
+    print("=>", calon, "COCOK" if buktikan(calon) else "tidak cocok", "\\n")`,
+      keluaran: `laptop gaming: periksa butuh GPU, anggaran besar
+  butuh GPU: periksa membuat game 3D
+    membuat game 3D: tidak diketahui
+=> laptop gaming tidak cocok 
+
+laptop tipis: periksa sering dibawa, tugas ringan
+  sering dibawa: fakta
+  tugas ringan: tidak diketahui
+=> laptop tipis tidak cocok 
+
+laptop serbaguna: periksa butuh RAM besar, anggaran sedang
+  butuh RAM besar: periksa menjalankan mesin virtual
+    menjalankan mesin virtual: fakta
+  anggaran sedang: fakta
+=> laptop serbaguna COCOK`,
+      catatan: 'Perhatikan "laptop gaming": begitu "membuat game 3D" tidak terbukti, anggarannya **tidak ditanyakan sama sekali**. Itulah hematnya backward chaining.'
+    },
+    {
+      petunjuk: 'Kalikan kepercayaan faktanya dengan bobot aturannya.',
+      jawab: `**Faktor kepastian** (*certainty factor*) adalah angka yang menyatakan seberapa yakin kita pada sebuah fakta atau aturan.
+
+**Kenapa MYCIN membutuhkannya:** MYCIN mendiagnosis infeksi darah. Gejalanya tidak pernah pasti, dan aturan dokternya berbunyi "kemungkinan besar", bukan "pasti". Menunggu sampai pasti bisa terlambat.
+
+Hitungannya: 0,8 × 0,6 = **0,48**.
+
+Kepercayaannya turun, karena kesimpulan tidak boleh lebih yakin daripada bahan-bahannya.
+
+Kalau ada aturan lain yang mendukung kesimpulan yang sama dengan kepercayaan 0,5, keduanya digabung: 0,48 + 0,5 × (1 − 0,48) = **0,74**. Dua petunjuk yang lemah saling menguatkan, tetapi hasilnya tidak pernah melewati 1.`
+    }
   ]
 });
 
@@ -1274,6 +1473,101 @@ Dan harganya? Setelah dua puluh ribu proposal, panitiamu memang **akurat**. Teta
     'Tentukan bobot dan bias untuk satu neuron yang menirukan gerbang NAND, lalu uji pada keempat kemungkinan masukan.',
     'Jelaskan kenapa perceptron tunggal tidak bisa mempelajari XOR, dan bagaimana lapisan tersembunyi menyelesaikannya.',
     'Jelaskan perbedaan mendasar antara sistem pakar dan JST dalam hal asal pengetahuan dan kemampuan menjelaskan. Sebutkan satu bidang yang lebih cocok untuk masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Empat bagian neuron, dan hanya satu yang berubah saat belajar.',
+      jawab: `| Biologis | Tiruan |
+|---|---|
+| Dendrit | masukan x |
+| Badan sel | penjumlahan Σ wᵢxᵢ + b |
+| Akson | keluaran sesudah fungsi aktivasi |
+| **Sinapsis** | **bobot w** |
+
+Yang berubah saat belajar adalah **sinapsis**, padanannya **bobot** (dan bias). Banyaknya neuron serta sambungannya tetap.
+
+Kemiripan ini hanya ilham. Neuron sungguhan mengirim denyut dalam waktu, bukan satu angka, dan otak tidak diketahui belajar dengan backpropagation.`
+    },
+    {
+      petunjuk: 'Jumlahkan masukan kali bobot, tambah bias, lalu lewatkan ke fungsi aktivasi.',
+      jawab: `**keluaran = f(Σ wᵢxᵢ + b)**
+
+- **Bobot** menentukan seberapa penting setiap masukan. Bobot besar berarti berpengaruh, bobot nol berarti diabaikan, dan bobot negatif berarti melemahkan.
+- **Bias** menggeser ambangnya. Dengan bias −3, jumlah berbobotnya harus lebih dari 3 supaya neuronnya menyala.
+
+Contoh: x = (2, 1), w = (0,5; −1), b = 0,2. Jumlahnya 1 − 1 + 0,2 = 0,2.
+
+Tanpa bias, masukan yang semuanya nol selalu menghasilkan f(0), berapa pun bobotnya. Garis pemisahnya juga selalu melewati titik (0, 0).`
+    },
+    {
+      petunjuk: 'Masukkan rumus lapisan pertama ke dalam rumus lapisan kedua, lalu kalikan.',
+      jawab: `Lapisan pertama: h = W₁x + b₁
+
+Lapisan kedua: y = W₂h + b₂
+
+Masukkan h:
+
+y = W₂(W₁x + b₁) + b₂ = **(W₂W₁)x + (W₂b₁ + b₂)**
+
+W₂W₁ hanyalah satu matriks, dan W₂b₁ + b₂ hanyalah satu vektor. Jadi dua lapisan itu sama persis dengan **satu** lapisan. Lapisan ketiga dan seterusnya bernasib sama.
+
+Dengan fungsi aktivasi, y = W₂ · f(W₁x + b₁) + b₂. Fungsi f berada di tengah dan tidak linear, sehingga kedua matriksnya tidak bisa digabung lagi. Itulah yang membuat lapisan tambahan ada gunanya.`
+    },
+    {
+      petunjuk: 'NAND bernilai 0 hanya kalau keduanya 1. Pakai bobot negatif dan bias positif.',
+      jawab: 'Ambil w = (−2, −2) dan b = 3, dengan aturan keluaran 1 kalau jumlahnya lebih dari 0.',
+      bahasa: 'python',
+      kode: `w1, w2, b = -2, -2, 3
+for x1 in (0, 1):
+    for x2 in (0, 1):
+        z = w1 * x1 + w2 * x2 + b
+        print(x1, x2, "jumlah", f"{z:>2}", "keluaran", int(z > 0), "seharusnya", 1 - (x1 & x2))`,
+      keluaran: `0 0 jumlah  3 keluaran 1 seharusnya 1
+0 1 jumlah  1 keluaran 1 seharusnya 1
+1 0 jumlah  1 keluaran 1 seharusnya 1
+1 1 jumlah -1 keluaran 0 seharusnya 0`,
+      catatan: `Setiap masukan bernilai 1 mengurangi 2. Satu pengurangan masih menyisakan 1, dan dua pengurangan membuatnya −1.
+
+Jawabannya tidak tunggal. (−1, −1) dengan b = 1,5 juga benar. Karena NAND bisa membentuk semua gerbang lain, jaringan neuron yang disusun dari ini bisa menghitung fungsi logika apa pun.`
+    },
+    {
+      petunjuk: 'Gambar keempat titiknya. Bisakah satu garis lurus memisahkan yang 1 dari yang 0?',
+      jawab: `Satu perceptron memisahkan masukan dengan **satu garis lurus**. Untuk XOR, titik (0,1) dan (1,0) bernilai 1, sedangkan (0,0) dan (1,1) bernilai 0. Keduanya duduk bersilangan, dan tidak ada garis lurus yang memisahkannya.
+
+**Buktinya dengan pertidaksamaan** (keluaran 1 kalau w₁x₁ + w₂x₂ + b > 0):
+
+- (0,0) → 0: b ≤ 0
+- (0,1) → 1: w₂ + b > 0
+- (1,0) → 1: w₁ + b > 0
+- (1,1) → 0: w₁ + w₂ + b ≤ 0
+
+Jumlahkan baris kedua dan ketiga: w₁ + w₂ + 2b > 0. Karena b ≤ 0, maka w₁ + w₂ + b juga > 0. Itu bertentangan dengan baris terakhir.`,
+      bahasa: 'python',
+      kode: `langkah = lambda z: int(z > 0)
+for x1 in (0, 1):
+    for x2 in (0, 1):
+        h1 = langkah(x1 + x2 - 0.5)        # OR
+        h2 = langkah(-x1 - x2 + 1.5)       # NAND
+        print((x1, x2), "-> tersembunyi", (h1, h2), "-> XOR", langkah(h1 + h2 - 1.5))`,
+      keluaran: `(0, 0) -> tersembunyi (0, 1) -> XOR 0
+(0, 1) -> tersembunyi (1, 1) -> XOR 1
+(1, 0) -> tersembunyi (1, 1) -> XOR 1
+(1, 1) -> tersembunyi (1, 0) -> XOR 0`,
+      catatan: 'Lapisan tersembunyi **memindahkan titiknya**. Pada koordinat baru (h1, h2), kedua titik yang bernilai 1 jatuh di tempat yang sama, yaitu (1, 1), dan satu garis sudah cukup.'
+    },
+    {
+      petunjuk: 'Dari mana pengetahuannya datang, dan bisakah ia menjawab "kenapa"?',
+      jawab: `| | Sistem pakar | JST |
+|---|---|---|
+| Asal pengetahuan | ditulis oleh pakar | dipelajari dari contoh |
+| Yang dibutuhkan | pakar dan waktu wawancara | data yang banyak |
+| Bisa menjelaskan | ya, lewat aturannya | sulit |
+| Pengecualian | harus ditulis satu per satu | ikut terpelajari kalau ada di data |
+
+**Lebih cocok untuk sistem pakar:** menentukan kelayakan bantuan menurut peraturan. Aturannya tertulis, dan setiap keputusan harus bisa dijelaskan.
+
+**Lebih cocok untuk JST:** mengenali tulisan tangan. Tidak ada orang yang sanggup menulis aturan tentang bentuk angka 7, tetapi contohnya mudah dikumpulkan.`
+    }
   ]
 });
 
@@ -1696,6 +1990,115 @@ Yang dicari adalah **sedikit orang yang berani menyimpang**, di tengah kelompok 
     'Jalankan percobaan dengan kadar mutasi nol, lalu catat nilai fitness terbaik dan jumlah individu unik di generasi terakhir. Jelaskan apa yang terjadi.',
     'Rancang fungsi fitness untuk persoalan menyusun kelompok tugas berisi 20 mahasiswa ke dalam 5 kelompok, dengan syarat kemampuan tiap kelompok merata.',
     'Sebutkan dua persoalan yang cocok diselesaikan algoritma genetika dan dua yang tidak cocok, beserta alasannya masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Heuristik adalah tebakan yang masuk akal. Apa yang tidak lagi dijamin?',
+      jawab: `**Heuristik** adalah aturan praktis untuk menebak arah yang menjanjikan.
+
+Yang kamu **lepaskan**: jaminan bahwa jawabannya yang terbaik. Biasanya kamu juga tidak tahu seberapa jauh dari yang terbaik.
+
+Yang kamu **dapatkan**: jawaban yang cukup baik dalam waktu yang masuk akal.
+
+Contoh: mengunjungi 15 kota. Brute force memeriksa 14!/2 = 43,6 miliar rute. Aturan "selalu pergi ke kota terdekat yang belum dikunjungi" hanya butuh sekitar seratus perbandingan jarak, dan rutenya biasanya masih lumayan.
+
+Kalau masalahnya kecil, jangan memakai heuristik. Brute force yang selesai dalam sedetik lebih baik, karena jawabannya pasti.`
+    },
+    {
+      petunjuk: 'Seleksi memilih, crossover menggabung, mutasi menambah hal baru. Apa jadinya kalau salah satunya tidak ada?',
+      jawab: `Langkahnya: **inisialisasi, seleksi, crossover, mutasi**, lalu ulangi tiga yang terakhir.
+
+| Langkah | Masalah yang diselesaikan | Kalau dihilangkan |
+|---|---|---|
+| Seleksi | memberi arah | pencariannya menjadi acak |
+| Crossover | menggabungkan bagian baik dari dua induk | setiap individu harus menemukan semuanya sendiri |
+| Mutasi | memunculkan gen yang tidak dimiliki siapa pun | populasinya menjadi seragam dan macet |
+
+Seleksi **mengurangi** keragaman, sedangkan mutasi **menambahnya**. Keduanya harus seimbang.`
+    },
+    {
+      petunjuk: 'Bayangkan kamu naik gunung di dalam kabut dan hanya bisa merasakan kemiringan di bawah kaki.',
+      jawab: `Pendaki di kabut selalu melangkah ke arah yang menanjak. Suatu saat semua arah menurun, dan ia mengira sudah sampai di puncak. Bisa jadi itu hanya **bukit kecil**, sedangkan puncak sebenarnya ada di seberang lembah. Bukit kecil itulah **optimum lokal**.
+
+Untuk keluar, ia harus mau **turun dulu**. Cara yang hanya menerima perbaikan tidak akan pernah melakukannya.
+
+**Mutasi** memindahkan sebagian individu ke tempat acak, termasuk yang lebih buruk. Sebagian besar mendarat di lembah dan hilang di seleksi berikutnya. Sesekali ada yang mendarat di lereng gunung yang benar, lalu keturunannya naik dari sana.`
+    },
+    {
+      petunjuk: 'Hitung individu yang unik di setiap generasi. Tanpa mutasi, dari mana gen baru bisa datang?',
+      bahasa: 'python',
+      kode: `import random
+
+TEPI = [(0, 1), (0, 9), (0, 3), (1, 2), (1, 5), (1, 9), (2, 6), (2, 11), (2, 7), (3, 4), (3, 8), (3, 9),
+        (4, 5), (4, 8), (5, 6), (5, 11), (6, 7), (6, 10), (7, 10), (7, 11), (8, 9), (10, 11)]
+fitness = lambda ind: sum(ind[a] != ind[b] for a, b in TEPI)
+
+def jalankan(kadar, benih):
+    r = random.Random(benih)
+    pop = [[r.randrange(3) for _ in range(12)] for _ in range(30)]
+    unik_awal = len({tuple(i) for i in pop})
+    for _ in range(100):
+        pop.sort(key=fitness, reverse=True)
+        baru = pop[:2]
+        while len(baru) < 30:
+            a, b = (max(r.sample(pop, 3), key=fitness) for _ in range(2))
+            t = r.randrange(1, 12)
+            baru.append([r.randrange(3) if r.random() < kadar else g for g in a[:t] + b[t:]])
+        pop = baru
+    return max(map(fitness, pop)), unik_awal, len({tuple(i) for i in pop})
+
+for kadar in (0.0, 0.10):
+    hasil = [jalankan(kadar, b) for b in range(20)]
+    print(f"mutasi {kadar:.2f}: fitness terbaik rata-rata {sum(h[0] for h in hasil) / 20:.1f} dari {len(TEPI)},",
+          f"individu unik {hasil[0][1]} -> rata-rata {sum(h[2] for h in hasil) / 20:.1f}")`,
+      keluaran: `mutasi 0.00: fitness terbaik rata-rata 20.9 dari 22, individu unik 30 -> rata-rata 1.1
+mutasi 0.10: fitness terbaik rata-rata 21.9 dari 22, individu unik 30 -> rata-rata 17.6`,
+      catatan: `Tanpa mutasi, 30 individu yang berbeda berakhir menjadi **hampir satu individu yang disalin 30 kali**. Setelah itu crossover tidak ada gunanya, karena menggabungkan dua hal yang sama menghasilkan hal yang sama.
+
+Ini disebut **konvergensi dini**. Fitness-nya berhenti di nilai apa pun yang kebetulan dicapai saat keragamannya habis.`
+    },
+    {
+      petunjuk: 'Ukur ketimpangan antar-kelompok, lalu jadikan negatif supaya makin merata makin tinggi.',
+      jawab: `Simpan jawabannya sebagai **urutan** 20 mahasiswa. Empat yang pertama menjadi kelompok 1, empat berikutnya kelompok 2, dan seterusnya. Dengan begitu ukuran kelompok pasti selalu benar.
+
+**fitness = −(rata-rata kelompok tertinggi − rata-rata kelompok terendah)**`,
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(4)
+nilai = [random.randint(55, 95) for _ in range(20)]
+rata = lambda urut: [sum(nilai[m] for m in urut[i:i + 4]) / 4 for i in range(0, 20, 4)]
+fitness = lambda urut: min(rata(urut)) - max(rata(urut))
+
+urut = list(range(20))
+print("awal :", rata(urut), "fitness", fitness(urut))
+for _ in range(3_000):                       # mutasi tukar, simpan kalau tidak lebih buruk
+    i, j = random.sample(range(20), 2)
+    baru = urut[:]
+    baru[i], baru[j] = baru[j], baru[i]
+    if fitness(baru) >= fitness(urut):
+        urut = baru
+print("akhir:", rata(urut), "fitness", fitness(urut))`,
+      keluaran: `awal : [71.25, 67.0, 74.75, 76.0, 69.25] fitness -9.0
+akhir: [71.75, 71.75, 71.75, 71.5, 71.5] fitness -0.25`,
+      catatan: `Mutasinya harus berupa **tukar posisi**, bukan mengganti nomor secara acak. Kalau diganti acak, satu mahasiswa bisa masuk dua kelompok.
+
+Syarat lain bisa ditambahkan sebagai pengurang, misalnya −5 untuk setiap kelompok yang tidak punya anggota yang bisa memprogram.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah ada cara pasti yang cepat? Apakah mudah menilai sebuah jawaban?',
+      jawab: `**Cocok:**
+
+- **Menyusun jadwal kuliah.** Kemungkinannya sangat banyak, tetapi menghitung bentroknya mudah.
+- **Mencari bentuk antena atau sayap.** Tidak ada rumus langsungnya, tetapi setiap bentuk bisa disimulasikan dan dinilai.
+
+**Tidak cocok:**
+
+- **Mengurutkan daftar angka.** Sudah ada cara pasti yang cepat.
+- **Menebak kata sandi.** Penilaiannya hanya "benar" atau "salah". Tidak ada petunjuk "hampir benar" yang bisa diikuti, sehingga evolusinya sama saja dengan menebak acak.
+
+Syarat utamanya dua: tidak ada cara pasti yang cepat, **dan** jawaban yang lebih baik bisa dikenali sedikit demi sedikit.`
+    }
   ]
 });
 
@@ -2146,6 +2549,86 @@ Dan **embedding**? Itu menyadari bahwa bahan-bahan itu punya **kedekatan rasa**.
     'Jelaskan apa itu word embedding dan kenapa hubungan seperti raja dikurangi pria ditambah wanita mendekati ratu bisa muncul sendiri dari data.',
     'Bedah nama Large Language Model per kata sesuai slide, dan jelaskan apa inti pekerjaan yang dilakukannya.',
     'Jelaskan kenapa halusinasi LLM merupakan akibat langsung dari cara kerjanya, bukan kerusakan. Sebutkan dua langkah praktis untuk mengurangi risikonya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Cari kalimat yang bisa dibaca dengan dua cara tanpa mengubah satu huruf pun.',
+      jawab: `1. **Ambigu**: satu kalimat bisa punya dua arti
+2. **Bergantung pada konteks**: "bisa" berarti racun atau mampu
+3. **Banyak variasi**: "mobil", "kendaraan", dan "mobilku" saling berkaitan
+4. **Terus berubah**: kata baru muncul setiap tahun
+
+Contoh kalimat ambigu: **"Istri pegawai yang baru itu ramah."** Yang baru istrinya, atau pegawainya?
+
+Orang memilih arti yang tepat dari percakapan sebelumnya. Komputer yang hanya melihat satu kalimat tidak punya bahan untuk memilih.`
+    },
+    {
+      petunjuk: 'Mulai dari memecah teks, berakhir di angka.',
+      jawab: `| Tahap | Kalau dilewatkan |
+|---|---|
+| Tokenisasi | seluruh kalimat dianggap satu kata |
+| Case folding | "Buku" dan "buku" dihitung sebagai dua kata |
+| Stopword removal | "yang" dan "di" mendominasi hitungan |
+| Stemming | "membaca", "dibaca", dan "bacaan" dianggap tidak berhubungan |
+| POS tagging | tidak tahu "bisa" itu kata benda atau kata kerja |
+| Representasi vektor | **tidak bisa dihitung sama sekali** |
+
+Yang benar-benar wajib hanya yang pertama dan terakhir. Yang lain bergantung pada tugasnya. Untuk analisis sentimen, membuang stopword malah bisa merugikan, karena kata "tidak" sering ikut terbuang.
+
+Model bahasa modern juga melewati sebagian besar tahap ini, dan belajar langsung dari potongan kata.`
+    },
+    {
+      petunjuk: 'Tukar siapa yang melakukan dan siapa yang terkena.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+
+a, b = "anjing menggigit orang", "orang menggigit anjing"
+print(Counter(a.split()) == Counter(b.split()))
+
+dua = lambda s: Counter(zip(s.split(), s.split()[1:]))
+print(dua(a) == dua(b), list(dua(a)), list(dua(b)))`,
+      keluaran: `True
+False [('anjing', 'menggigit'), ('menggigit', 'orang')] [('orang', 'menggigit'), ('menggigit', 'anjing')]`,
+      catatan: `Bag of Words hanya menghitung **berapa kali** setiap kata muncul. Urutannya hilang, padahal di bahasa Indonesia urutan menentukan siapa pelakunya.
+
+Contoh yang lebih merugikan: "bagus, tidak mahal" dan "mahal, tidak bagus". Kata-katanya sama, sedangkan penilaiannya berlawanan.
+
+Menghitung pasangan kata (*bigram*) menolong sedikit, seperti pada baris kedua. Tetapi hubungan antara dua kata yang berjauhan tetap hilang.`
+    },
+    {
+      petunjuk: 'Kata dikenali dari teman-temannya. Kata apa yang sering muncul di dekat "raja" dan juga di dekat "ratu"?',
+      jawab: `**Word embedding** mewakili setiap kata dengan deretan angka, misalnya 300 angka, sehingga kata yang artinya mirip punya angka yang berdekatan.
+
+**Kenapa raja − pria + wanita ≈ ratu bisa muncul:** modelnya hanya dilatih menebak kata di sekitarnya. "Raja" dan "ratu" sama-sama muncul di dekat "istana" dan "takhta". "Raja" dan "pria" sama-sama muncul di dekat "ia" dan "ayah".
+
+Supaya semua tebakan itu benar sekaligus, modelnya menyusun arah tertentu untuk "kerajaan" dan arah lain untuk "jenis kelamin". Mengurangi "pria" lalu menambah "wanita" berarti bergeser di arah kedua saja.
+
+Tidak ada yang memberi tahu model tentang kerajaan. Tetapi karena belajar dari teks manusia, ia juga menyerap prasangkanya, misalnya "perawat" yang lebih dekat ke "wanita".`
+    },
+    {
+      petunjuk: 'Large merujuk pada dua hal. Language Model merujuk pada satu pekerjaan.',
+      jawab: `- **Large**: jumlah **parameter**-nya sangat besar, dan **data latihnya** juga sangat besar
+- **Language Model**: model yang **memperkirakan kata berikutnya** dari kata-kata sebelumnya
+
+Inti pekerjaannya hanya satu: diberi "Ibu kota Indonesia adalah", hitung peluang setiap kata yang mungkin menyusul, lalu pilih salah satunya. Kata itu ditempelkan, dan seluruhnya diulang untuk kata berikutnya.
+
+Yang dipilih sebenarnya **token**, yaitu potongan kata. "Membangunkan" bisa terpecah menjadi beberapa token.
+
+Kemampuan lain seperti menerjemahkan dan menulis program muncul karena menebak kelanjutan teks dengan baik memang menuntut pola-pola itu.`
+    },
+    {
+      petunjuk: 'Ia dilatih memilih yang paling mungkin. Siapa yang memeriksa apakah itu benar?',
+      jawab: `LLM memilih kata yang **paling mungkin** menyusul, menurut pola di data latihnya. Tidak ada langkah yang memeriksa apakah kalimatnya **benar**.
+
+Saat ditanya sesuatu yang jarang ada di datanya, ia tetap menghasilkan kalimat yang bentuknya meyakinkan. Diminta daftar pustaka, ia menulis nama, tahun, dan judul yang **berbentuk** seperti daftar pustaka. Jadi mesinnya bekerja persis seperti yang dirancang.
+
+**Dua langkah praktis:**
+
+1. **Berikan sumbernya.** Tempelkan dokumennya dan minta jawaban hanya dari situ, beserta kutipan bagiannya. Lalu periksa kutipan itu.
+2. **Periksa yang bisa diperiksa.** Jalankan kodenya, buka rujukannya, dan hitung ulang angkanya.
+
+Kalau jawabannya tidak bisa kamu periksa dan akibat salahnya besar, jangan dipakai.`
+    }
   ]
 });
 
@@ -2618,6 +3101,317 @@ Sekarang bayangkan kepala dapur, karena bingung, berhenti memakai racikan kedua 
     'Hitung jumlah t · x₁, t · x₂, dan t · x₁x₂ untuk data XOR bipolar, lalu jelaskan hubungannya dengan runtuhnya bobot keluaran.',
     'Tambahkan pemantauan besar bobot keluaran ke kode praktikum dan hentikan pelatihan lebih awal bila bobot itu mendekati nol.',
     'Jalankan kode praktikum tiga kali tanpa benih tetap dan catat alasan berhenti setiap run.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Langkahnya sama seperti tanh. Yang diganti hanya turunannya: 1 − y² menjadi y(1 − y).',
+      jawab: `Galat E = ½ (t − y)², dengan y = σ(z), z = Σ hⱼwⱼ + b.
+
+**Delta keluaran:**
+
+−∂E/∂z = (t − y) · ∂y/∂z = **δ_y = (t − y) · y(1 − y)**
+
+**Delta tersembunyi:** neuron h memengaruhi z sebesar w, dan h = σ(zₕ).
+
+**δ_h = δ_y · w · h(1 − h)**
+
+Pembaruannya tidak berubah: w bertambah α · h · δ_y, dan bobot tersembunyi bertambah α · x · δ_h.
+
+Perhatikan besarnya. y(1 − y) paling tinggi **0,25**, sedangkan 1 − y² paling tinggi 1. Setiap lapisan sigmoid mengecilkan sinyal belajarnya paling sedikit empat kali. Itu asal mula masalah *vanishing gradient*.
+
+Targetnya juga harus 0 dan 1, bukan −1 dan 1, karena sigmoid tidak pernah menghasilkan angka negatif.`
+    },
+    {
+      petunjuk: 'Di log, cari baris dengan kedua bobot keluaran yang nilai mutlaknya di bawah 0,01. Program ini mengulang run yang sama.',
+      bahasa: 'python',
+      kode: `import math
+
+DATA = [((1, 1), -1), ((1, -1), 1), ((-1, 1), 1), ((-1, -1), -1)]
+wh, bh = [[0.49928056, 0.50532607], [0.06912749, 0.48391898]], [0.87697222, 0.21204099]
+wo, bo, a = [0.0478671, 0.24244272], 0.99127162, 0.3           # bobot awal dari log praktikum
+
+for epoch in range(1, 1001):
+    for x, t in DATA:
+        h = [math.tanh(x[0] * wh[0][j] + x[1] * wh[1][j] + bh[j]) for j in range(2)]
+        y = math.tanh(h[0] * wo[0] + h[1] * wo[1] + bo)
+        dy = (t - y) * (1 - y * y)
+        dh = [dy * wo[j] * (1 - h[j] ** 2) for j in range(2)]
+        wo = [wo[j] + a * dy * h[j] for j in range(2)]
+        bo += a * dy
+        wh = [[wh[i][j] + a * x[i] * dh[j] for j in range(2)] for i in range(2)]
+        bh = [bh[j] + a * dh[j] for j in range(2)]
+    if epoch in (10, 20, 30, 40):
+        print(f"epoch {epoch}: bobot keluaran terbesar {max(map(abs, wo)):.5f}")
+    if max(map(abs, wo)) < 0.01:
+        print("pertama di bawah 0,01: epoch", epoch, f"({max(map(abs, wo)):.5f})")
+        break`,
+      keluaran: `epoch 10: bobot keluaran terbesar 0.22574
+epoch 20: bobot keluaran terbesar 0.09801
+pertama di bawah 0,01: epoch 28 (0.00890)`,
+      catatan: 'Jadi nasib jaringannya sudah ditentukan jauh sebelum epoch 1000. Sisa pelatihannya tidak mengubah apa pun, karena sinyal belajar untuk lapisan tersembunyi dikalikan dengan bobot yang hampir nol.'
+    },
+    {
+      petunjuk: 'Ganti cara mengisi bobot awal, lalu ulangi klasifikasi yang sama untuk benih 0 sampai 199.',
+      bahasa: 'python',
+      kode: `import math, random
+
+DATA = [((1, 1), -1), ((1, -1), 1), ((-1, 1), 1), ((-1, -1), -1)]
+
+def latih(wh, bh, wo, bo, a=0.3, maks=1000):
+    n = range(len(bh))
+    for _ in range(maks):
+        galat = 0
+        for (p, q), t in DATA:
+            h = [math.tanh(p * wh[0][j] + q * wh[1][j] + bh[j]) for j in n]
+            y = math.tanh(sum(h[j] * wo[j] for j in n) + bo)
+            galat += (t - y) ** 2 / 4
+            dy = (t - y) * (1 - y * y)
+            dh = [dy * wo[j] * (1 - h[j] ** 2) for j in n]
+            wo = [wo[j] + a * dy * h[j] for j in n]
+            bo += a * dy
+            wh = [[wh[0][j] + a * p * dh[j] for j in n], [wh[1][j] + a * q * dh[j] for j in n]]
+            bh = [bh[j] + a * dh[j] for j in n]
+        if galat < 0.001:
+            return "berhasil"
+    return "mati" if max(map(abs, wo)) < 1e-6 else "terjebak"
+
+for nama, bawah in (("0 sampai 1", 0), ("-1 sampai 1", -1)):
+    hasil = {"berhasil": 0, "mati": 0, "terjebak": 0}
+    for benih in range(200):
+        r = random.Random(benih)
+        acak = lambda: r.uniform(bawah, 1)
+        hasil[latih([[acak(), acak()], [acak(), acak()]], [acak(), acak()], [acak(), acak()], acak())] += 1
+    print(f"{nama:<12}", hasil)`,
+      keluaran: `0 sampai 1   {'berhasil': 182, 'mati': 8, 'terjebak': 10}
+-1 sampai 1  {'berhasil': 138, 'mati': 14, 'terjebak': 48}`,
+      catatan: `Baris pertama harus sama dengan tabel di materi. Kalau tidak sama, ada yang berbeda pada programmu, dan perbandingannya belum bisa dipercaya.
+
+Hasilnya mungkin mengejutkan: rentang yang simetris malah **lebih buruk** untuk jaringan ini, terutama karena lebih sering terjebak.
+
+Dugaan yang masuk akal: jaringan dengan dua neuron punya sedikit sekali cara menyelesaikan XOR. Kalau semua bobot awalnya positif, kedua neuron sudah mengarah sama dan tinggal berbeda biasnya, dan itu dekat dengan salah satu penyelesaian. Dugaan ini belum dibuktikan oleh program di atas.
+
+Pelajarannya: nasihat umum seperti "pakai bobot awal simetris" tetap harus diuji pada kasusmu.`
+    },
+    {
+      petunjuk: 'δ_h harus memakai bobot keluaran yang LAMA. Apa yang dipakainya kalau urutannya ditukar?',
+      bahasa: 'python',
+      kode: `import math
+
+x, t, a = (1, 1), -1, 0.3
+wh, bh, wo, bo = [[0.4993, 0.5053], [0.0691, 0.4839]], [0.8770, 0.2120], [0.0479, 0.2424], 0.9913
+
+def E(w00):
+    h = [math.tanh(x[0] * (w00 if j == 0 else wh[0][j]) + x[1] * wh[1][j] + bh[j]) for j in range(2)]
+    return 0.5 * (t - math.tanh(h[0] * wo[0] + h[1] * wo[1] + bo)) ** 2
+
+numerik = (E(wh[0][0] + 1e-6) - E(wh[0][0] - 1e-6)) / 2e-6
+h = [math.tanh(x[0] * wh[0][j] + x[1] * wh[1][j] + bh[j]) for j in range(2)]
+y = math.tanh(h[0] * wo[0] + h[1] * wo[1] + bo)
+dy = (t - y) * (1 - y * y)
+wo_baru = wo[0] + a * dy * h[0]
+for nama, w in (("urutan benar  (bobot lama)", wo[0]), ("urutan ditukar (bobot baru)", wo_baru)):
+    print(f"{nama:<28} {-dy * w * (1 - h[0] ** 2) * x[0]:+.6f}")
+print(f"{'gradien numerik':<28} {numerik:+.6f}")`,
+      keluaran: `urutan benar  (bobot lama)   +0.005055
+urutan ditukar (bobot baru)  -0.009939
+gradien numerik              +0.005055`,
+      catatan: `Dengan urutan ditukar, bahkan **tandanya** terbalik. Bobot tersembunyinya digeser ke arah yang memperbesar galat.
+
+Kesalahan ini berbahaya karena programnya tetap berjalan dan kadang tetap berhasil belajar. Tanpa pemeriksaan gradien, kamu hanya akan merasa pelatihannya "agak susah".`
+    },
+    {
+      petunjuk: 'Turunan tanh adalah 1 − tanh²(z). Yang salah menghitung 1 − z². Berapa nilainya kalau z = 3?',
+      bahasa: 'python',
+      kode: `import math, random
+
+DATA = [((1, 1), -1), ((1, -1), 1), ((-1, 1), 1), ((-1, -1), -1)]
+
+def latih(benih, benar, a=0.3, maks=300, n=range(2)):
+    r = random.Random(benih)
+    wh, bh, wo, bo = [[r.random(), r.random()], [r.random(), r.random()]], [r.random(), r.random()], [r.random(), r.random()], r.random()
+    galat = []
+    for _ in range(maks):
+        galat.append(0)
+        for (p, q), t in DATA:
+            zh = [p * wh[0][j] + q * wh[1][j] + bh[j] for j in n]
+            h = [math.tanh(z) for z in zh]
+            zy = sum(h[j] * wo[j] for j in n) + bo
+            y = math.tanh(zy)
+            galat[-1] += (t - y) ** 2 / 4
+            if abs(zy) > 1e50 or max(map(abs, zh)) > 1e50:
+                return galat, True                                # angkanya meledak
+            dy = (t - y) * (1 - (y if benar else zy) ** 2)
+            dh = [dy * wo[j] * (1 - (h[j] if benar else zh[j]) ** 2) for j in n]
+            wo = [wo[j] + a * dy * h[j] for j in n]
+            bo += a * dy
+            wh = [[wh[0][j] + a * p * dh[j] for j in n], [wh[1][j] + a * q * dh[j] for j in n]]
+            bh = [bh[j] + a * dh[j] for j in n]
+    return galat, False
+
+for nama, benar in (("1 - y^2", True), ("1 - z^2", False)):
+    galat, _ = latih(1, benar)
+    print(f"{nama}: epoch 1-3 {[round(g, 2) for g in galat[:3]]}, terakhir {galat[-1]:.3f} di epoch {len(galat)}")
+    print("   meledak:", sum(latih(b, benar)[1] for b in range(100)), "dari 100 bobot awal")`,
+      keluaran: `1 - y^2: epoch 1-3 [1.25, 1.11, 1.03], terakhir 0.002 di epoch 300
+   meledak: 0 dari 100 bobot awal
+1 - z^2: epoch 1-3 [1.74, 0.95, 4.0], terakhir 2.000 di epoch 4
+   meledak: 99 dari 100 bobot awal`,
+      catatan: `Turunan yang benar selalu di antara 0 dan 1. Versi yang salah menghasilkan **1 − 3² = −8** untuk z = 3: tandanya terbalik, dan besarnya delapan kali lipat. Bobotnya melompat menjauh, z makin besar, lalu lompatan berikutnya lebih besar lagi.
+
+Di grafik, versi yang benar turun menuju nol. Versi yang salah naik turun beberapa epoch, lalu berhenti di 2 atau 4, karena semua keluarannya terkunci di +1 atau −1.`
+    },
+    {
+      petunjuk: 'tanh tidak pernah mencapai 1. Berapa bobot yang dibutuhkan untuk mendekatinya, dibandingkan dengan 0,9?',
+      bahasa: 'python',
+      kode: `import math, random
+
+def latih(benih, sasaran, a=0.3, maks=3000, n=range(2)):
+    r = random.Random(benih)
+    wh, bh, wo, bo = [[r.random(), r.random()], [r.random(), r.random()]], [r.random(), r.random()], [r.random(), r.random()], r.random()
+    for e in range(1, maks + 1):
+        galat = 0
+        for p, q in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+            t = -sasaran * p * q
+            h = [math.tanh(p * wh[0][j] + q * wh[1][j] + bh[j]) for j in n]
+            y = math.tanh(sum(h[j] * wo[j] for j in n) + bo)
+            galat += (t - y) ** 2 / 4
+            dy = (t - y) * (1 - y * y)
+            dh = [dy * wo[j] * (1 - h[j] ** 2) for j in n]
+            wo = [wo[j] + a * dy * h[j] for j in n]
+            bo += a * dy
+            wh = [[wh[0][j] + a * p * dh[j] for j in n], [wh[1][j] + a * q * dh[j] for j in n]]
+            bh = [bh[j] + a * dh[j] for j in n]
+        if galat < 0.001:
+            return e, max(map(abs, wo))
+    return None
+
+for sasaran in (1.0, 0.9):
+    hasil = [h for h in (latih(b, sasaran) for b in range(20)) if h]
+    epoch = sorted(h[0] for h in hasil)
+    print(f"target {sasaran}: berhasil {len(hasil)} dari 20, median {epoch[len(epoch) // 2]} epoch, bobot keluaran terbesar rata-rata {sum(h[1] for h in hasil) / len(hasil):.1f}")`,
+      keluaran: `target 1.0: berhasil 19 dari 20, median 385 epoch, bobot keluaran terbesar rata-rata 2.4
+target 0.9: berhasil 19 dari 20, median 82 epoch, bobot keluaran terbesar rata-rata 1.7`,
+      catatan: `Untuk menghasilkan 1 tepat, tanh butuh masukan tak hingga, sehingga bobotnya terus didorong membesar sementara gradiennya makin kecil. Nilai 0,9 bisa dicapai dengan masukan 1,47, di daerah yang gradiennya masih 0,19.
+
+Jawabannya tetap bisa dibaca seperti semula, karena yang dilihat tandanya: positif atau negatif.`
+    },
+    {
+      petunjuk: 'Kumpulkan dulu gradien keempat data memakai bobot yang sama, baru ubah bobotnya sekali.',
+      bahasa: 'python',
+      kode: `import math, random
+
+DATA = [((1, 1), -1), ((1, -1), 1), ((-1, 1), 1), ((-1, -1), -1)]
+
+def latih(benih, batch, a=0.3, maks=3000):
+    r = random.Random(benih)
+    w = [r.random() for _ in range(9)]               # 0-3 masukan, 4-5 bias tersembunyi, 6-7 keluaran, 8 bias keluaran
+    for e in range(1, maks + 1):
+        galat, jumlah = 0, [0] * 9
+        for (p, q), t in DATA:
+            h = [math.tanh(p * w[j] + q * w[2 + j] + w[4 + j]) for j in (0, 1)]
+            y = math.tanh(h[0] * w[6] + h[1] * w[7] + w[8])
+            galat += (t - y) ** 2 / 4
+            dy = (t - y) * (1 - y * y)
+            d = [dy * w[6 + j] * (1 - h[j] ** 2) for j in (0, 1)]
+            g = [p * d[0], p * d[1], q * d[0], q * d[1], d[0], d[1], dy * h[0], dy * h[1], dy]
+            if batch:
+                jumlah = [u + v for u, v in zip(jumlah, g)]
+            else:
+                w = [u + a * v for u, v in zip(w, g)]
+        if batch:
+            w = [u + a * v for u, v in zip(w, jumlah)]
+        if galat < 0.001:
+            return e
+    return None
+
+for batch in (False, True):
+    epoch = sorted(e for e in (latih(b, batch) for b in range(40)) if e)
+    print("batch " if batch else "online", f"berhasil {len(epoch)} dari 40, median {epoch[len(epoch) // 2]} epoch")`,
+      keluaran: `online berhasil 37 dari 40, median 385 epoch
+batch  berhasil 39 dari 40, median 377 epoch`,
+      catatan: `**Online** mengubah bobot empat kali per epoch, dan setiap data melihat bobot yang sudah diubah data sebelumnya. Urutan datanya ikut berpengaruh.
+
+**Batch** mengubah bobot sekali dengan arah yang benar-benar turunan galat total, sehingga jalannya lebih mulus dan tidak bergantung pada urutan.
+
+Untuk soal sekecil ini, hasil keduanya hampir sama. Kebanyakan pelatihan sungguhan memakai jalan tengahnya, *mini-batch*, misalnya 32 data sekali.`
+    },
+    {
+      petunjuk: 'Kalikan target dengan setiap calon pola, lalu jumlahkan keempat datanya.',
+      jawab: `| x₁ | x₂ | t | t · x₁ | t · x₂ | t · x₁x₂ |
+|---|---|---|---|---|---|
+| 1 | 1 | −1 | −1 | −1 | −1 |
+| 1 | −1 | 1 | 1 | −1 | −1 |
+| −1 | 1 | 1 | −1 | 1 | −1 |
+| −1 | −1 | −1 | 1 | 1 | −1 |
+| | | **jumlah** | **0** | **0** | **−4** |
+
+Target sama sekali tidak berhubungan dengan x₁ atau x₂ sendiri-sendiri. Seluruh informasinya ada di **hasil kalinya**, dan hubungannya sempurna: t = −x₁x₂.
+
+**Hubungannya dengan runtuhnya bobot:** di awal, neuron tersembunyi masih hampir linear, sehingga isinya campuran x₁ dan x₂. Keduanya tidak membantu menebak target, jadi arah penurunan galat yang terbaik untuk bobot keluaran adalah **menuju nol**. Kalau ia sampai di sana sebelum neuron tersembunyi sempat membentuk pola x₁x₂, sinyal belajarnya habis.`
+    },
+    {
+      petunjuk: 'Periksa di akhir setiap epoch: kalau bobot keluaran terbesar sangat kecil, menunggu tidak ada gunanya.',
+      jawab: `Tambahan pada kode praktikum, di akhir setiap epoch:
+
+\`if np.max(np.abs(w_output)) < 0.01: alasan = "bobot keluaran mati"; break\`
+
+Program ini mencobanya pada 200 bobot awal:`,
+      bahasa: 'python',
+      kode: `import math, random
+
+DATA = [((1, 1), -1), ((1, -1), 1), ((-1, 1), 1), ((-1, -1), -1)]
+
+def latih(benih, pantau, a=0.3, maks=1000, n=range(2)):
+    r = random.Random(benih)
+    wh, bh, wo, bo = [[r.random(), r.random()], [r.random(), r.random()]], [r.random(), r.random()], [r.random(), r.random()], r.random()
+    for e in range(1, maks + 1):
+        galat = 0
+        for (p, q), t in DATA:
+            h = [math.tanh(p * wh[0][j] + q * wh[1][j] + bh[j]) for j in n]
+            y = math.tanh(sum(h[j] * wo[j] for j in n) + bo)
+            galat += (t - y) ** 2 / 4
+            dy = (t - y) * (1 - y * y)
+            dh = [dy * wo[j] * (1 - h[j] ** 2) for j in n]
+            wo = [wo[j] + a * dy * h[j] for j in n]
+            bo += a * dy
+            wh = [[wh[0][j] + a * p * dh[j] for j in n], [wh[1][j] + a * q * dh[j] for j in n]]
+            bh = [bh[j] + a * dh[j] for j in n]
+        if galat < 0.001:
+            return "target tercapai", e
+        if pantau and max(map(abs, wo)) < 0.01:
+            return "bobot keluaran mati", e
+    return "epoch habis", e
+
+keliru, mati = 0, []
+for b in range(200):
+    alasan, e = latih(b, True)
+    if alasan == "bobot keluaran mati":
+        mati.append(e)
+        keliru += latih(b, False)[0] == "target tercapai"
+print("dihentikan lebih awal:", len(mati), "run, paling lambat di epoch", max(mati))
+print("yang sebenarnya masih bisa berhasil:", keliru)`,
+      keluaran: `dihentikan lebih awal: 8 run, paling lambat di epoch 28
+yang sebenarnya masih bisa berhasil: 0`,
+      catatan: `Yang penting bukan hanya berhenti lebih cepat, tetapi **alasannya tercatat**. "Epoch habis" membuat orang menambah epoch. "Bobot keluaran mati" membuat orang mengganti bobot awal.
+
+Selalu periksa juga baris terakhir: apakah penghentian ini pernah membuang run yang sebenarnya masih bisa berhasil?`
+    },
+    {
+      petunjuk: `Hapus baris \`np.random.seed(...)\`, lalu catat epoch terakhir dan pesan berhentinya.`,
+      jawab: `Hasilmu akan berbeda dari orang lain, dan itu maksud latihannya. Tabel yang diisi:
+
+| Run | Epoch terakhir | Galat akhir | Alasan berhenti |
+|---|---|---|---|
+| 1 | | | target tercapai, atau epoch habis |
+| 2 | | | |
+| 3 | | | |
+
+Yang bisa diharapkan, dari 200 percobaan di materi: berhasil 182, mati 8, terjebak 10. Jadi peluang satu run berhasil sekitar 91 persen, dan peluang **ketiganya** berhasil 0,91³ = **75 persen**.
+
+Artinya satu dari empat orang akan melihat paling sedikit satu kegagalan. Kalau ketigamu berhasil, jangan simpulkan bahwa jaringannya selalu berhasil. Tiga run terlalu sedikit untuk itu.
+
+Untuk laporan, pakai benih tetap supaya orang lain bisa mengulanginya, lalu laporkan hasil dari beberapa benih, bukan satu yang terbaik.`
+    }
   ]
 });
 
@@ -3065,6 +3859,199 @@ Folder dataset praktikum juga berisi salinan kedua di subfolder \`Rock-Paper-Sci
     'Tambahkan augmentasi rotation_range dan horizontal_flip hanya untuk data latih, lalu bandingkan grafik akurasi latih dan validasi.',
     'Ganti Flatten dengan GlobalAveragePooling2D, latih ulang, dan bandingkan jumlah parameter, waktu per epoch, serta akurasi validasi.',
     'Evaluasi model pada folder test dengan generator shuffle=False, lalu buat confusion matrix untuk ketiga kelas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Konvolusi 3×3 mengurangi 2, dan pooling membagi 2 lalu membulatkan ke bawah.',
+      bahasa: 'python',
+      kode: `def hitung(sisi, filter_konv, dense=512, kelas=3):
+    kanal, konv = 3, 0
+    for f in filter_konv:
+        konv += (9 * kanal + 1) * f
+        sisi, kanal = (sisi - 2) // 2, f
+        print(f"  sesudah Conv {f:<3} dan pooling: {sisi} x {sisi} x {f}")
+    datar = sisi * sisi * kanal
+    d1, d2 = (datar + 1) * dense, (dense + 1) * kelas
+    total = konv + d1 + d2
+    print(f"  Flatten {datar:,}, Dense {dense} = {d1:,}, total {total:,}, porsi Dense {d1 / total:.1%}")
+
+for sisi in (150, 224):
+    print(f"masukan {sisi} x {sisi}")
+    hitung(sisi, (32, 64, 128))`,
+      keluaran: `masukan 150 x 150
+  sesudah Conv 32  dan pooling: 74 x 74 x 32
+  sesudah Conv 64  dan pooling: 36 x 36 x 64
+  sesudah Conv 128 dan pooling: 17 x 17 x 128
+  Flatten 36,992, Dense 512 = 18,940,416, total 19,035,203, porsi Dense 99.5%
+masukan 224 x 224
+  sesudah Conv 32  dan pooling: 111 x 111 x 32
+  sesudah Conv 64  dan pooling: 54 x 54 x 64
+  sesudah Conv 128 dan pooling: 26 x 26 x 128
+  Flatten 86,528, Dense 512 = 44,302,848, total 44,397,635, porsi Dense 99.8%`,
+      catatan: `Parameter konvolusinya **tidak berubah**, tetap 93.248, karena kernelnya sama-sama 3 × 3. Yang membengkak hanya lapisan Dense setelah Flatten, dari 18,9 juta menjadi 44,3 juta.
+
+Itu bukti lain bahwa Flatten-lah yang membuat model ini besar.`
+    },
+    {
+      petunjuk: 'Lapisan baru menambah parameter, tetapi mengecilkan hasil Flatten.',
+      jawab: `| | Sebelum | Sesudah |
+|---|---|---|
+| Ukuran sebelum Flatten | 17 × 17 × 128 | 7 × 7 × 256 |
+| Hasil Flatten | 36.992 | 12.544 |
+| Conv2D 256 | tidak ada | (9 × 128 + 1) × 256 = 295.168 |
+| Dense 512 | 18.940.416 | (12.544 + 1) × 512 = 6.423.040 |
+| Total | 19.035.203 | **6.812.995** |
+| Porsi Dense 512 | 99,5% | **94,3%** |
+
+Ukurannya: 17 − 2 = 15, lalu 15 / 2 dibulatkan ke bawah menjadi 7.
+
+Menambah lapisan malah membuat model **hampir tiga kali lebih kecil**. Pooling tambahannya memotong hasil Flatten jauh lebih banyak daripada parameter yang ditambahkan konvolusinya.`
+    },
+    {
+      petunjuk: 'Putar kernel tepi tegak 90 derajat: bandingkan baris bawah dengan baris atas.',
+      bahasa: 'python',
+      kode: `KERNEL = [[-1, -1, -1], [0, 0, 0], [1, 1, 1]]
+gambar = {
+    "kiri gelap, kanan terang": [[0, 0, 0, 1, 1, 1]] * 6,
+    "kiri terang, kanan gelap": [[1, 1, 1, 0, 0, 0]] * 6,
+    "atas gelap, bawah terang": [[0] * 6] * 3 + [[1] * 6] * 3,
+}
+for nama, g in gambar.items():
+    peta = [[sum(g[i + a][j + b] * KERNEL[a][b] for a in range(3) for b in range(3)) for j in range(4)] for i in range(4)]
+    print(f"{nama}: kolom pertama peta {[baris[0] for baris in peta]}, terbesar {max(map(max, peta))}")`,
+      keluaran: `kiri gelap, kanan terang: kolom pertama peta [0, 0, 0, 0], terbesar 0
+kiri terang, kanan gelap: kolom pertama peta [0, 0, 0, 0], terbesar 0
+atas gelap, bawah terang: kolom pertama peta [0, 3, 3, 0], terbesar 3`,
+      catatan: `Hanya gambar ketiga yang menyala, dan hanya di baris yang berada di sekitar batasnya. Kedua tepi tegak memberi nol, karena baris atas dan baris bawahnya sama persis.
+
+Petanya dibaca per **kolom** di sini, sebab perubahannya terjadi dari atas ke bawah.`
+    },
+    {
+      petunjuk: 'Balik tanda kernel tepi tegak yang lama.',
+      jawab: `Kernelnya **[1, 0, −1]** di setiap baris: piksel kiri dikurangi piksel kanan.
+
+- kiri terang, kanan gelap: 3 × (1 − 0) = **3**, menyala
+- kiri gelap, kanan terang: 3 × (0 − 1) = **−3**, dibuang ReLU
+
+**Kenapa tidak perlu ditulis tangan:** isi kernel adalah bobot biasa yang ikut dilatih. Awalnya acak. Kalau mengenali tepi terang ke gelap membantu mengurangi galat, backpropagation menggeser angkanya ke arah bentuk itu dengan sendirinya.
+
+Keuntungannya, pelatihan juga menemukan pola yang tidak terpikirkan oleh kita, misalnya gabungan warna dan tekstur kulit. Karena itu lapisan pertamanya punya 32 kernel, bukan 2.`
+    },
+    {
+      petunjuk: 'Loss = −ln(peluang kelas yang benar).',
+      bahasa: 'python',
+      kode: `import math
+
+for label, p in zip(("paper", "rock", "scissors"), (0.33, 0.33, 0.34)):
+    print(f"label {label:<9} loss {-math.log(p):.3f}")
+print(f"ln 3 = {math.log(3):.3f}")`,
+      keluaran: `label paper     loss 1.109
+label rock      loss 1.109
+label scissors  loss 1.079
+ln 3 = 1.099`,
+      catatan: `Model yang belum belajar apa-apa menebak ketiga kelas dengan peluang yang hampir sama. Loss-nya sekitar **ln 3 = 1,099**, apa pun label yang benar.
+
+Ini berguna untuk pemeriksaan cepat. Pada langkah-langkah pertama, loss-nya harus mendekati 1,1. Kalau 5 atau lebih, ada yang salah, misalnya gambar yang lupa dibagi 255. Kalau setelah beberapa epoch masih 1,1, modelnya belum belajar.
+
+Untuk n kelas, titik awalnya ln n.`
+    },
+    {
+      petunjuk: 'Keduanya atribut dari generator, jadi tidak perlu melatih apa pun.',
+      jawab: `Tambahkan setelah \`validation_generator\` dibuat:`,
+      bahasa: 'python',
+      kode: `print(validation_generator.class_indices)
+print(validation_generator.filenames[:5])`,
+      belumDijalankan: true,
+      catatan: `Kode ini butuh TensorFlow dan datasetnya, jadi belum saya jalankan. Yang seharusnya muncul menurut aturan pembagian di materi:
+
+- \`class_indices\`: paper 0, rock 1, scissors 2, menurut abjad
+- lima berkas pertama: \`paper01-000\` sampai \`paper01-004\` di dalam folder \`paper\`
+
+Kelima nama itu berurutan dari satu kelompok yang sama. Ini bukti bahwa data validasinya **tidak diacak** saat dipisahkan.`
+    },
+    {
+      petunjuk: 'Acak dulu daftarnya, baru potong 20 persen. Lalu hitung kelompok mana saja yang masuk validasi.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+
+berkas = [f"paper{k:02d}-{i:03d}" for k in range(1, 8) for i in range(120)]
+
+def bagi(daftar):
+    n = int(len(daftar) * 0.2)
+    return daftar[:n], daftar[n:]
+
+acak = berkas[:]
+random.Random(42).shuffle(acak)
+for nama, daftar in (("bawaan", sorted(berkas)), ("diacak", acak)):
+    validasi, latih = bagi(daftar)
+    print(f"{nama}: validasi {len(validasi)}, per kelompok {dict(sorted(Counter(v[:7] for v in validasi).items()))}")`,
+      keluaran: `bawaan: validasi 168, per kelompok {'paper01': 120, 'paper02': 48}
+diacak: validasi 168, per kelompok {'paper01': 23, 'paper02': 18, 'paper03': 25, 'paper04': 24, 'paper05': 24, 'paper06': 27, 'paper07': 27}`,
+      catatan: `Setelah diacak, ketujuh kelompok terwakili. Akurasinya harus kamu ukur sendiri dengan melatih dua kali, karena bergantung pada datasetnya.
+
+Hati-hati menafsirkannya. Kalau foto dalam satu kelompok hampir kembar, pengacakan menaruh foto yang mirip di kedua sisi, sehingga akurasi validasinya bisa **terlalu bagus**. Pembagian yang paling jujur memisahkan **kelompoknya**: misalnya kelompok 01 sampai 05 untuk latihan, 06 dan 07 untuk validasi.`
+    },
+    {
+      petunjuk: 'Buat dua generator. Hanya yang pertama diberi augmentasi, dan keduanya memakai pembagian yang sama.',
+      bahasa: 'python',
+      kode: `latih_gen = ImageDataGenerator(rescale=1./255, validation_split=0.2, rotation_range=20, horizontal_flip=True)
+validasi_gen = ImageDataGenerator(rescale=1./255, validation_split=0.2)
+
+pilihan = dict(target_size=(150, 150), batch_size=32, class_mode='categorical')
+train_generator = latih_gen.flow_from_directory(train_dir, subset='training', **pilihan)
+validation_generator = validasi_gen.flow_from_directory(train_dir, subset='validation', **pilihan)`,
+      belumDijalankan: true,
+      catatan: `Data validasi tidak boleh diaugmentasi, karena tugasnya meniru foto yang akan diterima nanti.
+
+Yang biasanya terlihat di grafik:
+
+- **tanpa augmentasi**: akurasi latih cepat mendekati 100 persen, sedangkan validasinya tertinggal
+- **dengan augmentasi**: akurasi latih naik lebih lambat, dan jarak keduanya mengecil
+
+Pilih augmentasi yang tidak mengubah arti. Tangan yang dibalik kiri-kanan tetap gunting. Untuk angka tulisan tangan, membalik gambar akan merusak labelnya.`
+    },
+    {
+      petunjuk: `Ganti satu baris, lalu bandingkan \`model.summary()\`.`,
+      jawab: `Ganti \`Flatten()\` dengan \`GlobalAveragePooling2D()\`.
+
+| | Flatten | GlobalAveragePooling2D |
+|---|---|---|
+| Masukan Dense 512 | 36.992 | 128 |
+| Parameter Dense 512 | 18.940.416 | 66.048 |
+| Total | 19.035.203 | **160.835** |
+| Waktu per epoch | ukur sendiri | ukur sendiri |
+| Akurasi validasi | ukur sendiri | ukur sendiri |
+
+Yang bisa diperkirakan:
+
+- **Waktu per epoch** hanya turun sedikit. Sebagian besar waktunya habis di konvolusi, yang tidak berubah.
+- **Berkas modelnya** mengecil sekitar 118 kali.
+- **Akurasinya** butuh dibuktikan. Model kecil lebih sulit menghafal data latih, tetapi mungkin perlu lebih banyak epoch.
+
+Laporkan angka dari beberapa kali latihan, karena satu kali bisa kebetulan.`
+    },
+    {
+      petunjuk: `Kenapa \`shuffle=False\`? Supaya urutan tebakan cocok dengan urutan labelnya.`,
+      bahasa: 'python',
+      kode: `uji = ImageDataGenerator(rescale=1./255).flow_from_directory(
+    test_dir, target_size=(150, 150), batch_size=32, class_mode='categorical', shuffle=False)
+
+peluang = model.predict(uji)
+tebakan = peluang.argmax(axis=1)
+
+matriks = [[0] * 3 for _ in range(3)]
+for benar, tebak in zip(uji.classes, tebakan):
+    matriks[benar][tebak] += 1
+
+print(uji.class_indices)
+for nama, baris in zip(uji.class_indices, matriks):
+    print(nama, baris, "recall", baris[list(uji.class_indices).index(nama)] / sum(baris))`,
+      belumDijalankan: true,
+      catatan: `\`uji.classes\` berisi label menurut urutan berkas. Kalau generatornya mengacak, urutan tebakannya berbeda dari urutan label. Matriksnya lalu tampak seperti tebakan acak, padahal modelnya bagus.
+
+Barisnya label sebenarnya, kolomnya tebakan. Setiap baris harus berjumlah **124**, sesuai banyaknya gambar uji per kelas. Lihat angka terbesar di luar diagonal: itulah dua bentuk tangan yang paling sering tertukar.`
+    }
   ]
 });
 
@@ -3414,6 +4401,146 @@ Ada satu jebakan menarik: jalan terpendek ke apel kadang membuat ular **mengurun
     'Tulis PEAS untuk ojek otonom.',
     'Pohon permainan dua tingkat: MIN pertama berisi 3, 12, 8; kedua 2, 4, 6; ketiga 14, 5, 2. Tentukan nilai akarnya dan cabang yang terpangkas.',
     'Kenapa catur tidak bisa diselesaikan seperti tic-tac-toe?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Keadaan = susunan kedelapan angka. Aksi = menggeser kotak kosong.',
+      jawab: `- **Keadaan**: letak 8 angka dan satu kotak kosong
+- **Keadaan awal**: susunan yang diberikan
+- **Aksi**: geser kotak kosong ke atas, bawah, kiri, atau kanan
+- **Tujuan**: angka berurutan
+- **Biaya**: 1 untuk setiap geseran
+
+**Dua heuristik:** h1 = banyaknya angka yang salah tempat. h2 = jumlah jarak setiap angka ke tempatnya (Manhattan).`,
+      bahasa: 'python',
+      kode: `import heapq
+
+TUJUAN = (1, 2, 3, 4, 5, 6, 7, 8, 0)
+h1 = lambda s: sum(v and v != TUJUAN[i] for i, v in enumerate(s))
+h2 = lambda s: sum(abs(i // 3 - (v - 1) // 3) + abs(i % 3 - (v - 1) % 3) for i, v in enumerate(s) if v)
+
+def bintang(awal, h):
+    g, antre, selesai = {awal: 0}, [(h(awal), awal)], set()
+    while antre:
+        _, s = heapq.heappop(antre)
+        if s == TUJUAN:
+            return g[s], len(selesai)
+        if s in selesai:
+            continue
+        selesai.add(s)
+        k = s.index(0)
+        for j in (k - 3, k + 3, k - 1 if k % 3 else -1, k + 1 if k % 3 < 2 else -1):
+            if 0 <= j < 9:
+                l = list(s)
+                l[k], l[j] = l[j], l[k]
+                t = tuple(l)
+                if g[s] + 1 < g.get(t, 99):
+                    g[t] = g[s] + 1
+                    heapq.heappush(antre, (g[t] + h(t), t))
+
+awal = (8, 1, 3, 4, 0, 2, 7, 6, 5)
+for nama, h in (("tanpa heuristik", lambda s: 0), ("salah tempat", h1), ("Manhattan", h2)):
+    print(f"{nama:<16} h awal {h(awal):>2}, langkah {bintang(awal, h)[0]}, keadaan diperiksa {bintang(awal, h)[1]}")`,
+      keluaran: `tanpa heuristik  h awal  0, langkah 14, keadaan diperiksa 4157
+salah tempat     h awal  5, langkah 14, keadaan diperiksa 201
+Manhattan        h awal 10, langkah 14, keadaan diperiksa 56`,
+      catatan: '**Manhattan lebih baik.** Keduanya tidak pernah melebihi biaya sebenarnya, jadi keduanya menemukan jawaban terpendek. Tetapi nilai Manhattan selalu sama atau lebih besar, sehingga lebih dekat ke kenyataan dan lebih sedikit keadaan yang harus diperiksa.'
+    },
+    {
+      petunjuk: 'Simpan asal setiap petak, lalu telusuri mundur dari tujuan untuk menggambarnya.',
+      bahasa: 'python',
+      kode: `import heapq
+
+PETA = ["..............", "...###......G.", "..............", ".S.......###..", "..............", "..............", "..........##.."]
+cari = lambda c: next((b, r.index(c)) for b, r in enumerate(PETA) if c in r)
+S, G = cari("S"), cari("G")
+h = lambda p: abs(p[0] - G[0]) + abs(p[1] - G[1])
+
+def jalan(pakai_g):
+    g, asal, selesai, antre = {S: 0}, {S: None}, set(), [(0, S)]
+    while antre:
+        _, p = heapq.heappop(antre)
+        if p in selesai:
+            continue
+        selesai.add(p)
+        if p == G:
+            break
+        for db, dk in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            q = p[0] + db, p[1] + dk
+            if 0 <= q[0] < 7 and 0 <= q[1] < 14 and PETA[q[0]][q[1]] != "#" and g[p] + 1 < g.get(q, 999):
+                g[q], asal[q] = g[p] + 1, p
+                heapq.heappush(antre, ((g[q] if pakai_g else 0) + h(q), q))
+    rute, p = [], G
+    while p:
+        rute.append(p)
+        p = asal[p]
+    return rute[::-1]
+
+for nama, pakai_g in (("Greedy", False), ("A*", True)):
+    rute = jalan(pakai_g)
+    print(nama, len(rute) - 1, "langkah")
+    for b, baris in enumerate(PETA):
+        print("  " + "".join("o" if (b, k) in rute and c == "." else c for k, c in enumerate(baris)))`,
+      keluaran: `Greedy 15 langkah
+  ..ooooooooooo.
+  .oo###......G.
+  .o............
+  .S.......###..
+  ..............
+  ..............
+  ..........##..
+A* 13 langkah
+  ..............
+  ...###ooooooG.
+  .oooooo.......
+  .S.......###..
+  ..............
+  ..............
+  ..........##..`,
+      catatan: `Greedy salah pilih di **baris kedua dari atas**. Ia naik sampai sejajar dengan tujuan, karena jaraknya terus berkurang, lalu tertahan oleh \`###\`. Satu-satunya jalan maju adalah naik satu baris lagi, menyusuri tepi atas, dan turun di ujungnya. Naik dan turun itu dua langkah tambahannya.
+
+\`A*\` juga menghitung langkah yang sudah ditempuh. Saat greedy harus menjauh dari tujuan, f di jalan itu naik menjadi 15. Jalan lewat bawah penghalang masih bernilai 13, jadi jalan itu yang diteruskan.`
+    },
+    {
+      petunjuk: 'Performance, Environment, Actuators, Sensors.',
+      jawab: `| Bagian | Ojek otonom |
+|---|---|
+| **P**erformance (ukuran keberhasilan) | selamat, sampai tepat waktu, mematuhi aturan lalu lintas, nyaman, hemat energi |
+| **E**nvironment (lingkungan) | jalan, kendaraan lain, pejalan kaki, cuaca, penumpang |
+| **A**ctuators (alat bertindak) | gas, rem, setang, lampu sein, klakson, layar |
+| **S**ensors (alat mengindra) | kamera, lidar, GPS, sensor kecepatan, sensor kemiringan, mikrofon |
+
+Ukuran keberhasilannya harus ditulis lebih dulu, dan lengkap. Kalau hanya ditulis "sampai secepat mungkin", agen yang patuh pada ukuran itu akan menerobos lampu merah.`
+    },
+    {
+      petunjuk: 'MIN mengambil yang terkecil di setiap cabang. Akar mengambil yang terbesar.',
+      jawab: `- MIN pertama: min(3, 12, 8) = **3**
+- MIN kedua: min(2, 4, 6) = **2**
+- MIN ketiga: min(14, 5, 2) = **2**
+- Akar MAX: max(3, 2, 2) = **3**
+
+**Yang terpangkas: 4 dan 6 di cabang kedua.**
+
+Setelah cabang pertama, MAX sudah punya jaminan 3 (alpha = 3). Di cabang kedua, daun pertamanya 2. MIN pasti memilih 2 atau lebih kecil, jadi cabang ini tidak mungkin mengalahkan 3. Sisanya tidak perlu dilihat.
+
+Di cabang ketiga, 14 dan 5 masih lebih besar dari 3, sehingga harus terus diperiksa. Daun terakhirnya 2, dan sesudahnya tidak ada lagi yang bisa dipangkas.
+
+Kalau urutannya 2, 5, 14, dua daun terakhir akan ikut terpangkas. **Urutan pemeriksaan** menentukan hematnya.`
+    },
+    {
+      petunjuk: 'Bandingkan banyaknya langkah yang mungkin di setiap giliran dan panjang permainannya.',
+      jawab: `| | Tic-tac-toe | Catur |
+|---|---|---|
+| Pilihan per giliran | paling banyak 9, terus berkurang | sekitar 35 |
+| Panjang permainan | paling banyak 9 langkah | sekitar 80 langkah |
+| Besar pohonnya | 549.946 posisi | sekitar 35⁸⁰, yaitu 10¹²³ |
+
+Memeriksa semiliar posisi per detik sejak alam semesta lahir pun baru sekitar 4 × 10²⁶ posisi.
+
+**Yang dilakukan program catur:** mencari sampai kedalaman tertentu saja, lalu **menaksir** nilai posisinya dengan fungsi evaluasi, misalnya jumlah bidak dan keamanan raja. Alpha-beta memangkas cabang yang tidak berguna. Program modern memakai jaringan syaraf sebagai penaksirnya.
+
+Jadi jawabannya bukan "langkah terbaik", tetapi "langkah terbaik sejauh yang sempat dilihat".`
+    }
   ]
 });
 
@@ -3662,5 +4789,83 @@ Kamu tidak mulai dari kotak pertama. Kamu mulai dari kata yang hurufnya sudah ha
     'Kenapa MRV memilih yang tersulit, sedangkan LCV memilih yang terlonggar?',
     'Tambahkan kendala ke contoh jadwal: AI tidak boleh di sesi 1. Apakah tiga sesi masih cukup?',
     'Beri satu masalah yang lebih cocok diselesaikan dengan algoritma genetika daripada CSP, beserta alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setiap kotak adalah variabel. Berapa kelompok yang isinya tidak boleh kembar?',
+      jawab: `- **Variabel**: 16 kotak, misalnya K₁₁ sampai K₄₄
+- **Domain**: {1, 2, 3, 4} untuk kotak kosong, dan satu angka saja untuk kotak yang sudah terisi
+- **Kendala**: isi harus berbeda di setiap baris (4), kolom (4), dan blok 2 × 2 (4), jadi **12 kendala**
+
+Kalau ditulis sebagai pasangan yang harus berbeda: setiap kotak punya 3 tetangga di baris, 3 di kolom, dan 1 lagi di blok yang belum terhitung, jadi 7. Semuanya 16 × 7 / 2 = **56 pasangan**.
+
+Angka yang sudah terisi mempersempit domain tetangganya sejak awal. Banyak soal mudah selesai hanya dengan penyempitan itu, tanpa mencoba-coba.`
+    },
+    {
+      petunjuk: 'Setiap kali memberi warna, coret warna itu dari daftar tetangganya.',
+      jawab: `Warnanya M, H, B.
+
+| Langkah | A | B | C | D |
+|---|---|---|---|---|
+| Awal | M H B | M H B | M H B | M H B |
+| A = M | **M** | H B | H B | H B |
+| B = H | M | **H** | B | H B |
+| C = B | M | H | **B** | H B |
+| D = H | M | H | B | **H** |
+
+Setelah B = H, hanya C yang kehilangan H, karena D tidak bertetangga dengan B. D boleh berwarna sama dengan B.
+
+Seandainya D juga bertetangga dengan B dan C, setelah langkah ketiga daftarnya kosong. Forward checking akan mengetahuinya **sebelum** sampai ke D, lalu mundur.`
+    },
+    {
+      petunjuk: 'Yang satu memilih variabel, yang lain memilih nilai. Mana yang pasti harus dicoba?',
+      jawab: `**MRV** memilih **variabel** yang pilihannya tinggal paling sedikit. Semua variabel pada akhirnya harus diisi, jadi kalau ada yang akan gagal, lebih baik ketahuan sekarang daripada setelah sepuluh langkah lagi.
+
+**LCV** memilih **nilai** yang paling sedikit membatasi tetangganya. Tidak semua nilai harus dicoba. Kita hanya butuh satu yang berhasil, jadi mulai dari yang paling mungkin.
+
+Jadi keduanya tidak bertentangan: **gagal secepatnya** untuk variabel, **berhasil secepatnya** untuk nilai.
+
+Kalau yang dicari **semua** jawaban, LCV tidak ada gunanya, karena setiap nilai tetap harus dicoba.`
+    },
+    {
+      petunjuk: 'Nomor sesi hanyalah nama. Apa yang terjadi kalau dua sesi ditukar seluruh isinya?',
+      jawab: '**Masih cukup.** Jawaban di materi sudah memenuhinya: AI ada di sesi 3.',
+      bahasa: 'python',
+      kode: `PESERTA = {"Algoritma": "ani budi", "Basis Data": "budi citra", "Jaringan": "citra dodi",
+           "Statistika": "ani dodi", "AI": "budi dodi", "Web": "ani citra"}
+orang = {k: set(v.split()) for k, v in PESERTA.items()}
+
+def isi(jadwal, sisa, domain):
+    if not sisa:
+        return jadwal
+    m = min(sisa, key=lambda x: len(domain[x]))
+    for s in domain[m]:
+        if all(jadwal[l] != s or not orang[l] & orang[m] for l in jadwal):
+            hasil = isi({**jadwal, m: s}, [x for x in sisa if x != m], domain)
+            if hasil:
+                return hasil
+
+domain = {m: [1, 2, 3] for m in orang}
+domain["AI"] = [2, 3]
+hasil = isi({}, list(orang), domain)
+for s in (1, 2, 3):
+    print("sesi", s, [m for m in hasil if hasil[m] == s])`,
+      keluaran: `sesi 1 ['Algoritma', 'Jaringan']
+sesi 2 ['AI', 'Web']
+sesi 3 ['Basis Data', 'Statistika']`,
+      catatan: `Seandainya AI kebetulan jatuh di sesi 1, cukup tukar seluruh isi sesi 1 dengan sesi lain. Karena sesinya setara, satu larangan seperti ini tidak pernah menambah sesi.
+
+Kalau dua mata kuliah yang bentrok sama-sama dibatasi ke satu sesi yang sama, barulah tidak ada jawabannya.`
+    },
+    {
+      petunjuk: 'CSP mencari jawaban yang memenuhi semua syarat. Bagaimana kalau semua jawaban boleh, tetapi ada yang lebih baik?',
+      jawab: `**Menentukan rute 40 titik pengiriman supaya jaraknya sependek mungkin.**
+
+Setiap urutan adalah jawaban yang sah, jadi tidak ada kendala yang bisa dipakai untuk memangkas. Yang dicari adalah yang **terbaik**, dan nilainya bertingkat: 82 km lebih baik daripada 85 km. Algoritma genetika bisa mengikuti tingkatan itu sedikit demi sedikit.
+
+CSP cocok untuk kebalikannya: syaratnya tegas, dan jawaban apa pun yang memenuhinya diterima.
+
+Banyak masalah nyata berada di tengah. Jadwal kuliah punya syarat tegas (tidak boleh bentrok) dan keinginan (jangan ada jeda empat jam). Cara yang umum: pakai CSP untuk menemukan jadwal yang sah, lalu perbaiki dengan pencarian bertahap.`
+    }
   ]
 });

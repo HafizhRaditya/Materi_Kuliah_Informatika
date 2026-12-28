@@ -484,6 +484,91 @@ Temboknya sama. Waktunya yang berbeda — dan itu yang menentukan biayanya.`,
     'Jelaskan kenapa observasi sering memberi gambaran lebih jujur daripada wawancara. Beri satu contoh keadaan di mana keduanya akan berbeda.',
     'Ambil kalimat "Sistem menampilkan laporan bulanan" dan tuliskan empat tafsir berbeda yang mungkin, lalu tulis ulang menjadi satu kebutuhan yang tidak ambigu.',
     'Jelaskan apa itu scope creep, kenapa ia sulit disadari saat terjadi, dan bagaimana dokumen ruang lingkup mencegahnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu menjawab "apa yang dilakukan", satu lagi "seberapa baik".',
+      jawab: `**Fungsional**: apa yang sistem lakukan. **Non-fungsional**: seberapa baik ia melakukannya.
+
+Lima contoh dari sistem pengelolaan program kerja:
+
+| Kebutuhan | Golongan |
+|---|---|
+| Ketua pelaksana dapat mengunggah proposal | fungsional |
+| Pengurus dapat menyetujui atau menolak proposal | fungsional |
+| Sistem mengirim pemberitahuan saat status berubah | fungsional |
+| Dasbor termuat kurang dari 3 detik untuk 100 pengguna bersamaan | non-fungsional (kinerja) |
+| Hanya pengurus yang bisa melihat anggaran | non-fungsional (keamanan) |
+
+Yang terakhir sering diperdebatkan. Aturan tentang siapa boleh melihat apa bisa ditulis sebagai fungsi ("sistem menolak akses..."). Yang penting, ia tertulis dan bisa diuji.
+
+Uji cepatnya: kalau dihilangkan, apakah ada **tombol** yang hilang? Kalau ya, fungsional.`
+    },
+    {
+      petunjuk: 'Ganti kata sifatnya dengan angka, lalu sebutkan keadaannya.',
+      jawab: `| Kabur | Bisa diuji |
+|---|---|
+| Sistem harus cepat | Halaman daftar buku tampil paling lama 2 detik untuk 95 dari 100 permintaan, dengan 100 pengguna bersamaan |
+| Tampilan mudah dipakai | 8 dari 10 anggota baru bisa meminjam buku tanpa bantuan dalam waktu 3 menit |
+| Data harus aman | Kata sandi disimpan dengan bcrypt, akun terkunci 15 menit setelah 5 kali salah, dan cadangan harian bisa dipulihkan dalam 4 jam |
+
+Setiap kalimat punya tiga hal: **angka**, **keadaan**, dan **cara memeriksanya**.
+
+Yang ketiga pecah menjadi beberapa kebutuhan, karena "aman" memang bukan satu hal.`
+    },
+    {
+      petunjuk: 'Selain yang menekan tombolnya, siapa yang pekerjaannya berubah karena data itu?',
+      jawab: `| Stakeholder | Hubungannya |
+|---|---|
+| Mahasiswa | mengisi presensi |
+| Dosen | membuka sesi, memeriksa daftar |
+| Asisten praktikum | mengisi untuk kelas kecil |
+| Bagian akademik | memakai rekap untuk syarat ujian |
+| Tim TI | memasang dan merawat |
+| **Orang tua** | tidak memakai, tetapi terkena akibat kalau anaknya tidak boleh ujian |
+| **Pemberi beasiswa** | menilai dari kehadiran |
+| **Mahasiswa tanpa HP yang memadai** | bisa dirugikan oleh rancangannya |
+| **Pimpinan program studi** | memakai laporannya untuk akreditasi |
+
+Yang dicetak tebal paling mudah terlewat, karena mereka tidak pernah masuk ke sistem. Kebutuhan mereka tetap menentukan apakah sistemnya diterima.`
+    },
+    {
+      petunjuk: 'Orang menceritakan cara yang seharusnya. Apa yang mereka lakukan saat antreannya panjang?',
+      jawab: `Dalam wawancara, orang menceritakan **prosedur yang seharusnya**, atau yang mereka ingat. Hal yang sudah menjadi kebiasaan tidak disebut, karena terasa terlalu biasa. Kadang mereka juga malu mengakui jalan pintas.
+
+**Contoh:** petugas perpustakaan berkata, "Setiap peminjaman langsung saya catat." Saat diamati pada jam ramai, ia menumpuk kartunya dan baru mencatat semuanya sore hari.
+
+Dari wawancara, kamu merancang formulir yang diisi per peminjaman. Dari observasi, kamu tahu yang dibutuhkan adalah pemindaian dua detik, atau pengisian sekaligus.
+
+Observasi juga punya kelemahan: orang bekerja lebih rapi kalau sedang diamati. Pakai keduanya, lalu tanyakan bedanya.`
+    },
+    {
+      petunjuk: 'Kata "laporan" dan "bulanan" masing-masing menyembunyikan beberapa pertanyaan.',
+      jawab: `Empat tafsirnya:
+
+1. Daftar semua transaksi bulan ini, baris demi baris
+2. Satu angka ringkasan per bulan, selama setahun
+3. Laporan yang dibuat otomatis setiap akhir bulan lalu dikirim lewat email
+4. Laporan yang bisa dicetak kapan saja, untuk bulan yang dipilih
+
+**Ditulis ulang:** "Pengurus dapat memilih satu bulan, lalu sistem menampilkan jumlah peminjaman, jumlah pengembalian terlambat, dan total denda bulan itu dalam satu halaman yang dapat diunduh sebagai PDF. Bulan dihitung dari tanggal pinjam."
+
+Yang ditambahkan: **siapa**, **kapan**, **isi apa**, **bentuk apa**, dan **batasnya**. Kalimat terakhir kelihatan sepele, tetapi buku yang dipinjam 30 Januari dan kembali 5 Februari akan membuat dua orang mendapat angka berbeda.`
+    },
+    {
+      petunjuk: 'Tidak ada satu permintaan pun yang terasa besar.',
+      jawab: `**Scope creep** adalah bertambahnya ruang lingkup sedikit demi sedikit tanpa menambah waktu atau biaya.
+
+**Kenapa sulit disadari:** setiap permintaannya kecil dan masuk akal. "Tambah satu kolom saja." "Sekalian bisa ekspor, kan?" Tidak ada yang cukup besar untuk ditolak. Setelah dua puluh permintaan, proyeknya sudah menjadi proyek lain, sementara tenggatnya tetap.
+
+**Yang dilakukan dokumen ruang lingkup:**
+
+- menulis apa yang **termasuk**
+- menulis apa yang **tidak termasuk**, dan ini yang paling berguna
+- menetapkan cara mengajukan perubahan: apa dampaknya pada waktu dan biaya, dan siapa yang menyetujui
+
+Tujuannya bukan menolak semua perubahan. Dengan dokumen itu, permintaan baru dijawab dengan "bisa, tenggatnya mundur 3 hari, setuju?" bukan dengan diam-diam lembur.`
+    }
   ]
 });
 
@@ -916,6 +1001,118 @@ Bandingkan dengan belah ketupat: *"pelanggan pesan nasi **atau** mie"*. Cuma sat
     'Untuk sistem peminjaman buku, tentukan satu hubungan include dan satu hubungan extend beserta alasannya.',
     'Gambarkan activity diagram untuk proses peminjaman buku memakai swimlane untuk Anggota, Sistem, dan Petugas. Hitung berapa kali pekerjaan berpindah tangan.',
     'Jelaskan perbedaan fork-join dan belah ketupat percabangan, lalu beri satu contoh proses yang membutuhkan fork-join.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Aktornya di luar kotak, dan setiap elips memakai kata kerja.',
+      jawab: `**Batas sistem:** Sistem Peminjaman Buku
+
+| Aktor | Use case |
+|---|---|
+| Anggota | Mencari Buku |
+| Anggota | Meminjam Buku |
+| Anggota | Memperpanjang Peminjaman |
+| Anggota | Melihat Riwayat Peminjaman |
+| Petugas | Mencatat Pengembalian |
+| Petugas | Mengelola Data Buku |
+| Layanan Email (sistem lain) | Mengirim Pengingat |
+
+**Hubungannya:**
+
+- Meminjam Buku → \`<<include>>\` → Memeriksa Keanggotaan
+- Membayar Denda → \`<<extend>>\` → Mencatat Pengembalian
+
+Di gambar, ketiga aktor berada di **luar** kotak, semua elips di dalam, dan garis aktor ke elips tidak berpanah.
+
+Layanan Email juga aktor, walaupun bukan orang. Ia berada di luar sistem dan berhubungan dengannya.`
+    },
+    {
+      petunjuk: 'Apakah seseorang membuka aplikasinya hanya untuk melakukan hal itu, lalu merasa selesai?',
+      jawab: `| Calon | Putusan | Alasan |
+|---|---|---|
+| Memilih buku | langkah | bagian dari meminjam |
+| **Meminjam buku** | **use case** | tujuan yang utuh |
+| Mengisi formulir | langkah | tidak ada orang yang tujuannya mengisi formulir |
+| **Melihat riwayat peminjaman** | **use case** | bisa menjadi alasan membuka aplikasi |
+| Tombol cari | bukan keduanya | itu bagian dari tampilan |
+
+"Tombol cari" menunjukkan kesalahan yang lain: ia menyebut **alatnya**. Use case-nya "Mencari Buku". Tombolnya bisa diganti dengan suara, dan use case-nya tidak berubah.`
+    },
+    {
+      petunjuk: 'Panah selalu menunjuk ke yang dikenal. Siapa yang mengenal siapa?',
+      jawab: `| | include | extend |
+|---|---|---|
+| Kapan terjadi | **selalu** | **kadang**, pada syarat tertentu |
+| Arah panah | dari yang memanggil ke yang dipanggil | dari **tambahan** ke use case **utama** |
+| Use case utama tanpa itu | tidak lengkap | tetap lengkap |
+
+**Kenapa arah extend tampak terbalik:** panah menunjukkan **siapa yang bergantung pada siapa**.
+
+Pada include, Meminjam Buku tahu dan membutuhkan Memeriksa Keanggotaan. Panahnya keluar dari Meminjam.
+
+Pada extend, Mencatat Pengembalian sudah lengkap dan **tidak tahu** ada tambahan. Membayar Denda-lah yang tahu ke mana ia menempel. Jadi panahnya keluar dari Membayar Denda.
+
+Akibat baiknya: tambahan baru bisa dibuat tanpa mengubah use case utamanya.`
+    },
+    {
+      petunjuk: 'Cari satu hal yang selalu terjadi, dan satu hal yang hanya terjadi kalau terlambat.',
+      jawab: `**Include:** Meminjam Buku → Memeriksa Keanggotaan.
+
+Tidak ada peminjaman tanpa pemeriksaan itu. Ia dipisahkan karena Memperpanjang Peminjaman juga membutuhkannya.
+
+**Extend:** Membayar Denda → Mencatat Pengembalian, dengan syarat "terlambat lebih dari 0 hari".
+
+Kebanyakan pengembalian tepat waktu, dan prosesnya selesai tanpa denda.
+
+Uji cepatnya: hapus use case yang kedua. Kalau yang pertama masih masuk akal, itu extend. Kalau tidak, itu include.`
+    },
+    {
+      petunjuk: 'Tulis langkahnya satu per satu, beri nama pelakunya, lalu hitung berapa kali pelakunya berganti.',
+      bahasa: 'python',
+      kode: `LANGKAH = [
+    ("Anggota", "memilih buku"), ("Anggota", "menekan Pinjam"),
+    ("Sistem", "memeriksa keanggotaan dan stok"),
+    ("Sistem", "[tidak memenuhi] menampilkan alasan, selesai"),
+    ("Sistem", "[memenuhi] membuat peminjaman, mengurangi stok"),
+    ("Petugas", "mengambil buku dari rak"), ("Petugas", "menyerahkan dan memindai buku"),
+    ("Sistem", "mengubah status menjadi Dipinjam"),
+    ("Anggota", "menerima bukti dan tanggal kembali"),
+]
+LAJUR = ["Anggota", "Sistem", "Petugas"]
+print(" | ".join(l.ljust(13) for l in LAJUR))
+for no, (siapa, apa) in enumerate(LANGKAH, 1):
+    print(" | ".join((f"({no})" if l == siapa else "").ljust(13) for l in LAJUR), apa)
+pindah = [(a[0], b[0]) for a, b in zip(LANGKAH, LANGKAH[1:]) if a[0] != b[0]]
+print("berpindah tangan:", len(pindah), pindah)`,
+      keluaran: `Anggota       | Sistem        | Petugas      
+(1)           |               |               memilih buku
+(2)           |               |               menekan Pinjam
+              | (3)           |               memeriksa keanggotaan dan stok
+              | (4)           |               [tidak memenuhi] menampilkan alasan, selesai
+              | (5)           |               [memenuhi] membuat peminjaman, mengurangi stok
+              |               | (6)           mengambil buku dari rak
+              |               | (7)           menyerahkan dan memindai buku
+              | (8)           |               mengubah status menjadi Dipinjam
+(9)           |               |               menerima bukti dan tanggal kembali
+berpindah tangan: 4 [('Anggota', 'Sistem'), ('Sistem', 'Petugas'), ('Petugas', 'Sistem'), ('Sistem', 'Anggota')]`,
+      catatan: `Setiap perpindahan adalah tempat orang bisa **menunggu**. Kalau petugasnya sedang istirahat, prosesnya berhenti di antara langkah 5 dan 6.
+
+Kalau ingin mempercepat proses, kurangi perpindahannya lebih dulu. Dengan rak yang bisa diambil sendiri dan mesin pindai mandiri, lajur Petugas hilang.`
+    },
+    {
+      petunjuk: 'Yang satu memilih salah satu jalan. Yang lain menjalankan semuanya.',
+      jawab: `| | Belah ketupat | Fork dan join |
+|---|---|---|
+| Artinya | pilih **satu** jalan | jalankan **semua** jalan bersamaan |
+| Bentuk | belah ketupat dengan syarat \`[...]\` | garis tebal |
+| Penutupnya | bertemu lagi, tidak menunggu | **join**: menunggu semuanya selesai |
+
+**Contoh fork-join:** setelah pesanan makanan dibayar, dapur memasak **dan** sistem mencari pengemudi. Keduanya berjalan bersamaan. Pengantaran baru dimulai setelah keduanya selesai.
+
+Kalau dipakai belah ketupat, artinya menjadi "masak **atau** cari pengemudi".
+
+Kesalahan yang sering: membuka fork tanpa join. Pembaca tidak tahu kapan langkah berikutnya boleh dimulai.`
+    }
   ]
 });
 
@@ -1361,6 +1558,110 @@ Dan **kegunaan praktisnya**: kalau untuk memainkan satu lagu sederhana ternyata 
     'Jelaskan apa yang terjadi kalau relasi Organisasi-Anggota salah ditandai sebagai komposisi lalu diterapkan dengan ON DELETE CASCADE.',
     'Gambarkan sequence diagram untuk proses peminjaman buku, melibatkan Anggota, Controller, PeminjamanModel, dan BukuModel.',
     'Jelaskan perbedaan tujuan class diagram dan sequence diagram, lalu jelaskan kenapa mengandalkan salah satu saja tidak cukup.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tiga bagian per kotak: nama, atribut, method. Atributnya \`-\`, method yang dipakai luar \`+\`.`,
+      jawab: `| Kelas | Atribut | Method |
+|---|---|---|
+| **Anggota** | \`- id: int\`, \`- nama: string\`, \`- aktif: bool\` | \`+ bolehMeminjam(): bool\` |
+| **Buku** | \`- isbn: string\`, \`- judul: string\`, \`- stok: int\` | \`+ tersedia(): bool\`, \`+ kurangiStok(): void\` |
+| **Peminjaman** | \`- tanggalPinjam: date\`, \`- jatuhTempo: date\`, \`- tanggalKembali: date\` | \`+ kembalikan(tanggal): Denda\`, \`- hitungTerlambat(): int\` |
+| **Denda** | \`- jumlah: int\`, \`- lunas: bool\` | \`+ bayar(): void\` |
+
+**Relasinya:**
+
+- Anggota \`1\` — \`0..*\` Peminjaman (asosiasi)
+- Buku \`1\` — \`0..*\` Peminjaman (asosiasi)
+- Peminjaman \`1\` ◆— \`0..1\` Denda (komposisi)
+
+\`hitungTerlambat\` bertanda \`-\` karena hanya dipakai di dalam \`kembalikan\`. Kalau dibuka untuk umum, orang lain akan menghitung dendanya sendiri dengan aturan yang bisa berbeda.`
+    },
+    {
+      petunjuk: 'Untuk setiap pasangan, bayangkan yang pertama dihapus. Apakah yang kedua masih ada artinya?',
+      jawab: `| Pasangan | Relasi | Alasan |
+|---|---|---|
+| Perpustakaan dan Buku | **agregasi** | perpustakaannya tutup, bukunya bisa dihibahkan |
+| Peminjaman dan Denda | **komposisi** | denda tanpa peminjaman tidak punya arti |
+| Anggota dan AnggotaVIP | **pewarisan** | AnggotaVIP **adalah** Anggota |
+| Buku dan Halaman | **komposisi** | halaman tidak hidup di luar bukunya |
+
+Untuk Peminjaman dan Denda ada pertimbangan lain. Kalau dendanya sudah dibayar, catatannya dibutuhkan untuk laporan keuangan. Biasanya peminjaman yang punya denda **tidak boleh dihapus** sama sekali.`
+    },
+    {
+      petunjuk: 'Tulis pertanyaannya, lalu terjemahkan setiap jawabannya menjadi aturan foreign key.',
+      jawab: `**Pertanyaannya:** kalau induknya dihapus, apakah bagiannya masih bermakna?
+
+| Jawaban | Relasi | Aturan di basis data |
+|---|---|---|
+| Tidak, ikut hilang | komposisi ◆ | \`ON DELETE CASCADE\` |
+| Ya, bisa berdiri sendiri | agregasi ◇ | \`ON DELETE SET NULL\` |
+| Ya, dan induknya tidak boleh hilang selama masih dipakai | asosiasi | \`ON DELETE RESTRICT\` |
+
+Jadi bentuk belah ketupat di gambar menentukan **data siapa yang hilang** saat tombol hapus ditekan.
+
+\`SET NULL\` hanya bisa dipakai kalau kolomnya boleh kosong.`
+    },
+    {
+      petunjuk: 'Tombol "hapus organisasi" ditekan. Ikuti apa yang terjadi pada tabel anggota.',
+      bahasa: 'python',
+      kode: `import sqlite3
+
+def coba(aturan):
+    db = sqlite3.connect(":memory:")
+    db.executescript(f"""PRAGMA foreign_keys = ON;
+        CREATE TABLE organisasi (id INTEGER PRIMARY KEY, nama TEXT);
+        CREATE TABLE anggota (id INTEGER PRIMARY KEY, nama TEXT,
+            id_organisasi INT REFERENCES organisasi(id) ON DELETE {aturan});
+        INSERT INTO organisasi VALUES (1, 'Klub Robotik');
+        INSERT INTO anggota VALUES (1, 'Rina', 1), (2, 'Dodi', 1);""")
+    try:
+        db.execute("DELETE FROM organisasi WHERE id = 1")
+    except sqlite3.IntegrityError as e:
+        return f"ditolak ({e})"
+    return db.execute("SELECT nama, id_organisasi FROM anggota").fetchall()
+
+for aturan in ("CASCADE", "SET NULL", "RESTRICT"):
+    print(f"{aturan:<9}", coba(aturan))`,
+      keluaran: `CASCADE   []
+SET NULL  [('Rina', None), ('Dodi', None)]
+RESTRICT  ditolak (FOREIGN KEY constraint failed)`,
+      catatan: `Dengan \`CASCADE\`, **semua anggotanya ikut terhapus**, tanpa peringatan dan tanpa galat. Kalau tabel lain merujuk ke anggota dengan cara yang sama, isinya ikut hilang juga.
+
+Padahal mahasiswanya tetap ada walaupun klubnya bubar. Satu belah ketupat yang salah isi berubah menjadi kehilangan data.`
+    },
+    {
+      petunjuk: 'Dari kiri ke kanan: siapa yang memulai. Dari atas ke bawah: urutan waktunya.',
+      jawab: `Garis hidup: Anggota, Controller, PeminjamanModel, BukuModel.
+
+| No | Dari | Ke | Pesan |
+|---|---|---|---|
+| 1 | Anggota | Controller | \`pinjam(isbn)\` |
+| 2 | Controller | BukuModel | \`tersedia(isbn)\` |
+| 3 | BukuModel | Controller | kembalian: \`true\` |
+| 4 | Controller | PeminjamanModel | \`buat(idAnggota, isbn)\` |
+| 5 | PeminjamanModel | BukuModel | \`kurangiStok(isbn)\` |
+| 6 | BukuModel | PeminjamanModel | kembalian: berhasil |
+| 7 | PeminjamanModel | Controller | kembalian: \`idPeminjaman\` |
+| 8 | Controller | Anggota | "Berhasil, kembali tanggal ..." |
+
+Panggilan memakai garis penuh, dan kembalian memakai garis putus-putus. Bungkus langkah 4 sampai 8 dengan kotak \`alt [tersedia]\`, dan bagian lainnya \`[habis]\` berisi pesan penolakan.
+
+Langkah 4 sampai 6 harus berada dalam **satu transaksi**. Kalau tidak, dua orang bisa lolos langkah 3 bersamaan untuk buku terakhir.`
+    },
+    {
+      petunjuk: 'Yang satu seperti denah rumah, yang lain seperti rekaman kegiatan di dalamnya.',
+      jawab: `**Class diagram** menunjukkan **bentuknya**: kelas apa saja, isinya, dan hubungannya. Tidak ada urutan waktu.
+
+**Sequence diagram** menunjukkan **percakapannya**: siapa memanggil siapa, dan urutannya. Hanya untuk satu kejadian.
+
+**Kenapa satu saja tidak cukup:**
+
+- Dari class diagram terlihat BukuModel punya \`kurangiStok()\`, tetapi tidak terlihat **siapa** yang memanggilnya dan **kapan**.
+- Dari sequence diagram terlihat urutannya, tetapi tidak terlihat atribut dan relasi yang tidak ikut dalam kejadian itu.
+
+Keduanya juga saling memeriksa. Setiap pesan di sequence diagram harus ada sebagai method di class diagram. Kalau \`tersedia()\` dipanggil tetapi tidak ada di kelas Buku, salah satu diagrammu keliru.`
+    }
   ]
 });
 
@@ -1840,6 +2141,194 @@ Menggambar aliran ini langsung memperlihatkan masalah yang di dokumen hanya tert
     'Bandingkan DFD level 1 sistem peminjaman ruang dengan activity diagram untuk sistem yang sama: apa yang terlihat di satu dan tidak di yang lain?',
     'Tentukan tabel-tabel basis data dari simpanan data di DFD level 1-mu.',
     'Jelaskan kenapa aliran dari entitas ke entitas tidak digambar di DFD.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu proses di tengah bernama "0 Sistem". Yang di luar adalah orang atau sistem lain, bukan tabel.',
+      jawab: `Entitas luar: **Mahasiswa**, **Asisten**, **Dosen**.
+
+| Dari | Ke | Aliran |
+|---|---|---|
+| Mahasiswa | 0 Sistem | kode hadir |
+| 0 Sistem | Mahasiswa | bukti hadir |
+| Asisten | 0 Sistem | jadwal sesi |
+| 0 Sistem | Asisten | daftar hadir sesi |
+| Dosen | 0 Sistem | batas kehadiran |
+| 0 Sistem | Dosen | rekap semester |
+
+Yang tidak boleh ada di diagram konteks: basis data dan nama proses di dalamnya. Keduanya urusan level 1.
+
+Aliran diberi nama **benda**, misalnya "bukti hadir", bukan kegiatan seperti "mengirim bukti".`
+    },
+    {
+      petunjuk: 'Setiap aliran di diagram konteks harus muncul lagi, sekarang menempel pada proses yang mengurusnya.',
+      jawab: `Proses: 1.0 Buka sesi, 2.0 Catat hadir, 3.0 Susun daftar, 4.0 Rekap. Simpanan: D1 Sesi, D2 Kehadiran.
+
+| Dari | Ke | Aliran |
+|---|---|---|
+| Asisten | 1.0 Buka sesi | jadwal sesi |
+| 1.0 Buka sesi | D1 Sesi | sesi baru |
+| Mahasiswa | 2.0 Catat hadir | kode hadir |
+| D1 Sesi | 2.0 Catat hadir | sesi aktif |
+| 2.0 Catat hadir | D2 Kehadiran | catatan hadir |
+| 2.0 Catat hadir | Mahasiswa | bukti hadir |
+| D2 Kehadiran | 3.0 Susun daftar | hadir per sesi |
+| 3.0 Susun daftar | Asisten | daftar hadir sesi |
+| Dosen | 4.0 Rekap | batas kehadiran |
+| D2 Kehadiran | 4.0 Rekap | seluruh kehadiran |
+| 4.0 Rekap | Dosen | rekap semester |
+
+Keenam aliran luar dari soal sebelumnya ada semua, masing-masing tepat satu kali.`
+    },
+    {
+      petunjuk: `Setiap baris tabelmu menjadi \`(asal, tujuan, nama)\`.`,
+      bahasa: 'python',
+      kode: `ENTITAS, SIMPANAN = {"Mahasiswa", "Asisten", "Dosen"}, {"D1 Sesi", "D2 Kehadiran"}
+KONTEKS = [("Mahasiswa", "0", "kode hadir"), ("0", "Mahasiswa", "bukti hadir"), ("Asisten", "0", "jadwal sesi"),
+           ("0", "Asisten", "daftar hadir sesi"), ("Dosen", "0", "batas kehadiran"), ("0", "Dosen", "rekap semester")]
+LEVEL1 = [("Asisten", "1.0 Buka sesi", "jadwal sesi"), ("1.0 Buka sesi", "D1 Sesi", "sesi baru"),
+          ("Mahasiswa", "2.0 Catat hadir", "kode hadir"), ("D1 Sesi", "2.0 Catat hadir", "sesi aktif"),
+          ("2.0 Catat hadir", "D2 Kehadiran", "catatan hadir"), ("2.0 Catat hadir", "Mahasiswa", "bukti hadir"),
+          ("D2 Kehadiran", "3.0 Susun daftar", "hadir per sesi"), ("3.0 Susun daftar", "Asisten", "daftar hadir sesi"),
+          ("Dosen", "4.0 Rekap", "batas kehadiran"), ("D2 Kehadiran", "4.0 Rekap", "seluruh kehadiran"),
+          ("4.0 Rekap", "Dosen", "rekap semester")]
+
+def periksa(aliran):
+    bukan = ENTITAS | SIMPANAN
+    galat = [f"tanpa proses: {a} -> {b}" for a, b, _ in aliran if a in bukan and b in bukan]
+    for p in sorted({x for a, b, _ in aliran for x in (a, b)} - bukan):
+        masuk, keluar = any(b == p for _, b, _ in aliran), any(a == p for a, _, _ in aliran)
+        if not (masuk and keluar):
+            galat.append(("lubang hitam: " if masuk else "keajaiban: ") + p)
+    return galat
+
+def luar(aliran):
+    return {(a, "masuk", n) for a, _, n in aliran if a in ENTITAS} | {(b, "keluar", n) for _, b, n in aliran if b in ENTITAS}
+
+print("pelanggaran:", periksa(LEVEL1) or "tidak ada")
+print("hilang     :", sorted(luar(KONTEKS) - luar(LEVEL1)) or "tidak ada")
+print("berlebih   :", sorted(luar(LEVEL1) - luar(KONTEKS)) or "tidak ada")`,
+      keluaran: `pelanggaran: tidak ada
+hilang     : tidak ada
+berlebih   : tidak ada`,
+      catatan: 'Kalau diagrammu menghasilkan temuan, itu bukan kegagalan. Gunanya memang menemukan kesalahan sebelum dosen atau penggunamu yang menemukannya.'
+    },
+    {
+      petunjuk: 'Tambahkan satu tuple saja, lalu lihat himpunan mana yang berubah.',
+      bahasa: 'python',
+      kode: `ENTITAS = {"Ormawa", "Bagian Umum"}
+KONTEKS = [("Ormawa", "0", "data pengajuan"), ("0", "Ormawa", "status pengajuan"), ("Bagian Umum", "0", "keputusan"),
+           ("0", "Bagian Umum", "daftar pengajuan"), ("0", "Bagian Umum", "laporan bulanan")]
+LUAR_L1 = [("Ormawa", "1.0", "data pengajuan"), ("3.0", "Ormawa", "status pengajuan"), ("Bagian Umum", "3.0", "keputusan"),
+           ("2.0", "Bagian Umum", "daftar pengajuan"), ("4.0", "Bagian Umum", "laporan bulanan")]
+
+luar = lambda al: {(a, "masuk", n) for a, _, n in al if a in ENTITAS} | {(b, "keluar", n) for _, b, n in al if b in ENTITAS}
+print("sebelum:", luar(LUAR_L1) - luar(KONTEKS) or "seimbang")
+LUAR_L1.append(("4.0", "Bagian Umum", "rekap mingguan"))
+print("sesudah:", luar(LUAR_L1) - luar(KONTEKS))`,
+      keluaran: `sebelum: seimbang
+sesudah: {('Bagian Umum', 'keluar', 'rekap mingguan')}`,
+      catatan: `Ada dua cara memperbaikinya, dan yang menentukan adalah penggunanya:
+
+- kalau rekap mingguan memang dibutuhkan, tambahkan ke **diagram konteks**
+- kalau hanya ide pembuatnya, hapus dari **level 1**
+
+Temuan ini juga cara murah menangkap *scope creep*: ada keluaran baru yang tidak pernah disepakati.`
+    },
+    {
+      petunjuk: 'Proses itu boleh dipicu oleh waktu, dan datanya dari simpanan.',
+      jawab: `**4.0 Laporkan.** Tidak ada entitas yang mengirim data kepadanya. Ia mengambil "riwayat" dari **D2 Peminjaman**, lalu menghasilkan laporan bulanan.
+
+Itu sah, karena ia tetap punya **masukan**, yaitu dari simpanan data. Yang dilarang adalah proses tanpa masukan sama sekali.
+
+Contoh lain: "Kirim Pengingat" yang berjalan setiap pagi, membaca peminjaman yang jatuh tempo besok.
+
+Yang memicunya adalah **waktu**, dan DFD memang tidak menggambarkan pemicu. Kalau penting, tulis di spesifikasi prosesnya, atau gambarkan di activity diagram.`
+    },
+    {
+      petunjuk: 'Tiga pelanggarannya: entitas ke entitas, entitas ke simpanan, dan lubang hitam.',
+      jawab: `| Pelanggaran | Perbaikan |
+|---|---|
+| Ormawa → Bagian Umum: surat permohonan | **hapus**, karena terjadi di luar sistem |
+| Ormawa → D2 Peminjaman: isi formulir | **hapus**, sudah diwakili Ormawa → 1.0 Ajukan → D2 |
+| 4.0 Laporkan tanpa keluaran | **kembalikan** 4.0 → Bagian Umum: laporan bulanan |
+
+Setelah ketiganya diperbaiki, pemeriksa **aturan** tidak menemukan apa-apa lagi.
+
+Pemeriksa **balancing** masih menemukan satu: "notifikasi penolakan" dari 3.0 ke Ormawa tidak ada di diagram konteks. Tambahkan ke konteks, atau gabungkan ke aliran "status pengajuan" yang memang sudah berisi diterima atau ditolak.
+
+Pilihan kedua lebih rapi, karena penolakan hanyalah salah satu nilai status.`
+    },
+    {
+      petunjuk: 'Yang masuk dan keluar dari 3.0 di level 1 harus sama dengan yang masuk dan keluar di level 2.',
+      bahasa: 'python',
+      kode: `INDUK = [("Bagian Umum", "3.0", "keputusan"), ("3.0", "D2 Peminjaman", "status baru"),
+         ("3.0", "D1 Ruang", "jadwal terisi"), ("3.0", "Ormawa", "status pengajuan")]
+LEVEL2 = [("Bagian Umum", "3.1 Terima keputusan", "keputusan"),
+          ("3.1 Terima keputusan", "3.2 Perbarui data", "keputusan sah"),
+          ("3.2 Perbarui data", "D2 Peminjaman", "status baru"), ("3.2 Perbarui data", "D1 Ruang", "jadwal terisi"),
+          ("3.2 Perbarui data", "3.3 Beri tahu", "hasil"),
+          ("3.3 Beri tahu", "Ormawa", "status pengajuan")]
+
+proses = lambda x: x.startswith("3.")
+batas = lambda al: {("masuk", a, n) for a, b, n in al if proses(b) and not proses(a)} | {("keluar", b, n) for a, b, n in al if proses(a) and not proses(b)}
+print("hilang  :", batas(INDUK) - batas(LEVEL2) or "tidak ada")
+print("berlebih:", batas(LEVEL2) - batas(INDUK) or "tidak ada")
+for arah in sorted(batas(LEVEL2)):
+    print(" ", arah)`,
+      keluaran: `hilang  : tidak ada
+berlebih: tidak ada
+  ('keluar', 'D1 Ruang', 'jadwal terisi')
+  ('keluar', 'D2 Peminjaman', 'status baru')
+  ('keluar', 'Ormawa', 'status pengajuan')
+  ('masuk', 'Bagian Umum', 'keputusan')`,
+      catatan: `Di level 2, **simpanan data ikut dihitung**, karena dari sudut proses 3.0, D1 dan D2 berada di luar.
+
+Aliran antar-subproses, seperti "keputusan sah", boleh ditambah sesuka hati. Aliran itu tidak terlihat dari luar.`
+    },
+    {
+      petunjuk: 'Tanyakan ke masing-masing diagram: "siapa duluan?" dan "di mana datanya disimpan?"',
+      jawab: `| Pertanyaan | DFD | Activity diagram |
+|---|---|---|
+| Data apa yang berpindah? | **ya** | tidak |
+| Di mana datanya disimpan? | **ya**, D1 dan D2 | tidak |
+| Apa yang terjadi lebih dulu? | tidak | **ya** |
+| Kalau ditolak, lalu bagaimana? | tidak | **ya**, lewat belah ketupat |
+| Apa yang berjalan bersamaan? | tidak | **ya**, lewat fork |
+| Siapa di luar sistem? | **ya** | sebagian, lewat lajur |
+
+Contoh yang hanya terlihat di activity diagram: pengajuan yang ditolak langsung selesai, tanpa pernah sampai ke "Dipakai".
+
+Contoh yang hanya terlihat di DFD: laporan bulanan mengambil datanya dari D2, bukan dari Bagian Umum.`
+    },
+    {
+      petunjuk: 'Setiap simpanan paling sedikit menjadi satu tabel. Cari data yang berulang untuk dipecah.',
+      jawab: `Dari D1 Sesi dan D2 Kehadiran:
+
+| Tabel | Kolom |
+|---|---|
+| \`sesi\` | id, id_praktikum, mulai, selesai, kode |
+| \`kehadiran\` | id_sesi, nim, waktu, status |
+| \`praktikum\` | id, nama, batas_hadir |
+| \`mahasiswa\` | nim, nama |
+
+Simpanan data **bukan** selalu satu tabel. "Batas kehadiran" milik praktikumnya, bukan milik setiap sesi. Kalau disimpan di \`sesi\`, nilainya tertulis berulang.
+
+Kunci utama \`kehadiran\` adalah pasangan (id_sesi, nim). Dengan begitu, satu mahasiswa tidak bisa tercatat dua kali di sesi yang sama.
+
+Periksa silang: setiap aliran yang keluar dari simpanan harus bisa disusun dari kolom yang ada.`
+    },
+    {
+      petunjuk: 'Apakah sistemmu tahu kalau hal itu terjadi?',
+      jawab: `DFD menggambarkan data yang **melewati sistem**. Kalau Ormawa menyerahkan surat langsung ke Bagian Umum, sistemnya tidak menerima, tidak menyimpan, dan tidak mengubah apa pun. Tidak ada yang bisa dibangun dari aliran itu.
+
+Kalau ternyata aliran itu penting, ada dua kemungkinan:
+
+- **Sistemnya harus ikut menangani.** Ubah menjadi Ormawa → proses → Bagian Umum.
+- **Memang di luar batas.** Tulis di dokumen proses bisnisnya, bukan di DFD.
+
+Menggambar aliran seperti itu biasanya tanda bahwa batas sistemnya belum disepakati.`
+    }
   ]
 });
 
@@ -2269,6 +2758,188 @@ Dua sisi kelayakan lain justru lebih tajam:
     'Ubah horizon menjadi 3 tahun, lalu tentukan apakah A masih lebih baik dari B menurut NPV.',
     'Daftar manfaat tak terukur sistem peminjaman ruang, dan jelaskan kenapa tidak dimasukkan ke perhitungan NPV.',
     'Tulis satu paragraf kesimpulan studi kelayakan ekonomi untuk kasus ini yang menyebut rekomendasi, NPV, dan batas perkiraan manfaatnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lima huruf, lima pertanyaan. Beri juga putusannya: layak, layak dengan syarat, atau tidak.',
+      jawab: `| Aspek | Putusan | Alasan |
+|---|---|---|
+| **T**echnical | layak | halaman web dengan kode hadir sudah cukup, dan tim pernah membuatnya |
+| **E**conomic | layak | menghemat waktu rekap asisten, dan memakai server yang sudah ada |
+| **L**egal | layak **dengan syarat** | kehadiran adalah data pribadi, jadi aksesnya harus dibatasi |
+| **O**perational | layak **dengan syarat** | sinyal di laboratorium lemah, jadi harus ada cara cadangan |
+| **S**chedule | layak | versi dasar selesai 6 minggu, dan semester dimulai 8 minggu lagi |
+
+Aspek yang ditulis "layak dengan syarat" paling berguna. Syaratnya langsung menjadi kebutuhan di SRS.`
+    },
+    {
+      petunjuk: 'Untuk NPV, bagi kas tahun ke-t dengan 1,1 pangkat t.',
+      bahasa: 'python',
+      kode: `kas = [-40, 12, 15, 18, 18, 18]
+
+total = 0
+for t, k in enumerate(kas):
+    sebelum, total = total, total + k
+    print(f"tahun {t}: kas {k:>4}, kumulatif {total:>4}, nilai sekarang {k / 1.1 ** t:>7.2f}")
+    if sebelum < 0 <= total:
+        payback = t - 1 + -sebelum / k
+npv = sum(k / 1.1 ** t for t, k in enumerate(kas))
+print(f"payback {payback:.2f} tahun, ROI {sum(kas) / 40:.1%}, NPV {npv:.2f} juta")`,
+      keluaran: `tahun 0: kas  -40, kumulatif  -40, nilai sekarang  -40.00
+tahun 1: kas   12, kumulatif  -28, nilai sekarang   10.91
+tahun 2: kas   15, kumulatif  -13, nilai sekarang   12.40
+tahun 3: kas   18, kumulatif    5, nilai sekarang   13.52
+tahun 4: kas   18, kumulatif   23, nilai sekarang   12.29
+tahun 5: kas   18, kumulatif   41, nilai sekarang   11.18
+payback 2.72 tahun, ROI 102.5%, NPV 20.30 juta`,
+      catatan: `**Dengan tangan:**
+
+- Payback: setelah 2 tahun masih kurang 13. Tahun ketiga menghasilkan 18, jadi 2 + 13/18 = **2,72 tahun**
+- ROI: (81 − 40) / 40 = **102,5%**
+- NPV: 10,91 + 12,40 + 13,52 + 12,29 + 11,18 − 40 = **20,30 juta**
+
+NPV-nya positif, jadi layak menurut ukuran ini.`
+    },
+    {
+      petunjuk: 'Makin tinggi bunganya, makin kecil nilai uang yang datang belakangan. Alternatif mana yang uangnya datang belakangan?',
+      bahasa: 'python',
+      kode: `npv = lambda kas, r: sum(k / (1 + r) ** t for t, k in enumerate(kas))
+A, B = [-60] + [25] * 5, [-10] + [10] * 5
+for r in (0.05, 0.10, 0.20):
+    a, b = npv(A, r), npv(B, r)
+    print(f"bunga {r:.0%}: A {a:5.1f}  B {b:5.1f}  lebih baik {'A' if a > b else 'B'}")
+
+bawah, atas = 0.0, 1.0
+while atas - bawah > 1e-9:
+    r = (bawah + atas) / 2
+    if npv(A, r) > npv(B, r):
+        bawah = r
+    else:
+        atas = r
+print(f"keduanya sama pada bunga {r:.1%}")`,
+      keluaran: `bunga 5%: A  48.2  B  33.3  lebih baik A
+bunga 10%: A  34.8  B  27.9  lebih baik A
+bunga 20%: A  14.8  B  19.9  lebih baik B
+keduanya sama pada bunga 15.2%`,
+      catatan: `A mengeluarkan 60 **sekarang** dan mendapat kembali sedikit demi sedikit. B hanya mengeluarkan 10. Bunga tinggi mengecilkan semua penerimaan masa depan, tetapi tidak mengecilkan pengeluaran di tahun 0. Jadi A lebih terpukul.
+
+Artinya pemenangnya bergantung pada bunga yang dipakai. Selalu tulis angka itu di laporan, beserta alasannya.`
+    },
+    {
+      petunjuk: 'Kas tahun ketiga menjadi 25 − 15.',
+      bahasa: 'python',
+      kode: `def ukur(kas, r=0.10):
+    total, payback = 0, None
+    for t, k in enumerate(kas):
+        sebelum, total = total, total + k
+        if payback is None and sebelum < 0 <= total:
+            payback = t - 1 + -sebelum / k
+    return payback, total / -sum(k for k in kas if k < 0), sum(k / (1 + r) ** t for t, k in enumerate(kas))
+
+for nama, kas in (("A semula", [-60, 25, 25, 25, 25, 25]), ("A + server", [-60, 25, 25, 10, 25, 25]), ("B", [-10] + [10] * 5)):
+    p, roi, npv = ukur(kas)
+    print(f"{nama:<11} payback {p:.1f} tahun, ROI {roi:.0%}, NPV {npv:.1f} juta")`,
+      keluaran: `A semula    payback 2.4 tahun, ROI 108%, NPV 34.8 juta
+A + server  payback 3.0 tahun, ROI 83%, NPV 23.5 juta
+B           payback 1.0 tahun, ROI 400%, NPV 27.9 juta`,
+      catatan: `NPV A turun menjadi **di bawah B**. Satu biaya yang terlupa membalik keputusannya.
+
+Karena itu, saat membandingkan "buat sendiri" dengan "langganan", daftar dulu semua biaya yang ditanggung penyedia langganan tetapi harus kamu tanggung sendiri: penggantian server, cadangan data, dan orang yang memperbaikinya tengah malam.
+
+Catatan tentang ROI: kalau biaya server dihitung sebagai bagian modal, penyebutnya menjadi 75 dan hasilnya berbeda. Tulis cara menghitungnya.`
+    },
+    {
+      petunjuk: 'Cari manfaat tahunan yang membuat NPV tepat nol. Kurangi semua kas dengan jumlah yang sama.',
+      jawab: 'Arus kas soal 2 sudah berupa kas bersih, jadi yang dicari: berapa besar kas per tahun **boleh berkurang** sebelum NPV-nya nol?',
+      bahasa: 'python',
+      kode: `kas = [-40, 12, 15, 18, 18, 18]
+npv = sum(k / 1.1 ** t for t, k in enumerate(kas))
+faktor = sum(1 / 1.1 ** t for t in range(1, 6))
+turun = npv / faktor
+print(f"faktor anuitas 5 tahun: {faktor:.4f}")
+print(f"boleh turun {turun:.2f} juta per tahun")
+print("kas impas:", [round(k - turun, 2) for k in kas[1:]])
+print(f"kalau kasnya rata setiap tahun, impasnya {40 / faktor:.2f} juta")`,
+      keluaran: `faktor anuitas 5 tahun: 3.7908
+boleh turun 5.36 juta per tahun
+kas impas: [6.64, 9.64, 12.64, 12.64, 12.64]
+kalau kasnya rata setiap tahun, impasnya 10.55 juta`,
+      catatan: `Jadi proyeknya masih impas walaupun manfaatnya meleset sekitar **5,36 juta per tahun**. Dibandingkan rata-rata kas 16,2 juta, itu sekitar 33 persen.
+
+Baris terakhir adalah cara singkatnya: 40 dibagi faktor anuitas. Itu jawaban untuk "berapa kas tahunan yang rata supaya modal 40 kembali beserta bunganya?"`
+    },
+    {
+      petunjuk: 'Kas bersihnya 30 − 10 = 20 per tahun.',
+      bahasa: 'python',
+      kode: `def ukur(kas, r=0.10):
+    total, payback = 0, None
+    for t, k in enumerate(kas):
+        sebelum, total = total, total + k
+        if payback is None and sebelum < 0 <= total:
+            payback = t - 1 + -sebelum / k
+    return payback, total / -kas[0], sum(k / (1 + r) ** t for t, k in enumerate(kas))
+
+faktor = sum(1 / 1.1 ** t for t in range(1, 6))
+for nama, awal, operasional in (("A bangun", 60, 5), ("B langganan", 10, 20), ("C paket jadi", 35, 10)):
+    p, roi, npv = ukur([-awal] + [30 - operasional] * 5)
+    impas = operasional + awal / faktor
+    print(f"{nama:<13} payback {p:.2f}  ROI {roi:4.0%}  NPV {npv:4.1f}  manfaat impas {impas:4.1f} (boleh meleset {1 - impas / 30:.0%})")`,
+      keluaran: `A bangun      payback 2.40  ROI 108%  NPV 34.8  manfaat impas 20.8 (boleh meleset 31%)
+B langganan   payback 1.00  ROI 400%  NPV 27.9  manfaat impas 22.6 (boleh meleset 25%)
+C paket jadi  payback 1.75  ROI 186%  NPV 40.8  manfaat impas 19.2 (boleh meleset 36%)`,
+      catatan: `**C menang menurut NPV** dan paling tahan terhadap perkiraan yang meleset. Payback dan ROI tetap menyukai B.
+
+Pelajarannya: jangan berhenti pada dua pilihan. Pilihan tengah sering tidak terpikirkan karena orang sudah telanjur berdebat "buat sendiri atau langganan".`
+    },
+    {
+      petunjuk: 'Lihat apa yang tidak dihitung oleh masing-masing ukuran.',
+      jawab: `**Payback** hanya melihat sampai modalnya kembali. B hanya mengeluarkan 10, jadi setahun sudah kembali. Apa yang terjadi sesudahnya diabaikan.
+
+**ROI** membagi keuntungan dengan modal. Modal B kecil, sehingga persentasenya besar: 40 dari 10 adalah 400 persen. Tetapi 400 persen dari 10 tetap **lebih sedikit rupiahnya** daripada 108 persen dari 60.
+
+**NPV** menghitung rupiah yang dihasilkan selama lima tahun: A 34,8 juta dan B 27,9 juta.
+
+Perumpamaannya: menjual satu gorengan dengan untung 100 persen, atau satu motor dengan untung 10 persen. Persentasenya kalah, uangnya jauh lebih banyak.
+
+Kalau modalnya terbatas, ROI ikut penting. Dengan 60 juta, seseorang bisa membiayai enam proyek seperti B.`
+    },
+    {
+      petunjuk: 'Potong arus kasnya menjadi tiga tahun, lalu hitung lagi.',
+      bahasa: 'python',
+      kode: `npv = lambda kas: sum(k / 1.1 ** t for t, k in enumerate(kas))
+for n in range(2, 8):
+    a, b = npv([-60] + [25] * n), npv([-10] + [10] * n)
+    print(f"{n} tahun: A {a:6.1f}  B {b:5.1f}  {'A' if a > b else 'B'}")`,
+      keluaran: `2 tahun: A  -16.6  B   7.4  B
+3 tahun: A    2.2  B  14.9  B
+4 tahun: A   19.2  B  21.7  B
+5 tahun: A   34.8  B  27.9  A
+6 tahun: A   48.9  B  33.6  A
+7 tahun: A   61.7  B  38.7  A`,
+      catatan: `**Tidak.** Untuk 3 tahun, B jauh lebih baik, dan A hampir tidak menghasilkan apa-apa.
+
+Selisih modalnya 50, sedangkan keunggulan A hanya 15 per tahun. A butuh waktu untuk mengejarnya, dan baru menyusul di tahun kelima.
+
+Jadi pertanyaan yang menentukan bukan hanya soal uang: **berapa lama sistem ini akan dipakai?** Kalau organisasinya sering berganti sistem setiap tiga tahun, pilih B.`
+    },
+    {
+      petunjuk: 'Apa yang membaik, tetapi tidak ada kuitansinya?',
+      jawab: `- Ormawa lebih percaya karena keputusannya terlihat
+- petugas tidak lagi disalahkan karena jadwal bentrok
+- riwayat pemakaian ruang bisa dipakai untuk merencanakan gedung
+- mahasiswa tidak perlu datang hanya untuk bertanya
+- citra kampus lebih baik
+
+**Kenapa tidak dimasukkan ke NPV:** angkanya hanya bisa dikarang. Kalau "kepercayaan" ditulis 5 juta per tahun, seluruh hasil NPV menjadi tidak bisa dipertanggungjawabkan, dan orang bisa mengatur angkanya sampai proyeknya terlihat layak.
+
+Tulis di bagian terpisah sebagai **pertimbangan tambahan**. Sebagian bisa diukur lewat gantinya, misalnya jumlah keluhan per bulan sebelum dan sesudah.`
+    },
+    {
+      petunjuk: 'Tiga hal wajib: pilih yang mana, berapa nilainya, dan seberapa salah perkiraannya boleh terjadi.',
+      jawab: `"Kami merekomendasikan **membangun sendiri** sistem peminjaman ruang. Dengan asumsi manfaat Rp30 juta per tahun, umur sistem lima tahun, dan tingkat diskonto 10 persen, alternatif ini menghasilkan NPV **Rp34,8 juta**, lebih tinggi daripada berlangganan yang menghasilkan Rp27,9 juta. Proyek ini tetap layak selama manfaat sebenarnya tidak kurang dari **Rp20,8 juta** per tahun, atau meleset paling banyak 31 persen dari perkiraan. Rekomendasi ini berubah menjadi berlangganan apabila sistem hanya akan dipakai tiga tahun, atau apabila dana awal Rp60 juta tidak tersedia."
+
+Kalimat terakhir sering dilupakan, padahal paling jujur. Ia memberi tahu pembaca **kapan rekomendasimu tidak berlaku lagi**.`
+    }
   ]
 });
 
@@ -2712,6 +3383,243 @@ Transisi ke TERLAMBAT adalah time event, bukan tombol, dan time event yang sama 
     'Ubah BFS di program menjadi O(k + t) dengan membangun daftar tetangga lebih dulu.',
     'Bandingkan activity diagram dan state machine diagram untuk sistem peminjaman ruang: pertanyaan apa yang dijawab masing-masing?',
     'Temukan satu aplikasi yang kamu pakai di mana status sebuah objek pernah "terjebak", lalu gambar state machine yang kemungkinan menjelaskannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pilih satu benda, yaitu pesanannya. Lalu tulis kata yang akan muncul di layar pelanggan.',
+      jawab: `| Dari | Peristiwa | Ke |
+|---|---|---|
+| ● (awal) | pesan | Menunggu Bayar |
+| Menunggu Bayar | bayar | Dibayar |
+| Menunggu Bayar | kedaluwarsa | Dibatalkan |
+| Dibayar | terima | Dimasak |
+| Dibayar | tolak | Dikembalikan |
+| Dimasak | ambil | Diantar |
+| Diantar | serahkan | Selesai |
+| Diantar | gagal antar | Dikembalikan |
+
+Keadaannya tujuh: Menunggu Bayar, Dibayar, Dimasak, Diantar, Selesai, Dibatalkan, dan Dikembalikan. Titik awal tidak ikut dihitung.
+
+Keadaan akhirnya tiga: Selesai, Dibatalkan, Dikembalikan. Gambar dengan lingkaran bertepi.
+
+Nama keadaan sebaiknya berupa **keadaan** ("Dimasak"), dan nama panahnya berupa **kejadian** ("terima"). Kalau tertukar, diagramnya berubah menjadi activity diagram.`
+    },
+    {
+      petunjuk: `Kamusnya memakai kunci \`(keadaan, peristiwa)\`.`,
+      bahasa: 'python',
+      kode: `T = {("Menunggu Bayar", "bayar"): "Dibayar", ("Menunggu Bayar", "kedaluwarsa"): "Dibatalkan",
+     ("Dibayar", "terima"): "Dimasak", ("Dibayar", "tolak"): "Dikembalikan",
+     ("Dimasak", "ambil"): "Diantar", ("Diantar", "serahkan"): "Selesai", ("Diantar", "gagal antar"): "Dikembalikan"}
+
+def jalankan(peristiwa, k="Menunggu Bayar"):
+    jejak = [k]
+    for p in peristiwa:
+        if (k, p) not in T:
+            return " > ".join(jejak) + f"  DITOLAK: '{p}' tidak sah di {k}"
+        k = T[k, p]
+        jejak.append(k)
+    return " > ".join(jejak)
+
+print(jalankan(["bayar", "terima", "ambil", "serahkan"]))
+print(jalankan(["bayar", "tolak"]))
+print(jalankan(["terima"]))`,
+      keluaran: `Menunggu Bayar > Dibayar > Dimasak > Diantar > Selesai
+Menunggu Bayar > Dibayar > Dikembalikan
+Menunggu Bayar  DITOLAK: 'terima' tidak sah di Menunggu Bayar`,
+      catatan: `Urutan ketiga adalah restoran yang memasak pesanan yang belum dibayar. Tidak ada satu \`if\` pun yang ditulis untuk mencegahnya. Tabelnya sendiri yang menolak.`
+    },
+    {
+      petunjuk: 'Telusuri dari keadaan awal, lalu cari keadaan bukan akhir yang tidak punya jalan keluar.',
+      bahasa: 'python',
+      kode: `T = {("Menunggu Bayar", "bayar"): "Dibayar", ("Menunggu Bayar", "kedaluwarsa"): "Dibatalkan",
+     ("Dibayar", "terima"): "Dimasak", ("Dibayar", "tolak"): "Dikembalikan",
+     ("Dimasak", "ambil"): "Diantar", ("Diantar", "serahkan"): "Selesai", ("Diantar", "gagal antar"): "Dikembalikan"}
+AKHIR = {"Selesai", "Dibatalkan", "Dikembalikan"}
+
+def periksa(tabel, awal="Menunggu Bayar"):
+    semua = {a for a, _ in tabel} | set(tabel.values())
+    lihat, antre = {awal}, [awal]
+    while antre:
+        k = antre.pop()
+        for (a, _), b in tabel.items():
+            if a == k and b not in lihat:
+                lihat.add(b)
+                antre.append(b)
+    punya_keluar = {a for a, _ in tabel}
+    return {"keadaan": len(semua), "tak terjangkau": sorted(semua - lihat), "buntu": sorted(semua - AKHIR - punya_keluar)}
+
+print("lengkap:", periksa(T))
+rusak = {k: v for k, v in T.items() if k[1] not in ("serahkan", "gagal antar")}
+print("dirusak:", periksa(rusak))`,
+      keluaran: `lengkap: {'keadaan': 7, 'tak terjangkau': [], 'buntu': []}
+dirusak: {'keadaan': 6, 'tak terjangkau': [], 'buntu': ['Diantar']}`,
+      catatan: 'Versi kedua melupakan dua panah keluar dari Diantar. Pesanannya akan "diantar" selamanya, dan pelanggan tidak bisa berbuat apa-apa.'
+    },
+    {
+      petunjuk: 'Dari mana saja pengajuan bisa ditunda, dan ke mana ia kembali?',
+      jawab: `Transisi baru:
+
+- Diverifikasi —tunda→ Ditunda, misalnya karena menunggu surat dari fakultas
+- Ditunda —lanjutkan→ Diverifikasi
+- Ditunda —batalkan→ Dibatalkan`,
+      bahasa: 'python',
+      kode: `T = {("Draf", "ajukan"): "Diajukan", ("Draf", "batalkan"): "Dibatalkan", ("Diajukan", "verifikasi"): "Diverifikasi",
+     ("Diajukan", "kembalikan"): "Draf", ("Diajukan", "batalkan"): "Dibatalkan", ("Diverifikasi", "setujui"): "Disetujui",
+     ("Diverifikasi", "tolak"): "Ditolak", ("Disetujui", "batalkan"): "Dibatalkan", ("Disetujui", "pakai"): "Dipakai",
+     ("Dipakai", "kembalikan kunci"): "Selesai"}
+
+def periksa(t):
+    semua, lihat, antre = {a for a, _ in t} | set(t.values()), {"Draf"}, ["Draf"]
+    while antre:
+        k = antre.pop()
+        baru = {b for (a, _), b in t.items() if a == k} - lihat
+        lihat |= baru
+        antre += baru
+    buntu = semua - {"Selesai", "Ditolak", "Dibatalkan"} - {a for a, _ in t}
+    return f"{len(semua)} keadaan, {len(t)} transisi, tak terjangkau {sorted(semua - lihat)}, buntu {sorted(buntu)}"
+
+print(periksa(T))
+print(periksa({**T, ("Diverifikasi", "tunda"): "Ditunda"}), "<- baru jalan masuknya")
+print(periksa({**T, ("Diverifikasi", "tunda"): "Ditunda", ("Ditunda", "lanjutkan"): "Diverifikasi", ("Ditunda", "batalkan"): "Dibatalkan"}))`,
+      keluaran: `8 keadaan, 10 transisi, tak terjangkau [], buntu []
+9 keadaan, 11 transisi, tak terjangkau [], buntu ['Ditunda'] <- baru jalan masuknya
+9 keadaan, 13 transisi, tak terjangkau [], buntu []`,
+      catatan: `Baris kedua adalah kesalahan yang paling mudah terjadi: menambah keadaan baru tetapi lupa jalan keluarnya.
+
+Pikirkan juga: apa yang terjadi kalau sebuah pengajuan ditunda sampai tanggal pakainya lewat? Mungkin perlu transisi "kedaluwarsa".`
+    },
+    {
+      petunjuk: 'Nilai kamusnya menjadi pasangan (keadaan tujuan, fungsi syarat).',
+      bahasa: 'python',
+      kode: `selalu = lambda data: True
+T = {("Diverifikasi", "setujui"): ("Disetujui", lambda d: d["ruang"] not in d["terpakai"]),
+     ("Diverifikasi", "tolak"): ("Ditolak", selalu)}
+
+def pindah(keadaan, peristiwa, data):
+    if (keadaan, peristiwa) not in T:
+        return keadaan, "tidak sah di keadaan ini"
+    tujuan, syarat = T[keadaan, peristiwa]
+    return (tujuan, "berhasil") if syarat(data) else (keadaan, "syarat tidak terpenuhi")
+
+print(pindah("Diverifikasi", "setujui", {"ruang": "R101", "terpakai": {"Aula"}}))
+print(pindah("Diverifikasi", "setujui", {"ruang": "Aula", "terpakai": {"Aula"}}))
+print(pindah("Draf", "setujui", {}))`,
+      keluaran: `('Disetujui', 'berhasil')
+('Diverifikasi', 'syarat tidak terpenuhi')
+('Draf', 'tidak sah di keadaan ini')`,
+      catatan: `Di diagram, syaratnya ditulis dengan kurung siku: **setujui [ruang masih kosong]**.
+
+Bedakan dua macam penolakan itu. "Tidak sah" berarti programmu salah memanggil. "Syarat tidak terpenuhi" adalah kejadian wajar, dan pengguna perlu diberi tahu alasannya.`
+    },
+    {
+      petunjuk: 'Setiap kolom boolean menggandakan banyaknya kemungkinan.',
+      jawab: `2⁸ = **256** kombinasi yang bisa disimpan.
+
+Diagram pesanan di soal 1 punya **7** keadaan yang bermakna. Jadi **249** kombinasi, atau 97 persen, adalah keadaan yang tidak masuk akal, misalnya \`selesai = 1\` dan \`dibatalkan = 1\`.
+
+Dengan satu kolom \`status\`, banyaknya nilai yang mungkin tepat sama dengan banyaknya keadaan.
+
+Menambah satu keadaan baru pun berbeda akibatnya. Pada kolom boolean, kemungkinannya naik dari 256 menjadi 512. Pada satu kolom, naik dari 7 menjadi 8.`
+    },
+    {
+      petunjuk: `Tulis \`CHECK (status IN (...))\` di definisi tabelnya.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE pengajuan (
+    id     INT PRIMARY KEY,
+    ruang  VARCHAR(10) NOT NULL,
+    status VARCHAR(15) NOT NULL DEFAULT 'Draf',
+    CONSTRAINT status_sah CHECK (status IN ('Draf', 'Diajukan', 'Diverifikasi', 'Disetujui',
+                                            'Ditolak', 'Dipakai', 'Selesai', 'Dibatalkan'))
+);
+INSERT INTO pengajuan (id, ruang) VALUES (1, 'R101');
+INSERT IGNORE INTO pengajuan VALUES (2, 'Aula', 'Setuju');
+SHOW WARNINGS;
+SELECT * FROM pengajuan;`,
+      keluaran: `+---------+------+--------------------------------------------+
+| Level   | Code | Message                                    |
++---------+------+--------------------------------------------+
+| Warning | 3819 | Check constraint 'status_sah' is violated. |
++---------+------+--------------------------------------------+
++----+-------+--------+
+| id | ruang | status |
++----+-------+--------+
+|  1 | R101  | Draf   |
++----+-------+--------+`,
+      catatan: `\`INSERT IGNORE\` di sini hanya supaya galatnya muncul sebagai peringatan dan contohnya bisa berlanjut. Dengan \`INSERT\` biasa, perintahnya gagal.
+
+\`CHECK\` hanya menjaga **nilainya**, bukan **perpindahannya**. Status masih bisa dilompatkan dari Draf langsung ke Selesai. Untuk mencegahnya, periksa status lama di perintah \`UPDATE\`: \`UPDATE pengajuan SET status = 'Diajukan' WHERE id = 1 AND status = 'Draf'\`, lalu lihat apakah ada baris yang berubah.`
+    },
+    {
+      petunjuk: 'Versi lama membaca seluruh tabel untuk setiap keadaan. Kelompokkan dulu menurut asalnya.',
+      bahasa: 'python',
+      kode: `from collections import defaultdict, deque
+
+def lama(t, awal):
+    lihat, antre, langkah = {awal}, deque([awal]), 0
+    while antre:
+        k = antre.popleft()
+        for (a, _), b in t.items():
+            langkah += 1
+            if a == k and b not in lihat:
+                lihat.add(b)
+                antre.append(b)
+    return len(lihat), langkah
+
+def baru(t, awal):
+    tetangga, langkah = defaultdict(list), 0
+    for (a, _), b in t.items():
+        langkah += 1
+        tetangga[a].append(b)
+    lihat, antre = {awal}, deque([awal])
+    while antre:
+        for b in tetangga[antre.popleft()]:
+            langkah += 1
+            if b not in lihat:
+                lihat.add(b)
+                antre.append(b)
+    return len(lihat), langkah
+
+for n in (8, 100, 1000):                       # rantai: 0 > 1 > 2 > ...
+    t = {(i, "maju"): i + 1 for i in range(n - 1)}
+    print(f"{n:>4} keadaan: lama {lama(t, 0)[1]:>9,} langkah, baru {baru(t, 0)[1]:>5,} langkah")`,
+      keluaran: `   8 keadaan: lama        56 langkah, baru    14 langkah
+ 100 keadaan: lama     9,900 langkah, baru   198 langkah
+1000 keadaan: lama   999,000 langkah, baru 1,998 langkah`,
+      catatan: `Versi lama O(k × t), versi baru O(k + t).
+
+Untuk delapan keadaan, perbedaannya tidak terasa, dan versi lama lebih pendek. Itu alasan yang sah untuk tidak mengubahnya.`
+    },
+    {
+      petunjuk: 'Satu mengikuti pekerjaannya, satu lagi mengikuti satu bendanya.',
+      jawab: `| | Activity diagram | State machine |
+|---|---|---|
+| Yang diikuti | **pekerjaan** yang dilakukan orang | **satu pengajuan** |
+| Kotaknya | kegiatan: "Memeriksa jadwal" | keadaan: "Diverifikasi" |
+| Panahnya | lalu | karena peristiwa |
+| Menjawab | siapa mengerjakan apa, dan urutannya? | sekarang boleh diapakan? |
+
+Contoh pertanyaan untuk activity diagram: "Setelah Ormawa mengajukan, siapa yang bekerja berikutnya?"
+
+Contoh pertanyaan untuk state machine: "Pengajuan yang sudah disetujui masih boleh dibatalkan?"
+
+Tombol di halaman ditentukan oleh yang kedua. Kalau statusnya Disetujui, tombol yang tampil hanya "Batalkan" dan "Pakai".`
+    },
+    {
+      petunjuk: 'Cari pengalaman "statusnya tidak berubah dan tidak ada tombol yang bisa ditekan".',
+      jawab: `Contoh yang sering dialami: pesanan toko daring yang berhenti di **Dikirim**, padahal paketnya hilang di jalan.
+
+Kemungkinan state machine-nya:
+
+- Dikemas —serahkan ke kurir→ Dikirim
+- Dikirim —kurir melapor sampai→ Diterima
+- Diterima —konfirmasi→ Selesai
+
+**Yang hilang:** jalan keluar dari Dikirim kalau kurir **tidak pernah melapor**. Pembuatnya hanya memikirkan jalan yang lancar.
+
+**Perbaikannya:** tambahkan Dikirim —lewat 7 hari→ Bermasalah, lalu dari sana ke Dikembalikan atau Dikirim Ulang.
+
+Pola umumnya: setiap keadaan yang menunggu **pihak lain** harus punya jalan keluar berdasarkan **waktu**. Pakai pola itu untuk memeriksa contohmu sendiri.`
+    }
   ]
 });
 
@@ -3010,6 +3918,79 @@ Angka pada tabel PIECES di contoh kode adalah contoh, bukan hasil pengukuran di 
     'Gambar diagram deployment untuk aplikasi mobile, API, dan basis data. Tandai titik tunggal kegagalannya.',
     'Komponen Pembayaran dan Pesanan saling membutuhkan. Usulkan cara memutus putarannya.',
     'Mana yang berubah kalau aplikasimu pindah dari satu peladen ke tiga kontainer: diagram komponen, diagram deployment, atau keduanya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu baris untuk setiap huruf. Kalau ada huruf yang kosong, tanyakan lagi.',
+      jawab: `| Huruf | Keluhan sekarang | Target |
+|---|---|---|
+| **P**erformance | satu surat keterangan selesai dalam 3 hari | paling lama 1 hari kerja |
+| **I**nformation | mahasiswa tidak tahu suratnya sampai di mana | status terlihat, selisih paling lama 5 menit |
+| **E**conomics | 2 rim kertas formulir per bulan | di bawah setengah rim |
+| **C**ontrol | siapa pun bisa mengambil surat di meja | 100% pengambilan tercatat |
+| **E**fficiency | NIM dan nama ditulis ulang di 3 formulir | ditulis 0 kali, diambil dari akun |
+| **S**ervice | harus datang dua kali | paling banyak sekali |
+
+Angka di kolom keluhan harus dari **pengukuran**, bukan perkiraan. Hitung selama seminggu sebelum sistemnya dibuat. Tanpa itu, nanti tidak ada yang bisa membuktikan bahwa sistem barunya lebih baik.`
+    },
+    {
+      petunjuk: 'Untuk setiap komponen, tulis apa yang ia sediakan dan apa yang ia butuhkan.',
+      jawab: `| Komponen | Menyediakan | Membutuhkan |
+|---|---|---|
+| Web | tidak ada, dipakai pengguna | IKatalog, IKeranjang, IPesanan |
+| Katalog | IKatalog, IStok | IPenyimpanan |
+| Keranjang | IKeranjang | IKatalog |
+| Pesanan | IPesanan | IKeranjang, IStok, IBayar |
+| Pembayaran | IBayar | layanan bank dari luar |
+| Basis Data | IPenyimpanan | tidak ada |
+
+Yang disediakan digambar sebagai lingkaran penuh, dan yang dibutuhkan sebagai setengah lingkaran.
+
+**Dua pemeriksaan:** setiap antarmuka yang dibutuhkan harus ada penyedianya, dan tidak boleh ada putaran. Di sini urutannya Web → Pesanan → Keranjang → Katalog → Basis Data, tanpa putaran.
+
+Karena Pesanan hanya mengenal \`IBayar\`, penyedia pembayarannya bisa diganti tanpa mengubah Pesanan.`
+    },
+    {
+      petunjuk: 'Gambar kotak untuk setiap mesin. Lalu tanyakan: kalau yang ini mati, apakah semuanya mati?',
+      jawab: `| Node | Artifact | Terhubung lewat |
+|---|---|---|
+| HP pengguna | \`toko.apk\` | HTTPS ke server API |
+| **Server API** (satu mesin) | \`api.jar\` | SQL port 3306 ke server basis data |
+| **Server basis data** (satu mesin) | MySQL, berkas data | |
+
+**Titik tunggal kegagalan:** server API **dan** server basis data. HP pengguna bukan, karena satu HP mati hanya memengaruhi satu orang.
+
+**Memperbaikinya:**
+
+- API: dua mesin di belakang penyeimbang beban. Mudah, asalkan API-nya tidak menyimpan sesi di memorinya sendiri.
+- Basis data: satu salinan siaga yang mengambil alih. Lebih sulit, karena datanya harus sama.
+
+Penyeimbang bebannya sendiri lalu menjadi titik tunggal yang baru, jadi itu pun perlu cadangan.`
+    },
+    {
+      petunjuk: 'Kenapa Pembayaran perlu tahu tentang Pesanan? Bisakah datanya diberikan saja?',
+      jawab: `Putarannya: Pesanan → Pembayaran (untuk menagih) → Pesanan (untuk menandai lunas).
+
+**Tiga cara memutusnya:**
+
+1. **Kirim datanya lewat parameter.** Pesanan memanggil \`tagih(idPesanan, jumlah)\`, sehingga Pembayaran tidak perlu bertanya balik.
+2. **Kabar kejadian.** Pembayaran mengumumkan "pembayaran 123 lunas" tanpa tahu siapa pendengarnya. Pesanan mendengarkan, lalu mengubah statusnya sendiri.
+3. **Komponen ketiga.** "Checkout" mengatur keduanya, dan keduanya tidak saling mengenal.
+
+Untuk kasus ini, gabungan 1 dan 2 paling cocok, karena bank memang mengabarkan hasilnya beberapa saat kemudian.
+
+**Kenapa putaran merugikan:** kedua komponen harus selalu diubah, diuji, dan dipasang bersama. Itu berarti keduanya sebenarnya satu komponen.`
+    },
+    {
+      petunjuk: 'Apakah potongan programnya berubah, atau hanya tempatnya?',
+      jawab: `**Diagram deployment** pasti berubah. Dulu ada satu node, sekarang ada tiga lingkungan dengan jalur jaringan di antaranya.
+
+**Diagram komponen** tidak berubah, **selama** batas komponennya memang sudah ada. Katalog tetap menyediakan \`IKatalog\`, entah dipanggil di dalam satu proses atau lewat jaringan.
+
+Kenyataannya sering tidak semulus itu. Panggilan yang dulu tidak mungkin gagal sekarang lewat jaringan, sehingga perlu batas waktu dan percobaan ulang. Kalau itu menambah komponen baru, misalnya antrean pesan, diagram komponennya ikut berubah.
+
+Jadi jawaban singkatnya deployment, dan alasannya lebih penting daripada jawabannya.`
+    }
   ]
 });
 
@@ -3243,5 +4224,91 @@ Aturan "tidak merokok di kamar" adalah syarat wajib. Orang yang ramah dan rapi t
     'Dari soal sebelumnya, geser bobot menjadi 60, 20, 20. Apakah pemenangnya berubah? Apa artinya?',
     'Susun kerangka RFP satu halaman untuk aplikasi antrean klinik.',
     'Buat analisis kesenjangan untuk satu aplikasi gratis yang dicalonkan menjadi sistem kas organisasi mahasiswa.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Syarat wajib dijawab ya atau tidak. Kriteria berbobot dijawab dengan nilai, dan bobotnya berjumlah 100.',
+      jawab: `**Syarat wajib:**
+
+1. Data bisa diekspor ke CSV
+2. Bisa dipakai tanpa internet, atau tetap berjalan saat internet putus sebentar
+3. Ada hak akses berbeda untuk petugas dan siswa
+
+**Kriteria berbobot:**
+
+| Kriteria | Bobot |
+|---|---|
+| Mudah dipakai petugas yang bukan orang TI | 35 |
+| Cocok dengan proses pinjam dan denda yang berjalan | 25 |
+| Biaya selama 5 tahun | 20 |
+| Dukungan dalam bahasa Indonesia | 10 |
+| Laporan untuk dinas | 10 |
+
+Tetapkan bobotnya **sebelum** melihat calonnya. Kalau sesudah, orang cenderung mengatur bobot supaya calon kesukaannya menang.
+
+Ekspor data menjadi syarat wajib karena itulah **pintu keluarnya** kalau kelak ingin pindah.`
+    },
+    {
+      petunjuk: 'Kalikan bobot dengan nilai, jumlahkan, lalu bagi 100.',
+      bahasa: 'python',
+      kode: `bobot = (50, 30, 20)
+for nama, nilai in (("X", (4, 3, 5)), ("Y", (3, 5, 4))):
+    bagian = [b * n for b, n in zip(bobot, nilai)]
+    print(nama, bagian, "jumlah", sum(bagian), "nilai akhir", sum(bagian) / 100)`,
+      keluaran: `X [200, 90, 100] jumlah 390 nilai akhir 3.9
+Y [150, 150, 80] jumlah 380 nilai akhir 3.8`,
+      catatan: 'X menang dengan selisih hanya **0,1**. Selisih sekecil itu sebaiknya tidak langsung dianggap keputusan, karena satu nilai yang digeser satu angka saja sudah bisa membaliknya.'
+    },
+    {
+      petunjuk: 'Hitung ulang, lalu cari bobot yang membuat keduanya seri.',
+      bahasa: 'python',
+      kode: `X, Y = (4, 3, 5), (3, 5, 4)
+skor = lambda n, b: sum(i * j for i, j in zip(n, b)) / 100
+for b in ((50, 30, 20), (60, 20, 20), (45, 35, 20), (40, 40, 20)):
+    x, y = skor(X, b), skor(Y, b)
+    print(b, f"X {x:.2f}  Y {y:.2f}", "seri" if abs(x - y) < 1e-9 else "X menang" if x > y else "Y menang")`,
+      keluaran: `(50, 30, 20) X 3.90  Y 3.80 X menang
+(60, 20, 20) X 4.00  Y 3.60 X menang
+(45, 35, 20) X 3.85  Y 3.90 Y menang
+(40, 40, 20) X 3.80  Y 4.00 Y menang`,
+      catatan: `Dengan 60, 20, 20, pemenangnya **tidak berubah**, malah makin jauh. Kriteria pertama memang keunggulan X.
+
+Tetapi jangan berhenti di situ. Geserlah ke arah sebaliknya. Dengan 45, 35, 20, pemenangnya sudah berganti menjadi Y.
+
+Jadi keputusannya kokoh ke satu arah dan **rapuh** ke arah lain. Pertanyaan yang harus dibawa ke rapat: "Seberapa yakin kita bahwa kriteria pertama benar-benar bernilai 50, bukan 45?"`
+    },
+    {
+      petunjuk: 'Vendor harus tahu masalahnya, aturannya, dan cara dinilai. Jangan menulis solusinya.',
+      jawab: `**RFP: Aplikasi Antrean Klinik**
+
+1. **Tentang kami.** Klinik dengan 3 poli dan sekitar 120 pasien per hari.
+2. **Masalah.** Pasien menunggu rata-rata 70 menit tanpa tahu gilirannya.
+3. **Yang dibutuhkan.** Pasien mengambil nomor dari HP atau di loket, melihat perkiraan giliran, dan petugas memanggil nomor berikutnya.
+4. **Syarat wajib.** Data pasien tersimpan di Indonesia, bisa diekspor, dan tetap berjalan saat internet putus.
+5. **Yang harus dijawab.** Cara kerja, jadwal pemasangan, pelatihan, biaya 3 tahun yang dirinci, dan dua klinik yang bisa dihubungi.
+6. **Cara penilaian.** Kecocokan 40, kemudahan 25, biaya 20, dukungan 15.
+7. **Jadwal.** Pertanyaan sampai tanggal 10, penawaran sampai tanggal 24, uji coba minggu berikutnya.
+8. **Syarat keluar.** Kalau kontrak berakhir, seluruh data diserahkan dalam CSV paling lama 14 hari.
+
+Bagian 6 sering dirahasiakan. Kalau ditulis terbuka, vendor tahu apa yang penting, dan penawarannya lebih mudah dibandingkan.`
+    },
+    {
+      petunjuk: 'Untuk setiap kebutuhan, beri satu dari empat tanda: terpenuhi, diatur, dibuat tambahan, tidak bisa.',
+      jawab: `Calon: **lembar kerja daring gratis** yang dibagikan ke pengurus.
+
+| Kebutuhan | Hasil | Catatan |
+|---|---|---|
+| Mencatat kas masuk dan keluar | terpenuhi | |
+| Saldo otomatis | perlu diatur | satu rumus |
+| Laporan per kegiatan | perlu diatur | tabel pivot |
+| Anggota bisa melihat, tidak bisa mengubah | terpenuhi | bagikan sebagai pelihat |
+| Bukti nota terlampir | perlu dibuat tambahan | formulir unggah yang disambungkan |
+| Persetujuan ketua sebelum uang keluar | perlu dibuat tambahan | |
+| Catatan yang sudah disahkan tidak bisa diubah | **tidak bisa** sepenuhnya | pemiliknya selalu bisa mengubah |
+
+**Kesimpulan:** cukup untuk organisasi kecil. Risikonya ada di baris terakhir.
+
+Risiko itu bisa dikurangi tanpa program: setiap akhir bulan, simpan PDF-nya dan tanda tangani bersama bendahara dan ketua.`
+    }
   ]
 });
