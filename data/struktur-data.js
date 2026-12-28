@@ -7,6 +7,458 @@
    ============================================================ */
 
 TOPICS.push({
+  id: 'adt',
+  judul: 'Tipe Data Abstrak (ADT)',
+  kategori: 'struktur-data',
+  tag: [
+    'ADT',
+    'abstract data type',
+    'antarmuka',
+    'enkapsulasi',
+    'abstraksi',
+    'invarian',
+    'representasi'
+  ],
+  ringkas: 'Memisahkan apa yang bisa dilakukan sebuah struktur dari bagaimana isinya disimpan.',
+  fungsi: `**ADT adalah janji, struktur data adalah cara menepatinya.**
+
+Stack berjanji: yang terakhir masuk, pertama keluar. Janji itu bisa ditepati dengan array atau linked list. Pemakainya tidak perlu tahu yang mana.
+
+Terpakai di:
+
+- **Seluruh mata kuliah ini** — stack, queue, dictionary, dan priority queue semuanya ADT
+- **Kerja kelompok** — satu orang menulis pemakainya, satu lagi menulis isinya, cukup sepakat daftar operasinya
+- **Pemrograman berorientasi objek** — \`interface\` di Java adalah ADT yang ditulis sebagai kode
+- **Mengganti isi tanpa merusak program** — daftar yang lambat ditukar dengan hash table, pemanggilnya tidak berubah`,
+  feynman: {
+    inti: `Bayangkan mesin minuman. Ada tombol, ada lubang uang, ada tempat keluar. Kamu tahu **apa** yang terjadi kalau tombolnya ditekan.
+
+Di dalamnya bisa ada pegas, bisa ada lengan robot. Kamu tidak peduli. Pabrik boleh mengganti isinya besok, dan caramu membeli tetap sama.
+
+Deretan tombol itu **ADT**. Isi mesinnya **struktur data**. Membuka mesin dari belakang untuk mengambil kaleng berarti melanggar ADT: hari ini berhasil, besok rusak saat isinya diganti.`,
+    istilah: [
+      {
+        awam: 'daftar tombol di depan mesin',
+        teknis: 'antarmuka (interface)'
+      },
+      {
+        awam: 'isi mesin',
+        teknis: 'representasi'
+      },
+      {
+        awam: 'aturan yang selalu benar di dalam mesin',
+        teknis: 'invarian'
+      },
+      {
+        awam: 'menutup bagian belakang mesin',
+        teknis: 'enkapsulasi'
+      }
+    ],
+    uji: [
+      'Stack itu ADT atau struktur data? Kenapa?',
+      'Apa ruginya kalau program lain langsung mengubah isi array milik stack?',
+      'Sebut satu ADT yang bisa dibuat dengan dua struktur data yang berbeda.'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menulis satu ADT, membuat dua isi yang berbeda untuknya, lalu mengujinya dengan satu pengujian yang sama.',
+    alat: [
+      'Python 3',
+      'gcc, untuk contoh C'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis daftar operasinya dulu',
+        isi: 'Untuk Kamus: simpan, ambil, hapus, jumlah. Belum ada kode, hanya nama, masukan, dan hasilnya.'
+      },
+      {
+        judul: 'Tulis hukumnya',
+        isi: 'Contoh: setelah `simpan(k, v)`, `ambil(k)` harus menghasilkan `v`. Hukum inilah yang nanti diuji.'
+      },
+      {
+        judul: 'Buat isi pertama yang paling mudah',
+        isi: 'Pakai daftar pasangan. Lambat tidak apa-apa, yang penting benar.'
+      },
+      {
+        judul: 'Buat isi kedua yang lebih cepat',
+        isi: 'Pakai daftar terurut dan pencarian biner. Antarmukanya sama persis.'
+      },
+      {
+        judul: 'Jalankan pengujian yang sama untuk keduanya',
+        isi: 'Kalau pengujiannya perlu diubah agar isi kedua lulus, berarti ada rincian dalam yang bocor keluar.'
+      }
+    ],
+    cek: [
+      'Kedua isi lulus pengujian yang sama',
+      'Kode pemakai tidak menyebut array atau indeks',
+      'Kamu bisa menyebut minimal dua hukum dari ADT buatanmu'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Tiga lapis yang sering tertukar**
+
+| Lapis | Pertanyaannya | Contoh |
+|---|---|---|
+| ADT | apa yang bisa dilakukan? | Stack: push, pop, peek |
+| Struktur data | disimpan seperti apa? | array, linked list |
+| Implementasi | kodenya bagaimana? | \`typedef struct\` di C, \`class\` di Python |
+
+**Isi sebuah ADT**
+
+- **Nilai**: benda apa yang diwakili, misalnya deretan angka.
+- **Operasi**: nama, masukan, dan hasilnya.
+- **Hukum**: hubungan antaroperasi yang selalu benar.
+- **Prasyarat**: keadaan yang harus dipenuhi, misalnya \`pop\` hanya untuk stack yang tidak kosong.
+
+**Contoh hukum untuk Stack**
+
+- \`pop\` tepat setelah \`push(x)\` menghasilkan \`x\`, dan stack kembali seperti semula.
+- Stack baru selalu kosong.
+- Setelah \`push\`, stack tidak kosong.
+
+Tidak satu pun menyebut array. Itulah tanda hukumnya ditulis dengan benar.
+
+**ADT dan struktur data yang biasa dipakai**
+
+| ADT | Pilihan struktur data |
+|---|---|
+| Stack | array dinamis, linked list |
+| Queue | array melingkar, linked list |
+| Dictionary | hash table, pohon pencarian seimbang, daftar terurut |
+| Priority queue | heap, daftar terurut |
+| Set | hash table, pohon seimbang |
+| Graph | daftar ketetanggaan, matriks ketetanggaan |
+
+**Dictionary** punya tiga operasi pokok: sisipkan, cari, hapus. Himpunan bisa dipandang sebagai dictionary yang hanya menyimpan kunci.
+
+**Invarian**
+
+Invarian adalah syarat di dalam yang selalu benar di antara dua operasi. Untuk daftar terurut, syaratnya "kuncinya urut". Pencarian biner hanya benar selama syarat itu dijaga. Karena itu isinya tidak boleh diubah langsung dari luar.
+
+**Biaya bagian dari janji atau bukan?**
+
+Secara ketat, ADT tidak menyebut kecepatan. Dalam praktik, dokumentasi pustaka sering menuliskannya, karena menukar isi O(1) dengan O(n) bisa membuat program yang benar menjadi terlalu lambat.`,
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`#include <stdio.h>
+#include <stdlib.h>
+
+/* ---- stack.h : yang boleh dilihat pemakai ---- */
+typedef struct Stack Stack;
+Stack *stack_buat(void);
+void   stack_push(Stack *s, int x);
+int    stack_pop(Stack *s, int *hasil);   /* 0 kalau kosong */
+void   stack_hapus(Stack *s);
+
+/* ---- stack.c : isinya, bisa diganti kapan saja ---- */
+typedef struct Node { int data; struct Node *bawah; } Node;
+struct Stack { Node *atas; };
+
+Stack *stack_buat(void) { return calloc(1, sizeof(Stack)); }
+void stack_push(Stack *s, int x) {
+    Node *n = malloc(sizeof *n);
+    n->data = x; n->bawah = s->atas; s->atas = n;
+}
+int stack_pop(Stack *s, int *hasil) {
+    if (!s->atas) return 0;
+    Node *n = s->atas;
+    *hasil = n->data; s->atas = n->bawah; free(n);
+    return 1;
+}
+void stack_hapus(Stack *s) { int x; while (stack_pop(s, &x)) {} free(s); }
+
+/* ---- main.c ---- */
+int main(void) {
+    Stack *s = stack_buat();
+    for (int i = 1; i <= 3; i++) stack_push(s, i * 10);
+    int x;
+    while (stack_pop(s, &x)) printf("%d ", x);
+    printf("\nkosong lagi: %d\n", !stack_pop(s, &x));
+    stack_hapus(s);
+    return 0;
+}`,
+      penjelasan: `Kuncinya baris \`typedef struct Stack Stack;\`. Di berkas header hanya ada **nama** strukturnya, tanpa isi. Ini disebut *opaque pointer*.
+
+Akibatnya, kalau ketiga bagian ini dipisah menjadi tiga berkas, \`main.c\` tidak bisa menulis \`s->atas\`. Kompilator menolak, karena ia tidak tahu isi \`Stack\`. Jadi larangannya dijaga kompilator, bukan hanya kesepakatan.
+
+\`stack_pop\` mengembalikan berhasil atau tidak, sedangkan nilainya dititipkan lewat pointer. Kalau nilai −1 dipakai sebagai tanda kosong, stack tidak bisa menyimpan −1.`
+    },
+    {
+      bahasa: 'python',
+      kode: `from abc import ABC, abstractmethod
+
+class Antrean(ABC):
+    @abstractmethod
+    def masuk(self, x): ...
+    @abstractmethod
+    def keluar(self): ...
+
+class Setengah(Antrean):
+    def masuk(self, x):
+        pass
+
+try:
+    Setengah()
+except TypeError as e:
+    print("ditolak:", type(e).__name__)`,
+      penjelasan: `\`ABC\` dan \`@abstractmethod\` membuat Python menolak kelas yang belum lengkap **saat objeknya dibuat**. Tanpa itu, kekurangannya baru ketahuan saat \`keluar()\` dipanggil, mungkin jauh di tengah program.
+
+Python tidak benar-benar menutup isinya. Garis bawah di depan nama, misalnya \`self._isi\`, hanya pesan untuk manusia: "ini bagian dalam, jangan disentuh".`
+    }
+  ],
+  kode: {
+    python: String.raw`from abc import ABC, abstractmethod
+from bisect import bisect_left
+import random
+
+class Kamus(ABC):
+    """ADT: apa yang bisa dilakukan, tanpa menyebut cara menyimpannya."""
+    @abstractmethod
+    def simpan(self, k, v): ...
+    @abstractmethod
+    def ambil(self, k): ...
+    @abstractmethod
+    def hapus(self, k): ...
+    @abstractmethod
+    def __len__(self): ...
+
+class KamusDaftar(Kamus):
+    def __init__(self):
+        self._isi, self.banding = [], 0
+    def _cari(self, k):
+        for i, (kunci, _) in enumerate(self._isi):
+            self.banding += 1
+            if kunci == k:
+                return i
+        return -1
+    def simpan(self, k, v):
+        i = self._cari(k)
+        if i < 0: self._isi.append((k, v))
+        else: self._isi[i] = (k, v)
+    def ambil(self, k):
+        i = self._cari(k)
+        return None if i < 0 else self._isi[i][1]
+    def hapus(self, k):
+        i = self._cari(k)
+        if i >= 0: self._isi.pop(i)
+    def __len__(self):
+        return len(self._isi)
+
+class KamusTerurut(Kamus):
+    """Invarian: self._k selalu urut naik."""
+    def __init__(self):
+        self._k, self._v, self.banding = [], [], 0
+    def _cari(self, k):
+        kiri, kanan = 0, len(self._k)
+        while kiri < kanan:
+            self.banding += 1
+            t = (kiri + kanan) // 2
+            if self._k[t] < k: kiri = t + 1
+            else: kanan = t
+        return kiri, kiri < len(self._k) and self._k[kiri] == k
+    def simpan(self, k, v):
+        i, ada = self._cari(k)
+        if ada: self._v[i] = v
+        else: self._k.insert(i, k); self._v.insert(i, v)
+    def ambil(self, k):
+        i, ada = self._cari(k)
+        return self._v[i] if ada else None
+    def hapus(self, k):
+        i, ada = self._cari(k)
+        if ada: self._k.pop(i); self._v.pop(i)
+    def __len__(self):
+        return len(self._k)
+
+def uji_hukum(d):
+    """Satu pengujian untuk semua isi: hanya memakai operasi ADT."""
+    acuan, acak = {}, random.Random(3)
+    for _ in range(3000):
+        k = acak.randrange(200)
+        if acak.random() < 0.6:
+            v = acak.randrange(1000); d.simpan(k, v); acuan[k] = v
+        else:
+            d.hapus(k); acuan.pop(k, None)
+        assert len(d) == len(acuan) and d.ambil(k) == acuan.get(k)
+    return "lulus"
+
+for Jenis in (KamusDaftar, KamusTerurut):
+    print(f"{Jenis.__name__:<13} {uji_hukum(Jenis())}")
+
+print("\nMencari 1.000 kunci di antara 1.000 data:")
+for Jenis in (KamusDaftar, KamusTerurut):
+    d = Jenis()
+    for k in range(1000): d.simpan(k, k * k)
+    d.banding = 0
+    assert all(d.ambil(k) == k * k for k in range(1000))
+    print(f"{Jenis.__name__:<13} {d.banding:>7} perbandingan")`
+  },
+  output: `KamusDaftar   lulus
+KamusTerurut  lulus
+
+Mencari 1.000 kunci di antara 1.000 data:
+KamusDaftar    500500 perbandingan
+KamusTerurut     9978 perbandingan`,
+  proyek: [
+    {
+      nama: 'Satu pengujian untuk dua kamus (percobaan untuk catatan ini)',
+      isi: `Aku menulis \`Kamus\` dengan dua isi yang berbeda, lalu melempar 3.000 operasi acak ke keduanya. Hasilnya dicocokkan dengan \`dict\` bawaan Python setelah setiap langkah. Keduanya lulus dengan pengujian yang sama persis.
+
+Setelah itu baru terlihat harganya. Mencari 1.000 kunci butuh **500.500** perbandingan di daftar biasa dan **9.978** di daftar terurut. Pemanggilnya tidak berubah satu huruf pun.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menganggap stack dan array adalah hal yang setingkat.',
+      kenapa: 'Stack adalah ADT, array adalah struktur data. Membandingkannya seperti membandingkan "kendaraan" dengan "roda".',
+      benar: 'Tanyakan "stack ini dibuat dengan apa?" Jawabannya bisa array, bisa linked list.'
+    },
+    {
+      salah: 'Mengubah isi dari luar karena lebih singkat, misalnya kamus._isi.append(...).',
+      kenapa: 'Invariannya bisa rusak. Di daftar terurut, satu data yang salah tempat membuat pencarian biner melewatkan data yang sebenarnya ada, tanpa galat apa pun.',
+      benar: 'Tambahkan operasi baru ke ADT kalau memang dibutuhkan.'
+    },
+    {
+      salah: 'Memasukkan rincian penyimpanan ke nama operasi, misalnya ambilDariIndeks(i).',
+      kenapa: 'Isi yang memakai linked list atau hash table tidak punya indeks, jadi janjinya tidak bisa ditepati.',
+      benar: 'Namai menurut maksudnya: ambil(kunci), terdepan(), terkecil().'
+    },
+    {
+      salah: 'Memakai nilai khusus seperti -1 untuk tanda kosong.',
+      kenapa: 'Nilai itu bisa saja data yang sah.',
+      benar: 'Kembalikan status terpisah, lempar galat, atau sediakan operasi kosong().'
+    }
+  ],
+  analogi: `Colokan listrik adalah ADT. Janjinya: tegangan sekian, bentuk lubangnya begini. Penanak nasi tidak tahu listriknya dari air terjun, batu bara, atau panel surya. Pembangkitnya boleh diganti, dan nasi tetap matang.
+
+Perumpamaan ini berhenti di satu titik: colokan tidak memberi tahu berapa **cepat** listrik itu dibuat. Di program, biaya tiap operasi tetap perlu kamu ketahui sebelum memilih isinya.`,
+  latihan: [
+    'Tulis ADT Queue: operasinya, prasyaratnya, dan minimal tiga hukumnya. Jangan sebut array atau linked list.',
+    'Buat Queue memakai dua stack. Kenapa pemakainya tidak bisa membedakannya dari queue biasa?',
+    'KamusTerurut punya invarian "kuncinya urut". Tunjukkan dengan kode apa yang terjadi kalau invarian itu dirusak dari luar.',
+    'ADT Himpunan punya operasi tambah, berisi, dan gabung. Buat dengan memakai Kamus sebagai isinya.',
+    'Untuk tiap kebutuhan, sebut ADT-nya lalu struktur datanya: tombol undo, antrean cetak, pasien gawat darurat, daftar kontak yang tampil urut nama.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari pertanyaan "apa yang selalu benar setelah masuk(x)?"',
+      jawab: `**Operasi**: \`buat()\`, \`masuk(x)\`, \`keluar()\`, \`terdepan()\`, \`kosong()\`.
+
+**Prasyarat**: \`keluar()\` dan \`terdepan()\` hanya boleh dipanggil kalau queue tidak kosong.
+
+**Hukum**
+
+- Queue yang baru dibuat selalu kosong.
+- Setelah \`masuk(x)\`, queue tidak kosong.
+- Kalau queue kosong, \`masuk(x)\` lalu \`keluar()\` menghasilkan \`x\`, dan queue kosong lagi.
+- Kalau queue **tidak** kosong, \`masuk(x)\` tidak mengubah hasil \`terdepan()\`.
+
+Hukum terakhir yang membedakan queue dari stack.`
+    },
+    {
+      petunjuk: 'Satu stack untuk yang masuk, satu untuk yang keluar. Pindahkan isinya hanya saat stack keluar kosong.',
+      bahasa: 'python',
+      kode: `from collections import deque
+import random
+
+class Antrean:
+    def __init__(self):
+        self._masuk, self._keluar = [], []
+    def masuk(self, x):
+        self._masuk.append(x)
+    def keluar(self):
+        if not self._keluar:
+            while self._masuk:
+                self._keluar.append(self._masuk.pop())
+        if not self._keluar:
+            raise IndexError("antrean kosong")
+        return self._keluar.pop()
+    def __len__(self):
+        return len(self._masuk) + len(self._keluar)
+
+a, acuan, acak = Antrean(), deque(), random.Random(1)
+for i in range(10000):
+    if acuan and acak.random() < 0.5:
+        assert a.keluar() == acuan.popleft()
+    else:
+        a.masuk(i); acuan.append(i)
+    assert len(a) == len(acuan)
+print("10.000 operasi: sama dengan deque")`,
+      keluaran: '10.000 operasi: sama dengan deque',
+      catatan: `Memindahkan isi stack membalik urutannya, jadi yang pertama masuk berada di atas.
+
+Pemakainya tidak bisa membedakannya karena semua hukum queue terpenuhi, dan isinya tidak terlihat dari luar. Yang bisa terasa hanya waktunya: sesekali \`keluar()\` lebih lama. Tiap data dipindahkan paling banyak sekali, jadi rata-ratanya tetap O(1).`
+    },
+    {
+      petunjuk: `Tambahkan kunci kecil ke ujung \`_k\` secara langsung, lalu coba ambil.`,
+      bahasa: 'python',
+      kode: `from bisect import bisect_left
+
+class KamusTerurut:
+    def __init__(self): self._k, self._v = [], []
+    def simpan(self, k, v):
+        i = bisect_left(self._k, k)
+        if i < len(self._k) and self._k[i] == k: self._v[i] = v
+        else: self._k.insert(i, k); self._v.insert(i, v)
+    def ambil(self, k):
+        i = bisect_left(self._k, k)
+        return self._v[i] if i < len(self._k) and self._k[i] == k else None
+
+d = KamusTerurut()
+for k in (10, 20, 30, 40): d.simpan(k, f"isi {k}")
+d._k.append(5); d._v.append("isi 5")        # melanggar dari luar
+print("kunci 5 tersimpan:", 5 in d._k)
+print("ambil(5)         :", d.ambil(5))
+d.simpan(5, "isi 5 baru")
+print("setelah simpan(5):", d._k)`,
+      keluaran: `kunci 5 tersimpan: True
+ambil(5)         : None
+setelah simpan(5): [5, 10, 20, 30, 40, 5]`,
+      catatan: 'Kuncinya ada, tetapi pencarian biner tidak menemukannya. Menyimpan ulang malah membuat kunci 5 ada **dua kali**. Tidak ada galat di kedua kejadian itu, dan inilah yang membuat pelanggaran invarian sulit dilacak.'
+    },
+    {
+      petunjuk: `Anggota himpunan menjadi kunci. Nilainya tidak penting, isi saja \`True\`.`,
+      bahasa: 'python',
+      kode: `class Kamus:
+    """Isi sementara. Boleh diganti KamusTerurut, Himpunan tidak berubah."""
+    def __init__(self): self._d = {}
+    def simpan(self, k, v): self._d[k] = v
+    def ambil(self, k): return self._d.get(k)
+    def kunci(self): return list(self._d)
+
+class Himpunan:
+    def __init__(self, isi=()):
+        self._kamus = Kamus()
+        for x in isi: self.tambah(x)
+    def tambah(self, x): self._kamus.simpan(x, True)
+    def berisi(self, x): return self._kamus.ambil(x) is True
+    def anggota(self): return self._kamus.kunci()
+    def gabung(self, lain):
+        return Himpunan(self.anggota() + lain.anggota())
+
+a, b = Himpunan([1, 2, 2, 3]), Himpunan([3, 4])
+g = a.gabung(b)
+print(sorted(a.anggota()), sorted(g.anggota()), g.berisi(4), a.berisi(4))`,
+      keluaran: '[1, 2, 3] [1, 2, 3, 4] True False',
+      catatan: `Angka 2 dan 3 yang kembar hilang sendiri, karena satu kunci hanya bisa ada sekali. \`gabung\` membuat himpunan baru, jadi \`a\` tidak ikut berubah.
+
+Perhatikan bahwa \`Kamus\` perlu operasi tambahan \`kunci()\`. Tanpa cara menelusuri isinya, \`gabung\` tidak bisa dibuat. Menambah operasi ke ADT lebih baik daripada mengintip isinya.`
+    },
+    {
+      petunjuk: 'Tanyakan dulu "siapa yang harus keluar duluan?", baru pilih penyimpanannya.',
+      jawab: `| Kebutuhan | ADT | Struktur data |
+|---|---|---|
+| Tombol undo | Stack | array dinamis atau linked list |
+| Antrean cetak | Queue | linked list atau array melingkar |
+| Pasien gawat darurat | Priority queue | heap |
+| Kontak urut nama | Dictionary terurut | pohon pencarian seimbang |
+
+Untuk kontak, hash table cepat mencari satu nama, tetapi tidak menyimpan urutan. Setiap kali ditampilkan, isinya harus diurutkan lagi.`
+    }
+  ]
+});
+
+TOPICS.push({
   id: 'linked-list',
   judul: 'Array vs Linked List',
   kategori: 'struktur-data',
@@ -2860,7 +3312,7 @@ Di sinilah asal-usul **O(1) rata-rata** dan **O(n) terburuk**:
 - Kalau penyebarannya bagus, tiap rantai cuma berisi satu atau dua data, sehingga penelusurannya nyaris tanpa biaya
 - Kalau semua kunci kebetulan jatuh ke slot yang sama, seluruh data menumpuk jadi satu rantai panjang — dan hash table-nya **merosot menjadi linked list biasa**
 
-Selain chaining, ada pendekatan lain bernama *open addressing*, yang mencari slot kosong berikutnya alih-alih membuat rantai. Lebih hemat memori, tapi penghapusan datanya jadi jauh lebih rumit.
+Selain chaining, ada pendekatan lain bernama *open addressing*, yang mencari slot kosong berikutnya alih-alih membuat rantai. Lebih hemat memori, tapi penghapusan datanya jadi jauh lebih rumit. Caranya dibahas di topik berikutnya, Open Addressing.
 `
     },
     {
@@ -3615,6 +4067,469 @@ print(ada_kembar([3, 1, 4, 1, 5]), ada_kembar([3, 1, 4]), ada_kembar([]))`,
 - Mencari satu tas berarti memeriksa semuanya. Kembali ke O(n).
 
 Jadi yang menjamin kecepatan bukan lokernya, tetapi **cara membagi** yang merata.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'open-addressing',
+  judul: 'Open Addressing: Linear Probing & Double Hashing',
+  kategori: 'struktur-data',
+  tag: [
+    'hash table',
+    'open addressing',
+    'linear probing',
+    'quadratic probing',
+    'double hashing',
+    'clustering',
+    'tombstone',
+    'load factor'
+  ],
+  ringkas: 'Menangani tabrakan hash tanpa linked list: kalau slotnya terisi, cari slot lain di tabel yang sama.',
+  fungsi: `**Hash table yang semua datanya tinggal di satu array.**
+
+Di chaining, kunci yang bertabrakan disambung di luar tabel. Di open addressing tidak ada sambungan. Kunci yang bertabrakan mencari slot kosong lain menurut aturan tertentu.
+
+Terpakai di:
+
+- **\`dict\` dan \`set\` di Python** — keduanya memakai open addressing
+- **Sistem yang memorinya terbatas** — tidak ada pointer untuk tiap data
+- **Tabel yang harus cepat** — data yang berdekatan di memori lebih cepat dibaca prosesor
+- **Ujian Struktur Data** — mengisi tabel dengan tangan adalah soal yang sangat umum`,
+  feynman: {
+    inti: `Bayangkan loker bernomor. Nomor lokermu ditentukan dari angka terakhir kartumu. Kamu datang, ternyata lokernya sudah dipakai.
+
+**Linear probing**: coba loker di sebelahnya, lalu sebelahnya lagi, sampai ketemu yang kosong. Mudah, tetapi loker yang terisi jadi bergerombol. Orang berikutnya yang datang ke gerombolan itu harus berjalan lebih jauh, dan gerombolannya makin panjang.
+
+**Double hashing**: jarak lompatnya ditentukan dari kartumu juga. Kamu melompat tiap 7 loker, temanmu tiap 9. Kalian tidak saling mengikuti, jadi gerombolannya tidak terbentuk.
+
+Satu aturan penting: kalau ada yang mengosongkan loker, tempelkan tanda **"bekas"**. Orang yang mencari akan terus berjalan melewatinya. Tanpa tanda itu, ia mengira pencariannya sudah selesai.`,
+    istilah: [
+      {
+        awam: 'mengintip satu loker',
+        teknis: 'probe'
+      },
+      {
+        awam: 'loker di sebelahnya',
+        teknis: 'linear probing'
+      },
+      {
+        awam: 'jarak lompat dari kartu sendiri',
+        teknis: 'double hashing'
+      },
+      {
+        awam: 'gerombolan loker terisi',
+        teknis: 'primary clustering'
+      },
+      {
+        awam: 'tanda "bekas"',
+        teknis: 'tombstone'
+      },
+      {
+        awam: 'seberapa penuh deretannya',
+        teknis: 'load factor (α)'
+      }
+    ],
+    uji: [
+      'Kenapa pencarian boleh berhenti di slot kosong, tetapi tidak boleh berhenti di slot bekas?',
+      'Kenapa load factor di open addressing tidak mungkin lebih dari 1?',
+      'Apa yang salah kalau jarak lompatnya 0?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa mengisi tabel dengan linear probing dan double hashing memakai tangan, lalu menjelaskan kenapa tabel yang hampir penuh menjadi lambat.',
+    alat: [
+      'Kertas berpetak',
+      'Python 3'
+    ],
+    langkah: [
+      {
+        judul: 'Gambar 11 kotak bernomor 0 sampai 10',
+        isi: 'Pakai h(k) = k mod 11.'
+      },
+      {
+        judul: 'Masukkan 22, 33, 44, 12, 23 dengan linear probing',
+        isi: '22 ke slot 0. 33 juga ke 0, jadi pindah ke 1. Lanjutkan, dan hitung berapa kotak yang kamu intip.'
+      },
+      {
+        judul: 'Ulangi dengan double hashing',
+        isi: 'Lompatannya 1 + (k mod 9). Untuk 33: 33 mod 9 = 6, jadi lompat 7. Slotnya (0 + 7) mod 11 = 7.'
+      },
+      {
+        judul: 'Bandingkan jumlah intipannya',
+        isi: 'Linear probing 13 kali, double hashing 9 kali.'
+      },
+      {
+        judul: 'Hapus 33 lalu cari 44',
+        isi: 'Tandai slotnya "bekas". Coba juga mengosongkannya begitu saja, dan lihat 44 menjadi tidak ditemukan.'
+      },
+      {
+        judul: 'Jalankan programnya',
+        isi: 'Perhatikan lonjakan linear probing saat tabel terisi 90 persen.'
+      }
+    ],
+    cek: [
+      'Hasil tanganmu sama dengan dua baris pertama keluaran program',
+      'Kamu bisa menjelaskan kenapa 23 berakhir di slot 4 pada linear probing',
+      'Setelah 33 dihapus, 44 masih ditemukan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Kode — kenapa ditulis begitu',
+  konsep: `**Rumus intipan ke-i** (i mulai dari 0, m ukuran tabel)
+
+| Cara | Slot yang diintip | Masalahnya |
+|---|---|---|
+| Linear probing | (h(k) + i) mod m | gerombolan memanjang (*primary clustering*) |
+| Quadratic probing | (h(k) + c₁i + c₂i²) mod m | kunci berslot awal sama menempuh jalur sama (*secondary clustering*) |
+| Double hashing | (h₁(k) + i × h₂(k)) mod m | menghitung dua fungsi, lompatannya berjauhan di memori |
+
+**Syarat h₂**
+
+- Tidak boleh 0. Kalau 0, slot yang sama diintip terus.
+- Harus relatif prima dengan m supaya semua slot bisa tercapai. Cara termudah: m bilangan prima, dan h₂(k) = 1 + (k mod (m − 2)).
+
+**Tiga keadaan slot**
+
+| Keadaan | Saat mencari | Saat menyimpan |
+|---|---|---|
+| kosong | berhenti, kunci tidak ada | pakai slot ini |
+| terisi | bandingkan, lalu lanjut | lanjut kalau kuncinya berbeda |
+| bekas (tombstone) | **lanjut** | boleh dipakai, setelah yakin kuncinya tidak ada di depan |
+
+**Berapa intipan yang diharapkan?** α adalah bagian tabel yang terisi. Rumus linear probing berasal dari analisis Knuth, sedangkan rumus double hashing memakai anggapan urutan intipannya acak.
+
+| α | Linear, tidak ketemu | Double hashing, tidak ketemu |
+|---|---|---|
+| rumus | ½(1 + 1/(1 − α)²) | 1/(1 − α) |
+| 0,5 | 2,5 | 2 |
+| 0,7 | 6,1 | 3,3 |
+| 0,9 | 50,5 | 10 |
+
+Karena itu tabel diperbesar jauh sebelum penuh. Batas sekitar 0,5 sampai 0,75 umum dipakai. Saat diperbesar, semua kunci **dimasukkan ulang**, karena slotnya bergantung pada m. Tombstone ikut terbuang di saat yang sama.
+
+**Chaining atau open addressing?**
+
+| Hal | Chaining | Open addressing |
+|---|---|---|
+| Tempat data | di luar tabel | di dalam tabel |
+| α lebih dari 1 | bisa | tidak bisa |
+| Menghapus | mudah | perlu tombstone |
+| Memori per data | tambahan pointer | tidak ada pointer, tetapi harus ada slot kosong |
+| Cache prosesor | kurang ramah | ramah, terutama linear probing |
+
+Linear probing punya gerombolan, tetapi slot yang diintip bersebelahan di memori. Selama α dijaga rendah, ia sering lebih cepat daripada double hashing walaupun intipannya lebih banyak.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `def langkah(k, m):
+    return 1 + k % (m - 2)
+
+for m in (11, 12):
+    jalur = [(5 + i * 4) % m for i in range(m)]
+    print(f"m={m}, lompat 4: {len(set(jalur))} slot berbeda dari {m}")
+
+print("lompatan untuk 22, 33, 44:", [langkah(k, 11) for k in (22, 33, 44)])`,
+      penjelasan: `Dua hal terlihat di sini.
+
+**Kenapa m prima.** Dengan m = 11, lompatan 4 mengunjungi semua slot. Dengan m = 12, lompatan yang sama hanya berputar di 3 slot. Tabel bisa dianggap penuh padahal masih ada 9 slot kosong.
+
+**Kenapa gerombolannya pecah.** Kunci 22, 33, dan 44 semuanya mulai dari slot 0. Pada linear probing mereka berjalan di jalur yang sama. Di sini lompatannya 5, 7, dan 9, jadi mereka langsung berpisah.`
+    },
+    {
+      bahasa: 'python',
+      kode: `KOSONG, BEKAS = None, "bekas"
+
+def cari(slot, k):
+    m = len(slot)
+    for i in range(m):
+        s = (k + i) % m
+        if slot[s] is KOSONG:
+            return None
+        if slot[s] == k:
+            return s
+
+slot = [22, 33, 44] + [KOSONG] * 8
+slot[1] = KOSONG
+print("33 dikosongkan  -> cari 44:", cari(slot, 44))
+slot[1] = BEKAS
+print("33 ditandai     -> cari 44:", cari(slot, 44))`,
+      penjelasan: `Kunci 44 masuk ke slot 2 **karena** slot 0 dan 1 saat itu terisi. Kalau slot 1 dikosongkan begitu saja, pencarian berhenti di sana dan menyimpulkan 44 tidak ada. Datanya masih tersimpan, tetapi tidak bisa ditemukan. Tidak ada galat yang muncul.
+
+Tombstone punya harga: slot bekas tetap harus dilewati. Tabel yang sering ditambah dan dihapus bisa menjadi lambat walaupun isinya sedikit.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+
+KOSONG, BEKAS = None, "x"
+
+class Tabel:
+    def __init__(self, m, cara):
+        self.m, self.cara = m, cara
+        self.slot, self.intip = [KOSONG] * m, 0
+
+    def jejak(self, k):
+        awal = k % self.m
+        lompat = 1 if self.cara == "linear" else 1 + k % (self.m - 2)
+        for i in range(self.m):
+            self.intip += 1
+            yield (awal + i * lompat) % self.m
+
+    def simpan(self, k):
+        bekas = None
+        for s in self.jejak(k):
+            if self.slot[s] is KOSONG:
+                self.slot[s if bekas is None else bekas] = k
+                return
+            if self.slot[s] == k:
+                return                      # sudah ada
+            if self.slot[s] == BEKAS and bekas is None:
+                bekas = s                   # ingat, tetapi terus mencari
+        if bekas is None:
+            raise OverflowError("tabel penuh")
+        self.slot[bekas] = k
+
+    def cari(self, k):
+        for s in self.jejak(k):
+            if self.slot[s] is KOSONG:
+                return None
+            if self.slot[s] == k:
+                return s
+        return None
+
+    def hapus(self, k):
+        s = self.cari(k)
+        if s is not None:
+            self.slot[s] = BEKAS
+
+def tampil(t):
+    return " ".join("--" if x is KOSONG else f"{x:>2}" for x in t.slot)
+
+print("slot     0  1  2  3  4  5  6  7  8  9 10")
+for cara in ("linear", "ganda"):
+    t = Tabel(11, cara)
+    for k in (22, 33, 44, 12, 23):
+        t.simpan(k)
+    print(f"{cara:<7} {tampil(t)}   intip: {t.intip}")
+
+t.hapus(33)
+print(f"hapus33 {tampil(t)}   44 masih di slot {t.cari(44)}")
+
+random.seed(1)
+M = 10007
+print("\nRata-rata intipan saat mencari kunci yang TIDAK ada")
+print("terisi   linear   ganda")
+for a in (0.5, 0.7, 0.9, 0.95):
+    n = int(a * M)
+    kunci = random.sample(range(10**9), n + 5000)
+    rata = []
+    for cara in ("linear", "ganda"):
+        t = Tabel(M, cara)
+        for k in kunci[:n]: t.simpan(k)
+        t.intip = 0
+        for k in kunci[n:]: t.cari(k)
+        rata.append(t.intip / 5000)
+    print(f"{a:>5.0%} {rata[0]:>9.1f} {rata[1]:>7.1f}")`
+  },
+  output: `slot     0  1  2  3  4  5  6  7  8  9 10
+linear  22 33 44 12 23 -- -- -- -- -- --   intip: 13
+ganda   22 12 23 -- -- -- -- 33 -- 44 --   intip: 9
+hapus33 22 12 23 -- -- -- --  x -- 44 --   44 masih di slot 9
+
+Rata-rata intipan saat mencari kunci yang TIDAK ada
+terisi   linear   ganda
+  50%       2.5     2.0
+  70%       6.0     3.2
+  90%      60.0     9.9
+  95%     185.3    19.7`,
+  kompleksitas: {
+    tabel: [
+      {
+        operasi: 'Cari, simpan, hapus (rata-rata, α dijaga)',
+        waktu: 'O(1)'
+      },
+      {
+        operasi: 'Cari, simpan, hapus (terburuk)',
+        waktu: 'O(n)'
+      },
+      {
+        operasi: 'Memperbesar tabel',
+        waktu: 'O(n), rata-rata O(1) per sisipan'
+      },
+      {
+        operasi: 'Memori',
+        waktu: 'O(m)'
+      }
+    ],
+    intuisi: ''
+  },
+  proyek: [
+    {
+      nama: 'Tabel yang hampir penuh (percobaan untuk catatan ini)',
+      isi: `Aku mengisi tabel berukuran 10.007 slot sampai kepenuhan tertentu, lalu mencari 5.000 kunci yang tidak ada.
+
+- Terisi **50 persen**: linear 2,5 intipan, double hashing 2,0. Hampir tidak terasa bedanya, dan sama dengan rumusnya.
+- Terisi **90 persen**: linear 60,0, double hashing 9,9.
+- Terisi **95 persen**: linear 185,3, double hashing 19,7.
+
+Untuk linear probing di 90 persen, rumusnya memberi 50,5, sedangkan percobaanku 60,0. Selisihnya wajar: ini hanya satu tabel, dan panjang gerombolan sangat bervariasi saat tabel hampir penuh. Kesimpulannya tetap: jangan biarkan tabelnya sepenuh itu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengosongkan slot saat menghapus.',
+      kenapa: 'Pencarian berhenti di slot kosong, jadi kunci yang dulu melompati slot itu tidak ditemukan lagi.',
+      benar: 'Tandai sebagai bekas, dan bersihkan saat tabel dibangun ulang.'
+    },
+    {
+      salah: 'Langsung menyimpan di slot bekas pertama yang ditemui.',
+      kenapa: 'Kunci yang sama mungkin sudah ada di slot berikutnya. Akibatnya kunci itu tersimpan dua kali.',
+      benar: 'Ingat slot bekasnya, teruskan sampai slot kosong, baru simpan.'
+    },
+    {
+      salah: 'Memakai h₂(k) = k mod m tanpa ditambah 1.',
+      kenapa: 'Hasilnya bisa 0, sehingga slot yang sama diintip terus.',
+      benar: 'Pakai 1 + (k mod (m − 2)) dengan m prima.'
+    },
+    {
+      salah: 'Memperbesar tabel dengan menyalin array lamanya apa adanya.',
+      kenapa: 'Slot dihitung dari k mod m. Setelah m berubah, hampir semua kunci berada di tempat yang salah.',
+      benar: 'Buat tabel baru, lalu masukkan ulang setiap kunci.'
+    }
+  ],
+  analogi: `Parkiran mal. Kamu ingin parkir dekat pintu masuk A, tetapi penuh. **Linear probing** berarti maju satu petak demi satu petak. Karena semua orang melakukan hal yang sama, area dekat pintu menjadi satu barisan panjang yang rapat.
+
+**Double hashing** berarti setiap pengemudi punya pola lompat sendiri, jadi mobilnya tersebar.
+
+Bedanya dengan parkiran: di sini kamu harus bisa **menemukan** mobilnya lagi hanya dari nomor platnya, dengan menempuh jalur yang sama persis. Karena itu petak yang ditinggalkan harus diberi tanda.`,
+  latihan: [
+    'Isi tabel berukuran 7 dengan kunci 10, 24, 17, 3, 31 memakai linear probing dan h(k) = k mod 7. Hitung total intipannya.',
+    'Kerjakan soal nomor 1 dengan double hashing, h₂(k) = 1 + (k mod 5). Bandingkan jumlah intipannya.',
+    'Dari tabel linear probing nomor 1, hapus 24 lalu cari 31. Tunjukkan jalurnya dengan tombstone dan tanpa tombstone.',
+    'Tambahkan pembesaran otomatis: kalau slot terisi ditambah slot bekas melebihi 70 persen, bangun tabel baru dengan ukuran prima minimal dua kalinya.',
+    'Dengan double hashing, berapa load factor tertinggi supaya pencarian yang gagal rata-rata paling banyak 4 intipan? Berapa untuk linear probing?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Semua kunci ini bersisa 3 kalau dibagi 7. Hitung berapa kotak yang diintip tiap kunci, termasuk yang kosong.',
+      jawab: `| Kunci | Slot yang diintip | Intipan |
+|---|---|---|
+| 10 | 3 | 1 |
+| 24 | 3, 4 | 2 |
+| 17 | 3, 4, 5 | 3 |
+| 3 | 3, 4, 5, 6 | 4 |
+| 31 | 3, 4, 5, 6, 0 | 5 |
+
+Totalnya **15**. Isi akhirnya: slot 0 = 31, 3 = 10, 4 = 24, 5 = 17, 6 = 3. Slot 1 dan 2 kosong.`
+    },
+    {
+      petunjuk: 'Hitung dulu lompatan tiap kunci. Untuk 24: 1 + (24 mod 5) = 5.',
+      bahasa: 'python',
+      kode: `def isi(kunci, m, lompat):
+    slot, total = [None] * m, 0
+    for k in kunci:
+        jalur = []
+        for i in range(m):
+            s = (k + i * lompat(k)) % m
+            jalur.append(s)
+            if slot[s] is None:
+                slot[s] = k
+                break
+        total += len(jalur)
+        print(f"  {k:>2}: lompat {lompat(k)}, intip {jalur}")
+    print("  hasil", slot, "total", total)
+
+data = [10, 24, 17, 3, 31]
+print("linear"); isi(data, 7, lambda k: 1)
+print("ganda");  isi(data, 7, lambda k: 1 + k % 5)`,
+      keluaran: `linear
+  10: lompat 1, intip [3]
+  24: lompat 1, intip [3, 4]
+  17: lompat 1, intip [3, 4, 5]
+   3: lompat 1, intip [3, 4, 5, 6]
+  31: lompat 1, intip [3, 4, 5, 6, 0]
+  hasil [31, None, None, 10, 24, 17, 3] total 15
+ganda
+  10: lompat 1, intip [3]
+  24: lompat 5, intip [3, 1]
+  17: lompat 3, intip [3, 6]
+   3: lompat 4, intip [3, 0]
+  31: lompat 2, intip [3, 5]
+  hasil [3, 24, None, 10, None, 31, 17] total 9`,
+      catatan: 'Totalnya **9**, turun dari 15. Semua kunci tetap berebut slot 3 di awal, tetapi lompatannya berbeda (1, 5, 3, 4, 2), jadi pada intipan kedua mereka sudah berpisah.'
+    },
+    {
+      petunjuk: 'Kunci 24 ada di slot 4. Apa yang dilakukan pencarian saat menemui slot kosong?',
+      jawab: `- **Dengan tombstone**: intip 3 (berisi 10), 4 (bekas, lanjut), 5 (17), 6 (3), 0. **Ketemu** di slot 0 setelah 5 intipan.
+- **Tanpa tombstone**: intip 3 (berisi 10), 4 (kosong, berhenti). Kesimpulannya "31 tidak ada", padahal datanya masih di slot 0.`
+    },
+    {
+      petunjuk: 'Hitung slot bekas juga. Saat membangun ulang, masukkan hanya kunci yang masih hidup.',
+      bahasa: 'python',
+      kode: `KOSONG, BEKAS = object(), object()
+
+def prima_mulai(n):
+    while any(n % p == 0 for p in range(2, int(n ** 0.5) + 1)):
+        n += 1
+    return n
+
+class Himpunan:
+    def __init__(self, m=7):
+        self._siapkan(m)
+    def _siapkan(self, m):
+        self.m, self.slot, self.hidup, self.terpakai = m, [KOSONG] * m, 0, 0
+    def _jejak(self, k):
+        for i in range(self.m):
+            yield (k + i * (1 + k % (self.m - 2))) % self.m
+    def ada(self, k):
+        for s in self._jejak(k):
+            if self.slot[s] is KOSONG: return False
+            if self.slot[s] == k: return True
+        return False
+    def tambah(self, k):
+        if self.ada(k): return
+        if (self.terpakai + 1) / self.m > 0.7:
+            lama = [x for x in self.slot if x is not KOSONG and x is not BEKAS]
+            self._siapkan(prima_mulai(2 * self.m))
+            for x in lama: self._taruh(x)
+        self._taruh(k)
+    def _taruh(self, k):
+        for s in self._jejak(k):
+            if self.slot[s] is KOSONG or self.slot[s] is BEKAS:
+                self.terpakai += self.slot[s] is KOSONG
+                self.slot[s] = k; self.hidup += 1
+                return
+    def hapus(self, k):
+        for s in self._jejak(k):
+            if self.slot[s] is KOSONG: return
+            if self.slot[s] == k:
+                self.slot[s] = BEKAS; self.hidup -= 1
+                return
+
+import random
+h, acuan, acak, ukuran = Himpunan(), set(), random.Random(2), [7]
+for _ in range(20000):
+    k = acak.randrange(2000)
+    if acak.random() < 0.6: h.tambah(k); acuan.add(k)
+    else: h.hapus(k); acuan.discard(k)
+    if h.m != ukuran[-1]: ukuran.append(h.m)
+    assert h.hidup == len(acuan)
+assert all(h.ada(k) == (k in acuan) for k in range(2000))
+print("sama dengan set; ukuran tabel:", ukuran)`,
+      keluaran: 'sama dengan set; ukuran tabel: [7, 17, 37, 79, 163, 331, 673, 1361, 2729, 5471]',
+      catatan: `\`tambah\` memanggil \`ada\` lebih dulu, jadi \`_taruh\` boleh langsung memakai slot bekas tanpa takut kuncinya kembar.
+
+Kalau slot bekas tidak dihitung, tabel yang sering ditambah dan dihapus bisa kehabisan slot kosong. Pencarian yang gagal lalu harus mengelilingi seluruh tabel.
+
+Tabel di sini selalu membesar dua kali, walaupun penuhnya karena slot bekas. Versi yang lebih hemat memilih ukuran baru dari jumlah kunci yang masih hidup.`
+    },
+    {
+      petunjuk: 'Balik rumusnya: cari α dari 1/(1 − α) = 4.',
+      jawab: `**Double hashing**: 1/(1 − α) = 4, jadi 1 − α = 0,25 dan **α = 0,75**.
+
+**Linear probing**: ½(1 + 1/(1 − α)²) = 4, jadi 1/(1 − α)² = 7 dan 1 − α = 1/√7 ≈ 0,378. Hasilnya **α ≈ 0,62**.
+
+Untuk janji yang sama, linear probing butuh tabel yang lebih longgar.`
     }
   ]
 });

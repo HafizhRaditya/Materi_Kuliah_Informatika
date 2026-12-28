@@ -2900,3 +2900,1493 @@ Kalau aturan mewajibkan nomor tanpa celah, seperti nomor faktur, buat penomoran 
     }
   ]
 });
+
+TOPICS.push({
+  id: 'bd2-struktur-berkas',
+  judul: 'Penyimpanan & Struktur Berkas',
+  kategori: 'basis-data-2',
+  tag: [
+    'blok',
+    'halaman',
+    'buffer pool',
+    'heap file',
+    'sequential file',
+    'hash file',
+    'B+ tree',
+    'clustered index',
+    'struktur berkas'
+  ],
+  ringkas: 'Bagaimana baris tabel disusun di disk, dan kenapa yang dihitung adalah blok yang dibaca, bukan barisnya.',
+  fungsi: `**Memahami kenapa satu kueri selesai dalam 4 bacaan, dan kueri lain butuh 1.000.**
+
+Disk tidak dibaca per baris, melainkan per **blok** (disebut juga halaman). Seluruh ilmu penyimpanan basis data berusaha membuat jumlah blok yang dibaca sekecil mungkin.
+
+Terpakai di:
+
+- **Memilih indeks** — kamu tahu kapan indeks menolong dan kapan justru memperlambat
+- **Membaca EXPLAIN** — angka biaya di sana sebagian besar berasal dari perkiraan blok
+- **Mengatur server** — buffer pool adalah pengaturan memori terpenting di MySQL
+- **Dasar halaman berikutnya** — algoritma join dan optimisasi menghitung dengan satuan blok`,
+  feynman: {
+    inti: `Kamu mencari satu resep di dapur nenek.
+
+**Heap file**: semua resep di lembar lepas dalam kardus. Menambah resep tinggal dilempar masuk. Mencarinya harus membongkar kardus.
+
+**Berkas terurut**: resep dijilid menurut abjad. Mencari cepat, menyisipkan resep baru di tengah merepotkan.
+
+**Berkas hash**: ada 26 laci, resep masuk ke laci menurut rumus. Mencari satu resep sangat cepat. Meminta "semua resep dari B sampai D" tidak bisa, karena rumusnya mengacak.
+
+**B+ tree**: jilid menurut abjad, ditambah daftar isi, ditambah daftar isi untuk daftar isinya. Mencari cepat, rentang juga cepat.
+
+Yang mahal adalah **mengambil lembarannya**, bukan membacanya. Jadi hitung berapa kali kamu berdiri dari kursi.`,
+    istilah: [
+      {
+        awam: 'satu kali berdiri mengambil',
+        teknis: 'satu bacaan blok (I/O)'
+      },
+      {
+        awam: 'lembaran yang sudah ada di meja',
+        teknis: 'buffer pool'
+      },
+      {
+        awam: 'kardus lembar lepas',
+        teknis: 'heap file'
+      },
+      {
+        awam: 'laci menurut rumus',
+        teknis: 'hash file'
+      },
+      {
+        awam: 'daftar isi bertingkat',
+        teknis: 'B+ tree'
+      },
+      {
+        awam: 'resepnya sendiri disusun menurut abjad',
+        teknis: 'clustered index'
+      }
+    ],
+    uji: [
+      'Kenapa membaca satu baris dan membaca seratus baris di blok yang sama biayanya hampir sama?',
+      'Kenapa berkas hash tidak menolong pencarian BETWEEN?',
+      'Kenapa satu tabel hanya bisa punya satu clustered index?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung perkiraan jumlah blok yang dibaca untuk empat susunan berkas, lalu memilih yang cocok.',
+    alat: [
+      'Python 3',
+      'MySQL 8, untuk melihat ukuran halaman yang sebenarnya'
+    ],
+    langkah: [
+      {
+        judul: 'Hitung baris per blok',
+        isi: 'Blok 16 KB dan baris 160 byte berarti sekitar 100 baris per blok, sebelum dikurangi kepala halamannya.'
+      },
+      {
+        judul: 'Hitung jumlah blok',
+        isi: '100.000 baris dibagi 100 menjadi 1.000 blok.'
+      },
+      {
+        judul: 'Hitung biaya mencari satu baris',
+        isi: 'Heap rata-rata setengahnya. Berkas terurut memakai pencarian biner: log₂ 1.000, sekitar 10.'
+      },
+      {
+        judul: 'Hitung tinggi B+ tree',
+        isi: 'Kalau satu simpul memuat 100 penunjuk, 100.000 kunci butuh 3 tingkat.'
+      },
+      {
+        judul: 'Cocokkan dengan program',
+        isi: 'Jalankan contoh kodenya, lalu bandingkan dengan hitungan tanganmu.'
+      },
+      {
+        judul: 'Ulangi untuk rentang',
+        isi: 'Ambil 1.000 baris berurutan. Perhatikan selisih antara indeks clustered dan yang bukan.'
+      }
+    ],
+    cek: [
+      'Hitunganmu untuk heap dan berkas terurut mendekati hasil program',
+      'Kamu bisa menjelaskan kenapa indeks bisa lebih buruk daripada membaca seluruh tabel',
+      'Kamu tahu susunan yang dipakai InnoDB'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Dari baris sampai disk**
+
+1. Baris disusun di dalam **halaman**. Di InnoDB ukurannya 16 KB.
+2. Halaman dibaca ke **buffer pool** di memori. Kalau sudah ada di sana, disk tidak disentuh.
+3. Perubahan dicatat dulu ke **log**, baru halamannya ditulis belakangan. Aturan ini bernama *write-ahead logging*.
+4. Kalau memori penuh, halaman yang lama tidak dipakai dikeluarkan. Dasarnya LRU, yaitu yang paling lama tidak disentuh.
+
+**Isi halaman (slotted page)**
+
+Bagian depan berisi daftar penunjuk ke tiap baris, sedangkan barisnya diisi dari belakang. Baris boleh digeser di dalam halaman, asalkan penunjuknya diperbarui. Karena itu baris yang panjangnya berubah-ubah tetap bisa diatur.
+
+**Empat susunan berkas** (B = jumlah blok)
+
+| Susunan | Cari satu | Cari rentang | Menyisipkan |
+|---|---|---|---|
+| Heap | B/2 rata-rata | B | sangat murah |
+| Terurut | log₂ B | log₂ B + blok hasil | mahal, data bergeser |
+| Hash | sekitar 1 | B, tidak menolong | murah |
+| B+ tree | tinggi pohon | tinggi + blok hasil | sedang, kadang simpul dibelah |
+
+**B+ tree**
+
+- Data atau penunjuk baris hanya ada di **daun**. Simpul di atasnya hanya penunjuk jalan.
+- Daun saling terhubung, jadi rentang dibaca dengan berjalan ke samping.
+- Simpulnya sangat lebar. Dengan 1.000 penunjuk per simpul, tiga tingkat menjangkau satu miliar kunci.
+- Simpul yang penuh dibelah dua. Tingginya selalu rata di semua cabang.
+
+**Clustered dan sekunder**
+
+| Hal | Clustered | Sekunder |
+|---|---|---|
+| Isi daun | barisnya sendiri | penunjuk ke baris |
+| Jumlah per tabel | satu | banyak |
+| Mengambil rentang | cepat, barisnya bersebelahan | tiap baris bisa berada di blok berbeda |
+
+Di InnoDB, tabel **adalah** clustered index dari kunci utamanya. Penunjuk di indeks sekunder berupa kunci utama, jadi pencariannya dua kali: cari di indeks, lalu cari lagi di tabel. Kalau semua kolom yang diminta sudah ada di indeks, langkah kedua dilewati. Itu disebut *covering index*.
+
+**Jenis indeks lain**
+
+- **Padat** (*dense*): ada satu isi untuk setiap baris.
+- **Jarang** (*sparse*): satu isi untuk tiap blok. Hanya bisa kalau datanya terurut.
+- **Bitmap**: cocok untuk kolom yang nilainya sedikit di gudang data. Tersedia di Oracle, tidak ada di MySQL.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `SHOW VARIABLES LIKE 'innodb_page_size';
+SELECT ROUND(16384 / 160) AS baris_per_halaman,
+       CEIL(100000 / ROUND(16384 / 160)) AS halaman_untuk_100rb;`,
+      penjelasan: `Ukuran bawaannya 16.384 byte. Dengan baris 160 byte, satu halaman memuat sekitar 100 baris.
+
+Angka ini **kasar**. Halaman punya kepala dan daftar penunjuk, dan tiap baris membawa keterangan tambahan. Halaman juga jarang terisi penuh setelah banyak penyisipan acak. Untuk tabel yang sudah ada, bacalah angka sebenarnya di \`mysql.innodb_index_stats\`.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `-- cukup dari indeks: halaman tabel tidak disentuh
+CREATE INDEX idx_kota_nama ON pelanggan (kota, nama);
+SELECT nama FROM pelanggan WHERE kota = 'Kota A';
+
+-- harus kembali ke tabel untuk setiap baris
+SELECT nama, alamat FROM pelanggan WHERE kota = 'Kota A';`,
+      penjelasan: `Kueri pertama hanya butuh kota dan nama. Keduanya ada di indeks, jadi \`EXPLAIN\` menampilkan **Using index** di kolom Extra. Itulah covering index.
+
+Kueri kedua meminta alamat, yang tidak ada di indeks. Untuk setiap baris yang cocok, MySQL kembali ke tabel. Kalau yang cocok sangat banyak, membaca seluruh tabel bisa lebih murah, dan pengoptimal boleh memilih itu.`
+    }
+  ],
+  kode: {
+    python: String.raw`import math, random
+
+BARIS, PER_BLOK, CABANG = 100_000, 100, 100
+random.seed(5)
+dibaca = 0
+
+def ambil(blok):
+    """Satu-satunya pintu ke 'disk': setiap panggilan dihitung satu bacaan."""
+    global dibaca
+    dibaca += 1
+    return blok
+
+def bagi(data, n):
+    return [data[i:i + n] for i in range(0, len(data), n)]
+
+kunci = list(range(BARIS))
+acak = kunci[:]; random.shuffle(acak)
+heap, urut = bagi(acak, PER_BLOK), bagi(kunci, PER_BLOK)
+letak = {k: b for b, blok in enumerate(heap) for k in blok}
+
+EMBER = 1250                       # ember terisi rata-rata 80 persen
+ember = [[] for _ in range(EMBER)]
+for k in acak:
+    ember[k * 2654435761 % 2**32 % EMBER].append(k)
+hash_ = [bagi(e, PER_BLOK) or [[]] for e in ember]
+
+daun = bagi([(k, letak[k]) for k in kunci], CABANG)
+tingkat = [[(d[0][0], i) for i, d in enumerate(daun)]]
+while len(tingkat[-1]) > CABANG:
+    tingkat.append([(s[0][0], i) for i, s in enumerate(bagi(tingkat[-1], CABANG))])
+TINGGI = len(tingkat) + 1
+
+def cari_heap(k):
+    for b in heap:
+        if k in ambil(b): return k
+
+def cari_urut(k):
+    a, z = 0, len(urut) - 1
+    while a <= z:
+        t = (a + z) // 2; b = ambil(urut[t])
+        if k < b[0]: z = t - 1
+        elif k > b[-1]: a = t + 1
+        else: return k
+
+def cari_hash(k):
+    for b in hash_[k * 2654435761 % 2**32 % EMBER]:
+        if k in ambil(b): return k
+
+def turun(k):
+    i = 0
+    for t in reversed(tingkat):              # dari akar ke bawah
+        simpul = ambil(t[i * CABANG:(i + 1) * CABANG])
+        i = max(j for awal, j in simpul if awal <= k)
+    return i
+
+def cari_bplus(k):
+    for kk, b in ambil(daun[turun(k)]):
+        if kk == k: ambil(heap[b]); return k
+
+contoh = random.sample(kunci, 300)
+print(f"100.000 baris dalam {len(heap)} blok, B+ tree {TINGGI} tingkat\n")
+print("Mencari satu baris (rata-rata blok dibaca)")
+for nama, f in (("heap", cari_heap), ("terurut", cari_urut), ("hash", cari_hash), ("B+ tree sekunder", cari_bplus)):
+    dibaca = 0
+    assert all(f(k) == k for k in contoh)
+    print(f"  {nama:<18}{dibaca / 300:>8.1f}")
+
+print("\nMengambil 1.000 baris berurutan (kunci 40.000 - 40.999)")
+print(f"  {'heap':<18}{len(heap):>8}")
+print(f"  {'hash':<18}{sum(len(e) for e in hash_):>8}")
+dibaca = 0
+cari_urut(40000); hasil = 100
+for b in urut[401:410]: hasil += len(ambil(b))
+assert hasil == 1000
+print(f"  {'terurut':<18}{dibaca:>8}")
+dibaca = 0
+d, hasil = turun(40000), 0
+while hasil < 1000:
+    for kk, b in ambil(daun[d]):
+        ambil(heap[b]); hasil += 1
+    d += 1
+print(f"  {'B+ tree sekunder':<18}{dibaca:>8}")`
+  },
+  output: `100.000 baris dalam 1000 blok, B+ tree 3 tingkat
+
+Mencari satu baris (rata-rata blok dibaca)
+  heap                 506.6
+  terurut                9.0
+  hash                   1.0
+  B+ tree sekunder       4.0
+
+Mengambil 1.000 baris berurutan (kunci 40.000 - 40.999)
+  heap                  1000
+  hash                  1250
+  terurut                 19
+  B+ tree sekunder      1012`,
+  proyek: [
+    {
+      nama: 'Indeks yang kalah dari membaca semuanya (percobaan untuk catatan ini)',
+      isi: `Aku meniru 100.000 baris dalam 1.000 blok, lalu menghitung setiap blok yang diambil.
+
+Untuk mencari **satu** baris, hasilnya sesuai harapan: heap 506,6 blok, berkas terurut 9,0, B+ tree 4,0, dan hash 1,0.
+
+Kejutannya ada di rentang. Untuk mengambil 1.000 baris berurutan, berkas terurut membaca **19** blok. B+ tree sekunder membaca **1.012**, lebih banyak daripada membaca seluruh heap yang hanya 1.000. Barisnya tersebar acak, jadi hampir setiap baris berarti satu kali ambil. Percobaan ini tidak memakai buffer pool. Di server sungguhan, blok yang sudah ada di memori tidak dibaca ulang, jadi selisihnya lebih kecil.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menghitung biaya kueri dari jumlah baris hasilnya.',
+      kenapa: 'Kueri yang mengembalikan satu baris bisa saja membaca seluruh tabel untuk menemukannya.',
+      benar: 'Hitung blok yang dibaca. Di MySQL, lihat rows di EXPLAIN dan penghitung Handler_read.'
+    },
+    {
+      salah: 'Mengira indeks selalu mempercepat.',
+      kenapa: 'Lewat indeks sekunder, tiap baris bisa berada di blok yang berbeda. Untuk hasil yang besar, bacaannya melebihi membaca tabel sekali jalan.',
+      benar: 'Indeks sekunder untuk hasil yang sedikit. Untuk hasil besar, andalkan clustered index atau covering index.'
+    },
+    {
+      salah: 'Memilih hash untuk semua kunci karena O(1).',
+      kenapa: `Hash tidak menyimpan urutan. BETWEEN, ORDER BY, dan LIKE 'adi%' tidak tertolong.`,
+      benar: 'B+ tree sebagai pilihan utama, hash hanya untuk pencarian sama dengan.'
+    },
+    {
+      salah: 'Memakai kunci utama acak di InnoDB tanpa sadar akibatnya.',
+      kenapa: 'Baris disusun menurut kunci utama. Kunci acak masuk ke halaman di tengah, membelahnya, dan meninggalkan ruang kosong.',
+      benar: 'Pakai AUTO_INCREMENT, atau UUID yang urut menurut waktu.'
+    }
+  ],
+  analogi: `Perpustakaan dengan gudang bawah tanah. Setiap turun ke gudang butuh lima menit, dan sekali turun kamu boleh membawa satu kotak penuh. Membaca isi kotaknya hanya beberapa detik.
+
+Orang yang pintar tidak bertanya "berapa buku yang kuperlukan", tetapi "berapa kali aku harus turun". Sepuluh buku di satu kotak lebih murah daripada tiga buku di tiga kotak.
+
+Meja di ruang baca adalah buffer pool: kotak yang sudah ada di sana tidak perlu diambil lagi.`,
+  latihan: [
+    'Tabel berisi 500.000 baris, 50 baris per blok. Hitung rata-rata blok yang dibaca untuk mencari satu baris di heap dan di berkas terurut.',
+    'Satu simpul B+ tree berukuran 16 KB. Kunci 4 byte dan penunjuk 6 byte. Berapa cabang per simpul, dan berapa baris yang terjangkau dengan 3 tingkat kalau daunnya memuat 160 baris?',
+    'Pilih susunan berkas untuk: tabel log yang hanya ditambah, pencarian sesi berdasarkan token, laporan penjualan per rentang tanggal. Beri alasan.',
+    'Kenapa indeks jarang (sparse) hanya bisa dipakai kalau datanya terurut?',
+    'Sebuah indeks sekunder menemukan 5.000 baris dari tabel yang berisi 1.000 blok. Kapan lebih murah membaca seluruh tabel?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung jumlah bloknya dulu. Di heap, rata-rata kamu berhenti di tengah.',
+      jawab: `Jumlah blok: 500.000 / 50 = **10.000**.
+
+- **Heap**: rata-rata sekitar **5.000** blok. Kalau barisnya tidak ada, seluruh 10.000 blok dibaca.
+- **Terurut**: log₂ 10.000 ≈ 13,3, jadi paling banyak **14** blok.`
+    },
+    {
+      petunjuk: 'Tiga tingkat berarti dua kali memilih cabang, lalu satu daun.',
+      jawab: `Cabang per simpul: 16.384 / (4 + 6) ≈ **1.638**.
+
+Tiga tingkat: 1.638 × 1.638 × 160 = 429.287.040, atau sekitar **429 juta baris**.
+
+Ini batas atas yang kasar, karena simpul punya kepala dan jarang penuh. Tetapi kesimpulannya aman: ratusan juta baris bisa ditemukan dengan tiga atau empat bacaan, dan simpul paling atas hampir selalu sudah ada di memori.`
+    },
+    {
+      petunjuk: 'Lihat pola pemakaiannya: menambah, mencari satu, atau mengambil rentang?',
+      jawab: `- **Log yang hanya ditambah**: **heap**, atau berkas yang urut menurut waktu masuk. Menambah di ujung sangat murah.
+- **Sesi berdasarkan token**: **hash**. Selalu dicari dengan syarat sama dengan, tidak pernah rentang. B+ tree juga cukup.
+- **Laporan per rentang tanggal**: **B+ tree** yang clustered menurut tanggal, supaya baris satu bulan bersebelahan.
+
+Di InnoDB kamu tidak memilih susunannya secara bebas. Tabelnya selalu B+ tree menurut kunci utama, jadi pilihanmu ada di kunci utama dan indeks tambahannya.`
+    },
+    {
+      petunjuk: 'Indeks jarang hanya mencatat kunci pertama di tiap blok.',
+      jawab: `Untuk mencari 37, kamu mencari isi indeks terbesar yang tidak melebihi 37, lalu membuka blok itu. Kesimpulan "pasti di blok ini" hanya benar kalau semua kunci di antara dua catatan memang berada di blok tersebut, dan itu hanya terjadi kalau datanya terurut.
+
+Di heap, 37 bisa berada di blok mana saja. Karena itu setiap baris harus punya catatannya sendiri, yaitu indeks padat.`
+    },
+    {
+      petunjuk: 'Bandingkan kemungkinan terburuk 5.000 kali ambil dengan 1.000 blok.',
+      jawab: `Kalau 5.000 baris itu **tersebar**, lewat indeks bisa terjadi sampai 5.000 kali ambil. Membaca seluruh tabel hanya 1.000 blok, jadi **membaca semuanya lebih murah**. Bacaannya juga berurutan, dan itu lebih cepat daripada melompat-lompat.
+
+Indeks tetap menang kalau:
+
+- barisnya berkumpul di sedikit blok, misalnya tabel disusun menurut kolom yang dicari
+- semua kolom yang diminta sudah ada di indeks
+- kebanyakan bloknya sudah ada di buffer pool dan selisihnya menjadi kecil`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'bd2-proses-kueri',
+  judul: 'Pemrosesan Kueri & Algoritma Join',
+  kategori: 'basis-data-2',
+  tag: [
+    'pemrosesan kueri',
+    'query processing',
+    'aljabar relasional',
+    'nested loop join',
+    'hash join',
+    'merge join',
+    'external sort',
+    'pipelining'
+  ],
+  ringkas: 'Perjalanan satu SELECT dari teks menjadi hasil, dan tiga cara basis data menggabungkan dua tabel.',
+  fungsi: `**SQL hanya menyebut hasil yang diinginkan. Halaman ini tentang siapa yang mengerjakannya, dan bagaimana.**
+
+Satu kueri yang sama bisa dikerjakan dengan beberapa cara. Hasilnya identik, tetapi waktunya bisa berbeda ribuan kali.
+
+Terpakai di:
+
+- **Membaca rencana eksekusi** — *nested loop* dan *hash join* di EXPLAIN bukan lagi istilah asing
+- **Mencari penyebab JOIN yang lambat** — sering kali karena kolom penghubungnya tidak berindeks
+- **Menulis kode sendiri** — menggabungkan dua daftar di Python atau JavaScript memakai algoritma yang sama`,
+  feynman: {
+    inti: `Ada dua tumpuk kertas: daftar siswa dan daftar nilai. Kamu diminta menuliskan nama di setiap nilai.
+
+**Nested loop**: ambil satu siswa, periksa semua nilai. Ambil siswa kedua, periksa semua nilai lagi. Melelahkan, tetapi selalu bisa.
+
+**Hash join**: sebar dulu kartu siswa ke laci bernomor. Lalu ambil nilai satu per satu, buka laci yang tepat, selesai. Setiap kertas disentuh sekali.
+
+**Merge join**: urutkan kedua tumpukan menurut nomor siswa. Lalu jalan bersama dari atas, seperti menutup ritsleting.
+
+Tidak ada yang selalu menang. Kalau siswanya cuma dua dan nilainya sudah dilabeli per siswa, nested loop justru paling cepat.`,
+    istilah: [
+      {
+        awam: 'memeriksa semua untuk tiap satu',
+        teknis: 'nested loop join'
+      },
+      {
+        awam: 'menyebar ke laci dulu',
+        teknis: 'fase build'
+      },
+      {
+        awam: 'mencocokkan ke laci',
+        teknis: 'fase probe'
+      },
+      {
+        awam: 'menutup ritsleting',
+        teknis: 'sort-merge join'
+      },
+      {
+        awam: 'langsung diteruskan tanpa ditumpuk',
+        teknis: 'pipelining'
+      },
+      {
+        awam: 'ditumpuk dulu baru dilanjutkan',
+        teknis: 'materialization'
+      }
+    ],
+    uji: [
+      'Kenapa tabel yang lebih kecil sebaiknya dipakai untuk mengisi laci?',
+      'Kenapa hash join tidak bisa mengerjakan syarat a.harga < b.batas?',
+      'Kapan merge join tidak perlu mengurutkan lagi?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menghitung biaya tiga algoritma join dalam satuan blok, lalu mengenalinya di EXPLAIN.',
+    alat: [
+      'Python 3',
+      'MySQL 8.0.18 atau lebih baru, karena hash join baru ada sejak versi itu'
+    ],
+    langkah: [
+      {
+        judul: 'Ubah SQL menjadi aljabar relasional',
+        isi: 'Tulis σ untuk WHERE, π untuk kolom yang dipilih, dan ⋈ untuk JOIN.'
+      },
+      {
+        judul: 'Tulis nested loop',
+        isi: 'Dua perulangan. Hitung berapa kali pasangan dibandingkan.'
+      },
+      {
+        judul: 'Tulis hash join',
+        isi: 'Masukkan tabel kecil ke dictionary, lalu lewati tabel besar satu kali.'
+      },
+      {
+        judul: 'Tulis merge join',
+        isi: 'Urutkan keduanya, lalu majukan penunjuk yang nilainya lebih kecil.'
+      },
+      {
+        judul: 'Pastikan hasilnya sama',
+        isi: 'Urutkan ketiga hasilnya dulu, karena urutan barisnya boleh berbeda.'
+      },
+      {
+        judul: 'Cari di MySQL',
+        isi: 'Jalankan `EXPLAIN FORMAT=TREE` pada JOIN dengan indeks dan tanpa indeks.'
+      }
+    ],
+    cek: [
+      'Ketiga algoritma menghasilkan baris yang sama',
+      'Jumlah langkah nested loop sama dengan perkalian kedua ukuran tabel',
+      'Kamu menemukan tulisan hash join di rencana MySQL'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Perjalanan sebuah kueri**
+
+| Tahap | Yang terjadi | Kalau gagal |
+|---|---|---|
+| 1. Parsing | teks SQL menjadi pohon sintaks | galat sintaks |
+| 2. Pemeriksaan | tabel, kolom, dan hak akses dicek, view dibuka | tabel tidak dikenal |
+| 3. Penulisan ulang | diubah ke bentuk setara yang lebih baik | – |
+| 4. Optimisasi | memilih algoritma dan urutan termurah | – |
+| 5. Eksekusi | rencana dijalankan, baris dikirim | galat data |
+
+**Dari SQL ke aljabar relasional**
+
+\`SELECT nama FROM mhs JOIN nilai USING (nim) WHERE skor > 80\` menjadi:
+
+π nama ( σ skor > 80 ( mhs ⋈ nilai ) )
+
+Bentuk ini setara dengan π nama ( mhs ⋈ σ skor > 80 (nilai) ). Yang kedua lebih murah, karena nilai disaring **sebelum** digabung.
+
+**Biaya algoritma join** dalam bacaan blok. n = jumlah baris, b = jumlah blok, r = tabel luar, s = tabel dalam.
+
+| Algoritma | Biaya | Syaratnya |
+|---|---|---|
+| Nested loop | b_r + n_r × b_s | tidak ada, bisa untuk syarat apa pun |
+| Block nested loop | b_r + b_r × b_s | tidak ada |
+| Indexed nested loop | b_r + n_r × c | indeks di kolom join tabel dalam, c = biaya satu pencarian |
+| Merge join | b_r + b_s, ditambah biaya mengurutkan | syarat sama dengan |
+| Hash join | 3 × (b_r + b_s) kalau dipecah ke disk | syarat sama dengan |
+| Hash join, muat di memori | b_r + b_s | tabel kecil muat di memori |
+
+**Contoh.** Pelanggan: 1.000 baris, 10 blok. Pesanan: 5.000 baris, 50 blok.
+
+- Nested loop, pelanggan di luar: 10 + 1.000 × 50 = **50.010** blok
+- Block nested loop: 10 + 10 × 50 = **510** blok
+- Hash join yang dipecah ke disk: 3 × 60 = **180** blok
+- Hash join di memori: 10 + 50 = **60** blok
+
+**Mengurutkan data yang lebih besar dari memori** (*external merge sort*)
+
+1. Baca M blok ke memori, urutkan, tulis sebagai satu potongan. Ulangi sampai habis.
+2. Gabungkan M − 1 potongan sekaligus menjadi potongan yang lebih panjang.
+3. Ulangi langkah 2 sampai tinggal satu.
+
+Jumlah putaran penggabungannya ⌈log₍M−1₎ (b / M)⌉. Yang dipakai di dalamnya adalah merge sort dari Struktur Data, hanya ukurannya yang berbeda.
+
+**Dua cara menyambung operator**
+
+- **Pipelining**: baris langsung diteruskan ke operator berikutnya. Hemat memori, dan baris pertama cepat muncul.
+- **Materialization**: hasil antara disimpan dulu. Terpaksa dipakai oleh operasi yang harus melihat semua data, misalnya mengurutkan.
+
+Kebanyakan DBMS memakai *iterator model*: setiap operator punya operasi buka, ambil berikutnya, dan tutup. \`LIMIT 10\` bisa cepat karena ia berhenti meminta setelah baris kesepuluh.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `EXPLAIN FORMAT=TREE
+SELECT p.nama, o.total
+FROM pelanggan p JOIN pesanan o ON o.pelanggan_id = p.id + 0
+WHERE p.kota = 'Kota A';
+
+-- -> Inner hash join (o.pelanggan_id = (p.id + 0))
+--     -> Table scan on o
+--     -> Hash
+--         -> Filter: (p.kota = 'Kota A')
+--             -> Table scan on p`,
+      penjelasan: `Rencana di bawahnya hasil sungguhan dari MySQL 8.4, hanya angka biayanya yang kuhapus.
+
+Bacalah dari yang paling menjorok. \`pelanggan\` dibaca, disaring kotanya, lalu dimasukkan ke hash. Setelah itu \`pesanan\` dibaca sekali dan dicocokkan. Penyaringan terjadi **sebelum** hash dibuat, jadi hash-nya kecil.
+
+\`p.id + 0\` sengaja kutulis supaya kunci utamanya tidak bisa dipakai. Tanpa \`+ 0\`, MySQL memilih nested loop dengan pencarian lewat kunci utama. Jangan tiru di kueri sungguhan.`
+    },
+    {
+      bahasa: 'python',
+      kode: `def join_ganda(a, b):
+    """Benar walaupun kunci di kedua sisi berulang."""
+    ember = {}
+    for k, v in a:
+        ember.setdefault(k, []).append(v)
+    return [(k, v, w) for k, w in b for v in ember.get(k, [])]
+
+print(join_ganda([(1, "x"), (1, "y"), (2, "z")], [(1, "P"), (3, "Q")]))`,
+      penjelasan: `\`ember[k] = v\` hanya benar kalau kunci di sisi itu **unik**. Kalau kunci 1 muncul dua kali, yang kedua menimpa yang pertama dan satu baris hasil hilang tanpa galat.
+
+Dengan daftar di setiap ember, semua pasangan ikut keluar. Kunci 3 tidak punya pasangan, jadi \`ember.get(k, [])\` mengembalikan daftar kosong dan baris itu tidak muncul. Itulah perilaku INNER JOIN.`
+    }
+  ],
+  kode: {
+    python: String.raw`import random
+random.seed(7)
+pelanggan = [(i, f"P{i}") for i in range(1, 1001)]
+pesanan = [(n, random.randint(1, 1000)) for n in range(1, 5001)]
+random.shuffle(pelanggan)
+
+def nested_loop(a, b):
+    langkah, hasil = 0, []
+    for p in a:
+        for o in b:
+            langkah += 1
+            if p[0] == o[1]:
+                hasil.append((o[0], p[1]))
+    return hasil, langkah
+
+def hash_join(a, b):
+    langkah, ember, hasil = 0, {}, []
+    for p in a:                         # build: tabel kecil
+        langkah += 1
+        ember[p[0]] = p[1]              # aman karena id pelanggan unik
+    for o in b:                         # probe: tabel besar
+        langkah += 1
+        if o[1] in ember:
+            hasil.append((o[0], ember[o[1]]))
+    return hasil, langkah
+
+def merge_join(a, b):
+    a, b = sorted(a), sorted(b, key=lambda o: o[1])
+    i = j = langkah = 0
+    hasil = []
+    while i < len(a) and j < len(b):
+        langkah += 1
+        if a[i][0] < b[j][1]: i += 1
+        elif a[i][0] > b[j][1]: j += 1
+        else:
+            hasil.append((b[j][0], a[i][1]))
+            j += 1                      # i tetap: pesanan berikutnya mungkin milik orang yang sama
+    return hasil, langkah
+
+acuan = None
+for nama, f in (("nested loop", nested_loop), ("hash join", hash_join), ("merge join", merge_join)):
+    hasil, n = f(pelanggan, pesanan)
+    acuan = acuan or sorted(hasil)
+    print(f"{nama:<12}{len(hasil)} baris  {n:>9,} langkah  hasil sama: {sorted(hasil) == acuan}".replace(",", "."))
+print("(langkah merge join belum termasuk mengurutkan kedua tabel)")
+
+print("\nPerkiraan bacaan blok: pelanggan 10 blok, pesanan 50 blok")
+nr, br, bs = 1000, 10, 50
+for nama, biaya in (("nested loop", br + nr * bs), ("block nested loop", br + br * bs),
+                    ("hash join, disk", 3 * (br + bs)), ("hash join, memori", br + bs)):
+    print(f"  {nama:<20}{biaya:>7}")`
+  },
+  output: `nested loop 5000 baris  5.000.000 langkah  hasil sama: True
+hash join   5000 baris      6.000 langkah  hasil sama: True
+merge join  5000 baris      5.999 langkah  hasil sama: True
+(langkah merge join belum termasuk mengurutkan kedua tabel)
+
+Perkiraan bacaan blok: pelanggan 10 blok, pesanan 50 blok
+  nested loop           50010
+  block nested loop       510
+  hash join, disk         180
+  hash join, memori        60`,
+  proyek: [
+    {
+      nama: 'Lima juta langkah untuk lima ribu baris (percobaan untuk catatan ini)',
+      isi: `Aku menggabungkan 1.000 pelanggan dengan 5.000 pesanan memakai tiga algoritma. Hasil ketiganya sama persis: 5.000 baris.
+
+- **Nested loop**: 5.000.000 langkah
+- **Hash join**: 6.000 langkah
+- **Merge join**: 5.999 langkah, belum termasuk mengurutkan
+
+Kode dua perulangan bersarang seperti ini mudah sekali muncul di aplikasi: ambil semua pelanggan, lalu untuk tiap pelanggan cari pesanannya. Dengan seratus data tidak terasa. Dengan puluhan ribu data, halamannya berhenti merespons.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Mengira nested loop di EXPLAIN selalu buruk.',
+      kenapa: 'Kalau tabel luarnya kecil dan kolom join tabel dalamnya berindeks, nested loop justru sering paling cepat.',
+      benar: 'Periksa apakah di dalamnya tertulis index lookup atau table scan.'
+    },
+    {
+      salah: 'Mengambil tabel satu per satu lalu menggabungkannya di aplikasi.',
+      kenapa: 'Muncul satu kueri untuk tiap baris, yang dikenal sebagai masalah N+1. Biaya bolak-balik ke server jauh lebih besar daripada JOIN-nya.',
+      benar: 'Biarkan basis data yang menggabungkan.'
+    },
+    {
+      salah: 'Mengira urutan baris hasil JOIN selalu tetap.',
+      kenapa: 'Urutannya bergantung pada algoritma yang dipilih, dan itu bisa berubah saat datanya bertambah.',
+      benar: 'Tulis ORDER BY kalau urutannya penting.'
+    },
+    {
+      salah: 'Memakai tabel besar untuk mengisi hash.',
+      kenapa: 'Hash-nya tidak muat di memori, lalu harus dipecah ke disk.',
+      benar: 'Sisi yang lebih kecil setelah disaring yang menjadi build.'
+    }
+  ],
+  analogi: `Membagikan rapor. Kamu punya tumpukan rapor dan satu kelas berisi siswa.
+
+**Nested loop**: untuk tiap rapor, tanyai semua siswa satu per satu.
+**Indexed nested loop**: untuk tiap rapor, lihat denah tempat duduk, lalu langsung ke mejanya.
+**Hash join**: suruh siswa berdiri menurut huruf awal namanya dulu, baru bagikan.
+**Merge join**: siswa berbaris menurut nomor absen, rapornya juga sudah urut, lalu dibagikan sambil berjalan.
+
+Kalau hanya ada tiga rapor, denah tempat duduk adalah cara tercepat. Kalau rapornya seribu, berbaris dulu jelas lebih baik.`,
+  latihan: [
+    `Tulis kueri ini dalam aljabar relasional, lalu dorong penyaringannya ke bawah: SELECT p.nama FROM pelanggan p JOIN pesanan o ON o.pelanggan_id = p.id WHERE o.total > 100000 AND p.kota = 'Kota A'.`,
+    'Tabel R 2.000 baris dalam 40 blok, tabel S 10.000 baris dalam 200 blok. Hitung biaya nested loop, block nested loop, dan hash join di memori, dengan R sebagai tabel luar.',
+    'Sebuah berkas 1.000 blok diurutkan dengan memori 11 blok. Berapa potongan awalnya, dan berapa putaran penggabungannya?',
+    'Buat merge join yang benar walaupun kunci di kedua sisi berulang. Cocokkan hasilnya dengan nested loop.',
+    'Untuk tiap keadaan, pilih algoritma join: (a) 5 baris dengan tabel besar yang berindeks, (b) dua tabel besar tanpa indeks, (c) dua tabel yang sudah urut menurut kolom join, (d) syaratnya a.nilai BETWEEN b.bawah AND b.atas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiap syarat hanya menyangkut satu tabel. Taruh σ-nya tepat di tabel itu.',
+      jawab: `**Awal**: π nama ( σ total > 100000 ∧ kota = 'Kota A' ( pelanggan ⋈ pesanan ) )
+
+**Setelah didorong**: π nama ( σ kota = 'Kota A' (pelanggan) ⋈ σ total > 100000 (pesanan) )
+
+Bisa dilanjutkan dengan membuang kolom lebih awal. Dari pelanggan cukup \`id\` dan \`nama\`, dari pesanan cukup \`pelanggan_id\`. Kolom penghubungnya jangan ikut dibuang.`
+    },
+    {
+      petunjuk: 'Di rumus nested loop yang dikalikan adalah jumlah baris R, di block nested loop jumlah bloknya.',
+      jawab: `- **Nested loop**: 40 + 2.000 × 200 = **400.040** blok
+- **Block nested loop**: 40 + 40 × 200 = **8.040** blok
+- **Hash join di memori**: 40 + 200 = **240** blok
+
+Kalau S yang menjadi tabel luar, block nested loop menjadi 200 + 200 × 40 = 8.200. Selisihnya kecil, tetapi tabel yang bloknya lebih sedikit memang sebaiknya di luar.`
+    },
+    {
+      petunjuk: 'Potongan awal sebesar memori. Saat menggabung, satu blok dipakai untuk keluaran.',
+      jawab: `Potongan awal: ⌈1.000 / 11⌉ = **91**, yang terakhir hanya 10 blok.
+
+Tiap putaran menggabungkan 11 − 1 = 10 potongan:
+
+- Putaran 1: 91 menjadi 10 potongan
+- Putaran 2: 10 menjadi 1
+
+Jadi **2 putaran**, cocok dengan ⌈log₁₀ 91⌉ = 2.`
+    },
+    {
+      petunjuk: 'Saat kuncinya sama, kumpulkan dulu seluruh kelompok di sisi kanan, lalu pasangkan dengan setiap baris di sisi kiri.',
+      bahasa: 'python',
+      kode: `import random
+
+def merge_join(a, b):
+    a, b = sorted(a), sorted(b)
+    i = j = 0
+    hasil = []
+    while i < len(a) and j < len(b):
+        if a[i][0] < b[j][0]: i += 1
+        elif a[i][0] > b[j][0]: j += 1
+        else:
+            k, akhir = a[i][0], j
+            while akhir < len(b) and b[akhir][0] == k:
+                akhir += 1
+            while i < len(a) and a[i][0] == k:
+                hasil += [(k, a[i][1], w) for _, w in b[j:akhir]]
+                i += 1
+            j = akhir
+    return hasil
+
+acak = random.Random(4)
+for _ in range(500):
+    a = [(acak.randrange(6), x) for x in range(acak.randrange(12))]
+    b = [(acak.randrange(6), y) for y in range(acak.randrange(12))]
+    acuan = [(k, v, w) for k, v in a for m, w in b if k == m]
+    assert sorted(merge_join(a, b)) == sorted(acuan)
+print("500 pasangan data acak: sama dengan nested loop")
+print(merge_join([(1, "x"), (1, "y")], [(1, "P"), (1, "Q")]))`,
+      keluaran: `500 pasangan data acak: sama dengan nested loop
+[(1, 'x', 'P'), (1, 'x', 'Q'), (1, 'y', 'P'), (1, 'y', 'Q')]`,
+      catatan: 'Versi di contoh kode hanya memajukan sisi kanan, jadi baris kiri kedua yang kuncinya sama akan kehilangan pasangannya.'
+    },
+    {
+      petunjuk: 'Periksa tiga hal: jenis syaratnya, ada tidaknya indeks, dan apakah sudah terurut.',
+      jawab: `- **(a)** Indexed nested loop. Lima kali pencarian indeks jauh lebih murah daripada membaca tabel besar.
+- **(b)** Hash join. Sisi yang lebih kecil dipakai untuk membuat hash-nya.
+- **(c)** Merge join. Biaya mengurutkannya sudah tidak ada.
+- **(d)** Nested loop, sebaiknya dalam bentuk block. Hash join tidak bisa, karena syaratnya bukan sama dengan. Indeks pada \`a.nilai\` bisa membantu kalau tabel b yang di luar.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'bd2-optimisasi',
+  judul: 'Optimisasi Kueri & Rencana Eksekusi',
+  kategori: 'basis-data-2',
+  tag: [
+    'optimisasi kueri',
+    'query optimizer',
+    'EXPLAIN',
+    'EXPLAIN ANALYZE',
+    'selektivitas',
+    'statistik',
+    'histogram',
+    'urutan join',
+    'biaya'
+  ],
+  ringkas: 'Cara basis data memperkirakan biaya tiap rencana, kenapa kadang salah tebak, dan cara memperbaikinya.',
+  fungsi: `**Membuat kueri yang lambat menjadi cepat dengan bukti, bukan tebakan.**
+
+Pengoptimal kueri membandingkan banyak rencana dan memilih yang **diperkirakan** termurah. Kata kuncinya diperkirakan. Kalau perkiraannya salah, pilihannya ikut salah.
+
+Terpakai di:
+
+- **Aplikasi yang mulai lambat** saat datanya bertambah
+- **Memutuskan indeks yang dibuat** — dan indeks yang sebaiknya dihapus
+- **Wawancara kerja backend** — "kueri ini lambat, apa yang kamu periksa?"
+- **Tugas akhir** — membandingkan kinerja sebelum dan sesudah, dengan angka`,
+  feynman: {
+    inti: `Aplikasi peta memilih rute sebelum kamu berangkat. Ia tidak mencoba semua jalan. Ia **memperkirakan** dari data: jalan ini biasanya macet, jalan itu panjang.
+
+Pengoptimal kueri bekerja sama persis. Datanya disebut **statistik**: tabel ini kira-kira 20.000 baris, kolom itu punya sekitar 1.000 nilai berbeda.
+
+Kalau datanya basi, rutenya jelek. Obatnya bukan memaki aplikasinya, melainkan memperbarui datanya, membangun jalan baru (indeks), atau memperjelas tujuanmu (menulis ulang kueri).
+
+\`EXPLAIN\` menunjukkan rute yang direncanakan. \`EXPLAIN ANALYZE\` benar-benar berangkat, lalu melaporkan waktu tempuhnya.`,
+    istilah: [
+      {
+        awam: 'perkiraan kemacetan',
+        teknis: 'statistik'
+      },
+      {
+        awam: 'rute yang direncanakan',
+        teknis: 'rencana eksekusi'
+      },
+      {
+        awam: 'seberapa banyak yang lolos saringan',
+        teknis: 'selektivitas'
+      },
+      {
+        awam: 'rincian sebaran nilai',
+        teknis: 'histogram'
+      },
+      {
+        awam: 'menyaring sebelum menggabung',
+        teknis: 'predicate pushdown'
+      }
+    ],
+    uji: [
+      'Apa bedanya rows di EXPLAIN dengan rows di EXPLAIN ANALYZE?',
+      'Kenapa menyaring lebih dulu hampir selalu lebih murah?',
+      'Kenapa pengoptimal tidak mencoba semua urutan join saja?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa menemukan bagian termahal dari sebuah rencana, membandingkan perkiraan dengan kenyataan, lalu memperbaikinya.',
+    alat: [
+      'MySQL 8.0.18 atau lebih baru'
+    ],
+    langkah: [
+      {
+        judul: 'Buat dua tabel',
+        isi: 'Isi 1.000 pelanggan dan 20.000 pesanan seperti di contoh kode.'
+      },
+      {
+        judul: 'Baca rencananya',
+        isi: 'Jalankan `EXPLAIN FORMAT=TREE`. Mulai dari baris yang paling menjorok.'
+      },
+      {
+        judul: 'Tambahkan indeks di kolom penghubung',
+        isi: 'Bandingkan rencana dan biayanya.'
+      },
+      {
+        judul: 'Bandingkan perkiraan dengan kenyataan',
+        isi: 'Jalankan `EXPLAIN ANALYZE`. Cari baris yang perkiraannya meleset jauh.'
+      },
+      {
+        judul: 'Perbaiki perkiraannya',
+        isi: 'Buat histogram untuk kolom yang sebarannya timpang dan tidak berindeks.'
+      },
+      {
+        judul: 'Catat sebelum dan sesudah',
+        isi: 'Simpan kedua rencananya. Tanpa pembanding, kamu tidak tahu perubahanmu menolong atau tidak.'
+      }
+    ],
+    cek: [
+      'Kamu bisa menunjuk operator termahal di sebuah rencana',
+      'Biaya perkiraannya turun setelah indeks dibuat',
+      'Kamu bisa menyebut dua penyebab perkiraan yang meleset'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Dua cara mengoptimalkan**
+
+| Cara | Dasarnya | Contoh |
+|---|---|---|
+| Berbasis aturan (heuristik) | hampir selalu menguntungkan | saring dulu, buang kolom yang tidak perlu |
+| Berbasis biaya | dihitung dari statistik | memilih indeks, algoritma join, dan urutannya |
+
+**Aturan kesetaraan yang sering dipakai**
+
+- Saringan gabungan bisa dipecah: σ a DAN b (R) = σ a (σ b (R)).
+- Saringan bisa turun melewati join, kalau syaratnya hanya menyangkut satu tabel.
+- Join boleh dibalik dan dikelompokkan ulang: (R ⋈ S) ⋈ T = R ⋈ (S ⋈ T).
+- Kolom yang tidak dipakai bisa dibuang lebih awal.
+
+Untuk OUTER JOIN, aturan ini tidak semuanya berlaku. Menukar kedua sisi LEFT JOIN mengubah hasilnya.
+
+**Memperkirakan jumlah baris.** V(A) adalah banyaknya nilai berbeda di kolom A, n jumlah baris.
+
+| Syarat | Perkiraan |
+|---|---|
+| A = nilai | n / V(A) |
+| A > nilai | n × (maks − nilai) / (maks − min) |
+| a DAN b | n × s_a × s_b |
+| a ATAU b | n × (1 − (1 − s_a)(1 − s_b)) |
+| R ⋈ S pada A | n_R × n_S / maks(V_R(A), V_S(A)) |
+
+s adalah selektivitas, yaitu bagian baris yang lolos.
+
+Rumus itu memakai dua anggapan yang sering tidak benar:
+
+- **Nilainya tersebar rata.** Kenyataannya, 99 persen pesanan bisa berstatus selesai.
+- **Kolomnya tidak berhubungan.** Kenyataannya, kota dan provinsi jelas berhubungan, sehingga perkiraan untuk "a DAN b" menjadi terlalu kecil.
+
+**Urutan join**
+
+Dengan n tabel, ada n! urutan kalau bentuknya hanya rantai ke kiri (*left-deep*). Untuk 5 tabel sudah 120, dan untuk 10 tabel lebih dari 3,6 juta. Pengoptimal klasik memakai **pemrograman dinamis**: simpan rencana termurah untuk tiap himpunan bagian, lalu bangun himpunan yang lebih besar darinya. Kalau tabelnya terlalu banyak, pencariannya dibatasi, dan hasilnya belum tentu yang terbaik.
+
+**Urutan memeriksa kueri lambat**
+
+1. Jalankan \`EXPLAIN ANALYZE\`, cari operator yang waktunya terbesar. Kalikan dengan \`loops\`.
+2. Bandingkan perkiraan dan kenyataan jumlah barisnya.
+3. Kalau perkiraannya meleset, perbarui statistik dengan \`ANALYZE TABLE\`, atau buat histogram.
+4. Kalau ada table scan dengan hasil sedikit, pertimbangkan indeks.
+5. Kalau kolom berindeks dibungkus fungsi, tulis ulang syaratnya.
+6. Petunjuk seperti \`FORCE INDEX\` adalah pilihan terakhir, karena tetap berlaku walaupun datanya sudah berubah.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `EXPLAIN ANALYZE
+SELECT p.nama, SUM(o.total)
+FROM pelanggan p JOIN pesanan o ON o.pelanggan_id = p.id
+WHERE p.kota = 'Kota A'
+GROUP BY p.id;
+
+-- -> Group aggregate: sum(o.total)  (rows=1000) (actual rows=250 loops=1)
+--     -> Nested loop inner join  (rows=1928) (actual rows=5000 loops=1)
+--         -> Filter: (p.kota = 'Kota A')  (rows=100) (actual rows=250 loops=1)
+--             -> Index scan on p using PRIMARY  (rows=1000) (actual rows=1000 loops=1)
+--         -> Index lookup on o using idx_pel  (rows=19.3) (actual rows=20 loops=250)`,
+      penjelasan: `Ini rencana sungguhan dari MySQL 8.4. Waktu dan biayanya kuhapus supaya jumlah barisnya mudah dibandingkan.
+
+Baris ketiga paling menarik. Perkiraannya 100 pelanggan di Kota A, kenyataannya **250**. MySQL tidak punya statistik untuk kolom kota, jadi ia memakai tebakan bawaan 10 persen. Kesalahan itu merambat ke atas: 1.928 menjadi 5.000.
+
+Perhatikan \`loops=250\` di baris terakhir. Angka barisnya adalah **rata-rata per putaran**, jadi totalnya 20 × 250 = 5.000. Waktu yang tampil juga per putaran.
+
+\`EXPLAIN ANALYZE\` benar-benar menjalankan kuerinya. Hati-hati pada kueri yang berat.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `-- indeks di kolom tanggal tidak bisa dipakai untuk melompat
+SELECT * FROM pesanan WHERE YEAR(tanggal) = 2026;
+
+-- bisa
+SELECT * FROM pesanan
+WHERE tanggal >= '2026-01-01' AND tanggal < '2027-01-01';`,
+      penjelasan: `Syarat yang bisa memakai indeks untuk melompat disebut *sargable*. Yang tersimpan urut di indeks adalah tanggalnya, bukan hasil \`YEAR(tanggal)\`.
+
+Batas atasnya ditulis \`< '2027-01-01'\`, bukan \`<= '2026-12-31'\`. Kalau kolomnya menyimpan jam, pesanan pada 31 Desember pukul 15.00 akan terlewat.`
+    }
+  ],
+  kode: {
+    sql: String.raw`SET SESSION cte_max_recursion_depth = 20000;
+CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20), kota VARCHAR(20));
+INSERT INTO pelanggan
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i+1 FROM n WHERE i < 1000)
+SELECT i, CONCAT('P', i), ELT(1 + i % 4, 'Kota A', 'Kota B', 'Kota C', 'Kota D') FROM n;
+CREATE TABLE pesanan (id INT PRIMARY KEY, pelanggan_id INT, status VARCHAR(10), total INT);
+INSERT INTO pesanan
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i+1 FROM n WHERE i < 20000)
+SELECT i, 1 + (i * 7919) % 1000, IF(i % 100 = 0, 'batal', 'selesai'), 1000 * (1 + i % 50) FROM n;
+ANALYZE TABLE pelanggan, pesanan;
+
+-- 1. JOIN tanpa indeks di pelanggan_id
+EXPLAIN FORMAT=TREE SELECT p.nama, o.total
+FROM pelanggan p JOIN pesanan o ON o.pelanggan_id = p.id WHERE p.kota = 'Kota A'\G
+
+-- 2. JOIN yang sama, setelah ada indeks
+CREATE INDEX idx_pel ON pesanan (pelanggan_id);
+EXPLAIN FORMAT=TREE SELECT p.nama, o.total
+FROM pelanggan p JOIN pesanan o ON o.pelanggan_id = p.id WHERE p.kota = 'Kota A'\G
+
+-- 3. Berapa pesanan yang batal? Sebenarnya 200
+EXPLAIN FORMAT=TREE SELECT * FROM pesanan WHERE status = 'batal'\G
+ANALYZE TABLE pesanan UPDATE HISTOGRAM ON status WITH 4 BUCKETS;
+EXPLAIN FORMAT=TREE SELECT * FROM pesanan WHERE status = 'batal'\G`
+  },
+  output: `+---------------+---------+----------+----------+
+| Table         | Op      | Msg_type | Msg_text |
++---------------+---------+----------+----------+
+| uji.pelanggan | analyze | status   | OK       |
+| uji.pesanan   | analyze | status   | OK       |
++---------------+---------+----------+----------+
+*************************** 1. row ***************************
+EXPLAIN: -> Nested loop inner join  (cost=8952 rows=1984)
+    -> Filter: (o.pelanggan_id is not null)  (cost=2008 rows=19840)
+        -> Table scan on o  (cost=2008 rows=19840)
+    -> Filter: (p.kota = 'Kota A')  (cost=0.25 rows=0.1)
+        -> Single-row index lookup on p using PRIMARY (id=o.pelanggan_id)  (cost=0.25 rows=1)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Nested loop inner join  (cost=795 rows=1984)
+    -> Filter: (p.kota = 'Kota A')  (cost=101 rows=100)
+        -> Table scan on p  (cost=101 rows=1000)
+    -> Index lookup on o using idx_pel (pelanggan_id=p.id)  (cost=4.98 rows=19.8)
+
+*************************** 1. row ***************************
+EXPLAIN: -> Filter: (pesanan.\`status\` = 'batal')  (cost=2008 rows=1984)
+    -> Table scan on pesanan  (cost=2008 rows=19840)
+
++-------------+-----------+----------+---------------------------------------------------+
+| Table       | Op        | Msg_type | Msg_text                                          |
++-------------+-----------+----------+---------------------------------------------------+
+| uji.pesanan | histogram | status   | Histogram statistics created for column 'status'. |
++-------------+-----------+----------+---------------------------------------------------+
+*************************** 1. row ***************************
+EXPLAIN: -> Filter: (pesanan.\`status\` = 'batal')  (cost=2008 rows=198)
+    -> Table scan on pesanan  (cost=2008 rows=19840)`,
+  proyek: [
+    {
+      nama: 'Tebakan 10 persen (percobaan untuk catatan ini)',
+      isi: `Dari 20.000 pesanan, tepat 200 berstatus batal. Sebelum ada statistik, MySQL memperkirakan **1.984**. Angka itu 10 persen dari perkiraan jumlah barisnya, yaitu tebakan bawaan untuk syarat "sama dengan". Setelah histogram dibuat, perkiraannya **198**.
+
+Rencananya sendiri tidak berubah, tetap table scan. Histogram memperbaiki **perkiraan**, bukan cara mengambil datanya. Manfaatnya terasa saat hasil saringan ini dipakai untuk memilih urutan join.
+
+Indeks memberi efek yang berbeda. Setelah \`pelanggan_id\` berindeks, biaya perkiraan JOIN turun dari 8.952 menjadi 795, dan urutannya berbalik: MySQL mulai dari pelanggan, bukan dari pesanan.
+
+Jumlah baris 19.840 di rencana juga bukan 20.000. InnoDB menaksirnya dari beberapa halaman contoh, jadi angka di laptopmu bisa sedikit berbeda.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menambah indeks sampai kuerinya cepat, tanpa melihat rencananya.',
+      kenapa: 'Indeks yang tidak dipilih tetap memperlambat setiap INSERT dan UPDATE.',
+      benar: 'Lihat EXPLAIN dulu, buat satu indeks, lalu periksa apakah benar dipakai.'
+    },
+    {
+      salah: 'Membaca angka cost sebagai waktu.',
+      kenapa: 'Biaya adalah satuan perkiraan, bukan milidetik. Biaya dari dua server yang berbeda juga tidak bisa dibandingkan.',
+      benar: 'Pakai cost untuk membandingkan rencana di server yang sama, dan EXPLAIN ANALYZE untuk waktu.'
+    },
+    {
+      salah: 'Mengukur kecepatan sekali saja.',
+      kenapa: 'Kueri kedua sering lebih cepat karena datanya sudah ada di memori, bukan karena perubahanmu.',
+      benar: 'Ulangi beberapa kali, lalu bandingkan nilai tengahnya.'
+    },
+    {
+      salah: 'Menguji di tabel berisi sepuluh baris.',
+      kenapa: 'Untuk tabel sekecil itu, membaca semuanya memang pilihan terbaik. Rencananya akan berbeda di data sungguhan.',
+      benar: 'Isi data uji mendekati ukuran dan sebaran yang sebenarnya.'
+    }
+  ],
+  analogi: `Panitia lomba memesan nasi kotak. Mereka memperkirakan 100 orang, yang datang 250. Memasaknya tidak salah, perkiraannya yang salah.
+
+Kesalahan itu merambat: piring kurang, kursi kurang, parkir penuh. Di rencana kueri juga begitu. Satu perkiraan yang meleset di bawah membuat semua keputusan di atasnya ikut meleset. Karena itu, saat memeriksa rencana, cari **kesalahan yang paling bawah** dulu.`,
+  latihan: [
+    `Tabel berisi 60.000 baris. Kolom jurusan punya 12 nilai berbeda, kolom angkatan 5 nilai. Perkirakan jumlah baris untuk jurusan = 'IF' DAN angkatan = 2024. Kapan perkiraan ini meleset?`,
+    'R berisi 10.000 baris dengan V(R.a) = 500, dan S berisi 2.000 baris dengan V(S.a) = 2.000. Perkirakan jumlah baris R ⋈ S pada a.',
+    'Berapa urutan join left-deep untuk 6 tabel? Kenapa pemrograman dinamis jauh lebih hemat?',
+    `Perbaiki tiga syarat ini supaya bisa memakai indeks: YEAR(tgl) = 2026, harga * 1.1 > 11000, dan LEFT(nama, 3) = 'Adi'.`,
+    'Buat kolom kota dan provinsi yang saling berhubungan, isi 1.000 baris, lalu tunjukkan dengan EXPLAIN bahwa perkiraan untuk keduanya sekaligus terlalu kecil.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi jumlah barisnya dengan banyaknya nilai berbeda, sekali untuk tiap kolom.',
+      jawab: `60.000 × 1/12 × 1/5 = **1.000 baris**.
+
+Perkiraan ini meleset kalau:
+
+- **Sebarannya tidak rata**: jurusan IF mungkin jauh lebih besar daripada jurusan lain.
+- **Kedua kolom berhubungan**: misalnya jurusan IF baru dibuka tahun 2023, sehingga angkatannya hanya sedikit.
+- **Statistiknya basi**: data angkatan baru sudah masuk, tetapi statistiknya belum diperbarui.`
+    },
+    {
+      petunjuk: 'Pembaginya adalah V yang lebih besar.',
+      jawab: `10.000 × 2.000 / maks(500, 2.000) = 20.000.000 / 2.000 = **10.000 baris**.
+
+Hasilnya masuk akal. Di S, setiap nilai a hanya muncul sekali (2.000 baris, 2.000 nilai), jadi a seperti kunci. Setiap baris R mendapat paling banyak satu pasangan.`
+    },
+    {
+      petunjuk: 'Hitung 6! dulu. Lalu tanyakan: apakah urutan di dalam himpunan yang sama perlu dihitung lagi?',
+      jawab: `6! = **720** urutan.
+
+Pemrograman dinamis menyimpan satu rencana terbaik untuk tiap himpunan tabel, dan hanya ada 2⁶ = 64 himpunan. Begitu cara termurah menggabungkan {A, B, C} diketahui, cara itu dipakai lagi untuk {A, B, C, D} dan {A, B, C, E}, tanpa menghitung ulang keenam urutan ABC.
+
+Untuk rantai ke kiri, pekerjaannya sekitar n × 2ⁿ⁻¹ = 192 langkah. Pada 10 tabel selisihnya makin jauh: 5.120 lawan 3.628.800.
+
+Pengoptimal sungguhan menyimpan sedikit lebih banyak, misalnya rencana yang hasilnya sudah terurut, karena bisa berguna di langkah berikutnya.`
+    },
+    {
+      petunjuk: 'Pindahkan semua hitungan ke sisi yang tidak memakai kolom.',
+      jawab: `- \`YEAR(tgl) = 2026\` menjadi \`tgl >= '2026-01-01' AND tgl < '2027-01-01'\`
+- \`harga * 1.1 > 11000\` menjadi \`harga > 10000\`
+- \`LEFT(nama, 3) = 'Adi'\` menjadi \`nama LIKE 'Adi%'\`
+
+Ketiganya baru bermanfaat kalau kolomnya memang berindeks, dan kalau yang lolos hanya sebagian kecil baris.`
+    },
+    {
+      petunjuk: `Buat 10 kota di 5 provinsi, dua kota per provinsi. Beri histogram untuk kedua kolom, lalu lihat kolom \`filtered\`.`,
+      bahasa: 'sql',
+      kode: `CREATE TABLE warga (id INT PRIMARY KEY, kota INT, provinsi INT);
+INSERT INTO warga
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i+1 FROM n WHERE i < 1000)
+SELECT i, i % 10, (i % 10) DIV 2 FROM n;
+ANALYZE TABLE warga UPDATE HISTOGRAM ON kota, provinsi WITH 10 BUCKETS;
+ANALYZE TABLE warga;
+SELECT COUNT(*) AS sebenarnya FROM warga WHERE kota = 4 AND provinsi = 2;
+EXPLAIN SELECT * FROM warga WHERE kota = 4 AND provinsi = 2\\G`,
+      keluaran: `+---------------+-----------+----------+-----------------------------------------------------+
+| Table         | Op        | Msg_type | Msg_text                                            |
++---------------+-----------+----------+-----------------------------------------------------+
+| latihan.warga | histogram | status   | Histogram statistics created for column 'kota'.     |
+| latihan.warga | histogram | status   | Histogram statistics created for column 'provinsi'. |
++---------------+-----------+----------+-----------------------------------------------------+
++---------------+---------+----------+----------+
+| Table         | Op      | Msg_type | Msg_text |
++---------------+---------+----------+----------+
+| latihan.warga | analyze | status   | OK       |
++---------------+---------+----------+----------+
++------------+
+| sebenarnya |
++------------+
+|        100 |
++------------+
+*************************** 1. row ***************************
+           id: 1
+  select_type: SIMPLE
+        table: warga
+   partitions: NULL
+         type: ALL
+possible_keys: NULL
+          key: NULL
+      key_len: NULL
+          ref: NULL
+         rows: 1000
+     filtered: 2.00
+        Extra: Using where`,
+      catatan: `\`rows\` 1.000 dikalikan \`filtered\` 2 persen menghasilkan perkiraan **20** baris. Kenyataannya **100**.
+
+MySQL mengalikan 1/10 dengan 1/5 karena menganggap keduanya tidak berhubungan. Padahal semua warga kota 4 pasti berada di provinsi 2, jadi syarat provinsinya tidak menyaring apa pun.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'bd2-objek-xml',
+  judul: 'Basis Data Objek, Objek-Relasional & XML',
+  kategori: 'basis-data-2',
+  tag: [
+    'OODBMS',
+    'ORDBMS',
+    'objek-relasional',
+    'OID',
+    'tipe bentukan',
+    'pewarisan',
+    'ORM',
+    'impedance mismatch',
+    'XML',
+    'XPath',
+    'DTD'
+  ],
+  ringkas: 'Menyimpan objek dan dokumen bersarang: tipe bentukan, pewarisan, XML, dan cara memetakannya ke tabel.',
+  fungsi: `**Tabel itu datar, sedangkan objek dan dokumen bersarang. Halaman ini tentang menjembatani keduanya.**
+
+Terpakai di:
+
+- **ORM seperti Eloquent atau Hibernate** — keduanya menerjemahkan objek ke tabel setiap kali kamu memanggil \`save()\`
+- **Merancang pewarisan** — admin, dosen, dan mahasiswa sama-sama pengguna, lalu tabelnya bagaimana?
+- **Pertukaran data** — dokumen Office, RSS, SVG, dan banyak layanan pemerintah serta perbankan memakai XML
+- **Ujian Basis Data II** — perbandingan RDBMS, OODBMS, dan ORDBMS sering ditanyakan`,
+  feynman: {
+    inti: `Kamu pindahan dan punya sebuah lemari berisi laci, dan di dalam laci ada kotak kecil.
+
+**Basis data relasional** meminta semuanya dibongkar. Lemari masuk daftar lemari, laci masuk daftar laci, kotak masuk daftar kotak, masing-masing diberi nomor supaya bisa dirakit lagi.
+
+**Basis data objek** menyimpan lemarinya utuh, lengkap dengan cara membukanya.
+
+**Objek-relasional** tetap memakai daftar, tetapi satu kolomnya boleh berisi laci.
+
+**XML** adalah surat jalan pindahannya: ditulis sebagai teks, bersarang, dan setiap barang diberi label, supaya perusahaan lain bisa membacanya.`,
+    istilah: [
+      {
+        awam: 'dibongkar lalu dirakit lagi',
+        teknis: 'pemetaan objek ke tabel (ORM)'
+      },
+      {
+        awam: 'bentuknya tidak cocok',
+        teknis: 'impedance mismatch'
+      },
+      {
+        awam: 'nomor tetap tiap barang',
+        teknis: 'OID (object identifier)'
+      },
+      {
+        awam: 'kolom yang berisi laci',
+        teknis: 'tipe bentukan (user-defined type)'
+      },
+      {
+        awam: 'surat jalan bersarang',
+        teknis: 'XML'
+      },
+      {
+        awam: 'alamat barang di surat jalan',
+        teknis: 'XPath'
+      },
+      {
+        awam: 'aturan bentuk surat jalan',
+        teknis: 'DTD atau XML Schema'
+      }
+    ],
+    uji: [
+      'Apa bedanya OID dengan kunci utama?',
+      'Kenapa sebagian besar aplikasi tetap memakai basis data relasional walaupun kodenya berorientasi objek?',
+      'Apa bedanya XML yang well-formed dengan yang valid?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa membaca XML dengan XPath, memindahkannya ke tabel, menyusunnya kembali, dan memilih cara menyimpan pewarisan.',
+    alat: [
+      'Python 3, sudah termasuk pembaca XML dan SQLite',
+      'MySQL 8, untuk ExtractValue'
+    ],
+    langkah: [
+      {
+        judul: 'Tulis XML kecil',
+        isi: 'Satu pesanan berisi dua barang. Pastikan setiap tag ditutup.'
+      },
+      {
+        judul: 'Ambil isinya dengan XPath',
+        isi: `Coba \`barang[@kode='K2']/nama\`.`
+      },
+      {
+        judul: 'Rancang tabelnya',
+        isi: 'Pesanan satu tabel, barang satu tabel. Barang membawa nomor pesanannya.'
+      },
+      {
+        judul: 'Pindahkan ke tabel',
+        isi: 'Satu elemen menjadi satu baris. Atribut dan anak sederhananya menjadi kolom.'
+      },
+      {
+        judul: 'Susun kembali',
+        isi: 'Baca kedua tabel, lalu bentuk XML-nya. Bandingkan dengan aslinya.'
+      },
+      {
+        judul: 'Rancang pewarisan',
+        isi: 'Pengguna, dosen, mahasiswa. Coba ketiga cara di tabel konsep.'
+      }
+    ],
+    cek: [
+      'XML hasil penyusunan ulang memuat data yang sama',
+      'XML yang tagnya tidak ditutup ditolak',
+      'Kamu bisa menyebut satu kelemahan dari tiap cara menyimpan pewarisan'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Tiga jenis basis data**
+
+| Hal | Relasional | Objek (OODBMS) | Objek-relasional (ORDBMS) |
+|---|---|---|---|
+| Satuan data | baris | objek | baris, kolomnya boleh objek |
+| Identitas | kunci utama | OID dari sistem | kunci utama, OID bisa ada |
+| Isi kolom | nilai tunggal | apa saja, bersarang | nilai tunggal, tipe bentukan, koleksi |
+| Hubungan | kunci tamu dan JOIN | penunjuk antarobjek | keduanya |
+| Pewarisan | tidak ada | ada | sebagian |
+| Bahasa | SQL | OQL atau bahasa pemrogramannya | SQL yang diperluas |
+| Contoh | MySQL | ObjectDB, db4o | Oracle, PostgreSQL |
+
+**OID dan kunci utama.** OID dibuat sistem, tidak bermakna, dan tidak berubah walaupun semua isi objeknya berubah. Dua objek yang isinya sama tetap dua objek yang berbeda. Kunci utama adalah **nilai** di dalam baris.
+
+**Fitur objek di SQL.** Standar SQL:1999 menambahkan tipe terstruktur, method, pewarisan tipe, dan rujukan (REF). Dukungannya berbeda-beda di tiap DBMS. Oracle punya \`CREATE TYPE ... AS OBJECT\`, \`VARRAY\`, dan *nested table*. PostgreSQL punya tipe komposit, array, dan pewarisan tabel. MySQL tidak punya tipe bentukan seperti itu, tetapi punya kolom JSON.
+
+**Impedance mismatch**
+
+| Di kode | Di tabel |
+|---|---|
+| pewarisan | tidak ada padanan langsung |
+| daftar di dalam objek | tabel terpisah |
+| rujukan satu arah | kunci tamu, bisa ditelusuri dari dua arah |
+| identitas = alamat di memori | identitas = nilai kunci |
+
+**Tiga cara menyimpan pewarisan**
+
+| Cara | Kelebihan | Kekurangan |
+|---|---|---|
+| Satu tabel untuk semua, ditambah kolom jenis | tanpa JOIN | banyak kolom NULL, sulit memberi NOT NULL |
+| Tabel induk dan tabel anak | rapi, constraint lengkap | perlu JOIN untuk satu objek |
+| Satu tabel per kelas anak | tanpa NULL, tanpa JOIN | mencari di semua jenis perlu UNION |
+
+**XML**
+
+- **Well-formed**: satu akar, setiap tag ditutup, bersarang dengan benar, nilai atribut berkutip.
+- **Valid**: well-formed **dan** sesuai dengan DTD atau XML Schema.
+- DTD hanya mengatur susunan. XML Schema (XSD) juga mengatur tipe data, misalnya harga harus bilangan.
+
+| Alat | Gunanya |
+|---|---|
+| XPath | menunjuk bagian dokumen |
+| XQuery | mengkueri dokumen, seperti SQL untuk XML |
+| XSLT | mengubah XML menjadi bentuk lain |
+
+**Menyimpan XML**
+
+- **Utuh** di satu kolom: mudah dikembalikan persis, sulit dicari isinya.
+- **Dipecah ke tabel** (*shredding*): mudah dikueri, tetapi urutan dan komentar bisa hilang.
+- **Tipe XML bawaan**: ada di Oracle, SQL Server, dan PostgreSQL. MySQL hanya punya fungsi untuk teks XML.
+
+**XML dan JSON.** JSON lebih ringkas dan menang di API web. XML masih kuat untuk dokumen bercampur teks, untuk pemeriksaan skema yang ketat, dan di standar industri yang sudah lama berjalan.`,
+  logicSyntax: [
+    {
+      bahasa: 'sql',
+      kode: `SET @x = '<menu><kopi kode="K1"><nama>Tubruk</nama><harga>8000</harga></kopi><kopi kode="K2"><nama>Susu</nama><harga>12000</harga></kopi></menu>';
+
+SELECT ExtractValue(@x, '/menu/kopi[@kode="K2"]/nama') AS nama,
+       ExtractValue(@x, 'count(/menu/kopi)')            AS jumlah,
+       ExtractValue(@x, '//nama')                       AS semua;`,
+      penjelasan: `\`/menu/kopi\` berjalan dari akar, seperti jalur folder. \`[@kode="K2"]\` menyaring menurut atribut, dan \`//nama\` mencari di kedalaman mana pun.
+
+Hasil kolom \`semua\` adalah **Tubruk Susu** dalam satu teks, dipisah spasi. Kalau salah satu nama mengandung spasi, kamu tidak bisa lagi membedakannya. Untuk mengambil banyak elemen, olah XML-nya di aplikasi.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `-- Oracle, ditulis menurut dokumentasinya dan tidak dijalankan di sini
+CREATE TYPE t_alamat AS OBJECT (
+  jalan VARCHAR2(50),
+  kota  VARCHAR2(30)
+);
+/
+CREATE TABLE pelanggan (
+  id     NUMBER PRIMARY KEY,
+  nama   VARCHAR2(50),
+  alamat t_alamat
+);
+
+INSERT INTO pelanggan VALUES (1, 'Rina', t_alamat('Jalan Mawar 1', 'Kota A'));
+SELECT p.nama, p.alamat.kota FROM pelanggan p;`,
+      penjelasan: `Kolom \`alamat\` berisi satu objek yang punya dua bagian. Nama tipenya sekaligus menjadi pembuatnya: \`t_alamat('...', '...')\`.
+
+Alias \`p\` di SELECT **wajib** di sini. Tanpa alias, Oracle tidak bisa membedakan \`alamat.kota\` dari penulisan tabel dan kolom.
+
+Untungnya, satu tipe alamat bisa dipakai di banyak tabel. Ruginya, kode ini tidak bisa dipindahkan ke MySQL.`
+    }
+  ],
+  kode: {
+    python: `import sqlite3
+import xml.etree.ElementTree as ET
+
+XML = """<pesanan nomor="101">
+  <pelanggan>Rina</pelanggan>
+  <barang kode="K1"><nama>Kopi Tubruk</nama><harga>8000</harga><jumlah>2</jumlah></barang>
+  <barang kode="K2"><nama>Kopi Susu</nama><harga>12000</harga><jumlah>1</jumlah></barang>
+</pesanan>"""
+
+akar = ET.fromstring(XML)
+print("XPath  :", akar.find("barang[@kode='K2']/nama").text)
+
+try:
+    ET.fromstring("<pesanan><barang></pesanan>")
+except ET.ParseError as e:
+    print("ditolak:", e)
+
+# XML -> tabel
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE pesanan (nomor INTEGER PRIMARY KEY, pelanggan TEXT NOT NULL);
+CREATE TABLE barang (nomor INTEGER REFERENCES pesanan, urutan INTEGER, kode TEXT,
+                     nama TEXT, harga INTEGER, jumlah INTEGER, PRIMARY KEY (nomor, urutan));
+""")
+nomor = int(akar.get("nomor"))
+db.execute("INSERT INTO pesanan VALUES (?, ?)", (nomor, akar.findtext("pelanggan")))
+for i, b in enumerate(akar.findall("barang"), 1):
+    db.execute("INSERT INTO barang VALUES (?, ?, ?, ?, ?, ?)",
+               (nomor, i, b.get("kode"), b.findtext("nama"), int(b.findtext("harga")), int(b.findtext("jumlah"))))
+print("SQL    : total", db.execute("SELECT SUM(harga * jumlah) FROM barang").fetchone()[0])
+
+# tabel -> XML
+def susun(nomor):
+    p = ET.Element("pesanan", nomor=str(nomor))
+    ET.SubElement(p, "pelanggan").text = db.execute(
+        "SELECT pelanggan FROM pesanan WHERE nomor = ?", (nomor,)).fetchone()[0]
+    for kode, nama, harga, jumlah in db.execute(
+            "SELECT kode, nama, harga, jumlah FROM barang WHERE nomor = ? ORDER BY urutan", (nomor,)):
+        b = ET.SubElement(p, "barang", kode=kode)
+        for tag, isi in (("nama", nama), ("harga", harga), ("jumlah", jumlah)):
+            ET.SubElement(b, tag).text = str(isi)
+    return ET.tostring(p, encoding="unicode")
+
+rapat = lambda s: "".join(baris.strip() for baris in s.splitlines())
+print("kembali: isi sama =", susun(nomor) == rapat(XML))
+
+# Karakter khusus harus diubah, dan pustakanya yang mengurus
+e = ET.Element("nama"); e.text = "Kopi & Teh <besar>"
+print("aman   :", ET.tostring(e, encoding="unicode"))
+
+# Pewarisan dalam satu tabel
+db.executescript("""
+CREATE TABLE pengguna (id INTEGER PRIMARY KEY, jenis TEXT NOT NULL, nama TEXT NOT NULL,
+  nim TEXT, keahlian TEXT,
+  CHECK ((jenis = 'mahasiswa' AND nim IS NOT NULL) OR (jenis = 'dosen' AND keahlian IS NOT NULL)));
+INSERT INTO pengguna VALUES (1, 'mahasiswa', 'Budi', 'X01', NULL), (2, 'dosen', 'Sari', NULL, 'Jaringan');
+""")
+try:
+    db.execute("INSERT INTO pengguna VALUES (3, 'mahasiswa', 'Tono', NULL, NULL)")
+except sqlite3.IntegrityError as g:
+    print("CHECK  :", g)`
+  },
+  output: `XPath  : Kopi Susu
+ditolak: mismatched tag: line 1, column 19
+SQL    : total 28000
+kembali: isi sama = True
+aman   : <nama>Kopi &amp; Teh &lt;besar&gt;</nama>
+CHECK  : CHECK constraint failed: (jenis = 'mahasiswa' AND nim IS NOT NULL) OR (jenis = 'dosen' AND keahlian IS NOT NULL)`,
+  proyek: [
+    {
+      nama: 'XML pulang pergi (percobaan untuk catatan ini)',
+      isi: `Aku memecah satu pesanan XML ke dua tabel SQLite, lalu menyusunnya kembali. Isinya sama, tetapi hanya setelah spasi dan barisnya dirapatkan dulu. Tabelnya memang tidak menyimpan jarak antarbaris.
+
+Satu hal yang mudah terlupa: kolom **urutan**. XML menjamin urutan elemen, tabel tidak. Tanpa kolom itu, barang bisa kembali dalam urutan yang berbeda, dan tidak ada galat yang memberi tahu.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Menyusun XML dengan menyambung teks.',
+      kenapa: 'Nama seperti "Kopi & Teh" membuat dokumennya rusak, dan isi dari pengguna bisa menyisipkan tag baru.',
+      benar: 'Pakai pustaka XML, karena ia mengubah karakter khususnya untukmu.'
+    },
+    {
+      salah: 'Membaca XML dari luar dengan pengaturan bawaan tanpa memeriksanya.',
+      kenapa: 'Sebagian pembaca XML mengizinkan entitas eksternal, sehingga berkas di server bisa ikut terbaca. Serangan ini bernama XXE.',
+      benar: 'Matikan DTD dan entitas eksternal. Di Python, pakai pustaka defusedxml untuk dokumen yang tidak dipercaya.'
+    },
+    {
+      salah: 'Mengira ORM membuat pengetahuan SQL tidak perlu.',
+      kenapa: 'ORM bisa menjalankan ratusan kueri untuk satu halaman tanpa kamu sadari.',
+      benar: 'Lihat SQL yang dihasilkan, dan muat relasinya sekaligus kalau dibutuhkan.'
+    },
+    {
+      salah: 'Menyimpan semua data sebagai XML atau JSON supaya fleksibel.',
+      kenapa: 'Kunci tamu, tipe data, dan indeks biasa tidak lagi menjaga isinya.',
+      benar: 'Pakai kolom biasa untuk data yang sering dicari, dan dokumen untuk bagian yang bentuknya benar-benar berubah-ubah.'
+    }
+  ],
+  analogi: `Memindahkan rumah boneka tiga lantai.
+
+**Relasional**: semua perabot dicabut, dicatat di daftar per jenis, lalu ditata ulang di tempat tujuan. Mudah menghitung berapa kursi di seluruh rumah.
+**Objek**: rumahnya diangkat utuh. Cepat dipasang, tetapi menghitung kursi berarti membuka setiap kamar.
+**XML**: rumahnya difoto dan diberi keterangan bersarang, "di lantai dua, di kamar kiri, ada satu kursi". Siapa pun bisa membangunnya lagi dari keterangan itu.`,
+  latihan: [
+    'Tulis XML untuk satu mahasiswa dengan dua mata kuliah. Kode mata kuliah menjadi atribut, nama dan nilainya menjadi elemen. Lalu tulis XPath untuk nilai mata kuliah berkode IF1.',
+    'Tulis DTD untuk XML nomor 1. Apa yang tidak bisa dijaga DTD tetapi bisa dijaga XML Schema?',
+    'Kendaraan punya anak Mobil (jumlah pintu) dan Truk (daya angkut). Tulis rancangan tabel untuk ketiga cara menyimpan pewarisan, lalu pilih satu.',
+    'Bandingkan OID dan kunci utama saat seorang pelanggan mengganti semua datanya.',
+    'Sebuah toko menyimpan rincian produk: baju punya ukuran dan warna, laptop punya RAM dan prosesor. Kolom biasa, tabel terpisah, atau JSON? Beri alasan.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Satu akar, dua elemen \`mk\`. Saringan atribut di XPath ditulis di dalam kurung siku.`,
+      bahasa: 'python',
+      kode: `import xml.etree.ElementTree as ET
+
+XML = """<mahasiswa nim="X01">
+  <nama>Rina</nama>
+  <mk kode="IF1"><nama>Basis Data</nama><nilai>85</nilai></mk>
+  <mk kode="IF2"><nama>Jaringan</nama><nilai>78</nilai></mk>
+</mahasiswa>"""
+akar = ET.fromstring(XML)
+print(akar.find("mk[@kode='IF1']/nilai").text)`,
+      keluaran: '85',
+      catatan: `XPath lengkapnya \`/mahasiswa/mk[@kode='IF1']/nilai\`. Pustaka Python mencari mulai dari elemen akar, jadi bagian \`/mahasiswa\` tidak ditulis.`
+    },
+    {
+      petunjuk: `\`+\` berarti minimal satu, \`#PCDATA\` berarti teks, dan atribut diatur dengan ATTLIST.`,
+      bahasa: 'python',
+      kode: `import xml.etree.ElementTree as ET
+
+XML = """<!DOCTYPE mahasiswa [
+  <!ELEMENT mahasiswa (nama, mk+)>
+  <!ATTLIST mahasiswa nim CDATA #REQUIRED>
+  <!ELEMENT mk (nama, nilai)>
+  <!ATTLIST mk kode CDATA #REQUIRED>
+  <!ELEMENT nama (#PCDATA)>
+  <!ELEMENT nilai (#PCDATA)>
+]>
+<mahasiswa nim="X01"><nama>Rina</nama>
+  <mk kode="IF1"><nama>Basis Data</nama><nilai>delapan</nilai></mk>
+</mahasiswa>"""
+print("terbaca:", ET.fromstring(XML).find("mk/nilai").text)`,
+      keluaran: 'terbaca: delapan',
+      catatan: `DTD tidak bisa menjaga **tipe data**. Nilai "delapan" tetap sah, karena bagi DTD semuanya teks. XML Schema bisa mensyaratkan bilangan 0 sampai 100.
+
+Catatan: pustaka bawaan Python hanya memeriksa penulisan DTD-nya, tidak mencocokkan isinya. Untuk itu perlu pustaka lain seperti \`lxml\`.`
+    },
+    {
+      petunjuk: 'Bayangkan mencari semua kendaraan, lalu bayangkan mewajibkan jumlah pintu untuk mobil.',
+      bahasa: 'sql',
+      kode: `-- 1. Satu tabel
+CREATE TABLE kendaraan1 (id INT PRIMARY KEY, jenis VARCHAR(5) NOT NULL, merek VARCHAR(20) NOT NULL,
+  pintu INT, daya_kg INT,
+  CHECK ((jenis = 'mobil' AND pintu IS NOT NULL AND daya_kg IS NULL)
+      OR (jenis = 'truk' AND daya_kg IS NOT NULL AND pintu IS NULL)));
+
+-- 2. Induk dan anak
+CREATE TABLE kendaraan2 (id INT PRIMARY KEY, merek VARCHAR(20) NOT NULL);
+CREATE TABLE mobil2 (id INT PRIMARY KEY, pintu INT NOT NULL, FOREIGN KEY (id) REFERENCES kendaraan2 (id));
+CREATE TABLE truk2 (id INT PRIMARY KEY, daya_kg INT NOT NULL, FOREIGN KEY (id) REFERENCES kendaraan2 (id));
+
+-- 3. Satu tabel per anak
+CREATE TABLE mobil3 (id INT PRIMARY KEY, merek VARCHAR(20) NOT NULL, pintu INT NOT NULL);
+CREATE TABLE truk3 (id INT PRIMARY KEY, merek VARCHAR(20) NOT NULL, daya_kg INT NOT NULL);
+
+INSERT INTO kendaraan1 VALUES (1, 'mobil', 'A', 4, NULL);
+INSERT INTO kendaraan1 VALUES (2, 'truk', 'B', NULL, NULL);`,
+      keluaran: `ERROR 3819 (HY000): Check constraint 'kendaraan1_chk_1' is violated.`,
+      catatan: `Baris terakhir sengaja salah: truk tanpa daya angkut, dan CHECK menolaknya.
+
+Untuk dua anak dengan satu kolom pembeda masing-masing, aku memilih **cara 1**. Kolom kosongnya sedikit, tidak perlu JOIN, dan CHECK menjaga aturannya. Kalau tiap anak punya belasan kolom sendiri, atau tabel lain perlu merujuk hanya ke truk, cara 2 lebih baik.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi pada kunci tamu di tabel lain?',
+      jawab: `**OID** tetap sama. Bagi sistem, ia masih objek yang sama dengan isi yang baru, jadi semua rujukan ke sana tetap benar.
+
+**Kunci utama** tergantung jenisnya:
+
+- Nomor buatan (\`id\`) tidak ikut berubah, jadi rujukannya aman. Ini mirip OID, tetapi nilainya terlihat dan bisa dipakai di kueri.
+- Kunci alami seperti email ikut berubah. Semua kunci tamu yang merujuknya harus ikut diperbarui, misalnya dengan \`ON UPDATE CASCADE\`.
+
+Itulah alasan nomor buatan sering dipilih sebagai kunci utama.`
+    },
+    {
+      petunjuk: 'Pisahkan kolom yang dimiliki semua produk dari yang hanya dimiliki satu jenis.',
+      jawab: `Kolom yang dimiliki semua produk, yaitu nama, harga, dan stok, menjadi **kolom biasa**. Untuk rinciannya:
+
+- **Jenisnya sedikit dan tetap**: tabel terpisah per jenis, misalnya \`baju\` dan \`laptop\`. Tipe data dan NOT NULL tetap terjaga.
+- **Jenisnya banyak dan sering bertambah**: satu kolom **JSON**. Tidak perlu mengubah tabel untuk setiap jenis baru, tetapi aplikasilah yang harus memeriksa isinya.
+- **Semua dijadikan kolom biasa**: hanya cocok kalau perbedaannya sedikit. Kalau tidak, tabelnya penuh NULL.
+
+Kalau satu rincian ternyata sering disaring, misalnya ukuran baju, pindahkan ke kolom biasa supaya bisa diberi indeks.`
+    }
+  ]
+});

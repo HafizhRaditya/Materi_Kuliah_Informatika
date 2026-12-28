@@ -5885,3 +5885,353 @@ SELECT stok FROM produk;`,
     }
   ]
 });
+
+TOPICS.push({
+  id: 'basdat-rancangan-fisik',
+  judul: 'Tiga Tingkat Abstraksi & Rancangan Fisik',
+  kategori: 'basis-data',
+  tag: [
+    'tiga tingkat abstraksi',
+    'ANSI SPARC',
+    'kemandirian data',
+    'model hierarkis',
+    'model jaringan',
+    'rancangan fisik',
+    'tipe data',
+    'primary key'
+  ],
+  ringkas: 'Kenapa cara menyimpan bisa diubah tanpa merusak aplikasi, model sebelum tabel, dan memilih tipe serta kunci yang hemat.',
+  fungsi: `**Merancang basis data sampai ke penyimpanannya, tanpa mengunci aplikasinya.**
+
+ERD dan normalisasi menjawab "data apa yang disimpan". Halaman ini menjawab dua pertanyaan sesudahnya: bagaimana ia disimpan, dan bagaimana supaya keputusan itu bisa diubah nanti.
+
+Terpakai di:
+
+- **Laporan perancangan basis data** — biasanya diminta tiga bagian: konseptual, logis, fisik
+- **Aplikasi yang sudah berjalan** — memecah tabel tanpa mengubah semua kuerinya
+- **Menghemat ruang** — pilihan kunci utama ikut tersalin ke setiap indeks
+- **Memahami NoSQL** — dokumen JSON bersarang mirip dengan model hierarkis dari tahun 1960-an`,
+  feynman: {
+    inti: `Bayangkan rumah makan.
+
+**Tamu** hanya melihat menu. Tamu vegetarian mendapat menu yang berbeda. Itu **tingkat luar**.
+
+**Kepala dapur** punya daftar lengkap semua bahan dan resep. Itu **tingkat konseptual**.
+
+**Gudang** mengatur bahan di rak mana dan kulkas mana. Itu **tingkat dalam**.
+
+Kalau gudang memindahkan beras ke rak lain, menu tidak perlu dicetak ulang. Itulah **kemandirian data**: satu tingkat berubah, tingkat di atasnya tidak ikut berubah.`,
+    istilah: [
+      {
+        awam: 'menu untuk tamu',
+        teknis: 'tingkat eksternal (view)'
+      },
+      {
+        awam: 'daftar lengkap kepala dapur',
+        teknis: 'tingkat konseptual (tabel dan relasi)'
+      },
+      {
+        awam: 'susunan rak gudang',
+        teknis: 'tingkat internal (indeks, berkas, blok)'
+      },
+      {
+        awam: 'rak dipindah, menu tetap',
+        teknis: 'kemandirian data fisik'
+      },
+      {
+        awam: 'resep dipecah, menu tetap',
+        teknis: 'kemandirian data logis'
+      }
+    ],
+    uji: [
+      'Menambah indeks menyentuh tingkat yang mana?',
+      'Mana yang lebih sulit dicapai: kemandirian fisik atau logis? Kenapa?',
+      'Apa kesulitan model hierarkis kalau satu barang dipasok dua pemasok?'
+    ]
+  },
+  praktik: {
+    tujuan: 'Kamu bisa memecah sebuah tabel tanpa mengubah kueri aplikasinya, dan bisa memperkirakan ukuran tabel sebelum membuatnya.',
+    alat: [
+      'MySQL 8 (Laragon atau XAMPP)'
+    ],
+    langkah: [
+      {
+        judul: 'Buat tabel dan view untuk aplikasi',
+        isi: 'Aplikasi hanya boleh membaca view-nya.'
+      },
+      {
+        judul: 'Ubah tingkat dalam',
+        isi: 'Tambahkan indeks. Jalankan kueri aplikasi lagi, hasilnya harus sama.'
+      },
+      {
+        judul: 'Ubah tingkat konseptual',
+        isi: 'Pindahkan alamat ke tabel sendiri, lalu hapus kolom lamanya.'
+      },
+      {
+        judul: 'Sesuaikan view-nya',
+        isi: '`CREATE OR REPLACE VIEW` dengan JOIN. Kueri aplikasinya tidak disentuh.'
+      },
+      {
+        judul: 'Perkirakan ukuran tabel',
+        isi: 'Jumlahkan byte tiap kolom, kalikan jumlah baris, lalu tambahkan ruang untuk indeks.'
+      },
+      {
+        judul: 'Bandingkan dua kunci utama',
+        isi: 'Isi 20.000 baris dengan kunci INT dan kunci teks 36 huruf. Bandingkan jumlah halamannya.'
+      }
+    ],
+    cek: [
+      'Kueri aplikasi menghasilkan data yang sama di ketiga tahap',
+      'Kamu bisa menunjukkan bagian mana yang berubah di tiap tahap',
+      'Kamu bisa menjelaskan kenapa indeks sekunder ikut membesar saat kunci utamanya panjang'
+    ]
+  },
+  judulLogicSyntax: 'Bedah Perintah — kenapa begitu',
+  konsep: `**Arsitektur tiga tingkat (ANSI/SPARC)**
+
+| Tingkat | Isinya | Wujudnya di MySQL |
+|---|---|---|
+| Eksternal | yang dilihat tiap kelompok pemakai | view, hak akses |
+| Konseptual | seluruh data dan hubungannya | tabel, kunci, constraint |
+| Internal | cara menyimpannya | indeks, mesin penyimpanan, berkas |
+
+- **Kemandirian fisik**: tingkat dalam berubah, tabel dan aplikasi tetap. Ini hampir selalu didapat dengan gratis.
+- **Kemandirian logis**: tabel berubah, aplikasi tetap. Ini perlu usaha, dan tidak selalu bisa. View hasil JOIN, misalnya, punya batasan untuk INSERT dan DELETE.
+
+**Tiga tahap perancangan**
+
+| Tahap | Hasilnya | Tergantung DBMS? |
+|---|---|---|
+| Konseptual | ERD | tidak |
+| Logis | skema tabel yang sudah normal | jenis modelnya saja |
+| Fisik | tipe data, indeks, partisi, perkiraan ukuran | ya |
+
+**Model sebelum relasional**
+
+| Model | Bentuk | Contoh | Kesulitannya |
+|---|---|---|---|
+| Hierarkis | pohon, satu anak satu induk | IBM IMS | hubungan banyak ke banyak harus digandakan atau disiasati dengan penunjuk |
+| Jaringan | graf, satu anak boleh banyak induk | standar CODASYL, IDMS | program harus menelusuri penunjuk satu per satu |
+| Relasional | tabel, dihubungkan lewat nilai | MySQL, Oracle | perlu JOIN, tetapi cukup menyebut **apa** yang dicari |
+
+Perbedaan terpentingnya bukan bentuknya, melainkan cara bertanya. Di dua model lama, program menentukan **jalan** menuju data. Kalau jalannya berubah, programnya rusak. Di model relasional, kamu menyebut hasil yang diinginkan, dan DBMS mencari jalannya.
+
+**Daftar periksa rancangan fisik**
+
+- **Tipe data**: pilih yang terkecil yang masih cukup. INT 4 byte, BIGINT 8 byte, DATE 3 byte. Uang memakai DECIMAL, bukan FLOAT.
+- **Kunci utama**: pendek dan tidak pernah berubah. Di InnoDB, kunci utama ikut tersimpan di **setiap** indeks sekunder.
+- **Indeks**: mulai dari kueri yang paling sering dan paling lambat.
+- **Partisi**: memecah tabel yang sangat besar, misalnya per tahun. Baru berguna kalau kuerinya menyaring kolom partisi itu.
+- **Denormalisasi**: menyimpan data ganda demi kecepatan membaca. Lakukan terakhir, setelah diukur, dan catat siapa yang menjaga keduanya tetap sama.`,
+  logicSyntax: [
+    {
+      bahasa: 'python',
+      kode: `# Hierarkis: tiap barang tinggal DI DALAM satu pemasok
+pohon = {
+    "Pemasok A": [{"barang": "Gula", "harga": 14000}],
+    "Pemasok B": [{"barang": "Gula", "harga": 14000},
+                  {"barang": "Kopi", "harga": 90000}],
+}
+pohon["Pemasok A"][0]["harga"] = 15000
+print("hierarkis :", {p: b[0]["harga"] for p, b in pohon.items()})
+
+# Jaringan: barang berdiri sendiri, pemasok menunjuk ke sana
+gula, kopi = {"barang": "Gula", "harga": 14000}, {"barang": "Kopi", "harga": 90000}
+graf = {"Pemasok A": [gula], "Pemasok B": [gula, kopi]}
+graf["Pemasok A"][0]["harga"] = 15000
+print("jaringan  :", {p: b[0]["harga"] for p, b in graf.items()})`,
+      penjelasan: `Di model hierarkis, gula tersimpan **dua kali** karena punya dua pemasok. Mengubah satu salinan membuat harganya tidak lagi sama.
+
+Di model jaringan, kedua pemasok menunjuk ke gula yang sama, jadi satu perubahan terlihat dari keduanya. Harganya: program harus tahu cara berjalan lewat penunjuk itu.
+
+Dokumen JSON yang bersarang punya sifat yang sama dengan pohon di atas. Kalau satu data dimiliki banyak induk, pisahkan dan simpan kodenya saja.`
+    },
+    {
+      bahasa: 'sql',
+      kode: `CREATE OR REPLACE VIEW kontak AS
+SELECT p.id, p.nama, a.kota
+FROM pelanggan p
+JOIN alamat a ON a.pelanggan_id = p.id;`,
+      penjelasan: `View adalah titik tukarnya. Aplikasi membaca \`kontak\`, dan tidak tahu datanya sekarang berasal dari dua tabel.
+
+\`CREATE OR REPLACE\` mengganti isinya tanpa menghapus view-nya dulu, jadi tidak ada saat ketika view itu tidak ada.
+
+Perhatikan JOIN-nya. Pelanggan yang belum punya alamat akan **hilang** dari hasil. Kalau dulu barisnya tetap tampil dengan kota kosong, pakai LEFT JOIN supaya janjinya tidak berubah.`
+    }
+  ],
+  kode: {
+    sql: `CREATE TABLE pelanggan (id INT PRIMARY KEY, nama VARCHAR(20), kota VARCHAR(20));
+INSERT INTO pelanggan VALUES (1,'Rina','Kota A'),(2,'Budi','Kota B'),(3,'Sari','Kota A');
+CREATE VIEW kontak AS SELECT id, nama, kota FROM pelanggan;
+
+SELECT 'awal' AS tahap, nama, kota FROM kontak WHERE kota = 'Kota A' ORDER BY id;
+
+-- 1. Tingkat internal berubah
+CREATE INDEX idx_kota ON pelanggan (kota);
+SELECT 'setelah indeks' AS tahap, nama, kota FROM kontak WHERE kota = 'Kota A' ORDER BY id;
+
+-- 2. Tingkat konseptual berubah: alamat dipindah ke tabel sendiri
+CREATE TABLE alamat (pelanggan_id INT PRIMARY KEY, kota VARCHAR(20),
+                     FOREIGN KEY (pelanggan_id) REFERENCES pelanggan (id));
+INSERT INTO alamat SELECT id, kota FROM pelanggan;
+CREATE OR REPLACE VIEW kontak AS
+  SELECT p.id, p.nama, a.kota FROM pelanggan p JOIN alamat a ON a.pelanggan_id = p.id;
+ALTER TABLE pelanggan DROP COLUMN kota;
+SELECT 'setelah dipecah' AS tahap, nama, kota FROM kontak WHERE kota = 'Kota A' ORDER BY id;
+
+-- 3. Rancangan fisik: kunci INT atau kunci teks 36 huruf?
+SET SESSION cte_max_recursion_depth = 20000;
+CREATE TABLE kunci_int  (id INT PRIMARY KEY, kota INT, tgl DATE, INDEX (kota), INDEX (tgl));
+CREATE TABLE kunci_teks (id CHAR(36) CHARACTER SET ascii PRIMARY KEY, kota INT, tgl DATE, INDEX (kota), INDEX (tgl));
+INSERT INTO kunci_int
+WITH RECURSIVE n AS (SELECT 1 AS i UNION ALL SELECT i+1 FROM n WHERE i < 20000)
+SELECT i, i % 100, DATE '2026-01-01' + INTERVAL i % 365 DAY FROM n;
+INSERT INTO kunci_teks SELECT CONCAT(MD5(id), '-abc'), kota, tgl FROM kunci_int;
+ANALYZE TABLE kunci_int, kunci_teks;
+SELECT table_name AS tabel, index_name AS indeks, stat_value AS halaman_daun
+FROM mysql.innodb_index_stats
+WHERE database_name = DATABASE() AND table_name LIKE 'kunci%' AND stat_name = 'n_leaf_pages'
+ORDER BY indeks, tabel;`
+  },
+  output: `+-------+------+--------+
+| tahap | nama | kota   |
++-------+------+--------+
+| awal  | Rina | Kota A |
+| awal  | Sari | Kota A |
++-------+------+--------+
++----------------+------+--------+
+| tahap          | nama | kota   |
++----------------+------+--------+
+| setelah indeks | Rina | Kota A |
+| setelah indeks | Sari | Kota A |
++----------------+------+--------+
++-----------------+------+--------+
+| tahap           | nama | kota   |
++-----------------+------+--------+
+| setelah dipecah | Rina | Kota A |
+| setelah dipecah | Sari | Kota A |
++-----------------+------+--------+
++----------------+---------+----------+----------+
+| Table          | Op      | Msg_type | Msg_text |
++----------------+---------+----------+----------+
+| uji.kunci_int  | analyze | status   | OK       |
+| uji.kunci_teks | analyze | status   | OK       |
++----------------+---------+----------+----------+
++------------+---------+--------------+
+| tabel      | indeks  | halaman_daun |
++------------+---------+--------------+
+| kunci_int  | PRIMARY |           41 |
+| kunci_teks | PRIMARY |          123 |
+| kunci_int  | kota    |           32 |
+| kunci_teks | kota    |           82 |
+| kunci_int  | tgl     |           25 |
+| kunci_teks | tgl     |           69 |
++------------+---------+--------------+`,
+  proyek: [
+    {
+      nama: 'Kunci yang ikut ke mana-mana (percobaan untuk catatan ini)',
+      isi: `Aku mengisi dua tabel dengan 20.000 baris yang sama. Satu berkunci INT, satu berkunci teks 36 huruf seperti UUID.
+
+- Data utamanya: **41** halaman daun lawan **123**. Ini masih wajar, karena barisnya memang lebih panjang.
+- Indeks pada kolom kota: **32** lawan **82**. Kolom kotanya INT di kedua tabel, jadi yang membesar bukan kotanya.
+
+Penyebabnya: di InnoDB, setiap isi indeks sekunder membawa kunci utama sebagai penunjuk barisnya. Kunci 36 huruf itu tersalin ke semua indeks. Sebagian halamannya juga tidak terisi penuh, karena kunci teksnya masuk dalam urutan acak.`
+    }
+  ],
+  kesalahanUmum: [
+    {
+      salah: 'Memilih FLOAT untuk uang.',
+      kenapa: 'FLOAT menyimpan pendekatan biner. Penjumlahan banyak transaksi bisa meleset beberapa rupiah atau sen.',
+      benar: 'Pakai DECIMAL, atau simpan bilangan bulat dalam satuan terkecil.'
+    },
+    {
+      salah: 'Memberi VARCHAR(255) untuk semua kolom teks.',
+      kenapa: 'Batasnya menjadi tidak berarti: nomor telepon 200 huruf ikut diterima. Saat mengurutkan, sebagian mesin juga menyiapkan memori menurut panjang maksimumnya.',
+      benar: 'Tentukan panjang dari datanya, lalu tambah sedikit kelonggaran.'
+    },
+    {
+      salah: 'Mengira view selalu bisa dipakai untuk menyimpan data.',
+      kenapa: 'View yang memakai GROUP BY, DISTINCT, atau fungsi agregat tidak bisa diubah. View hasil JOIN punya batasan sendiri.',
+      benar: 'Periksa dulu, atau sediakan prosedur khusus untuk menulisnya.'
+    },
+    {
+      salah: 'Melakukan denormalisasi sejak awal supaya cepat.',
+      kenapa: 'Data ganda harus dijaga tetap sama selamanya, padahal belum tentu JOIN-nya yang lambat.',
+      benar: 'Normalkan dulu, beri indeks, ukur, baru pertimbangkan data ganda.'
+    }
+  ],
+  analogi: `Membangun gedung. **Rancangan konseptual** adalah sketsa ruangan: ada kelas, ada kantor. **Rancangan logis** adalah denahnya: ukuran dan pintunya jelas. **Rancangan fisik** adalah pilihan bahannya: beton apa, kabel sebesar apa, pipa lewat mana.
+
+Penghuni gedung memakai ruangannya, bukan pipanya. Selama keran tetap mengeluarkan air, jalur pipanya boleh diganti.`,
+  latihan: [
+    'Sebut tingkat abstraksi yang berubah: menambah indeks, membuat view untuk kasir, memindahkan basis data ke SSD, menambah kolom email.',
+    'Tabel nilai berisi nim CHAR(10), kode_mk CHAR(6), nilai DECIMAL(5,2), dan tanggal DATE. Perkirakan ukuran datanya untuk 2 juta baris. DECIMAL(5,2) memakai 3 byte.',
+    'Gambarkan data mahasiswa, mata kuliah, dan KRS dalam model hierarkis, jaringan, dan relasional. Di mana data harus digandakan?',
+    'Tabel produk punya kolom harga dan stok. Pindahkan stok ke tabel gudang tanpa mengubah kueri SELECT nama, harga, stok FROM v_produk.',
+    'Pilih tipe datanya dan beri alasan: nomor telepon, harga, jenis kelamin, waktu pesanan, isi komentar.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanyakan siapa yang melihat perubahannya: pemakai tertentu, perancang tabel, atau hanya mesinnya.',
+      jawab: `- **Menambah indeks**: internal.
+- **Membuat view untuk kasir**: eksternal.
+- **Memindahkan ke SSD**: internal, malah hanya tempat penyimpanannya.
+- **Menambah kolom email**: konseptual. Aplikasi yang memakai view atau menyebut nama kolomnya tidak terganggu. Kueri \`SELECT *\` bisa terganggu.`
+    },
+    {
+      petunjuk: 'DATE memakai 3 byte. Jumlahkan dulu satu barisnya.',
+      jawab: `Satu baris: 10 + 6 + 3 + 3 = **22 byte**. Untuk 2 juta baris: 44.000.000 byte, atau sekitar **44 MB**.
+
+Itu hanya datanya, dengan anggapan nim dan kode_mk berisi huruf dan angka biasa. Ukuran sebenarnya lebih besar, karena InnoDB menambah keterangan di setiap baris, halamannya tidak terisi penuh, dan indeks punya ruang sendiri. Untuk baris sependek ini, tambahannya bisa menyamai datanya. Jadi siapkan minimal dua kalinya, lalu ukur setelah terisi.`
+    },
+    {
+      petunjuk: 'Mahasiswa dan mata kuliah berhubungan banyak ke banyak. Di model mana satu anak hanya boleh punya satu induk?',
+      jawab: `- **Hierarkis**: mahasiswa menjadi induk, KRS anaknya, dan data mata kuliah ditulis di dalam KRS. Nama dan SKS mata kuliah **digandakan** untuk setiap mahasiswa yang mengambilnya.
+- **Jaringan**: KRS punya dua induk, mahasiswa dan mata kuliah. Tidak ada yang digandakan, tetapi program harus menelusuri penunjuknya.
+- **Relasional**: tiga tabel. KRS berisi \`nim\` dan \`kode_mk\` sebagai kunci tamu. Tidak ada yang digandakan kecuali kuncinya.`
+    },
+    {
+      petunjuk: 'Yang boleh berubah hanya isi view-nya. Jangan lupa produk yang belum punya baris di gudang.',
+      bahasa: 'sql',
+      kode: `CREATE TABLE produk (id INT PRIMARY KEY, nama VARCHAR(20), harga INT, stok INT NOT NULL);
+INSERT INTO produk VALUES (1,'Kopi',12000,5),(2,'Teh',8000,0);
+CREATE VIEW v_produk AS SELECT id, nama, harga, stok FROM produk;
+SELECT nama, harga, stok FROM v_produk ORDER BY nama;
+
+CREATE TABLE gudang (produk_id INT PRIMARY KEY, stok INT NOT NULL,
+                     FOREIGN KEY (produk_id) REFERENCES produk (id));
+INSERT INTO gudang SELECT id, stok FROM produk;
+CREATE OR REPLACE VIEW v_produk AS
+  SELECT p.id, p.nama, p.harga, COALESCE(g.stok, 0) AS stok
+  FROM produk p LEFT JOIN gudang g ON g.produk_id = p.id;
+ALTER TABLE produk DROP COLUMN stok;
+
+INSERT INTO produk VALUES (3,'Susu',10000);
+SELECT nama, harga, stok FROM v_produk ORDER BY nama;`,
+      keluaran: `+------+-------+------+
+| nama | harga | stok |
++------+-------+------+
+| Kopi | 12000 |    5 |
+| Teh  |  8000 |    0 |
++------+-------+------+
++------+-------+------+
+| nama | harga | stok |
++------+-------+------+
+| Kopi | 12000 |    5 |
+| Susu | 10000 |    0 |
+| Teh  |  8000 |    0 |
++------+-------+------+`,
+      catatan: `Kuerinya tidak berubah. \`LEFT JOIN\` dan \`COALESCE\` menjaga produk baru tetap tampil dengan stok 0. Dengan JOIN biasa, Susu akan hilang dari daftar.
+
+Untuk data sungguhan, cadangkan dulu dan lakukan saat aplikasi berhenti menulis. Stok yang berubah di antara INSERT dan DROP COLUMN akan hilang.`
+    },
+    {
+      petunjuk: 'Untuk tiap kolom, tanyakan: apakah nilainya akan dihitung?',
+      jawab: `- **Nomor telepon**: \`VARCHAR(20)\`. Ada nol di depan dan tanda tambah, dan tidak pernah dijumlahkan.
+- **Harga**: \`DECIMAL(12,2)\`, atau \`INT\` kalau selalu rupiah utuh. Bukan FLOAT.
+- **Jenis kelamin**: \`CHAR(1)\` dengan CHECK, atau tabel rujukan. Indeks di kolom ini jarang berguna.
+- **Waktu pesanan**: \`DATETIME\` atau \`TIMESTAMP\`. TIMESTAMP di MySQL disimpan dalam UTC dan rentangnya hanya sampai 2038.
+- **Isi komentar**: \`TEXT\`, atau \`VARCHAR(1000)\` kalau panjangnya memang dibatasi.`
+    }
+  ]
+});
