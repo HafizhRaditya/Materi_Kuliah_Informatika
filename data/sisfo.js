@@ -665,6 +665,97 @@ Sistemmu bekerja sempurna. **Kemacetannya tetap ada.**`,
     'Jelaskan perbedaan umpan balik negatif dan positif, lalu berikan satu contoh masing-masing dari sistem yang kamu pakai sehari-hari.',
     'Pecah sistem informasi perpustakaan menjadi subsistem, lalu nilai mutu pemecahanmu dengan menghitung berapa subsistem yang tersentuh untuk tiga jenis perubahan.',
     'Sebutkan enam komponen sistem informasi, dan jelaskan kenapa komponen manusia paling sering menjadi sebab kegagalan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kesembilannya: komponen, hubungan, batas, lingkungan, tujuan, masukan, proses, keluaran, umpan balik.',
+      jawab: `**Sistem** adalah sekumpulan elemen yang saling berinteraksi untuk mencapai tujuan tertentu.
+
+| Elemen | Di perpustakaan kampus |
+|---|---|
+| Komponen | buku, rak, petugas, anggota, aplikasi peminjaman |
+| Hubungan | petugas mencatat peminjaman, aplikasi mengubah status buku |
+| Batas | layanan peminjaman di gedung perpustakaan |
+| Lingkungan | penerbit, jadwal kuliah, anggaran kampus |
+| Tujuan | mahasiswa mendapat buku yang dibutuhkan |
+| Masukan | permintaan pinjam, buku baru, buku yang dikembalikan |
+| Proses | mencari, mencatat, menagih keterlambatan |
+| Keluaran | buku yang dipinjam, laporan buku terlaris |
+| Umpan balik | laporan buku yang sering habis menentukan pembelian berikutnya |
+
+Yang paling sering salah adalah **lingkungan**. Anggaran kampus memengaruhi perpustakaan, tetapi petugas tidak bisa mengendalikannya. Karena itu letaknya di luar batas.`
+    },
+    {
+      petunjuk: 'Apakah garis batas sistem bisa kamu lihat atau sentuh di dunia nyata?',
+      jawab: `Sistem bukan benda yang ditemukan. Ia adalah **cara memandang** yang kamu pilih supaya sesuatu yang rumit bisa dipahami. Bus kampus bisa dipandang sebagai satu sistem mesin, sebagai bagian dari sistem transportasi, atau sebagai bagian dari sistem anggaran. Ketiganya benar.
+
+**Akibatnya bagi analisis:**
+
+- **Batasnya harus disepakati dulu.** Dua orang yang menganalisis "sistem perpustakaan" bisa membahas dua hal yang berbeda tanpa menyadarinya.
+- **Mulai dari pertanyaannya.** Pandangan yang tepat bergantung pada apa yang ingin dijawab.
+- **Tidak ada model yang lengkap.** Yang ada hanya model yang berguna untuk satu keperluan, dan ada hal yang sengaja diabaikan.`
+    },
+    {
+      petunjuk: 'Ganti-ganti: masalahnya ada di mana kalau batasnya hanya loket? Kalau batasnya seluruh kampus?',
+      jawab: `**Masalah: antrean panjang di loket pembayaran saat awal semester.**
+
+| Batas | Penyebab yang terlihat | Penyelesaian |
+|---|---|---|
+| Hanya loketnya | petugasnya kurang | tambah satu loket |
+| Loket dan aplikasi pembayaran | mahasiswa datang karena pembayaran daringnya sering gagal | perbaiki pembayaran daring |
+| Seluruh kampus | tenggat semua fakultas jatuh di hari yang sama | bedakan tenggatnya per fakultas |
+
+Tidak satu pun yang salah. Tetapi kalau batasnya terlalu sempit, kampus membayar petugas tambahan setiap tahun untuk masalah yang sebenarnya berasal dari jadwal.
+
+Batas terluas juga punya harga: analisisnya lama, dan penyelesaiannya butuh persetujuan banyak pihak.`
+    },
+    {
+      petunjuk: 'Cari sifat yang hilang begitu bagian-bagiannya dipisahkan.',
+      jawab: `**Sifat emergent** adalah sifat yang muncul dari keseluruhan dan tidak dimiliki bagian mana pun sendirian.
+
+- **Lagu.** Satu nada tidak sedih dan tidak gembira. Suasananya muncul dari susunan dan jarak antar-nada.
+- **Kemacetan.** Tidak ada satu mobil pun yang "macet" sendirian. Gelombang kemacetan bahkan bergerak ke belakang, sementara setiap mobilnya bergerak ke depan.
+
+Contoh di perangkat lunak: **deadlock**. Setiap program benar kalau dijalankan sendiri. Kebuntuannya baru muncul saat beberapa program berjalan bersama. Karena itu menguji setiap bagian secara terpisah tidak cukup.`
+    },
+    {
+      petunjuk: 'Yang satu mengembalikan ke sasaran, yang lain mendorong makin jauh.',
+      jawab: `- **Umpan balik negatif** melawan penyimpangan, sehingga sistemnya stabil.
+- **Umpan balik positif** memperbesar penyimpangan, sehingga perubahannya makin cepat.
+
+**Contoh negatif: kecerahan layar otomatis.** Ruangan makin gelap, layar meredup. Ruangan makin terang, layar menerang. Kenyamanan mata tetap terjaga.
+
+**Contoh positif: video yang ramai.** Video yang banyak ditonton lebih sering direkomendasikan, sehingga makin banyak ditonton, lalu makin sering direkomendasikan.
+
+"Negatif" dan "positif" bukan berarti buruk dan baik. Umpan balik positif yang tidak punya batas justru bisa merusak, misalnya harga yang naik karena orang memborong, dan orang memborong karena harganya naik.`
+    },
+    {
+      petunjuk: 'Buat tabel: baris berisi perubahan, kolom berisi subsistem. Pecahan yang baik punya sedikit tanda per baris.',
+      jawab: `**Pecahannya:** Katalog (data buku), Keanggotaan (data anggota), Sirkulasi (pinjam dan kembali), Denda.
+
+| Perubahan | Katalog | Keanggotaan | Sirkulasi | Denda | Tersentuh |
+|---|---|---|---|---|---|
+| Denda per hari naik dan hari libur tidak dihitung | | | | x | 1 |
+| Buku diberi kolom "bahasa" | x | | | | 1 |
+| Dosen boleh meminjam lebih lama daripada mahasiswa | | | x | | 1 |
+
+Rata-ratanya **1 subsistem per perubahan**, jadi pecahannya baik.
+
+Bandingkan dengan pecahan menurut layar: "halaman mahasiswa", "halaman petugas", "halaman laporan". Aturan denda akan muncul di ketiganya, sehingga satu perubahan menyentuh **3 subsistem**.
+
+Pilih perubahan yang **mungkin benar-benar diminta**. Perubahan yang dikarang supaya nilainya bagus tidak menguji apa pun.`
+    },
+    {
+      petunjuk: 'Empat di antaranya bisa dibeli. Yang mana yang tidak?',
+      jawab: `Perangkat keras, perangkat lunak, data, prosedur, jaringan, dan **manusia**.
+
+**Kenapa manusia paling sering menjadi sebab kegagalan:**
+
+- **Jarang direncanakan.** Anggaran menyebutkan harga peladen sampai rupiah, tetapi pelatihan hanya ditulis "satu hari".
+- **Punya pilihan.** Peladen menjalankan apa yang diperintahkan. Orang bisa kembali ke buku catatannya kalau sistemnya merepotkan.
+- **Punya alasan untuk menolak.** Sistem baru bisa mengubah siapa yang memegang informasi, atau membuat orang takut pekerjaannya hilang.
+- **Ada di kedua ujungnya.** Kalau datanya dimasukkan asal-asalan, lima komponen lainnya bekerja sempurna untuk menghasilkan laporan yang salah.`
+    }
   ]
 });
 
@@ -1247,6 +1338,103 @@ Dan kamu **tetap ketinggalan kereta**, karena kamu tidak sempat menemukannya.`,
     'Beri satu contoh laporan yang akurat dan mahal tetapi bernilai nol, dan jelaskan kenapa.',
     'Jelaskan kenapa ringkas termasuk ciri kualitas informasi, dan bagaimana menambah isi bisa mengurangi informasi yang sampai.',
     'Tulis ulang pesan "Server 80% penuh" agar maksudnya tidak bisa ditafsirkan berlawanan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ambil satu angka dari kehidupan kampus, lalu naikkan satu tingkat demi satu tingkat.',
+      jawab: `| Tingkat | Arti | Contoh |
+|---|---|---|
+| Data | fakta mentah tanpa makna | 71 |
+| Informasi | data yang diberi konteks | Kehadiranmu di Basis Data 71%, batas ikut ujian 75% |
+| Pengetahuan | pola yang bisa dipakai bertindak | Mahasiswa yang kehadirannya di bawah 75% pada pekan ke-10 hampir selalu tidak sempat mengejarnya |
+| Kebijaksanaan | tahu kapan dan apakah pengetahuan itu layak dipakai | Lebih baik izin dari satu kegiatan organisasi pekan ini, karena mata kuliah ini prasyarat dua mata kuliah semester depan |
+
+Perhatikan apa yang ditambahkan di setiap langkah: **konteks**, lalu **pola**, lalu **pertimbangan nilai**. Komputer mudah mengerjakan yang pertama, bisa membantu yang kedua, dan menyerahkan yang ketiga kepadamu.`
+    },
+    {
+      petunjuk: 'Siapa yang akan bertindak berbeda setelah mengetahuinya?',
+      jawab: `Informasi adalah hubungan antara data dan **orang yang membutuhkannya**. Kalau tidak ada keputusan yang berubah, datanya tetap sekadar data bagi orang itu.
+
+**Contoh: "Ruang 204 dipakai rapat sampai pukul 15.00."**
+
+- Bagi mahasiswa yang kuliah di ruang itu pukul 14.00, ini **informasi**: ia harus mencari ruang lain.
+- Bagi mahasiswa yang hari itu tidak ke kampus, ini **data**: tidak ada yang berubah.
+
+Karena itu mengirim semua pemberitahuan ke semua orang tidak membuat mereka lebih tahu. Bagi sebagian besar penerimanya, isinya hanya data, dan lama-lama semuanya diabaikan.`
+    },
+    {
+      petunjuk: 'Bayangkan satu laporan, lalu tanyakan apa yang membuatnya tidak bisa dipakai.',
+      jawab: `| Ciri | Artinya |
+|---|---|
+| Akurat | bebas dari kesalahan |
+| Tepat waktu | tersedia ketika masih bisa dipakai |
+| Lengkap | memuat semua yang diperlukan |
+| Relevan | berhubungan dengan keputusan yang dihadapi |
+| Ringkas | yang penting tidak tenggelam |
+| Terjangkau | bisa didapat dengan usaha yang wajar |
+| Dapat diverifikasi | bisa diperiksa kebenarannya |
+| Aman | hanya sampai ke yang berhak |
+
+Kedelapannya saling tarik-menarik. **Lengkap** bertentangan dengan **ringkas**, dan **akurat** sering bertentangan dengan **tepat waktu**. Tidak ada laporan yang mendapat nilai penuh di semuanya. Yang ada hanya laporan yang cukup baik untuk satu keputusan.`
+    },
+    {
+      petunjuk: 'Kapan keputusannya diambil? Apa yang bisa dilakukan laporan yang datang sesudahnya?',
+      jawab: `**Pertentangannya:** makin lama kamu menunggu, makin banyak data yang masuk dan makin sedikit kesalahannya. Tetapi waktu yang sama itu mendekatkanmu ke batas keputusan.
+
+**Kenapa nilainya nol:** nilai informasi berasal dari **perubahan keputusan**. Sebelum batas waktunya, laporan 70% masih bisa menggeser keputusan ke arah yang lebih baik. Sesudahnya, tidak ada yang bisa digeser lagi. Tidak peduli laporannya 70% atau 100% akurat, pengaruhnya sama: tidak ada.
+
+Itu sebabnya nilainya tidak turun perlahan, melainkan **jatuh** tepat di batas waktu.
+
+Laporan yang terlambat masih bisa berguna untuk keputusan **lain** yang belum diambil, misalnya memperbaiki perkiraan bulan depan. Tetapi untuk keputusan yang sudah lewat, nilainya nol.`
+    },
+    {
+      petunjuk: 'Nilai bersih = manfaat dari perubahan keputusan dikurangi biaya mendapatkannya.',
+      jawab: `5.000.000 − 2.000.000 = **Rp3.000.000**.
+
+Laporannya layak dibuat.
+
+**Pastikan dulu angka 5 juta itu benar-benar akibat laporannya.** Kalau tanpa laporan pun keputusannya akan sama, manfaatnya nol dan nilai bersihnya menjadi **−Rp2.000.000**.
+
+Kalau laporan itu dibuat setiap bulan, hitung ulang setiap bulannya. Laporan pertama bisa menghemat 5 juta, sedangkan laporan keenam mungkin tidak mengubah apa-apa lagi.`
+    },
+    {
+      petunjuk: 'Carilah laporan yang dibaca semua orang, tetapi tidak pernah membuat siapa pun bertindak lain.',
+      jawab: `**Contoh:** sebuah organisasi mahasiswa membayar survei untuk mengetahui warna kaus kepanitiaan yang disukai 500 anggota. Hasilnya akurat: 46% memilih biru tua. Tetapi warna kausnya sudah ditentukan oleh sponsor sejak awal.
+
+**Kenapa nilainya nol:** apa pun hasilnya, kausnya tetap berwarna sponsor. Tidak ada keputusan yang bisa berubah. Karena surveinya memakan biaya, nilai bersihnya negatif.
+
+Akurasi menjawab "apakah angkanya benar?". Nilai menjawab "apakah angkanya mengubah sesuatu?". Keduanya tidak saling menggantikan.
+
+**Uji sebelum membuat laporan:** tulis dulu apa yang akan kamu lakukan kalau hasilnya A, dan apa kalau hasilnya B. Kalau jawabannya sama, laporannya tidak perlu dibuat.`
+    },
+    {
+      petunjuk: 'Perhatian pembaca itu terbatas. Apa yang terjadi pada temuan di halaman 17?',
+      jawab: `Yang penting bukan berapa banyak yang **ditulis**, melainkan berapa banyak yang **sampai**. Perhatian pembaca terbatas, dan setiap halaman tambahan memakai sebagian darinya.
+
+Hitungan sederhananya: temuan yang sampai = jumlah temuan × peluang dibaca.
+
+- Laporan 2 halaman dengan 3 temuan, hampir pasti dibaca: 3 × 100% = **3 temuan**
+- Laporan 40 halaman dengan 8 temuan, peluang dibaca sampai tuntas 15%: 8 × 15% = **1,2 temuan**
+
+Isinya lebih banyak, tetapi yang sampai lebih sedikit.
+
+**Jalan tengahnya:** satu halaman berisi temuan dan apa yang harus dilakukan, lalu rinciannya di lampiran bagi yang membutuhkannya.`
+    },
+    {
+      petunjuk: 'Sebutkan apa yang penuh, kapan habisnya, dan apa yang harus dilakukan, oleh siapa.',
+      jawab: `**Tulisan barunya:**
+
+"Ruang simpan peladen nilai sudah terpakai 80% dan bertambah 2% per hari. Dengan laju ini, penuh dalam 10 hari, sekitar 8 Januari. Mohon Tim Infrastruktur menambah 200 GB sebelum 5 Januari. Kalau penuh, dosen tidak bisa mengunggah nilai."
+
+**Yang ditambahkan:**
+
+- **Apa** yang penuh: ruang simpan, bukan memori atau jumlah pengguna.
+- **Lajunya**, karena 80% yang diam berbeda jauh dari 80% yang naik setiap hari. (100 − 80) / 2 = 10 hari.
+- **Tindakan, pelaku, dan batas waktunya.**
+- **Akibatnya** kalau dibiarkan.
+
+Pesan aslinya bisa dibaca "masih ada 20%, aman". Tulisan yang baru tidak bisa.`
+    }
   ]
 });
 
@@ -1897,6 +2085,118 @@ Piramida itu **bukan tangga kekuasaan**. Ia gambaran tentang **seberapa jauh ses
     'Jelaskan kenapa sistem strategis banyak memakai data dari luar organisasi sedangkan sistem operasional tidak.',
     'Jelaskan kenapa TPS lebih penting daripada EIS, dan apa yang digambarkan piramida sistem informasi kalau bukan tingkat kepentingan.',
     'Ambil satu data penjualan dan sajikan tiga versi: untuk TPS, MIS, dan EIS.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Urutkan dari yang memutuskan setiap jam sampai yang memutuskan setiap beberapa tahun.',
+      jawab: `| Tingkat | Jenis keputusan | Contoh pertanyaan |
+|---|---|---|
+| Operasional | terstruktur: ada aturannya | Apakah mahasiswa ini boleh meminjam buku lagi? |
+| Taktis (menengah) | semi-terstruktur: sebagian dihitung, sebagian ditimbang | Berapa petugas yang perlu dijadwalkan saat pekan ujian? |
+| Strategis (puncak) | tidak terstruktur: tidak ada rumusnya | Haruskah perpustakaan membeli e-book dan mengurangi buku cetak? |
+
+Ujinya sederhana: bisakah jawabannya ditulis sebagai aturan yang dijalankan komputer? Kalau ya, terstruktur. Kalau dua orang pintar bisa berbeda jawaban dengan data yang sama, tidak terstruktur.`
+    },
+    {
+      petunjuk: 'Kasir yang salah seribu rupiah harus mencari sebabnya. Bagaimana dengan direktur?',
+      jawab: `| Ciri | Operasional | Strategis |
+|---|---|---|
+| Rincian | sangat rinci | sangat ringkas |
+| Ketepatan | harus tepat | perkiraan cukup |
+
+**Alasannya:**
+
+- **Yang diurus berbeda.** Kasir mengurus satu transaksi, jadi ia butuh angka persisnya. Direktur mengurus ribuan transaksi sekaligus, dan yang ia cari adalah arahnya.
+- **Perhatian terbatas.** Seribu baris rinci membuat arahnya tidak terlihat.
+- **Keputusannya tidak peka terhadap rincian.** Penjualan turun 8% atau 8,13% menghasilkan keputusan yang sama. Kembalian yang kurang seribu rupiah tidak bisa dianggap sama.
+
+Untuk masa depan, ketepatan bahkan **tidak tersedia**. Perkiraan lima tahun ke depan yang ditulis sampai rupiah hanya terlihat tepat.`
+    },
+    {
+      petunjuk: 'TPS, MIS, DSS, EIS, ES, OAS. Mulai dari yang mencatat transaksi.',
+      jawab: `| Sistem | Tingkat | Kegunaan |
+|---|---|---|
+| TPS | operasional | mencatat transaksi harian |
+| MIS | menengah | laporan berkala dari data TPS |
+| DSS | menengah sampai puncak | menganalisis "bagaimana jika" untuk keputusan semi-terstruktur |
+| EIS atau ESS | puncak | indikator utama yang ringkas, termasuk data dari luar |
+| ES | tergantung bidangnya | meniru penalaran pakar |
+| OAS | semua tingkat | pekerjaan kantor: surel, dokumen, jadwal |
+
+Satu aplikasi bisa memuat beberapa jenis sekaligus. Aplikasi kasir modern mencatat transaksi (TPS), mencetak rekap harian (MIS), dan menampilkan grafik untuk pemilik (EIS).`
+    },
+    {
+      petunjuk: 'Siapa yang menentukan pertanyaannya: pembuat laporan, atau orang yang sedang memutuskan?',
+      jawab: `- **MIS** menjawab pertanyaan yang **sudah ditetapkan** sebelumnya. "Berapa penjualan bulan lalu per cabang?" Bentuk laporannya sama setiap bulan.
+- **DSS** menjawab pertanyaan yang **baru muncul**. "Kalau harga naik 5% dan pesaing tidak ikut naik, cabang mana yang paling rugi?" Pengguna mengubah anggapannya dan melihat akibatnya.
+
+**Letak SAW, WP, dan TOPSIS:** di dalam DSS, sebagai **modelnya**. DSS punya tiga bagian: data, model, dan tampilan. Data pilihan dan nilainya masuk, SAW menghitung peringkatnya, lalu tampilannya memungkinkan pengguna mengubah bobot dan melihat apakah peringkatnya berubah.
+
+Kalau peringkat SAW hanya dicetak sekali dan bobotnya tidak bisa diubah, yang kamu bangun lebih dekat ke MIS daripada DSS.`
+    },
+    {
+      petunjuk: 'Perangkat lunaknya sama untuk semua perusahaan. Apa yang berbeda di setiap perusahaan?',
+      jawab: `ERP menyatukan semua bagian ke **satu basis data**, sehingga setiap istilah hanya boleh punya **satu arti**. Memilih artinya berarti ada bagian yang harus mengubah cara kerjanya. Itu persoalan orang dan kekuasaan, bukan persoalan program.
+
+**Contoh: "mahasiswa aktif".**
+
+- Bagian **keuangan**: yang sudah membayar uang kuliah semester ini.
+- Bagian **akademik**: yang sudah mengisi rencana studi.
+
+Mahasiswa yang sudah membayar tetapi belum mengisi rencana studi dihitung aktif di satu laporan dan tidak aktif di laporan lain. Keduanya benar menurut artinya masing-masing.
+
+**Sebab lain yang sering menyertai:** memaksakan terlalu banyak penyesuaian supaya ERP mengikuti kebiasaan lama, dan menyalakan semuanya sekaligus dalam satu hari.`
+    },
+    {
+      petunjuk: 'Dari mana datangnya hal yang bisa mengubah arah perusahaan lima tahun ke depan?',
+      jawab: `Sistem **strategis** membantu memutuskan arah jangka panjang. Yang menentukan arah itu sebagian besar ada **di luar**: pesaing, peraturan, selera pelanggan, harga bahan, dan teknologi baru. Data dari dalam hanya menceritakan apa yang sudah terjadi.
+
+Sistem **operasional** mengurus kegiatan hari ini. Untuk memutuskan apakah barang bisa dikirim, yang dibutuhkan adalah stok gudang sendiri. Harga saham pesaing tidak mengubah apa pun.
+
+**Contoh kampus:** untuk memutuskan apakah mahasiswa boleh mendaftar ujian, cukup data kehadirannya. Untuk memutuskan apakah membuka program studi baru, kampus butuh jumlah lulusan SMA, kebutuhan industri, dan program serupa di kampus lain.
+
+Akibatnya, data strategis lebih sulit diperiksa kebenarannya, karena bukan kamu yang mengumpulkannya.`
+    },
+    {
+      petunjuk: 'Matikan salah satunya selama satu hari. Siapa yang merasakan?',
+      jawab: `- Kalau **TPS** mati, kasir tidak bisa melayani pembeli. Kerugiannya terasa **saat itu juga**.
+- Kalau **EIS** mati, direktur melihat grafiknya besok.
+
+Selain itu, semua sistem di atasnya memakan data dari TPS. Kalau TPS mencatat dengan salah, laporan MIS salah, analisis DSS salah, dan grafik EIS menampilkan kesalahan itu dengan indah.
+
+**Yang digambarkan piramida:** jumlah pemakai dan tingkat keringkasan. Bagian bawah lebar karena pemakainya banyak dan datanya rinci. Bagian atas sempit karena pemakainya sedikit dan datanya sudah diringkas.`
+    },
+    {
+      petunjuk: 'Datanya sama. Yang berubah hanya siapa pembacanya dan apa yang ia putuskan.',
+      bahasa: 'python',
+      kode: `JUAL = [("Sen", "Kopi", 12, 15000), ("Sen", "Teh", 30, 5000), ("Sel", "Kopi", 9, 15000), ("Sel", "Teh", 41, 5000),
+        ("Rab", "Kopi", 4, 15000), ("Rab", "Teh", 38, 5000)]
+rp = lambda x: f"Rp{x:,}".replace(",", ".")
+
+print("TPS, untuk kasir: setiap transaksi, tepat sampai rupiah")
+for hari, barang, n, harga in JUAL[:2]:
+    print(f"  {hari} {barang:<5}{n:>3} x {rp(harga):<9} = {rp(n * harga)}")
+
+print("MIS, untuk kepala toko: rekap berkala per barang")
+for b in ("Kopi", "Teh"):
+    per_hari = [n * h for _, x, n, h in JUAL if x == b]
+    print(f"  {b:<5}{rp(sum(per_hari)):<11} per hari: {', '.join(rp(x) for x in per_hari)}")
+
+print("EIS, untuk pemilik: satu kalimat dan arahnya")
+ubah = {b: (lambda x: 100 * (x[-1] / x[0] - 1))([n for _, y, n, _ in JUAL if y == b]) for b in ("Kopi", "Teh")}
+print(f"  Dalam tiga hari, penjualan kopi {ubah['Kopi']:+.0f}% dan teh {ubah['Teh']:+.0f}%.")`,
+      keluaran: `TPS, untuk kasir: setiap transaksi, tepat sampai rupiah
+  Sen Kopi  12 x Rp15.000  = Rp180.000
+  Sen Teh   30 x Rp5.000   = Rp150.000
+MIS, untuk kepala toko: rekap berkala per barang
+  Kopi Rp375.000   per hari: Rp180.000, Rp135.000, Rp60.000
+  Teh  Rp545.000   per hari: Rp150.000, Rp205.000, Rp190.000
+EIS, untuk pemilik: satu kalimat dan arahnya
+  Dalam tiga hari, penjualan kopi -67% dan teh +27%.`,
+      catatan: `Kasir tidak butuh persentase, dan pemilik tidak butuh daftar transaksi. Kalau versinya tertukar, keduanya sama-sama tidak bisa bekerja.
+
+Pemilik yang ingin tahu **sebabnya** bisa turun ke versi MIS, lalu ke TPS. Itu yang disebut *drill-down*.`
+    }
   ]
 });
 
@@ -2055,7 +2355,7 @@ Spesialisasi yang **terlalu sempit** justru merugikan: pekerjanya merasa terasin
 | Perhatian ke bawahan | kurang | cukup |
 | Biaya | rendah | tinggi |
 
-Faktor yang mempengaruhinya: kemampuan bawahan, kejelasan pendelegasian wewenang, kejelasan perencanaan, laju perubahan organisasi, teknik komunikasi, dan banyaknya kontak pribadi.
+Faktor yang mempengaruhinya: kemampuan bawahan, kejelasan pendelegasian wewenang, kejelasan perencanaan, pemakaian standar yang jelas, laju perubahan organisasi, teknik komunikasi, dan banyaknya kontak pribadi.
 
 Perhatikan **teknik komunikasi** — di situlah sistem informasi masuk. Sistem informasi yang baik **melebarkan rentang kendali yang sanggup ditangani seorang manajer**, dan dengan begitu **memangkas tingkat** organisasinya.
 
@@ -2349,6 +2649,136 @@ Papan tulis itu tidak mengubah orangnya. Ia mengubah **berapa banyak orang yang 
     'Jelaskan beda efisiensi dan efektivitas, lalu berikan satu contoh nyata dari kegiatan yang efisien tetapi tidak efektif.',
     'Sebutkan sepuluh peran manajer menurut Mintzberg, lalu jelaskan kenapa tiga peran informasi menjelaskan besarnya pengaruh sistem informasi pada pekerjaan manajer.',
     'Jelaskan bagaimana tiga jenjang manajer memetakan ke TPS, MIS, dan EIS, lalu jelaskan kenapa pemetaannya bukan kebetulan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu punya surat keputusan. Yang satu lagi terbentuk sendiri.',
+      jawab: `| | Formal | Informal |
+|---|---|---|
+| Struktur | tertulis: ketua, sekretaris, divisi | tidak tertulis |
+| Terbentuk karena | keputusan resmi | interaksi sehari-hari |
+| Contoh kampus | himpunan mahasiswa | kelompok yang selalu belajar bersama di kantin |
+
+**Kenapa yang informal penting:** kabar tentang ujian susulan sering lebih cepat sampai lewat kelompok kantin daripada lewat pengumuman resmi. Orang juga lebih sering bertanya kepada teman yang dianggap paham daripada kepada pejabat yang seharusnya menjawab.
+
+Saat merancang sistem informasi, wawancarai juga orang yang **sebenarnya** ditanya, bukan hanya yang ada di bagan.`
+    },
+    {
+      petunjuk: 'Yang satu mulai dari orangnya, yang satu lagi mulai dari aturannya. Giddens menjawab: dua-duanya, berputar.',
+      jawab: `- **Perspektif tindakan** (dari bawah ke atas): organisasi adalah hasil dari apa yang dilakukan orang-orangnya setiap hari. Ganti orangnya, organisasinya ikut berubah.
+- **Perspektif kelembagaan** (dari atas ke bawah): organisasi punya struktur yang tetap ada walaupun orangnya berganti, dan struktur itulah yang membentuk tindakan mereka.
+
+**Teori strukturasi Giddens:** keduanya benar dan membentuk **lingkaran**. Struktur membentuk tindakan, dan tindakan yang diulang-ulang membentuk struktur.
+
+**Contoh:** sebuah kelompok tugas mulai mengirim pembaruan di grup setiap malam karena satu anggotanya memulainya (tindakan). Sebulan kemudian, anggota yang tidak mengirim ditegur (sudah menjadi struktur). Lalu ada yang mengusulkan cukup dua hari sekali, dan aturannya berubah lagi.
+
+Bagi sistem informasi: aplikasi baru membawa aturan baru, dan cara orang memakainya akan mengubah aturan itu.`
+    },
+    {
+      petunjuk: 'Siapa mengerjakan apa, siapa melapor ke siapa, dan bagaimana caranya.',
+      jawab: `1. **Pembagian kerja:** siapa mengerjakan apa.
+2. **Rantai komando:** siapa melapor kepada siapa.
+3. **Aturan dan prosedur:** cara kerja yang ditetapkan secara tertulis.
+
+**Kenapa spesialisasi yang terlalu sempit merugikan:**
+
+- **Membosankan.** Orang yang seharian hanya menempelkan stiker membuat lebih banyak kesalahan dan lebih cepat berhenti.
+- **Tidak ada yang melihat keseluruhannya.** Kesalahan di antara dua bagian tidak dirasa milik siapa pun.
+- **Banyak penyerahan.** Setiap pindah tangan menambah waktu tunggu.
+- **Rapuh.** Kalau satu orang sakit, pekerjaannya berhenti karena tidak ada yang bisa menggantikan.
+
+Pada awalnya spesialisasi memang mempercepat, karena orang menjadi terampil. Kerugiannya baru muncul setelah melewati titik tertentu.`
+    },
+    {
+      petunjuk: 'Bagi terus dengan rentangnya, bulatkan ke atas, sampai tinggal satu orang.',
+      bahasa: 'python',
+      kode: `from math import ceil
+
+def susun(pelaksana, rentang):
+    tingkat, n = [], pelaksana
+    while n > 1:
+        n = ceil(n / rentang)
+        tingkat.append(n)
+    return tingkat
+
+for r in (5, 10):
+    t = susun(1000, r)
+    print(f"rentang {r}: {len(t)} tingkat, manajer {' + '.join(map(str, t))} = {sum(t)}")
+    print(f"  keputusan naik ke puncak, 2 hari per tingkat: {2 * len(t)} hari")`,
+      keluaran: `rentang 5: 5 tingkat, manajer 200 + 40 + 8 + 2 + 1 = 251
+  keputusan naik ke puncak, 2 hari per tingkat: 10 hari
+rentang 10: 3 tingkat, manajer 100 + 10 + 1 = 111
+  keputusan naik ke puncak, 2 hari per tingkat: 6 hari`,
+      catatan: `Melebarkan rentang dari 5 menjadi 10 memangkas manajernya lebih dari separuh, dan keputusan sampai ke puncak dalam 6 hari, bukan 10. Angka 2 hari per tingkat adalah pengandaian. Yang tetap adalah perbandingannya, yaitu 5 tingkat dan 3 tingkat.
+
+**Harganya:** setiap manajer mengurus 10 orang, bukan 5. Perhatian ke setiap orang berkurang, dan bawahannya harus lebih mampu bekerja sendiri.`
+    },
+    {
+      petunjuk: 'Enam di antaranya soal orang dan aturan. Satu lagi soal cara mereka berbicara.',
+      jawab: `1. kemampuan dan pelatihan bawahan
+2. kejelasan pendelegasian wewenang
+3. kejelasan perencanaan
+4. pemakaian standar yang jelas untuk mengukur hasil
+5. laju perubahan organisasi
+6. **teknik komunikasi**
+7. banyaknya kontak pribadi yang dibutuhkan
+
+**Kenapa sistem informasi bekerja lewat teknik komunikasi:** sebagian besar waktu manajer habis untuk mengumpulkan kabar dan menyampaikan arahan. Kalau kemajuan setiap orang terlihat di satu papan, dan hanya yang bermasalah yang perlu dibicarakan, waktu yang sama cukup untuk lebih banyak orang.
+
+Akibatnya rentangnya melebar, dan tingkat di atasnya bisa dipangkas. Di sinilah penolakannya muncul, karena tingkat yang dipangkas berisi orang.`
+    },
+    {
+      petunjuk: 'Siapa atasanmu di masing-masing bentuk? Di salah satunya, jawabannya dua orang.',
+      jawab: `| | Fungsional | Produk | Matriks |
+|---|---|---|---|
+| Dibagi menurut | keahlian: keuangan, produksi | produk, pasar, atau wilayah | keduanya sekaligus |
+| Kelebihan | sederhana, keahlian terkumpul | cepat menanggapi pasarnya | keahlian bisa dipakai di banyak proyek |
+| Kelemahan | lambat untuk urusan lintas bagian | fungsi yang sama dibuat berulang di tiap divisi | bingung kalau kedua atasan berbeda pendapat |
+| Atasan | satu | satu | **dua** |
+
+**Kenapa matriks melanggar kesatuan perintah:** Fayol berpendapat setiap orang cukup menerima perintah dari satu atasan, supaya tidak ada perintah yang bertentangan. Matriks melanggarnya karena ada pekerjaan yang membutuhkan **dua kepentingan sekaligus**: seorang perancang harus menjaga mutu bidangnya (atasan fungsional) dan mengejar jadwal proyeknya (atasan proyek).
+
+Biayanya adalah lebih banyak rapat dan perundingan. Matriks layak dipakai hanya kalau biaya itu lebih kecil daripada kerugian karena keahliannya terpisah-pisah.`
+    },
+    {
+      petunjuk: 'Efisien: caranya hemat. Efektif: sasarannya benar.',
+      jawab: `- **Efisiensi:** memakai sumber daya sesedikit mungkin. *Doing things right.*
+- **Efektivitas:** mencapai tujuan yang benar. *Doing the right thing.*
+
+**Contoh efisien tetapi tidak efektif:** panitia seminar mencetak 500 poster dengan harga termurah, selesai dalam satu malam, dan ditempel rapi di seluruh gedung. Tetapi seminarnya untuk umum, dan sasarannya tidak pernah masuk ke gedung itu. Pesertanya 20 orang.
+
+Laporannya terlihat bagus: biaya di bawah anggaran dan selesai lebih awal. Itulah bahayanya. Ukuran efisiensi tidak akan pernah menunjukkan bahwa yang dikerjakan salah.
+
+Urutannya: pastikan dulu efektif, baru buat efisien.`
+    },
+    {
+      petunjuk: 'Tiga antar-pribadi, tiga informasi, empat keputusan.',
+      jawab: `| Kelompok | Peran |
+|---|---|
+| Antar-pribadi | tokoh, pemimpin, penghubung |
+| **Informasi** | pemantau, penyebar, juru bicara |
+| Keputusan | wirausahawan, penangan gangguan, pengalokasi sumber daya, perunding |
+
+**Tiga peran informasi dan sistemnya:**
+
+- **Pemantau** mencari kabar dari dalam dan luar. Dibantu dasbor dan laporan.
+- **Penyebar** meneruskan kabar ke bawahannya. Dibantu surel, grup, dan basis pengetahuan.
+- **Juru bicara** menyampaikan kabar ke luar unitnya. Dibantu laporan resmi dan presentasi.
+
+Sistem informasi menyentuh tiga dari sepuluh peran secara langsung. Pengaruhnya bahkan lebih luas, karena keempat peran **keputusan** memakai hasil dari peran informasi. Kabar yang salah dari pemantau menjadi keputusan yang salah dari pengalokasi sumber daya.`
+    },
+    {
+      petunjuk: 'Cocokkan pekerjaan tiap jenjang dengan apa yang dihasilkan tiap sistem.',
+      jawab: `| Jenjang | Pekerjaannya | Sistemnya |
+|---|---|---|
+| Garis pertama | pengendalian operasional | **TPS**: transaksi yang rinci dan terbaru |
+| Menengah | pengendalian manajemen | **MIS**: rekap berkala dan perbandingan dengan rencana |
+| Puncak | perencanaan strategis | **EIS**: indikator ringkas dan data dari luar |
+
+**Kenapa bukan kebetulan:** sistemnya dibangun **setelah** jenjangnya ada, untuk menjawab kebutuhan jenjang itu. Kebutuhan setiap jenjang berbeda dalam rincian, jangka waktu, dan sumbernya, sehingga sistemnya ikut berbeda.
+
+Akibat praktisnya: kalau suatu organisasi hanya punya dua jenjang, jangan memaksakan tiga jenis sistem. Mulailah dari siapa yang memutuskan apa.`
+    }
   ]
 });
 
@@ -2781,6 +3211,133 @@ Sekarang ia melayani sepuluh pintu sekaligus, bukan satu.`,
     'Sebutkan lima risiko end user computing, lalu jelaskan kenapa melarangnya tidak menyelesaikan masalahnya.',
     'Jelaskan pergeseran cara menghitung justifikasi CBIS dari masa awal sampai sekarang, dan apa arti pergeseran itu.',
     'Jelaskan kenapa tahap mati pada daur hidup CBIS penting direncanakan, dan apa yang terjadi kalau tidak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hilangkan satu per satu, lalu tanyakan apa yang berhenti.',
+      jawab: `| Unsur | Kalau tidak ada |
+|---|---|
+| Hardware | tidak ada tempat program berjalan |
+| Software | perangkat kerasnya hanya benda mati |
+| Data | sistemnya berjalan, tetapi tidak menjawab apa pun |
+| Telekomunikasi | setiap bagian punya data sendiri yang tidak tersambung |
+| People | sistemnya benar, tetapi tidak dipakai |
+
+Perhatikan perbedaan dua yang pertama dan tiga yang terakhir. Tanpa hardware atau software, sistemnya **jelas** mati dan semua orang tahu. Tanpa data yang benar, tanpa sambungan, atau tanpa orang yang mau memakainya, sistemnya **terlihat hidup** padahal tidak berguna.`
+    },
+    {
+      petunjuk: 'Cari satu baris di anggaran yang bertuliskan "pelatihan". Berapa persen isinya?',
+      jawab: `**Kenapa sering menjadi sebab kegagalan:**
+
+- Orang bisa memilih untuk tidak memakainya.
+- Kesalahan memasukkan data merusak semua laporan sesudahnya.
+- Cara kerja lama tidak hilang hanya karena aplikasi barunya dipasang.
+
+**Kenapa jarang muncul di anggaran:**
+
+- **Tidak punya faktur.** Peladen dan lisensi punya harga dari penjualnya. Waktu yang hilang selama orang belajar tidak ditagih siapa pun.
+- **Dianggap sudah termasuk gaji.** Padahal selama berlatih, pekerjaan mereka tertinggal.
+- **Baru terasa sesudahnya.** Anggaran disusun sebelum proyek, sedangkan penolakan muncul setelah sistemnya menyala.
+
+Cara membuatnya terlihat: tulis barisnya sendiri. Misalnya, 30 orang × 8 jam pelatihan = 240 jam kerja, ditambah dua pekan pendampingan.`
+    },
+    {
+      petunjuk: 'Dua pertanyaan: **kinerja siapa** yang membaik, dan **bagaimana kita tahu**?',
+      jawab: `**Alat ujinya:** "Sistem ini memperbaiki kinerja ______ dalam hal ______, dan kita tahu berhasil kalau ______ berubah dari ______ menjadi ______."
+
+**Diterapkan pada usulan "aplikasi peminjaman ruang untuk himpunan":**
+
+"Sistem ini memperbaiki kinerja **sekretaris** dalam hal **memeriksa bentrok jadwal**, dan kita tahu berhasil kalau **jumlah bentrok per bulan** berubah dari **4** menjadi **0**."
+
+**Usulan yang gagal di uji ini:** "Membuat aplikasi supaya organisasi lebih modern." Tidak ada yang kinerjanya disebut, dan tidak ada cara mengetahui berhasil atau tidak.
+
+Kalau angka awalnya belum diketahui, catat dulu selama sebulan. Tanpa angka awal, perbaikannya tidak akan pernah bisa dibuktikan.`
+    },
+    {
+      petunjuk: 'Hitung jumlah anak panahnya, bukan jumlah orangnya.',
+      jawab: `**Lima golongan:** System Analyst, Database Administrator, Network Specialist, Programmer, Operator.
+
+**Rantai tradisionalnya:** Pengguna → System Analyst → Programmer → Operator → Komputer
+
+Maksudnya berpindah tangan **4 kali**. Kalau setiap perpindahan mempertahankan 90% maksud aslinya:
+
+0,9 × 0,9 × 0,9 × 0,9 = 0,6561, jadi sekitar **66%** yang sampai.
+
+Angka 90% adalah pengandaian. Yang benar-benar penting: kesalahan di setiap perpindahan **berlipat**, bukan dijumlahkan.
+
+Karena itu cara kerja sekarang memendekkan rantainya. Programmer ikut mewawancarai pengguna, dan pengguna mencoba hasilnya setiap dua pekan.`
+    },
+    {
+      petunjuk: 'Tiga di antaranya membuat orang **bisa** membuat sendiri. Satu lagi membuat mereka **harus**.',
+      jawab: `1. Permintaan jauh lebih banyak daripada kemampuan unit TI.
+2. Keterampilan komputer pengguna meningkat.
+3. Perangkat keras makin murah.
+4. Perangkat lunak siap pakai makin banyak.
+
+**Kenapa antrean yang paling menentukan:** nomor 2, 3, dan 4 membuat pengguna **mampu** membangun sendiri. Tetapi orang yang permintaannya selesai dalam sepekan tidak punya alasan untuk repot-repot. Antreanlah yang memberi mereka **alasannya**.
+
+Buktinya terbalik: organisasi yang antreannya pendek tetap punya spreadsheet di mana-mana, tetapi jarang yang tumbuh menjadi sistem bayangan yang menjalankan pekerjaan penting.`
+    },
+    {
+      petunjuk: 'Selisih masuk dan selesai, lalu kalikan jumlah bulannya.',
+      bahasa: 'python',
+      kode: `for masuk, selesai in ((15, 12), (15, 15), (12, 15)):
+    antre, catatan = 20, []
+    for bulan in range(1, 25):
+        antre = max(0, antre + masuk - selesai)
+        if bulan in (6, 12, 24):
+            catatan.append(f"bulan {bulan}: {antre}")
+    tunggu = antre / selesai
+    print(f"masuk {masuk}, selesai {selesai} -> {', '.join(catatan)}  (menunggu {tunggu:.1f} bulan)")`,
+      keluaran: `masuk 15, selesai 12 -> bulan 6: 38, bulan 12: 56, bulan 24: 92  (menunggu 7.7 bulan)
+masuk 15, selesai 15 -> bulan 6: 20, bulan 12: 20, bulan 24: 20  (menunggu 1.3 bulan)
+masuk 12, selesai 15 -> bulan 6: 2, bulan 12: 0, bulan 24: 0  (menunggu 0.0 bulan)`,
+      catatan: `Kekurangan 3 permintaan per bulan terlihat kecil. Setelah dua tahun, antreannya bertambah **72 permintaan**, dan permintaan baru menunggu 7,7 bulan.
+
+**Yang menerima 15 dan menyelesaikan 15 tidak bertambah, tetapi juga tidak berkurang.** Antrean 20 yang sudah ada akan tetap 20 selamanya. Untuk menghabiskannya, kemampuan harus **melebihi** permintaan, walaupun hanya sementara.`
+    },
+    {
+      petunjuk: 'Hapus larangannya, lalu tanyakan: apakah penyebabnya ikut hilang?',
+      jawab: `**Lima risikonya:**
+
+1. sistemnya tidak sesuai tujuan organisasi
+2. rancangan dan dokumentasinya buruk
+3. sumber daya terpakai tidak efisien
+4. sistem dan datanya tidak terpadu
+5. tidak ada pengamanan data
+
+**Kenapa melarang tidak menyelesaikannya:** orang membuat sistem sendiri karena pekerjaannya harus selesai, sedangkan antreannya panjang. Larangan tidak memendekkan antrean itu. Yang terjadi, spreadsheet-nya tetap dibuat tetapi **disembunyikan**, dan organisasi kehilangan kesempatan mengamankannya.
+
+**Yang lebih berhasil:**
+
+- sediakan alat yang diizinkan, berikut tempat penyimpanan yang dicadangkan
+- wajibkan pendaftaran untuk yang dipakai lebih dari satu orang
+- tentukan batasnya, misalnya data pribadi tidak boleh di spreadsheet perorangan
+- ambil alih yang sudah menjadi penting`
+    },
+    {
+      petunjuk: 'Pertanyaannya berubah dari "berapa orang yang bisa digantikan" menjadi apa?',
+      jawab: `| Masa | Yang dihitung | Pertanyaannya |
+|---|---|---|
+| Awal | biaya tenaga administrasi yang digantikan | berapa gaji yang dihemat? |
+| Kemudian | tambahan keuntungan | berapa penjualan yang bertambah? |
+| Sekarang | ukuran kuantitatif **dan** kualitatif | apa yang jadi mungkin, yang tadinya tidak? |
+
+**Artinya:** komputer mula-mula dipandang sebagai pengganti tenaga, lalu sebagai alat menambah pendapatan, dan sekarang sebagai bagian dari cara organisasi bekerja.
+
+**Akibatnya bagi pengusul:** manfaat seperti "keputusan lebih cepat" atau "pelanggan lebih percaya" boleh diajukan, tetapi tetap harus punya ukuran pengganti. Misalnya, lama menjawab keluhan atau jumlah pelanggan yang kembali. Tanpa ukuran, "kualitatif" hanya menjadi kata lain dari "tidak dihitung".`
+    },
+    {
+      petunjuk: 'Siapa yang berani mematikan sistem yang tidak pernah direncanakan kematiannya?',
+      jawab: `Setiap sistem akhirnya tidak cocok lagi: proses bisnisnya berubah, perangkatnya tidak didukung, atau orang yang memahaminya sudah pergi. Kalau akhirnya tidak direncanakan:
+
+- **Sistemnya terus dipakai** jauh setelah tidak cocok, karena tidak ada yang tahu siapa yang bergantung padanya.
+- **Keamanannya memburuk.** Perangkat lunak yang tidak lagi mendapat perbaikan menjadi pintu masuk.
+- **Datanya terjebak** dalam bentuk yang tidak bisa dibaca sistem lain.
+- **Biayanya naik diam-diam**, karena setiap perubahan butuh akal-akalan.
+
+**Yang perlu direncanakan sejak awal:** perkiraan umurnya, bentuk data yang bisa diekspor, siapa yang harus diberi tahu, berapa lama data lamanya disimpan, dan kapan dilakukan pemeriksaan layak atau tidaknya diteruskan.`
+    }
   ]
 });
 
@@ -3286,6 +3843,158 @@ Itu pertanyaan yang tidak akan pernah muncul kalau tiap kantor cuma memeriksa di
     'Sebutkan empat tahap keputusan Simon, lalu jelaskan tahap mana yang ditolong MIS dan tahap mana yang ditolong DSS.',
     'Sebutkan tiga keterbatasan dalam pengambilan keputusan menurut Simon, dan jelaskan kenapa organisasi membentuk sistem informasi karenanya.',
     'Jelaskan kenapa mengotomatiskan proses tanpa merancang ulang alurnya hanya menghasilkan proses lama yang lebih mahal.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ikuti satu pesanan dari awal sampai diterima pelanggan. Berapa bagian yang dilewatinya?',
+      jawab: `Pelanggan tidak membeli "pekerjaan bagian gudang". Ia membeli barang yang **sampai**. Untuk itu pesanan melewati penjualan, gudang, keuangan, dan pengiriman. Tidak satu pun bagian yang menghasilkan nilainya sendirian. Karena itu prosesnya didefinisikan memotong batas bagian.
+
+**Akibatnya bagi analisis:**
+
+- **Ikuti pekerjaannya, bukan bagannya.** Mewawancarai satu bagian saja hanya memberi sepotong cerita.
+- **Periksa titik serah terimanya.** Di situlah waktu tunggu dan kesalahan paling banyak terjadi.
+- **Jangan mengukur per bagian saja.** Setiap bagian bisa melaporkan "selesai dalam sehari", padahal pelanggan menunggu sembilan hari.
+- **Cari pemilik prosesnya.** Kalau tidak ada, tidak ada yang merasa bertanggung jawab atas keseluruhannya.`
+    },
+    {
+      petunjuk: 'Lima kegiatan utama berurutan, empat kegiatan pendukung menopang semuanya.',
+      jawab: `**Contoh: usaha katering rumahan.**
+
+| Kegiatan utama | Di katering |
+|---|---|
+| Logistik masuk | membeli dan menyimpan bahan |
+| Operasi | memasak dan mengemas |
+| Logistik keluar | mengantar ke pemesan |
+| Pemasaran dan penjualan | foto menu di media sosial, menerima pesanan |
+| Layanan | mengganti pesanan yang salah, menanyakan rasanya |
+
+| Kegiatan pendukung | Di katering |
+|---|---|
+| Infrastruktur | pencatatan uang, izin usaha |
+| Manajemen SDM | mencari dan melatih pembantu masak |
+| Pengembangan teknologi | mencoba resep, memakai formulir pesanan daring |
+| Pengadaan | mencari pemasok bahan yang murah dan tetap |
+
+**Marjin** adalah selisih antara yang dibayar pemesan dan biaya semua kegiatan itu.
+
+Gunanya: tanyakan di setiap baris, "apakah ini menambah nilai bagi pemesan?" Untuk katering, keunggulannya mungkin di logistik keluar yang selalu tepat waktu, bukan di masakannya.`
+    },
+    {
+      petunjuk: 'Efisiensi proses = waktu kerja dibagi waktu keseluruhan.',
+      jawab: '**Contoh: meminjam ruang kelas untuk rapat organisasi.** Ganti angkanya dengan catatanmu sendiri.',
+      bahasa: 'python',
+      kode: `LANGKAH = [("Isi formulir", 10, 0), ("Tanda tangan ketua", 2, 24), ("Diperiksa bagian umum", 10, 30),
+           ("Disetujui wakil dekan", 3, 48), ("Kunci diserahkan", 5, 16)]
+kerja = sum(k for _, k, _ in LANGKAH)
+tunggu = sum(t for *_, t in LANGKAH) * 60
+print(f"kerja {kerja} menit, tunggu {tunggu // 60} jam")
+print(f"seluruhnya {(kerja + tunggu) / 60:.1f} jam ({(kerja + tunggu) / 1440:.1f} hari)")
+print(f"efisiensi {100 * kerja / (kerja + tunggu):.2f}%")
+terlama = max(LANGKAH, key=lambda x: x[2])
+print(f"tunggu terlama sebelum '{terlama[0]}': {terlama[2]} jam")`,
+      keluaran: `kerja 30 menit, tunggu 118 jam
+seluruhnya 118.5 jam (4.9 hari)
+efisiensi 0.42%
+tunggu terlama sebelum 'Disetujui wakil dekan': 48 jam`,
+      catatan: `Pekerjaannya hanya setengah jam, tetapi ruangannya baru didapat hampir lima hari kemudian.
+
+**Cara mencatatnya:** tulis waktu berkas **tiba** dan waktu berkas **selesai** di setiap langkah. Jarak antara selesai di langkah sebelumnya dan mulai di langkah berikutnya adalah waktu tunggunya.`
+    },
+    {
+      petunjuk: 'Hitung keduanya dari angka nomor 3.',
+      bahasa: 'python',
+      kode: `kerja, tunggu = 30, 118 * 60
+awal = kerja + tunggu
+for nama, k, t in (("sekarang", kerja, tunggu), ("kerja 2x lebih cepat", kerja / 2, tunggu), ("tunggu dipangkas setengah", kerja, tunggu / 2)):
+    total = k + t
+    print(f"{nama:<27}{total / 60:7.2f} jam   hemat {(awal - total) / 60:6.2f} jam ({100 * (awal - total) / awal:.1f}%)")`,
+      keluaran: `sekarang                    118.50 jam   hemat   0.00 jam (0.0%)
+kerja 2x lebih cepat        118.25 jam   hemat   0.25 jam (0.2%)
+tunggu dipangkas setengah    59.50 jam   hemat  59.00 jam (49.8%)`,
+      catatan: `Mempercepat pekerjaan dua kali lipat menghemat **15 menit**. Memangkas separuh waktu tunggu menghemat **59 jam**.
+
+Membeli komputer yang lebih cepat bagi petugasnya adalah contoh yang pertama. Mengizinkan persetujuan lewat ponsel adalah contoh yang kedua, dan biasanya jauh lebih murah.`
+    },
+    {
+      petunjuk: 'Yang satu menghadap pemasok, yang satu menghadap pelanggan.',
+      jawab: `Rantai nilai sebuah organisasi tersambung ke pemasok di hulu dan pelanggan di hilir.
+
+| | SCM | CRM |
+|---|---|---|
+| Sisi | hulu | hilir |
+| Diurus | beli, buat, simpan, pindahkan | jual dan layani |
+| Kegiatan Porter | logistik masuk, operasi, logistik keluar, pengadaan | pemasaran dan penjualan, layanan |
+| Pertanyaannya | barangnya tersedia di waktu dan tempat yang tepat? | pelanggannya siapa, dan akankah ia kembali? |
+
+Keduanya harus tersambung. Promosi yang berhasil (CRM) tanpa stok yang cukup (SCM) menghasilkan pelanggan yang kecewa lebih banyak daripada tanpa promosi.`
+    },
+    {
+      petunjuk: 'Siapa penjualnya, dan siapa pembelinya?',
+      jawab: `| Jenis | Pihaknya | Contoh |
+|---|---|---|
+| B2B | perusahaan dengan perusahaan | restoran memesan bahan dari distributor |
+| B2C | perusahaan dengan konsumen | membeli buku di toko daring |
+| B2G | perusahaan dengan pemerintah | mengikuti pengadaan barang secara elektronik |
+
+Jual beli antar-perorangan di aplikasi barang bekas biasanya disebut **C2C**, dan tidak termasuk tiga jenis di materi ini.
+
+**Empat hal yang menentukan perkembangannya:** akses internet, kepercayaan pengguna, sistem pembayaran yang lebih baik, serta keamanan internet dan web.
+
+Keempatnya saling menguatkan. Pembayaran di tempat (COD) populer karena **kepercayaan** masih rendah, dan rekening penampung dibuat untuk menggantikan kepercayaan itu.`
+    },
+    {
+      petunjuk: 'Demam itu masalah, gejala, atau keputusan?',
+      jawab: `- **Masalah:** keadaan yang bisa menimbulkan kerugian atau keuntungan di luar kebiasaan. Ini **sebabnya**.
+- **Gejala:** keadaan yang dihasilkan masalah. Ini yang **terlihat**.
+- **Keputusan:** tindakan yang dipilih.
+
+**Contoh gejala yang menyesatkan:** nilai praktikum satu kelas turun tajam. Kesimpulan pertamanya: mahasiswanya malas. Setelah ditelusuri, jadwal praktikumnya dipindah ke jam yang bentrok dengan mata kuliah lain, sehingga separuh kelas datang terlambat dan kehilangan penjelasan awal.
+
+Keputusan untuk gejalanya (tugas tambahan) akan menambah beban dan tidak menyentuh sebabnya. Keputusan untuk masalahnya (memindahkan jadwal) selesai dalam satu hari.
+
+**Cara menelusurinya:** tanyakan "kenapa" berkali-kali sampai jawabannya sesuatu yang bisa kamu ubah.`
+    },
+    {
+      petunjuk: 'Intelligence, Design, Choice, Implementation. Laporan berkala menolong di ujung-ujungnya.',
+      jawab: `| Tahap | Isinya | MIS | DSS |
+|---|---|---|---|
+| Intelligence | menemukan masalah atau peluang | ya | ya |
+| Design | menyusun pilihan dan menguji kelayakannya | tidak | **ya** |
+| Choice | memilih satu | tidak | **ya** |
+| Implementation | menjalankan dan memantau | ya | ya |
+
+**MIS** melaporkan apa yang terjadi. Itu berguna untuk **menemukan** masalah dan untuk **memantau** hasil keputusannya. Tetapi laporan bulanan tidak bisa menjawab "bagaimana kalau".
+
+**DSS** punya model. Karena itu ia bisa membandingkan pilihan yang **belum** dijalankan, dan itulah isi tahap Design dan Choice.
+
+Keputusannya tetap diambil orang. DSS hanya menunjukkan akibat setiap pilihan.`
+    },
+    {
+      petunjuk: 'Waktu, informasi, dan kemampuan mengolahnya.',
+      jawab: `1. **Waktu terbatas:** keputusan harus diambil sebelum semua pilihan sempat diperiksa.
+2. **Informasi terbatas:** tidak semua data tersedia, dan mengumpulkannya juga memakan waktu.
+3. **Kemampuan mengolah terbatas:** orang hanya bisa mengingat dan membandingkan beberapa hal sekaligus.
+
+Karena itu orang tidak mencari yang **terbaik**, melainkan yang **cukup baik** (*satisficing*). Memilih kos biasanya berhenti di tempat pertama yang memenuhi semua syarat, bukan setelah melihat semua kos di kota.
+
+**Hubungannya dengan sistem informasi:** setiap keterbatasan bisa dilonggarkan. Data yang sudah terkumpul menghemat waktu, basis data memperbanyak informasi, dan model atau grafik membantu mengolahnya.
+
+Keterbatasannya tidak hilang. Menambah data terlalu banyak malah memperburuk yang nomor 3.`
+    },
+    {
+      petunjuk: 'Kalau enam langkah dikerjakan komputer dengan urutan yang sama, apa yang berubah?',
+      jawab: `Sebagian besar waktu proses adalah **menunggu**, bukan bekerja. Mengotomatiskan langkah yang sama hanya mempercepat bagian yang sudah kecil. Pada contoh cuti kuliah, mempercepat semua pekerjaan dua kali lipat hanya menghemat sekitar setengah jam dari sembilan hari.
+
+**Yang tetap ada setelah diotomatiskan begitu saja:** enam langkah, lima penyerahan, dan persetujuan yang sebenarnya tidak perlu. Sekarang ditambah biaya aplikasi, peladen, dan pelatihannya.
+
+**Rancang ulang dulu:**
+
+- Langkah mana yang bisa **dihapus**? Kalau tunggakan bisa dilihat langsung dari data, tidak perlu bagian keuangan memeriksanya.
+- Mana yang bisa berjalan **bersamaan**?
+- Persetujuan mana yang selalu "ya"? Ganti dengan aturan, dan minta persetujuan hanya untuk yang di luar kebiasaan.
+
+Baru setelah itu diotomatiskan.`
+    }
   ]
 });
 
@@ -3756,6 +4465,134 @@ Sekarang bandingkan dengan **satu nomor di satu tempat**, yang semua orang baca 
     'Sebutkan enam jenis database beserta perbedaan penggunaannya.',
     'Jelaskan kenapa gudang data tidak bertentangan dengan prinsip menghindari data ganda, dengan menyebut tiga hal yang membedakannya.',
     'Jelaskan kenapa laporan analitis sebaiknya tidak dijalankan di database operasional.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Karakter, field, record, file, database. Ambil satu orang, lalu naik terus.',
+      jawab: `| Tingkat | Arti | Contoh |
+|---|---|---|
+| Karakter | satuan terkecil | \`N\` |
+| Field | satu atribut | \`Nadia Puspita\` |
+| Record | satu entitas utuh | NIM, nama, program studi, dan IPK milik Nadia |
+| File | kumpulan record sejenis | data 30.000 mahasiswa |
+| Database | kumpulan file yang saling berkaitan | mahasiswa, nilai, mata kuliah, dan dosen |
+
+Di basis data relasional sekarang, istilahnya sedikit berbeda: field disebut **kolom**, record disebut **baris**, dan file disebut **tabel**.`
+    },
+    {
+      petunjuk: 'Apa yang harus ikut diubah kalau tabelnya berubah? Idealnya: tidak ada.',
+      jawab: `**Kebebasan data** berarti data tidak bergantung pada program yang memakainya maupun tempat penyimpanannya. Yang satu bisa berubah tanpa memaksa yang lain ikut berubah.
+
+**Contoh:** menambah kolom \`email\` ke tabel mahasiswa. Program lama yang menjalankan \`SELECT nama, prodi FROM mahasiswa\` tetap berjalan, karena ia menyebut kolomnya dengan nama.
+
+Pada pendekatan file, program membaca "huruf ke-1 sampai ke-9 adalah NIM, huruf ke-10 sampai ke-50 adalah nama". Menyisipkan email di tengah merusak **semua** program yang membacanya.
+
+**Contoh lain:** menambah indeks atau memindahkan basis data ke SSD. Kuerinya tidak perlu diubah sedikit pun.
+
+Program yang memakai \`SELECT *\` lalu mengambil kolom berdasarkan urutannya membuang keuntungan ini.`
+    },
+    {
+      petunjuk: 'Satu tempat memang perlu. Yang terbuang adalah tiga salinan sisanya.',
+      bahasa: 'python',
+      kode: `MAHASISWA, BAGIAN = 30_000, 4
+UKURAN = {"NIM": 9, "nama": 80, "alamat": 80, "no_hp": 15, "prodi": 16}   # byte
+per_orang = sum(UKURAN.values())
+terbuang = per_orang * MAHASISWA * (BAGIAN - 1)
+print(f"{per_orang} byte per orang, terbuang {terbuang / 1_000_000:.1f} MB")
+print(f"sebanyak {terbuang / 1_000_000 / 4:.0f} foto berukuran 4 MB")`,
+      keluaran: `200 byte per orang, terbuang 18.0 MB
+sebanyak 4 foto berukuran 4 MB`,
+      catatan: `**Kenapa ini bukan alasan utama:** 18 MB hampir tidak ada harganya sekarang.
+
+Yang mahal adalah **ketidaksepakatan**. Saat seorang mahasiswa pindah kos dan hanya memberi tahu satu bagian, ada dua alamat di sistem. Tidak satu pun yang menandai dirinya salah. Ijazahnya terkirim ke alamat lama, dan memperbaikinya jauh lebih mahal daripada 18 MB.`
+    },
+    {
+      petunjuk: 'Hitung peluang **semuanya benar** dulu, lalu kurangkan dari 1.',
+      jawab: 'Peluang satu salinan mutakhir adalah 0,95. Peluang semuanya mutakhir adalah 0,95 pangkat jumlah salinannya.',
+      bahasa: 'python',
+      kode: `for n in (1, 2, 4, 8, 16, 32, 64):
+    p = 1 - 0.95 ** n
+    print(f"{n:>2} salinan  {100 * p:5.1f}%  {'#' * round(p * 40)}")`,
+      keluaran: ` 1 salinan    5.0%  ##
+ 2 salinan    9.8%  ####
+ 4 salinan   18.5%  #######
+ 8 salinan   33.7%  #############
+16 salinan   56.0%  ######################
+32 salinan   80.6%  ################################
+64 salinan   96.2%  ######################################`,
+      catatan: `**Bentuk kurvanya:** naik cepat di awal, lalu melandai mendekati 100%. Dua salinan hampir menggandakan risikonya, dari 5% menjadi 9,8%.
+
+Kurvanya melandai bukan karena menjadi aman, melainkan karena hampir pasti sudah ada yang salah. Pada 64 salinan, peluang semuanya benar tinggal 3,8%.
+
+Hitungan ini menganggap setiap salinan tertinggal secara terpisah. Kalau semuanya lupa diperbarui karena sebab yang sama, angkanya berbeda.`
+    },
+    {
+      petunjuk: 'Buat, tanya, rawat, dan bangun aplikasi di atasnya.',
+      jawab: `| Kegunaan | Alatnya |
+|---|---|
+| Pengembangan database: membuat tabel dan aturannya | DDL dan kamus data |
+| Interogasi: mengajukan pertanyaan | bahasa query dan pembangkit laporan |
+| Pemeliharaan: memutakhirkan isinya | program pengolah transaksi |
+| Pengembangan aplikasi: menyisipkan akses data ke program | DML di dalam program |
+
+Contoh perintahnya: \`CREATE TABLE\` (DDL), \`SELECT\` (query), \`UPDATE\` di aplikasi kasir (pemeliharaan), dan \`INSERT\` yang ditulis di dalam kode PHP (DML).
+
+Pada DBMS relasional, semuanya memakai satu bahasa, yaitu SQL. Perbedaannya ada pada **siapa** yang memakainya dan **untuk apa**.`
+    },
+    {
+      petunjuk: 'Metadata menjawab: kolom ini artinya apa, dan apa yang boleh diisikan?',
+      jawab: `**Metadata** adalah data tentang data: nama kolom, tipenya, aturannya, artinya, dan sumbernya. \`3.75\` adalah data. "Kolom \`ipk\`, desimal, 0,00 sampai 4,00, dihitung ulang setiap akhir semester" adalah metadatanya.
+
+**Contoh kamus data untuk tabel \`pesanan\`:**
+
+| Field | Tipe | Aturan | Arti |
+|---|---|---|---|
+| \`kode\` | CHAR(10) | wajib, unik | nomor yang ditulis di nota |
+| \`diterima_pada\` | DATETIME | wajib | saat barang diserahkan pelanggan, bukan saat dicatat |
+| \`berat_kg\` | DECIMAL(5,2) | lebih dari 0 | berat setelah ditimbang petugas |
+| \`status\` | CHAR(1) | A, P, S, B | Antre, Proses, Selesai, Batal |
+| \`total\` | INT | 0 atau lebih | rupiah, sudah termasuk potongan harga |
+
+Kolom **arti** adalah yang paling berharga. Tipe datanya bisa dilihat di basis data, tetapi hanya kamus data yang bisa menjelaskan apakah \`total\` itu sebelum atau sesudah potongan harga.`
+    },
+    {
+      petunjuk: 'Bedakan dari isinya, siapa yang memakainya, dan di mana letaknya.',
+      jawab: `| Jenis | Isi dan pemakaiannya |
+|---|---|
+| Operasional | data rinci kegiatan harian, terus berubah |
+| Analitis | data yang sudah disarikan, dibaca manajer lewat DSS dan EIS |
+| Gudang data | data bertahun-tahun yang sudah dibakukan, untuk mencari pola |
+| Tersebar | dipecah di beberapa kantor, sulitnya menjaga kesamaan isinya |
+| End user | berkas buatan pengguna di komputernya sendiri |
+| Eksternal | dari luar organisasi, misalnya data cuaca atau harga pasar |
+
+Keenamnya bukan pilihan yang saling meniadakan. Satu perusahaan biasanya punya semuanya, dan yang paling jarang disadari keberadaannya adalah **end user**.`
+    },
+    {
+      petunjuk: 'Bandingkan arahnya, siapa yang boleh mengubah, dan apakah penyalinannya disengaja.',
+      jawab: `| | Data ganda yang bermasalah | Gudang data |
+|---|---|---|
+| **Arah** | setiap salinan diisi sendiri-sendiri | satu arah, dari sumber ke gudang |
+| **Boleh diubah?** | setiap bagian mengubah salinannya | hanya dibaca |
+| **Kepemilikan** | tidak jelas siapa yang benar | sumbernya jelas, gudang bukan sumber kebenaran |
+
+Yang berbahaya bukan jumlah salinannya, melainkan **banyaknya tempat yang bisa diubah**. Kalau isi gudang berbeda dari sumbernya, tidak ada perdebatan: sumbernya yang benar, dan gudangnya diisi ulang.
+
+Cadangan (*backup*) aman karena alasan yang sama.`
+    },
+    {
+      petunjuk: 'Yang satu membaca satu baris, yang satu lagi membaca jutaan. Keduanya memakai disk yang sama.',
+      jawab: `**Alasannya:**
+
+- **Berebut tenaga.** Laporan yang membaca jutaan baris memakai disk, memori, dan prosesor yang juga dibutuhkan kasir.
+- **Bisa mengunci.** Pada beberapa pengaturan, kueri yang lama menahan perubahan pada baris yang sedang dibacanya.
+- **Mengusir isi memori.** Data yang sering dipakai kasir terdesak oleh data lama yang hanya dibaca sekali.
+- **Bentuknya tidak cocok.** Tabel operasional dirancang supaya mudah diubah, sehingga laporannya butuh banyak JOIN.
+
+**Yang dilakukan:** salin datanya setiap malam ke basis data analitis, atau pakai salinan khusus baca (*read replica*).
+
+Kalau datanya baru puluhan ribu baris, menjalankannya langsung di basis data yang sama masih wajar. Pisahkan ketika kasirnya mulai menunggu.`
+    }
   ]
 });
 
@@ -4363,6 +5200,190 @@ Itulah dua eksponen COCOMO. Yang satu berkata **besar itu lebih dari sekadar ban
     'Untuk proyek yang sama, buat estimasi top-down dari sebuah pagu, lalu jelaskan apa arti selisih antara keduanya.',
     'Buat RACI chart untuk enam kegiatan proyek dengan lima peran, dan pastikan tiap kegiatan punya tepat satu A.',
     'Jelaskan segitiga proyek, lalu jelaskan apa yang sebenarnya dikorbankan ketika seseorang menyanggupi perubahan satu sisi tanpa mengubah sisi lain.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lima yang dipakai, empat yang dibayar. Satu di antaranya untuk hal yang belum diketahui.',
+      jawab: `**Lima jenis sumber daya:** manusia, perangkat keras, perangkat lunak, data, dan waktu.
+
+**Empat komponen biaya:**
+
+- **personel:** gaji, pelatihan, konsultasi
+- **perangkat keras dan lunak**
+- **operasional:** pengeluaran berulang selama sistemnya dipakai
+- **cadangan:** penyangga untuk hal yang tidak terduga
+
+Dua yang paling sering dilupakan adalah **operasional** dan **cadangan**. Yang pertama karena baru muncul setelah proyeknya selesai, yang kedua karena terlihat seperti uang yang tidak ada gunanya.`
+    },
+    {
+      petunjuk: 'Dua di antaranya bisa dipakai di hari pertama. Dua lainnya menunggu rinciannya ada.',
+      jawab: `| Metode | Cara | Akurasi | Kelebihan | Kelemahan |
+|---|---|---|---|---|
+| Top-down | dari pagu, dibagi ke bawah | rendah sampai sedang | cepat, bisa di awal | kurang akurat |
+| Bottom-up | setiap paket kerja dihitung, lalu dijumlahkan | tinggi | realistis | memakan waktu |
+| Analogous | dari proyek serupa | sedang | cepat dan praktis | bergantung pada kemiripannya |
+| Parametric | rumus, misalnya COCOMO | tinggi | terukur | butuh data teknis yang lengkap |
+
+**Urutan memakainya:** top-down atau analogous saat mengusulkan, lalu bottom-up setelah WBS-nya ada. Pakai dua cara sekaligus. Kalau hasilnya jauh berbeda, ada yang belum dipahami.`
+    },
+    {
+      petunjuk: 'effort = a × KLOC^b, waktu = c × effort^d, orang = effort / waktu.',
+      bahasa: 'python',
+      kode: `MODE = {"organic": (2.4, 1.05, 2.5, 0.38), "semi-detached": (3.0, 1.12, 2.5, 0.35), "embedded": (3.6, 1.20, 2.5, 0.32)}
+print("mode            effort (OB)  waktu (bln)  orang")
+for nama, (a, b, c, d) in MODE.items():
+    effort = a * 20 ** b
+    waktu = c * effort ** d
+    print(f"{nama:<15}{effort:11.1f}{waktu:13.1f}{effort / waktu:7.1f}")`,
+      keluaran: `mode            effort (OB)  waktu (bln)  orang
+organic               55.8         11.5    4.8
+semi-detached         86.0         11.9    7.2
+embedded             131.1         11.9   11.0`,
+      catatan: `Untuk mode organic, langkahnya: 20^1,05 = 23,23, lalu 2,4 × 23,23 = 55,8 orang-bulan. Waktunya 2,5 × 55,8^0,38 = 11,5 bulan.
+
+Lama pengerjaan ketiganya hampir sama, sekitar satu tahun. Yang berbeda jauh adalah **jumlah orangnya**, karena effort-nya hampir 2,4 kali lipat dari organic ke embedded.`
+    },
+    {
+      petunjuk: 'Dua untuk effort, dua untuk waktu. Yang berupa pangkat menentukan bentuk kurvanya.',
+      jawab: `| Konstanta | Arti |
+|---|---|
+| a | produktivitas dasar: effort untuk 1 KLOC |
+| b | skala kerumitan: seberapa cepat effort naik saat ukurannya bertambah |
+| c | waktu dasar: lama proyek untuk 1 orang-bulan |
+| d | hubungan effort dengan lamanya proyek |
+
+**Asalnya:** Barry Boehm mencocokkan rumusnya dengan data **63 proyek perangkat lunak** di perusahaan TRW, lalu menerbitkannya pada 1981 dalam *Software Engineering Economics*.
+
+**Akibatnya bagi pemakaiannya:** angkanya berasal dari proyek tahun 1960-an dan 1970-an, di satu perusahaan, tanpa kerangka kerja modern. Pakai COCOMO untuk memahami **bentuk** pertumbuhannya. Untuk angka yang bisa dipercaya, konstantanya harus dihitung ulang dari proyekmu sendiri.`
+    },
+    {
+      petunjuk: 'Bandingkan effort untuk KLOC dan 2 × KLOC. Hasil baginya selalu 2^b.',
+      bahasa: 'python',
+      kode: `for nama, a, b in (("organic", 2.4, 1.05), ("semi-detached", 3.0, 1.12), ("embedded", 3.6, 1.20)):
+    e10, e20 = a * 10 ** b, a * 20 ** b
+    print(f"{nama:<14} 10 KLOC {e10:6.1f} OB   20 KLOC {e20:6.1f} OB   {e20 / e10:.3f} kali   kurang {100 * (1 - 2 * e10 / e20):.1f}%")
+print("dari 10 ke 80 KLOC, embedded:", round(8 ** 1.20, 2), "kali, bukan 8 kali")`,
+      keluaran: `organic        10 KLOC   26.9 OB   20 KLOC   55.8 OB   2.071 kali   kurang 3.4%
+semi-detached  10 KLOC   39.5 OB   20 KLOC   86.0 OB   2.173 kali   kurang 8.0%
+embedded       10 KLOC   57.1 OB   20 KLOC  131.1 OB   2.297 kali   kurang 12.9%
+dari 10 ke 80 KLOC, embedded: 12.13 kali, bukan 8 kali`,
+      catatan: `Hasil baginya **2^b**, berapa pun ukuran awalnya. Karena b lebih besar dari 1 di ketiga mode, hasilnya selalu lebih dari 2.
+
+Kolom terakhir menunjukkan berapa persen anggarannya kurang kalau hanya dikali dua. Untuk satu kali penggandaan, kekurangannya terlihat kecil. Setelah tiga kali digandakan, selisihnya sudah besar.
+
+**Sebabnya:** makin besar sistemnya, makin banyak bagian yang harus saling cocok dan makin banyak orang yang harus saling bicara.`
+    },
+    {
+      petunjuk: 'Rumus itu menjawab berapa lama proyeknya **kalau** timnya sesuai. Bukan apa yang terjadi kalau orangnya ditambah.',
+      jawab: `Eksponen d di bawah 1 berarti proyek yang effort-nya dua kali lipat hanya berlangsung sekitar 2^0,38 = **1,3 kali** lebih lama. Selisihnya diserap oleh tim yang lebih besar, yang sudah direncanakan **sejak awal**.
+
+Membacanya sebagai "tambah orang supaya lebih cepat" salah karena:
+
+- **Rumusnya berjalan satu arah:** dari effort ke waktu. Di dalamnya tidak ada masukan "jumlah orang" yang bisa diputar.
+- **Orang baru harus belajar**, dan yang mengajarinya adalah orang yang sedang mengerjakan proyeknya.
+- **Jalur komunikasi bertambah.** Tim 5 orang punya 10 pasangan, tim 10 orang punya 45.
+- **Ada pekerjaan yang tidak bisa dibagi.**
+
+Ini yang disebut **Hukum Brooks**: menambah orang ke proyek yang sudah terlambat membuatnya makin terlambat.`
+    },
+    {
+      petunjuk: 'Pecah sampai setiap paket bisa dijawab: siapa, berapa jam, dan kapan selesai.',
+      jawab: '**Proyek: aplikasi peminjaman ruang.**',
+      bahasa: 'python',
+      kode: `WBS = {"1 Analisis": [("1.1 Wawancara pengurus", 12), ("1.2 Dokumen kebutuhan", 16)],
+       "2 Perancangan": [("2.1 Rancangan basis data", 10), ("2.2 Rancangan tampilan", 18)],
+       "3 Pembuatan": [("3.1 Masuk dan peran", 20), ("3.2 Pengajuan", 28), ("3.3 Cek bentrok", 16), ("3.4 Rekap", 14)],
+       "4 Pengujian": [("4.1 Uji fungsi", 20), ("4.2 Uji oleh pengguna", 12)],
+       "5 Penerapan": [("5.1 Pemasangan", 8), ("5.2 Pelatihan", 10)]}
+UPAH, LAIN, CADANGAN = 50_000, 900_000, 0.15
+rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+jam = 0
+for kelompok, paket in WBS.items():
+    j = sum(n for _, n in paket)
+    jam += j
+    print(f"{kelompok:<16}{j:>4} jam  {rp(j * UPAH):>12}   {', '.join(f'{p} ({n})' for p, n in paket)}")
+tenaga = jam * UPAH
+print(f"tenaga {jam} jam = {rp(tenaga)}, peladen dan domain {rp(LAIN)}")
+print(f"cadangan 15% = {rp((tenaga + LAIN) * CADANGAN)}, jumlah {rp((tenaga + LAIN) * (1 + CADANGAN))}")`,
+      keluaran: `1 Analisis        28 jam   Rp1.400.000   1.1 Wawancara pengurus (12), 1.2 Dokumen kebutuhan (16)
+2 Perancangan     28 jam   Rp1.400.000   2.1 Rancangan basis data (10), 2.2 Rancangan tampilan (18)
+3 Pembuatan       78 jam   Rp3.900.000   3.1 Masuk dan peran (20), 3.2 Pengajuan (28), 3.3 Cek bentrok (16), 3.4 Rekap (14)
+4 Pengujian       32 jam   Rp1.600.000   4.1 Uji fungsi (20), 4.2 Uji oleh pengguna (12)
+5 Penerapan       18 jam     Rp900.000   5.1 Pemasangan (8), 5.2 Pelatihan (10)
+tenaga 184 jam = Rp9.200.000, peladen dan domain Rp900.000
+cadangan 15% = Rp1.515.000, jumlah Rp11.615.000`,
+      catatan: `**Kapan berhenti memecah:** saat satu paket bisa dikerjakan satu orang dalam 8 sampai 40 jam dan hasilnya bisa diperiksa. "Membuat aplikasi" terlalu besar, sedangkan "menulis fungsi simpan" terlalu kecil.
+
+Pelatihan dan pengujian oleh pengguna sering hilang dari WBS mahasiswa. Kalau tidak ditulis, tidak akan ada yang mengerjakannya.`
+    },
+    {
+      petunjuk: 'Bagi pagunya dengan persentase yang lazim, lalu bandingkan baris demi baris.',
+      bahasa: 'python',
+      kode: `PAGU = 8_000_000
+BAGIAN = {"Analisis": 0.15, "Perancangan": 0.15, "Pembuatan": 0.45, "Pengujian": 0.15, "Penerapan": 0.10}
+BAWAH = {"Analisis": 1_400_000, "Perancangan": 1_400_000, "Pembuatan": 3_900_000, "Pengujian": 1_600_000, "Penerapan": 900_000}
+CADANGAN_LAIN = 900_000 + 1_515_000
+rp = lambda x: f"{x:,.0f}".replace(",", ".")
+for b, p in BAGIAN.items():
+    atas = PAGU * p
+    print(f"{b:<13} dari pagu {rp(atas):>10}   dari WBS {rp(BAWAH[b]):>10}   selisih {rp(atas - BAWAH[b]):>10}")
+jumlah = sum(BAWAH.values()) + CADANGAN_LAIN
+print(f"pagu {rp(PAGU)}, bottom-up {rp(jumlah)}, kurang {rp(jumlah - PAGU)} ({100 * (jumlah - PAGU) / PAGU:.0f}%)")`,
+      keluaran: `Analisis      dari pagu  1.200.000   dari WBS  1.400.000   selisih   -200.000
+Perancangan   dari pagu  1.200.000   dari WBS  1.400.000   selisih   -200.000
+Pembuatan     dari pagu  3.600.000   dari WBS  3.900.000   selisih   -300.000
+Pengujian     dari pagu  1.200.000   dari WBS  1.600.000   selisih   -400.000
+Penerapan     dari pagu    800.000   dari WBS    900.000   selisih   -100.000
+pagu 8.000.000, bottom-up 11.615.000, kurang 3.615.000 (45%)`,
+      catatan: `**Arti selisihnya:** dengan lingkup yang sekarang, uangnya tidak cukup. Itu ketahuan **sebelum** proyeknya dimulai, dan itulah gunanya membandingkan.
+
+**Tiga pilihan jujur:**
+
+- kurangi lingkupnya, misalnya rekap ditunda (3.4)
+- minta tambahan dana dengan menunjukkan WBS-nya
+- perpanjang waktunya dan kerjakan dengan tim yang lebih kecil
+
+**Yang tidak boleh:** mengecilkan angka di WBS supaya cocok dengan pagunya. Jamnya tetap akan terpakai.`
+    },
+    {
+      petunjuk: 'Periksa setiap baris: harus ada tepat satu A, dan setidaknya satu R.',
+      bahasa: 'python',
+      kode: `PERAN = ["Ketua", "Analis", "Programmer", "Penguji", "Pengguna"]
+RACI = {"Wawancara kebutuhan": "A R I - C", "Rancangan basis data": "I A R - -", "Pembuatan fitur": "A C R I -",
+        "Pengujian fungsi": "I C C AR -", "Uji oleh pengguna": "A I I C R", "Pelatihan": "A R C - I"}
+print(" " * 22 + "".join(p.ljust(12) for p in PERAN))
+for kegiatan, isi in RACI.items():
+    kolom = isi.split()
+    a = sum("A" in k for k in kolom)
+    r = sum("R" in k for k in kolom)
+    print(kegiatan.ljust(22) + "".join(k.ljust(12) for k in kolom) + ("sah" if a == 1 and r >= 1 else "PERIKSA"))`,
+      keluaran: `                      Ketua       Analis      Programmer  Penguji     Pengguna    
+Wawancara kebutuhan   A           R           I           -           C           sah
+Rancangan basis data  I           A           R           -           -           sah
+Pembuatan fitur       A           C           R           I           -           sah
+Pengujian fungsi      I           C           C           AR          -           sah
+Uji oleh pengguna     A           I           I           C           R           sah
+Pelatihan             A           R           C           -           I           sah`,
+      catatan: `- **A dan R boleh orang yang sama**, seperti Penguji di pengujian fungsi.
+- **Dua A sama buruknya dengan tidak ada A.** Masing-masing mengira yang lain sudah mengurusnya.
+- **Terlalu banyak C** membuat setiap keputusan menunggu semua orang. Kalau cukup diberi tahu, jadikan I.
+- Kalau hampir semua A ada di Ketua, keputusannya akan menumpuk di satu orang.`
+    },
+    {
+      petunjuk: 'Tiga sisinya: lingkup, waktu, biaya. Ada satu lagi yang tidak digambar.',
+      jawab: `**Segitiga proyek:** lingkup, waktu, dan biaya saling terikat. Menambah lingkup berarti butuh waktu atau biaya lebih. Memendekkan waktu berarti mengurangi lingkup atau menambah biaya.
+
+**Kalau seseorang menyanggupi "tambah dua fitur, tanggalnya tetap, orangnya tetap"**, yang dikorbankan adalah **mutu**. Biasanya dalam bentuk:
+
+- pengujian yang dipotong
+- kode yang disalin dan "dirapikan nanti"
+- dokumentasi yang tidak ditulis
+- lembur, yang menambah kesalahan
+
+Ini berbahaya karena **tidak terlihat** saat penyerahan. Fiturnya ada dan tanggalnya tepat. Akibatnya baru muncul berbulan-bulan kemudian, sebagai kesalahan dan perubahan yang lambat.
+
+**Jawaban yang lebih baik:** "Bisa. Pilih salah satu: tanggalnya mundur dua pekan, atau fitur rekapnya ditunda."`
+    }
   ]
 });
 
@@ -4673,6 +5694,140 @@ Langkah lanjutan: matriksnya berhenti di use case. Menambah kolom kasus uji akan
     'Bila URS-04 berubah menjadi "data peminjam hanya bisa dilihat sekretaris", SRS dan uji mana yang terdampak?',
     'Jelaskan perbedaan matriks CRUD dan RTM.',
     'Buat RTM untuk proyek SRS kelompokmu, lalu hitung berapa sel kosong di setiap jenis pemeriksaan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu bisa ditulis pengguna tanpa tahu komputer. Yang satu lagi bisa diuji.',
+      jawab: `| | URS | SRS |
+|---|---|---|
+| Sudut pandang | pengguna | sistem |
+| Isi | kebutuhan dan masalahnya | perilaku yang bisa diuji |
+
+**Contoh, aplikasi kos:**
+
+- **URS:** "Pemilik kos tahu siapa yang belum membayar tanpa harus membuka buku catatan."
+- **SRS:** "Sistem harus menampilkan daftar penyewa yang belum membayar tagihan bulan berjalan, diurutkan dari yang paling lama terlambat."
+
+Satu URS biasanya melahirkan beberapa SRS. Dari URS di atas, bisa muncul juga pengingat otomatis dan tanda warna di halaman depan.
+
+Kalau SRS-nya sama persis dengan URS-nya, berarti belum ada yang memikirkan bagaimana kebutuhannya dipenuhi.`
+    },
+    {
+      petunjuk: 'Sembilan ciri. Dua yang paling sering dilanggar: tunggal dan dapat diverifikasi.',
+      jawab: `Perlu, tepat, tidak ambigu, lengkap, **tunggal**, layak, **dapat diverifikasi**, benar, dan sesuai format yang disepakati.
+
+**Contoh melanggar, lalu diperbaiki:**
+
+"Sistem harus cepat dan mudah digunakan." Kalimat ini **tidak tunggal** (dua kebutuhan), **ambigu** ("mudah" bagi siapa?), dan **tidak bisa diverifikasi** (berapa cepat?).
+
+Menjadi dua kebutuhan:
+
+- "Halaman jadwal tampil dalam 2 detik atau kurang untuk 95% permintaan saat 30 pengguna mengakses bersamaan."
+- "Pengurus baru bisa mengajukan peminjaman tanpa bantuan dalam 3 menit atau kurang, pada 4 dari 5 orang yang diuji."
+
+**Uji cepatnya:** bisakah dua orang yang tidak saling kenal sepakat apakah kebutuhan ini sudah terpenuhi?`
+    },
+    {
+      petunjuk: 'URS-03: ketua melihat rekap per bulan. Apa isi rekapnya, dan siapa yang boleh melihatnya?',
+      bahasa: 'python',
+      kode: `URS = ["URS-01", "URS-02", "URS-03", "URS-04"]
+SRS = {"SRS-01": "URS-01", "SRS-02": "URS-01", "SRS-03": "URS-02", "SRS-04": "URS-02", "SRS-05": "URS-04", "SRS-06": None,
+       "SRS-07": "URS-03",     # Sistem harus menampilkan jumlah jam pemakaian setiap ruang untuk bulan yang dipilih.
+       "SRS-08": "URS-03"}     # Sistem harus menyediakan unduhan rekap bulanan dalam format CSV.
+UJI = {"TC-01": "SRS-01", "TC-02": "SRS-03", "TC-03": "SRS-03", "TC-04": "SRS-05", "TC-05": "SRS-06",
+       "TC-06": "SRS-07"}      # Ruang A dipakai 2 jam dan 3 jam di bulan Mei. Rekap Mei harus menampilkan 5 jam.
+
+print("URS tanpa SRS:", ", ".join(u for u in URS if u not in SRS.values()) or "-")
+print("SRS yatim    :", ", ".join(s for s, u in SRS.items() if u not in URS))
+print("SRS tanpa uji:", ", ".join(s for s in SRS if s not in UJI.values()))`,
+      keluaran: `URS tanpa SRS: -
+SRS yatim    : SRS-06
+SRS tanpa uji: SRS-02, SRS-04, SRS-08`,
+      catatan: `URS-03 hilang dari baris pertama. Tetapi **SRS-08 muncul di baris ketiga**, karena baru satu kasus uji yang ditulis.
+
+Itulah gunanya menjalankan ulang pemeriksaannya. Menutup satu sel kosong sering membuka sel kosong yang lain.
+
+Kasus uji yang baik menyebut angka masukan dan angka yang diharapkan. "Rekap tampil dengan benar" tidak bisa diuji.`
+    },
+    {
+      petunjuk: 'Kalimatnya punya dua kata "harus". Potong di sana.',
+      jawab: `SRS-03 yang lama: "Sistem harus menolak pengajuan yang bentrok **dan harus** menampilkan jadwal bentrok."
+
+| Kebutuhan baru | Kasus uji |
+|---|---|
+| **SRS-03a:** Sistem harus menolak pengajuan yang waktunya bertumpuk dengan peminjaman yang sudah disetujui di ruang yang sama. | TC-02 |
+| **SRS-03b:** Sistem harus menampilkan ruang, tanggal, dan jam peminjaman yang bentrok saat pengajuan ditolak. | TC-03 |
+
+**Kenapa perlu dipecah:** kalau penolakannya berjalan tetapi jadwal bentroknya tidak tampil, status SRS-03 yang lama tidak bisa ditulis "lulus" maupun "gagal". Setelah dipecah, 03a lulus dan 03b gagal, dan semua orang tahu apa yang harus diperbaiki.
+
+Induk keduanya tetap URS-02, dan isi TC-02 dan TC-03 perlu diperiksa supaya masing-masing benar-benar menguji pasangannya.`
+    },
+    {
+      petunjuk: 'SRS-06 (tema gelap) punya kasus uji, tetapi tidak punya induk.',
+      jawab: `**Pilihan 1: hapus**, bersama TC-05. Tidak ada pengguna yang memintanya, dan setiap fitur harus dirawat. Ini pilihan yang wajar kalau waktunya terbatas.
+
+**Pilihan 2: cari induknya.** Tanyakan kepada pengguna. Kalau ternyata pengurus sering memeriksa jadwal di malam hari dan matanya silau, tulis URS baru: "Pengurus nyaman membaca jadwal di ruang gelap", lalu jadikan induk SRS-06.
+
+**Yang tidak boleh:** mengarang URS supaya selnya terisi. Matriksnya memang terlihat rapi, tetapi ia tidak lagi menunjukkan pemborosan.
+
+Yang paling sering benar adalah pilihan 1. SRS yatim biasanya berasal dari ide tim sendiri. Catat di daftar "nanti", dan jangan dibuang idenya.`
+    },
+    {
+      petunjuk: 'Ikuti dari URS ke SRS, lalu dari SRS ke kasus uji.',
+      jawab: `**Yang terdampak:** **SRS-05** dan **TC-04**.
+
+- **SRS-05** yang lama: "Hanya akun berperan **pengurus** yang bisa membuka data peminjam." Yang baru: "Hanya akun berperan **sekretaris**…".
+- **TC-04** harus diubah: pengurus biasa yang tadinya boleh membuka, sekarang harus **ditolak**. Tambahkan juga uji untuk ketua dan bendahara, bukan hanya untuk orang luar.
+
+**Yang perlu diperiksa walaupun tidak tersambung di matriks:**
+
+- **SRS-02** (notifikasi): apakah isinya memuat nama peminjam dan terkirim ke semua pengurus?
+- **Matriks CRUD:** hak baca Ketua atas data pengajuan harus ditinjau ulang.
+
+Ini menunjukkan batas RTM. Ia menemukan yang **tercatat** berhubungan, dan selebihnya tetap harus dipikirkan.`
+    },
+    {
+      petunjuk: 'Yang satu berisi huruf C, R, U, D. Yang satu lagi berisi nomor kebutuhan.',
+      jawab: `| | Matriks CRUD | RTM |
+|---|---|---|
+| Baris dan kolom | peran dan data | kebutuhan, turunannya, dan uji |
+| Isi sel | C, R, U, D | nomor yang saling terhubung |
+| Pertanyaannya | siapa boleh melakukan apa? | kebutuhan ini sudah dibangun dan diuji? |
+| Sel kosong berarti | peran itu tidak punya akses | ada yang terlewat |
+| Dipakai oleh | perancang keamanan dan basis data | analis, penguji, manajer proyek |
+
+Perhatikan arti sel kosongnya. Di CRUD, sel kosong itu **wajar**, dan sering justru benar. Di RTM, sel kosong adalah **masalah** yang harus dijelaskan.`
+    },
+    {
+      petunjuk: 'Buat tiga daftar, lalu jalankan tiga pemeriksaan: URS tanpa SRS, SRS yatim, SRS tanpa uji.',
+      jawab: `Ganti isi \`URS\`, \`SRS\`, dan \`UJI\` di bawah dengan milik kelompokmu. Contohnya memakai aplikasi pencatat kas.`,
+      bahasa: 'python',
+      kode: `URS = {"URS-01": "Bendahara mencatat pemasukan dan pengeluaran", "URS-02": "Ketua melihat saldo kapan saja",
+       "URS-03": "Anggota tahu iurannya sudah dicatat"}
+SRS = {"SRS-01": "URS-01", "SRS-02": "URS-01", "SRS-03": "URS-02", "SRS-04": None}
+UJI = {"TC-01": "SRS-01", "TC-02": "SRS-03"}
+
+print("URS     SRS     uji")
+for u in URS:
+    for s in [s for s, i in SRS.items() if i == u] or ["-"]:
+        print(f"{u}  {s:<7} {', '.join(t for t, x in UJI.items() if x == s) or '-'}")
+KOSONG = {"URS tanpa SRS": [u for u in URS if u not in SRS.values()],
+          "SRS yatim": [s for s, i in SRS.items() if i not in URS],
+          "SRS tanpa uji": [s for s in SRS if s not in UJI.values()]}
+for nama, isi in KOSONG.items():
+    print(f"{nama:<14} {len(isi)}  {', '.join(isi)}")`,
+      keluaran: `URS     SRS     uji
+URS-01  SRS-01  TC-01
+URS-01  SRS-02  -
+URS-02  SRS-03  TC-02
+URS-03  -       -
+URS tanpa SRS  1  URS-03
+SRS yatim      1  SRS-04
+SRS tanpa uji  2  SRS-02, SRS-04`,
+      catatan: `**Cara membaca hasilnya:** mulai dari "URS tanpa SRS", karena itu kebutuhan pengguna yang tidak akan dibangun. Lalu SRS yatim. SRS tanpa uji biasanya paling banyak, dan paling mudah dicicil.
+
+Kalau ketiganya nol di percobaan pertama, periksa lagi. Biasanya itu berarti matriksnya diisi setelah programnya jadi.`
+    }
   ]
 });
 
@@ -4965,6 +6120,139 @@ Data ganda yang tidak konsisten seperti tiga daftar penghuni yang berbeda isinya
     'Sebutkan dua risiko menyimpan data pribadi di formulir daring yang tautannya dibagikan luas.',
     'Lakukan inventaris sistem untuk satu organisasi yang kamu ikuti: daftar tempat penyimpanan, peta data, dan peran atas data.',
     'Hubungkan hasil inventarismu dengan kategori ID.AM di NIST CSF 2.0.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Siapa yang memutuskan, siapa yang menjaga artinya, siapa yang menjaga tempatnya?',
+      jawab: `| Peran | Tanggung jawab | Contoh: data nilai mahasiswa |
+|---|---|---|
+| **Pemilik** | memutuskan siapa boleh mengakses dan untuk apa | wakil dekan bidang akademik |
+| **Steward** | menjaga arti, bentuk, dan mutunya | staf akademik yang memeriksa nilai kosong atau ganda |
+| **Custodian** | menyimpan, mencadangkan, mengamankan | unit teknologi informasi |
+
+Kalau seorang peneliti meminta data nilai, yang menjawab boleh atau tidak adalah **pemilik**. Unit TI bisa mengambilkan datanya, tetapi tidak berwenang memutuskan.
+
+Kesalahan yang sering terjadi: menganggap unit TI sebagai pemilik semua data hanya karena datanya ada di peladen mereka.`
+    },
+    {
+      petunjuk: 'Kalau aplikasi resminya kosong tetapi grup chat-nya ramai, di mana datanya sebenarnya?',
+      jawab: `**Karena di sanalah datanya hidup dan berubah.** Inventaris yang hanya memuat aplikasi resmi memberi gambaran yang rapi tetapi salah.
+
+- **Risikonya sama.** Nomor telepon di grup chat bocor dengan akibat yang sama seperti nomor telepon di basis data.
+- **Sering menjadi satu-satunya sumber.** Kalau pemegang spreadsheet keluar dari organisasi, datanya ikut hilang.
+- **Tidak ada cadangan dan pengaturan akses.** Anggota lama masih bisa membaca grup bertahun-tahun kemudian.
+- **Menunjukkan kebutuhan yang tidak terpenuhi.** Orang membuat spreadsheet karena aplikasinya tidak menyediakan yang mereka butuhkan.
+
+Cara menemukannya: jangan bertanya "sistem apa yang kalian pakai?". Tanyakan "kalau ada anggota baru, apa yang kamu buka pertama kali?"`
+    },
+    {
+      petunjuk: 'Isi dua hal yang kosong: pemilik dan sumber utamanya.',
+      bahasa: 'python',
+      kode: `PERAN = {"nama": ("Sekretaris", "Sekretaris", "Divisi IT"), "NIM": ("Sekretaris", "Sekretaris", "Divisi IT"),
+         "no_hp": ("Sekretaris", "Humas", "Divisi IT"),          # pemilik diisi
+         "jabatan": ("Ketua", "Sekretaris", None), "iuran": ("Bendahara",) * 3}
+SUMBER = {"nama": "SHT", "NIM": "SHT", "no_hp": "SHT",           # sumber utama diisi
+          "jabatan": "SHT", "iuran": "KAS"}
+for data, p in PERAN.items():
+    kurang = [n for n, o in zip(("pemilik", "steward", "custodian"), p) if not o]
+    if not SUMBER[data]:
+        kurang.append("sumber utama")
+    print(f"{data:<9} pemilik {p[0]:<11} sumber {SUMBER[data]}  {'kurang: ' + ', '.join(kurang) if kurang else 'lengkap'}")`,
+      keluaran: `nama      pemilik Sekretaris  sumber SHT  lengkap
+NIM       pemilik Sekretaris  sumber SHT  lengkap
+no_hp     pemilik Sekretaris  sumber SHT  lengkap
+jabatan   pemilik Ketua       sumber SHT  kurang: custodian
+iuran     pemilik Bendahara   sumber KAS  lengkap`,
+      catatan: `**Alasannya:** Sekretaris sudah memiliki nama dan NIM, jadi nomor teleponnya sebaiknya diputuskan orang yang sama. Spreadsheet dipilih karena bisa diatur siapa yang boleh menyunting, sedangkan grup chat tidak.
+
+Yang tersisa hanya custodian untuk \`jabatan\`.
+
+Menetapkan sumber utama belum memperbaiki datanya. A-02 dan A-03 masih harus ditanya nomornya yang benar, lalu dua tempat lainnya disesuaikan.`
+    },
+    {
+      petunjuk: 'A-04 menambah penyebutnya. Apakah ia menambah pembilangnya?',
+      bahasa: 'python',
+      kode: `NO_HP = {"A-01": ("0812-1111",) * 3, "A-02": ("0813-2222", "0857-9999", "0857-9999"),
+         "A-03": ("0821-3333", "0821-3333", "0821-4444"), "A-04": ("0838-5555",) * 3}
+beda = [a for a, n in NO_HP.items() if len(set(n)) > 1]
+print(f"tidak konsisten: {', '.join(beda)} = {len(beda)} dari {len(NO_HP)} = {100 * len(beda) / len(NO_HP):.0f}%")`,
+      keluaran: 'tidak konsisten: A-02, A-03 = 2 dari 4 = 50%',
+      catatan: `Turun dari 67% (2 dari 3) menjadi **50%** (2 dari 4).
+
+**Hati-hati membacanya:** tidak ada satu pun data yang diperbaiki. Persentasenya membaik hanya karena anggotanya bertambah. Laporkan juga **jumlahnya**: tetap 2 orang.
+
+Pemeriksaan ini juga tidak bisa menemukan nomor yang **sama-sama salah** di ketiga tempat.`
+    },
+    {
+      petunjuk: 'Hanya satu yang boleh diubah. Yang lain mengambil dari sana.',
+      jawab: `**Usulannya:** jadikan spreadsheet sebagai **sumber utama**, dan jangan simpan jabatan di grup chat sama sekali.
+
+1. Hanya Sekretaris yang boleh menyunting kolom jabatan. Yang lain hanya melihat.
+2. Di deskripsi grup, tulis **tautan** ke spreadsheet itu, bukan daftar jabatannya.
+3. Saat ada pergantian, ubah spreadsheet-nya dulu, lalu umumkan di grup dengan kalimat "sudah diperbarui di daftar pengurus".
+4. Setiap pergantian kepengurusan, hapus daftar lama yang disematkan di grup.
+
+**Kenapa bukan "sama-sama diperbarui":** itu mengandalkan ingatan orang. Cukup sekali lupa, keduanya berbeda lagi.
+
+Menyimpan salinan masih boleh kalau salinannya **dibuat otomatis** dan diberi tanggal, sehingga orang tahu itu bukan sumbernya.`
+    },
+    {
+      petunjuk: 'Siapa saja yang bisa membuka tautannya? Siapa saja yang bisa melihat jawabannya?',
+      jawab: `1. **Jawabannya terbaca orang lain.** Kalau berkas jawabannya dibagikan dengan "siapa saja yang punya tautan", nama, NIM, dan nomor telepon seluruh pendaftar bisa dibuka siapa pun. Tautan seperti itu mudah tersebar lewat tangkapan layar atau diteruskan ke grup lain.
+2. **Tidak ada batas waktu dan pemiliknya tidak jelas.** Formulirnya sering dibuat dengan akun pribadi seorang panitia. Setahun kemudian acaranya selesai, panitianya berganti, tetapi datanya masih ada dan tidak ada yang merasa bertanggung jawab menghapusnya.
+
+**Risiko lain:** formulir tiruan. Orang terbiasa mengisi data pribadi di tautan yang beredar di grup, sehingga sulit membedakan yang asli dari yang palsu.
+
+**Yang sebaiknya dilakukan:** minta data sesedikit mungkin, batasi siapa yang bisa membuka jawabannya, tulis untuk apa datanya dan kapan dihapus, lalu benar-benar hapus.`
+    },
+    {
+      petunjuk: 'Tiga tabel: tempat penyimpanannya, data dan letaknya, lalu perannya.',
+      jawab: `**Contoh untuk panitia bakti sosial.** Ganti dengan organisasimu.
+
+**1. Tempat penyimpanan**
+
+| Kode | Nama | Jenis |
+|---|---|---|
+| F1 | Formulir relawan | formulir daring, akun pribadi ketua |
+| S1 | Daftar relawan dan tugas | spreadsheet bersama |
+| B1 | Catatan donasi | buku tulis bendahara |
+| G1 | Grup relawan | aplikasi pesan |
+
+**2. Peta data**
+
+| Data | F1 | S1 | B1 | G1 |
+|---|---|---|---|---|
+| nama relawan | x | x | | x |
+| nomor telepon | x | x | | x |
+| riwayat alergi | x | | | |
+| jumlah donasi | | x | x | |
+
+**3. Peran**
+
+| Data | Pemilik | Steward | Custodian | Sumber utama |
+|---|---|---|---|---|
+| nomor telepon | sekretaris | humas | sekretaris | S1 |
+| riwayat alergi | **kosong** | **kosong** | ketua | F1 |
+| jumlah donasi | bendahara | bendahara | bendahara | B1 |
+
+**Yang ditemukan:** riwayat alergi adalah data kesehatan, tersimpan di akun pribadi, dan tidak ada pemiliknya. Itu yang diurus pertama. Jumlah donasi ada di dua tempat, jadi S1 harus mengambil dari B1.`
+    },
+    {
+      petunjuk: 'ID.AM bertanya: perangkat, perangkat lunak, layanan, dan data apa yang kamu punya?',
+      jawab: `**ID.AM** (Asset Management) adalah kategori di fungsi **Identify**. Isinya: aset organisasi dikenali dan dikelola sesuai kepentingannya.
+
+| Hasil inventaris | Subkategori yang sesuai |
+|---|---|
+| Laptop bendahara, ponsel pengurus | ID.AM-01, inventaris perangkat keras |
+| Aplikasi peminjaman ruang | ID.AM-02, inventaris perangkat lunak dan sistem |
+| Layanan formulir dan spreadsheet daring | ID.AM-04, inventaris layanan dari pemasok |
+| Menandai data mana yang paling penting | ID.AM-05, prioritas aset |
+| Peta data: nama, nomor telepon, iuran | ID.AM-07, inventaris data dan metadatanya |
+
+Peta data yang kamu buat paling dekat dengan **ID.AM-07**, dan ini yang paling jarang dimiliki organisasi kecil.
+
+Inventaris menjadi dasar fungsi lainnya. Kamu tidak bisa melindungi (Protect) atau memulihkan (Recover) data yang tidak kamu ketahui keberadaannya.`
+    }
   ]
 });
 
@@ -5285,6 +6573,128 @@ Navigasi hanya sebaik peta dan data lalu lintasnya. Kalau jalannya ditutup tapi 
     'Ubah fungsi permintaan menjadi 2.400 − 0,09 × harga, lalu jalankan ulang optimasinya. Apakah harga terbaik berubah?',
     'Lakukan goal seeking dengan fitur Goal Seek di Excel untuk soal yang sama, lalu bandingkan hasilnya dengan contoh kode.',
     'Rancang satu laporan pengecualian dan drill-down untuk data kehadiran rapat organisasimu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bedakan dari **kapan** laporannya muncul.',
+      jawab: `| Jenis | Kapan muncul | Contoh kampus |
+|---|---|---|
+| Terjadwal | berkala | rekap kehadiran setiap akhir bulan |
+| Indikator kunci | berkala, sangat ringkas | persentase mahasiswa yang lulus tepat waktu |
+| Permintaan | saat diminta | daftar mahasiswa asal luar kota untuk program bantuan |
+| Pengecualian | saat ada yang menyimpang | mahasiswa dengan kehadiran di bawah 75% |
+| Drill-down | saat menelusuri | dari fakultas, ke program studi, ke satu mata kuliah |
+
+Laporan pengecualian dan drill-down biasanya dipakai berpasangan: yang pertama menunjukkan **di mana** ada masalah, yang kedua menunjukkan **kenapa**.`
+    },
+    {
+      petunjuk: 'Perhatikan arahnya: dari masukan ke hasil, dari hasil ke masukan, atau mencari yang terbaik.',
+      jawab: `- **What-if:** ubah satu atau beberapa masukan, lalu lihat hasilnya.
+- **Sensitivitas:** ubah **satu** masukan sedikit demi sedikit, lalu lihat seberapa peka hasilnya.
+- **Goal seeking:** tetapkan hasilnya, lalu cari masukan yang menghasilkannya.
+- **Optimasi:** cari masukan yang memberi hasil **terbaik** di antara semua kemungkinan.`
+    },
+    {
+      petunjuk: 'Hitung omzet per hari dulu, lalu bagi dengan rata-ratanya.',
+      bahasa: 'python',
+      kode: `HARI = ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"]
+HARGA = {"nasi goreng": 15000, "mi goreng": 13000, "es teh": 4000}
+PORSI = {"nasi goreng": [40, 42, 38, 15, 45, 60, 58], "mi goreng": [25, 22, 27, 10, 28, 35, 33], "es teh": [60, 58, 62, 30, 65, 80, 77]}
+omzet = [sum(PORSI[m][i] * HARGA[m] for m in HARGA) for i in range(7)]
+rata = sum(omzet) / 7
+for h, o in zip(HARI, omzet):
+    persen = 100 * o / rata
+    print(f"{h}  {persen:5.1f}%  70%: {'muncul' if persen < 70 else '-':<7} 90%: {'muncul' if persen < 90 else '-'}")`,
+      keluaran: `Sen   95.5%  70%: -       90%: -
+Sel   94.1%  70%: -       90%: -
+Rab   95.8%  70%: -       90%: -
+Kam   38.9%  70%: muncul  90%: muncul
+Jum  106.5%  70%: -       90%: -
+Sab  137.3%  70%: -       90%: -
+Min  131.8%  70%: -       90%: -`,
+      catatan: `**Hanya Kamis**, sama seperti sebelumnya. Selasa yang paling dekat (94,1%), tetapi masih di atas 90%.
+
+Kalau ambangnya dinaikkan menjadi 100%, empat hari akan muncul, dan laporannya kehilangan gunanya. Laporan pengecualian yang isinya hampir semua hari tidak lagi menunjukkan apa yang menyimpang.
+
+**Cara memilih ambang:** lihat berapa sering ia akan muncul selama tiga bulan terakhir. Kalau setiap pekan, terlalu ketat.`
+    },
+    {
+      petunjuk: '(biaya tetap + target laba) / (harga − biaya variabel)',
+      jawab: `(3.000.000 + 4.000.000) / (15.000 − 9.000) = 7.000.000 / 6.000 = 1.166,67
+
+Dibulatkan **ke atas**: **1.167 porsi** per bulan, atau sekitar 39 porsi per hari.
+
+Dengan 1.166 porsi, labanya 6.000 × 1.166 − 3.000.000 = Rp3.996.000. Masih kurang dari target.
+
+**Bandingkan dengan permintaannya.** Menurut model di materi, permintaan pada harga Rp15.000 hanya 1.100 porsi. Jadi target Rp4 juta **tidak tercapai** di harga itu. Pada harga Rp17.500 labanya justru Rp4.225.000, walaupun porsinya lebih sedikit.`
+    },
+    {
+      petunjuk: 'Titik impas = biaya tetap / (harga − biaya variabel). Bisakah menjual pecahan porsi?',
+      jawab: `3.600.000 / (15.000 − 9.000) = **600 porsi**, tepat, tanpa perlu dibulatkan.
+
+**Kapan harus dibulatkan ke atas:** kalau hasilnya pecahan. Misalnya biaya tetapnya Rp3,5 juta: 3.500.000 / 6.000 = 583,33. Pada 583 porsi usahanya masih rugi Rp2.000, sehingga titik impasnya **584**.
+
+Pembulatan biasa akan menghasilkan 583, dan itu salah. Untuk titik impas dan target laba, selalu bulatkan ke atas.`
+    },
+    {
+      petunjuk: 'Ganti fungsi permintaannya, lalu cari lagi laba terbesarnya. Coba juga dengan langkah yang lebih halus.',
+      bahasa: 'python',
+      kode: `laba = lambda h, minta: (h - 9000) * minta(h) - 3_000_000
+rp = lambda x: "Rp" + f"{x:,.0f}".replace(",", ".")
+for nama, minta in (("2.600 - 0,10 x harga", lambda h: 2600 - 0.10 * h), ("2.400 - 0,09 x harga", lambda h: 2400 - 0.09 * h)):
+    for langkah in (500, 1):
+        h = max(range(12000, 22001, langkah), key=lambda x: laba(x, minta))
+        print(f"{nama}  langkah {langkah:<4} terbaik {rp(h)}  {minta(h):.0f} porsi  laba {rp(laba(h, minta))}")`,
+      keluaran: `2.600 - 0,10 x harga  langkah 500  terbaik Rp17.500  850 porsi  laba Rp4.225.000
+2.600 - 0,10 x harga  langkah 1    terbaik Rp17.500  850 porsi  laba Rp4.225.000
+2.400 - 0,09 x harga  langkah 500  terbaik Rp18.000  780 porsi  laba Rp4.020.000
+2.400 - 0,09 x harga  langkah 1    terbaik Rp17.833  795 porsi  laba Rp4.022.500`,
+      catatan: `**Ya, berubah:** dari Rp17.500 menjadi **Rp18.000** pada langkah 500. Angka persisnya sekitar Rp17.833.
+
+**Kenapa naik:** permintaan yang baru lebih tidak peka terhadap harga. Setiap kenaikan seribu rupiah hanya mengurangi 90 porsi, bukan 100. Menaikkan harga jadi lebih menguntungkan.
+
+Selisih labanya antara Rp17.833 dan Rp18.000 hanya sekitar Rp2.500. Di sekitar puncaknya kurvanya hampir datar, jadi harga yang enak diucapkan boleh dipilih.`
+    },
+    {
+      petunjuk: 'Data → What-If Analysis → Goal Seek. Isi sel laba, nilai target, dan sel porsi.',
+      jawab: `**Isi lembar kerjanya:**
+
+| Sel | Isi |
+|---|---|
+| B1 | 15000 (harga) |
+| B2 | 9000 (biaya variabel) |
+| B3 | 3000000 (biaya tetap) |
+| B4 | 100 (porsi, angka awal sembarang) |
+| B5 | \`=(B1-B2)*B4-B3\` (laba) |
+
+**Goal Seek:** *Set cell* B5, *To value* 2400000, *By changing cell* B4.
+
+Hasilnya B4 = **900**, sama dengan contoh kode.
+
+**Perbedaannya:** kode memakai rumus yang sudah dibalik dengan aljabar, sehingga hasilnya persis. Goal Seek mencoba-coba angka sampai cukup dekat, sehingga hasilnya bisa muncul sebagai 899,9999. Kelebihannya, Goal Seek bisa dipakai untuk rumus yang sulit dibalik.
+
+Goal Seek hanya bisa mengubah **satu** sel dan tidak mengenal batas. Untuk beberapa sel atau batas "harga paling tinggi 20.000", pakai Solver.`
+    },
+    {
+      petunjuk: 'Tentukan ambangnya, siapa yang menerima, lalu tiga tingkat rinciannya.',
+      jawab: `**Laporan pengecualian.** Dikirim ke ketua setiap Senin, hanya kalau ada isinya.
+
+"Rapat dengan kehadiran di bawah 60%, dan anggota yang tidak hadir 3 kali berturut-turut."
+
+| Rapat | Hadir | Ambang |
+|---|---|---|
+| Rapat Divisi Humas, 14 Des | 4 dari 11 (36%) | 60% |
+
+**Drill-down:**
+
+1. **Semua divisi, sebulan:** Humas 48%, Acara 81%, Logistik 77%.
+2. **Humas per rapat:** 14 Des 36%, 7 Des 55%, 30 Nov 54%.
+3. **Rapat 14 Des per orang:** 7 orang tidak hadir, 5 di antaranya punya kuliah pengganti di jam yang sama.
+
+**Temuannya ada di tingkat ketiga:** masalahnya jadwal, bukan kemalasan. Kalau berhenti di tingkat pertama, kesimpulannya "Humas kurang aktif", dan itu salah.
+
+Batasi siapa yang bisa membuka tingkat ketiga, karena isinya nama orang.`
+    }
   ]
 });
 
@@ -5529,5 +6939,85 @@ Dan kalau makanannya basi, tamu tidak akan menyalahkan kateringnya. Mereka akan 
     'Hitung biaya 4 tahun untuk pilihan A (awal 200 juta, 50 juta per tahun) dan B (awal 30 juta, 95 juta per tahun). Di tahun keberapa keduanya sama?',
     'Tulis tiga butir SLA untuk layanan helpdesk, lengkap dengan cara mengukurnya.',
     'Sebuah rumah sakit ingin mengalihdayakan rekam medis elektroniknya. Sebutkan risikonya dan syarat kontraknya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap dimensi: apa yang diukur, dan dari mana angkanya diambil?',
+      jawab: `| Dimensi | Ukuran | Sumber data |
+|---|---|---|
+| Kualitas sistem | persentase waktu hidup selama pekan pengisian rencana studi | catatan pemantau peladen |
+| Kualitas informasi | jumlah keluhan nilai yang salah per 1.000 mahasiswa | catatan loket akademik |
+| Kualitas layanan | lama rata-rata menjawab keluhan | tiket helpdesk |
+| Penggunaan | mahasiswa yang membuka halaman yang **tidak wajib**, misalnya statistik nilai | catatan akses |
+| Kepuasan | rata-rata jawaban kuesioner singkat | survei setiap semester |
+| Manfaat bersih | jumlah orang yang masih harus datang ke loket | hitungan kunjungan loket |
+
+Mengisi rencana studi itu **wajib**, jadi angka pemakaiannya pasti mendekati 100% dan tidak bercerita apa-apa. Karena itu yang diukur adalah halaman yang boleh tidak dibuka.`
+    },
+    {
+      petunjuk: 'Kualitas sistem bagus artinya teknisnya bagus. Apa lagi yang membuat orang mau memakai?',
+      jawab: `1. **Tidak menjawab kebutuhan.** Sistemnya cepat dan tidak pernah galat, tetapi isinya tidak membantu pekerjaan mereka. Cek kualitas **informasinya**.
+2. **Cara lama masih boleh dipakai.** Mengirim pesan ke admin lebih cepat daripada mengisi formulir di sistem, sehingga tidak ada alasan untuk pindah.
+3. **Orang tidak tahu atau tidak bisa memakainya.** Tidak ada pelatihan, atau tidak tahu harus bertanya kepada siapa. Cek kualitas **layanannya**.
+
+**Cara membedakannya:** wawancarai lima orang yang **tidak** memakainya. Mewawancarai pengguna aktif hanya menjelaskan kenapa sistemnya disukai.`
+    },
+    {
+      petunjuk: 'Samakan 200 + 50t dengan 30 + 95t.',
+      bahasa: 'python',
+      kode: `A = lambda t: 200 + 50 * t
+B = lambda t: 30 + 95 * t
+for t in range(1, 6):
+    print(f"tahun {t}: A {A(t)} juta, B {B(t)} juta, lebih murah {'A' if A(t) < B(t) else 'B'}")
+impas = (200 - 30) / (95 - 50)
+print(f"sama pada {impas:.2f} tahun, sekitar {impas * 12:.0f} bulan")`,
+      keluaran: `tahun 1: A 250 juta, B 125 juta, lebih murah B
+tahun 2: A 300 juta, B 220 juta, lebih murah B
+tahun 3: A 350 juta, B 315 juta, lebih murah B
+tahun 4: A 400 juta, B 410 juta, lebih murah A
+tahun 5: A 450 juta, B 505 juta, lebih murah A
+sama pada 3.78 tahun, sekitar 45 bulan`,
+      catatan: `Untuk 4 tahun: **A Rp400 juta, B Rp410 juta**. A lebih murah Rp10 juta.
+
+Keduanya sama di sekitar **tahun ke-3,8**, yaitu menjelang akhir tahun keempat.
+
+**Selisih 10 juta terlalu kecil untuk memutuskan sendirian.** Kalau sistemnya ternyata diganti setelah tiga tahun, B lebih murah 35 juta. Pilihan A baru jelas menguntungkan kalau kamu yakin akan memakainya lima tahun atau lebih.
+
+Uang Rp200 juta juga harus tersedia di awal, dan itu sering menjadi penentunya.`
+    },
+    {
+      petunjuk: 'Setiap butir butuh angka, cara mengukur, dan akibat kalau dilanggar.',
+      jawab: `| Butir | Angka | Cara mengukur | Kalau dilanggar |
+|---|---|---|---|
+| Waktu menjawab pertama | 90% tiket dijawab orang dalam 30 menit, hari kerja pukul 08.00 sampai 17.00 | selisih waktu tiket dibuat dan jawaban pertama di sistem tiket; jawaban otomatis tidak dihitung | potongan 5% tagihan bulan itu |
+| Waktu penyelesaian gangguan berat | 95% selesai dalam 4 jam | dari tiket diberi tanda "berat" sampai pelapor menyatakan selesai | potongan 10%, dan laporan sebab dalam 3 hari |
+| Kepuasan | rata-rata 4,0 atau lebih dari 5 | kuesioner satu pertanyaan setelah tiket ditutup, minimal 30 jawaban per bulan | rencana perbaikan tertulis dalam 2 pekan |
+
+- **"Dijawab" harus dijelaskan.** Tanpa kalimat "jawaban otomatis tidak dihitung", angka 100% bisa dicapai tanpa menolong siapa pun.
+- **Sebutkan siapa yang mengukur.** Sebaiknya datanya bisa diperiksa kedua pihak.
+- **Artikan "gangguan berat"** di lampiran, misalnya "lebih dari 50 orang tidak bisa bekerja".`
+    },
+    {
+      petunjuk: 'Datanya data kesehatan. Kalau vendornya tutup atau bocor, siapa yang bertanggung jawab?',
+      jawab: `**Risikonya:**
+
+- **Kebocoran data kesehatan.** Menurut UU 27/2022, data kesehatan termasuk data pribadi yang bersifat **spesifik**, dan rumah sakit tetap bertanggung jawab sebagai pengendalinya.
+- **Layanan terhenti.** Kalau sistemnya mati, dokter tidak bisa melihat riwayat alergi pasien.
+- **Terkunci pada satu vendor.** Datanya tersimpan dalam bentuk yang tidak bisa dibaca sistem lain.
+- **Pengetahuannya hilang.** Setelah beberapa tahun, tidak ada orang dalam yang memahami sistemnya.
+
+**Syarat kontraknya:**
+
+- data adalah milik rumah sakit, dan vendor hanya boleh memakainya untuk menjalankan layanan
+- enkripsi, catatan akses, dan kewajiban memberi tahu kebocoran dalam hitungan jam
+- SLA waktu hidup dan waktu pemulihan, berikut latihan pemulihan yang benar-benar dijalankan
+- hak rumah sakit untuk memeriksa, dan larangan menyerahkan ke pihak ketiga tanpa izin
+- syarat keluar: seluruh data diserahkan dalam format baku, dengan bantuan pemindahan, lalu dihapus dari vendor
+- lokasi penyimpanan data disebutkan
+
+**Yang tidak dialihdayakan:** keputusan siapa yang boleh melihat rekam medis. Siapkan juga cara kerja tanpa sistem, misalnya formulir kertas, untuk saat jaringannya mati.
+
+Periksa peraturan rekam medis elektronik yang berlaku, karena syaratnya bisa berubah.`
+    }
   ]
 });
