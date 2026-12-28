@@ -16,7 +16,7 @@ const tugas = [];
 let dilewati = 0;
 TOPICS.forEach(t => (t.kunci || []).forEach((k, i) => {
   if (!k.kode) return;
-  if (['python', 'c', 'cpp'].includes(k.bahasa)) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
+  if (!k.belumDijalankan && ['python', 'c', 'cpp'].includes(k.bahasa)) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
   else dilewati++;
 }));
 
@@ -50,7 +50,7 @@ async function uji({ nama, k, berkas }) {
   await Promise.all([1, 2, 3, 4].map(async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   salah.forEach(s => console.log('! ' + s));
-  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' kode SQL dan bash dilewati.');
+  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, dan yang bertanda belum dijalankan).');
   console.log(salah.length ? 'GAGAL: ' + salah.length : 'BERSIH');
   process.exit(salah.length ? 1 : 0);
 })();

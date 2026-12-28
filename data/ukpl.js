@@ -746,6 +746,111 @@ Dan orang berikutnya akan **membongkar tembok yang benar**, untuk menyesuaikanny
     'Jelaskan perbedaan error, defect, dan failure dengan satu rantai contoh yang menghubungkan ketiganya.',
     'Jelaskan kenapa kolom hasil yang diharapkan harus ditulis sebelum kasus uji dijalankan, dan apa yang terjadi kalau ditulis sesudahnya.',
     'Tulis satu Test Case lengkap untuk fitur pendaftaran akun, dengan seluruh kolom terisi kecuali hasil sebenarnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu tentang membuat, yang satu tentang memeriksa. Kapan masing-masing dimulai?',
+      jawab: `**SDLC** adalah siklus hidup pengembangan: dari kebutuhan, rancangan, kode, uji, sampai pemeliharaan. Pengujian hanya salah satu tahapnya.
+
+**STLC** adalah siklus hidup pengujian itu sendiri: analisis, perencanaan, perancangan kasus, penyiapan lingkungan, pelaksanaan, penutupan. Ia berjalan **sejajar** dengan SDLC.
+
+Akibat praktisnya:
+
+- Perencanaan dan kasus uji sudah dikerjakan sebelum kode ada.
+- Kebutuhan yang kabur ketahuan lebih awal, karena tidak bisa dibuatkan kasus ujinya.
+- Kalau pembuatan kode terlambat, yang terpotong bukan seluruh pengujiannya. Persiapannya sudah selesai.
+- "Selesai" punya syarat keluar yang disepakati, bukan sekadar waktunya habis.`
+    },
+    {
+      petunjuk: 'Tiga tahap pertama menyiapkan di atas kertas. Tiga berikutnya menyiapkan tempat, menjalankan, dan menutup.',
+      jawab: `| Tahap | Yang dihasilkan |
+|---|---|
+| Analisis kebutuhan uji | daftar yang diuji dan yang tidak |
+| Perencanaan | Test Plan |
+| Perancangan kasus uji | Test Case dan data uji |
+| Penyiapan lingkungan | lingkungan siap pakai, hasil uji asap |
+| Pelaksanaan | log hasil dan laporan cacat |
+| Penutupan | Test Report |
+
+Tidak semua tahap punya dokumen resmi. Analisis dan penyiapan lingkungan sering hanya berupa daftar periksa.`
+    },
+    {
+      petunjuk: 'Kaki kiri huruf V menurun dari kebutuhan ke rancangan rinci. Kaki kanannya naik dari uji unit.',
+      jawab: `**V-Model** memasangkan setiap tahap pembangunan dengan satu tingkat pengujian. Kasus uji tingkat itu disusun **bersamaan** dengan dokumennya.
+
+| Dokumen | Pengujian |
+|---|---|
+| Kebutuhan pengguna | acceptance testing |
+| Spesifikasi sistem | system testing |
+| Perancangan arsitektur | integration testing |
+| Perancangan rinci | unit testing |
+
+Yang dibuat paling awal (kebutuhan) justru diuji paling akhir. Karena itu kesalahan di kebutuhan paling lama tersembunyi, kecuali kasus ujinya disusun sejak awal.`
+    },
+    {
+      petunjuk: 'Dua tentang batas pengujian, tiga tentang di mana dan kapan menguji, dua tentang konteks.',
+      jawab: `1. **Pengujian menunjukkan adanya cacat**: lulus semua tidak membuktikan bebas cacat.
+2. **Pengujian menyeluruh mustahil**: kombinasinya terlalu banyak, jadi harus memilih.
+3. **Uji sedini mungkin**: lebih murah diperbaiki.
+4. **Cacat mengelompok**: sebagian kecil modul memuat sebagian besar cacat.
+5. **Paradoks pestisida**: kasus uji yang sama lama-lama tidak menemukan cacat baru.
+6. **Bergantung konteks**: aplikasi bank dan permainan diuji dengan cara berbeda.
+7. **Ketiadaan cacat itu menyesatkan**: sistem tanpa bug yang tidak dibutuhkan tetap gagal.`
+    },
+    {
+      petunjuk: 'Lihat tabel modul di contoh kode: berapa persen cacat ada di dua modul teratas?',
+      jawab: `Cacat tidak tersebar merata. Di contoh kode, Pembayaran dan Autentikasi memuat 68 dari 75 cacat, atau **91 persen**, padahal barisnya hanya **50 persen** dari seluruh kode.
+
+Penyebabnya masuk akal: modul itu lebih rumit, lebih sering diubah, atau dikerjakan terburu-buru. Sebab yang sama masih ada setelah satu cacatnya diperbaiki.
+
+**Akibatnya bagi pembagian usaha**
+
+- Beri waktu lebih banyak ke modul yang rumit, sering berubah, atau dulu banyak cacatnya.
+- Modul lain tetap diuji, tetapi cukup kasus dasarnya.
+- Perbarui datanya setiap rilis, karena tempat berkumpulnya bisa berpindah.`
+    },
+    {
+      petunjuk: 'Kasus lama berhenti menemukan yang baru. Tetapi apakah ia berhenti berguna?',
+      jawab: `Kasus uji yang sama hanya bisa menangkap cacat yang memang dijangkaunya. Setelah semuanya diperbaiki, menjalankannya lagi tidak menemukan apa pun yang baru, seperti hama yang sudah kebal.
+
+Kasus lama **tidak dihapus**, karena tugasnya berganti: dari mencari cacat baru menjadi penjaga **regresi**. Kalau suatu perubahan menghidupkan kembali cacat lama, kasus itulah yang menangkapnya.
+
+Yang dilakukan adalah **menambah**: data uji baru, urutan langkah yang berbeda, dan kasus dari cacat yang baru dilaporkan.`
+    },
+    {
+      petunjuk: 'Urutannya: orang, kode, lalu perilaku yang terlihat.',
+      jawab: `Contoh satu rantai pada aplikasi parkir:
+
+1. **Error**: programmer mengira parkir tepat 60 menit sudah masuk jam kedua.
+2. **Defect**: ia menulis \`if menit >= 60\`, padahal seharusnya \`if menit > 60\`.
+3. **Failure**: pengendara yang parkir tepat 60 menit ditagih dua jam.
+
+Pengendara yang parkir 45 menit tidak merasakan apa pun. Cacatnya tetap ada, hanya belum menimbulkan kegagalan.`
+    },
+    {
+      petunjuk: 'Bayangkan kamu mengisi kolom itu sambil melihat layar hasilnya.',
+      jawab: `Hasil yang diharapkan harus berasal dari **spesifikasi**, bukan dari program. Kalau ditulis lebih dulu, ia menjadi pembanding yang bebas dari pengaruh hasil sebenarnya.
+
+Kalau ditulis sesudahnya, orang cenderung menyalin yang muncul di layar lalu menandainya lulus. Ujinya tidak mungkin gagal, termasuk saat programnya salah.
+
+Contoh: diskon seharusnya 10 persen, tetapi program menghitung 12 persen. Kalau kamu menunggu hasilnya dulu, angka 24.000 terlihat wajar untuk belanja 200.000. Kalau kamu sudah menulis 20.000, selisihnya langsung ketahuan.`
+    },
+    {
+      petunjuk: 'Hasil yang diharapkan sebaiknya mencakup yang terlihat di layar dan yang berubah di basis data.',
+      jawab: `| Kolom | Isi |
+|---|---|
+| ID | TC-DAFTAR-003 |
+| Modul | Pendaftaran akun |
+| Judul | Menolak email yang sudah terdaftar |
+| Prasyarat | Akun dengan email ani@contoh.test sudah ada dan aktif |
+| Langkah | 1) buka halaman daftar, 2) isi nama, email, dan sandi, 3) tekan Daftar |
+| Data uji | nama Ani, email ANI@contoh.test, sandi 12 karakter |
+| Hasil diharapkan | pesan "Email sudah terdaftar" tampil, isian nama tetap ada, jumlah akun tidak bertambah |
+| Hasil sebenarnya | (diisi setelah dijalankan) |
+| Status | (lulus atau gagal) |
+
+Emailnya sengaja memakai huruf besar. Kasus ini sekaligus memeriksa apakah sistem menganggap ANI dan ani sebagai alamat yang sama.`
+    }
   ]
 });
 
@@ -1468,6 +1573,113 @@ Kamu bisa saja menguji ketiga puluh rutenya dengan sempurna. Gedungnya **tetap g
     'Untuk fungsi boleh_daftar pada materi ini, tulis empat kasus uji basis path dan jelaskan cabang yang disentuh masing-masing.',
     'Jelaskan apa itu grey box testing, dan sebutkan dua tekniknya beserta apa yang bisa ditemukan masing-masing.',
     'Jelaskan kenapa pattern testing masuk akal, dengan mengaitkannya pada prinsip cacat mengelompok.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga syarat ya atau tidak, jadi 2 × 2 × 2 = 8 baris. Kata kuncinya "atau".',
+      bahasa: 'python',
+      kode: `from itertools import product
+
+print(f"{'total > 300rb':<15}{'langganan':<11}{'kupon':<7}ongkir")
+bayar = 0
+for total, langganan, kupon in product([True, False], repeat=3):
+    gratis = total or langganan or kupon
+    bayar += not gratis
+    print("".join(("ya" if x else "tidak").ljust(n) for x, n in ((total, 15), (langganan, 11), (kupon, 7))) + ("gratis" if gratis else "BAYAR"))
+print("baris yang membayar:", bayar)`,
+      keluaran: `total > 300rb  langganan  kupon  ongkir
+ya             ya         ya     gratis
+ya             ya         tidak  gratis
+ya             tidak      ya     gratis
+ya             tidak      tidak  gratis
+tidak          ya         ya     gratis
+tidak          ya         tidak  gratis
+tidak          tidak      ya     gratis
+tidak          tidak      tidak  BAYAR
+baris yang membayar: 1`,
+      catatan: `Hanya baris terakhir yang membayar. Dengan *don't care*, delapan baris bisa diringkas menjadi empat: total di atas 300 ribu (yang lain bebas), langganan, kupon, dan tidak ketiganya.
+
+Tabel ini juga memunculkan pertanyaan untuk pemilik aturannya: bagaimana kalau totalnya **tepat** 300 ribu? Kalau ongkirnya sudah gratis karena langganan, apakah kuponnya tetap terpakai?`
+    },
+    {
+      petunjuk: 'Mulai dari keadaan menunggu kartu. Tanyakan: di keadaan ini, tombol apa yang seharusnya tidak berpengaruh?',
+      jawab: `| Keadaan | Kejadian | Keadaan berikutnya |
+|---|---|---|
+| Menunggu kartu | kartu masuk | Menunggu PIN |
+| Menunggu PIN | PIN benar | Menu |
+| Menunggu PIN | PIN salah, ke-1 atau ke-2 | Menunggu PIN |
+| Menunggu PIN | PIN salah, ke-3 | Kartu ditahan |
+| Menu | pilih tarik tunai, saldo cukup | Mengeluarkan uang |
+| Menu | batal | Mengeluarkan kartu |
+| Mengeluarkan uang | uang diambil | Mengeluarkan kartu |
+| Mengeluarkan kartu | kartu diambil | Menunggu kartu |
+
+**Tiga perpindahan tidak sah yang wajib diuji**
+
+1. Memilih tarik tunai saat masih Menunggu PIN. Uangnya tidak boleh keluar.
+2. Mencoba PIN keempat setelah kartu ditahan. Harus ditolak, walaupun PIN-nya benar.
+3. Menekan tarik tunai lagi saat uang sedang dikeluarkan. Saldo tidak boleh terpotong dua kali.`
+    },
+    {
+      petunjuk: 'Setiap titik keputusan menambah satu. Mulailah dari satu, bukan nol.',
+      jawab: `Titik keputusannya: if pertama (1), if kedua (1), dan for (1). Jumlahnya 3.
+
+V(G) = 3 + 1 = **4**
+
+**Bersarang atau tidak, hasilnya sama.** Rumus ini hanya menghitung banyaknya keputusan, bukan kedalamannya. Padahal yang bersarang lebih sulit dibaca. Itu salah satu keterbatasan V(G).
+
+Kalau salah satu if punya \`and\` di dalamnya, tambahkan satu lagi.`
+    },
+    {
+      petunjuk: `Apa yang dilakukan program setelah syarat pertama dalam \`and\` ternyata salah?`,
+      jawab: `\`a and b\` bekerja seperti dua if: periksa a, dan hanya kalau benar, periksa b. Jadi ada dua tempat alurnya bisa berbelok, walaupun ditulis dalam satu baris. Hal yang sama berlaku untuk \`or\`.
+
+Untuk \`if a and b and c and d\`: satu if ditambah tiga \`and\`, yaitu 4 titik keputusan.
+
+V(G) = 4 + 1 = **5**
+
+Lima kasus ujinya: semua benar, lalu gagal di syarat pertama, kedua, ketiga, dan keempat.`
+    },
+    {
+      petunjuk: 'Yang satu bergantung pada nilai masukan, yang lain bergantung pada bentuk kodenya.',
+      jawab: `**Kombinasi masukan** adalah banyaknya nilai yang bisa diberikan. **Jalur bebas linier** adalah banyaknya jalur dasar di dalam kode, yang masing-masing membawa setidaknya satu sisi baru.
+
+Contoh: fungsi dengan dua if terpisah, yang menerima a dan b masing-masing dari -100 sampai 100.
+
+- Kombinasi masukan: 201 × 201 = **40.401**
+- Jalur yang mungkin: 2 × 2 = **4**
+- Jalur bebas linier: V(G) = 2 + 1 = **3**
+
+Dari tiga jalur itu, jalur keempat bisa disusun dengan menggabungkan yang sudah ada. Jadi 40.401 kemungkinan bisa diringkas menjadi 3 kasus dasar. Tetap tambahkan uji batas, misalnya a = 0, karena basis path tidak memilihkan nilainya.`
+    },
+    {
+      petunjuk: 'Satu kasus untuk semua syarat terpenuhi, lalu satu kasus gagal untuk setiap syarat.',
+      jawab: `| Usia | KTP | Diblokir | Harapan | Cabang yang disentuh |
+|---|---|---|---|---|
+| 17 | ya | tidak | boleh | semua syarat benar |
+| 16 | ya | tidak | tidak boleh | berhenti di syarat usia |
+| 17 | tidak | tidak | tidak boleh | usia lolos, berhenti di KTP |
+| 17 | ya | ya | tidak boleh | usia dan KTP lolos, berhenti di blokir |
+
+Usianya sengaja 17 dan 16, bukan 20 dan 15 seperti di contoh. Dengan begitu, empat kasus yang sama sekaligus menguji batasnya. Kalau ada yang menulis \`usia > 17\`, baris pertama langsung gagal.`
+    },
+    {
+      petunjuk: 'Penguji tahu sebagian isinya, misalnya skema basis data, tetapi tidak membaca semua kodenya.',
+      jawab: `**Grey box testing** adalah pengujian dengan pengetahuan sebagian tentang bagian dalam sistem.
+
+- **Matrix testing**: mendaftar variabel yang dipakai modul beserta risikonya. Yang ditemukan: variabel yang diisi tetapi tidak pernah dibaca, dan variabel yang dibaca sebelum diisi.
+- **Pattern testing**: menelaah cacat yang pernah terjadi, lalu mencari pola yang sama di tempat lain. Yang ditemukan: kesalahan yang berulang di modul yang ditulis dengan cara serupa.
+
+Contoh gunanya: tahu bahwa kolom judul di basis data hanya memuat 255 karakter membuatmu langsung menguji 255 dan 256.`
+    },
+    {
+      petunjuk: 'Kalau satu orang lupa memeriksa panjang masukan di tiga formulir, bagaimana dengan formulir keempat?',
+      jawab: `Cacat mengelompok karena **penyebabnya** sama: orang yang sama, kebiasaan yang sama, atau potongan kode yang disalin. Jadi satu cacat bukan kejadian yang berdiri sendiri. Ia petunjuk tentang tempat lain.
+
+Pattern testing memakai petunjuk itu. Kalau Login, Pendaftaran, dan Profil sama-sama tidak memeriksa panjang masukan, maka Ulasan dan Alamat sebaiknya diuji dengan masukan panjang lebih dulu.
+
+Batasnya: cara ini hanya menemukan jenis cacat yang **sudah pernah** terjadi. Cacat jenis baru tetap butuh teknik lain.`
+    }
   ]
 });
 
@@ -2256,6 +2468,120 @@ Aturan itu **tidak cuma gagal memperbaiki mutu**. Ia **mengambil satu-satunya ha
     'Hitung DRE untuk rilis dengan 180 cacat ditemukan sebelum rilis dan 12 cacat setelah rilis, lalu jelaskan kenapa angka itu bisa berubah.',
     'Jelaskan kenapa cakupan 100 persen tidak menjamin kode teruji, dan tulis satu contoh uji bercakupan penuh yang tidak menguji apa pun.',
     'Jelaskan hukum Goodhart, dan berikan dua contoh metrik pengujian yang rusak ketika dijadikan sasaran.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pikirkan ongkos menulis dan merawat skripnya, lalu pikirkan apa yang tidak bisa dinilai mesin.',
+      jawab: `1. **Jarang dijalankan**, misalnya laporan tahunan. Waktu menulis skripnya tidak pernah kembali.
+2. **Fiturnya masih sering berubah**. Skripnya harus ditulis ulang setiap minggu.
+3. **Menilai tampilan dan rasa**. Mesin tidak tahu bahwa sebuah halaman membingungkan.
+4. **Exploratory testing**. Kekuatannya justru pada penguji yang mengikuti rasa curiganya.`
+    },
+    {
+      petunjuk: 'Bandingkan biaya sekali menulis dengan biaya manual dikali banyaknya dijalankan. Samakan satuannya.',
+      jawab: `Otomatisasi layak kalau **biaya skrip < biaya manual × berapa kali dijalankan**.
+
+- Biaya skrip: 2 jam = 120 menit
+- Biaya manual: 10 × 30 = **300 menit**
+
+120 < 300, jadi **layak**. Hematnya 180 menit.
+
+Titik impasnya 120 / 10 = 12 kali. Mulai dijalankan ke-13, skripnya sudah menguntungkan. Kalau merawat skripnya butuh 5 menit setiap kali, biayanya menjadi 120 + 150 = 270 menit. Masih layak, tetapi hampir impas. Biaya merawat inilah yang sering dilupakan.`
+    },
+    {
+      petunjuk: 'Dari bawah ke atas: jumlahnya makin sedikit. Lalu apa yang terjadi pada kecepatannya?',
+      jawab: `| Lapisan | Jumlah | Kecepatan | Kerapuhan | Menunjuk penyebab |
+|---|---|---|---|---|
+| Unit (bawah) | paling banyak | milidetik | rendah | tepat, sampai nama fungsinya |
+| Integrasi (tengah) | sedang | puluhan sampai ratusan milidetik | sedang | menunjuk hubungan antarmodul |
+| End-to-end (atas) | paling sedikit | detik | tinggi | kabur, hanya tahu alurnya gagal |
+
+Lapisan atas tetap dibutuhkan, karena hanya ia yang membuktikan seluruh alurnya tersambung. Cukup untuk alur terpenting saja.`
+    },
+    {
+      petunjuk: 'Balikkan piramidanya. Apa akibatnya kalau sebagian besar uji berjalan lewat layar?',
+      jawab: `**Ice cream cone** adalah susunan terbalik: banyak uji lewat antarmuka, sedikit uji unit.
+
+1. **Lambat**: di contoh kode, 880 uji yang sama jumlahnya butuh sekitar 94 menit, dibanding sekitar 5 menit dalam bentuk piramida. Orang berhenti menjalankannya.
+2. **Rapuh**: satu tombol berganti nama, puluhan uji gagal padahal logikanya benar.
+3. **Tidak menunjuk**: "checkout gagal" bisa disebabkan basis data, jaringan, tampilan, atau perhitungan.
+
+Gabungan nomor 2 dan 3 paling merusak: tim mulai mengabaikan uji yang merah.`
+    },
+    {
+      petunjuk: 'Warna lampu: merah, hijau, lalu rapikan.',
+      jawab: `1. **Merah**: tulis uji untuk perilaku yang belum ada, dan pastikan gagal.
+2. **Hijau**: tulis kode secukupnya sampai lulus.
+3. **Perbaiki**: rapikan kodenya, dan ujinya tetap hijau.
+
+Manfaat yang lebih besar adalah **rancangannya**. Saat menulis uji lebih dulu, kamu menjadi pemakai pertama fungsi itu. Kamu memilih nama, urutan argumen, dan hasil yang enak dipakai, sebelum terikat pada cara membuatnya.
+
+Kode yang sulit diuji juga langsung terasa, jadi ketergantungannya diperbaiki selagi masih kecil. Selain itu, hasil yang diharapkan tidak mungkin disalin dari program, karena programnya belum ada.`
+    },
+    {
+      petunjuk: 'Pilih satu perilaku saja untuk satu skenario. Bagian Then harus bisa diperiksa.',
+      jawab: `**Skenario: tautan reset yang kedaluwarsa ditolak**
+
+- **Given** pengguna dengan email ani@contoh.test terdaftar
+- **And** ia meminta tautan reset kata sandi 61 menit yang lalu
+- **And** masa berlaku tautan adalah 60 menit
+- **When** ia membuka tautan itu dan mengirim kata sandi baru
+- **Then** sistem menampilkan "Tautan sudah kedaluwarsa"
+- **And** kata sandi lamanya masih bisa dipakai untuk masuk
+- **And** tersedia tombol untuk meminta tautan baru
+
+Baris "kata sandi lamanya masih bisa dipakai" penting. Tanpa itu, sistem yang menampilkan pesan benar tetapi tetap mengganti sandinya akan dianggap lulus.`
+    },
+    {
+      petunjuk: 'Bagi jumlah cacat dengan ribuan baris, bukan dengan jumlah barisnya langsung.',
+      jawab: `- Modul besar: 12 / 2,5 = **4,8 cacat per 1000 baris**
+- Modul kecil: 9 / 0,4 = **22,5 cacat per 1000 baris**
+
+Modul kecil cacatnya lebih sedikit, tetapi kepadatannya hampir **5 kali lipat**. Ia yang lebih perlu ditinjau ulang.
+
+Hati-hati menyimpulkan. Kepadatan tinggi bisa juga berarti modul itu diuji lebih teliti. Bandingkan juga usaha pengujiannya.`
+    },
+    {
+      petunjuk: 'Bagi yang ditemukan sebelum rilis dengan jumlah semuanya, sebelum dan sesudah.',
+      jawab: `DRE = 180 / (180 + 12) × 100% = 180 / 192 = **93,75%**
+
+Angka ini bisa berubah karena pembaginya memuat cacat **setelah** rilis, dan pengguna masih bisa menemukan yang baru. Kalau tiga bulan kemudian jumlahnya menjadi 30, DRE turun menjadi 180 / 210 = 85,7%.
+
+Karena itu sebutkan selalu jangka waktunya, misalnya "DRE 90 hari setelah rilis". Membandingkan rilis berumur seminggu dengan rilis berumur setahun tidak adil.`
+    },
+    {
+      petunjuk: 'Cakupan mencatat baris yang dijalankan. Apakah ia tahu hasilnya dibandingkan dengan sesuatu?',
+      bahasa: 'python',
+      kode: `def ongkir(berat):
+    if berat > 10:
+        return berat * 1000        # SALAH: seharusnya 2000 per kg
+    return 10_000
+
+def uji_tanpa_periksa():
+    ongkir(5)                      # menyentuh cabang kedua
+    ongkir(20)                     # menyentuh cabang pertama
+    return True
+
+def uji_dengan_periksa():
+    return ongkir(5) == 10_000 and ongkir(20) == 40_000
+
+print("cakupan 100%, tanpa pemeriksaan :", "LULUS" if uji_tanpa_periksa() else "GAGAL")
+print("cakupan 100%, dengan pemeriksaan:", "LULUS" if uji_dengan_periksa() else "GAGAL")`,
+      keluaran: `cakupan 100%, tanpa pemeriksaan : LULUS
+cakupan 100%, dengan pemeriksaan: GAGAL`,
+      catatan: `Kedua uji menjalankan baris yang sama, jadi cakupannya sama. Hanya yang kedua yang menemukan cacatnya.
+
+Ada batas lain. Cakupan tidak bisa menunjukkan kode yang **belum ditulis**. Kalau pemeriksaan berat negatif terlupa, semua baris yang ada tetap bisa tercakup 100 persen.`
+    },
+    {
+      petunjuk: 'Apa yang dilakukan orang yang bonusnya bergantung pada satu angka?',
+      jawab: `**Hukum Goodhart**: ketika sebuah ukuran dijadikan sasaran, ia berhenti menjadi ukuran yang baik. Orang mengejar angkanya, bukan hal yang diwakilinya.
+
+1. **Cakupan minimal 90 persen**: muncul uji yang menjalankan banyak baris tanpa memeriksa apa pun.
+2. **Jumlah cacat yang ditemukan setiap penguji**: satu cacat dipecah menjadi lima laporan, dan salah ketik dilaporkan satu per satu. Cacat yang sulit dicari malah dihindari.
+
+Cara menguranginya: pakai beberapa ukuran yang saling mengimbangi, lihat arahnya, dan jangan mengaitkannya langsung dengan penilaian orang.`
+    }
   ]
 });
 
@@ -2723,6 +3049,153 @@ Kirim **tiga orang** — kemarin, hari ini, besok — dan kamu pasti tahu jawaba
     'Susun kasus uji use case untuk satu alur pemakaian nyata, dan jelaskan cacat jenis apa yang hanya bisa ditemukan cara ini.',
     'Sebutkan lima tebakan error guessing yang menurutmu paling sering menemukan cacat, beserta alasannya.',
     'Jelaskan satu jenis cacat yang tidak mungkin ditemukan black box testing, dan teknik apa yang dibutuhkan untuk itu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pilih formulir yang kamu kenal, hitung nilai yang mungkin untuk tiap kolom, lalu kalikan.',
+      jawab: `Contoh formulir pemesanan tiket:
+
+- Umur 0 sampai 120: 121 nilai
+- Kota asal dan tujuan dari 40 kota, tidak boleh sama: 40 × 39 = 1.560
+- Tanggal dalam 90 hari: 90
+- Kelas: 3
+
+121 × 1.560 × 90 × 3 = **50.965.200 kombinasi**
+
+Dengan satu uji per detik tanpa henti, butuh sekitar 590 hari. Itu pun belum menghitung masukan yang tidak sah, urutan pengisian, dan nama penumpang yang kemungkinannya jauh lebih banyak.
+
+Jadi pertanyaannya selalu: kasus mana yang paling mungkin menemukan cacat?`
+    },
+    {
+      petunjuk: 'Untuk setiap kolom, tanyakan: kelompok nilai mana yang diperlakukan sama oleh program?',
+      jawab: `| Kolom | Kelas | Sah | Wakil |
+|---|---|---|---|
+| Nama (1–100 huruf) | kosong | tidak | (kosong) |
+| Nama | 1–100 | ya | Ani |
+| Nama | lebih dari 100 | tidak | 150 huruf |
+| Umur (17–60) | di bawah 17 | tidak | 10 |
+| Umur | 17–60 | ya | 30 |
+| Umur | di atas 60 | tidak | 75 |
+| Umur | bukan angka | tidak | tiga puluh |
+| Sandi (8–64) | kurang dari 8 | tidak | abc |
+| Sandi | 8–64 | ya | 12 karakter |
+| Sandi | lebih dari 64 | tidak | 80 karakter |
+
+Ada 3 kelas sah dan 7 tidak sah. Kelas sah bisa digabung dalam **satu** kasus. Kelas tidak sah diuji **satu per satu**. Kalau dua kesalahan digabung, kamu tidak tahu mana yang sebenarnya ditolak. Jadi jumlahnya 1 + 7 = **8 kasus**.`
+    },
+    {
+      petunjuk: 'Untuk setiap batas, uji nilai di bawahnya, tepat di batasnya, dan di atasnya. Lalu buang yang kembar.',
+      jawab: `Memakai kelas dari jawaban nomor 2:
+
+- **Nama**: batas 1 dan 100, jadi 0, 1, 2, 99, 100, 101 huruf
+- **Umur**: batas 17 dan 60, jadi 16, 17, 18, 59, 60, 61
+- **Sandi**: batas 8 dan 64, jadi 7, 8, 9, 63, 64, 65
+
+Ada **18 nilai batas**. Nama 0 huruf sudah ada sebagai kelas kosong, jadi tambahannya 17. Totalnya 8 + 17 = **25 kasus**.
+
+Bisa dihemat dengan menggabungkan nilai yang sah: nama 1 huruf, umur 17, dan sandi 8 karakter dalam satu kasus. Batas yang tidak sah tetap diuji satu per satu.`
+    },
+    {
+      petunjuk: `Buat cacatnya hanya salah satu tanda: \`>\` yang seharusnya \`>=\`, atau sebaliknya.`,
+      bahasa: 'python',
+      kode: `def ongkir(berat):                 # aturan: 1-5 kg 10rb, 6-20 kg 25rb, 21-50 kg 60rb
+    if berat < 1 or berat > 50: return "ditolak"
+    if berat <= 5: return 10
+    if berat < 20: return 25       # CACAT: seharusnya <= 20
+    return 60
+
+def periksa(nama, kasus):
+    gagal = [(b, h, ongkir(b)) for b, h in kasus if ongkir(b) != h]
+    print(f"{nama}: {len(kasus)} kasus, {len(gagal)} gagal")
+    for b, h, r in gagal: print(f"  berat {b}: harapan {h}, hasil {r}")
+
+periksa("EP ", [(-3, "ditolak"), (3, 10), (12, 25), (35, 60), (80, "ditolak")])
+periksa("BVA", [(0, "ditolak"), (1, 10), (2, 10), (4, 10), (5, 10), (6, 25), (7, 25), (19, 25), (20, 25),
+                (21, 60), (22, 60), (49, 60), (50, 60), (51, "ditolak")])`,
+      keluaran: `EP : 5 kasus, 0 gagal
+BVA: 14 kasus, 1 gagal
+  berat 20: harapan 25, hasil 60`,
+      catatan: 'Lima wakil kelas semuanya lulus karena berada di tengah. Cacatnya hanya muncul di satu nilai, yaitu 20.'
+    },
+    {
+      petunjuk: 'Ada berapa bilangan bulat dari 0 sampai 1000? Bukan 1000.',
+      jawab: `Ada 1001 bilangan, jadi peluang satu uji acak mengenai **satu** nilai batas tertentu adalah 1/1001 ≈ **0,1 persen**.
+
+Dengan 1000 uji acak pun, peluang nilai itu tersentuh setidaknya sekali hanya 1 − (1000/1001)^1000 ≈ **63 persen**.
+
+Uji batas untuk jangkauan itu cukup **6 kasus**: -1, 0, 1, 999, 1000, 1001. Enam kasus yang pasti mengenai, dibanding seribu yang mungkin meleset.`
+    },
+    {
+      petunjuk: 'Tulis dulu aturannya persis seperti di pengumuman, lalu cari kombinasi yang tidak disebut.',
+      jawab: `Aturan di pengumuman toko: "Anggota mendapat 10%. Belanja di atas 500 ribu mendapat 5%. Hari ulang tahun mendapat 15%."
+
+| Anggota | Di atas 500rb | Ulang tahun | Diskon |
+|---|---|---|---|
+| ya | ya | ya | **belum ditetapkan** |
+| ya | ya | tidak | **belum ditetapkan** |
+| ya | tidak | ya | **belum ditetapkan** |
+| ya | tidak | tidak | 10% |
+| tidak | ya | ya | **belum ditetapkan** |
+| tidak | ya | tidak | 5% |
+| tidak | tidak | ya | 15% |
+| tidak | tidak | tidak | 0% |
+
+Empat dari delapan baris belum punya jawaban. Apakah diskonnya dijumlahkan, atau diambil yang terbesar? Programmer akan memilih sendiri kalau tidak ditanya.
+
+Tanyakan ke pemilik aturannya **sebelum** menulis kode. Itu temuan di spesifikasi, bukan bug.`
+    },
+    {
+      petunjuk: 'Daftar dulu keadaannya, lalu untuk tiap keadaan tanyakan aksi apa yang harus ditolak.',
+      jawab: `Perpindahan yang sah:
+
+- baru → dibayar, atau baru → dibatalkan
+- dibayar → dikirim, atau dibayar → dibatalkan
+- dikirim → selesai, atau dikirim → dikembalikan
+
+**Uji penolakannya**
+
+| Keadaan awal | Aksi | Yang diperiksa |
+|---|---|---|
+| baru | kirim | ditolak, status tetap baru, stok tidak berkurang |
+| dibayar | bayar lagi | ditolak, tagihan tidak terpotong dua kali |
+| dikirim | batal | ditolak, uang tidak dikembalikan |
+| selesai | batal | ditolak, status tetap selesai |
+| dibatalkan | bayar | ditolak, tidak ada tagihan baru |
+
+Jangan berhenti di pesan galatnya. Periksa juga bahwa **data tidak berubah**. Kirim permintaannya langsung ke server, karena tombol yang disembunyikan belum tentu berarti aksinya ditolak.`
+    },
+    {
+      petunjuk: 'Ikuti satu orang dengan satu tujuan dari awal sampai selesai. Perhatikan data yang dibawa antarlayar.',
+      jawab: `**Use case: anggota meminjam buku**
+
+1. Cari judul, buka detail. Stok tertulis 1.
+2. Tekan Pinjam, pilih lama 7 hari.
+3. Periksa halaman konfirmasi. Judul dan tanggal kembalinya harus sama dengan yang dipilih.
+4. Konfirmasi, lalu buka Pinjaman Saya. Bukunya ada di sana.
+5. Kembali ke pencarian. Stok sekarang tertulis 0, dan tombol Pinjam mati.
+
+**Alur alternatif**: anggota lain meminjam buku terakhir di antara langkah 2 dan 4. Sistem harus menolak dengan pesan jelas.
+
+Yang hanya ditemukan cara ini adalah cacat **di antara** langkah: lama pinjam yang tidak terbawa ke halaman konfirmasi, stok yang tidak diperbarui di hasil pencarian, atau tombol Kembali yang mengirim ulang permintaan. Setiap layarnya benar kalau diuji sendiri.`
+    },
+    {
+      petunjuk: 'Pikirkan masukan yang jarang terpikir oleh orang yang menulis kodenya.',
+      jawab: `1. **Kosong atau hanya spasi**: banyak pemeriksaan hanya menolak yang benar-benar kosong.
+2. **Tanda kutip dan karakter khusus**, misalnya nama O'Brien atau kata cari \`%\`: sering lolos ke basis data tanpa diolah.
+3. **Klik dua kali pada tombol kirim**: menghasilkan data ganda, karena pengembang selalu mengeklik sekali.
+4. **Nol dan negatif** pada jumlah barang: total belanja bisa menjadi negatif.
+5. **Tanggal sulit**, misalnya 29 Februari dan pergantian tahun: perhitungan umur dan jatuh tempo sering meleset.
+
+Daftar terbaik adalah milikmu sendiri. Setiap kali menemukan cacat di proyek, tambahkan ke daftar ini.`
+    },
+    {
+      petunjuk: 'Apa yang tidak terlihat dari luar walaupun hasilnya benar?',
+      jawab: `**Cabang kode yang tidak disebut di spesifikasi.** Contohnya programmer meninggalkan pintu belakang untuk mencoba-coba: kalau kode kupon sama dengan \`TES999\`, harganya menjadi nol. Spesifikasinya tidak menyebutnya, jadi tidak ada kasus black box yang akan mencobanya.
+
+Teknik yang dibutuhkan adalah **white box**: ukur cakupan cabang. Cabang itu akan muncul sebagai kode yang tidak pernah dijalankan, lalu ditanyakan. Peninjauan kode juga akan menemukannya.
+
+Sebaliknya, white box tidak menemukan kebutuhan yang **lupa ditulis**, karena kodenya memang tidak ada. Itulah kenapa keduanya dipakai bersama.`
+    }
   ]
 });
 
@@ -3242,6 +3715,137 @@ Tetapi ketika ada yang salah, kamu **tahu di mana**. Dan pada perakitan yang ben
     'Jelaskan beda alpha, beta, dan UAT, lalu jelaskan apa artinya kalau sistem lulus uji sistem tetapi gagal di UAT.',
     'Jelaskan kenapa biaya memperbaiki cacat naik makin lambat ia ditemukan, dan sebutkan apa saja yang harus ikut diubah bila cacat spesifikasi ketahuan setelah sistem dipakai.',
     'Ambil satu unit di proyekmu yang sulit diuji sendiri, lalu ubah rancangannya sehingga ketergantungannya bisa digantikan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari bagian terkecil, lalu melebar sampai ke orang yang memakainya.',
+      jawab: `| Tingkat | Yang diuji | Siapa | Acuan |
+|---|---|---|---|
+| Unit | satu fungsi atau kelas | programmer | perancangan rinci |
+| Integrasi | hubungan antarmodul | programmer atau penguji | perancangan arsitektur |
+| Sistem | seluruh sistem | penguji | spesifikasi kebutuhan |
+| Penerimaan | kecocokan dengan kebutuhan bisnis | pengguna atau klien | kebutuhan pengguna |`
+    },
+    {
+      petunjuk: 'Kalau acuannya kode, dari mana kamu tahu kodenya salah?',
+      jawab: `Dokumen mengatakan **apa yang seharusnya**. Kode hanya mengatakan **apa yang terjadi**. Kalau hasil yang diharapkan diambil dari kode, ujinya pasti lulus dan tidak pernah menemukan apa pun.
+
+Setiap tingkat memakai dokumen pasangannya karena jenis kesalahannya berbeda. Uji unit memeriksa rancangan rincinya. Uji penerimaan memeriksa apakah kebutuhannya terpenuhi. Kesalahan di kebutuhan tidak akan terlihat dari rancangan rinci, karena rancangan itu sudah mewarisi kesalahannya.`
+    },
+    {
+      petunjuk: 'Banyaknya pasangan dari n modul adalah n × (n − 1) / 2.',
+      jawab: `| Modul | Pasangan antarmuka | Tersangka, big bang | Tersangka, bertahap (paling banyak) |
+|---|---|---|---|
+| 8 | 28 | 28 | 7 |
+| 15 | 105 | 105 | 14 |
+| 30 | 435 | 435 | 29 |
+
+Dari 8 ke 30 modul, jumlah modulnya naik hampir 4 kali, tetapi pasangannya naik lebih dari **15 kali**.
+
+Angka big bang adalah batas terburuk, yaitu kalau semua modul saling berhubungan. Pada integrasi bertahap, tersangkanya hanya hubungan modul yang baru ditambahkan dengan modul yang sudah ada.`
+    },
+    {
+      petunjuk: 'Semua modul kecuali akar punya satu pemanggil. Semua modul kecuali akar juga pernah menjadi "yang belum ada".',
+      jawab: `Pohonnya:
+
+- Utama memanggil Pesanan dan Laporan
+- Pesanan memanggil Stok dan Bayar
+- Laporan memanggil Ekspor dan Grafik
+
+**Top-down: 6 stub.** Setiap modul selain Utama pernah digantikan tiruan sebelum gilirannya tiba.
+
+**Bottom-up: 6 driver** kalau setiap modul selain akar diuji dengan pemanggilnya sendiri. Kalau satu driver dipakai untuk satu kelompok, misalnya satu untuk Stok dan Bayar, cukup **3**: dua untuk keempat daun, dan satu untuk Pesanan serta Laporan.
+
+Jadi sebutkan cara menghitungnya. Keduanya benar selama aturannya jelas.`
+    },
+    {
+      petunjuk: 'Perhatikan arah panggilannya: tiruan itu dipanggil, atau memanggil?',
+      jawab: `- **Stub** menggantikan modul yang **dipanggil**. Ia menjawab dengan nilai yang sudah disiapkan.
+- **Driver** menggantikan modul yang **memanggil**. Ia mengirim masukan dan memeriksa hasilnya.
+
+| Strategi | Stub | Driver |
+|---|---|---|
+| Big bang | tidak | tidak |
+| Top-down | ya | tidak |
+| Bottom-up | tidak | ya |
+| Sandwich | ya | ya |
+
+Cara mengingatnya: **D**river ada di **d**epan dan menyetir. Stub hanya duduk menunggu dipanggil.`
+    },
+    {
+      petunjuk: 'Apa yang tidak pernah diuji kalau layanan pembayaran tiruanmu selalu menjawab "sukses"?',
+      jawab: `Kalau stub selalu berhasil, semua kode yang menangani **kegagalan** tidak pernah dijalankan. Ujinya hijau, lalu di hari pertama layanan pembayaran lambat, pesanan pengguna hilang.
+
+Stub yang baik bisa diatur untuk mengembalikan:
+
+- **Berhasil**, dengan data yang wajar
+- **Ditolak**, misalnya saldo tidak cukup
+- **Galat dari layanan**, misalnya kode 500
+- **Tidak menjawab** sampai batas waktunya habis
+- **Jawaban aneh**: kosong, atau kolomnya tidak lengkap
+
+Yang paling sering terlupa adalah yang keempat. Saat waktunya habis, kamu tidak tahu apakah pembayarannya berhasil atau tidak.`
+    },
+    {
+      petunjuk: 'Dua untuk memutuskan cepat, dua untuk setelah perbaikan.',
+      jawab: `| Jenis | Pertanyaan | Kapan |
+|---|---|---|
+| Smoke | layak diuji lebih lanjut? | setiap kali ada build baru |
+| Sanity | perubahan kecil ini masuk akal? | setelah perbaikan kecil, sebelum uji lengkap |
+| Retest | cacatnya sudah hilang? | setelah cacat dinyatakan diperbaiki |
+| Regresi | ada bagian lain yang rusak? | setelah setiap perubahan, dan sebelum rilis |
+
+Urutannya untuk satu perbaikan: smoke, retest, lalu regresi. Kalau smoke gagal, kembalikan build-nya. Jangan lanjut menguji.`
+    },
+    {
+      petunjuk: 'Bedakan tempatnya, orangnya, dan pertanyaannya.',
+      jawab: `- **Alpha**: di tempat pengembang, oleh pengguna internal atau penguji. Cacatnya bisa langsung dilihat pengembang.
+- **Beta**: di tempat pengguna, oleh sebagian pengguna nyata. Menemukan masalah dari perangkat dan kebiasaan yang tidak terbayangkan.
+- **UAT**: klien menjalankan skenario bisnisnya, lalu memutuskan menerima atau tidak.
+
+Kalau lulus uji sistem tetapi gagal di UAT, sistemnya **sesuai spesifikasi**, tetapi spesifikasinya tidak sesuai kebutuhan. Yang diperbaiki pertama adalah pemahaman kebutuhannya, bukan kodenya.
+
+Pencegahannya: susun skenario UAT bersama klien di awal, dan tunjukkan prototipe sebelum membuat semuanya.`
+    },
+    {
+      petunjuk: 'Bayangkan satu kalimat kebutuhan yang salah. Apa saja yang sudah dibangun di atasnya?',
+      jawab: `Biayanya naik karena makin banyak pekerjaan yang bersandar pada kesalahan itu. Angka seperti 1 banding 100 sering dikutip, tetapi yang bisa dipegang hanyalah arahnya.
+
+Contoh: spesifikasi menulis satu pelanggan punya satu alamat, padahal seharusnya bisa beberapa. Kalau ketahuan setelah dipakai, yang harus diubah:
+
+- spesifikasi dan rancangan basis data
+- data yang sudah masuk, dipindahkan ke tabel baru
+- formulir, laporan, dan API yang memakai alamat
+- kasus uji, unit maupun sistem
+- panduan pengguna dan pelatihannya
+- aplikasi lain yang mengambil data dari API lama
+
+Kalau ketahuan saat menulis kebutuhan, cukup mengubah satu kalimat.`
+    },
+    {
+      petunjuk: 'Cari fungsi yang memanggil jam, internet, atau basis data di tengah hitungannya. Pindahkan menjadi argumen.',
+      bahasa: 'python',
+      kode: `from datetime import datetime
+
+# SEBELUM: hasilnya bergantung pada jam saat ujinya dijalankan
+def sapaan_sulit():
+    return "Selamat pagi" if datetime.now().hour < 11 else "Selamat siang"
+
+# SESUDAH: jamnya bisa digantikan, dan pemakaian biasa tidak berubah
+def sapaan(jam=lambda: datetime.now().hour):
+    return "Selamat pagi" if jam() < 11 else "Selamat siang"
+
+for j, harap in ((0, "Selamat pagi"), (10, "Selamat pagi"), (11, "Selamat siang"), (23, "Selamat siang")):
+    hasil = sapaan(lambda: j)
+    print(f"pukul {j:>2}: {hasil:<14}{'OK' if hasil == harap else 'GAGAL'}")`,
+      keluaran: `pukul  0: Selamat pagi  OK
+pukul 10: Selamat pagi  OK
+pukul 11: Selamat siang OK
+pukul 23: Selamat siang OK`,
+      catatan: `Versi pertama tidak bisa diuji untuk pukul 23 tanpa menunggu malam. Versi kedua bisa diuji kapan saja, termasuk tepat di batas 10 dan 11.
+
+Pola yang sama berlaku untuk basis data dan layanan pembayaran: terima objeknya dari luar, jangan membuatnya di dalam fungsi.`
+    }
   ]
 });
 
@@ -3800,6 +4404,121 @@ Dan pengujian stress? Itu bukan bertanya *"berapa banyak yang bisa dilayani kant
     'Jelaskan kenapa uji fungsional dan uji keamanan menanyakan hal yang berlawanan arah, lalu berikan satu contoh masukan yang lolos uji fungsional tetapi berbahaya.',
     'Bandingkan vulnerability scanning dan penetration testing, lalu jelaskan kenapa keduanya dibutuhkan.',
     'Jelaskan kenapa memperbaiki p99 menuntut pekerjaan yang berbeda dari memperbaiki rata-rata, beserta contohnya masing-masing.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bedakan dari besarnya beban, lamanya, dan seberapa mendadak.',
+      jawab: `| Jenis | Bebannya | Pertanyaannya |
+|---|---|---|
+| Load | sesuai perkiraan | sanggup melayani hari biasa? |
+| Stress | melebihi batas | patah di mana, dan bagaimana caranya gagal? |
+| Endurance | biasa, tetapi berjam-jam | ada yang menumpuk, misalnya memori bocor? |
+| Spike | melonjak tiba-tiba | bertahan, dan pulih setelahnya? |
+
+Contoh untuk sistem KRS: load untuk hari biasa, spike untuk menit pertama pengisian dibuka.`
+    },
+    {
+      petunjuk: 'Urutkan dulu. Median ada di tengah, p95 adalah nilai yang tidak dilampaui oleh 95 dari 100 permintaan.',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(4)
+data = [random.randint(60, 140) for _ in range(94)] + [900, 1200, 1500, 2100, 2800, 5000]   # ms, rekaan
+urut = sorted(data)
+
+def p(k): return urut[math.ceil(k / 100 * len(urut)) - 1]      # cara nearest-rank
+
+print(f"rata-rata {sum(data) / len(data):.0f} ms")
+for k in (50, 90, 95, 99): print(f"p{k:<8} {p(k)} ms")
+print("di bawah rata-rata:", sum(x < sum(data) / len(data) for x in data), "dari 100")`,
+      keluaran: `rata-rata 228 ms
+p50       97 ms
+p90       137 ms
+p95       900 ms
+p99       2800 ms
+di bawah rata-rata: 94 dari 100`,
+      catatan: `- **Median**: pengalaman pengguna yang di tengah
+- **Rata-rata**: tertarik naik oleh enam permintaan lambat, jadi tidak mewakili siapa pun
+- **p90**: masih terlihat sehat, karena yang lambat hanya 6 persen
+- **p95 dan p99**: di sinilah pengguna yang menderita mulai terlihat
+
+Kalau laporannya hanya menyebut rata-rata atau p90, masalahnya tidak akan ketahuan.`
+    },
+    {
+      petunjuk: 'Bayangkan satu orang menunggu 10 detik dan sembilan orang menunggu 1 detik.',
+      jawab: `Rata-ratanya (9 × 1 + 10) / 10 = **1,9 detik**. Tidak ada seorang pun yang menunggu 1,9 detik. Sembilan orang lebih cepat dari itu, dan satu orang jauh lebih lambat.
+
+Ini terjadi kalau datanya terdiri atas dua kelompok, misalnya permintaan yang terlayani cache dan yang tidak. Rata-rata jatuh di celah di antara keduanya.
+
+Karena itu laporkan median untuk pengalaman yang umum, dan p95 atau p99 untuk yang terburuk.`
+    },
+    {
+      petunjuk: 'Hitung dulu peluang semuanya cepat, lalu kurangkan dari 1.',
+      jawab: `Peluang satu permintaan cepat: 0,97. Peluang ke-15-nya cepat: 0,97^15 ≈ 0,633.
+
+Peluang setidaknya satu lambat: 1 − 0,633 = **36,7 persen**
+
+Jadi "hanya 3 persen permintaan yang lambat" berarti lebih dari sepertiga kunjungan terasa lambat. Hitungan ini menganggap kelambatannya tidak saling berkaitan, dan halaman menunggu semua permintaannya selesai.`
+    },
+    {
+      petunjuk: 'Harus ada: halaman mana, ukuran apa, batas berapa, dan pada beban berapa.',
+      jawab: `"Halaman hasil pencarian tampil dalam **2 detik** untuk **95 persen** permintaan, saat **100 pengguna** aktif bersamaan selama **10 menit**, dengan 50.000 barang di basis data, dan galatnya di bawah **1 persen**."
+
+Bagian yang sering terlupa adalah **banyaknya data**. Pencarian selalu cepat kalau basis datanya baru berisi 20 baris. Batas galat juga perlu, karena server yang menolak semua permintaan pun menjawab dengan cepat.`
+    },
+    {
+      petunjuk: 'Bayangkan kasir: berapa orang selesai per jam, dan berapa lama satu orang mengantre?',
+      jawab: `- **Throughput**: banyaknya permintaan yang selesai per detik
+- **Latency**: lamanya satu permintaan
+
+Selama beban di bawah kapasitas, throughput naik mengikuti beban, dan latency hampir tetap.
+
+Setelah melewati kapasitas, throughput **berhenti naik**, bahkan bisa turun. Permintaan yang tidak terlayani mengantre, jadi latency **terus naik**, lalu muncul galat karena waktunya habis.
+
+Titik saat throughput mendatar sementara latency menanjak itulah kapasitas yang sebenarnya.`
+    },
+    {
+      petunjuk: 'L = laju kedatangan × waktu proses.',
+      jawab: `L = 250 × 0,4 = **100 koneksi bersamaan**
+
+Itu rata-rata, jadi jangan memasang tepat 100. Lonjakan sesaat akan membuatnya mengantre. Beri cadangan, misalnya 130 sampai 150, lalu buktikan dengan uji beban.
+
+Rumus ini juga menunjukkan jalan lain. Kalau waktu prosesnya turun menjadi 0,2 detik, kebutuhannya tinggal 50. Mempercepat kueri sering lebih baik daripada menambah koneksi.`
+    },
+    {
+      petunjuk: 'Yang satu memastikan pintu bisa dibuka pemiliknya. Yang lain memastikan orang lain tidak bisa.',
+      jawab: `Uji fungsional bertanya "apakah yang boleh, bisa dilakukan?" Uji keamanan bertanya "apakah yang **tidak** boleh, benar-benar ditolak?"
+
+Contoh: halaman pesanan dibuka lewat alamat \`/pesanan/125\`. Uji fungsional membuka pesanan milik sendiri, dan hasilnya benar. Uji keamanan mengganti angkanya menjadi 126, milik orang lain. Kalau tetap terbuka, itu kebocoran data.
+
+Angka 126 bukan masukan yang aneh. Formatnya sah, dan uji fungsional tidak punya alasan mencurigainya. Perbaikannya: server memeriksa **kepemilikan** pesanan di setiap permintaan, bukan hanya memeriksa bahwa penggunanya sudah masuk.`
+    },
+    {
+      petunjuk: 'Bandingkan siapa yang mengerjakan, seberapa sering, dan seberapa dalam.',
+      jawab: `| | Vulnerability scanning | Penetration testing |
+|---|---|---|
+| Pelaksana | alat otomatis | manusia, dibantu alat |
+| Seberapa sering | harian atau mingguan | sesekali, misalnya sebelum rilis besar |
+| Cakupan | luas dan dangkal | sempit dan dalam |
+| Menemukan | versi lama, pengaturan lemah yang sudah dikenal | celah logika dan gabungan beberapa celah kecil |
+| Kelemahan | banyak temuan palsu | mahal, hanya memotret satu waktu |
+
+Keduanya dibutuhkan karena titik butanya berbeda. Pemindai tidak mengerti bahwa pengguna biasa seharusnya tidak bisa menyetujui pesanannya sendiri. Penguji manusia tidak mungkin memeriksa ribuan pustaka setiap hari.
+
+Dua-duanya hanya boleh dilakukan pada sistem yang kamu punya **izin tertulis** untuk mengujinya.`
+    },
+    {
+      petunjuk: 'Rata-rata turun kalau yang umum dipercepat. p99 turun kalau yang jarang dan parah dihilangkan.',
+      jawab: `**Memperbaiki rata-rata** berarti mempercepat jalur yang dilalui hampir semua permintaan. Contoh: menambah cache untuk halaman depan, atau mengecilkan gambar.
+
+**Memperbaiki p99** berarti mencari tahu kenapa 1 persen permintaan berbeda dari yang lain. Contoh:
+
+- kueri tanpa indeks yang hanya terasa pada pelanggan dengan ribuan pesanan
+- menunggu kunci basis data saat laporan malam berjalan
+- layanan luar yang lambat, tanpa batas waktu
+
+Menambah cache bisa menurunkan rata-rata tanpa mengubah p99 sama sekali, karena permintaan yang tidak ada di cache tetap selambat dulu.`
+    }
   ]
 });
 
@@ -4572,6 +5291,88 @@ Pembeli yang hanya bertanya "airnya lancar?" akan mendapat jawaban "lancar", dan
     'Kenapa ambang FS-01 sebaiknya 100%, sedangkan ambang MA-02 tidak?',
     'Susun matriks metrik untuk proyek kelompokmu: minimal satu metrik untuk lima karakteristik yang berbeda.',
     'Ubah downtime RE-01 menjadi 4 jam. Apakah masih lulus? Berapa downtime maksimum yang masih memenuhi 99,5% dalam 30 hari?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Edisi 2011 punya delapan. Dua berganti nama dan satu ditambahkan.',
+      jawab: `1. Functional suitability
+2. Performance efficiency
+3. Compatibility
+4. Interaction capability
+5. Reliability
+6. Security
+7. Maintainability
+8. Flexibility
+9. Safety`
+    },
+    {
+      petunjuk: 'Yang satu tentang pemakaian, yang satu tentang pemindahan.',
+      jawab: `- **Usability** menjadi **Interaction capability**
+- **Portability** menjadi **Flexibility**
+
+Perubahannya lebih dari nama. Interaction capability kini memuat inclusivity dan self-descriptiveness, sedangkan Flexibility kini memuat scalability.`
+    },
+    {
+      petunjuk: 'Tanyakan akibatnya kalau tidak terpenuhi: data dibaca orang, tidak bisa dipasang, atau penggunanya bingung?',
+      jawab: `- "Data mahasiswa dienkripsi saat disimpan": **confidentiality** (Security)
+- "Bisa dipasang di Android 10 ke atas": **installability** (Flexibility). Kalau yang ditekankan adalah berjalan baik di berbagai versi, jawabannya adaptability.
+- "Pengguna baru bisa membuat artikel tanpa membaca panduan": **learnability** (Interaction capability)
+
+Yang ketiga masih perlu angka, misalnya "8 dari 10 pengguna baru berhasil dalam 5 menit".`
+    },
+    {
+      petunjuk: 'Urutkan 20 sampelnya. Peringkat p90 adalah 0,90 × 20 = 18.',
+      bahasa: 'python',
+      kode: `import math
+
+respons = [0.8, 1.1, 0.9, 1.4, 1.2, 0.7, 2.6, 1.0, 1.3, 1.9,
+           0.9, 1.1, 1.5, 1.2, 0.8, 1.0, 3.1, 1.1, 1.6, 1.2]
+urut = sorted(respons)
+for p in (90, 95):
+    ke = math.ceil(p / 100 * len(urut))
+    print(f"p{p}: data ke-{ke} = {urut[ke - 1]} s ->", "lulus" if urut[ke - 1] <= 2.0 else "GAGAL")`,
+      keluaran: `p90: data ke-18 = 1.9 s -> lulus
+p95: data ke-19 = 2.6 s -> GAGAL`,
+      catatan: `Dengan p90, PE-01 **lulus**. Dengan p95, ia gagal. Sistemnya sama persis.
+
+Karena itu persentilnya harus ditetapkan **sebelum** mengukur. Kalau diganti setelah melihat hasilnya, yang diperbaiki hanya laporannya. Dengan 20 sampel, p95 juga hanya ditentukan oleh satu angka, jadi sebaiknya sampelnya ditambah.`
+    },
+    {
+      petunjuk: 'Pecah dulu: satu kalimat itu memuat dua karakteristik. Lalu beri angka untuk masing-masing.',
+      jawab: `1. **Keamanan masuk**: "Akun diblokir 60 detik setelah 5 kali gagal masuk dalam 1 menit."
+2. **Hak akses**: "100 persen rute admin mengembalikan kode 403 untuk pengguna tanpa peran admin."
+3. **Kemudahan**: "Sedikitnya 8 dari 10 pengguna baru berhasil menerbitkan artikel pertamanya dalam 5 menit tanpa bantuan."
+
+Kata "aman" tidak pernah habis dijabarkan. Pilih risiko terbesar untuk sistemmu, dan catat apa yang tidak diuji.`
+    },
+    {
+      petunjuk: 'FS-01 mengukur janji ke klien. MA-02 mengukur alat bantu tim.',
+      jawab: `**FS-01** adalah fungsi yang jadi dibanding yang ada di SRS. Setiap fungsi di SRS sudah disepakati, jadi 38 dari 40 berarti ada **dua janji** yang belum ditepati. Kalau dua fungsi itu tidak diperlukan, ubah SRS-nya lewat persetujuan, jangan turunkan ambangnya.
+
+**MA-02** adalah cakupan uji unit. Mengejar 100 persen berarti menguji kode yang sepele, dan biayanya naik tajam di persen terakhir. Cakupan 100 persen juga tidak menjamin hasilnya diperiksa. Lebih baik 70 persen yang mencakup bagian paling berisiko.`
+    },
+    {
+      petunjuk: 'Untuk setiap baris, lengkapi lima hal: subkarakteristik, rumus, kondisi uji, ambang, dan alat.',
+      jawab: `Contoh untuk sistem pengelola artikel. Sesuaikan angkanya dengan proyekmu:
+
+| Karakteristik | Metrik | Kondisi uji | Ambang | Alat |
+|---|---|---|---|---|
+| Functional suitability | fungsi jadi / fungsi SRS | seluruh SRS | 100% | daftar periksa |
+| Performance efficiency | p95 waktu respons daftar artikel | 50 pengguna, 200 sampel | paling lama 2 detik | JMeter |
+| Security | rute admin yang menolak tamu | semua rute admin | 100% | uji otomatis |
+| Reliability | kiriman ganda yang ditolak | tombol ditekan dua kali, 20 percobaan | 100% | skrip |
+| Maintainability | fungsi dengan V(G) di atas 10 | seluruh controller | 0 fungsi | alat metrik |
+
+Uji matriksmu dengan satu pertanyaan: bisakah anggota kelompok lain mengukurnya dan mendapat angka yang sama? Kalau tidak, kondisi ujinya belum lengkap.`
+    },
+    {
+      petunjuk: '30 hari adalah 720 jam. Downtime yang diizinkan adalah 0,5 persennya.',
+      jawab: `Uptime = (720 − 4) / 720 = 99,44%. Ambangnya 99,5%, jadi **gagal**.
+
+Downtime maksimum = 0,5% × 720 = **3,6 jam**, atau 3 jam 36 menit.
+
+Dibulatkan ke satu desimal, 99,44 menjadi 99,4. Tetapi kalau dibulatkan tanpa desimal, ia terlihat seperti 99. Tentukan pembulatannya sejak awal, dan bandingkan dengan angka yang belum dibulatkan.`
+    }
   ]
 });
 
@@ -6111,6 +6912,121 @@ UAT akhirnya melibatkan empat responden di luar kelompok yang mengerjakan tujuh 
     'Modul Media di contoh kode diterima bersyarat. Tulis syarat yang masuk akal beserta tenggatnya.',
     'Rancang pita interpretasi untuk skala 1–4 yang semua rentangnya bisa terisi.',
     'Ambil hasil UAT proyek kelompokmu, lalu tambahkan simpangan baku dan sebaran jawaban untuk setiap butir.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ada enam. Kelompokkan: siapa yang menilai, dan apa yang menjadi acuannya.',
+      jawab: `| Bentuk | Pelaksana atau acuan |
+|---|---|
+| User acceptance testing | pemakai |
+| Operational acceptance testing | pengelola sistem |
+| Contractual acceptance testing | pihak yang ditentukan kontrak |
+| Regulatory acceptance testing | mengacu pada peraturan, kadang disaksikan pengawas |
+| Alpha testing | pemakai atau tim lain, di tempat pengembang |
+| Beta testing | pemakai, di tempatnya sendiri |`
+    },
+    {
+      petunjuk: 'Satu untuk alur berhasil, satu untuk tautan yang tidak berlaku, satu untuk mencegah kebocoran informasi.',
+      jawab: `**1. Berhasil mengganti sandi**
+
+- Given Ani punya tautan reset yang masih berlaku
+- When ia mengirim sandi baru sepanjang 12 karakter
+- Then ia bisa masuk dengan sandi baru, dan sandi lamanya ditolak
+
+**2. Tautan hanya bisa dipakai sekali**
+
+- Given Ani sudah mengganti sandi lewat sebuah tautan
+- When ia membuka tautan yang sama lagi
+- Then sistem menolak dan menawarkan permintaan baru
+
+**3. Email yang tidak terdaftar tidak dibocorkan**
+
+- Given alamat x@contoh.test tidak terdaftar
+- When seseorang meminta reset untuk alamat itu
+- Then pesannya sama persis dengan pesan untuk alamat yang terdaftar
+
+Kriteria ketiga mencegah orang luar memakai formulir ini untuk mengetahui siapa saja yang punya akun.`
+    },
+    {
+      petunjuk: 'Skor maksimum = responden × butir × nilai tertinggi.',
+      jawab: `Skor maksimum: 15 × 5 × 5 = **375**
+
+Persentase: 290 / 375 × 100% = **77,3%**
+
+Rata-ratanya 290 / 75 = 3,87 dari 5. Ingat bahwa angka terendah yang mungkin adalah 20 persen, bukan nol.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau semua orang memilih nilai paling rendah?',
+      jawab: `Nilai terendahnya 1, bukan 0. Kalau semua responden memilih 1 pada skala 1–4, hasilnya 1/4 = **25 persen**. Tidak ada jawaban yang lebih rendah.
+
+Pada skala 1–5, terendahnya 1/5 = **20 persen**.
+
+Kalau ingin persentase yang benar-benar mulai dari 0, pakai (rata-rata − 1) / (nilai tertinggi − 1). Rata-rata 2,5 pada skala 1–4 menjadi 50 persen, bukan 62,5 persen. Sebutkan rumus mana yang dipakai, karena hasilnya berbeda.`
+    },
+    {
+      petunjuk: `Hitung keduanya dengan \`statistics.pstdev\`, seperti di contoh kode.`,
+      bahasa: 'python',
+      kode: `import statistics
+
+asli = [4, 4, 1, 1, 4, 1, 4, 4, 1, 4, 1, 4]
+baru = [3] * 6 + [2] * 6
+for nama, s in (("asli", asli), ("baru", baru)):
+    print(f"{nama}: P = {sum(s) / (len(s) * 4) * 100:.2f}%, simpangan baku = {statistics.pstdev(s):.2f}, sebaran 1-4 = {[s.count(n) for n in (1, 2, 3, 4)]}")`,
+      keluaran: `asli: P = 68.75%, simpangan baku = 1.48, sebaran 1-4 = [5, 0, 0, 7]
+baru: P = 62.50%, simpangan baku = 0.50, sebaran 1-4 = [0, 6, 6, 0]`,
+      catatan: `Persentasenya tidak jauh berbeda, tetapi ceritanya berlawanan. Data asli terbelah: tujuh orang sangat puas, dan lima orang sangat tidak puas. Data baru seragam: semuanya biasa saja.
+
+Tindakannya juga berbeda. Untuk yang asli, cari tahu apa yang membedakan lima orang itu. Mungkin perangkat atau jaringannya. Untuk yang baru, perbaiki pengalamannya secara umum.`
+    },
+    {
+      petunjuk: 'Media lulus 23 dari 25. Syaratnya harus menyebut kasus yang mana, siapa, kapan, dan apa akibatnya kalau tidak dipenuhi.',
+      jawab: `Modul Media lulus 92 persen, di bawah batas 95 persen, dan tidak punya cacat kritis terbuka.
+
+**Contoh syarat** (kasusnya rekaan):
+
+1. Dua kasus yang gagal, yaitu unggah berkas di atas 5 MB dan nama berkas dengan spasi, diperbaiki paling lambat **7 hari kerja** setelah berita acara ditandatangani.
+2. Kedua kasus itu diuji ulang, dan seluruh 25 kasus Media dijalankan lagi.
+3. Selama menunggu, halaman unggah menampilkan batas ukuran berkasnya.
+4. Kalau tenggatnya lewat, modul Media dianggap **belum diterima**, dan pembayaran tahap akhirnya ditunda.
+
+Nomor 4 yang membuatnya menjadi syarat. Tanpa akibat, ia hanya permintaan.`
+    },
+    {
+      petunjuk: 'Persentasenya bergerak dari 25 sampai 100. Bagi jarak 75 itu, bukan 100.',
+      jawab: `Lebar setiap pita: (100 − 25) / 5 = **15**.
+
+| Persentase | Rata-rata | Interpretasi |
+|---|---|---|
+| 25 sampai 40 | 1,0 sampai 1,6 | sangat kurang |
+| di atas 40 sampai 55 | di atas 1,6 sampai 2,2 | kurang |
+| di atas 55 sampai 70 | di atas 2,2 sampai 2,8 | cukup |
+| di atas 70 sampai 85 | di atas 2,8 sampai 3,4 | baik |
+| di atas 85 sampai 100 | di atas 3,4 sampai 4,0 | sangat baik |
+
+Tulis "di atas 40", bukan "41". Dengan begitu nilai seperti 40,5 tetap punya tempat. Tetapkan pita ini **sebelum** kuesionernya disebar.`
+    },
+    {
+      petunjuk: `Salin jawaban mentahnya per butir, lalu ganti isi kamus \`JAWAB\` di bawah ini.`,
+      bahasa: 'python',
+      kode: `import statistics
+
+JAWAB = {                                   # rekaan; ganti dengan data kelompokmu, tanpa nama responden
+    "mudah dipelajari": [4, 3, 4, 4, 3, 4, 3, 4, 4, 3],
+    "tampilan jelas":   [3, 3, 3, 4, 3, 3, 2, 3, 3, 3],
+    "cepat merespons":  [4, 1, 4, 4, 1, 4, 1, 4, 4, 2],
+}
+print(f"{'butir':<18}{'P':>7}{'SB':>6}  1 2 3 4")
+for butir, s in JAWAB.items():
+    sb = statistics.pstdev(s)
+    print(f"{butir:<18}{sum(s) / len(s) / 4 * 100:>6.1f}%{sb:>6.2f}  {' '.join(str(s.count(n)) for n in (1, 2, 3, 4))}{'  <- terbelah' if sb > 1 else ''}")`,
+      keluaran: `butir                   P    SB  1 2 3 4
+mudah dipelajari    90.0%  0.49  0 0 4 6
+tampilan jelas      75.0%  0.45  0 1 8 1
+cepat merespons     72.5%  1.37  3 1 0 6  <- terbelah`,
+      catatan: `Simpangan baku di atas 1 pada skala 1–4 adalah tanda untuk melihat sebarannya. Itu patokan praktis, bukan aturan baku.
+
+Kalau yang tersisa hanya totalnya, simpangan baku tidak bisa dihitung. Karena itu simpan jawaban mentahnya sejak awal.`
+    }
   ]
 });
 
@@ -6444,6 +7360,132 @@ Mekanik yang langsung menyerahkan motor tanpa mencobanya adalah DEF-03: selesai 
     'Hitung rata-rata umur cacat di contoh kode tanpa DEF-04. Apa yang kamu simpulkan tentang DEF-04?',
     'Petakan skala severity proyek kelompokmu ke satu skala baku, lalu rekap ulang jumlah cacat per tingkat.',
     'Buat tabel transisi status untuk pelacak isu yang kamu pakai (misalnya kolom Trello), lalu periksa riwayat tiga cacat nyata dengan contoh kode.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bayangkan orang lain harus mengulangi cacatnya tanpa bertanya kepadamu.',
+      jawab: `Untuk cacat yang ditemukan saat pengujian, isinya antara lain:
+
+- nomor unik, judul singkat, tanggal, dan pelapornya
+- apa yang diuji dan **lingkungannya**
+- konteks saat ditemukan, misalnya kasus uji atau tahapnya
+- uraian kegagalan supaya bisa **diulangi**, beserta bukti seperti tangkapan layar atau log
+- **hasil yang diharapkan** dan **hasil sebenarnya**
+- **severity** dan **priority**
+- status dan rujukannya, misalnya nomor kasus uji
+
+Kalau waktunya sempit, dahulukan langkah mengulanginya, hasil yang diharapkan, hasil sebenarnya, dan lingkungannya.`
+    },
+    {
+      petunjuk: 'Severity: seberapa parah akibatnya. Priority: seberapa cepat harus diperbaiki.',
+      jawab: `**Severity tinggi, priority rendah**: aplikasi musik langsung tertutup kalau dipasang di tablet keluaran sepuluh tahun lalu. Akibatnya total, tetapi pemakainya hampir tidak ada.
+
+**Severity rendah, priority tinggi**: aplikasi belanja menulis "Diskon 80%" di spanduk, padahal promonya 8%. Tidak ada fungsi yang rusak, tetapi dilihat semua orang dan bisa memicu tuntutan. Harus diperbaiki hari itu juga.`
+    },
+    {
+      petunjuk: 'Yang kosong ada empat: langkah, diharapkan, lingkungan, dan priority. Judulnya juga masih kabur.',
+      jawab: `| Kolom | Isi |
+|---|---|
+| ID | DEF-02 |
+| Judul | Menyimpan artikel tanpa gambar menampilkan galat 500 |
+| Langkah | 1) masuk sebagai editor, 2) buka Artikel Baru, 3) isi judul dan isi, gambar dikosongkan, 4) tekan Simpan |
+| Diharapkan | artikel tersimpan sebagai draf, karena gambar tidak wajib |
+| Aktual | halaman galat 500, isian hilang, artikel tidak tersimpan |
+| Lingkungan | Chrome 131, Windows 11, server uji |
+| Severity | kritis |
+| Priority | tinggi |
+
+Judul "Tombol simpan error" diganti supaya menyebut **kapan** terjadinya. Kalau kata "tanpa gambar" ternyata keliru, laporannya tetap bisa diperiksa. Isian ini rekaan, karena laporan aslinya memang tidak menyebutkannya.`
+    },
+    {
+      petunjuk: `Periksa kunci \`duplikat\` di kamus \`SAH\`. Adakah?`,
+      bahasa: 'python',
+      kode: `SAH = {
+    "baru": {"terbuka", "ditolak", "duplikat", "ditunda"},
+    "terbuka": {"diperbaiki", "ditunda", "ditolak"},
+    "diperbaiki": {"menunggu uji konfirmasi"},
+    "menunggu uji konfirmasi": {"ditutup", "dibuka ulang"},
+    "dibuka ulang": {"diperbaiki"},
+    "ditunda": {"terbuka"},
+}
+r = ["baru", "duplikat", "terbuka", "diperbaiki", "ditutup"]
+for a, b in zip(r, r[1:]):
+    print(f"{a} -> {b}: {'sah' if b in SAH.get(a, set()) else 'TIDAK SAH'}")`,
+      keluaran: `baru -> duplikat: sah
+duplikat -> terbuka: TIDAK SAH
+terbuka -> diperbaiki: sah
+diperbaiki -> ditutup: TIDAK SAH`,
+      catatan: `**Tidak sah.** Dari baru ke duplikat boleh, tetapi duplikat tidak punya jalan keluar. Ia status akhir. Pelanggaran lamanya juga masih ada: diperbaiki langsung ditutup, tanpa uji konfirmasi.
+
+Kalau sebuah laporan ternyata salah ditandai duplikat, tabelnya perlu ditambah, misalnya duplikat → terbuka. Putuskan bersama tim, jangan dilewati diam-diam.`
+    },
+    {
+      petunjuk: 'Yang satu mengulangi langkah cacatnya. Yang lain memeriksa tetangganya.',
+      jawab: `- **Uji konfirmasi**: apakah cacatnya sudah hilang?
+- **Uji regresi**: apakah perbaikannya merusak yang lain?
+
+Misalnya cacatnya "email dengan huruf besar tidak bisa masuk".
+
+**Konfirmasi**: ulangi persis dengan ANI@contoh.test, lalu dengan ani@contoh.test.
+
+**Regresi**:
+
+- sandi salah tetap ditolak
+- pemblokiran setelah 5 kali gagal tetap bekerja
+- reset sandi dan pendaftaran, karena keduanya juga memakai email
+- keluar, dan masa berlaku sesi
+- halaman admin tetap menolak pengguna biasa
+
+Login dipakai semua bagian, jadi regresinya wajar lebih luas daripada perbaikan di halaman bantuan.`
+    },
+    {
+      petunjuk: 'Umurnya 7, 1, 21, dan 3 hari. Hitung lagi tanpa yang 21.',
+      jawab: `Dengan DEF-04: (7 + 1 + 21 + 3) / 4 = **8 hari**
+
+Tanpa DEF-04: (7 + 1 + 3) / 3 = **3,7 hari**
+
+Satu cacat menggandakan rata-ratanya. DEF-04 adalah **pencilan**: umurnya 21 hari, dan dua kali dibuka ulang. Itu tanda bahwa penyebabnya belum dipahami saat diperbaiki pertama kali, atau perbaikannya hanya menutup gejalanya.
+
+Jangan dibuang dari laporan. Laporkan median (5 hari) di samping rata-ratanya, dan bahas DEF-04 secara khusus.`
+    },
+    {
+      petunjuk: 'Tulis arti setiap tingkat di kelompokmu dengan kalimat, baru cocokkan. Jangan mencocokkan dari namanya.',
+      jawab: `Contoh pemetaannya:
+
+| Istilah kelompok | Artinya | Skala baku |
+|---|---|---|
+| Blocker | pekerjaan berhenti, tidak ada jalan lain | kritis |
+| Major | fungsi utama salah, ada jalan memutar | tinggi |
+| Minor | fungsi kecil terganggu | sedang |
+| Trivial | hanya tampilan | rendah |
+
+Rekap contoh: 1 blocker, 3 major, 4 minor, dan 2 trivial menjadi kritis 1, tinggi 3, sedang 4, rendah 2. Jumlahnya tetap **10**.
+
+Dua hal yang diperiksa setelahnya: jumlahnya sama sebelum dan sesudah, dan tidak ada tingkat yang tidak punya padanan. Kalau dua anggota menilai cacat yang sama secara berbeda, perbaiki dulu kalimat artinya.`
+    },
+    {
+      petunjuk: 'Satu kolom Trello menjadi satu status. Tulis dari kolom mana ke kolom mana kartu boleh dipindahkan.',
+      bahasa: 'python',
+      kode: `SAH = {                                   # kolom papan -> kolom tujuan yang boleh
+    "Masuk": {"Dikerjakan", "Ditolak"},
+    "Dikerjakan": {"Diuji"},
+    "Diuji": {"Selesai", "Dikerjakan"},
+}
+RIWAYAT = {                               # rekaan; ganti dengan riwayat kartumu
+    "Kartu 1": ["Masuk", "Dikerjakan", "Diuji", "Selesai"],
+    "Kartu 2": ["Masuk", "Dikerjakan", "Selesai"],
+    "Kartu 3": ["Masuk", "Dikerjakan", "Diuji", "Dikerjakan", "Diuji", "Selesai"],
+}
+for kartu, r in RIWAYAT.items():
+    salah = [f"{a} -> {b}" for a, b in zip(r, r[1:]) if b not in SAH.get(a, set())]
+    print(kartu + ":", "sah" if not salah else "TIDAK SAH " + ", ".join(salah), "| kembali dari Diuji:", sum(a == "Diuji" and b == "Dikerjakan" for a, b in zip(r, r[1:])))`,
+      keluaran: `Kartu 1: sah | kembali dari Diuji: 0
+Kartu 2: TIDAK SAH Dikerjakan -> Selesai | kembali dari Diuji: 0
+Kartu 3: sah | kembali dari Diuji: 1`,
+      catatan: `Kartu 2 melewati Diuji. Ini pelanggaran yang paling umum di papan kelompok, karena yang mengerjakan langsung menggeser kartunya ke Selesai.
+
+Kartu 3 **sah**, walaupun bolak-balik. Kembali dari Diuji adalah hal yang wajar, dan justru bukti bahwa pengujiannya bekerja. Riwayat perpindahan kartu bisa dilihat di bagian aktivitas pada kartunya.`
+    }
   ]
 });
 
@@ -6760,5 +7802,184 @@ Mencicipi hasil langkah yang diubah saja (**uji subkelas**) tidak akan menemukan
     'Buat subkelas ketiga, Berita, yang meng-override ringkasan(). Metode mana yang perlu diuji ulang?',
     'Ubah uji_kontrak di contoh kode menjadi uji pytest berparameter yang dijalankan untuk setiap kelas.',
     'Cari satu tempat di proyek Laravel atau Android-mu yang memakai pewarisan, lalu tulis satu uji kontrak untuknya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Lihat isi kelasmu sendiri, lalu cari nama yang sama di induknya.',
+      jawab: `Contoh dari aplikasi Android, kelas \`MainActivity\` yang mewarisi \`AppCompatActivity\`:
+
+| Metode | Jenis | Yang diuji |
+|---|---|---|
+| \`muatDaftar()\` | baru | diuji lengkap |
+| \`onCreate()\` | override | diuji menyeluruh, termasuk pemanggilan \`super.onCreate()\` |
+| \`finish()\` | warisan | cukup interaksinya, misalnya data tersimpan sebelum halaman ditutup |
+
+Di Android Studio, metode override ditandai kata \`override\` di Kotlin atau \`@Override\` di Java. Metode warisan tidak terlihat di berkasmu, jadi paling sering terlupa.`
+    },
+    {
+      petunjuk: `Apa yang dibaca Python dari \`[]\` dan dari \`["judul kosong"]\` di dalam \`if\`?`,
+      jawab: `\`terbitkan()\` bertanya kepada \`siap_terbit()\`: boleh terbit atau tidak? Di kelas induk, jawabannya True atau False.
+
+Di \`Pengumuman\`, jawabannya diganti menjadi **daftar galat**. Di Python, daftar kosong dianggap False, dan daftar berisi dianggap True. Jadi artinya terbalik:
+
+- tidak ada galat → \`[]\` → dianggap "belum siap" → ditolak
+- ada galat → daftar berisi → dianggap "siap" → diterbitkan
+
+Kode \`terbitkan()\` tidak berubah satu huruf pun. Yang berubah adalah **janji** yang diandalkannya.`
+    },
+    {
+      petunjuk: 'Pisahkan dua pertanyaan: "boleh terbit?" dan "apa saja yang kurang?"',
+      bahasa: 'python',
+      kode: `class Dokumen:
+    def __init__(self, judul, isi):
+        self.judul, self.isi, self.status = judul, isi, "draf"
+    def siap_terbit(self):
+        return bool(self.judul) and bool(self.isi)
+    def terbitkan(self):
+        if not self.siap_terbit(): return False
+        self.status = "terbit"
+        return True
+
+class Pengumuman(Dokumen):
+    def __init__(self, judul, isi, berakhir=None):
+        super().__init__(judul, isi)
+        self.berakhir = berakhir
+    def galat(self):                       # metode BARU: menjelaskan apa yang kurang
+        return [pesan for ada, pesan in ((self.judul, "judul kosong"), (self.isi, "isi kosong"),
+                                         (self.berakhir, "tanggal berakhir kosong")) if not ada]
+    def siap_terbit(self):                 # override, janjinya tetap True atau False
+        return not self.galat()
+
+def uji_kontrak(kelas, **tambahan):
+    lengkap, kosong = kelas("Rapat", "Pukul 09.00", **tambahan), kelas("", "Pukul 09.00", **tambahan)
+    return [lengkap.status == "draf", lengkap.terbitkan() is True, lengkap.status == "terbit", kosong.terbitkan() is False]
+
+print("Dokumen   ", sum(uji_kontrak(Dokumen)), "dari 4")
+print("Pengumuman", sum(uji_kontrak(Pengumuman, berakhir="2026-12-31")), "dari 4")
+print("galat     ", Pengumuman("", "Pukul 09.00").galat())`,
+      keluaran: `Dokumen    4 dari 4
+Pengumuman 4 dari 4
+galat      ['judul kosong', 'tanggal berakhir kosong']`,
+      catatan: `Daftar galatnya tidak hilang, hanya pindah ke metode sendiri. Versi ini juga memeriksa **isi**, yang terlupa di versi lama.
+
+Satu hal tetap perlu dibicarakan. Pengumuman menuntut tanggal berakhir, dan itu syarat yang lebih ketat daripada induknya. Di sini masih wajar karena tanggalnya bagian dari cara membuat pengumuman. Pemanggilnya tetap menerima True atau False seperti yang dijanjikan.`
+    },
+    {
+      petunjuk: `Panggil \`terbitkan()\` dua kali pada objek yang sama. Apa yang dikembalikan panggilan kedua?`,
+      bahasa: 'python',
+      kode: `class Dokumen:
+    def __init__(self, judul, isi):
+        self.judul, self.isi, self.status = judul, isi, "draf"
+    def siap_terbit(self):
+        return bool(self.judul) and bool(self.isi)
+    def terbitkan(self):
+        if not self.siap_terbit(): return False
+        self.status = "terbit"
+        return True
+
+class DokumenBaru(Dokumen):
+    def terbitkan(self):
+        if self.status != "draf": return False
+        return super().terbitkan()
+
+for kelas in (Dokumen, DokumenBaru):
+    d = kelas("Rapat", "Pukul 09.00")
+    pertama, kedua = d.terbitkan(), d.terbitkan()
+    print(f"{kelas.__name__:<12} pertama {pertama}, kedua {kedua} ->", "LULUS" if pertama and kedua is False else "GAGAL")`,
+      keluaran: `Dokumen      pertama True, kedua True -> GAGAL
+DokumenBaru  pertama True, kedua False -> LULUS`,
+      catatan: `\`Dokumen\` **tidak lulus**, karena ia tidak pernah memeriksa statusnya. Perbaikannya satu baris di awal \`terbitkan()\`.
+
+Di sini ditulis sebagai kelas kedua supaya bisa dibandingkan. Di proyekmu, ubah langsung di kelas induk, supaya semua subkelas ikut benar.`
+    },
+    {
+      petunjuk: 'Pikirkan pemanggil yang hanya mengenal kelas induknya. Apa yang akan mengagetkannya?',
+      jawab: `1. **Memperketat syarat masukan.** Induk menerima judul sepanjang apa pun, subkelas menolak yang di atas 20 huruf.
+2. **Melonggarkan janji keluaran.** Induk selalu mengembalikan teks, subkelas kadang mengembalikan None.
+3. **Mengubah arti nilai kembalian.** Induk mengembalikan True untuk berhasil, subkelas mengembalikan daftar galat.
+
+Contoh kelas \`Pengumuman\` di halaman ini melanggar yang ketiga.`
+    },
+    {
+      petunjuk: `Kelompokkan dulu: mana yang baru, override, dan warisan. Lalu siapa yang memanggil \`ringkasan()\`?`,
+      bahasa: 'python',
+      kode: `class Dokumen:
+    def __init__(self, judul, isi):
+        self.judul, self.isi, self.status = judul, isi, "draf"
+    def siap_terbit(self):
+        return bool(self.judul) and bool(self.isi)
+    def terbitkan(self):
+        if not self.siap_terbit(): return False
+        self.status = "terbit"
+        return True
+    def ringkasan(self):
+        return self.judul[:20]
+
+class Berita(Dokumen):
+    def ringkasan(self):
+        return self.judul[:20] + ": " + self.isi[:30]
+
+for nama in ("siap_terbit", "terbitkan", "ringkasan"):
+    override = nama in Berita.__dict__
+    memanggil = "ringkasan" in Dokumen.__dict__[nama].__code__.co_names
+    print(f"{nama:<12}", "override: uji ulang menyeluruh" if override else "warisan: uji ulang interaksinya" if memanggil else "warisan: cukup uji yang ada")
+b = Berita("", "")
+print("judul dan isi kosong:", repr(b.ringkasan()))`,
+      keluaran: `siap_terbit  warisan: cukup uji yang ada
+terbitkan    warisan: cukup uji yang ada
+ringkasan    override: uji ulang menyeluruh
+judul dan isi kosong: ': '`,
+      catatan: `Hanya \`ringkasan()\` yang perlu diuji ulang menyeluruh. \`terbitkan()\` dan \`siap_terbit()\` tidak memanggilnya, jadi uji yang ada sudah cukup. Uji kontrak induk tetap dijalankan pada \`Berita\`, karena biayanya kecil.
+
+Baris terakhir menunjukkan kasus yang perlu diuji. Kalau judul dan isinya kosong, ringkasannya hanya titik dua. Panjangnya juga bisa mencapai 52 karakter, padahal ringkasan induk tidak pernah lebih dari 20. Kalau ada tampilan yang mengandalkan batas itu, ia akan rusak.`
+    },
+    {
+      petunjuk: `Pakai \`@pytest.mark.parametrize\` dengan daftar kelas beserta argumen tambahannya.`,
+      jawab: `Simpan sebagai \`test_kontrak.py\`, dengan kedua kelas berada di \`dokumen.py\`:`,
+      bahasa: 'python',
+      kode: `import pytest
+from dokumen import Dokumen, Pengumuman
+
+KELAS = [
+    pytest.param(Dokumen, {}, id="Dokumen"),
+    pytest.param(Pengumuman, {"berakhir": "2026-12-31"}, id="Pengumuman"),
+]
+
+@pytest.mark.parametrize("kelas, tambahan", KELAS)
+def test_status_awal_draf(kelas, tambahan):
+    assert kelas("Rapat", "Pukul 09.00", **tambahan).status == "draf"
+
+@pytest.mark.parametrize("kelas, tambahan", KELAS)
+def test_dokumen_lengkap_terbit(kelas, tambahan):
+    d = kelas("Rapat", "Pukul 09.00", **tambahan)
+    assert d.terbitkan() is True
+    assert d.status == "terbit"
+
+@pytest.mark.parametrize("kelas, tambahan", KELAS)
+def test_tanpa_judul_ditolak(kelas, tambahan):
+    d = kelas("", "Pukul 09.00", **tambahan)
+    assert d.terbitkan() is False
+    assert d.status == "draf"`,
+      belumDijalankan: true,
+      catatan: `Jalankan dengan \`pytest -v\`. Tiga uji dikali dua kelas menjadi **6 kasus**, dan nama kelasnya terlihat di setiap baris. Dengan \`Pengumuman\` yang belum diperbaiki, dua di antaranya gagal: dokumen lengkap tidak terbit, dan dokumen tanpa judul malah terbit.
+
+Kalau ada subkelas baru, cukup tambahkan satu baris di \`KELAS\`.`
+    },
+    {
+      petunjuk: `Cari kata \`extends\` di Laravel, atau tanda titik dua setelah nama kelas di Kotlin. Janji apa yang dibuat induknya?`,
+      jawab: `Contoh di Laravel: beberapa kelas mewarisi \`FormRequest\`, misalnya untuk menyimpan artikel, kategori, dan pengguna.
+
+**Kontraknya**: setiap formulir admin harus menolak tamu, dan harus menolak kiriman kosong dengan pesan galat, bukan galat 500.
+
+**Ujinya**, dijalankan untuk setiap rute simpan di panel admin:
+
+1. Kirim data tanpa masuk. Harapannya dialihkan ke halaman masuk.
+2. Masuk sebagai pengguna biasa, lalu kirim. Harapannya kode 403.
+3. Masuk sebagai admin, kirim formulir kosong. Harapannya kembali dengan pesan galat, dan jumlah baris di tabel tidak bertambah.
+
+Contoh di Android: semua adapter mewarisi \`RecyclerView.Adapter\`. Kontraknya, \`getItemCount()\` sama dengan jumlah data, termasuk 0 saat daftarnya kosong.
+
+Yang membuatnya uji **kontrak** adalah satu daftar uji yang sama dijalankan untuk semua kelas. Kalau besok ada formulir baru, ia masuk ke daftar itu dan langsung ikut diperiksa.`
+    }
   ]
 });

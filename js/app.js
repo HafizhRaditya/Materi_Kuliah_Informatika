@@ -359,7 +359,7 @@
     return lipat('Petunjuk', p(k.petunjuk)) + lipat('Kunci jawaban', p(k.jawab) +
       (k.kode ? blokKode(k.kode, k.bahasa) : '') +
       (k.keluaran ? '<div class="out-block"><div class="out-label">Keluaran</div><pre class="out">' + esc(k.keluaran) + '</pre></div>' : '') +
-      (k.belumDijalankan ? '<p class="bantu-ket">Sintaks Oracle. Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
+      (k.belumDijalankan ? '<p class="bantu-ket">' + (k.bahasa === 'sql' ? 'Sintaks Oracle. ' : '') + 'Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
       p(k.catatan));
   }
 
