@@ -1,4 +1,4 @@
-/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++) dan
+/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript) dan
    membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
    ditulis dan tidak diulang di sini karena butuh server MySQL. Bash juga
    dilewati.
@@ -16,7 +16,7 @@ const tugas = [];
 let dilewati = 0;
 TOPICS.forEach(t => (t.kunci || []).forEach((k, i) => {
   if (!k.kode) return;
-  if (!k.belumDijalankan && ['python', 'c', 'cpp'].includes(k.bahasa)) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
+  if (!k.belumDijalankan && ['python', 'c', 'cpp', 'java', 'js'].includes(k.bahasa)) tugas.push({ nama: t.id + ' no. ' + (i + 1), k, berkas: path.join(dir, 'k' + tugas.length) });
   else dilewati++;
 }));
 
@@ -35,6 +35,9 @@ async function uji({ nama, k, berkas }) {
   if (k.bahasa === 'python') {
     fs.writeFileSync(berkas + '.py', k.kode);
     h = await jalan('python', ['-I', berkas + '.py']);
+  } else if (k.bahasa === 'java' || k.bahasa === 'js') {
+    fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
+    h = await jalan(k.bahasa === 'js' ? process.execPath : 'java', [berkas + '.' + k.bahasa]);
   } else {
     fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
     h = await jalan(k.bahasa === 'c' ? 'gcc' : 'g++', ['-Wall', '-Wextra', '-O1', berkas + '.' + k.bahasa, '-o', berkas + '.exe']);

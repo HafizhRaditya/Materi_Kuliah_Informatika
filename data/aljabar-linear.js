@@ -582,6 +582,163 @@ Itu determinan nol.`,
     'Hitung determinan lima matriks 2x2, lalu jelaskan arti geometris tiap nilainya termasuk yang negatif dan nol.',
     'Jelaskan kenapa matriks dengan determinan nol tidak punya invers, dengan alasan geometris bukan aljabar.',
     'Tulis matriks yang memutar 30 derajat, lalu tulis inversnya, dan buktikan hasil kalinya identitas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Angkanya tetap. Yang berubah adalah cerita di baliknya.',
+      jawab: `Vektor **(3, 1, 2)** bisa berarti:
+
+- **Titik** di ruang: 3 ke kanan, 1 ke depan, 2 ke atas
+- **Perpindahan**: drone bergerak sejauh itu dari tempatnya sekarang
+- **Ciri sebuah data**: seorang pelanggan membeli 3 kopi, 1 teh, dan 2 roti
+
+Hitungannya sama untuk ketiganya. Yang harus dijaga adalah artinya: menjumlahkan dua pelanggan masuk akal, sedangkan menjumlahkan dua titik biasanya tidak.`
+    },
+    {
+      petunjuk: 'Rumusnya cos(sudut) = a · b / (panjang a × panjang b).',
+      bahasa: 'python',
+      kode: `import math
+
+def titik(a, b): return sum(x * y for x, y in zip(a, b))
+def sudut(a, b): return math.degrees(math.acos(max(-1, min(1, titik(a, b) / math.sqrt(titik(a, a) * titik(b, b))))))
+
+for a, b in (([2, 1], [4, 2]), ([3, 4], [4, 3]), ([2, 3], [3, -2]), ([1, 2], [-2, -1])):
+    print(f"{a} . {b} = {titik(a, b):>3}   sudut {sudut(a, b):5.1f} derajat")`,
+      keluaran: `[2, 1] . [4, 2] =  10   sudut   0.0 derajat
+[3, 4] . [4, 3] =  24   sudut  16.3 derajat
+[2, 3] . [3, -2] =   0   sudut  90.0 derajat
+[1, 2] . [-2, -1] =  -4   sudut 143.1 derajat`,
+      catatan: `Hasil **nol** pada pasangan ketiga berarti tegak lurus. Berjalan ke arah yang satu tidak memajukanmu sedikit pun di arah yang lain.
+
+\`max\` dan \`min\` menjaga supaya pembulatan tidak memberi 1,0000000000000002, karena \`acos\` akan menolaknya.`
+    },
+    {
+      petunjuk: 'Kumpulkan dulu semua kata yang berbeda. Setiap kata menjadi satu posisi di vektor.',
+      bahasa: 'python',
+      kode: `import math
+
+kalimat = ["saya suka kopi panas", "saya suka kopi dingin", "jaringan komputer kampus lambat"]
+kamus = sorted({k for s in kalimat for k in s.split()})
+vektor = [[s.split().count(k) for k in kamus] for s in kalimat]
+
+def kosinus(a, b):
+    return sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
+
+print("kamus:", kamus)
+for v in vektor: print(v)
+for i, j in ((0, 1), (0, 2), (1, 2)): print(f"kalimat {i + 1} dan {j + 1}: {kosinus(vektor[i], vektor[j]):.2f}")`,
+      keluaran: `kamus: ['dingin', 'jaringan', 'kampus', 'komputer', 'kopi', 'lambat', 'panas', 'saya', 'suka']
+[0, 0, 0, 0, 1, 0, 1, 1, 1]
+[1, 0, 0, 0, 1, 0, 0, 1, 1]
+[0, 1, 1, 1, 0, 1, 0, 0, 0]
+kalimat 1 dan 2: 0.75
+kalimat 1 dan 3: 0.00
+kalimat 2 dan 3: 0.00`,
+      catatan: `Kalimat 1 dan 2 punya tiga kata yang sama dari empat, jadi 3/4 = 0,75.
+
+Kelemahannya terlihat juga: "panas" dan "dingin" berlawanan arti, tetapi kedua kalimat itu tetap dianggap mirip. Cara ini menghitung kata, bukan memahami maknanya.`
+    },
+    {
+      petunjuk: 'Bandingkan dokumen (2, 1) dengan (20, 10), lalu dengan (1, 2).',
+      jawab: `Misalkan angkanya jumlah kata "basis" dan "data".
+
+| Dibandingkan dengan (2, 1) | Jarak | Kosinus |
+|---|---|---|
+| (20, 10), topik sama, sepuluh kali lebih panjang | 20,12 | **1,00** |
+| (1, 2), panjang sama, topik lain | **1,41** | 0,80 |
+
+Menurut **jarak**, dokumen kedua yang lebih mirip. Itu keliru: dokumen pertama membahas hal yang sama dengan perbandingan kata yang persis sama, hanya lebih panjang.
+
+Kosinus hanya melihat **arahnya**, jadi panjang dokumen tidak berpengaruh.`
+    },
+    {
+      petunjuk: 'Kolom pertama adalah tujuan (1, 0). Kolom kedua adalah tujuan (0, 1).',
+      jawab: `| Matriks | (1, 0) menjadi | (0, 1) menjadi | Tindakannya |
+|---|---|---|---|
+| [[3, 0], [0, 3]] | (3, 0) | (0, 3) | perbesar tiga kali |
+| [[−1, 0], [0, 1]] | (−1, 0) | (0, 1) | cermin terhadap sumbu y |
+| [[0, 1], [1, 0]] | (0, 1) | (1, 0) | cermin terhadap garis y = x |
+| [[−1, 0], [0, −1]] | (−1, 0) | (0, −1) | putar 180 derajat |
+| [[1, 0], [0, 0]] | (1, 0) | (0, 0) | jatuhkan semuanya ke sumbu x |
+
+Matriks [[−1, 0], [0, 1]] sering disebut cermin sumbu x karena x-nya yang berubah. Cerminnya adalah garis yang **tidak bergerak**, yaitu sumbu y.`
+    },
+    {
+      petunjuk: 'Kerjakan B dulu pada (1, 0), lalu kenakan A pada hasilnya.',
+      jawab: `Kita ingin satu matriks C yang akibatnya sama dengan "B dulu, lalu A". Cukup cari tujuan (1, 0) dan (0, 1), karena keduanya menentukan seluruh matriks.
+
+1. B memindahkan (1, 0) ke kolom pertama B, yaitu (b₁₁, b₂₁).
+2. A memindahkan titik itu ke b₁₁ × kolom pertama A + b₂₁ × kolom kedua A.
+3. Jadi kolom pertama C adalah (a₁₁b₁₁ + a₁₂b₂₁, a₂₁b₁₁ + a₂₂b₂₁).
+4. Kolom kedua C didapat dengan cara yang sama dari (0, 1).
+
+Perhatikan isi pertamanya: a₁₁b₁₁ + a₁₂b₂₁ adalah **baris pertama A dikali titik kolom pertama B**. Aturan baris kali kolom muncul sendiri. Tidak ada yang perlu dihafal.
+
+Dari sini juga jelas kenapa banyaknya kolom A harus sama dengan banyaknya baris B: keluaran B menjadi masukan A.`
+    },
+    {
+      petunjuk: 'Putar 90 derajat, lalu cermin. Bandingkan dengan urutan sebaliknya.',
+      bahasa: 'python',
+      kode: `def kali(A, B): return [[sum(A[i][k] * B[k][j] for k in range(2)) for j in range(2)] for i in range(2)]
+def kenakan(A, v): return tuple(A[i][0] * v[0] + A[i][1] * v[1] for i in range(2))
+
+putar = [[0, -1], [1, 0]]
+cermin = [[1, 0], [0, -1]]
+for nama, M in (("putar lalu cermin", kali(cermin, putar)), ("cermin lalu putar", kali(putar, cermin))):
+    print(f"{nama}: {M}   (1, 0) menjadi {kenakan(M, (1, 0))}")`,
+      keluaran: `putar lalu cermin: [[0, -1], [-1, 0]]   (1, 0) menjadi (0, -1)
+cermin lalu putar: [[0, 1], [1, 0]]   (1, 0) menjadi (0, 1)`,
+      catatan: `Ikuti titik (1, 0). Diputar dulu, ia naik ke (0, 1), lalu dicerminkan ke bawah menjadi (0, −1). Kalau dicerminkan dulu, ia tidak bergerak karena berada di cerminnya, lalu diputar ke (0, 1).
+
+"Putar lalu cermin" ditulis **cermin × putar**, karena yang di kanan dikerjakan lebih dulu.`
+    },
+    {
+      petunjuk: 'Rumusnya ad − bc. Baca hasilnya sebagai pengali luas.',
+      bahasa: 'python',
+      kode: `for a, b, c, d in ((2, 0, 0, 3), (1, 3, 0, 1), (1, 0, 0, -1), (2, 4, 1, 2), (0, -2, 2, 0)):
+    print(f"[[{a}, {b}], [{c}, {d}]]  det = {a * d - b * c}")`,
+      keluaran: `[[2, 0], [0, 3]]  det = 6
+[[1, 3], [0, 1]]  det = 1
+[[1, 0], [0, -1]]  det = -1
+[[2, 4], [1, 2]]  det = 0
+[[0, -2], [2, 0]]  det = 4`,
+      catatan: `| Determinan | Artinya |
+|---|---|
+| 6 | luas menjadi enam kali |
+| 1 | bentuknya miring, luasnya tetap |
+| −1 | luas tetap, tetapi terbalik seperti di cermin |
+| 0 | semuanya jatuh ke satu garis, luasnya habis |
+| 4 | diputar 90 derajat dan diperbesar dua kali di kedua arah |
+
+Pada matriks keempat, kolom (2, 1) dan (4, 2) searah. Itu tanda bahwa bidangnya menjadi garis.`
+    },
+    {
+      petunjuk: 'Ke mana titik-titik yang berbeda pergi kalau seluruh bidang dijatuhkan ke satu garis?',
+      jawab: `Determinan nol berarti seluruh bidang **dimampatkan** menjadi garis atau titik. Banyak titik yang tadinya berbeda sekarang berada di tempat yang sama.
+
+Invers harus mengembalikan setiap titik ke asalnya. Tetapi kalau diberi satu titik di garis itu, asalnya bisa titik mana saja dari banyak kemungkinan. Keterangan untuk membedakannya **sudah hilang**.
+
+Seperti bayangan di lantai: dari bayangannya saja kamu tidak bisa tahu setinggi apa bendanya digantung.`
+    },
+    {
+      petunjuk: 'Matriks putarnya [[cos, −sin], [sin, cos]]. Inversnya memutar balik.',
+      bahasa: 'python',
+      kode: `from math import cos, sin, radians
+
+t = radians(30)
+R = [[cos(t), -sin(t)], [sin(t), cos(t)]]
+B = [[cos(-t), -sin(-t)], [sin(-t), cos(-t)]]
+hasil = [[round(sum(B[i][k] * R[k][j] for k in range(2)), 12) + 0.0 for j in range(2)] for i in range(2)]
+print("R     :", [[round(x, 4) for x in b] for b in R])
+print("invers:", [[round(x, 4) for x in b] for b in B])
+print("invers x R:", hasil)`,
+      keluaran: `R     : [[0.866, -0.5], [0.5, 0.866]]
+invers: [[0.866, 0.5], [-0.5, 0.866]]
+invers x R: [[1.0, 0.0], [0.0, 1.0]]`,
+      catatan: `Isi diagonalnya cos² + sin² = 1, dan isi lainnya saling menghapus.
+
+Inversnya ternyata hanya R yang baris dan kolomnya ditukar. Itu berlaku untuk semua matriks putar, jadi inversnya tidak perlu dihitung.`
+    }
   ]
 });
 
@@ -1149,6 +1306,175 @@ Itulah garis batas antara aljabar linear dan program linear.`,
     'Jelaskan dua alasan kenapa menghitung invers bukan cara yang dipakai di praktik untuk menyelesaikan Ax sama dengan b.',
     'Jelaskan kapan menghitung invers atau faktorisasi LU justru masuk akal, dan kenapa.',
     'Sebutkan tiga operasi baris yang diizinkan dalam eliminasi, dan jelaskan kenapa ketiganya tidak mengubah himpunan jawabannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Setiap persamaan menjadi satu baris. Setiap peubah menjadi satu kolom.',
+      jawab: `Contoh: x harga buku, y harga pulpen, z harga map, dalam ribuan rupiah.
+
+- 2x + y + z = 14
+- x + 2y + z = 12
+- x + y + 3z = 11
+
+| Matriks | Isinya | Artinya |
+|---|---|---|
+| A | [[2, 1, 1], [1, 2, 1], [1, 1, 3]] | banyaknya barang di setiap nota |
+| X | [x, y, z] | harga yang dicari |
+| B | [14, 12, 11] | total di setiap nota |
+
+Jawabannya x = 5, y = 3, z = 1. Periksa nota pertama: 10 + 3 + 1 = 14.
+
+Kalau sebuah peubah tidak muncul di satu persamaan, tulis **0** di tempatnya. Mengosongkannya membuat kolomnya bergeser.`
+    },
+    {
+      petunjuk: 'Sarrus: tiga diagonal turun dikurangi tiga diagonal naik.',
+      jawab: `Memakai A = [[4, 1, 1], [2, 5, 1], [1, 2, 2]].
+
+**Sarrus**
+
+- turun: 4·5·2 + 1·1·1 + 1·2·2 = 40 + 1 + 4 = 45
+- naik: 1·5·1 + 4·1·2 + 1·2·2 = 5 + 8 + 4 = 17
+- det = 45 − 17 = **28**
+
+**Kofaktor baris pertama**
+
+- 4 × (5·2 − 1·2) = 4 × 8 = 32
+- −1 × (2·2 − 1·1) = −3
+- +1 × (2·2 − 5·1) = −1
+- det = 32 − 3 − 1 = **28**
+
+Sama, karena keduanya menjumlahkan enam hasil kali yang sama, hanya dikelompokkan berbeda. Sarrus **hanya** berlaku untuk 3×3. Untuk 4×4, pakai kofaktor atau eliminasi.`
+    },
+    {
+      petunjuk: 'Hitung setiap perkalian dan pembagian di kedua cara.',
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+A = [[4, 1, 1], [2, 5, 1], [1, 2, 2]]
+b = [130, 80, 50]
+hitung = 0
+def kali(x, y):
+    global hitung; hitung += 1; return x * y
+def bagi(x, y):
+    global hitung; hitung += 1; return F(x) / y
+
+# invers lewat kofaktor
+def minor(i, j):
+    r = [[A[p][q] for q in range(3) if q != j] for p in range(3) if p != i]
+    return kali(r[0][0], r[1][1]) - kali(r[0][1], r[1][0])
+K = [[(-1) ** (i + j) * minor(i, j) for j in range(3)] for i in range(3)]
+det = sum(kali(A[0][j], K[0][j]) for j in range(3))
+inv = [[bagi(K[j][i], det) for j in range(3)] for i in range(3)]
+x1 = [sum(kali(inv[i][j], b[j]) for j in range(3)) for i in range(3)]
+print("invers:", [str(x) for x in x1], "->", hitung, "perkalian dan pembagian")
+
+# eliminasi Gauss
+hitung = 0
+M = [[F(v) for v in A[i]] + [F(b[i])] for i in range(3)]
+for k in range(3):
+    for i in range(k + 1, 3):
+        m = bagi(M[i][k], M[k][k])
+        for j in range(k + 1, 4): M[i][j] -= kali(m, M[k][j])
+x2 = [0] * 3
+for i in (2, 1, 0):
+    x2[i] = bagi(M[i][3] - sum(kali(M[i][j], x2[j]) for j in range(i + 1, 3)), M[i][i])
+print("Gauss :", [str(x) for x in x2], "->", hitung, "perkalian dan pembagian")`,
+      keluaran: `invers: ['30', '5/2', '15/2'] -> 39 perkalian dan pembagian
+Gauss : ['30', '5/2', '15/2'] -> 17 perkalian dan pembagian`,
+      catatan: 'Hasilnya sama: 30, 5/2, dan 15/2. Gauss membutuhkan kurang dari separuh hitungannya, dan bedanya makin besar kalau peubahnya bertambah.'
+    },
+    {
+      petunjuk: 'Masukkan x = 30, y = 2,5, dan z = 7,5 satu per satu.',
+      jawab: `| Persamaan | Hitungannya | Target |
+|---|---|---|
+| 4x + y + z | 120 + 2,5 + 7,5 = **130** | 130 |
+| 2x + 5y + z | 60 + 12,5 + 7,5 = **80** | 80 |
+| x + 2y + 2z | 30 + 5 + 15 = **50** | 50 |
+
+Ketiganya harus diperiksa, bukan satu saja. Jawaban yang salah bisa kebetulan memenuhi satu atau dua persamaan.`
+    },
+    {
+      petunjuk: 'Apa yang tidak pernah kamu beri tahu ke modelnya?',
+      jawab: `SPL hanya diminta mencocokkan tiga angka gizi. Ia melakukannya dengan tepat, dan jawabannya 30 porsi nasi. Tidak ada satu persamaan pun yang mengatakan bahwa orang tidak sanggup makan sebanyak itu.
+
+Modelnya perlu diganti menjadi **program linear**:
+
+- **batas porsi**: 0 ≤ x ≤ 6, dan seterusnya untuk makanan lain
+- **target sebagai rentang**: misalnya karbohidrat minimal sekian dan maksimal sekian
+- **tujuan**: misalnya biaya paling murah
+
+Batasnya berbentuk **pertidaksamaan**, dan itu tidak bisa ditulis dalam SPL. Mungkin juga jawabannya menjadi "tidak ada". Itu pun berguna, karena artinya jenis makanannya harus ditambah.`
+    },
+    {
+      petunjuk: 'Buat persamaan kedua sebagai kelipatan dari persamaan pertama.',
+      jawab: `**Tak hingga jawaban**
+
+- x + 2y = 5
+- 2x + 4y = 10
+
+det = 1·4 − 2·2 = 0. Persamaan kedua hanya dua kali persamaan pertama, jadi tidak menambah keterangan. Jawabannya antara lain (5, 0), (3, 1), dan (1, 2).
+
+**Tidak ada jawaban**
+
+- x + 2y = 5
+- 2x + 4y = **11**
+
+Dari persamaan pertama, 2x + 4y pasti 10. Persamaan kedua meminta 11. Keduanya bertentangan.
+
+Di gambar, yang pertama adalah dua garis yang berimpit, dan yang kedua dua garis sejajar. Determinannya sama-sama nol, jadi determinan saja tidak bisa membedakan keduanya.`
+    },
+    {
+      petunjuk: 'Gauss n³/3, invers n³. Cramer dengan ekspansi kofaktor kira-kira (n + 1)!.',
+      bahasa: 'python',
+      kode: `from math import factorial
+
+print(f"{'n':>3}{'Gauss':>8}{'invers':>8}{'Cramer':>28}")
+for n in (5, 10, 20):
+    print(f"{n:>3}{n ** 3 / 3:>8.0f}{n ** 3:>8}{factorial(n + 1):>28}")
+tahun = factorial(21) / 1e9 / (365 * 24 * 3600)
+print(f"Cramer n = 20 pada satu miliar hitungan per detik: {tahun:.0f} tahun")`,
+      keluaran: `  n   Gauss  invers                      Cramer
+  5      42     125                         720
+ 10     333    1000                    39916800
+ 20    2667    8000        51090942171709440000
+Cramer n = 20 pada satu miliar hitungan per detik: 1620 tahun`,
+      catatan: `Dua cara pertama masih selesai dalam sekejap untuk n = 20. Cramer tidak akan pernah selesai.
+
+Angka Cramer di sini menganggap determinannya dihitung dengan kofaktor. Kalau determinannya dihitung dengan eliminasi, biayanya turun menjadi sekitar n⁴/3. Tetapi kalau sudah melakukan eliminasi, lebih baik langsung menyelesaikan sistemnya.`
+    },
+    {
+      petunjuk: 'Yang satu soal banyaknya hitungan. Yang lain soal ketepatannya.',
+      jawab: `1. **Lebih mahal.** Invers butuh sekitar n³ hitungan, lalu masih harus dikalikan dengan b. Eliminasi hanya n³/3. Kamu menghitung seluruh tabel invers, padahal yang dibutuhkan satu jawaban.
+2. **Lebih banyak pembulatan.** Setiap hitungan float membulatkan sedikit. Hitungan yang lebih banyak berarti galat yang lebih besar, terutama kalau A hampir tidak punya invers.
+
+Tambahan untuk matriks yang besar dan kebanyakan isinya nol: inversnya biasanya **penuh**, jadi memorinya membengkak.
+
+Di program, pakai fungsi seperti \`numpy.linalg.solve(A, b)\`, bukan \`inv(A) @ b\`.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi kalau A tetap, tetapi b berganti seribu kali?',
+      jawab: `**LU** masuk akal kalau A sama dan b-nya banyak. Pemecahan A menjadi L dan U dikerjakan **sekali**, sekitar n³/3. Setiap b berikutnya hanya butuh sekitar n².
+
+Untuk n = 1.000 dan 1.000 macam b:
+
+- eliminasi diulang dari awal: 1.000 × 333 juta = 333 miliar hitungan
+- LU: 333 juta + 1.000 × 1 juta = sekitar **1,3 miliar**
+
+**Invers** masuk akal kalau yang dibutuhkan memang inversnya:
+
+- matriks kecil yang dipakai jutaan kali, misalnya membalik transformasi 4×4 di grafika
+- isi inversnya sendiri dibaca, misalnya ragam koefisien di regresi`
+    },
+    {
+      petunjuk: 'Bisakah setiap operasi dibatalkan?',
+      jawab: `1. **Menukar dua baris.** Hanya mengubah urutan penulisan persamaan.
+2. **Mengalikan satu baris dengan bilangan tak nol.** x + y = 3 dan 2x + 2y = 6 punya jawaban yang sama.
+3. **Menambahkan kelipatan satu baris ke baris lain.** Kalau dua persamaan benar, jumlahnya juga benar.
+
+Alasan ketiganya aman: jawaban lama tetap memenuhi sistem yang baru, **dan** setiap operasi bisa dibatalkan. Tukar lagi, bagi lagi, atau kurangkan lagi. Jadi jawaban sistem baru juga memenuhi yang lama. Tidak ada yang hilang dan tidak ada yang bertambah.
+
+Itu juga alasan pengalinya tidak boleh **nol**. Baris yang dikalikan nol menjadi 0 = 0, keterangannya hilang, dan tidak bisa dikembalikan.`
+    }
   ]
 });
 
@@ -1671,6 +1997,161 @@ Pertanyaannya satu; jawabannya selalu eigenvector.`,
     'Hitung PageRank untuk graf kecil berisi lima halaman, lalu jelaskan kenapa peringkatnya keluar seperti itu.',
     'Jelaskan fungsi faktor peredam pada PageRank, dan apa yang terjadi tanpanya.',
     'Jelaskan kenapa sifat simetris matriks kovarians penting bagi PCA.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dua vektor searah kalau x₁y₂ − x₂y₁ = 0.',
+      bahasa: 'python',
+      kode: `A = [[3, 1], [0, 2]]
+for x, y in ((1, 0), (0, 1), (1, -1), (1, 1), (2, 1)):
+    p, q = A[0][0] * x + A[0][1] * y, A[1][0] * x + A[1][1] * y
+    print(f"({x}, {y}) menjadi ({p}, {q})  {'arah TETAP' if x * q - y * p == 0 else 'arah berubah'}")`,
+      keluaran: `(1, 0) menjadi (3, 0)  arah TETAP
+(0, 1) menjadi (1, 2)  arah berubah
+(1, -1) menjadi (2, -2)  arah TETAP
+(1, 1) menjadi (4, 2)  arah berubah
+(2, 1) menjadi (7, 2)  arah berubah`,
+      catatan: '(1, 0) menjadi tiga kali lipat, dan (1, −1) menjadi dua kali lipat. Keduanya **eigenvector**, dengan eigenvalue 3 dan 2. Tiga vektor lainnya berbelok.'
+    },
+    {
+      petunjuk: 'Pindahkan semuanya ke kiri. Hati-hati, λ adalah bilangan dan A adalah matriks.',
+      jawab: `1. A v = λ v
+2. A v = λ I v, supaya kedua ruas berbentuk matriks kali vektor
+3. (A − λI) v = 0
+
+Kita mencari v yang **bukan nol**. Kalau A − λI punya invers, kalikan kedua ruas dengan inversnya, dan hasilnya v = 0. Itu bukan jawaban yang dicari.
+
+Jadi A − λI **tidak boleh** punya invers. Artinya ia memampatkan ruang, dan determinannya nol: **det(A − λI) = 0**.
+
+Untuk [[a, b], [c, d]]: (a − λ)(d − λ) − bc = 0, atau λ² − (a + d)λ + (ad − bc) = 0.`
+    },
+    {
+      petunjuk: 'Pakai λ² − jejak × λ + det = 0.',
+      jawab: `Matriksnya [[4, 1], [2, 3]].
+
+- jejak = 4 + 3 = 7
+- det = 4·3 − 1·2 = 10
+- λ² − 7λ + 10 = 0, jadi (λ − 5)(λ − 2) = 0
+
+Eigenvalue-nya **5 dan 2**.
+
+Periksa: 5 + 2 = 7, sama dengan jejak. 5 × 2 = 10, sama dengan determinan.`
+    },
+    {
+      petunjuk: 'Masukkan setiap λ ke (A − λI) v = 0.',
+      jawab: `Masih memakai [[4, 1], [2, 3]].
+
+**λ = 5**: baris pertamanya −x + y = 0, jadi y = x. Ambil v = **(1, 1)**.
+
+A v = (4 + 1, 2 + 3) = (5, 5) = 5 × (1, 1). Cocok.
+
+**λ = 2**: baris pertamanya 2x + y = 0, jadi y = −2x. Ambil v = **(1, −2)**.
+
+A v = (4 − 2, 2 − 6) = (2, −4) = 2 × (1, −2). Cocok.
+
+Baris kedua selalu memberi persamaan yang sama. Kalau tidak, eigenvalue-nya salah hitung. Kelipatannya, misalnya (3, 3), juga eigenvector yang benar.`
+    },
+    {
+      petunjuk: 'Kenakan A, bagi dengan isi terbesarnya, lalu ulangi.',
+      bahasa: 'python',
+      kode: `A = [[4, 1], [2, 3]]
+v = [1.0, 0.0]
+for n in range(1, 9):
+    w = [A[0][0] * v[0] + A[0][1] * v[1], A[1][0] * v[0] + A[1][1] * v[1]]
+    besar = max(w, key=abs)
+    v = [x / besar for x in w]
+    print(f"putaran {n}: v = ({v[0]:.5f}, {v[1]:.5f})  pengali {besar:.5f}")`,
+      keluaran: `putaran 1: v = (1.00000, 0.50000)  pengali 4.00000
+putaran 2: v = (1.00000, 0.77778)  pengali 4.50000
+putaran 3: v = (1.00000, 0.90698)  pengali 4.77778
+putaran 4: v = (1.00000, 0.96209)  pengali 4.90698
+putaran 5: v = (1.00000, 0.98472)  pengali 4.96209
+putaran 6: v = (1.00000, 0.99387)  pengali 4.98472
+putaran 7: v = (1.00000, 0.99754)  pengali 4.99387
+putaran 8: v = (1.00000, 0.99902)  pengali 4.99754`,
+      catatan: `Arahnya menuju (1, 1) dan pengalinya menuju **5**, eigenvalue yang terbesar.
+
+Selisihnya menyusut kira-kira 2/5 setiap putaran, yaitu perbandingan kedua eigenvalue. Kalau eigenvalue-nya 5 dan 4,9, dibutuhkan jauh lebih banyak putaran.`
+    },
+    {
+      petunjuk: 'Tulis (1, 0) sebagai a(1, 1) + b(1, −2), lalu kenakan A berkali-kali.',
+      jawab: `a + b = 1 dan a − 2b = 0, jadi a = 2/3 dan b = 1/3.
+
+A mengalikan bagian pertama dengan 5 dan bagian kedua dengan 2. Setelah k putaran:
+
+Aᵏ v = (2/3) · 5ᵏ · (1, 1) + (1/3) · 2ᵏ · (1, −2)
+
+| k | 5ᵏ | 2ᵏ | 2ᵏ dibanding 5ᵏ |
+|---|---|---|---|
+| 1 | 5 | 2 | 40% |
+| 4 | 625 | 16 | 2,6% |
+| 8 | 390.625 | 256 | 0,07% |
+
+Bagian kedua ikut tumbuh, tetapi kalah cepat sampai tidak terlihat. Yang tersisa arahnya (1, 1).
+
+Ada syaratnya: vektor awal harus mengandung sedikit saja arah (1, 1). Kalau mulai tepat dari (1, −2), hitungan tepatnya tidak pernah menuju ke sana. Karena itu vektor awal biasanya dipilih acak.`
+    },
+    {
+      petunjuk: 'Gerakan apa yang membelokkan semua arah?',
+      jawab: `Putar 90 derajat: [[0, −1], [1, 0]].
+
+- jejak = 0 dan det = 1
+- λ² + 1 = 0, dan tidak ada bilangan real yang kuadratnya −1
+
+**Alasan geometrisnya**: setiap panah berbelok 90 derajat. Tidak ada panah yang hanya memanjang atau memendek di garisnya sendiri. Eigenvector adalah panah yang tidak berbelok, dan di sini memang tidak ada.
+
+Putaran 180 derajat berbeda. Semua panah berbalik arah tetapi tetap di garis yang sama, jadi semuanya eigenvector dengan λ = −1.`
+    },
+    {
+      petunjuk: 'Setiap halaman membagi nilainya sama rata ke halaman yang ditunjuknya.',
+      bahasa: 'python',
+      kode: `tautan = {"A": "BC", "B": "C", "C": "A", "D": "C", "E": "AC"}
+hal, d = list(tautan), 0.85
+r = {h: 1 / 5 for h in hal}
+for _ in range(100):
+    r = {h: (1 - d) / 5 + d * sum(r[k] / len(tautan[k]) for k in hal if h in tautan[k]) for h in hal}
+for h in sorted(hal, key=r.get, reverse=True):
+    print(f"{h}: {r[h]:.3f}  ditunjuk oleh {', '.join(k for k in hal if h in tautan[k]) or '-'}")
+print("jumlah:", round(sum(r.values()), 6))`,
+      keluaran: `C: 0.384  ditunjuk oleh A, B, D, E
+A: 0.369  ditunjuk oleh C, E
+B: 0.187  ditunjuk oleh A
+D: 0.030  ditunjuk oleh -
+E: 0.030  ditunjuk oleh -
+jumlah: 1.0`,
+      catatan: `- **C** teratas, karena ditunjuk empat halaman
+- **A** hanya ditunjuk dua halaman, tetapi salah satunya C. C penting dan hanya punya satu tautan, jadi seluruh nilainya mengalir ke A
+- **D dan E** tidak ditunjuk siapa pun, jadi hanya mendapat bagian dasar 0,15/5 = 0,03
+
+Ditunjuk oleh **siapa** sama pentingnya dengan ditunjuk oleh **berapa banyak**.`
+    },
+    {
+      petunjuk: 'Bayangkan pengunjung masuk ke halaman yang hanya menunjuk dirinya sendiri.',
+      bahasa: 'python',
+      kode: `tautan = {"A": "BC", "B": "A", "C": "C"}      # C hanya menunjuk dirinya sendiri
+for d in (1.0, 0.85):
+    r = dict.fromkeys(tautan, 1 / 3)
+    for _ in range(200):
+        r = {h: (1 - d) / 3 + d * sum(r[k] / len(tautan[k]) for k in tautan if h in tautan[k]) for h in tautan}
+    print(f"d = {d}:", {h: round(x, 3) for h, x in r.items()})`,
+      keluaran: `d = 1.0: {'A': 0.0, 'B': 0.0, 'C': 1.0}
+d = 0.85: {'A': 0.145, 'B': 0.112, 'C': 0.744}`,
+      catatan: `Faktor peredam menganggap pengunjung mengikuti tautan 85 persen waktunya, dan 15 persen sisanya melompat ke halaman acak.
+
+**Tanpa peredam** (d = 1), C menjadi perangkap. Pengunjung yang masuk tidak pernah keluar, jadi C menyedot semua nilai. A dan B menjadi nol, padahal keduanya masih saling menunjuk.
+
+Masalah lain tanpanya: peringkatnya bisa berayun terus tanpa berhenti, atau jawabannya lebih dari satu kalau webnya terpisah menjadi beberapa pulau.`
+    },
+    {
+      petunjuk: 'Apa yang dijamin oleh A = Aᵀ tentang eigenvalue dan eigenvector-nya?',
+      jawab: `Kovarians X dengan Y sama dengan kovarians Y dengan X, jadi matriksnya selalu simetris. Akibatnya:
+
+1. **Eigenvalue-nya selalu nyata.** Di PCA, eigenvalue adalah besarnya ragam di suatu arah. Ragam yang bukan bilangan real tidak ada artinya.
+2. **Eigenvector-nya bisa dipilih saling tegak lurus.** Arah-arahnya langsung bisa menjadi sumbu baru, dan data di sumbu yang satu tidak berkorelasi dengan data di sumbu lain.
+3. **Jumlahnya selalu cukup.** Matriks n × n simetris punya n arah tegak lurus, jadi tidak ada informasi yang tertinggal.
+
+Untuk matriks kovarians, eigenvalue-nya juga tidak pernah negatif. Karena itu wajar menyebut "komponen ini membawa 80 persen ragam".`
+    }
   ]
 });
 
@@ -2145,6 +2626,190 @@ Dan kalau kamu punya kopi susu kemasan **dan** kopi **dan** susu, satu pesanan b
     'Jalankan eliminasi yang sama dengan float untuk matriks [1, 2, 3], [4, 5, 6], [7, 8, 9], lalu tunjukkan isi yang seharusnya nol.',
     'Jelaskan kenapa matriks persegi punya invers tepat ketika rank-nya penuh.',
     'Jelaskan dengan kata-katamu sendiri kenapa operasi baris tidak mengubah hubungan linear antar-kolom.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Coba buat vektor ketiga dari dua vektor pertama. Komponen pertama dan keduanya langsung memberi koefisiennya.',
+      jawab: `Cari a dan b supaya a[1, 0, 2] + b[0, 1, 3] = [2, 3, 13].
+
+- komponen 1: a = 2
+- komponen 2: b = 3
+- komponen 3: 2a + 3b = 4 + 9 = **13**, cocok
+
+Jadi ketiganya **tidak** bebas linear, dan **v₃ = 2v₁ + 3v₂**. Rentangnya hanya sebuah bidang.
+
+Kalau komponen ketiganya 14, tidak ada a dan b yang cocok, dan ketiganya bebas linear.`
+    },
+    {
+      petunjuk: 'Buat nol di bawah pivot, lalu di atasnya.',
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+def rref(M):
+    A = [[F(x) for x in b] for b in M]
+    pivot, r = [], 0
+    for c in range(len(A[0])):
+        p = next((i for i in range(r, len(A)) if A[i][c] != 0), None)
+        if p is None: continue
+        A[r], A[p] = A[p], A[r]
+        A[r] = [x / A[r][c] for x in A[r]]
+        for i in range(len(A)):
+            if i != r: A[i] = [a - A[i][c] * b for a, b in zip(A[i], A[r])]
+        pivot.append(c); r += 1
+        if r == len(A): break
+    return A, pivot
+
+R, piv = rref([[1, 2, 1, 4], [2, 5, 0, 7], [1, 1, 4, 8]])
+for b in R: print([str(x) for x in b])
+print("rank", len(piv))`,
+      keluaran: `['1', '0', '0', '-9']
+['0', '1', '0', '5']
+['0', '0', '1', '3']
+rank 3`,
+      catatan: `Dengan tangan:
+
+1. B2 − 2·B1 = [0, 1, −2, −1], dan B3 − B1 = [0, −1, 3, 4]
+2. B3 + B2 = [0, 0, 1, 3]
+3. B2 + 2·B3 = [0, 1, 0, 5], dan B1 − B3 = [1, 2, 0, 1]
+4. B1 − 2·B2 = [1, 0, 0, −9]
+
+Kalau dibaca sebagai SPL, x = −9, y = 5, z = 3. Periksa persamaan pertama: −9 + 10 + 3 = 4.`
+    },
+    {
+      petunjuk: 'Rank 1 berarti semuanya kelipatan dari satu vektor.',
+      jawab: `[1, 2, 3], [2, 4, 6], dan [−1, −2, −3].
+
+Yang kedua dua kali yang pertama, dan yang ketiga minus satu kali yang pertama.
+
+Secara geometris ketiganya terletak di **satu garis** lewat titik asal. Kombinasi apa pun dari ketiganya tetap berada di garis itu. Punya tiga vektor tidak berarti punya tiga arah.`
+    },
+    {
+      petunjuk: 'Selesaikan a[2, 1] + b[1, 1] = [7, 3].',
+      jawab: `- 2a + b = 7
+- a + b = 3
+
+Kurangkan: a = 4, lalu b = −1. Koordinatnya **(4, −1)**.
+
+Periksa: 4·[2, 1] − 1·[1, 1] = [8 − 1, 4 − 1] = [7, 3].
+
+Titiknya tidak berpindah. Hanya penggarisnya yang diganti.`
+    },
+    {
+      petunjuk: 'Buat ruas kiri persamaan ketiga dari jumlah dua yang pertama, tetapi ruas kanannya jangan cocok.',
+      jawab: `- x + y + z = 6
+- x − y + z = 2
+- 2x + 2z = **9**
+
+Jumlah dua persamaan pertama adalah 2x + 2z = 8, dan yang ketiga meminta 9.`,
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+def rank(M):
+    A, r = [[F(x) for x in b] for b in M], 0
+    for c in range(len(A[0])):
+        p = next((i for i in range(r, len(A)) if A[i][c] != 0), None)
+        if p is None: continue
+        A[r], A[p] = A[p], A[r]
+        for i in range(r + 1, len(A)):
+            k = A[i][c] / A[r][c]
+            A[i] = [a - k * b for a, b in zip(A[i], A[r])]
+        r += 1
+    return r
+
+A = [[1, 1, 1], [1, -1, 1], [2, 0, 2]]
+for b in ([6, 2, 9], [6, 2, 8]):
+    print(f"b = {b}: rank A = {rank(A)}, rank [A|b] = {rank([x + [y] for x, y in zip(A, b)])}")`,
+      keluaran: `b = [6, 2, 9]: rank A = 2, rank [A|b] = 3
+b = [6, 2, 8]: rank A = 2, rank [A|b] = 2`,
+      catatan: 'Dengan 9, rank-nya naik saat b ditambahkan, jadi **tidak ada jawaban**. Dengan 8, rank-nya tetap, dan itu bahan untuk soal berikutnya.'
+    },
+    {
+      petunjuk: 'Pakai sistem yang tadi dengan ruas kanan 8.',
+      jawab: `- x + y + z = 6
+- x − y + z = 2
+- 2x + 2z = 8
+
+Rank A = rank [A∣b] = 2, dan peubahnya tiga. Banyaknya peubah bebas 3 − 2 = **1**.
+
+Kurangkan dua persamaan pertama: 2y = 4, jadi y = 2. Sisanya x + z = 4. Ambil z sebagai peubah bebas: x = 4 − z.
+
+- z = 0: **(4, 2, 0)**
+- z = 3: **(1, 2, 3)**
+
+Periksa yang kedua: 1 + 2 + 3 = 6, 1 − 2 + 3 = 2, dan 2 + 6 = 8.`
+    },
+    {
+      petunjuk: 'Kolom baru itu 1/2 UTS + 1/2 UAS. Apakah ia membawa keterangan baru?',
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+nilai = [[80, 70, 75], [90, 60, 85], [70, 85, 65], [85, 75, 90], [60, 90, 70], [95, 80, 60]]
+nama = ["tugas", "UTS", "UAS", "akhir", "rata2"]
+A = [[F(t), F(u), F(s), F(2 * t + 3 * u + 5 * s, 10), F(u + s, 2)] for t, u, s in nilai]
+pivot, r = [], 0
+for c in range(5):
+    p = next((i for i in range(r, 6) if A[i][c] != 0), None)
+    if p is None: continue
+    A[r], A[p] = A[p], A[r]
+    A[r] = [x / A[r][c] for x in A[r]]
+    for i in range(6):
+        if i != r: A[i] = [a - A[i][c] * b for a, b in zip(A[i], A[r])]
+    pivot.append(c); r += 1
+print("5 kolom, rank", r)
+for c in range(5):
+    if c not in pivot: print(nama[c], "=", " + ".join(f"{A[i][c]} {nama[pivot[i]]}" for i in range(r) if A[i][c] != 0))`,
+      keluaran: `5 kolom, rank 3
+akhir = 1/5 tugas + 3/10 UTS + 1/2 UAS
+rata2 = 1/2 UTS + 1/2 UAS`,
+      catatan: `Rank-nya tetap **3**, padahal kolomnya bertambah. Yang berlebih adalah **akhir** dan **rata2**.
+
+"Berlebih" bergantung pada urutan kolomnya. Kalau akhir ditulis paling depan, kolom lain yang akan disebut berlebih. Yang pasti hanya ada tiga keterangan yang mandiri.`
+    },
+    {
+      petunjuk: 'Coba dua cara: tanpa menukar baris, dan dengan memilih pivot terbesar.',
+      bahasa: 'python',
+      kode: `def eliminasi(M, tukar):
+    A = [[float(x) for x in b] for b in M]
+    for c in range(2):
+        if tukar:
+            p = max(range(c, 3), key=lambda i: abs(A[i][c]))
+            A[c], A[p] = A[p], A[c]
+        for i in range(c + 1, 3):
+            k = A[i][c] / A[c][c]
+            A[i] = [a - k * b for a, b in zip(A[i], A[c])]
+    return A[2][2]
+
+M = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+for tukar in (False, True):
+    print("pivot terbesar" if tukar else "tanpa menukar ", "-> isi terakhir", eliminasi(M, tukar))`,
+      keluaran: `tanpa menukar  -> isi terakhir 0.0
+pivot terbesar -> isi terakhir 1.1102230246251565e-16`,
+      catatan: `Tanpa menukar, semua pengalinya kebetulan bilangan bulat, jadi hasilnya tepat 0. Dengan pivot terbesar, muncul pecahan seperti 1/7 yang tidak bisa disimpan tepat, dan sisanya bukan nol walaupun sangat kecil.
+
+Program yang memeriksa \`== 0\` akan menyebut rank-nya **3**, padahal seharusnya 2. Pakai toleransi, misalnya \`abs(x) < 1e-9\`, atau pecahan tepat seperti \`Fraction\`.
+
+Ini bukan alasan untuk menghindari pivot terbesar. Pada umumnya cara itu justru lebih teliti.`
+    },
+    {
+      petunjuk: 'Rank penuh berarti tidak ada arah yang hilang.',
+      jawab: `**Kalau rank penuh**: kolom-kolomnya bebas linear dan merentang seluruh ruang. Jadi setiap b bisa dibuat dari kolom A dengan tepat satu cara. Untuk setiap hasil ada tepat satu asal, dan itulah yang dibutuhkan invers.
+
+**Kalau rank tidak penuh**: ada v bukan nol dengan Av = 0. Padahal A0 = 0 juga. Dua asal yang berbeda menuju tempat yang sama, jadi tidak ada cara mengembalikannya.
+
+Tiga pernyataan ini selalu benar atau salah bersama-sama untuk matriks persegi: rank penuh, determinannya bukan nol, dan inversnya ada.`
+    },
+    {
+      petunjuk: 'Hubungan antar-kolom sebenarnya adalah jawaban dari Ax = 0.',
+      jawab: `Misalkan kolom ketiga = 2 × kolom pertama + kolom kedua. Artinya di **setiap baris**, isi ketiga = 2 × isi pertama + isi kedua.
+
+- **Menukar baris**: aturannya berlaku di setiap baris, jadi urutannya tidak berpengaruh.
+- **Mengalikan satu baris**: ketiga isinya dikalikan bilangan yang sama, jadi aturannya tetap benar.
+- **Menambah kelipatan baris lain**: kedua baris mematuhi aturan itu, jadi jumlahnya juga.
+
+Karena setiap operasi bisa dibatalkan, hubungan baru juga tidak bisa muncul. Itulah sebabnya hubungan yang terbaca di bentuk akhir, yang jauh lebih rapi, berlaku juga untuk matriks aslinya.
+
+Yang **berubah** adalah kolomnya sendiri. Jadi untuk basis ruang kolom, ambil kolom dari matriks **asli**, di posisi pivotnya.`
+    }
   ]
 });
 
@@ -2571,6 +3236,193 @@ Sekarang dua arah yang diberikan **hampir sama**: utara, dan utara-sedikit-sekal
     'Tunjukkan bahwa jumlah sisa garis kuadrat terkecil selalu nol, dan jelaskan dengan syarat tegak lurus.',
     'Ubah x di data waktu respons menjadi 1010, 1020, ..., 1080, lalu bandingkan kepekaan persamaan normal sebelum dan sesudah x dipusatkan.',
     'Jelaskan kenapa rumus regresi Sxy/Sxx dan persamaan normal memberi garis yang sama.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pengalinya (a · b)/(a · a), dengan a = [3, 1].',
+      jawab: `- a · b = 3·2 + 1·5 = 11
+- a · a = 9 + 1 = 10
+- proyeksi = 1,1 × [3, 1] = **[3,3; 1,1]**
+- sisa = [2, 5] − [3,3; 1,1] = **[−1,3; 3,9]**
+
+Periksa: −1,3 × 3 + 3,9 × 1 = −3,9 + 3,9 = **0**. Tegak lurus.`
+    },
+    {
+      petunjuk: 'Jaraknya adalah panjang sisa dari soal sebelumnya.',
+      jawab: `√(1,3² + 3,9²) = √(1,69 + 15,21) = √16,9 ≈ **4,11**
+
+Titik di garis yang paling dekat adalah proyeksinya, [3,3; 1,1]. Titik lain pasti lebih jauh, karena menjadi sisi miring dari segitiga siku-siku.
+
+Periksa dengan cara lain: jarak = abs(3·5 − 1·2)/√10 = 13/3,162 ≈ 4,11.`
+    },
+    {
+      petunjuk: 'Buang bagian yang searah dengan vektor sebelumnya, baru normalkan.',
+      jawab: `**q₁**: [1, 0, 1]/√2
+
+**q₂**: v₂ · v₁ = 1 dan v₁ · v₁ = 2. Sisanya [1, 1, 0] − ½[1, 0, 1] = [½, 1, −½], searah dengan [1, 2, −1]. Jadi q₂ = [1, 2, −1]/√6.
+
+**q₃**: dari [0, 1, 1], buang ½[1, 0, 1] dan (1/6)[1, 2, −1]. Sisanya [−2/3, 2/3, 2/3], jadi q₃ = [−1, 1, 1]/√3.`,
+      bahasa: 'python',
+      kode: `from math import sqrt
+
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+qs = []
+for v in ([1, 0, 1], [1, 1, 0], [0, 1, 1]):
+    w = v[:]
+    for q in qs:
+        k = dot(q, w)
+        w = [x - k * y for x, y in zip(w, q)]
+    qs.append([x / sqrt(dot(w, w)) for x in w])
+tangan = [[1 / sqrt(2), 0, 1 / sqrt(2)], [1 / sqrt(6), 2 / sqrt(6), -1 / sqrt(6)], [-1 / sqrt(3), 1 / sqrt(3), 1 / sqrt(3)]]
+for q in qs: print([round(x, 4) + 0.0 for x in q])
+print("cocok dengan hitungan tangan:", all(abs(a - b) < 1e-12 for q, t in zip(qs, tangan) for a, b in zip(q, t)))`,
+      keluaran: `[0.7071, 0.0, 0.7071]
+[0.4082, 0.8165, -0.4082]
+[-0.5774, 0.5774, 0.5774]
+cocok dengan hitungan tangan: True`,
+      catatan: 'Menormalkan di akhir, seperti hitungan tangan di atas, membuat angkanya tetap pecahan sederhana.'
+    },
+    {
+      petunjuk: 'Koordinatnya hanya x · q untuk setiap q.',
+      jawab: `- x · q₁ = (3 + 2)/√2 = 5/√2 ≈ **3,536**
+- x · q₂ = (3 + 2 − 2)/√6 = 3/√6 ≈ **1,225**
+- x · q₃ = (−3 + 1 + 2)/√3 = **0**
+
+Angka nol di akhir berarti [3, 1, 2] terletak di bidang yang dibentuk q₁ dan q₂.
+
+Periksa panjangnya: 5²/2 + 3²/6 = 12,5 + 1,5 = 14, sama dengan 3² + 1² + 2². Basis ortonormal tidak mengubah panjang.
+
+Tidak ada SPL yang diselesaikan. Itulah keuntungan basis ortonormal.`
+    },
+    {
+      petunjuk: 'Bedanya hanya satu kata: koefisiennya dihitung dari v yang asli, atau dari w yang sudah dikurangi.',
+      bahasa: 'python',
+      kode: `from math import sqrt
+
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def gs(vs, modif):
+    qs = []
+    for v in vs:
+        w = v[:]
+        for q in qs:
+            k = dot(q, w if modif else v)
+            w = [x - k * y for x, y in zip(w, q)]
+        n = sqrt(dot(w, w)); qs.append([x / n for x in w])
+    return qs
+def galat(qs): return max(abs(dot(qs[i], qs[j]) - (i == j)) for i in range(3) for j in range(3))
+
+for e in (1e-6, 1e-10):
+    vs = [[1, e, 0, 0], [1, 0, e, 0], [1, 0, 0, e]]
+    print(f"e = {e:g}: klasik {galat(gs(vs, False)):.1e}, termodifikasi {galat(gs(vs, True)):.1e}")`,
+      keluaran: `e = 1e-06: klasik 5.1e-05, termodifikasi 6.3e-11
+e = 1e-10: klasik 5.0e-01, termodifikasi 7.1e-11`,
+      catatan: `Pada e = 10⁻⁶ keduanya masih bisa dipakai, tetapi versi klasik sudah kehilangan jauh lebih banyak digit.
+
+Pada e = 10⁻¹⁰, versi klasik **gagal total**. Galat 0,5 berarti dua vektor yang seharusnya tegak lurus membentuk sudut 60 derajat. Versi termodifikasi masih tegak lurus sampai sekitar sepuluh digit.`
+    },
+    {
+      petunjuk: 'Hitung dulu n, jumlah x, jumlah x², jumlah y, dan jumlah xy.',
+      jawab: `- n = 5, Σx = 15, Σx² = 55, Σy = 20, Σxy = 69
+
+Persamaan normalnya:
+
+- 5c₀ + 15c₁ = 20
+- 15c₀ + 55c₁ = 69
+
+Kalikan yang pertama dengan 3 lalu kurangkan: 10c₁ = 9. Jadi c₁ = **0,9** dan c₀ = (20 − 13,5)/5 = **1,3**.`,
+      bahasa: 'python',
+      kode: `from statistics import linear_regression
+
+g = linear_regression([1, 2, 3, 4, 5], [2, 3, 5, 4, 6])
+print(f"kemiringan {g.slope:.4f}, titik potong {g.intercept:.4f}")`,
+      keluaran: 'kemiringan 0.9000, titik potong 1.3000',
+      catatan: 'Garisnya y = 1,3 + 0,9x.'
+    },
+    {
+      petunjuk: 'Kolom A sekarang ada tiga: 1, x, dan x².',
+      bahasa: 'python',
+      kode: `from fractions import Fraction as F
+
+xs, ys = [1, 2, 3, 4, 5], [2, 3, 5, 4, 6]
+A = [[1, x, x * x] for x in xs]
+M = [[F(sum(r[i] * r[j] for r in A)) for j in range(3)] + [F(sum(r[i] * y for r, y in zip(A, ys)))] for i in range(3)]
+for b in M: print([int(v) for v in b])
+for c in range(3):
+    M[c] = [v / M[c][c] for v in M[c]]
+    for i in range(3):
+        if i != c: M[i] = [a - M[i][c] * b for a, b in zip(M[i], M[c])]
+c0, c1, c2 = (b[3] for b in M)
+print("c0, c1, c2 =", c0, c1, c2)
+print("jumlah kuadrat sisa parabola:", float(sum((y - c0 - c1 * x - c2 * x * x) ** 2 for x, y in zip(xs, ys))))
+print("jumlah kuadrat sisa garis   :", float(sum((y - F(13, 10) - F(9, 10) * x) ** 2 for x, y in zip(xs, ys))))`,
+      keluaran: `[5, 15, 55, 20]
+[15, 55, 225, 69]
+[55, 225, 979, 273]
+c0, c1, c2 = 4/5 93/70 -1/14
+jumlah kuadrat sisa parabola: 1.8285714285714285
+jumlah kuadrat sisa garis   : 1.9`,
+      catatan: `Modelnya melengkung, tetapi tetap disebut **linear**, karena linear terhadap koefisien yang dicari.
+
+Sisa parabola tidak mungkin lebih besar dari sisa garis, karena garis adalah parabola dengan c₂ = 0. Penurunan sekecil ini bukan alasan untuk memilih parabola. Lengkungannya kecil, dan datanya hanya lima titik.`
+    },
+    {
+      petunjuk: 'Kolom pertama A isinya satu semua. Apa arti tegak lurus terhadapnya?',
+      jawab: `Untuk garis y = 1,3 + 0,9x:
+
+| x | y | Taksiran | Sisa |
+|---|---|---|---|
+| 1 | 2 | 2,2 | −0,2 |
+| 2 | 3 | 3,1 | −0,1 |
+| 3 | 5 | 4,0 | 1,0 |
+| 4 | 4 | 4,9 | −0,9 |
+| 5 | 6 | 5,8 | 0,2 |
+
+Jumlahnya −0,2 − 0,1 + 1,0 − 0,9 + 0,2 = **0**.
+
+**Alasannya**: sisa kuadrat terkecil tegak lurus dengan setiap kolom A. Kolom pertama adalah [1, 1, 1, 1, 1], dan hasil kali titik dengannya tidak lain adalah **jumlah** semua sisa.
+
+Kalau garisnya dipaksa lewat titik asal, kolom satu itu tidak ada, dan jumlah sisanya tidak harus nol.`
+    },
+    {
+      petunjuk: 'Kepekaan diukur dengan perbandingan eigenvalue terbesar dan terkecil dari AᵀA.',
+      bahasa: 'python',
+      kode: `from math import sqrt
+
+def kondisi(xs):
+    n, s, k = len(xs), sum(xs), sum(x * x for x in xs)
+    jejak, det = n + k, n * k - s * s
+    besar = (jejak + sqrt(jejak * jejak - 4 * det)) / 2
+    return besar / (det / besar)
+
+asal = [10, 20, 30, 40, 50, 60, 70, 80]
+geser = [1000 + x for x in asal]
+rata = sum(geser) / 8
+for nama, xs in (("10 sampai 80", asal), ("1010 sampai 1080", geser), ("setelah dipusatkan", [x - rata for x in geser])):
+    print(f"{nama:<20}{kondisi(xs):>16,.0f}".replace(",", "."))`,
+      keluaran: `10 sampai 80                  12.393
+1010 sampai 1080       2.273.652.736
+setelah dipusatkan               525`,
+      catatan: `Menggeser x sejauh 1.000 membuat persamaannya sekitar **180 ribu kali** lebih peka, padahal bentuk datanya sama. Kolom x menjadi hampir sejajar dengan kolom satu, karena semua nilainya mirip.
+
+Setelah dipusatkan, kedua kolom tegak lurus dan kepekaannya kembali kecil. Kemiringan garisnya tidak berubah. Hanya arti c₀ yang menjadi nilai y di rata-rata x.`
+    },
+    {
+      petunjuk: 'Selesaikan persamaan normal secara umum, lalu bandingkan.',
+      jawab: `Persamaan normalnya:
+
+- n c₀ + c₁ Σx = Σy
+- c₀ Σx + c₁ Σx² = Σxy
+
+Dari yang pertama, c₀ = ȳ − c₁x̄. Masukkan ke yang kedua:
+
+c₁ (Σx² − n x̄²) = Σxy − n x̄ ȳ
+
+Yang di dalam kurung kiri adalah **Sxx**, dan ruas kanannya **Sxy**. Jadi c₁ = Sxy/Sxx.
+
+Keduanya sama karena menjawab pertanyaan yang sama: garis dengan jumlah kuadrat sisa terkecil. Rumus Sxy/Sxx adalah persamaan normal yang sudah diselesaikan untuk dua peubah.
+
+Untuk data soal nomor 6: Sxy = 9 dan Sxx = 10, jadi kemiringannya 0,9.`
+    }
   ]
 });
 
@@ -3090,6 +3942,281 @@ Orang baru itu tidak perlu mendengar semua detail. Dua kalimat pertama sudah cuk
     'Tambahkan derau acak kecil ke citra kotak, hitung nilai singularnya, lalu jelaskan kenapa nilai singular kecil sering dianggap derau.',
     'Jelaskan kenapa garis diagonal butuh banyak komponen SVD, sedangkan kotak cuma satu.',
     'Jelaskan kenapa mengisi penilaian kosong dengan nol lalu menjalankan SVD memberi rekomendasi yang buruk.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Matriksnya sudah diagonal. Apa yang ia lakukan pada (1, 0) dan (0, 1)?',
+      jawab: `(1, 0) diregangkan tiga kali di arahnya sendiri, dan (0, 1) tetap. Jadi:
+
+- σ₁ = **3**, u₁ = v₁ = (1, 0)
+- σ₂ = **1**, u₂ = v₂ = (0, 1)
+
+Susun ulang: 3 × [[1, 0], [0, 0]] + 1 × [[0, 0], [0, 1]] = [[3, 0], [0, 1]].`,
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(5)
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def svd_atas(A, k, ulang=300):
+    n = len(A[0]); K = list(zip(*A)); B = [[dot(K[i], K[j]) for j in range(n)] for i in range(n)]; hasil = []
+    for _ in range(k):
+        v = [random.random() for _ in range(n)]
+        for _ in range(ulang):
+            w = [dot(b, v) for b in B]; p = math.sqrt(dot(w, w)); v = [x / p for x in w]
+        s = math.sqrt(dot(v, [dot(b, v) for b in B]))
+        hasil.append((s, [dot(b, v) / s for b in A], v))
+        B = [[B[i][j] - s * s * v[i] * v[j] for j in range(n)] for i in range(n)]
+    return hasil
+
+for s, u, v in svd_atas([[3, 0], [0, 1]], 2):
+    print(f"sigma {s:.4f}  u {[abs(round(x, 4)) for x in u]}  v {[abs(round(x, 4)) for x in v]}")`,
+      keluaran: `sigma 3.0000  u [1.0, 0.0]  v [1.0, 0.0]
+sigma 1.0000  u [0.0, 1.0]  v [0.0, 1.0]`,
+      catatan: `\`abs\` dipakai karena tanda u dan v boleh dibalik bersamaan. Hasil kalinya tetap sama.`
+    },
+    {
+      petunjuk: 'Buktikan dulu dengan aljabar, lalu periksa AᵀA v = σ² v dengan angka.',
+      jawab: `Dengan A = UΣVᵀ, maka AᵀA = VΣUᵀUΣVᵀ = VΣ²Vᵀ, karena UᵀU = I. Itu bentuk eigen dari AᵀA: eigenvector-nya v, eigenvalue-nya **σ²**.
+
+Supaya pemeriksaannya tidak berputar-putar, nilai singular di bawah dihitung **langsung dari A** dengan memutar pasangan kolomnya sampai tegak lurus. AᵀA baru dihitung sesudahnya.`,
+      bahasa: 'python',
+      kode: `import math
+
+R = [[5, 4, 5, 1, 1], [4, 5, 4, 2, 1], [5, 5, 4, 1, 2], [1, 2, 1, 5, 4], [2, 1, 1, 4, 5], [4, 4, 5, 4, 4]]
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def putar(a, b, c, s): return [c * x - s * y for x, y in zip(a, b)], [s * x + c * y for x, y in zip(a, b)]
+
+W = [list(map(float, k)) for k in zip(*R)]                       # kolom-kolom A
+V = [[float(i == j) for j in range(5)] for i in range(5)]
+for _ in range(30):
+    for i in range(5):
+        for j in range(i + 1, 5):
+            g = dot(W[i], W[j])
+            if abs(g) < 1e-14: continue
+            t = 0.5 * math.atan2(2 * g, dot(W[j], W[j]) - dot(W[i], W[i]))
+            W[i], W[j] = putar(W[i], W[j], math.cos(t), math.sin(t))
+            V[i], V[j] = putar(V[i], V[j], math.cos(t), math.sin(t))
+
+K = list(zip(*R)); AtA = [[dot(a, b) for b in K] for a in K]
+for s, v in sorted(((math.sqrt(dot(w, w)), v) for w, v in zip(W, V)), reverse=True):
+    selisih = max(abs(dot(b, v) - s * s * x) for b, x in zip(AtA, v))
+    print(f"sigma {s:7.3f}   sigma^2 {s * s:8.3f}   AtA v = sigma^2 v: {selisih < 1e-9}")
+print("jejak AtA:", sum(AtA[i][i] for i in range(5)), "| jumlah sigma^2:", round(sum(dot(w, w) for w in W), 6))`,
+      keluaran: `sigma  17.953   sigma^2  322.307   AtA v = sigma^2 v: True
+sigma   7.467   sigma^2   55.758   AtA v = sigma^2 v: True
+sigma   1.876   sigma^2    3.519   AtA v = sigma^2 v: True
+sigma   1.462   sigma^2    2.139   AtA v = sigma^2 v: True
+sigma   0.527   sigma^2    0.278   AtA v = sigma^2 v: True
+jejak AtA: 384 | jumlah sigma^2: 384.0`,
+      catatan: 'Jejak AᵀA juga sama dengan jumlah σ², seperti seharusnya untuk jumlah eigenvalue.'
+    },
+    {
+      petunjuk: 'Pengguna baru menambah bobot ke kelompok roman. Bandingkan v₂ sebelum dan sesudahnya.',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(5)
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def svd_atas(A, k, ulang=1000):
+    n = len(A[0]); K = list(zip(*A)); B = [[dot(K[i], K[j]) for j in range(n)] for i in range(n)]; hasil = []
+    for _ in range(k):
+        v = [random.random() for _ in range(n)]
+        for _ in range(ulang):
+            w = [dot(b, v) for b in B]; p = math.sqrt(dot(w, w)); v = [x / p for x in w]
+        s = math.sqrt(dot(v, [dot(b, v) for b in B]))
+        t = 1 if v[-1] > 0 else -1
+        hasil.append((s, [t * x for x in v]))
+        B = [[B[i][j] - s * s * v[i] * v[j] for j in range(n)] for i in range(n)]
+    return hasil
+
+R = [[5, 4, 5, 1, 1], [4, 5, 4, 2, 1], [5, 5, 4, 1, 2], [1, 2, 1, 5, 4], [2, 1, 1, 4, 5], [4, 4, 5, 4, 4]]
+for nama, A in (("6 pengguna", R), ("7 pengguna", R + [[1, 1, 1, 5, 5]])):
+    print(nama)
+    for i, (s, v) in enumerate(svd_atas(A, 2), 1): print(f"  sigma{i} {s:6.3f}  v{i} " + " ".join(f"{x:+.2f}" for x in v))`,
+      keluaran: `6 pengguna
+  sigma1 17.953  v1 +0.50 +0.50 +0.49 +0.36 +0.36
+  sigma2  7.467  v2 -0.29 -0.27 -0.31 +0.61 +0.61
+7 pengguna
+  sigma1 18.726  v1 +0.47 +0.47 +0.46 +0.42 +0.42
+  sigma2  8.966  v2 -0.34 -0.33 -0.35 +0.57 +0.57`,
+      catatan: `Tiga hal berubah:
+
+- **σ₂ naik**, karena selera "aksi lawan roman" sekarang menjelaskan lebih banyak data
+- **v₁ menjadi lebih rata**, karena rata-rata penilaian film roman ikut naik
+- **v₂ tetap memisahkan** aksi dari roman dengan tanda berlawanan, tetapi bobot aksinya membesar dan bobot romannya mengecil
+
+Satu pengguna saja sudah terasa, karena datanya hanya tujuh baris.`
+    },
+    {
+      petunjuk: 'Energi komponen ke-i adalah σᵢ² dibagi jumlah semua σ².',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(5)
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def sigma(A, k, ulang=1000):
+    n = len(A[0]); K = list(zip(*A)); B = [[dot(K[i], K[j]) for j in range(n)] for i in range(n)]; hasil = []
+    for _ in range(k):
+        v = [random.random() for _ in range(n)]
+        for _ in range(ulang):
+            w = [dot(b, v) for b in B]; p = math.sqrt(dot(w, w)); v = [x / p for x in w]
+        s2 = dot(v, [dot(b, v) for b in B]); hasil.append(math.sqrt(s2))
+        B = [[B[i][j] - s2 * v[i] * v[j] for j in range(n)] for i in range(n)]
+    return hasil
+
+A = [[5, 5, 1, 2], [4, 5, 2, 1], [1, 1, 5, 4], [2, 1, 4, 5], [5, 1, 5, 1]]     # penilaian rekaan
+total, kumulatif = sum(x * x for b in A for x in b), 0
+for k, s in enumerate(sigma(A, 4), 1):
+    kumulatif += s * s / total
+    print(f"k = {k}: sigma {s:6.3f}  energi {s * s / total:6.1%}  kumulatif {kumulatif:6.1%}")`,
+      keluaran: `k = 1: sigma 13.560  energi  76.0%  kumulatif  76.0%
+k = 2: sigma  6.565  energi  17.8%  kumulatif  93.8%
+k = 3: sigma  3.571  energi   5.3%  kumulatif  99.1%
+k = 4: sigma  1.510  energi   0.9%  kumulatif 100.0%`,
+      catatan: `Pilih k pertama yang kumulatifnya **melewati 95 persen**. Di data ini k = 3.
+
+Baris terakhir, orang yang menyukai film pertama dan ketiga saja, tidak cocok dengan pola dua kelompok. Tanpa baris itu, dua komponen saja sudah membawa 98,7 persen. Coba hapus dan lihat.`
+    },
+    {
+      petunjuk: 'Dengan k = 1, setiap baris hanya kelipatan dari satu pola yang sama.',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(5)
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def svd_atas(A, k, ulang=1000):
+    n = len(A[0]); K = list(zip(*A)); B = [[dot(K[i], K[j]) for j in range(n)] for i in range(n)]; hasil = []
+    for _ in range(k):
+        v = [random.random() for _ in range(n)]
+        for _ in range(ulang):
+            w = [dot(b, v) for b in B]; p = math.sqrt(dot(w, w)); v = [x / p for x in w]
+        s = math.sqrt(dot(v, [dot(b, v) for b in B])); hasil.append((s, [dot(b, v) / s for b in A], v))
+        B = [[B[i][j] - s * s * v[i] * v[j] for j in range(n)] for i in range(n)]
+    return hasil
+
+nama = ["Ani", "Budi", "Citra", "Dodi", "Eka", "Fajar"]
+R = [[5, 4, 5, 1, 1], [4, 5, 4, 2, 1], [5, 5, 4, 1, 2], [1, 2, 1, 5, 4], [2, 1, 1, 4, 5], [4, 4, 5, 4, 4]]
+K = svd_atas(R, 2)
+print(f"{'':<7}{'asli':<17}{'k = 1':<27}k = 2")
+for i, b in enumerate(R):
+    h = [" ".join(f"{sum(s * u[i] * v[j] for s, u, v in K[:k]):4.1f}" for j in range(5)) for k in (1, 2)]
+    print(f"{nama[i]:<7}{' '.join(map(str, b)):<17}{h[0]:<27}{h[1]}")`,
+      keluaran: `       asli             k = 1                      k = 2
+Ani    5 4 5 1 1         3.9  3.9  3.8  2.7  2.8    4.7  4.6  4.7  1.0  1.0
+Budi   4 5 4 2 1         3.8  3.8  3.7  2.7  2.7    4.4  4.3  4.3  1.5  1.5
+Citra  5 5 4 1 2         4.0  4.0  3.9  2.9  2.9    4.7  4.7  4.6  1.5  1.5
+Dodi   1 2 1 5 4         2.6  2.6  2.6  1.9  1.9    1.4  1.4  1.2  4.5  4.5
+Eka    2 1 1 4 5         2.6  2.6  2.6  1.9  1.9    1.4  1.4  1.2  4.5  4.5
+Fajar  4 4 5 4 4         4.7  4.7  4.6  3.3  3.3    4.4  4.4  4.2  4.0  4.0`,
+      catatan: `Dengan k = 1, Dodi diperkirakan lebih menyukai film **aksi**, padahal ia penyuka roman. Yang tersisa hanya "seberapa tinggi orang ini biasanya menilai" dan "seberapa disukai film ini secara umum".
+
+Yang hilang adalah **selera**: siapa menyukai jenis apa. Itu dibawa komponen kedua, dan dengan k = 2 polanya kembali.`
+    },
+    {
+      petunjuk: 'Setiap baris citra kotak hanya punya dua kemungkinan: kosong, atau pola yang sama.',
+      bahasa: 'python',
+      kode: `citra = [[1 if 4 <= b < 11 and 5 <= k < 13 else 0 for k in range(16)] for b in range(16)]
+for b in citra: print("".join("#" if x else "." for x in b))
+print("baris yang berbeda dan tidak kosong:", len({tuple(b) for b in citra if any(b)}))
+u = [int(4 <= b < 11) for b in range(16)]
+v = [int(5 <= k < 13) for k in range(16)]
+print("citra sama dengan u kali v:", citra == [[x * y for y in v] for x in u])`,
+      keluaran: `................
+................
+................
+................
+.....########...
+.....########...
+.....########...
+.....########...
+.....########...
+.....########...
+.....########...
+................
+................
+................
+................
+................
+baris yang berbeda dan tidak kosong: 1
+citra sama dengan u kali v: True`,
+      catatan: `Semua baris adalah kelipatan (0 atau 1) dari satu pola v. Itulah arti **rank 1**. Seluruh citra 256 angka cukup disimpan sebagai dua daftar berisi 16 angka.
+
+σ₁ = √(7 × 8) ≈ 7,48, dan nilai singular lainnya nol.`
+    },
+    {
+      petunjuk: 'Setiap komponen menyimpan u, v, dan σ, jadi 64 + 48 + 1 angka.',
+      jawab: `Satu komponen butuh 64 + 48 + 1 = **113** angka. Aslinya 64 × 48 = **3.072** angka.
+
+3.072 / 113 ≈ 27,2
+
+- k = 27: 3.051 angka, masih sedikit lebih hemat
+- k = **28**: 3.164 angka, sudah **lebih boros**
+
+Rank citra ini paling besar 48. Jadi menyimpan semua komponennya justru membutuhkan 5.424 angka. Pendekatan ini hanya berguna kalau k-nya jauh di bawah 27.`
+    },
+    {
+      petunjuk: 'Bandingkan nilai singular citra yang bersih dan yang berderau.',
+      bahasa: 'python',
+      kode: `import math, random
+
+random.seed(5)
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def sigma(A):
+    W = [list(map(float, k)) for k in zip(*A)]; n = len(W)      # kolom diputar sampai saling tegak lurus
+    for _ in range(12):
+        for i in range(n):
+            for j in range(i + 1, n):
+                g = dot(W[i], W[j])
+                if abs(g) < 1e-13: continue
+                t = 0.5 * math.atan2(2 * g, dot(W[j], W[j]) - dot(W[i], W[i])); c, s = math.cos(t), math.sin(t)
+                W[i], W[j] = [c * x - s * y for x, y in zip(W[i], W[j])], [s * x + c * y for x, y in zip(W[i], W[j])]
+    return sorted((math.sqrt(dot(w, w)) for w in W), reverse=True)
+
+bersih = [[1 if 4 <= b < 11 and 5 <= k < 13 else 0 for k in range(16)] for b in range(16)]
+derau = [[x + random.gauss(0, 0.05) for x in b] for b in bersih]
+for nama, A in (("bersih ", bersih), ("berderau", derau)):
+    print(f"{nama:<9}", " ".join(f"{s:.2f}" for s in sigma(A)[:8]))`,
+      keluaran: `bersih    7.48 0.00 0.00 0.00 0.00 0.00 0.00 0.00
+berderau  7.48 0.35 0.33 0.32 0.27 0.24 0.22 0.20`,
+      catatan: `Komponen pertama hampir tidak berubah. Yang tadinya nol sekarang bernilai kecil dan **menurun perlahan**, tanpa ada yang menonjol.
+
+Bentuk yang nyata terkumpul di sedikit komponen besar. Derau tidak punya pola, jadi tersebar rata ke semua komponen. Membuang komponen kecil berarti membuang banyak derau dan sedikit isi.
+
+Ini kebiasaan yang baik, bukan jaminan. Detail halus yang nyata, misalnya garis tipis, juga bisa berada di komponen kecil.`
+    },
+    {
+      petunjuk: 'Hitung berapa banyak baris yang benar-benar berbeda.',
+      jawab: `**Kotak**: semua barisnya kosong atau sama persis. Satu pola cukup, jadi satu komponen.
+
+**Diagonal**: setiap baris punya satu titik di tempat yang berbeda. Tidak ada baris yang bisa dibuat dari baris lain. Citra 16 × 16 seperti ini adalah matriks identitas: rank-nya 16 dan **semua** nilai singularnya 1. Tidak ada komponen yang lebih penting daripada yang lain, jadi tidak ada yang bisa dibuang.
+
+SVD menjelaskan gambar sebagai "pola baris × pola kolom", dan itu cocok untuk bentuk yang sejajar sumbu. Bagi mata, diagonal sama sederhananya dengan kotak. Bagi SVD tidak. Kalau gambarnya diputar 45 derajat, keadaannya bisa terbalik.`
+    },
+    {
+      petunjuk: 'Apa arti angka nol bagi SVD: belum menonton, atau sangat tidak suka?',
+      bahasa: 'python',
+      kode: `import math
+
+def dot(a, b): return sum(x * y for x, y in zip(a, b))
+def rank1(A):
+    v = [1.0] * len(A[0])
+    for _ in range(200):
+        u = [dot(b, v) for b in A]; w = [dot(k, u) for k in zip(*A)]
+        p = math.sqrt(dot(w, w)); v = [x / p for x in w]
+    return [[dot(b, v) * y for y in v] for b in A]
+
+penuh = [[5, 5, 5], [4, 4, 4], [5, 5, 5]]
+kosong = [[5, 5, 5], [4, 4, 4], [5, 5, 0]]          # orang ketiga belum menonton film ketiga
+print("perkiraan kalau datanya lengkap :", round(rank1(penuh)[2][2], 2))
+print("perkiraan kalau kosong diisi nol:", round(rank1(kosong)[2][2], 2))`,
+      keluaran: `perkiraan kalau datanya lengkap : 5.0
+perkiraan kalau kosong diisi nol: 2.78`,
+      catatan: `Skala penilaiannya 1 sampai 5, jadi 0 dibaca SVD sebagai "**lebih buruk dari yang terburuk**". SVD lalu berusaha mencocokkan nol itu, dan perkiraannya tertarik ke bawah. Film yang belum ditonton jadi tidak pernah direkomendasikan, padahal justru itu yang dicari.
+
+Pada data sungguhan masalahnya jauh lebih besar, karena kebanyakan penilaiannya kosong. Hampir semua yang dipelajari SVD adalah nol buatan itu.
+
+Yang lebih baik: hitung galatnya **hanya di isi yang ada**, seperti pada faktorisasi matriks. Mengisi dengan rata-rata pengguna juga lebih baik daripada nol, walaupun tetap kasar.`
+    }
   ]
 });
 
@@ -3329,5 +4456,77 @@ Memutar lemari di ruang tamu lalu mendorongnya ke kamar berbeda hasilnya dari me
     'Tulis matriks 3×3 untuk menggeser (3, −2), lalu kenakan pada titik (1, 1).',
     'Susun matriks untuk memutar 180 derajat terhadap titik (2, 3). Ke mana titik (4, 3) pindah?',
     'Apa balikan dari T(a, b), R(θ), dan S(p, q)? Kapan S tidak punya balikan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pakai rumus (a₂b₃ − a₃b₂, a₃b₁ − a₁b₃, a₁b₂ − a₂b₁).',
+      jawab: `- 2·6 − 3·5 = −3
+- 3·4 − 1·6 = 6
+- 1·5 − 2·4 = −3
+
+Hasilnya **(−3, 6, −3)**.
+
+Periksa dengan hasil kali titik:
+
+- dengan (1, 2, 3): −3 + 12 − 9 = 0
+- dengan (4, 5, 6): −12 + 30 − 18 = 0
+
+Keduanya nol, jadi tegak lurus. Pemeriksaan ini murah dan menangkap hampir semua salah tanda, terutama di komponen tengah.`
+    },
+    {
+      petunjuk: 'Ambil dua sisi yang berangkat dari titik yang sama.',
+      jawab: `Dua sisinya u = (3, 0, 0) dan v = (0, 4, 0).
+
+u × v = (0·0 − 0·4, 0·0 − 3·0, 3·4 − 0·0) = **(0, 0, 12)**
+
+Panjangnya 12, yaitu luas jajar genjangnya. Luas segitiga adalah setengahnya: **6**.
+
+Cocok dengan alas × tinggi / 2 = 3 × 4 / 2. Kelebihan cara ini: tetap berlaku untuk segitiga miring di ruang tiga dimensi, tanpa mencari tingginya.`
+    },
+    {
+      petunjuk: 'Pergeserannya ditulis di kolom terakhir.',
+      jawab: `T(3, −2) = [[1, 0, 3], [0, 1, −2], [0, 0, 1]]
+
+Titik (1, 1) ditulis (1, 1, 1):
+
+- baris 1: 1·1 + 0·1 + 3·1 = 4
+- baris 2: 0·1 + 1·1 − 2·1 = −1
+- baris 3: 1
+
+Hasilnya **(4, −1)**.
+
+Coba dengan angka terakhir 0, yaitu (1, 1, 0). Hasilnya tetap (1, 1). Itulah gunanya: arah tidak ikut tergeser.`
+    },
+    {
+      petunjuk: 'Geser (2, 3) ke titik asal, putar, lalu kembalikan.',
+      bahasa: 'python',
+      kode: `def kali(A, B): return [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(len(B[0]))] for i in range(3)]
+def T(a, b): return [[1, 0, a], [0, 1, b], [0, 0, 1]]
+
+R180 = [[-1, 0, 0], [0, -1, 0], [0, 0, 1]]
+M = kali(T(2, 3), kali(R180, T(-2, -3)))
+print("matriks:", M)
+for x, y in ((4, 3), (2, 3)):
+    p = kali(M, [[x], [y], [1]])
+    print(f"({x}, {y}) menjadi ({p[0][0]}, {p[1][0]})")`,
+      keluaran: `matriks: [[-1, 0, 4], [0, -1, 6], [0, 0, 1]]
+(4, 3) menjadi (0, 3)
+(2, 3) menjadi (2, 3)`,
+      catatan: `(4, 3) berada dua langkah di kanan pusatnya. Setelah berputar setengah lingkaran, ia berada dua langkah di kirinya, yaitu **(0, 3)**.
+
+Pusatnya sendiri, (2, 3), tidak bergerak. Itu cara cepat memeriksa bahwa urutan ketiga matriksnya benar.`
+    },
+    {
+      petunjuk: 'Apa tindakan yang membatalkan masing-masing?',
+      jawab: `| Gerakan | Balikannya | Alasannya |
+|---|---|---|
+| T(a, b) | T(−a, −b) | geser balik |
+| R(θ) | R(−θ), sama dengan Rᵀ | putar balik |
+| S(p, q) | S(1/p, 1/q) | perbesar dua kali dibatalkan dengan setengah kali |
+
+S tidak punya balikan kalau **p = 0 atau q = 0**. Seluruh gambarnya jatuh ke satu garis, dan bentuk asalnya tidak bisa dikembalikan. Determinannya p × q = 0.
+
+Untuk rangkaian, urutannya dibalik: balikan dari T · R adalah R⁻¹ · T⁻¹.`
+    }
   ]
 });

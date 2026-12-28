@@ -570,6 +570,117 @@ Analogi terkuat untuk kelas praktikum: mulai dari kode **tanpa** class — \`nam
     'Di Python, buat class `Keranjang` dengan attribute `isi` berupa list. Sengaja tulis `isi = []` di badan class, buat dua object, lalu tambahkan barang ke salah satunya. Amati apa yang terjadi pada object satunya, jelaskan sebabnya, lalu perbaiki.',
     'Buat class `PersegiPanjang` dengan attribute `panjang` dan `lebar`, serta method `luas()` dan `keliling()`. Di C++, tambahkan constructor agar object bisa dibuat langsung dengan `PersegiPanjang p(5, 3);`.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang beda class dan object memakai satu benda nyata di sekitarmu. Syaratnya, jangan sekali pun menyebut kata "instansiasi" atau "abstraksi".'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis attribute dan method-nya dulu, baru buat dua object dari cetakan yang sama.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Buku {
+public:
+    string judul, penulis;
+    int tahun = 0;
+
+    void tampilkan() const { cout << judul << " - " << penulis << " (" << tahun << ")\\n"; }
+};
+
+int main() {
+    Buku a, b;
+    a.judul = "Dasar C++";     a.penulis = "Rina"; a.tahun = 2019;
+    b.judul = "Struktur Data"; b.penulis = "Budi"; b.tahun = 2022;
+    a.tampilkan();
+    b.tampilkan();
+}`,
+      keluaran: `Dasar C++ - Rina (2019)
+Struktur Data - Budi (2022)`,
+      catatan: `Di Python, isi class-nya cukup \`def tampilkan(self): print(f"{self.judul} - {self.penulis} ({self.tahun})")\`.
+
+| | C++ | Python |
+|---|---|---|
+| Attribute | ditulis di class beserta tipenya | muncul saat diisi, biasanya di \`__init__\` |
+| Object sendiri di method | tidak perlu disebut | \`self\` wajib ditulis |
+| Akses bawaan | private, jadi perlu \`public:\` | selalu terbuka |
+| Penutup class | \`};\` dengan titik koma | cukup indentasinya berakhir |`
+    },
+    {
+      petunjuk: 'Method bisa membaca attribute milik object-nya sendiri.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Buku {
+public:
+    string judul;
+    int tahun;
+    int umurBuku(int tahunSekarang) const { return tahunSekarang - tahun; }
+};
+
+int main() {
+    Buku a{"Dasar C++", 2019}, b{"Struktur Data", 2022};
+    cout << a.judul << ": " << a.umurBuku(2026) << " tahun\\n";
+    cout << b.judul << ": " << b.umurBuku(2026) << " tahun\\n";
+}`,
+      keluaran: `Dasar C++: 7 tahun
+Struktur Data: 4 tahun`,
+      catatan: `Tahun terbit tidak perlu dikirim, karena sudah **tersimpan di dalam object**. Saat \`a.umurBuku(2026)\` dipanggil, method itu bekerja untuk \`a\`, jadi \`tahun\` yang dibaca adalah milik \`a\`.
+
+Tahun sekarang berbeda. Itu bukan sifat bukunya, jadi wajar dikirim dari luar. Method-nya juga lebih mudah diuji daripada kalau ia membaca jam komputer.`
+    },
+    {
+      petunjuk: 'Badan class hanya dijalankan sekali. Berapa list yang terbentuk?',
+      bahasa: 'python',
+      kode: `class KeranjangSalah:
+    isi = []                      # satu list untuk semua object
+
+class Keranjang:
+    def __init__(self):
+        self.isi = []             # list baru untuk setiap object
+
+for K in (KeranjangSalah, Keranjang):
+    a, b = K(), K()
+    a.isi.append("apel")
+    print(f"{K.__name__:<15} a: {a.isi}  b: {b.isi}  list yang sama: {a.isi is b.isi}")`,
+      keluaran: `KeranjangSalah  a: ['apel']  b: ['apel']  list yang sama: True
+Keranjang       a: ['apel']  b: []  list yang sama: False`,
+      catatan: `\`isi = []\` di badan class dibuat **satu kali**, saat class-nya didefinisikan. \`a\` dan \`b\` tidak punya \`isi\` sendiri, jadi keduanya memakai milik class. \`append\` mengubah list yang satu itu.
+
+\`__init__\` dijalankan setiap kali object dibuat, jadi setiap object mendapat list baru.`
+    },
+    {
+      petunjuk: 'Constructor bernama sama dengan class-nya dan tidak punya tipe kembalian.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+class PersegiPanjang {
+    double panjang, lebar;
+public:
+    PersegiPanjang(double p, double l) : panjang(p), lebar(l) {}
+    double luas() const { return panjang * lebar; }
+    double keliling() const { return 2 * (panjang + lebar); }
+};
+
+int main() {
+    PersegiPanjang p(5, 3);
+    cout << "luas " << p.luas() << ", keliling " << p.keliling() << "\\n";
+}`,
+      keluaran: 'luas 15, keliling 16',
+      catatan: `Setelah constructor ini ada, \`PersegiPanjang q;\` **ditolak**. Itu bagus: persegi panjang tanpa ukuran tidak bisa dibuat karena lupa.`
+    },
+    {
+      petunjuk: 'Pilih benda yang punya cetakan dan hasil cetakannya.',
+      jawab: `**Cetakan kue** dan kuenya.
+
+Cetakannya satu, bentuknya bintang. Cetakan itu tidak bisa dimakan. Ia hanya menentukan bahwa setiap kue berbentuk bintang dan punya warna hiasan. Itulah **class**.
+
+Setiap kue yang keluar darinya adalah **object**. Yang satu berhias merah, yang lain hijau. Kalau kue merah digigit, kue hijau tetap utuh. Bentuknya sama, tetapi keadaannya milik masing-masing.
+
+Pertanyaan penguji: "Kalau cetakannya diubah menjadi bulan, apakah kue yang sudah jadi ikut berubah?" Tidak. Yang berubah hanya kue yang dibuat sesudahnya.`
+    }
   ]
 });
 
@@ -1324,6 +1435,172 @@ Peragaan yang paling meyakinkan untuk jebakan class attribute: jalankan kode \`c
     'Di C++, buat class dengan static member lalu sengaja lupa mendefinisikannya di luar class. Catat pesan error linking yang muncul — ini akan berguna saat kamu mendampingi praktikum.',
     'Buat class `Lingkaran` dengan attribute `jari` dan static constant `PI`. Tambahkan method `luas()` dan `keliling()` yang keduanya `const` di C++, lalu coba panggil dari object `const`.',
     'Uji pemahaman: jelaskan ulang dalam 3 menit dengan kata-katamu sendiri tentang beda instance dan static attribute memakai satu benda nyata. Targetnya, pendengarmu bisa menentukan sendiri kategori tiap attribute yang kamu sebutkan.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Method \`pinjam()\` harus menolak kalau stoknya habis.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Buku {
+    string judul, penulis;
+    int stok;
+public:
+    Buku(string j, string p, int s) : judul(j), penulis(p), stok(s) {}
+    void tampilkan() const { cout << judul << " (" << penulis << "), stok " << stok << "\\n"; }
+    bool pinjam() {
+        if (stok == 0) { cout << judul << ": stok habis\\n"; return false; }
+        stok--;
+        return true;
+    }
+};
+
+int main() {
+    Buku a("Dasar C++", "Rina", 2), b("Struktur Data", "Budi", 5);
+    a.pinjam(); a.pinjam(); a.pinjam();
+    b.pinjam();
+    a.tampilkan();
+    b.tampilkan();
+}`,
+      keluaran: `Dasar C++: stok habis
+Dasar C++ (Rina), stok 0
+Struktur Data (Budi), stok 4`,
+      catatan: `Stok \`a\` habis tanpa menyentuh stok \`b\`, karena setiap object menyimpan \`stok\`-nya sendiri.`
+    },
+    {
+      petunjuk: 'Milik class, bukan milik object. Naikkan di constructor.',
+      bahasa: 'java',
+      kode: `public class Main {
+    static class Buku {
+        static int jumlahBuku = 0;
+        final String judul;
+        Buku(String judul) { this.judul = judul; jumlahBuku++; }
+    }
+
+    public static void main(String[] args) {
+        System.out.println("awal: " + Buku.jumlahBuku);
+        new Buku("Dasar Java");
+        new Buku("Struktur Data");
+        new Buku("Basis Data");
+        System.out.println("setelah tiga buku: " + Buku.jumlahBuku);
+    }
+}`,
+      keluaran: `awal: 0
+setelah tiga buku: 3`,
+      catatan: `\`Buku.jumlahBuku\` bisa dibaca sebelum ada satu object pun, karena variabel itu milik class.
+
+Angka ini mencatat yang **pernah dibuat**, bukan yang masih ada. Di C++, kurangi di destructor kalau yang dicari adalah jumlah yang masih hidup.`
+    },
+    {
+      petunjuk: 'Perhatikan apakah list-nya diubah isinya atau diganti.',
+      bahasa: 'python',
+      kode: `class Kelas:
+    peserta = []                       # dipakai bersama
+
+a, b = Kelas(), Kelas()
+a.peserta.append("Rina")
+print("dari b:", b.peserta)
+
+class KelasBenar:
+    def __init__(self): self.peserta = []
+
+a, b = KelasBenar(), KelasBenar()
+a.peserta.append("Rina")
+print("dari b:", b.peserta)`,
+      keluaran: `dari b: ['Rina']
+dari b: []`,
+      catatan: `\`a.peserta\` tidak ditemukan di object \`a\`, jadi Python mencarinya di class. Yang diubah \`append\` adalah list milik class, sehingga \`b\` ikut melihatnya.
+
+Class attribute aman untuk nilai yang **tidak diubah**, misalnya nama kampus atau batas nilai.`
+    },
+    {
+      petunjuk: `\`x += 1\` sebenarnya membaca, menambah, lalu **menyimpan**. Menyimpan ke mana?`,
+      bahasa: 'python',
+      kode: `class Salah:
+    hitung = 0
+    def __init__(self): self.hitung += 1
+
+class Benar:
+    hitung = 0
+    def __init__(self): Benar.hitung += 1
+
+a, b, c = Salah(), Salah(), Salah()
+print("salah: class =", Salah.hitung, "| object =", a.hitung, b.hitung, c.hitung)
+Benar(), Benar(), Benar()
+print("benar: class =", Benar.hitung)`,
+      keluaran: `salah: class = 0 | object = 1 1 1
+benar: class = 3`,
+      catatan: `\`self.hitung += 1\` sama dengan \`self.hitung = self.hitung + 1\`. Ruas kanan membaca 0 dari class. Ruas kiri membuat attribute **baru di object**. Milik class tidak pernah tersentuh.
+
+Pakai \`Benar.hitung\`, atau \`type(self).hitung\` kalau setiap turunan perlu pencacahnya sendiri.`
+    },
+    {
+      petunjuk: 'Kompilasinya berhasil. Yang gagal adalah tahap sesudahnya.',
+      bahasa: 'bash',
+      kode: `cat > salah.cpp <<'EOF'
+class Mahasiswa {
+public:
+    static int jumlah;
+    Mahasiswa() { jumlah++; }
+};
+int main() { Mahasiswa a; return Mahasiswa::jumlah - 1; }
+EOF
+g++ -Wall -c salah.cpp -o salah.o && echo "kompilasi: berhasil"
+g++ salah.o -o salah 2>&1 | grep -o "undefined reference to .*" | sort -u
+echo 'int Mahasiswa::jumlah = 0;' >> salah.cpp
+g++ -Wall salah.cpp -o benar && ./benar && echo "setelah didefinisikan: berhasil"`,
+      keluaran: `kompilasi: berhasil
+undefined reference to \`Mahasiswa::jumlah'
+setelah didefinisikan: berhasil`,
+      catatan: `Baris di dalam class hanya **mengumumkan** bahwa \`jumlah\` ada. Tempatnya di memori baru dibuat oleh definisi di luar class.
+
+Tanda kesalahan linking: pesannya menyebut *undefined reference*, bukan nomor baris yang salah ketik.
+
+Sejak C++17, \`inline static int jumlah = 0;\` di dalam class sudah cukup.`
+    },
+    {
+      petunjuk: `Method \`const\` berjanji tidak mengubah object-nya.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+class Lingkaran {
+    double jari;
+public:
+    static constexpr double PI = 3.14159265358979;
+    explicit Lingkaran(double r) : jari(r) {}
+    double luas() const { return PI * jari * jari; }
+    double keliling() const { return 2 * PI * jari; }
+};
+
+int main() {
+    const Lingkaran c(7);
+    cout << "luas " << c.luas() << ", keliling " << c.keliling() << "\\n";
+}`,
+      keluaran: 'luas 153.938, keliling 43.9823',
+      catatan: `Kalau \`const\` di belakang \`luas()\` dihapus, pemanggilan dari \`c\` ditolak. Compiler tidak bisa lagi memastikan bahwa \`luas()\` tidak mengubah object yang seharusnya tetap.
+
+Biasakan menulis \`const\` di setiap method yang hanya membaca.`
+    },
+    {
+      petunjuk: 'Tanyakan: kalau yang satu berubah, apakah yang lain ikut berubah?',
+      jawab: `**Rumah kos.** Setiap kamar punya isi dan warna sprei sendiri. Kata sandi Wi-Fi-nya satu untuk semua kamar.
+
+- Warna sprei adalah **instance attribute**. Kamar 3 mengganti sprei, kamar 5 tidak terpengaruh.
+- Kata sandi Wi-Fi adalah **static attribute**. Begitu diganti, semua kamar harus memakai yang baru.
+
+Coba tebak sendiri:
+
+| Keterangan | Kategori |
+|---|---|
+| Nama penghuni | instance |
+| Alamat rumah kos | static |
+| Tagihan listrik setiap kamar | instance |
+| Jam malam | static |
+| Jumlah kamar yang terisi | static |`
+    }
   ]
 });
 
@@ -2121,6 +2398,228 @@ Peragaan yang paling efektif di kelas: taruh \`cout\` di constructor dan destruc
     'Di Python, buat context manager sederhana dengan `__enter__` dan `__exit__`. Buktikan bahwa `__exit__` tetap dijalankan meski terjadi error di dalam blok `with`.',
     'Buat class `Mahasiswa` di C++ dan Python dengan constructor yang sama fungsinya, lalu bandingkan. Bagian mana yang harus diurus manual di C++ tapi otomatis di Python?',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri tentang RAII memakai analogi kunci loker. Targetnya, pendengarmu bisa menjelaskan sendiri kenapa `with` di Python menyelesaikan masalah yang sama.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Letakkan object di dalam sebuah blok supaya akhir hidupnya terlihat.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Buku {
+    string judul, penulis;
+    int tahun;
+public:
+    Buku(string j, string p, int t) : judul(j), penulis(p), tahun(t) { cout << "  [lahir] " << judul << "\\n"; }
+    ~Buku() { cout << "  [hapus] " << judul << "\\n"; }
+    void tampilkan() const { cout << "  " << judul << ", " << penulis << ", " << tahun << "\\n"; }
+};
+
+int main() {
+    cout << "sebelum blok\\n";
+    {
+        Buku b("Dasar C++", "Rina", 2019);
+        b.tampilkan();
+    }
+    cout << "setelah blok\\n";
+}`,
+      keluaran: `sebelum blok
+  [lahir] Dasar C++
+  Dasar C++, Rina, 2019
+  [hapus] Dasar C++
+setelah blok`,
+      catatan: `Constructor berjalan tepat di baris object dibuat. Destructor berjalan di kurung kurawal penutup, tanpa kamu panggil.
+
+Untuk object dari \`new\`, destructor baru berjalan saat \`delete\`. Kalau \`delete\` lupa ditulis, ia tidak pernah berjalan.`
+    },
+    {
+      petunjuk: 'Versi yang pendek memanggil versi yang lengkap, supaya pengisiannya ada di satu tempat.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Buku {
+    string judul, penulis;
+    int tahun;
+public:
+    Buku(string j, string p, int t) : judul(j), penulis(p), tahun(t) {}
+    explicit Buku(string j) : Buku(j, "tidak diketahui", 0) {}
+    Buku() : Buku("tanpa judul") {}
+    void tampilkan() const { cout << judul << " | " << penulis << " | " << tahun << "\\n"; }
+};
+
+int main() {
+    Buku a("Dasar C++", "Rina", 2019), b("Struktur Data"), c;
+    a.tampilkan(); b.tampilkan(); c.tampilkan();
+}`,
+      keluaran: `Dasar C++ | Rina | 2019
+Struktur Data | tidak diketahui | 0
+tanpa judul | tidak diketahui | 0`,
+      catatan: `Buku kosong ditulis \`Buku c;\`, bukan \`Buku c();\`. Yang kedua dibaca C++ sebagai deklarasi **fungsi**.
+
+\`explicit\` mencegah sebuah string berubah diam-diam menjadi Buku.`
+    },
+    {
+      petunjuk: `Attribute \`const\` harus sudah berisi sebelum badan constructor dimulai.`,
+      bahasa: 'bash',
+      kode: `cat > m.cpp <<'EOF'
+#include <iostream>
+#include <string>
+class Mahasiswa {
+    const std::string nim;
+public:
+#ifdef SALAH
+    Mahasiswa(std::string n) { nim = n; }
+#else
+    Mahasiswa(std::string n) : nim(n) {}
+#endif
+    void tampilkan() const { std::cout << "nim: " << nim << "\\n"; }
+};
+int main() { Mahasiswa m("A001"); m.tampilkan(); }
+EOF
+echo "diisi di badan constructor:"
+g++ -DSALAH m.cpp -o salah 2>&1 | grep -o "error: .*" | head -1 | cut -c1-60
+echo "dengan initializer list:"
+g++ -Wall m.cpp -o benar && ./benar`,
+      keluaran: `diisi di badan constructor:
+error: no match for 'operator=' (operand types are 'const st
+dengan initializer list:
+nim: A001`,
+      catatan: `Saat badan constructor dimulai, \`nim\` **sudah dibuat** sebagai string kosong. \`nim = n\` berarti mengubah nilai yang tetap, jadi ditolak. Pesannya panjang karena \`=\` untuk string sebenarnya sebuah fungsi, dan fungsi itu tidak boleh dipakai pada yang \`const\`.
+
+Initializer list mengisi \`nim\` **pada saat dibuat**. Attribute bertipe reference juga wajib diisi dengan cara ini.`
+    },
+    {
+      petunjuk: `Hitung berapa kali \`new\` dan berapa kali \`delete[]\`.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+class Larik {
+    int *data;
+    int n;
+public:
+    explicit Larik(int n) : data(new int[n]()), n(n) { cout << "  pesan " << n << " kotak\\n"; }
+    ~Larik() { delete[] data; cout << "  bebaskan " << n << " kotak\\n"; }
+    Larik(const Larik &) = delete;
+    Larik &operator=(const Larik &) = delete;
+    int &operator[](int i) { return data[i]; }
+};
+
+int main() {
+    cout << "masuk blok\\n";
+    {
+        Larik a(5);
+        a[2] = 42;
+        cout << "  a[2] = " << a[2] << "\\n";
+    }
+    cout << "keluar blok\\n";
+}`,
+      keluaran: `masuk blok
+  pesan 5 kotak
+  a[2] = 42
+  bebaskan 5 kotak
+keluar blok`,
+      catatan: `Tidak ada \`delete\` di \`main\`, tetapi memorinya tetap dibebaskan.
+
+Dua baris \`= delete\` melarang penyalinan. Tanpa itu, \`Larik b = a;\` hanya menyalin alamatnya, dan kedua destructor membebaskan memori yang **sama**. Program bisa rusak.
+
+Pasangannya harus cocok: \`new[]\` dengan \`delete[]\`. Di pekerjaan sehari-hari, pakai \`std::vector\` yang sudah melakukan semua ini.`
+    },
+    {
+      petunjuk: 'Yang terakhir dibuat mungkin bergantung pada yang lebih dulu.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+struct Benda {
+    string nama;
+    explicit Benda(string n) : nama(n) { cout << "lahir " << nama << "\\n"; }
+    ~Benda() { cout << "hapus " << nama << "\\n"; }
+};
+
+int main() {
+    {
+        Benda a("A"), b("B"), c("C");
+        cout << "-- blok berakhir --\\n";
+    }
+}`,
+      keluaran: `lahir A
+lahir B
+lahir C
+-- blok berakhir --
+hapus C
+hapus B
+hapus A`,
+      catatan: `Lahirnya A, B, C. Dihapusnya **C, B, A**. Ini **stack**: yang masuk terakhir keluar lebih dulu.
+
+Urutan itu juga masuk akal. C dibuat setelah A dan B ada, jadi C mungkin memakai keduanya. Kalau A dihapus lebih dulu, C sempat memegang sesuatu yang sudah tidak ada.`
+    },
+    {
+      petunjuk: `\`__exit__\` menerima keterangan galatnya. Nilai kembaliannya menentukan apakah galat itu ditelan.`,
+      bahasa: 'python',
+      kode: `class Berkas:
+    def __init__(self, nama): self.nama = nama
+    def __enter__(self):
+        print("  buka", self.nama)
+        return self
+    def __exit__(self, jenis, galat, jejak):
+        print("  tutup", self.nama, "| galat:", jenis.__name__ if jenis else "tidak ada")
+        return False                    # galat tetap diteruskan
+
+with Berkas("a"):
+    print("  dipakai")
+try:
+    with Berkas("b"):
+        print("  dipakai")
+        1 / 0
+        print("  tidak pernah sampai sini")
+except ZeroDivisionError as e:
+    print("  sampai ke luar:", e)`,
+      keluaran: `  buka a
+  dipakai
+  tutup a | galat: tidak ada
+  buka b
+  dipakai
+  tutup b | galat: ZeroDivisionError
+  sampai ke luar: division by zero`,
+      catatan: `\`__exit__\` berjalan di kedua keadaan. Baris setelah \`1 / 0\` tidak.
+
+Kalau \`__exit__\` mengembalikan True, galatnya hilang tanpa jejak. Hampir selalu lebih baik mengembalikan False.`
+    },
+    {
+      petunjuk: 'Bandingkan yang harus kamu tulis dengan yang dikerjakan bahasanya.',
+      jawab: `C++: \`Mahasiswa(string n, int u) : nama(n), umur(u) {}\`
+
+Python: \`def __init__(self, nama, umur): self.nama = nama; self.umur = umur\`
+
+| Yang diurus | C++ | Python |
+|---|---|---|
+| Tipe attribute | ditulis | tidak perlu |
+| Nilai awal int | **sampah** kalau lupa diisi | galat kalau dibaca sebelum diisi |
+| Memori dari \`new\` | harus dibebaskan, manual atau lewat smart pointer | otomatis |
+| Menyalin object | menyalin isinya, perlu dipikirkan kalau ada pointer | \`b = a\` hanya label baru |
+| Kapan object dihapus | pasti, di akhir blok | saat tidak dipakai lagi, waktunya tidak dijamin |
+| Constructor lebih dari satu | overloading | nilai bawaan parameter |
+
+Baris kelima adalah kelebihan C++. Karena waktunya pasti, destructor bisa dipakai menutup berkas. Di Python tugas itu dikerjakan \`with\`.`
+    },
+    {
+      petunjuk: 'Kapan kuncinya diambil, dan kapan dikembalikan?',
+      jawab: `**RAII**: mengambil sesuatu saat object lahir, dan mengembalikannya saat object mati.
+
+Bayangkan loker kolam renang. Kamu mendapat kunci saat **masuk**, dan pintu keluarnya hanya terbuka kalau kuncinya dimasukkan kembali. Kamu tidak perlu ingat untuk mengembalikannya. Pulang biasa atau pulang karena sakit perut, kuncinya pasti kembali.
+
+Tanpa aturan itu, kunci dititipkan ke ingatan orang. Suatu hari ada yang lupa, dan lokernya terkunci selamanya. Di program, itulah berkas yang tidak ditutup atau memori yang tidak dibebaskan.
+
+- Di C++, pintu keluarnya adalah **akhir blok**, dan yang mengambil kunci adalah destructor.
+- Di Python, pintu keluarnya adalah **akhir blok \`with\`**, dan yang mengambil kunci adalah \`__exit__\`.
+
+Keduanya mengikat pengembalian pada **tempat**, bukan pada ingatan programmer.`
+    }
   ]
 });
 
@@ -2736,6 +3235,184 @@ Peragaan yang paling meyakinkan: cetak **alamat \`this\`** di C++ atau **\`id(se
     'Sengaja akses `this` dari dalam static method di C++, Java, atau C#. Catat pesan errornya dan jelaskan kenapa aturan itu masuk akal.',
     'Bandingkan cara menulis constructor yang sama di lima bahasa: C++, C#, Java, Python, dan JavaScript. Bagian mana yang benar-benar berbeda, dan bagian mana yang cuma beda tulisan?',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri yang menjawab pertanyaan "kenapa Python harus menulis self terus?". Wajib menuliskan bentuk panjang `Class.method(obj)` di kertas sebagai bukti.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalau namanya sama, nama yang paling dekat yang menang.',
+      bahasa: 'java',
+      kode: `public class Main {
+    static class Salah {
+        String nama; int umur;
+        Salah(String nama, int umur) { nama = nama; umur = umur; }
+    }
+    static class Benar {
+        String nama; int umur;
+        Benar(String nama, int umur) { this.nama = nama; this.umur = umur; }
+    }
+
+    public static void main(String[] args) {
+        Salah a = new Salah("Budi", 20);
+        Benar b = new Benar("Budi", 20);
+        System.out.println("tanpa this : " + a.nama + ", " + a.umur);
+        System.out.println("dengan this: " + b.nama + ", " + b.umur);
+    }
+}`,
+      keluaran: `tanpa this : null, 0
+dengan this: Budi, 20`,
+      catatan: `\`nama = nama\` mengisi parameter dengan dirinya sendiri. Attribute-nya tidak tersentuh, jadi tetap \`null\` dan 0. Program berjalan tanpa galat, dan itu yang membuatnya sulit ditemukan.
+
+Menandai attribute dengan \`final\` membantu: compiler akan menolak karena attribute itu tidak pernah diisi.`
+    },
+    {
+      petunjuk: 'Bentuk yang pertama hanyalah singkatan dari yang kedua.',
+      bahasa: 'python',
+      kode: `class Mahasiswa:
+    def __init__(self, nama): self.nama = nama
+    def sapa(self): return f"Halo, saya {self.nama}"
+
+m = Mahasiswa("Rina")
+print(m.sapa())
+print(Mahasiswa.sapa(m))
+print("identik:", m.sapa() == Mahasiswa.sapa(m))
+print("yang menempel di m.sapa:", m.sapa.__self__ is m)`,
+      keluaran: `Halo, saya Rina
+Halo, saya Rina
+identik: True
+yang menempel di m.sapa: True`,
+      catatan: `Python melihat \`m.sapa()\`, mengambil fungsi \`sapa\` dari class-nya, lalu mengirim \`m\` sebagai parameter pertama. Parameter itulah yang bernama \`self\`.
+
+Ini menjelaskan pesan "takes 0 positional arguments but 1 was given" saat \`self\` lupa ditulis. Yang satu itu adalah object-nya.`
+    },
+    {
+      petunjuk: 'Alamatnya berubah setiap dijalankan, jadi cetak juga perbandingannya.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+class Mahasiswa {
+public:
+    int umur = 0;
+    const Mahasiswa *alamatSaya() const { return this; }
+};
+
+int main() {
+    Mahasiswa a, b;
+    cout << boolalpha;
+    cout << "this di a sama dengan &a: " << (a.alamatSaya() == &a) << "\\n";
+    cout << "this di b sama dengan &b: " << (b.alamatSaya() == &b) << "\\n";
+    cout << "a dan b beralamat sama  : " << (a.alamatSaya() == b.alamatSaya()) << "\\n";
+}`,
+      keluaran: `this di a sama dengan &a: true
+this di b sama dengan &b: true
+a dan b beralamat sama  : false`,
+      catatan: `Untuk melihat alamatnya, tambahkan \`cout << a.alamatSaya();\`. Di Python pakai \`print(id(self))\`.
+
+Kode method-nya hanya satu, dipakai bersama oleh \`a\` dan \`b\`. \`this\` yang memberi tahu method itu sedang bekerja untuk siapa.`
+    },
+    {
+      petunjuk: `Setiap setter diakhiri \`return this;\`.`,
+      bahasa: 'java',
+      kode: `public class Main {
+    static class Pesanan {
+        private String menu = "-", catatan = "-";
+        private int jumlah = 1;
+        Pesanan menu(String m)    { menu = m; return this; }
+        Pesanan jumlah(int j)     { jumlah = j; return this; }
+        Pesanan catatan(String c) { catatan = c; return this; }
+        public String toString()  { return jumlah + " " + menu + " (" + catatan + ")"; }
+    }
+
+    public static void main(String[] args) {
+        Pesanan p = new Pesanan().menu("soto").jumlah(2).catatan("tanpa kol");
+        System.out.println(p);
+    }
+}`,
+      keluaran: '2 soto (tanpa kol)',
+      catatan: `Setiap pemanggilan menghasilkan object yang **sama**, jadi titik berikutnya melanjutkan ke object itu.
+
+Di C++, kembalikan **reference**: \`Pesanan &menu(...) { ...; return *this; }\`. Kalau tipenya \`Pesanan\` tanpa &, yang kembali adalah salinan, dan perubahan berikutnya hilang.`
+    },
+    {
+      petunjuk: `\`this\` di JavaScript ditentukan oleh cara memanggilnya, bukan tempat menulisnya.`,
+      bahasa: 'js',
+      kode: `class Mahasiswa {
+  constructor(nama) { this.nama = nama; }
+  sapa() { return 'Halo, saya ' + this.nama; }
+}
+
+const m = new Mahasiswa('Rina');
+console.log('biasa  :', m.sapa());
+
+const lepas = m.sapa;
+try { lepas(); } catch (e) { console.log('dilepas:', e.name + ': ' + e.message); }
+
+const terikat = m.sapa.bind(m);
+console.log('bind   :', terikat());
+
+const panah = () => m.sapa();
+console.log('panah  :', panah());`,
+      keluaran: `biasa  : Halo, saya Rina
+dilepas: TypeError: Cannot read properties of undefined (reading 'nama')
+bind   : Halo, saya Rina
+panah  : Halo, saya Rina`,
+      catatan: `\`m.sapa()\` punya \`m\` di depan titik, jadi \`this\` adalah \`m\`. \`lepas()\` tidak punya apa-apa di depannya, jadi \`this\` menjadi \`undefined\`.
+
+Isi class selalu berjalan dalam *strict mode*. Pada object biasa tanpa strict mode, tidak ada galat. Hasilnya hanya "Halo, saya undefined", dan itu lebih sulit dilacak.
+
+Kasus yang paling sering: \`tombol.addEventListener('click', m.sapa)\`.`
+    },
+    {
+      petunjuk: `Static method bisa dipanggil sebelum ada object. Lalu \`this\` menunjuk siapa?`,
+      bahasa: 'bash',
+      kode: `cat > M.java <<'EOF'
+class M { String nama = "Rina"; static void info() { System.out.println(this.nama); } }
+EOF
+cat > m.cpp <<'EOF'
+class M { int umur = 20; public: static int info() { return this->umur; } };
+int main() { return M::info(); }
+EOF
+echo "Java:"; javac M.java 2>&1 | grep -o "error: .*"
+echo "C++ :"; g++ m.cpp 2>&1 | grep -o "error: .*" | head -1`,
+      keluaran: `Java:
+error: non-static variable this cannot be referenced from a static context
+C++ :
+error: 'this' is unavailable for static member functions`,
+      catatan: `Static method dipanggil lewat nama class: \`M.info()\`. Tidak ada object di depannya. Kalau ada seribu mahasiswa, \`this\` tidak tahu harus menunjuk yang mana. Kalau belum ada satu pun, tidak ada yang bisa ditunjuk.
+
+Kalau method itu memang membutuhkan data sebuah object, kirimkan sebagai parameter, atau jangan dibuat static.`
+    },
+    {
+      petunjuk: 'Pisahkan: apa namanya, bagaimana menyebut object sendiri, dan apakah tipenya ditulis.',
+      jawab: `| Bahasa | Constructor |
+|---|---|
+| C++ | \`Mahasiswa(string nama) : nama(nama) {}\` |
+| C# | \`public Mahasiswa(string nama) { this.nama = nama; }\` |
+| Java | \`public Mahasiswa(String nama) { this.nama = nama; }\` |
+| Python | \`def __init__(self, nama): self.nama = nama\` |
+| JavaScript | \`constructor(nama) { this.nama = nama; }\` |
+
+**Hanya beda tulisan**: \`this\` atau \`self\`, dan nama constructor-nya. C# dan Java bahkan hampir sama persis.
+
+**Benar-benar berbeda**:
+
+- C++ punya initializer list, dan \`this\`-nya adalah **pointer**, jadi ditulis \`this->nama\`
+- Python menuliskan object-nya sebagai parameter. Bahasa lain menyembunyikannya
+- Python dan JavaScript hanya boleh punya **satu** constructor. Yang lain boleh overloading
+- Di JavaScript, \`this\` bisa berubah menurut cara memanggilnya`
+    },
+    {
+      petunjuk: 'Tulis bentuk panjangnya di sebelah bentuk pendeknya.',
+      jawab: `| Yang kamu tulis | Yang dikerjakan Python |
+|---|---|
+| \`m.sapa()\` | \`Mahasiswa.sapa(m)\` |
+| \`m.pindah("B")\` | \`Mahasiswa.pindah(m, "B")\` |
+
+"Lihat kolom kanan. \`sapa\` hanya fungsi biasa yang disimpan di dalam class. Ia perlu tahu **mahasiswa yang mana**, jadi object-nya dikirim sebagai nilai pertama. Nilai pertama itu harus diterima dengan sebuah nama. Namanya \`self\`."
+
+"Java melakukan hal yang sama, tetapi menyembunyikannya. Python memilih untuk memperlihatkannya."
+
+"Kata \`self\` sendiri bukan kata khusus. Kamu bisa menamainya \`aku\`, dan programnya tetap jalan. Tetapi semua orang memakai \`self\`, jadi ikuti saja."`
+    }
   ]
 });
 
@@ -3419,6 +4096,174 @@ Untuk **property di C#, Python, dan JavaScript**, analoginya **keran air**: kamu
     'Buat class `Suhu` yang menyimpan derajat Celsius secara internal, tapi menyediakan property `fahrenheit` yang menghitung otomatis saat dibaca maupun ditulis.',
     'Bandingkan cara mendeklarasikan attribute private di lima bahasa: C++, C#, Java, Python, dan JavaScript. Mana yang ditegakkan kompiler, dan mana yang cuma kesepakatan?',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri tentang encapsulation memakai analogi ATM. Targetnya, kamu bisa menyimpulkan sendiri kenapa `setSaldo()` sebaiknya tidak disediakan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kompilasi kode yang sama dua kali: dengan dan tanpa akses langsung.',
+      bahasa: 'bash',
+      kode: `cat > r.cpp <<'EOF'
+#include <iostream>
+class Rekening {
+    long saldo = 0;
+public:
+    bool setor(long n) { if (n <= 0) return false; saldo += n; return true; }
+    bool tarik(long n) { if (n <= 0 || n > saldo) return false; saldo -= n; return true; }
+    long lihat() const { return saldo; }
+};
+int main() {
+    Rekening r;
+#ifdef SALAH
+    r.saldo = 1000000;
+#endif
+    std::cout << std::boolalpha << "setor 100000: " << r.setor(100000) << "\\nsetor -5: " << r.setor(-5)
+              << "\\ntarik 30000: " << r.tarik(30000) << "\\ntarik 999999: " << r.tarik(999999)
+              << "\\nsaldo: " << r.lihat() << "\\n";
+}
+EOF
+g++ -DSALAH r.cpp -o salah 2>&1 | grep -o "error: .*"
+g++ -Wall r.cpp -o benar && ./benar`,
+      keluaran: `error: 'long int Rekening::saldo' is private within this context
+setor 100000: true
+setor -5: false
+tarik 30000: true
+tarik 999999: false
+saldo: 70000`,
+      catatan: `Baris yang mengubah saldo langsung tidak bisa dikompilasi. Saldo hanya bisa berubah lewat dua pintu, dan keduanya memeriksa dulu.
+
+Karena itu, kalau suatu hari saldonya salah, yang perlu diperiksa hanya \`setor\` dan \`tarik\`.`
+    },
+    {
+      petunjuk: 'Aturannya sama, yaitu 0 sampai 4. Yang berbeda cara memakainya.',
+      bahasa: 'python',
+      kode: `class Mahasiswa:
+    def __init__(self, nama, ipk):
+        self.nama = nama
+        self.ipk = ipk                  # lewat property, jadi ikut diperiksa
+    @property
+    def ipk(self): return self._ipk
+    @ipk.setter
+    def ipk(self, nilai):
+        if not 0 <= nilai <= 4: raise ValueError(f"IPK {nilai} di luar 0 sampai 4")
+        self._ipk = nilai
+
+m = Mahasiswa("Rina", 3.5)
+m.ipk = 3.8
+print(m.ipk)
+for coba in (4.5, -1):
+    try: m.ipk = coba
+    except ValueError as e: print("ditolak:", e)
+print("tetap:", m.ipk)`,
+      keluaran: `3.8
+ditolak: IPK 4.5 di luar 0 sampai 4
+ditolak: IPK -1 di luar 0 sampai 4
+tetap: 3.8`,
+      catatan: `Versi setter biasa di Java: \`public void setIpk(double n) { if (n < 0 || n > 4) throw new IllegalArgumentException("di luar 0 sampai 4"); ipk = n; }\`, dan dipakai sebagai \`m.setIpk(3.8)\`.
+
+Constructor harus melewati pemeriksaan yang sama. Kalau constructor mengisi \`_ipk\` langsung, mahasiswa dengan IPK 9 bisa lahir.`
+    },
+    {
+      petunjuk: 'Buat getter-nya saja.',
+      bahasa: 'python',
+      kode: `class Pesanan:
+    def __init__(self, nomor): self._nomor = nomor
+    @property
+    def nomor(self): return self._nomor
+
+p = Pesanan("P-001")
+print(p.nomor)
+try: p.nomor = "P-999"
+except AttributeError as e: print("ditolak:", e)`,
+      keluaran: `P-001
+ditolak: property 'nomor' of 'Pesanan' object has no setter`,
+      catatan: `Berguna untuk nilai yang ditentukan sekali dan tidak boleh berubah: nomor pesanan, waktu dibuat, dan ID di basis data. Juga untuk nilai hasil hitungan, misalnya total belanja. Totalnya tidak boleh diisi, karena harus selalu sesuai dengan isinya.
+
+Di Java, \`private final\` ditambah getter. Di C#, \`public string Nomor { get; }\`.`
+    },
+    {
+      petunjuk: `Nama aslinya diganti menjadi \`_NamaClass__attribute\`.`,
+      bahasa: 'python',
+      kode: `class Rekening:
+    def __init__(self): self.__saldo = 100
+
+r = Rekening()
+try: print(r.__saldo)
+except AttributeError as e: print("langsung:", e)
+print("yang tersimpan:", list(vars(r)))
+r._Rekening__saldo = 999999
+print("lewat nama barunya:", r._Rekening__saldo)`,
+      keluaran: `langsung: 'Rekening' object has no attribute '__saldo'
+yang tersimpan: ['_Rekening__saldo']
+lewat nama barunya: 999999`,
+      catatan: `Python tidak mengunci apa-apa. Ia hanya **mengganti namanya**, dan aturan penggantiannya diketahui semua orang. Saldonya tetap bisa dibaca dan diubah.
+
+Tujuan sebenarnya adalah mencegah **tabrakan nama** antara induk dan turunan. Untuk memberi tanda "jangan disentuh dari luar", satu garis bawah sudah cukup.`
+    },
+    {
+      petunjuk: 'Bandingkan setiap baris yang membaca atau mengisi attribute itu.',
+      jawab: `Misalkan ada tiga baris pemakai:
+
+| Pemakai lama, attribute publik | Java sesudahnya | Python sesudahnya |
+|---|---|---|
+| \`m.ipk = 3.5\` | \`m.setIpk(3.5)\` | \`m.ipk = 3.5\` |
+| \`cetak(m.ipk)\` | \`cetak(m.getIpk())\` | \`cetak(m.ipk)\` |
+| \`m.ipk = m.ipk + 0.1\` | \`m.setIpk(m.getIpk() + 0.1)\` | \`m.ipk = m.ipk + 0.1\` |
+| **Baris yang berubah** | **3 dari 3** | **0 dari 3** |
+
+Di Java, setiap baris pemakai harus diubah. Kalau class itu dipakai proyek lain, proyek itu ikut rusak. Itulah alasan orang Java menulis getter dan setter sejak awal, walaupun isinya belum apa-apa.
+
+Di Python, mulai saja dengan attribute biasa. Kalau nanti butuh pemeriksaan, ganti menjadi \`@property\` dan tidak ada pemakai yang perlu tahu. C# juga punya property.`
+    },
+    {
+      petunjuk: 'Simpan satu angka saja. Yang lain selalu dihitung.',
+      bahasa: 'python',
+      kode: `class Suhu:
+    def __init__(self, celsius): self.celsius = celsius
+    @property
+    def fahrenheit(self): return self.celsius * 9 / 5 + 32
+    @fahrenheit.setter
+    def fahrenheit(self, f): self.celsius = (f - 32) * 5 / 9
+
+s = Suhu(100)
+print(s.celsius, "C =", s.fahrenheit, "F")
+s.fahrenheit = 32
+print(s.celsius, "C =", s.fahrenheit, "F")
+s.celsius = -40
+print(s.celsius, "C =", s.fahrenheit, "F")`,
+      keluaran: `100 C = 212.0 F
+0.0 C = 32.0 F
+-40 C = -40.0 F`,
+      catatan: `Kalau keduanya disimpan, suatu saat ada yang mengubah satu dan lupa mengubah yang lain. Dengan satu angka, keduanya **tidak mungkin** bertentangan.
+
+Dari luar, \`fahrenheit\` terlihat seperti attribute biasa.`
+    },
+    {
+      petunjuk: 'Siapa yang menolak: compiler, saat program berjalan, atau tidak ada?',
+      jawab: `| Bahasa | Cara menulis | Ditegakkan oleh |
+|---|---|---|
+| C++ | \`private:\` lalu \`int saldo;\` | compiler |
+| C# | \`private int saldo;\` | compiler |
+| Java | \`private int saldo;\` | compiler |
+| JavaScript | \`#saldo = 0;\` | bahasanya, sebagai SyntaxError |
+| Python | \`_saldo\` atau \`__saldo\` | kesepakatan saja |
+
+Tiga catatan:
+
+- Bawaan di C++ \`class\` dan C# adalah private. Di Java, tanpa kata apa pun artinya terbuka untuk satu **package**.
+- \`#saldo\` di JavaScript sungguh tertutup. Kebiasaan lama \`_saldo\` hanya kesepakatan.
+- Private bukan pengaman rahasia. Java dan C# bisa menembusnya lewat *reflection*. Gunanya mencegah **kekeliruan**, bukan mencegah penyerang.`
+    },
+    {
+      petunjuk: 'Apa yang bisa kamu lakukan di depan ATM, dan apa yang tidak?',
+      jawab: `Di ATM ada tombol **tarik**, **setor**, dan **cek saldo**. Kamu tidak bisa membuka mesinnya dan mengambil uangnya sendiri. Kamu juga tidak perlu tahu cara mesin itu menghitung.
+
+Setiap tombol memeriksa dulu: PIN-nya benar, saldonya cukup, jumlahnya masuk akal.
+
+Sekarang bayangkan ada tombol keempat: "**atur saldo menjadi berapa pun**". Semua pemeriksaan tadi tidak berguna lagi. Orang tidak akan menarik atau menyetor. Ia langsung menulis angka yang ia mau. Bank juga tidak tahu uangnya datang dari mana.
+
+Itulah \`setSaldo()\`. Saldonya memang private, tetapi pintunya dibuka lebar-lebar.
+
+Pegangannya: sediakan **perbuatan** yang masuk akal di dunia nyata, bukan setter untuk setiap attribute.`
+    }
   ]
 });
 
@@ -4145,6 +4990,200 @@ Peragaan yang efektif: tulis \`class Mobil extends Mesin\` di papan tulis, lalu 
     'Rancang dua hubungan class: satu yang tepat memakai inheritance, satu yang seharusnya memakai komposisi. Tuliskan uji kalimat "adalah sebuah" untuk membuktikan pilihanmu.',
     'Bandingkan penulisan inheritance di lima bahasa: C++, C#, Java, Python, dan JavaScript. Buat tabel berisi cara mendeklarasikan dan cara memanggil constructor induk.',
     'Uji pemahaman: jelaskan ulang dalam 4 menit dengan kata-katamu sendiri tentang beda is-a dan has-a. Wajib memakai uji kalimat, dan tunjukkan satu contoh salah beserta akibat janggalnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Turunan mengirim merek dan kecepatan ke induknya, lalu mengisi miliknya sendiri.',
+      bahasa: 'java',
+      kode: `public class Main {
+    static class Kendaraan {
+        protected final String merek;
+        protected final int kecepatan;
+        Kendaraan(String merek, int kecepatan) { this.merek = merek; this.kecepatan = kecepatan; }
+        String info() { return merek + ", " + kecepatan + " km/jam"; }
+    }
+    static class Mobil extends Kendaraan {
+        private final int pintu;
+        Mobil(String merek, int kecepatan, int pintu) { super(merek, kecepatan); this.pintu = pintu; }
+        @Override String info() { return super.info() + ", " + pintu + " pintu"; }
+    }
+    static class Motor extends Kendaraan {
+        private final boolean bagasi;
+        Motor(String merek, int kecepatan, boolean bagasi) { super(merek, kecepatan); this.bagasi = bagasi; }
+        @Override String info() { return super.info() + (bagasi ? ", ada bagasi" : ", tanpa bagasi"); }
+    }
+
+    public static void main(String[] args) {
+        System.out.println(new Mobil("Merek A", 180, 4).info());
+        System.out.println(new Motor("Merek B", 120, true).info());
+    }
+}`,
+      keluaran: `Merek A, 180 km/jam, 4 pintu
+Merek B, 120 km/jam, ada bagasi`,
+      catatan: `\`super(...)\` harus menjadi baris pertama. Kalau tidak ditulis, Java mencoba \`super()\` tanpa isi, dan di sini gagal karena \`Kendaraan\` tidak punya constructor kosong.`
+    },
+    {
+      petunjuk: 'Turunan mungkin memakai attribute induk di constructor-nya.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <string>
+using namespace std;
+
+class Induk {
+protected:
+    string nama;
+public:
+    explicit Induk(string n) : nama(n) { cout << "1. Induk lahir\\n"; }
+    ~Induk() { cout << "4. Induk hapus\\n"; }
+};
+class Turunan : public Induk {
+public:
+    explicit Turunan(string n) : Induk(n) { cout << "2. Turunan lahir, nama dari induk: " << nama << "\\n"; }
+    ~Turunan() { cout << "3. Turunan hapus\\n"; }
+};
+
+int main() { Turunan t("Rina"); }`,
+      keluaran: `1. Induk lahir
+2. Turunan lahir, nama dari induk: Rina
+3. Turunan hapus
+4. Induk hapus`,
+      catatan: `Baris 2 memakai \`nama\` milik induk. Kalau induknya belum dibuat, \`nama\` belum ada. Jadi **fondasi dibangun dulu**, baru lantai atasnya.
+
+Saat dihapus, urutannya terbalik: lantai atas dibongkar lebih dulu.`
+    },
+    {
+      petunjuk: `Panggil \`super().perkenalan()\`, lalu tambahkan bagianmu.`,
+      bahasa: 'python',
+      kode: `class Orang:
+    def __init__(self, nama): self.nama = nama
+    def perkenalan(self): return f"Halo, saya {self.nama}"
+
+class Mahasiswa(Orang):
+    def __init__(self, nama, prodi):
+        super().__init__(nama)
+        self.prodi = prodi
+    def perkenalan(self): return super().perkenalan() + f", mahasiswa {self.prodi}"
+
+print(Orang("Budi").perkenalan())
+print(Mahasiswa("Rina", "Informatika").perkenalan())`,
+      keluaran: `Halo, saya Budi
+Halo, saya Rina, mahasiswa Informatika`,
+      catatan: `Kalau besok sapaannya diganti menjadi "Selamat pagi, saya ...", cukup ubah di \`Orang\`. Mahasiswa ikut berubah.
+
+Kalau kalimatnya disalin, ada dua tempat yang harus diubah. Cepat atau lambat salah satunya terlupa.`
+    },
+    {
+      petunjuk: 'Private hanya untuk class itu sendiri. Turunan pun dianggap orang luar.',
+      bahasa: 'bash',
+      kode: `cat > w.cpp <<'EOF'
+#include <iostream>
+class Induk {
+#ifdef SALAH
+private:
+#else
+protected:
+#endif
+    int saldo = 100;
+};
+class Turunan : public Induk {
+public:
+    void lihat() const { std::cout << "saldo dari turunan: " << saldo << "\\n"; }
+};
+int main() { Turunan t; t.lihat(); }
+EOF
+echo "private:";   g++ -DSALAH w.cpp -o salah 2>&1 | grep -o "error: .*" | head -1
+echo "protected:"; g++ -Wall w.cpp -o benar && ./benar
+sed -i 's/t.lihat();/t.saldo = 0;/' w.cpp
+echo "protected, tetapi dari main:"; g++ w.cpp -o luar 2>&1 | grep -o "error: .*" | head -1`,
+      keluaran: `private:
+error: 'int Induk::saldo' is private within this context
+protected:
+saldo dari turunan: 100
+protected, tetapi dari main:
+error: 'int Induk::saldo' is protected within this context`,
+      catatan: `| | Class sendiri | Turunan | Luar |
+|---|---|---|---|
+| private | bisa | tidak | tidak |
+| protected | bisa | bisa | tidak |
+| public | bisa | bisa | bisa |
+
+Attribute private tetap **ada** di dalam object turunan. Hanya tidak bisa disentuh langsung.
+
+Jangan buru-buru memakai protected. Sering kali lebih baik attribute-nya tetap private, dan induk menyediakan method untuk membacanya.`
+    },
+    {
+      petunjuk: `Kalau turunan punya \`__init__\` sendiri, punya induknya tidak dijalankan otomatis.`,
+      bahasa: 'python',
+      kode: `class Orang:
+    def __init__(self, nama): self.nama = nama
+
+class Lupa(Orang):
+    def __init__(self, nama, prodi): self.prodi = prodi
+
+class Benar(Orang):
+    def __init__(self, nama, prodi):
+        super().__init__(nama)
+        self.prodi = prodi
+
+m = Lupa("Rina", "Informatika")
+print("object berhasil dibuat, isinya:", vars(m))
+try: print(m.nama)
+except AttributeError as e: print("AttributeError:", e)
+print(vars(Benar("Rina", "Informatika")))`,
+      keluaran: `object berhasil dibuat, isinya: {'prodi': 'Informatika'}
+AttributeError: 'Lupa' object has no attribute 'nama'
+{'nama': 'Rina', 'prodi': 'Informatika'}`,
+      catatan: `Galatnya muncul **bukan** saat object dibuat, tetapi saat \`nama\` pertama kali dibaca. Tempatnya bisa jauh dari kesalahannya.
+
+Di Java dan C++ ini tidak bisa terlewat. Compiler menolak kalau constructor induk butuh nilai dan tidak dipanggil.`
+    },
+    {
+      petunjuk: 'Baca keras-keras: "... adalah sebuah ...". Terdengar benar?',
+      jawab: `**Inheritance**: \`Kucing\` turunan dari \`Hewan\`.
+
+- "Kucing adalah sebuah hewan." Benar, dan selalu benar.
+- Semua yang bisa dilakukan hewan, misalnya makan, masuk akal untuk kucing.
+
+**Komposisi**: \`Mobil\` memiliki \`Mesin\`.
+
+- "Mobil adalah sebuah mesin." Janggal.
+- "Mobil **punya** sebuah mesin." Benar.
+
+Kodenya: \`class Mobil { private Mesin mesin; }\`. Mesinnya bisa diganti dengan mesin listrik tanpa mengubah class Mobil.
+
+Kalimatnya saja kadang tidak cukup. "Persegi adalah sebuah persegi panjang" benar di matematika. Tetapi kalau persegi panjang punya \`setLebar()\` yang tidak mengubah panjangnya, persegi tidak bisa memenuhi janji itu. Tanyakan juga: bisakah turunan **menggantikan** induknya di mana pun tanpa mengejutkan pemakainya?`
+    },
+    {
+      petunjuk: 'Bagi menjadi dua kolom: cara menurunkan, dan cara memanggil constructor induk.',
+      jawab: `| Bahasa | Mendeklarasikan | Memanggil constructor induk |
+|---|---|---|
+| C++ | \`class B : public A\` | \`B(int x) : A(x) {}\` |
+| C# | \`class B : A\` | \`B(int x) : base(x) {}\` |
+| Java | \`class B extends A\` | \`super(x);\` di baris pertama |
+| Python | \`class B(A):\` | \`super().__init__(x)\` |
+| JavaScript | \`class B extends A\` | \`super(x);\` sebelum memakai \`this\` |
+
+Yang perlu diingat:
+
+- Di C++, \`public\` harus ditulis. Tanpa itu, \`class\` mewarisi secara **private**, dan method induk tidak bisa dipanggil dari luar.
+- Hanya C++ dan Python yang membolehkan lebih dari satu class induk.
+- Hanya Python yang diam saja kalau constructor induk lupa dipanggil. JavaScript memberi galat saat dijalankan.`
+    },
+    {
+      petunjuk: 'Satu contoh benar untuk masing-masing, lalu satu contoh yang salah.',
+      jawab: `- **is-a**: "Dosen **adalah** seorang pegawai." Pakai inheritance.
+- **has-a**: "Dosen **punya** sebuah alamat." Pakai komposisi.
+
+**Contoh yang salah**: seseorang membuat \`class Dosen extends Alamat\`, karena ingin langsung memakai \`jalan\` dan \`kota\`.
+
+Baca kalimatnya: "Dosen adalah sebuah alamat." Akibat janggalnya:
+
+1. Fungsi \`kirimPaket(Alamat tujuan)\` sekarang menerima dosen. Yang dikirimi paket adalah orangnya, bukan rumahnya.
+2. Dosen yang punya dua alamat tidak bisa ditulis. Seseorang tidak bisa mewarisi hal yang sama dua kali.
+3. Kalau Alamat nanti diberi method \`cetakLabel()\`, dosen ikut punya, padahal tidak masuk akal.
+
+Mewarisi hanya untuk **meminjam kode** adalah tanda bahwa yang dibutuhkan sebenarnya komposisi.`
+    }
   ]
 });
 
@@ -4886,6 +5925,225 @@ Untuk **duck typing**, pakai pepatah aslinya: *"kalau ia berjalan seperti bebek 
     'Buat contoh **duck typing** di Python: tiga class yang sama sekali tidak saling mewarisi tapi punya method bernama sama, lalu pakai bergantian dalam satu perulangan.',
     'Tulis satu program memakai rantai `if-else` untuk memeriksa jenis, lalu tulis ulang memakai polymorphism. Bandingkan berapa baris yang harus diubah saat menambah satu jenis baru.',
     'Uji pemahaman: jelaskan ulang dalam 5 menit dengan kata-katamu sendiri tentang beda overloading dan overriding. Wajib menyebut kapan masing-masing diputuskan — saat kompilasi atau saat program berjalan.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Setiap turunan menjawab \`luas()\` dengan caranya sendiri.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <memory>
+#include <vector>
+using namespace std;
+
+class Bangun {
+public:
+    virtual ~Bangun() = default;
+    virtual double luas() const = 0;
+};
+class Persegi : public Bangun {
+    double s;
+public:
+    explicit Persegi(double s) : s(s) {}
+    double luas() const override { return s * s; }
+};
+class Lingkaran : public Bangun {
+    double r;
+public:
+    explicit Lingkaran(double r) : r(r) {}
+    double luas() const override { return 3.14159265 * r * r; }
+};
+class Segitiga : public Bangun {
+    double a, t;
+public:
+    Segitiga(double a, double t) : a(a), t(t) {}
+    double luas() const override { return a * t / 2; }
+};
+
+int main() {
+    vector<unique_ptr<Bangun>> daftar;
+    daftar.push_back(make_unique<Persegi>(4));
+    daftar.push_back(make_unique<Lingkaran>(7));
+    daftar.push_back(make_unique<Segitiga>(6, 5));
+    double total = 0;
+    for (const auto &b : daftar) { cout << b->luas() << "\\n"; total += b->luas(); }
+    cout << "total " << total << "\\n";
+}`,
+      keluaran: `16
+153.938
+15
+total 184.938`,
+      catatan: `Yang disimpan harus **pointer**. Kalau ditulis \`vector<Bangun>\`, object turunannya terpotong menjadi Bangun saja, atau ditolak kalau induknya abstract seperti di sini.`
+    },
+    {
+      petunjuk: `Bandingkan dua induk yang sama persis, kecuali kata \`virtual\`-nya.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+struct Tanpa          { double luas() const { return 0; } };
+struct PersegiTanpa : Tanpa { double luas() const { return 16; } };
+
+struct Dengan         { virtual ~Dengan() = default; virtual double luas() const { return 0; } };
+struct PersegiDengan : Dengan { double luas() const override { return 16; } };
+
+int main() {
+    PersegiTanpa a; PersegiDengan b;
+    const Tanpa *p = &a;
+    const Dengan *q = &b;
+    cout << "tanpa virtual : " << p->luas() << "\\n";
+    cout << "dengan virtual: " << q->luas() << "\\n";
+}`,
+      keluaran: `tanpa virtual : 0
+dengan virtual: 16`,
+      catatan: `**Tanpa virtual**, compiler memutuskan dari **tipe pointernya**. Pointernya bertipe induk, jadi yang dipanggil versi induk, walaupun object-nya persegi.
+
+**Dengan virtual**, keputusannya ditunda sampai program berjalan dan dilihat dari **object yang sebenarnya**.
+
+Tidak ada galat, hanya hasil yang salah. Karena itu biasakan \`override\`. Kalau \`virtual\` di induk hilang, \`override\` membuat kompilasinya gagal, dan kesalahannya langsung ketahuan.`
+    },
+    {
+      petunjuk: 'Compiler memilih dari jumlah dan tipe argumennya.',
+      bahasa: 'java',
+      kode: `public class Main {
+    static int luas(int sisi)       { System.out.print("persegi:         "); return sisi * sisi; }
+    static int luas(int p, int l)   { System.out.print("persegi panjang: "); return p * l; }
+    static double luas(double jari) { System.out.print("lingkaran:       "); return 3.14 * jari * jari; }
+
+    public static void main(String[] args) {
+        System.out.println(luas(5));
+        System.out.println(luas(5, 3));
+        System.out.println(luas(10.0));
+    }
+}`,
+      keluaran: `persegi:         25
+persegi panjang: 15
+lingkaran:       314.0`,
+      catatan: `\`luas(5)\` dan \`luas(5.0)\` memanggil fungsi yang **berbeda**. Itu sah, tetapi berbahaya untuk dibaca. Dalam kode sungguhan, \`luasPersegi\` dan \`luasLingkaran\` lebih jelas.
+
+Yang tidak boleh: dua fungsi yang hanya berbeda **tipe kembaliannya**. Dari \`luas(5);\` saja, compiler tidak bisa memilih.`
+    },
+    {
+      petunjuk: `Di Python, \`def\` kedua dengan nama yang sama mengganti yang pertama.`,
+      bahasa: 'python',
+      kode: `class Hitung:
+    def luas(self, sisi): return sisi * sisi
+    def luas(self, p, l): return p * l
+
+try: print(Hitung().luas(5))
+except TypeError as e: print("TypeError:", e)
+print(Hitung().luas(5, 3))
+
+class HitungBenar:
+    def luas(self, p, l=None): return p * (p if l is None else l)
+
+print(HitungBenar().luas(5), HitungBenar().luas(5, 3))`,
+      keluaran: `TypeError: Hitung.luas() missing 1 required positional argument: 'l'
+15
+25 15`,
+      catatan: `Method hanyalah nama yang menunjuk sebuah fungsi. \`def luas\` yang kedua memindahkan nama itu, sama seperti \`x = 1\` lalu \`x = 2\`.
+
+Pakai \`None\` sebagai tanda "tidak diisi", bukan 0. Angka 0 bisa saja nilai yang memang dimaksud.`
+    },
+    {
+      petunjuk: 'Destructor mana yang dipanggil kalau yang dihapus hanya dikenal sebagai induk?',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+using namespace std;
+
+static int dipesan = 0, dibebaskan = 0;
+
+template <class Induk>
+class Turunan : public Induk {
+    int *data;
+public:
+    Turunan() : data(new int[1000]) { dipesan++; }
+    Turunan(const Turunan &) = delete;
+    Turunan &operator=(const Turunan &) = delete;
+    ~Turunan() { delete[] data; dibebaskan++; }
+};
+struct TanpaVirtual  { ~TanpaVirtual() {} };
+struct DenganVirtual { virtual ~DenganVirtual() {} };
+
+int main() {
+    TanpaVirtual *a = new Turunan<TanpaVirtual>;
+    delete a;
+    cout << "tanpa virtual : dipesan " << dipesan << ", dibebaskan " << dibebaskan << "\\n";
+    dipesan = dibebaskan = 0;
+    DenganVirtual *b = new Turunan<DenganVirtual>;
+    delete b;
+    cout << "dengan virtual: dipesan " << dipesan << ", dibebaskan " << dibebaskan << "\\n";
+}`,
+      keluaran: `tanpa virtual : dipesan 1, dibebaskan 0
+dengan virtual: dipesan 1, dibebaskan 1`,
+      catatan: `Tanpa virtual, hanya destructor **induk** yang berjalan. Array 1.000 int milik turunan tidak pernah dibebaskan, yaitu sekitar 4.000 byte setiap kali.
+
+Menurut aturan C++, menghapus dengan cara itu bahkan tidak punya hasil yang pasti (*undefined behavior*). Bocor hanyalah akibat yang paling sering.
+
+Pegangannya: class yang punya method \`virtual\` harus punya destructor \`virtual\`.`
+    },
+    {
+      petunjuk: 'Python hanya bertanya "punya method ini?", bukan "keturunan siapa?".',
+      bahasa: 'python',
+      kode: `class Bebek:
+    def bersuara(self): return "kwek"
+class Robot:
+    def bersuara(self): return "bip bip"
+class Pintu:
+    def bersuara(self): return "kriet"
+class Batu: pass
+
+for benda in (Bebek(), Robot(), Pintu(), Batu()):
+    try: print(type(benda).__name__, "->", benda.bersuara())
+    except AttributeError as e: print("Batu -> AttributeError:", e)
+print("induk Bebek selain object:", Bebek.__bases__ == (object,) and "tidak ada")`,
+      keluaran: `Bebek -> kwek
+Robot -> bip bip
+Pintu -> kriet
+Batu -> AttributeError: 'Batu' object has no attribute 'bersuara'
+induk Bebek selain object: tidak ada`,
+      catatan: `"Kalau berjalan seperti bebek dan bersuara seperti bebek, anggap saja bebek."
+
+Batu menunjukkan harganya. Kesalahan baru ketahuan saat baris itu dijalankan. Di Java, compiler sudah menolaknya sejak awal, tetapi kamu harus membuat interface dulu.`
+    },
+    {
+      petunjuk: 'Tambahkan jenis Bus ke kedua versi, lalu hitung tempat yang harus disentuh.',
+      bahasa: 'python',
+      kode: `# versi if-else: setiap fungsi punya rantainya sendiri
+def tarif(jenis): return 2000 if jenis == "motor" else 5000 if jenis == "mobil" else None
+def roda(jenis):  return 2 if jenis == "motor" else 4 if jenis == "mobil" else None
+
+# versi polymorphism
+class Motor: tarif, roda = 2000, 2
+class Mobil: tarif, roda = 5000, 4
+class Bus:   tarif, roda = 15000, 6          # satu-satunya tambahan
+
+print("if-else untuk bus :", tarif("bus"), roda("bus"))
+print("polymorphism      :", [(type(k).__name__, k.tarif, k.roda) for k in (Motor(), Mobil(), Bus())])`,
+      keluaran: `if-else untuk bus : None None
+polymorphism      : [('Motor', 2000, 2), ('Mobil', 5000, 4), ('Bus', 15000, 6)]`,
+      catatan: `| | if-else | Polymorphism |
+|---|---|---|
+| Menambah Bus | ubah **setiap** fungsi yang punya rantai | tambah **satu** class |
+| Kalau ada yang terlewat | diam-diam memberi hasil salah, di sini None | class-nya tidak lengkap, dan di Java ditolak compiler |
+| Kode lama | ikut disentuh, bisa rusak | tidak disentuh |
+
+Polymorphism menang kalau **jenisnya** sering bertambah. Kalau jenisnya tetap dan **operasinya** yang sering bertambah, rantai \`if\` di satu tempat bisa lebih praktis.`
+    },
+    {
+      petunjuk: 'Overloading soal nama yang sama di satu tempat. Overriding soal mengganti milik induk.',
+      jawab: `**Overloading**: kata "potong" di dapur. "Potong wortel" dan "potong kue" memakai kata yang sama, tetapi caranya berbeda, tergantung **apa yang disodorkan**. Begitu kalimatnya selesai, kamu sudah tahu maksudnya. Itulah keputusan **saat kompilasi**.
+
+**Overriding**: resep nenek. Resep aslinya merebus 30 menit. Ibumu memakai resep yang sama, tetapi mengganti langkah itu dengan panci presto. Kalau seseorang berkata "masak menurut resep keluarga", hasilnya tergantung **siapa yang sedang memasak**. Itu baru diketahui **saat program berjalan**.
+
+| | Overloading | Overriding |
+|---|---|---|
+| Tempat | biasanya satu class | induk dan turunan |
+| Parameter | harus berbeda | harus sama |
+| Dipilih dari | tipe argumen | object yang sebenarnya |
+| Diputuskan | saat kompilasi | saat berjalan |
+
+Python dan JavaScript tidak punya overloading, tetapi punya overriding.`
+    }
   ]
 });
 
@@ -5629,6 +6887,260 @@ Terakhir, tekankan **uji kalimat** yang sama seperti pada inheritance, karena in
     'Di JavaScript, buat class "abstract" memakai kedua siasat: pemeriksaan `new.target` dan method yang melempar error. Bandingkan kapan masing-masing kesalahan tertangkap.',
     'Rancang satu kasus yang tepat memakai abstract class dan satu yang tepat memakai interface. Tuliskan uji kalimat "adalah sebuah" dan "bisa melakukan" untuk membuktikan pilihanmu.',
     'Uji pemahaman: jelaskan ulang dalam 5 menit dengan kata-katamu sendiri tentang beda abstract class dan interface memakai analogi jurusan dan sertifikat. Targetnya, pendengarmu bisa memilih sendiri untuk kasus baru yang kamu berikan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Induknya menjanjikan dua method tanpa mengisinya.',
+      bahasa: 'java',
+      kode: `import java.util.List;
+
+public class Main {
+    static abstract class Bangun {
+        abstract double luas();
+        abstract double keliling();
+    }
+    static class Persegi extends Bangun {
+        final double s;
+        Persegi(double s) { this.s = s; }
+        double luas() { return s * s; }
+        double keliling() { return 4 * s; }
+    }
+    static class Lingkaran extends Bangun {
+        final double r;
+        Lingkaran(double r) { this.r = r; }
+        double luas() { return Math.PI * r * r; }
+        double keliling() { return 2 * Math.PI * r; }
+    }
+    static class Segitiga extends Bangun {
+        final double a, b, c;
+        Segitiga(double a, double b, double c) { this.a = a; this.b = b; this.c = c; }
+        double keliling() { return a + b + c; }
+        double luas() { double s = keliling() / 2; return Math.sqrt(s * (s - a) * (s - b) * (s - c)); }
+    }
+
+    public static void main(String[] args) {
+        for (Bangun b : List.of(new Persegi(5), new Lingkaran(7), new Segitiga(3, 4, 5)))
+            System.out.println(b.getClass().getSimpleName() + ": luas " + Math.round(b.luas() * 100) / 100.0
+                + ", keliling " + Math.round(b.keliling() * 100) / 100.0);
+    }
+}`,
+      keluaran: `Persegi: luas 25.0, keliling 20.0
+Lingkaran: luas 153.94, keliling 43.98
+Segitiga: luas 6.0, keliling 12.0`,
+      catatan: 'Segitiga menyimpan ketiga sisinya, karena alas dan tinggi saja tidak cukup untuk menghitung keliling. Luasnya memakai rumus Heron.'
+    },
+    {
+      petunjuk: 'Berapa luas sebuah "bangun" yang tidak disebutkan bentuknya?',
+      bahasa: 'bash',
+      kode: `cat > A.java <<'EOF'
+abstract class Bangun { abstract double luas(); }
+class A { public static void main(String[] a) { Bangun b = new Bangun(); } }
+EOF
+cat > a.cpp <<'EOF'
+struct Bangun { virtual double luas() const = 0; };
+int main() { Bangun b; }
+EOF
+echo "Java:"; javac A.java 2>&1 | grep -o "error: .*"
+echo "C++ :"; g++ a.cpp 2>&1 | grep -o "error: .*" | head -1`,
+      keluaran: `Java:
+error: Bangun is abstract; cannot be instantiated
+C++ :
+error: cannot declare variable 'b' to be of abstract type 'Bangun'`,
+      catatan: `"Bangun" hanya sebuah gagasan. Pertanyaan "berapa luasnya?" tidak punya jawaban sebelum bentuknya ditentukan.
+
+Tanpa larangan ini, orang akan mengisi \`luas()\` dengan \`return 0\`. Program berjalan, dan totalnya salah tanpa ada yang tahu. Dengan larangan ini, kekeliruannya ketahuan sebelum program sempat dijalankan.`
+    },
+    {
+      petunjuk: `Uji ketiganya dengan turunan yang lupa mengisi \`keliling()\`.`,
+      bahasa: 'bash',
+      kode: `cat > A.java <<'EOF'
+abstract class Bangun { abstract double luas(); abstract double keliling(); }
+class Persegi extends Bangun { double luas() { return 25; } }
+EOF
+cat > a.cpp <<'EOF'
+struct Bangun { virtual double luas() const = 0; virtual double keliling() const = 0; };
+struct Persegi : Bangun { double luas() const override { return 25; } };
+#ifdef BUAT
+int main() { Persegi p; }
+#else
+int main() { }
+#endif
+EOF
+cat > a.py <<'EOF'
+from abc import ABC, abstractmethod
+class Bangun(ABC):
+    @abstractmethod
+    def luas(self): ...
+    @abstractmethod
+    def keliling(self): ...
+class Persegi(Bangun):
+    def luas(self): return 25
+print("  class-nya diterima")
+try: Persegi()
+except TypeError as e: print("  saat dibuat:", e)
+EOF
+echo "Java, class ditulis saja:"; javac A.java 2>&1 | grep -o "error: .*" | sed 's/^/  /'
+echo "C++, class ditulis saja:"; g++ a.cpp -o a && echo "  diterima"
+echo "C++, object dibuat:"; g++ -DBUAT a.cpp 2>&1 | grep -o "error: .*" | head -1 | sed 's/^/  /'
+echo "Python:"; python -I a.py`,
+      keluaran: `Java, class ditulis saja:
+  error: Persegi is not abstract and does not override abstract method keliling() in Bangun
+C++, class ditulis saja:
+  diterima
+C++, object dibuat:
+  error: cannot declare variable 'p' to be of abstract type 'Persegi'
+Python:
+  class-nya diterima
+  saat dibuat: Can't instantiate abstract class Persegi without an implementation for abstract method 'keliling'`,
+      catatan: `| Bahasa | Ketahuan saat |
+|---|---|
+| Java | kompilasi, begitu **class-nya ditulis** |
+| C++ | kompilasi, tetapi baru kalau **object-nya dibuat** |
+| Python | program berjalan, saat object dibuat |
+
+Java paling cepat memberi tahu. Tidak satu pun yang menunggu sampai method-nya dipanggil. Itu hanya terjadi pada siasat "method yang melempar galat" di JavaScript.`
+    },
+    {
+      petunjuk: `Siapa object yang sebenarnya saat \`tampilkan()\` dijalankan?`,
+      bahasa: 'python',
+      kode: `from abc import ABC, abstractmethod
+
+class Bangun(ABC):
+    @abstractmethod
+    def luas(self): ...
+    def tampilkan(self):                       # sudah berisi
+        print(f"{type(self).__name__}: luas {self.luas():g}")
+
+class Persegi(Bangun):
+    def __init__(self, s): self.s = s
+    def luas(self): return self.s ** 2
+
+class Segitiga(Bangun):
+    def __init__(self, a, t): self.a, self.t = a, t
+    def luas(self): return self.a * self.t / 2
+
+Persegi(5).tampilkan()
+Segitiga(6, 5).tampilkan()`,
+      keluaran: `Persegi: luas 25
+Segitiga: luas 15`,
+      catatan: `\`tampilkan()\` ditulis di induk, tetapi \`self\`-nya selalu object **turunan**. Object Bangun murni tidak mungkin ada. Jadi saat \`self.luas()\` dipanggil, isinya pasti sudah tersedia.
+
+Pola ini bernama **Template Method**: induk menentukan urutannya, turunan mengisi langkah yang berbeda.`
+    },
+    {
+      petunjuk: 'Satu class boleh menerapkan banyak interface, tetapi hanya boleh punya satu class induk.',
+      bahasa: 'bash',
+      kode: `cat > Main.java <<'EOF'
+interface BisaTerbang  { String terbang(); }
+interface BisaBerenang { String berenang(); }
+class Bebek implements BisaTerbang, BisaBerenang {
+    public String terbang()  { return "terbang rendah"; }
+    public String berenang() { return "berenang di kolam"; }
+}
+class Main {
+    static void lepas(BisaTerbang t)  { System.out.println("ke udara: " + t.terbang()); }
+    static void ceburkan(BisaBerenang b) { System.out.println("ke air  : " + b.berenang()); }
+    public static void main(String[] a) { Bebek b = new Bebek(); lepas(b); ceburkan(b); }
+}
+EOF
+cat > Salah.java <<'EOF'
+abstract class Terbang { } 
+abstract class Berenang { }
+class Bebek2 extends Terbang, Berenang { }
+EOF
+javac Main.java && java Main
+echo "dua abstract class:"; javac Salah.java 2>&1 | grep -o "error: .*" | head -1`,
+      keluaran: `ke udara: terbang rendah
+ke air  : berenang di kolam
+dua abstract class:
+error: '{' expected`,
+      catatan: `Pesan Java itu artinya: setelah satu nama induk, yang diharapkan langsung kurung kurawal pembuka. Tata bahasanya memang tidak menyediakan tempat untuk induk kedua.
+
+Abstract class boleh membawa **isi**: attribute dan method yang sudah jadi. Kalau dua induk sama-sama punya \`bergerak()\` dengan isi berbeda, bebek harus memakai yang mana? Java dan C# menghindari pertanyaan itu dengan melarangnya.
+
+Interface pada dasarnya hanya **janji**. Dua janji yang sama cukup dipenuhi dengan satu isi. Sejak Java 8, interface boleh punya method \`default\`. Kalau dua di antaranya bertabrakan, class-nya wajib menulis versinya sendiri.`
+    },
+    {
+      petunjuk: `Yang memeriksa bukan \`@abstractmethod\`, melainkan ABC.`,
+      bahasa: 'python',
+      kode: `from abc import ABC, abstractmethod
+
+class Dengan(ABC):
+    @abstractmethod
+    def luas(self): ...
+
+class Tanpa:
+    @abstractmethod
+    def luas(self): ...
+
+for C in (Dengan, Tanpa):
+    try:
+        b = C()
+        print(f"{C.__name__}: object dibuat, luas() = {b.luas()}")
+    except TypeError as e: print(f"{C.__name__}: {e}")`,
+      keluaran: `Dengan: Can't instantiate abstract class Dengan without an implementation for abstract method 'luas'
+Tanpa: object dibuat, luas() = None`,
+      catatan: `\`@abstractmethod\` hanya menempelkan **tanda** pada fungsi. Yang membaca tanda itu dan menolak pembuatan object adalah metaclass \`ABCMeta\`, yang ikut terpasang lewat \`ABC\`.
+
+Versi yang salah lebih berbahaya daripada tidak memakai apa-apa. Pembaca mengira ada penjagaan, padahal tidak. Hasilnya \`None\` yang diam-diam masuk ke hitungan.`
+    },
+    {
+      petunjuk: 'Yang satu menjaga pintu masuk. Yang lain menjaga setiap method.',
+      bahasa: 'js',
+      kode: `class Bangun {
+  constructor() {
+    if (new.target === Bangun) throw new TypeError('Bangun tidak boleh dibuat langsung');
+  }
+  luas() { throw new Error(this.constructor.name + ' belum mengisi luas()'); }
+}
+class Persegi extends Bangun {
+  constructor(s) { super(); this.s = s; }
+  luas() { return this.s ** 2; }
+}
+class Lupa extends Bangun { }
+
+try { new Bangun(); } catch (e) { console.log('saat dibuat   :', e.message); }
+console.log('persegi       :', new Persegi(5).luas());
+const l = new Lupa();
+console.log('Lupa          : object berhasil dibuat');
+try { l.luas(); } catch (e) { console.log('saat dipanggil:', e.message); }`,
+      keluaran: `saat dibuat   : Bangun tidak boleh dibuat langsung
+persegi       : 25
+Lupa          : object berhasil dibuat
+saat dipanggil: Lupa belum mengisi luas()`,
+      catatan: `- \`new.target\` menangkap "membuat object dari induknya", **saat object dibuat**.
+- Method yang melempar galat menangkap "turunan lupa mengisi", tetapi baru **saat method-nya dipanggil**. Kalau tidak pernah dipanggil saat diuji, kesalahannya lolos.
+
+Supaya lebih cepat ketahuan, constructor induk bisa ikut memeriksa: \`if (this.luas === Bangun.prototype.luas) throw ...\`.`
+    },
+    {
+      petunjuk: 'Kerabat dekat dengan data yang sama, atau kemampuan yang dimiliki benda-benda berbeda?',
+      jawab: `**Abstract class: \`Pegawai\`**, dengan turunan \`PegawaiTetap\` dan \`PegawaiHarian\`.
+
+- "Pegawai tetap **adalah sebuah** pegawai." Benar.
+- Keduanya punya data yang sama, yaitu nama dan nomor pegawai. Keduanya mencetak slip gaji dengan cara yang sama. Hanya \`hitungGaji()\` yang berbeda. Jadi ada isi yang layak ditaruh di induk.
+
+**Interface: \`BisaDicetak\`**, diterapkan oleh \`Faktur\`, \`Foto\`, dan \`Tiket\`.
+
+- "Faktur adalah sebuah foto"? Tidak. Ketiganya tidak berkerabat.
+- "Faktur **bisa melakukan** pencetakan." Benar, begitu juga foto dan tiket.
+- Tidak ada data yang sama di antara ketiganya.
+
+Kalau ragu, mulai dari interface. Menambah abstract class nanti mudah. Melepas pewarisan yang sudah terlanjur dipakai jauh lebih sulit.`
+    },
+    {
+      petunjuk: 'Jurusan hanya satu. Sertifikat boleh banyak.',
+      jawab: `**Abstract class seperti jurusan.** Kamu hanya punya satu. Dari jurusan, kamu mendapat **isi**: mata kuliah dasar yang sudah disusun dan sama untuk semua mahasiswanya. Ada juga bagian yang harus kamu isi sendiri, misalnya skripsi. "Saya **adalah** mahasiswa Informatika."
+
+**Interface seperti sertifikat.** Kamu boleh punya banyak: menyetir, berenang, bahasa Inggris. Sertifikat tidak mengajarimu apa-apa. Ia hanya menyatakan bahwa kamu **bisa**. Orang dari jurusan mana pun boleh memilikinya.
+
+Perusahaan yang mencari sopir tidak bertanya jurusanmu. Ia hanya melihat sertifikat menyetir. Begitu juga fungsi yang menerima \`BisaTerbang\`: ia tidak peduli yang datang bebek atau pesawat.
+
+Untuk melatihnya, tentukan sendiri dan sebutkan alasannya:
+
+- Rekening tabungan dan rekening giro: **abstract class**, karena sama-sama punya saldo dan nomor
+- Benda yang bisa dibandingkan untuk diurutkan: **interface**, karena angka, tanggal, dan nama tidak berkerabat`
+    }
   ]
 });
 
@@ -6011,5 +7523,177 @@ Yang bisa ditingkatkan adalah kegagalannya. Kalau saldo tidak cukup, exception b
     'Ubah kode ongkos kirim berisi empat cabang if menjadi Strategy.',
     'Jelaskan kenapa urutan catch IOException sebelum FileNotFoundException ditolak kompilator.',
     'Cari satu pola desain di kerangka kerja yang pernah kamu pakai, dan jelaskan masalah yang ia selesaikan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Simpan nama barang dan sisanya sebagai attribute, bukan hanya di dalam pesan.',
+      bahasa: 'java',
+      kode: `import java.util.*;
+
+public class Main {
+    static class StokHabis extends Exception {
+        final String barang; final int sisa;
+        StokHabis(String barang, int sisa) {
+            super("stok " + barang + " tinggal " + sisa);
+            this.barang = barang; this.sisa = sisa;
+        }
+    }
+    static class Toko {
+        private final Map<String, Integer> stok = new HashMap<>(Map.of("pensil", 10, "buku", 2));
+        void beli(String barang, int jumlah) throws StokHabis {
+            int ada = stok.getOrDefault(barang, 0);
+            if (jumlah > ada) throw new StokHabis(barang, ada);
+            stok.put(barang, ada - jumlah);
+            System.out.println("terjual " + jumlah + " " + barang);
+        }
+    }
+
+    public static void main(String[] args) {
+        Toko t = new Toko();
+        String[] barang = {"pensil", "buku", "map"};
+        int[] jumlah = {3, 5, 1};
+        for (int i = 0; i < 3; i++) {
+            try { t.beli(barang[i], jumlah[i]); }
+            catch (StokHabis e) {
+                System.out.println("gagal: " + e.getMessage());
+                if (e.sisa > 0) System.out.println("  mau " + e.sisa + " " + e.barang + " saja?");
+            }
+        }
+    }
+}`,
+      keluaran: `terjual 3 pensil
+gagal: stok buku tinggal 2
+  mau 2 buku saja?
+gagal: stok map tinggal 0`,
+      catatan: `Karena \`sisa\` berupa angka, program bisa **bertindak**, misalnya menawarkan jumlah yang tersedia. Kalau keterangannya hanya di teks pesan, kamu harus mengurai kalimat.
+
+Stok diperiksa **sebelum** dikurangi, jadi pembelian yang gagal tidak mengubah apa pun.`
+    },
+    {
+      petunjuk: 'A dan B adalah tempat kosong untuk tipe. Isinya ditentukan saat dipakai.',
+      bahasa: 'java',
+      kode: `public class Main {
+    static class Pasangan<A, B> {
+        private final A kiri; private final B kanan;
+        Pasangan(A kiri, B kanan) { this.kiri = kiri; this.kanan = kanan; }
+        A kiri() { return kiri; }
+        B kanan() { return kanan; }
+        Pasangan<B, A> tukar() { return new Pasangan<>(kanan, kiri); }
+        public String toString() { return "(" + kiri + ", " + kanan + ")"; }
+    }
+
+    public static void main(String[] args) {
+        Pasangan<String, Integer> umur = new Pasangan<>("Rina", 20);
+        Pasangan<Integer, Boolean> lulus = new Pasangan<>(85, true);
+        int tahunDepan = umur.kanan() + 1;        // tidak perlu cast
+        System.out.println(umur + " " + tahunDepan);
+        System.out.println(lulus + " ditukar menjadi " + lulus.tukar());
+    }
+}`,
+      keluaran: `(Rina, 20) 21
+(85, true) ditukar menjadi (true, 85)`,
+      catatan: `Dengan \`Object\`, kode yang sama membutuhkan \`(Integer) umur.kanan()\`, dan salah tipe baru ketahuan saat program berjalan. Dengan generic, \`String s = umur.kanan();\` langsung ditolak compiler.
+
+Yang dipakai \`Integer\`, bukan \`int\`, karena generic Java hanya menerima object.`
+    },
+    {
+      petunjuk: 'Setiap cabang menjadi satu strategi. Pemilihannya cukup dari sebuah tabel.',
+      bahasa: 'java',
+      kode: `import java.util.*;
+
+public class Main {
+    static int lama(String jenis, int kg) {
+        if (jenis.equals("hemat")) return 5000 * kg;
+        else if (jenis.equals("reguler")) return 8000 * kg;
+        else if (jenis.equals("kilat")) return 15000 * kg + 10000;
+        else if (jenis.equals("ambil")) return 0;
+        throw new IllegalArgumentException("jenis tidak dikenal: " + jenis);
+    }
+
+    interface Ongkir { int hitung(int kg); }
+    static final Map<String, Ongkir> STRATEGI = new LinkedHashMap<>();
+    static {
+        STRATEGI.put("hemat", kg -> 5000 * kg);
+        STRATEGI.put("reguler", kg -> 8000 * kg);
+        STRATEGI.put("kilat", kg -> 15000 * kg + 10000);
+        STRATEGI.put("ambil", kg -> 0);
+    }
+    static int baru(String jenis, int kg) {
+        Ongkir o = STRATEGI.get(jenis);
+        if (o == null) throw new IllegalArgumentException("jenis tidak dikenal: " + jenis);
+        return o.hitung(kg);
+    }
+
+    public static void main(String[] args) {
+        for (String j : STRATEGI.keySet())
+            System.out.println(j + ": lama " + lama(j, 3) + ", baru " + baru(j, 3));
+        try { baru("drone", 3); } catch (IllegalArgumentException e) { System.out.println(e.getMessage()); }
+    }
+}`,
+      keluaran: `hemat: lama 15000, baru 15000
+reguler: lama 24000, baru 24000
+kilat: lama 55000, baru 55000
+ambil: lama 0, baru 0
+jenis tidak dikenal: drone`,
+      catatan: `Kedua versi dijalankan berdampingan untuk membuktikan hasilnya **tidak berubah**. Begitulah cara merapikan kode dengan aman.
+
+Menambah jenis baru cukup satu baris \`put\`, dan fungsi \`baru\` tidak disentuh. Untuk empat cabang yang tidak pernah bertambah, versi \`if\` sebenarnya sudah cukup baik.`
+    },
+    {
+      petunjuk: 'FileNotFoundException adalah turunan IOException. Siapa yang diperiksa lebih dulu?',
+      bahasa: 'bash',
+      kode: `cat > S.java <<'EOF'
+import java.io.*;
+class S {
+    static void baca() throws IOException { throw new FileNotFoundException("data.txt"); }
+    public static void main(String[] a) {
+        try { baca(); }
+        catch (IOException e) { System.out.println("umum"); }
+        catch (FileNotFoundException e) { System.out.println("berkas tidak ada"); }
+    }
+}
+EOF
+echo "umum dulu:"; javac S.java 2>&1 | grep -o "error: .*"
+cat > B.java <<'EOF'
+import java.io.*;
+class B {
+    static void baca() throws IOException { throw new FileNotFoundException("data.txt"); }
+    public static void main(String[] a) {
+        try { baca(); }
+        catch (FileNotFoundException e) { System.out.println("berkas tidak ada: " + e.getMessage()); }
+        catch (IOException e) { System.out.println("umum"); }
+    }
+}
+EOF
+echo "khusus dulu:"; javac B.java && java B`,
+      keluaran: `umum dulu:
+error: exception FileNotFoundException has already been caught
+khusus dulu:
+berkas tidak ada: data.txt`,
+      catatan: `\`catch\` diperiksa dari atas, dan yang pertama cocok langsung dipakai. FileNotFoundException **adalah sebuah** IOException, jadi \`catch\` pertama sudah menangkapnya. Yang kedua tidak akan pernah tercapai.
+
+Kode yang tidak mungkin dijalankan pasti sebuah kekeliruan, jadi Java menolaknya. Tulis yang **khusus** dulu, baru yang umum.
+
+Python tidak menolak. \`except OSError\` sebelum \`except FileNotFoundError\` tetap berjalan, dan cabang keduanya diam-diam mati.`
+    },
+    {
+      petunjuk: 'Cari tempat kamu "menitipkan" kode dan kerangka kerjanya yang memanggil.',
+      jawab: `**Observer di JavaScript**: \`tombol.addEventListener('click', simpan)\`.
+
+- **Masalahnya**: tombol harus memberi tahu saat ditekan, tetapi pembuat browser tidak tahu apa yang ingin kamu lakukan.
+- **Penyelesaiannya**: tombol menyimpan **daftar pendengar**. Siapa pun boleh mendaftar. Saat ditekan, tombol memanggil semuanya satu per satu.
+- **Untungnya**: menambah pencatat statistik cukup dengan satu \`addEventListener\` lagi. Kode tombol dan kode simpan tidak disentuh.
+
+Contoh lain yang mungkin pernah kamu pakai:
+
+| Tempat | Pola | Masalah yang diselesaikan |
+|---|---|---|
+| Middleware di Laravel atau Express | Chain of Responsibility | pemeriksaan berurutan yang bisa ditambah dan dilepas |
+| \`Comparator\` di \`sort\` Java | Strategy | cara mengurutkan diganti tanpa mengubah \`sort\` |
+| Facade di Laravel | Facade | banyak langkah di balik satu panggilan yang mudah |
+| \`setState\` dan pembangunan ulang di Flutter | Observer | tampilan mengikuti perubahan data |
+
+Untuk jawabanmu sendiri, pilih yang benar-benar pernah kamu tulis, lalu jelaskan masalahnya **sebelum** menyebut nama polanya.`
+    }
   ]
 });
