@@ -9,8 +9,8 @@
    CATATAN KEJUJURAN — apa yang benar-benar diperiksa:
    Seluruh berkas gambar di folder itu disisir dengan skrip
    sendiri. Hasilnya:
-     - 'ryan gosling_secret.jpg' dan 'max caulfield icon_secret.jpg'
-       memuat TEKS BIASA yang disisipkan SETELAH penanda akhir
+     - dua berkas gambar berakhiran '_secret' (nama dan isi pesannya
+       sengaja tidak disebut) memuat TEKS BIASA yang disisipkan SETELAH penanda akhir
        JPEG (FFD9) -- masing-masing 78 dan 229 byte. Ini terbukti,
        dan dipakai sebagai contoh nyata di topik kedua.
      - Berkas '*_stego.png' MEMANG membawa pesan, tetapi bukan
@@ -621,6 +621,112 @@ Kamu mengambil **bau parfum dulu** — meski terasa paling remeh — karena ia y
     'Jelaskan perbedaan pertanyaan yang dijawab hash dan pertanyaan yang dijawab chain of custody.',
     'Urutkan enam tingkat volatilitas bukti dari yang paling cepat hilang, dan jelaskan kesalahan apa yang terjadi kalau urutan itu diabaikan.',
     'Jelaskan apa itu magic number, sebutkan lima contohnya, dan jelaskan kenapa memeriksanya lebih dipercaya daripada memeriksa ekstensi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jangan mengubah, catat semua, orangnya mampu, bisa diulang.',
+      jawab: `1. **Jangan mengubah bukti asli**
+2. **Catat semua tindakan**: siapa, kapan, apa, kenapa
+3. **Penyidiknya kompeten** dan bisa menjelaskan yang ia lakukan
+4. **Prosesnya bisa diulang** orang lain dengan hasil yang sama
+
+**Kenapa pada salinan:** hampir setiap tindakan mengubah sesuatu. Membuka berkas mengubah waktu aksesnya. Menyalakan komputer menulis ratusan berkas log. Setelah itu, tidak ada yang bisa membedakan perubahan oleh tersangka dan perubahan oleh pemeriksa.
+
+Kalau pemeriksaannya salah langkah, salinan bisa dibuat lagi. Barang aslinya hanya satu.
+
+Prinsip keempat juga bergantung pada ini: orang lain hanya bisa mengulang kalau titik awalnya masih sama.`
+    },
+    {
+      petunjuk: 'Yang harus dibuktikan bukan "ada yang mengubah", tetapi kebalikannya.',
+      jawab: `**Chain of custody** adalah catatan tanpa putus tentang siapa memegang bukti, kapan, dan apa yang dilakukan padanya, sejak disita sampai di ruang sidang.
+
+**Kenapa satu celah cukup untuk membatalkan:** misalkan laptop sitaan tidak tercatat keberadaannya antara pukul 14.00 dan 16.00. Pembela cukup bertanya: "Apa yang terjadi selama dua jam itu?"
+
+Tidak ada yang bisa menjawab. Isi laptopnya mungkin tidak berubah, tetapi **tidak bisa dibuktikan** tidak berubah.
+
+Beban pembuktiannya ada di pihak yang mengajukan bukti. Bukan pembela yang harus menunjukkan bahwa buktinya dirusak.`
+    },
+    {
+      petunjuk: 'Ubah satu huruf, lalu hitung berapa bit hash-nya yang ikut berubah.',
+      jawab: '**Efek longsor**: perubahan satu bit pada masukan mengubah sekitar **separuh** bit keluarannya, tanpa pola.',
+      bahasa: 'python',
+      kode: `import hashlib
+
+h = lambda s: int(hashlib.sha256(s.encode()).hexdigest(), 16)
+asli = "Transfer Rp 2.000.000"
+for ubah in ("Transfer Rp 3.000.000", "transfer Rp 2.000.000", "Transfer Rp 2.000.000 "):
+    print(repr(ubah), bin(h(asli) ^ h(ubah)).count("1"), "dari 256 bit berubah")`,
+      keluaran: `'Transfer Rp 3.000.000' 126 dari 256 bit berubah
+'transfer Rp 2.000.000' 128 dari 256 bit berubah
+'Transfer Rp 2.000.000 ' 136 dari 256 bit berubah`,
+      catatan: `**Kenapa diperlukan:** kalau perubahan kecil hanya mengubah sedikit bagian hash, orang bisa mengutak-atik berkasnya sedikit demi sedikit sampai hash-nya kembali sama. Perubahan kecil juga bisa terlewat saat dua hash dibandingkan dengan mata.
+
+Dengan efek longsor, mendekati hash yang dituju sama sulitnya dengan menebak dari nol.`
+    },
+    {
+      petunjuk: 'Bukan karena berkas bisa dikembalikan dari hash-nya. Apa yang bisa dibuat orang dengan sengaja?',
+      jawab: `Pada keduanya, orang bisa **dengan sengaja** membuat dua berkas berbeda yang hash-nya sama. Itu disebut **tumbukan**.
+
+- **MD5**: tumbukan praktis sejak **2004**
+- **SHA-1**: tumbukan nyata dibuktikan **2017**, dengan serangan bernama **SHAttered**. Hasilnya dua berkas PDF yang tampilannya berbeda dan SHA-1-nya sama
+
+**Akibatnya di pengadilan:** "hash-nya cocok" tidak lagi berarti "berkasnya sama". Pembela bisa mengatakan ada dua versi yang disiapkan sejak awal.
+
+Yang belum bisa dilakukan sampai sekarang adalah membuat berkas baru yang hash-nya sama dengan berkas orang lain yang **sudah ada**. Jadi MD5 masih cukup untuk memeriksa unduhan yang rusak.
+
+Untuk bukti, pakai SHA-256. Mencatat dua algoritma sekaligus lebih baik lagi.`
+    },
+    {
+      petunjuk: 'Yang satu tentang isinya. Yang lain tentang perjalanannya.',
+      jawab: `| | Hash | Chain of custody |
+|---|---|---|
+| Pertanyaannya | apakah isinya **berubah** sejak hash dihitung? | **siapa** yang memegangnya, dan apa yang dilakukan? |
+| Bentuknya | satu angka | catatan orang, waktu, dan tindakan |
+| Tidak menjawab | dari mana asalnya, siapa yang menyentuhnya | apakah ada byte yang berubah |
+
+**Kenapa keduanya dibutuhkan:** hash baru berguna sejak saat pertama dihitung. Kalau berkasnya sudah diganti **sebelum** itu, hash-nya akan cocok selamanya. Hanya catatan perjalanannya yang bisa menunjukkan apa yang terjadi sebelum hash dihitung.
+
+Sebaliknya, catatan yang rapi tidak bisa membuktikan bahwa tidak ada satu byte pun yang rusak karena disk yang menua.`
+    },
+    {
+      petunjuk: 'Mulai dari dalam prosesor, berakhir di lemari arsip.',
+      jawab: `1. register dan cache prosesor
+2. RAM
+3. keadaan jaringan: sambungan yang sedang terbuka
+4. berkas sementara dan swap
+5. disk
+6. cadangan dan arsip
+
+**Kesalahan yang terjadi:** orang mencabut kabel laptop yang masih menyala "supaya aman", lalu menyalin disknya. Tingkat 1 sampai 3 hilang selamanya.
+
+Yang paling merugikan adalah **kunci enkripsi disk**, yang hanya ada di RAM selama laptop menyala. Tanpa itu, disk yang disalin dengan sempurna hanya berisi angka acak.`
+    },
+    {
+      petunjuk: 'Buka beberapa berkas dengan penampil heksadesimal dan lihat empat byte pertamanya.',
+      jawab: '**Magic number** adalah beberapa byte pertama isi berkas yang menandai jenisnya.',
+      bahasa: 'python',
+      kode: `JENIS = [(b"\\xff\\xd8\\xff", "JPEG"), (b"\\x89PNG", "PNG"), (b"%PDF", "PDF"), (b"PK\\x03\\x04", "ZIP atau DOCX"), (b"Rar!", "RAR")]
+
+def jenis(isi):
+    return next((n for m, n in JENIS if isi.startswith(m)), "tidak dikenal")
+
+for nama, isi in (("liburan.jpg", b"PK\\x03\\x04...."), ("tugas.pdf", b"%PDF-1.7"), ("catatan.txt", b"Rar!\\x1a\\x07")):
+    print(f"{nama:<12} isinya {jenis(isi)}")`,
+      keluaran: `liburan.jpg  isinya ZIP atau DOCX
+tugas.pdf    isinya PDF
+catatan.txt  isinya RAR`,
+      catatan: `| Byte | Jenis |
+|---|---|
+| \`FF D8 FF\` | JPEG |
+| \`89 50 4E 47\` | PNG |
+| \`25 50 44 46\` | PDF |
+| \`50 4B 03 04\` | ZIP, juga DOCX dan XLSX |
+| \`52 61 72 21\` | RAR |
+
+**Kenapa lebih dipercaya:** ekstensi hanya bagian dari **nama**, dan mengubahnya sekali klik. Mengubah magic number membuat berkasnya tidak bisa dibuka lagi.
+
+Magic number juga bisa dipalsukan. Karena itu langkah berikutnya adalah mencoba membukanya dengan program yang sesuai.`
+    }
   ]
 });
 
@@ -847,7 +953,7 @@ print("--- teknik 1: menempel di ekor berkas ---")
 
 # JPEG kecil buatan: penanda awal FFD8FF ... penanda akhir FFD9
 gambar = bytes([0xFF, 0xD8, 0xFF, 0xE0]) + bytes(range(60)) + bytes([0xFF, 0xD9])
-pesan = b"Aku Adalah Ryan Gosling dan ketakutan terbesarku adalah mencari seorang pacar."
+pesan = b"Kunci cadangan ada di laci kedua sebelah kiri. Jangan beri tahu siapa-siapa ya"
 
 stego = gambar + pesan
 
@@ -940,8 +1046,8 @@ def ambil_lsb(piksel):
 
 LEBAR, TINGGI = 120, 90
 asli = buat_gambar(LEBAR, TINGGI)
-rahasia = ("Namaku adalah Ryan Gosling dan aku senang sekali menonton "
-           "film dan juga melihat meme tentang literally me.").encode("utf-8")
+rahasia = ("Pertemuan dipindah ke perpustakaan lantai dua, hari Kamis "
+           "jam empat sore. Bawa buku catatan yang bersampul biru.").encode("utf-8")
 
 kapasitas = LEBAR * TINGGI * 3 // 8
 print("  gambar        : %d x %d RGB" % (LEBAR, TINGGI))
@@ -1140,7 +1246,7 @@ print("  tercatat di tempat lain, atau berkas asli yang belum dihapus.")`
       -> tidak ada sisa, bersih
   gambar stego  jenis JPEG, akhir sah di byte 66, ukuran 144
       -> ADA SISA 78 byte (TEKS BIASA)
-      -> isinya: Aku Adalah Ryan Gosling dan ketakutan terbesar...
+      -> isinya: Kunci cadangan ada di laci kedua sebelah kiri....
 
   Ketahuan dalam sekejap. Datanya ada di sana MENTAH,
   tidak diubah sama sekali. Cukup satu perbandingan
@@ -1149,10 +1255,10 @@ print("  tercatat di tempat lain, atau berkas asli yang belum dihapus.")`
 --- teknik 2: LSB (Least Significant Bit) ---
   gambar        : 120 x 90 RGB
   kapasitas     : 120 x 90 x 3 bit / 8 = 4050 byte
-  pesan         : 106 byte (2.62% dari kapasitas)
+  pesan         : 112 byte (2.77% dari kapasitas)
 
 --- seberapa besar gambar berubah? ---
-  kanal yang berubah : 450 dari 32400 (1.39%)
+  kanal yang berubah : 471 dari 32400 (1.45%)
   perubahan TERBESAR : 1 tingkat dari 256
 
   Beberapa contoh perubahan:
@@ -1165,7 +1271,7 @@ print("  tercatat di tempat lain, atau berkas asli yang belum dihapus.")`
   Hanya bit paling KANAN yang berbeda. Nilainya bergeser
   satu tingkat dari 256 -- mata mustahil menangkapnya.
 
-  pesan dipulihkan: Namaku adalah Ryan Gosling dan aku senang sekali men...
+  pesan dipulihkan: Pertemuan dipindah ke perpustakaan lantai dua, hari ...
   utuh? True
 
 --- membongkar LSB: uji ketimpangan pasangan ---
@@ -1175,7 +1281,7 @@ print("  tercatat di tempat lain, atau berkas asli yang belum dihapus.")`
   keduanya seimbang.
 
   gambar asli    ketimpangan seluruh gambar 0.0648   bagian awal 0.7333
-  gambar stego   ketimpangan seluruh gambar 0.0650   bagian awal 0.0667
+  gambar stego   ketimpangan seluruh gambar 0.0649   bagian awal 0.2000
 
   Ketimpangan bagian awal gambar stego JAUH lebih rendah --
   itulah tanda penyisipan. Pemeriksa tidak perlu melihat
@@ -1202,9 +1308,9 @@ print("  tercatat di tempat lain, atau berkas asli yang belum dihapus.")`
 --- kenapa LSB hancur kalau disimpan sebagai JPEG ---
    pembagi  bit terakhir yang selamat        pesan pulih?
          1                  100.0%        YA
-         2                   56.4%        tidak (isinya kacau)
-         4                   54.5%        tidak (isinya kacau)
-         8                   54.2%        tidak (isinya kacau)
+         2                   58.5%        tidak (isinya kacau)
+         4                   56.6%        tidak (isinya kacau)
+         8                   56.5%        tidak (isinya kacau)
 
   Pembagi 1 berarti tidak ada pembulatan -- itulah format
   LOSSLESS seperti PNG, dan pesannya utuh.
@@ -1321,6 +1427,120 @@ Itulah **menyimpan sebagai JPEG**. Ia tidak menghapus pesanmu dengan sengaja. Ia
     'Jelaskan gagasan di balik uji ketimpangan pasangan nilai, dan kenapa penyisipan LSB membuat pasangan itu jadi setara.',
     'Jelaskan kenapa uji statistik sebaiknya dilakukan per bagian gambar, bukan atas seluruh gambar sekaligus.',
     'Jelaskan batas kemampuan pemeriksa terhadap steganografi yang dikerjakan dengan baik, dan sebutkan dari mana penemuan biasanya datang di dunia nyata.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang satu menyembunyikan isinya. Yang lain menyembunyikan bahwa ada sesuatu.',
+      jawab: `| | Kriptografi | Steganografi |
+|---|---|---|
+| Yang disembunyikan | **isi** pesan | **keberadaan** pesan |
+| Orang lain tahu ada pesan? | ya | tidak |
+| Kalau ketahuan | isinya tetap aman | isinya langsung terbaca |
+
+**Kenapa digabung:** masing-masing menutup kelemahan yang lain. Pesannya dienkripsi dulu, lalu disembunyikan. Kalau tempat persembunyiannya ditemukan, isinya masih terkunci.
+
+Ada manfaat tambahan. Hasil enkripsi terlihat seperti angka acak, sehingga lebih mirip derau alami di gambar daripada teks biasa.`
+    },
+    {
+      petunjuk: 'Wadahnya, isinya, dan gabungannya.',
+      jawab: `- **Cover**: berkas pembawa yang tampak biasa, misalnya foto pemandangan
+- **Payload**: pesan yang disembunyikan
+- **Stego object**: hasilnya, yaitu foto yang sudah berisi pesan
+
+**cover + payload = stego object**
+
+Untuk pemeriksa, temuan terbaik adalah **cover aslinya**. Dengan membandingkan keduanya, perubahannya langsung terlihat. Karena itu orang yang berhati-hati menghapus cover-nya, dan pemeriksa mencarinya di berkas yang terhapus.`
+    },
+    {
+      petunjuk: 'Di mana program penampil gambar berhenti membaca? Lalu bandingkan dengan ukuran berkasnya.',
+      jawab: `**Cara kerjanya:** JPEG punya penanda akhir, \`FF D9\`. Penampil gambar berhenti membaca di sana. Data yang ditempelkan sesudahnya tidak pernah ditampilkan, dan gambarnya tetap normal.`,
+      bahasa: 'python',
+      kode: `gambar = b"\\xff\\xd8\\xff\\xe0" + bytes(range(100)) + b"\\xff\\xd9"
+stego = gambar + b"kumpul jam tujuh"
+
+for nama, b in (("asli", gambar), ("stego", stego)):
+    akhir = b.rfind(b"\\xff\\xd9") + 2
+    print(f"{nama:<6} ukuran {len(b)}, gambar berakhir di {akhir}, sisa {len(b) - akhir} byte", b[akhir:])`,
+      keluaran: `asli   ukuran 106, gambar berakhir di 106, sisa 0 byte b''
+stego  ukuran 122, gambar berakhir di 106, sisa 16 byte b'kumpul jam tujuh'`,
+      catatan: `**Langkah tercepat:** bandingkan letak penanda akhir dengan ukuran berkas. Kalau masih ada byte sesudahnya, periksa isinya. Perintah \`strings\` sering langsung menampilkannya.
+
+Data tambahan belum tentu mencurigakan. Beberapa ponsel menempelkan video pendek di belakang fotonya.`
+    },
+    {
+      petunjuk: 'Lebar × tinggi × 3 bit, bagi 8, bagi 1.024.',
+      jawab: `1280 × 720 × 3 = 2.764.800 bit
+
+2.764.800 / 8 = 345.600 byte = **337,5 KB**
+
+Itu cukup untuk sekitar 170 halaman teks.
+
+Kapasitas penuh sebaiknya tidak dipakai. Makin penuh, makin mudah ketahuan lewat statistik. Pesan 1 persen dari kapasitas jauh lebih aman daripada 90 persen.`
+    },
+    {
+      petunjuk: 'Tahap mana dalam JPEG yang membulatkan? Bit mana yang pertama hilang oleh pembulatan?',
+      jawab: `LSB menyimpan pesan di **bit terakhir** setiap nilai, yaitu selisih satu tingkat dari 256.
+
+JPEG mengubah gambar ke koefisien DCT, lalu **membagi dan membulatkannya**. Setelah dikembalikan, setiap piksel bergeser beberapa tingkat dari aslinya. Tidak terlihat oleh mata, tetapi cukup untuk mengubah bit terakhir secara acak.`,
+      bahasa: 'python',
+      kode: `pesan = [1, 0, 1, 1, 0, 0, 1, 0]
+piksel = [(v & ~1) | b for v, b in zip([181, 90, 77, 143, 200, 61, 118, 33], pesan)]
+for bagi in (1, 2, 4):
+    hasil = [round(p / bagi) * bagi for p in piksel]
+    print(f"dibagi {bagi}: bit terakhir {[h & 1 for h in hasil]}, geseran terbesar {max(abs(a - b) for a, b in zip(piksel, hasil))}")
+print("pesan    : bit terakhir", pesan)`,
+      keluaran: `dibagi 1: bit terakhir [1, 0, 1, 1, 0, 0, 1, 0], geseran terbesar 0
+dibagi 2: bit terakhir [0, 0, 0, 0, 0, 0, 0, 0], geseran terbesar 1
+dibagi 4: bit terakhir [0, 0, 0, 0, 0, 0, 0, 0], geseran terbesar 2
+pesan    : bit terakhir [1, 0, 1, 1, 0, 0, 1, 0]`,
+      catatan: `Pergeserannya paling banyak dua tingkat, dan seluruh pesannya hilang.
+
+Keduanya bertolak dari kenyataan yang sama: mata tidak menyadari bit terakhir. LSB memanfaatkannya sebagai tempat sembunyi. JPEG memanfaatkannya sebagai hal yang boleh dibuang.`
+    },
+    {
+      petunjuk: 'Menyisipkan bit hanya bisa memindahkan nilai 6 menjadi 7 atau 7 menjadi 6. Apa jadinya jumlah keduanya?',
+      jawab: `Menimpa bit terakhir hanya bisa mengubah 6 menjadi 7, atau 7 menjadi 6. Tidak pernah menjadi 5 atau 8. Jadi 6 dan 7 adalah **satu pasangan**.
+
+Di gambar asli, tidak ada alasan jumlah piksel bernilai 6 sama dengan yang bernilai 7. Setelah disisipi pesan, bit terakhirnya ditentukan oleh **pesan**, yang jumlah 0 dan 1-nya kira-kira seimbang.`,
+      bahasa: 'python',
+      kode: `import random
+
+random.seed(5)
+piksel = [6] * 900 + [7] * 300 + [8] * 200 + [9] * 700
+stego = [(p & ~1) | random.getrandbits(1) for p in piksel]
+
+for nama, d in (("asli", piksel), ("stego", stego)):
+    j = [d.count(v) for v in (6, 7, 8, 9)]
+    print(f"{nama:<6} jumlah nilai 6,7,8,9: {j}  ketimpangan {abs(j[0] - j[1]) / (j[0] + j[1]):.2f} dan {abs(j[2] - j[3]) / (j[2] + j[3]):.2f}")`,
+      keluaran: `asli   jumlah nilai 6,7,8,9: [900, 300, 200, 700]  ketimpangan 0.50 dan 0.56
+stego  jumlah nilai 6,7,8,9: [631, 569, 468, 432]  ketimpangan 0.05 dan 0.04`,
+      catatan: 'Jumlah gabungan setiap pasangan tidak berubah. Yang berubah hanya pembagian di dalamnya, dan itulah yang diperiksa.'
+    },
+    {
+      petunjuk: 'Pesan biasanya hanya mengisi sebagian kecil gambar. Apa jadinya kalau dirata-ratakan dengan sisanya?',
+      jawab: `Pesan pendek hanya mengisi bagian awal. Kalau seluruh gambar dihitung sekaligus, bagian yang bersih jauh lebih banyak dan **menutupi** tandanya.
+
+Di contoh pada halaman ini, ketimpangan seluruh gambar hampir sama antara yang asli (0,0648) dan yang berisi pesan (0,0649). Di bagian awalnya, bedanya 0,7333 melawan 0,2000.
+
+**Pemeriksaan per bagian juga memberi tahu dua hal lain:** di mana pesannya, dan kira-kira seberapa panjang. Bagian yang setara berhenti di tempat pesannya berakhir.
+
+Pengecualiannya: kalau pesannya disebar acak ke seluruh gambar, tidak ada bagian yang menonjol. Pemeriksaan per bagian tidak lagi menolong.`
+    },
+    {
+      petunjuk: 'Apa yang tersisa kalau muatannya kecil, tersebar acak, dan terenkripsi?',
+      jawab: `**Batasnya:** pemeriksa sering hanya bisa mengatakan "ada kejanggalan statistik". Ia tidak bisa menunjukkan isinya, dan kadang tidak bisa memastikan ada pesan.
+
+Kalau muatannya sangat kecil, tandanya tenggelam di derau alami. Kalau terenkripsi, yang ditemukan hanyalah angka acak, yang tidak bisa dibedakan dari derau.
+
+**Penemuan biasanya datang dari luar gambarnya:**
+
+- program steganografi yang terpasang atau pernah diunduh
+- gambar aslinya, yang masih tersimpan atau baru dihapus
+- sandi yang ditulis di catatan
+- dua orang yang rutin bertukar foto tanpa pernah membicarakannya
+
+Laporkan apa adanya. "Tidak ditemukan tanda penyisipan" berbeda dengan "tidak ada pesan".`
+    }
   ]
 });
 
@@ -2025,6 +2245,315 @@ Dan kalau kamu benar-benar ingin ensiklopedianya hilang, kamu tidak cukup mencor
     'Tulis potongan berkas lama ke sebuah klaster, timpa dengan berkas baru yang lebih pendek, lalu tampilkan isi ruang sisanya.',
     'Timpa klaster salah satu berkas dengan nol, lalu tunjukkan bahwa carving tidak lagi menemukannya.',
     'Bandingkan cara menghapus data dengan benar untuk disk magnetik, SSD, dan disk yang terenkripsi penuh, beserta alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mana yang berubah, dan mana yang sama sekali tidak disentuh?',
+      jawab: `1. sistem berkas mencari entri berkas itu di tabel direktori
+2. entrinya **ditandai terhapus**. Nama, ukuran, dan lokasinya sering masih tertulis
+3. klasternya ditandai **boleh dipakai ulang**
+4. area datanya **tidak disentuh**
+5. nanti, saat ada berkas baru yang butuh tempat, klaster itu mungkin **ditimpa**
+
+Jarak antara langkah 4 dan 5 itulah kesempatan untuk memulihkan. Bisa beberapa detik, bisa bertahun-tahun.
+
+Karena itu, kalau berkas penting terhapus: **berhenti menulis ke disk itu**. Jangan memasang program pemulihan di disk yang sama.`
+    },
+    {
+      petunjuk: 'Tandai statusnya saja, jangan sentuh datanya. Lalu baca ulang dari lokasi yang tertulis.',
+      bahasa: 'python',
+      kode: `import hashlib
+
+K = 1024                                          # satu klaster
+sha = lambda b: hashlib.sha256(bytes(b)).hexdigest()[:12]
+isi = lambda n, a: bytes((i * a + 11) % 251 for i in range(n)).replace(b"\\xff\\xd9", b"\\xff\\x00")
+ASLI = {
+    "foto.jpg": b"\\xff\\xd8\\xff\\xe0" + isi(2600, 37) + b"\\xff\\xd9",
+    "denah.png": b"\\x89PNG\\r\\n\\x1a\\n" + isi(1900, 53) + b"\\0\\0\\0\\0IEND\\xaeB\`\\x82",
+    "laporan.pdf": b"%PDF-1.4\\n" + b"isi laporan " * 200 + b"%%EOF\\n",
+    "catatan.txt": b"beras, telur, minyak\\n" * 20,
+}
+disk, tabel, k = bytearray(32 * K), [], 2
+for nama, b in ASLI.items():
+    disk[k * K:k * K + len(b)] = b
+    tabel.append([nama, k, len(b), "aktif"])
+    k += -(-len(b) // K)
+
+for e in tabel:
+    if e[0] in ("foto.jpg", "laporan.pdf"):
+        e[3] = "terhapus"                         # hanya ini yang berubah
+print("terlihat:", [n for n, *_, s in tabel if s == "aktif"])
+for nama, k, n, status in tabel:
+    if status == "terhapus":
+        pulih = disk[k * K:k * K + n]
+        print(f"{nama:<12} klaster {k}, {n} byte, hash cocok: {sha(pulih) == sha(ASLI[nama])}")`,
+      keluaran: `terlihat: ['denah.png', 'catatan.txt']
+foto.jpg     klaster 2, 2606 byte, hash cocok: True
+laporan.pdf  klaster 7, 2415 byte, hash cocok: True`,
+      catatan: `Karena lokasi dan ukurannya masih tertulis, pemulihannya hanya membaca ulang. Hash-nya membuktikan tidak ada yang berubah.
+
+Ini pemulihan yang paling mudah, dan **nama** berkasnya ikut kembali.`
+    },
+    {
+      petunjuk: 'Kosongkan dua klaster pertama, lalu cari penanda kepala dan ekornya.',
+      bahasa: 'python',
+      kode: `import hashlib
+
+K = 1024                                          # satu klaster
+sha = lambda b: hashlib.sha256(bytes(b)).hexdigest()[:12]
+isi = lambda n, a: bytes((i * a + 11) % 251 for i in range(n)).replace(b"\\xff\\xd9", b"\\xff\\x00")
+ASLI = {
+    "foto.jpg": b"\\xff\\xd8\\xff\\xe0" + isi(2600, 37) + b"\\xff\\xd9",
+    "denah.png": b"\\x89PNG\\r\\n\\x1a\\n" + isi(1900, 53) + b"\\0\\0\\0\\0IEND\\xaeB\`\\x82",
+    "laporan.pdf": b"%PDF-1.4\\n" + b"isi laporan " * 200 + b"%%EOF\\n",
+    "catatan.txt": b"beras, telur, minyak\\n" * 20,
+}
+disk, tabel, k = bytearray(32 * K), [], 2
+for nama, b in ASLI.items():
+    disk[k * K:k * K + len(b)] = b
+    tabel.append([nama, k, len(b), "aktif"])
+    k += -(-len(b) // K)
+
+PENANDA = [("JPEG", b"\\xff\\xd8\\xff", b"\\xff\\xd9"), ("PNG", b"\\x89PNG\\r\\n\\x1a\\n", b"IEND\\xaeB\`\\x82"), ("PDF", b"%PDF-", b"%%EOF\\n")]
+
+def carve(citra, penanda=PENANDA):
+    hasil = []
+    for jenis, kepala, ekor in penanda:
+        i = citra.find(kepala)
+        while i >= 0 and (j := citra.find(ekor, i + len(kepala))) >= 0:
+            hasil.append((jenis, i, bytes(citra[i:j + len(ekor)])))
+            i = citra.find(kepala, j)
+    return hasil
+
+disk[:2 * K] = bytes(2 * K)                       # tabel direktorinya hilang
+kenal = {sha(b): n for n, b in ASLI.items()}
+for jenis, i, b in carve(disk):
+    print(f"{jenis:<5} di byte {i:>5}, {len(b)} byte, cocok dengan {kenal.get(sha(b), 'tidak ada')}")`,
+      keluaran: `JPEG  di byte  2048, 2606 byte, cocok dengan foto.jpg
+PNG   di byte  5120, 1920 byte, cocok dengan denah.png
+PDF   di byte  7168, 2415 byte, cocok dengan laporan.pdf`,
+      catatan: `Ketiganya pulih utuh, tetapi tanpa nama. Yang tersisa hanya jenis dan letaknya.
+
+Hash hanya bisa memastikan kalau ada pembandingnya. Di kasus nyata sering tidak ada, jadi buka berkasnya dan periksa isinya.`
+    },
+    {
+      petunjuk: 'Byte apa yang selalu ada di awal berkas teks? Kalau tidak ada, apa yang bisa dicari?',
+      jawab: `Berkas teks tidak punya penanda awal dan akhir. Huruf pertamanya bisa apa saja.
+
+**Cara lain:** cari **isinya**. Ada dua: mencari kata kunci, atau mencari deretan panjang karakter yang bisa dibaca.`,
+      bahasa: 'python',
+      kode: `import hashlib
+
+K = 1024                                          # satu klaster
+sha = lambda b: hashlib.sha256(bytes(b)).hexdigest()[:12]
+isi = lambda n, a: bytes((i * a + 11) % 251 for i in range(n)).replace(b"\\xff\\xd9", b"\\xff\\x00")
+ASLI = {
+    "foto.jpg": b"\\xff\\xd8\\xff\\xe0" + isi(2600, 37) + b"\\xff\\xd9",
+    "denah.png": b"\\x89PNG\\r\\n\\x1a\\n" + isi(1900, 53) + b"\\0\\0\\0\\0IEND\\xaeB\`\\x82",
+    "laporan.pdf": b"%PDF-1.4\\n" + b"isi laporan " * 200 + b"%%EOF\\n",
+    "catatan.txt": b"beras, telur, minyak\\n" * 20,
+}
+disk, tabel, k = bytearray(32 * K), [], 2
+for nama, b in ASLI.items():
+    disk[k * K:k * K + len(b)] = b
+    tabel.append([nama, k, len(b), "aktif"])
+    k += -(-len(b) // K)
+
+import re
+
+print("byte awal catatan.txt:", ASLI["catatan.txt"][:6])
+for m in re.finditer(rb"[\\x20-\\x7e\\n]{64,}", bytes(disk)):
+    b = m.group()
+    print(f"teks di byte {m.start()}, {len(b)} byte, awalnya {b[:20]}")
+print("kata 'telur' pertama di byte", disk.find(b"telur"))`,
+      keluaran: `byte awal catatan.txt: b'beras,'
+teks di byte 7168, 2415 byte, awalnya b'%PDF-1.4\\nisi laporan'
+teks di byte 10240, 420 byte, awalnya b'beras, telur, minyak'
+kata 'telur' pertama di byte 10247`,
+      catatan: `Isinya ditemukan, tetapi **batasnya** hanya perkiraan. Kalau dua berkas teks tersimpan berdampingan, hasilnya menyatu.
+
+Mencari kata kunci biasanya lebih berguna: nama orang, nomor rekening, atau alamat surel.`
+    },
+    {
+      petunjuk: 'Potong berkasnya menjadi dua, taruh data lain di antaranya, lalu ambil dari kepala sampai ekor.',
+      bahasa: 'python',
+      kode: `import hashlib
+
+K = 1024                                          # satu klaster
+sha = lambda b: hashlib.sha256(bytes(b)).hexdigest()[:12]
+isi = lambda n, a: bytes((i * a + 11) % 251 for i in range(n)).replace(b"\\xff\\xd9", b"\\xff\\x00")
+ASLI = {
+    "foto.jpg": b"\\xff\\xd8\\xff\\xe0" + isi(2600, 37) + b"\\xff\\xd9",
+    "denah.png": b"\\x89PNG\\r\\n\\x1a\\n" + isi(1900, 53) + b"\\0\\0\\0\\0IEND\\xaeB\`\\x82",
+    "laporan.pdf": b"%PDF-1.4\\n" + b"isi laporan " * 200 + b"%%EOF\\n",
+    "catatan.txt": b"beras, telur, minyak\\n" * 20,
+}
+disk, tabel, k = bytearray(32 * K), [], 2
+for nama, b in ASLI.items():
+    disk[k * K:k * K + len(b)] = b
+    tabel.append([nama, k, len(b), "aktif"])
+    k += -(-len(b) // K)
+
+PENANDA = [("JPEG", b"\\xff\\xd8\\xff", b"\\xff\\xd9"), ("PNG", b"\\x89PNG\\r\\n\\x1a\\n", b"IEND\\xaeB\`\\x82"), ("PDF", b"%PDF-", b"%%EOF\\n")]
+
+def carve(citra, penanda=PENANDA):
+    hasil = []
+    for jenis, kepala, ekor in penanda:
+        i = citra.find(kepala)
+        while i >= 0 and (j := citra.find(ekor, i + len(kepala))) >= 0:
+            hasil.append((jenis, i, bytes(citra[i:j + len(ekor)])))
+            i = citra.find(kepala, j)
+    return hasil
+
+foto = ASLI["foto.jpg"]
+d = bytearray(32 * K)
+d[4 * K:6 * K] = foto[:2 * K]
+d[6 * K:10 * K] = b"LOG " * K                     # milik berkas lain
+d[10 * K:10 * K + len(foto) - 2 * K] = foto[2 * K:]
+
+_, _, naif = carve(d)[0]
+print("asli        ", len(foto), "byte", sha(foto))
+print("carving naif", len(naif), "byte", sha(naif))
+print("selisih     ", len(naif) - len(foto), "byte, potongan LOG:", naif.count(b"LOG "))
+print("awal dan akhirnya tetap sah:", naif[:3].hex(), naif[-2:].hex())`,
+      keluaran: `asli         2606 byte 9271036bfea1
+carving naif 6702 byte 252941bc6103
+selisih      4096 byte, potongan LOG: 1024
+awal dan akhirnya tetap sah: ffd8ff ffd9`,
+      catatan: `**Yang salah:**
+
+- **ukurannya** jauh lebih besar daripada aslinya. Selisihnya persis empat klaster milik berkas lain
+- **hash-nya** berbeda
+
+Yang berbahaya: hasilnya tetap berawal dan berakhir dengan penanda JPEG yang sah. Dari luar tampak berhasil.
+
+Gambarnya bahkan bisa terbuka. Bagian atasnya benar, dan sisanya rusak.`
+    },
+    {
+      petunjuk: `ZIP berawal dengan \`PK 03 04\`. Catatan penutupnya berawal dengan \`PK 05 06\` dan panjangnya 22 byte.`,
+      bahasa: 'python',
+      kode: `import io, zipfile
+
+wadah = io.BytesIO()
+with zipfile.ZipFile(wadah, "w") as z:
+    z.writestr(zipfile.ZipInfo("surat.txt", (2026, 1, 5, 8, 0, 0)), "isi surat")
+asli = wadah.getvalue()
+
+disk = bytearray(8192)
+disk[3072:3072 + len(asli)] = asli
+
+PENANDA = [("ZIP", b"PK\\x03\\x04", b"PK\\x05\\x06", 18)]        # 18 byte lagi sesudah penanda ekor
+for jenis, kepala, ekor, tambahan in PENANDA:
+    i = disk.find(kepala)
+    j = disk.find(ekor, i) + len(ekor) + tambahan
+    hasil = bytes(disk[i:j])
+    print(jenis, "di byte", i, "-", len(hasil), "byte, sama dengan asli:", hasil == asli)
+    print("isinya:", zipfile.ZipFile(io.BytesIO(hasil)).namelist())`,
+      keluaran: `ZIP di byte 3072 - 125 byte, sama dengan asli: True
+isinya: ['surat.txt']`,
+      catatan: `Penandanya bukan di ujung persis. Catatan penutup ZIP berawal dengan \`PK 05 06\`, lalu masih ada 18 byte sesudahnya. Jadi program harus mengambil sedikit lebih banyak.
+
+DOCX, XLSX, dan APK juga ZIP di dalamnya. Dengan satu penanda ini, keempat jenis itu ikut ditemukan.
+
+Pilihan lain yang mudah: GIF, berawal \`GIF89a\` dan berakhir \`00 3B\`.`
+    },
+    {
+      petunjuk: 'Bulatkan ukurannya ke atas ke kelipatan 4.096, lalu kurangi.',
+      bahasa: 'python',
+      kode: `K = 4096
+total = 0
+for ukuran in (1, 1500, 4096, 5000, 10_000):
+    klaster = -(-ukuran // K)
+    sisa = klaster * K - ukuran
+    total += sisa
+    print(f"{ukuran:>6} byte -> {klaster} klaster, ruang sisa {sisa:>4}")
+print("jumlah ruang sisa:", total)`,
+      keluaran: `     1 byte -> 1 klaster, ruang sisa 4095
+  1500 byte -> 1 klaster, ruang sisa 2596
+  4096 byte -> 1 klaster, ruang sisa    0
+  5000 byte -> 2 klaster, ruang sisa 3192
+ 10000 byte -> 3 klaster, ruang sisa 2288
+jumlah ruang sisa: 12171`,
+      catatan: `Berkas yang ukurannya tepat kelipatan 4.096 tidak punya ruang sisa. Berkas 1 byte menyisakan hampir satu klaster penuh.
+
+Rata-ratanya sekitar **setengah klaster** per berkas. Laptop dengan 300.000 berkas menyimpan sekitar 600 MB ruang sisa, dan semuanya mungkin berisi potongan berkas lama.`
+    },
+    {
+      petunjuk: 'Isi klasternya penuh dulu, lalu timpa bagian depannya saja.',
+      bahasa: 'python',
+      kode: `K = 1024
+klaster = bytearray((b"Daftar tamu: Meja 7, Meja 12. " * 40)[:K])
+baru = b"Rapat hari Senin pukul 09.00.\\n" * 30
+klaster[:len(baru)] = baru
+
+sisa = bytes(klaster[len(baru):])
+print("berkas baru", len(baru), "byte, ruang sisa", len(sisa), "byte")
+print("yang dibaca program :", bytes(klaster[:len(baru)])[-30:])
+print("yang ada di baliknya:", sisa[:50])`,
+      keluaran: `berkas baru 900 byte, ruang sisa 124 byte
+yang dibaca program : b'Rapat hari Senin pukul 09.00.\\n'
+yang ada di baliknya: b'Daftar tamu: Meja 7, Meja 12. Daftar tamu: Meja 7,'`,
+      catatan: `Program biasa berhenti di ukuran berkas, jadi tidak pernah menampilkan sisanya. Citra disk yang diambil sektor demi sektor merekam semuanya.
+
+Karena itu pemeriksa menyalin **seluruh disk**, bukan hanya berkas-berkasnya.`
+    },
+    {
+      petunjuk: 'Cari penandanya dulu, lalu isi rentangnya dengan nol.',
+      bahasa: 'python',
+      kode: `import hashlib
+
+K = 1024                                          # satu klaster
+sha = lambda b: hashlib.sha256(bytes(b)).hexdigest()[:12]
+isi = lambda n, a: bytes((i * a + 11) % 251 for i in range(n)).replace(b"\\xff\\xd9", b"\\xff\\x00")
+ASLI = {
+    "foto.jpg": b"\\xff\\xd8\\xff\\xe0" + isi(2600, 37) + b"\\xff\\xd9",
+    "denah.png": b"\\x89PNG\\r\\n\\x1a\\n" + isi(1900, 53) + b"\\0\\0\\0\\0IEND\\xaeB\`\\x82",
+    "laporan.pdf": b"%PDF-1.4\\n" + b"isi laporan " * 200 + b"%%EOF\\n",
+    "catatan.txt": b"beras, telur, minyak\\n" * 20,
+}
+disk, tabel, k = bytearray(32 * K), [], 2
+for nama, b in ASLI.items():
+    disk[k * K:k * K + len(b)] = b
+    tabel.append([nama, k, len(b), "aktif"])
+    k += -(-len(b) // K)
+
+PENANDA = [("JPEG", b"\\xff\\xd8\\xff", b"\\xff\\xd9"), ("PNG", b"\\x89PNG\\r\\n\\x1a\\n", b"IEND\\xaeB\`\\x82"), ("PDF", b"%PDF-", b"%%EOF\\n")]
+
+def carve(citra, penanda=PENANDA):
+    hasil = []
+    for jenis, kepala, ekor in penanda:
+        i = citra.find(kepala)
+        while i >= 0 and (j := citra.find(ekor, i + len(kepala))) >= 0:
+            hasil.append((jenis, i, bytes(citra[i:j + len(ekor)])))
+            i = citra.find(kepala, j)
+    return hasil
+
+print("sebelum:", [j for j, *_ in carve(disk)])
+nama, k, n, _ = tabel[2]
+disk[k * K:k * K + n] = bytes(n)
+print("sesudah:", [j for j, *_ in carve(disk)], "-", nama, "ditimpa nol")
+print("sisa isinya:", disk.count(b"isi laporan"))`,
+      keluaran: `sebelum: ['JPEG', 'PNG', 'PDF']
+sesudah: ['JPEG', 'PNG'] - laporan.pdf ditimpa nol
+sisa isinya: 0`,
+      catatan: `Yang hilang bukan hanya penandanya. Seluruh isinya sudah diganti nol, jadi cara lain pun tidak akan menemukannya.
+
+Untuk disk modern, sekali timpa sudah cukup. Anggapan bahwa harus ditimpa tujuh kali berasal dari disk lama.
+
+Tetapi berkas itu mungkin punya salinan lain: berkas sementara, cadangan otomatis, atau swap.`
+    },
+    {
+      petunjuk: 'Pada SSD, siapa yang menentukan di mana data benar-benar ditulis?',
+      jawab: `| Media | Cara yang benar | Alasannya |
+|---|---|---|
+| **Disk magnetik** | timpa seluruhnya sekali | data ditulis di tempat yang diminta, jadi menimpa benar-benar menggantinya |
+| **SSD** | perintah hapus aman dari pembuatnya (*secure erase* atau *sanitize*) | pengendali SSD memindah-mindahkan data supaya selnya awet. Menimpa sebuah berkas sering menulis ke sel **lain**, dan yang lama masih ada |
+| **Terenkripsi penuh** | hapus **kuncinya** | tanpa kunci, seluruh isinya hanya angka acak. Selesai dalam sedetik |
+
+**Yang paling praktis:** aktifkan enkripsi penuh **sejak laptop baru dipakai**. Saat akan dijual, cukup hapus kuncinya, apa pun jenis disknya.
+
+Kalau medianya rusak dan tidak bisa diperintah lagi, hancurkan fisiknya.`
+    }
   ]
 });
 
@@ -2694,6 +3223,192 @@ Satu keanehan bukan bukti. Dua keanehan yang saling menguatkan pada barang yang 
     'Hitung peluang tujuh angka pecahan detik semuanya nol secara kebetulan, lalu sebutkan tiga asal berkas yang wajar punya waktu bulat.',
     'Susun rekonstruksi kejadian dengan selisih waktu dari kejadian pertama untuk data contoh di topik ini.',
     'Tulis satu paragraf temuan yang memisahkan fakta, tafsiran beserta dasarnya, dan keterbatasan dari garis waktu yang kamu susun.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Isi, dibaca, metadata, lahir. Lahir di mana?',
+      jawab: `| Huruf | Nama | Berubah kalau |
+|---|---|---|
+| **M** | Modified | **isinya** diubah |
+| **A** | Accessed | berkasnya **dibaca** |
+| **C** | Changed | **metadata**-nya berubah, misalnya nama atau izinnya |
+| **B** | Born | berkasnya **dibuat di volume ini** |
+
+**Kenapa "di volume ini":** menyalin berkas berarti membuat berkas **baru** di tempat tujuan, lalu mengisinya. Bagi sistem berkas tujuan, ia lahir saat itu juga. Waktu Modified dibawa dari aslinya karena isinya memang tidak diubah.
+
+Akibatnya, surat yang ditulis tahun lalu dan disalin hari ini tercatat **lahir hari ini, diubah tahun lalu**. Itu wajar.
+
+Memindahkan berkas di volume yang sama tidak mengubah waktu Born-nya, karena tidak ada berkas baru yang dibuat.`
+    },
+    {
+      petunjuk: `Di PowerShell: \`Get-Item berkas | Select-Object CreationTime, LastWriteTime\`. Jalankan pada keduanya.`,
+      jawab: `Hasilnya akan berpola seperti ini:
+
+| | Dibuat | Diubah |
+|---|---|---|
+| Asli di flashdisk | 12 Nov 2026 09.14.20 | 12 Nov 2026 09.31.06 |
+| Salinan di laptop | **29 Des 2026 10.02.47** | 12 Nov 2026 09.31.06 |
+
+Angka di tabel ini contoh. Polanya yang penting:
+
+- waktu **dibuat** pada salinan adalah saat kamu menyalinnya
+- waktu **diubah** ikut dari aslinya
+
+Jadi salinannya tampak diubah **sebelum** dibuat. Kalau flashdisknya FAT32, detik pada waktu diubah pasti genap.`
+    },
+    {
+      petunjuk: 'Simpan setiap waktu bersama zonanya. Urutkan dari teksnya dulu, lalu dari waktu UTC-nya.',
+      bahasa: 'python',
+      kode: `from datetime import datetime, timedelta, timezone
+
+UTC, WIB, WIT = timezone.utc, timezone(timedelta(hours=7)), timezone(timedelta(hours=9))
+DATA = [
+    ("log server", "02:10:05", UTC, "login akun gudang"),
+    ("berkas laptop", "09:12:30", WIB, "stok.xlsx dibaca"),
+    ("kamera pintu", "11:08:00", WIT, "seseorang masuk ruangan"),
+    ("log server", "02:15:44", UTC, "stok.xlsx diunggah"),
+    ("berkas laptop", "09:17:02", WIB, "stok.xlsx dihapus"),
+    ("kamera pintu", "11:21:00", WIT, "seseorang keluar ruangan"),
+]
+utc = lambda jam, zona: datetime.fromisoformat(f"2026-05-04 {jam}").replace(tzinfo=zona).astimezone(UTC)
+
+print("apa adanya:")
+for s, jam, _, k in sorted(DATA, key=lambda d: d[1]):
+    print(f"  {jam} {s:<14} {k}")
+print("dalam UTC:")
+for s, jam, z, k in sorted(DATA, key=lambda d: utc(d[1], d[2])):
+    print(f"  {utc(jam, z):%H:%M:%S} {s:<14} {k}")`,
+      keluaran: `apa adanya:
+  02:10:05 log server     login akun gudang
+  02:15:44 log server     stok.xlsx diunggah
+  09:12:30 berkas laptop  stok.xlsx dibaca
+  09:17:02 berkas laptop  stok.xlsx dihapus
+  11:08:00 kamera pintu   seseorang masuk ruangan
+  11:21:00 kamera pintu   seseorang keluar ruangan
+dalam UTC:
+  02:08:00 kamera pintu   seseorang masuk ruangan
+  02:10:05 log server     login akun gudang
+  02:12:30 berkas laptop  stok.xlsx dibaca
+  02:15:44 log server     stok.xlsx diunggah
+  02:17:02 berkas laptop  stok.xlsx dihapus
+  02:21:00 kamera pintu   seseorang keluar ruangan`,
+      catatan: `Yang pertama menghasilkan cerita yang kacau. Yang kedua menghasilkan cerita yang utuh: masuk ruangan, login, membaca, mengunggah, menghapus, keluar.
+
+Tidak ada satu angka pun yang diubah selain zonanya.`
+    },
+    {
+      petunjuk: 'Cari kejadian yang membutuhkan kejadian lain lebih dulu, tetapi muncul sebelumnya.',
+      jawab: `**Dari hasil soal sebelumnya:** menurut urutan apa adanya, \`stok.xlsx\` **diunggah pukul 02.15**, tujuh jam sebelum berkasnya **dibaca** pukul 09.12. Dan orangnya baru **masuk ruangan** pukul 11.08, setelah semuanya selesai.
+
+Mengunggah berkas mengharuskan program membacanya dulu. Jadi urutan itu mustahil.
+
+**Penyebabnya:** log server mencatat dalam UTC, laptop dalam WIB (UTC+7), dan kamera dalam WIT (UTC+9). Selisihnya tujuh dan sembilan jam, bukan kejadian yang sesungguhnya.
+
+Urutan yang mustahil adalah **petunjuk yang berguna**. Kalau menemukannya, periksa zona waktu dan ketepatan jamnya dulu, sebelum menuduh siapa pun.`
+    },
+    {
+      petunjuk: 'Cari di pengaturan programnya: "time zone", "UTC", atau "local time". Lalu uji dengan berkas yang waktunya kamu tahu.',
+      jawab: `**Cara memastikannya tanpa mencari pengaturannya:**
+
+1. buat berkas baru dan catat jam di dinding, misalnya 10.05 WIB
+2. buka berkas itu di alat pemeriksamu
+3. bandingkan
+
+| Yang ditampilkan | Artinya |
+|---|---|
+| 10.05 | waktu setempat |
+| 03.05 | UTC |
+| yang lain | zona lain, atau jam komputernya salah |
+
+File Explorer di Windows selalu menampilkan waktu **setempat**. Banyak alat forensik memakai **UTC**, atau zona yang dipilih saat kasusnya dibuat.
+
+Catat zonanya di laporan, di samping nama dan versi alatnya.`
+    },
+    {
+      petunjuk: 'FAT32 menyimpan waktu diubah dengan ketelitian dua detik.',
+      jawab: `Simpan berkas pada detik ganjil, misalnya 10.21.**33**, lalu lihat dengan \`(Get-Item F:\\uji.txt).LastWriteTime\`.
+
+Yang tercatat pasti detik **genap**, yaitu 10.21.32 atau 10.21.34 tergantung cara membulatkannya.`,
+      bahasa: 'python',
+      kode: `def ke_fat(jam, menit, detik):
+    return jam << 11 | menit << 5 | detik // 2        # detik hanya mendapat 5 bit
+
+def dari_fat(n):
+    return n >> 11, n >> 5 & 63, (n & 31) * 2
+
+for w in ((10, 21, 33), (10, 21, 34), (23, 59, 59)):
+    print(w, "->", format(ke_fat(*w), "016b"), "->", dari_fat(ke_fat(*w)))`,
+      keluaran: `(10, 21, 33) -> 0101001010110000 -> (10, 21, 32)
+(10, 21, 34) -> 0101001010110001 -> (10, 21, 34)
+(23, 59, 59) -> 1011111101111101 -> (23, 59, 58)`,
+      catatan: '**Sebabnya:** FAT menyimpan jam, menit, dan detik dalam 16 bit. Jam butuh 5 bit dan menit 6 bit, jadi tersisa 5 bit untuk detik. Lima bit hanya memuat 0 sampai 31, sehingga yang disimpan adalah detik dibagi dua.'
+    },
+    {
+      petunjuk: 'Siapa yang biasa menulis SI? Siapa yang biasa menulis FN?',
+      jawab: `NTFS menyimpan waktu di dua tempat:
+
+- **SI** (\`$STANDARD_INFORMATION\`) bisa diubah program biasa. Alat pengubah waktu menulis ke sini
+- **FN** (\`$FILE_NAME\`) ditulis oleh sistem berkas sendiri, saat berkas dibuat, diganti nama, atau dipindahkan
+
+Kalau **SI jauh lebih tua daripada FN**, berkasnya mengaku sudah ada sebelum sistem berkas mencatat kedatangannya. Itu tanda waktunya diubah.
+
+**Keterbatasannya:**
+
+1. ada sebab yang wajar. Program pemasang dan pembuka arsip sering menulis waktu asli ke SI
+2. orang yang paham bisa mengubah FN juga, misalnya dengan mengganti nama berkasnya setelah mengubah SI
+3. yang ditunjukkan hanya **bahwa** waktunya tidak cocok, bukan siapa pelakunya
+
+Karena itu cari tanda kedua, misalnya pecahan detik yang semuanya nol.`
+    },
+    {
+      petunjuk: 'Setiap angka punya sepuluh kemungkinan, dan ada tujuh angka.',
+      jawab: `Peluangnya (1/10)⁷ = **1 banding 10 juta** untuk satu cap waktu.
+
+Laptop biasa punya sekitar 300.000 berkas, jadi hampir tidak ada yang mengalaminya secara kebetulan. Kalau dua cap waktu pada berkas yang sama sama-sama bulat, peluangnya 1 banding 100 triliun.
+
+**Tetapi banyak asal yang wajar:**
+
+1. **diekstrak dari ZIP**: format ZIP menyimpan waktu dengan ketelitian dua detik
+2. **disalin dari flashdisk FAT32**: ketelitiannya juga dua detik
+3. **diunduh atau dipasang** oleh program yang menulis waktu dari server, yang hanya sampai detik
+
+Jadi pecahan nol bukan berarti dipalsukan. Artinya waktu itu **ditulis oleh program**, dan pertanyaan berikutnya adalah program yang mana.`
+    },
+    {
+      petunjuk: 'Kurangkan setiap waktu UTC dengan waktu kejadian pertama.',
+      bahasa: 'python',
+      kode: `from datetime import datetime
+
+DATA = [("06:41:10", "alat_pemindai.zip diunduh"), ("06:41:55", "alat_pemindai.zip muncul di disk"), ("06:52:03", "login admin"),
+        ("06:58:40", "data_pelanggan.csv dibaca"), ("07:03:12", "unggah ke luar"), ("07:05:30", "logout admin")]
+jam = lambda s: datetime.strptime(s, "%H:%M:%S")
+awal, sebelum = jam(DATA[0][0]), jam(DATA[0][0])
+for w, k in DATA:
+    d, jeda = int((jam(w) - awal).total_seconds()), int((jam(w) - sebelum).total_seconds())
+    print(f"+{d // 60:02d}:{d % 60:02d}  (jeda {jeda:>3} detik)  {k}")
+    sebelum = jam(w)`,
+      keluaran: `+00:00  (jeda   0 detik)  alat_pemindai.zip diunduh
++00:45  (jeda  45 detik)  alat_pemindai.zip muncul di disk
++10:53  (jeda 608 detik)  login admin
++17:30  (jeda 397 detik)  data_pelanggan.csv dibaca
++22:02  (jeda 272 detik)  unggah ke luar
++24:20  (jeda 138 detik)  logout admin`,
+      catatan: `Kolom jeda memberi cerita tambahan. Jeda 45 detik di awal cocok dengan lamanya mengunduh. Jeda sepuluh menit sebelum login mungkin waktu untuk menjalankan alatnya.
+
+Kata "mungkin" di kalimat terakhir itu penting. Itu tafsiran, bukan isi datanya.`
+    },
+    {
+      petunjuk: 'Tiga bagian: yang tercatat, yang kamu simpulkan beserta alasannya, dan yang tidak bisa kamu pastikan.',
+      jawab: `**Contoh:**
+
+"Berkas \`alat_pemindai.zip\` tercatat dibuat di laptop pada 14 Maret 2026 pukul 06.41.55 UTC, 45 detik setelah riwayat peramban mencatat unduhannya. Akun admin masuk pukul 06.52.03, dan \`data_pelanggan.csv\` tercatat dibaca pukul 06.58.40. **Pemeriksa berpendapat** berkas itu kemungkinan besar disalin ke luar, karena peramban mencatat unggahan ke layanan berbagi berkas empat setengah menit kemudian. **Data ini tidak menunjukkan** isi berkas yang diunggah maupun siapa yang menggunakan akun admin saat itu, dan ketelitian waktu akses bergantung pada pengaturan sistemnya."
+
+Tiga penandanya:
+
+- fakta memakai kata **tercatat**
+- tafsiran memakai **berpendapat** dan diikuti **karena**
+- keterbatasan menyebut apa yang **tidak** ditunjukkan`
+    }
   ]
 });
 
@@ -3340,6 +4055,219 @@ Bandingkan dengan laporan yang berbunyi *"bendahara lama menggelapkan dua juta"*
     'Ambil satu kalimat temuan yang mencampur fakta dan tafsiran, lalu pecah menjadi kalimat-kalimat terpisah.',
     'Susun kerangka laporan pemeriksaan lengkap dengan tujuh bagian dari daftar periksa di topik ini.',
     'Minta seorang teman mengulang satu langkah pemeriksaan hanya dari laporanmu, lalu catat bagian yang membuatnya bingung.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baca berkasnya sepotong demi sepotong supaya memori tidak penuh.',
+      bahasa: 'python',
+      kode: `import hashlib, random, shutil
+
+def sha_berkas(nama, potong=1 << 20):
+    h = hashlib.sha256()
+    with open(nama, "rb") as f:
+        while b := f.read(potong):
+            h.update(b)
+    return h.hexdigest()
+
+with open("asli.img", "wb") as f:
+    f.write(random.Random(3).randbytes(20_000_000))
+sebelum = sha_berkas("asli.img")
+shutil.copyfile("asli.img", "salinan.img")
+print("asli sebelum disalin:", sebelum[:32])
+print("salinan             :", sha_berkas("salinan.img")[:32])
+print("asli sesudah disalin:", sha_berkas("asli.img")[:32])`,
+      keluaran: `asli sebelum disalin: 4330de291de75374ff6333063bcfb12a
+salinan             : 4330de291de75374ff6333063bcfb12a
+asli sesudah disalin: 4330de291de75374ff6333063bcfb12a`,
+      catatan: `Ketiganya sama.
+
+**Kenapa aslinya dihitung dua kali:** kalau nilai pertama dan ketiga berbeda, proses menyalinnya telah mengubah barang bukti. Tanpa hitungan ketiga, kamu tidak akan pernah tahu.`
+    },
+    {
+      petunjuk: `\`isi[posisi] ^= 1\` membalik satu bit. Bandingkan hash-nya sebelum dan sesudah.`,
+      bahasa: 'python',
+      kode: `import hashlib, random
+
+asli = bytearray(random.Random(3).randbytes(1_000_000))
+rusak = bytearray(asli)
+rusak[654_321] ^= 1
+
+a, b = hashlib.sha256(asli).hexdigest(), hashlib.sha256(rusak).hexdigest()
+print("asli ", a)
+print("rusak", b)
+print("bit hash yang berbeda:", bin(int(a, 16) ^ int(b, 16)).count("1"), "dari 256")`,
+      keluaran: `asli  4f861020cda5e446ccd68a73b70048afb4f3c48fd9b1790dc6a8f7e614eb7c30
+rusak 279e295ff38b453c5f21bc3b2ee901cfca2e7043ce608d896d2217f3e3710ae6
+bit hash yang berbeda: 134 dari 256`,
+      catatan: `Satu bit dari delapan juta berubah, dan sekitar separuh hash-nya ikut berubah.
+
+Tidak ada petunjuk **di mana** letaknya. Perubahan di awal dan di akhir berkas sama-sama menghasilkan hash yang tampak acak. Yang bisa disimpulkan hanya "tidak sama".`
+    },
+    {
+      petunjuk: 'Potong menjadi blok 4.096 byte, hitung hash setiap blok, lalu bandingkan satu per satu.',
+      bahasa: 'python',
+      kode: `import hashlib, random
+
+BLOK = 4096
+asli = bytearray(random.Random(3).randbytes(1_000_000))
+rusak = bytearray(asli)
+for posisi in (654_321, 655_000, 90_000):
+    rusak[posisi] ^= 1
+
+per_blok = lambda d: [hashlib.sha256(d[i:i + BLOK]).digest() for i in range(0, len(d), BLOK)]
+beda = [i for i, (x, y) in enumerate(zip(per_blok(asli), per_blok(rusak))) if x != y]
+print("jumlah blok:", len(per_blok(asli)))
+print("blok yang berbeda:", beda)
+for i in beda:
+    print(f"  blok {i}: byte {i * BLOK:,} sampai {(i + 1) * BLOK - 1:,}")`,
+      keluaran: `jumlah blok: 245
+blok yang berbeda: [21, 159]
+  blok 21: byte 86,016 sampai 90,111
+  blok 159: byte 651,264 sampai 655,359`,
+      catatan: `Tiga byte rusak, tetapi hanya dua blok yang berbeda, karena dua di antaranya berada di blok yang sama.
+
+Temuan yang berasal dari 243 blok lainnya tetap sah. Tanpa hash per blok, semuanya dipertanyakan.`
+    },
+    {
+      petunjuk: 'Ukuran citra dibagi ukuran blok. Setiap SHA-256 memakan 32 byte.',
+      bahasa: 'python',
+      kode: `citra = 500 * 10**9
+for nama, blok in (("4 KB", 4 * 1024), ("64 MB", 64 * 1024**2)):
+    n = -(-citra // blok)
+    print(f"blok {nama:<6} {n:>12,} hash, daftarnya {n * 32 / 1e6:,.1f} MB")`,
+      keluaran: `blok 4 KB    122,070,313 hash, daftarnya 3,906.3 MB
+blok 64 MB         7,451 hash, daftarnya 0.2 MB`,
+      catatan: `| Blok | Untungnya | Ruginya |
+|---|---|---|
+| 4 KB | tahu persis sektor mana yang rusak | daftar hash-nya hampir 4 GB |
+| 64 MB | daftarnya hanya ratusan kilobyte | satu sektor rusak membuat 64 MB dipertanyakan |
+
+Alat akuisisi biasanya memilih di antara keduanya. Pilihannya bergantung pada seberapa sering medianya diperkirakan rusak.`
+    },
+    {
+      petunjuk: 'Setiap entri di-hash bersama hash entri sebelumnya.',
+      bahasa: 'python',
+      kode: `import hashlib
+
+def rantai(catatan):
+    h, hasil = "0" * 64, []
+    for c in catatan:
+        h = hashlib.sha256(f"{h}|{c}".encode()).hexdigest()
+        hasil.append(h)
+    return hasil
+
+catatan = ["08.10 Petugas A menerima ponsel, segel 0071", "08.45 Petugas A menyerahkan ke lab", "08.50 Pemeriksa B membuka segel, utuh",
+           "09.30 Pemeriksa B selesai menyalin", "10.05 Pemeriksa B menyegel ulang, segel 0072"]
+tercatat = rantai(catatan)
+diubah = catatan[:]
+diubah[2] = "08.50 Pemeriksa B membuka segel, sobek sedikit"
+for i, (a, b) in enumerate(zip(tercatat, rantai(diubah)), 1):
+    print(i, a[:12], b[:12], "cocok" if a == b else "TIDAK COCOK")`,
+      keluaran: `1 25c9614a1338 25c9614a1338 cocok
+2 dfafde3a5f29 dfafde3a5f29 cocok
+3 6ae3c30cf1e7 191be4b2699f TIDAK COCOK
+4 69bbfab8c2f1 fda1f17db707 TIDAK COCOK
+5 1ac20574a851 daff43bb7997 TIDAK COCOK`,
+      catatan: `Entri 1 dan 2 tetap cocok. Entri 3 yang diubah tidak cocok, dan **semua sesudahnya** ikut tidak cocok karena memuat hash entri 3.
+
+Entri pertama yang tidak cocok menunjukkan letak perubahannya.`
+    },
+    {
+      petunjuk: 'Setelah semuanya dihitung ulang, rantainya konsisten lagi. Apa yang tidak bisa ikut diubah?',
+      bahasa: 'python',
+      kode: `import hashlib
+
+def rantai(catatan):
+    h, hasil = "0" * 64, []
+    for c in catatan:
+        h = hashlib.sha256(f"{h}|{c}".encode()).hexdigest()
+        hasil.append(h)
+    return hasil
+
+catatan = ["terima", "serahkan", "buka segel, utuh", "salin", "segel ulang"]
+di_berita_acara = rantai(catatan)[-1]              # ditulis di kertas dan ditandatangani
+
+catatan[2] = "buka segel, sobek"
+hash_baru = rantai(catatan)                        # pelaku menghitung ulang semuanya
+print("rantai konsisten       :", rantai(catatan) == hash_baru)
+print("cocok dengan yang di luar:", hash_baru[-1] == di_berita_acara)`,
+      keluaran: `rantai konsisten       : True
+cocok dengan yang di luar: False`,
+      catatan: `**Kenapa rantai sendirian tidak cukup:** cara menghitungnya tidak rahasia. Siapa pun yang bisa mengubah catatan juga bisa menghitung ulang semua hash-nya. Hasilnya rapi tanpa cela.
+
+**Yang menutupnya:** simpan **hash terakhir** di tempat yang tidak bisa ia jangkau. Tulis di berita acara yang ditandatangani, atau kirim ke pihak lain. Satu hash itu mengunci seluruh catatan sebelumnya.`
+    },
+    {
+      petunjuk: 'Untuk setiap temuan, tulis dulu apa yang tercatat, baru artinya menurutmu.',
+      jawab: `**Temuan 1: waktu berkas diubah**
+
+- **Fakta:** \`pemindai.exe\` tercatat dibuat 1 Juni 2024 pada SI, dan 14 Maret 2026 pada FN
+- **Tafsiran:** waktu pada SI kemungkinan besar diubah sengaja. **Dasar:** SI lebih tua dari FN, dan pecahan detiknya nol semua
+- **Keterbatasan:** tidak menunjukkan siapa yang mengubah
+
+**Temuan 2: data dibaca**
+
+- **Fakta:** \`data_pelanggan.csv\` tercatat diakses pukul 06.58.40 UTC, enam setengah menit setelah akun admin masuk
+- **Tafsiran:** berkas itu dibuka selama sesi admin. **Dasar:** waktunya berada di antara masuk dan keluar
+- **Keterbatasan:** waktu akses juga bisa berubah karena pemindaian antivirus
+
+**Temuan 3: ada unggahan ke luar**
+
+- **Fakta:** riwayat peramban mencatat unggahan ke layanan berbagi berkas pukul 07.03.12 UTC
+- **Tafsiran:** yang diunggah kemungkinan berkas pelanggan. **Dasar:** jaraknya empat setengah menit setelah berkas itu dibaca
+- **Keterbatasan:** nama dan isi berkas yang diunggah tidak tercatat`
+    },
+    {
+      petunjuk: 'Garis bawahi setiap kata yang tidak bisa dilihat langsung di datanya.',
+      jawab: `**Asalnya:** "Tersangka sengaja menghapus dokumen keuangan untuk menghilangkan jejak pada malam 14 Maret."
+
+Yang tidak bisa dilihat di data: *tersangka*, *sengaja*, *untuk menghilangkan jejak*.
+
+**Dipecah menjadi:**
+
+1. **Fakta:** entri \`keuangan.xlsx\` di tabel direktori berstatus terhapus. Waktu metadata terakhirnya berubah 14 Maret 2026 pukul 21.40 WIB
+2. **Fakta:** pada saat itu akun \`budi\` sedang masuk
+3. **Fakta:** program pembersih dijalankan pukul 21.47 WIB
+4. **Tafsiran:** penghapusannya kemungkinan disengaja. **Dasar:** program pembersih dijalankan tujuh menit kemudian
+5. **Keterbatasan:** data ini tidak menunjukkan siapa yang memakai akun \`budi\`, dan tidak menunjukkan alasannya
+
+Kata "tersangka" sebaiknya tidak muncul di laporan pemeriksaan. Itu istilah penyidik.`
+    },
+    {
+      petunjuk: 'Tujuh bagiannya: barang bukti, lacak balak, akuisisi, hash, langkah, temuan, kesimpulan.',
+      jawab: `**1. Identitas barang bukti**: laptop merek X, nomor seri, nomor segel 0412, foto keadaan saat diterima
+
+**2. Lacak balak**: tabel waktu, nama, tindakan, dan nomor segel
+
+**3. Metode akuisisi**: alat dan **versinya**, penghambat tulis yang dipakai, jenis citra
+
+**4. Hash**: SHA-256 sumber sebelum, citra, dan sumber sesudah. Beserta hasil bandingannya
+
+**5. Langkah pemeriksaan**: urut, dengan perintah dan pengaturan yang dipakai, termasuk **zona waktu tampilannya**
+
+**6. Temuan**: setiap temuan berisi fakta, tafsiran beserta dasarnya, dan keterbatasan
+
+**7. Kesimpulan**: menjawab pertanyaan penyidik satu per satu, tidak lebih
+
+**Lampiran**: daftar berkas, garis waktu lengkap, istilah
+
+Tulis pertanyaan penyidiknya di halaman pertama. Dengan begitu pembaca bisa memeriksa apakah kesimpulannya memang menjawab itu.`
+    },
+    {
+      petunjuk: 'Berikan laporannya dan salinan citranya. Jangan menjawab pertanyaan apa pun selama ia bekerja.',
+      jawab: `Contoh catatan:
+
+| Langkah di laporan | Yang membuatnya berhenti | Perbaikannya |
+|---|---|---|
+| "Citra dibuka dengan alat pemeriksa" | alat yang mana, versi berapa? | sebut nama dan versinya |
+| "Berkas diurutkan menurut waktu" | waktu yang mana dari empat? | "diurutkan menurut Born" |
+| "Ditemukan pukul 13.41" | WIB atau UTC? | tulis zonanya di setiap waktu |
+| "Lakukan carving" | dengan penanda apa saja? | lampirkan daftar penandanya |
+
+**Yang biasanya ditemukan:** bagian yang membingungkan adalah bagian yang kamu anggap terlalu jelas untuk ditulis.
+
+Tahan diri untuk tidak menjelaskan secara lisan. Di ruang sidang, laporanmu akan dibaca tanpa kamu di sampingnya.`
+    }
   ]
 });
 
@@ -3626,6 +4554,107 @@ Yang kupelajari: setiap aturan deteksi sebaiknya ditulis bersama kalimat "yang t
     'Tulis aturan yang menghitung kegagalan per akun, bukan per alamat.',
     'Cari tiga program wajar di laptopmu yang melapor secara teratur.',
     'Buka satu rekaman contoh di Wireshark dan temukan nama situs yang dikunjungi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Satu percobaan per 10 menit berarti 144 sehari. Berapa jendela waktu yang cukup supaya jumlahnya menonjol?',
+      bahasa: 'python',
+      kode: `import random
+from collections import defaultdict
+from statistics import mean, pstdev
+
+r = random.Random(7)
+gagal = [(i * 600 + r.uniform(-5, 5), "198.51.100.77") for i in range(144)]        # penebak sabar, sehari
+for a in range(1, 40):                                                            # orang lupa sandi
+    t = r.uniform(0, 86_000)
+    gagal += [(t + i * r.uniform(5, 40), f"203.0.113.{a}") for i in range(r.randrange(1, 5))]
+per_ip = defaultdict(list)
+for t, ip in sorted(gagal):
+    per_ip[ip].append(t)
+
+def curiga(jendela, batas):
+    return [ip for ip, T in per_ip.items() if any(sum(x <= t < x + jendela for t in T) >= batas for x in T)]
+
+for jendela, batas in ((30, 10), (3600, 10), (3600, 5), (86_400, 20)):
+    print(f"{batas:>2} kali dalam {jendela:>5} detik:", curiga(jendela, batas) or "tidak ada")
+T = per_ip["198.51.100.77"]
+J = [b - a for a, b in zip(T, T[1:])]
+print(f"keragaman jedanya {pstdev(J) / mean(J):.3f}")`,
+      keluaran: `10 kali dalam    30 detik: tidak ada
+10 kali dalam  3600 detik: tidak ada
+ 5 kali dalam  3600 detik: ['198.51.100.77']
+20 kali dalam 86400 detik: ['198.51.100.77']
+keragaman jedanya 0.006`,
+      catatan: `**10 kali dalam satu jam** tidak lagi menangkapnya, karena ia hanya mencoba enam kali per jam.
+
+**5 kali dalam satu jam** menangkapnya, tetapi sudah sangat dekat dengan orang yang lupa sandi.
+
+**20 kali dalam sehari** menangkapnya dengan aman. Tidak ada orang biasa yang salah sandi 20 kali dalam sehari.
+
+Ada tanda kedua: jedanya sangat teratur. Manusia tidak mencoba persis setiap sepuluh menit selama 24 jam.`
+    },
+    {
+      petunjuk: 'Kelompokkan menurut nama akun. Penyerang yang berganti alamat tetap menyerang akun yang sama.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter, defaultdict
+
+r = random.Random(4)
+LOG = [(f"198.51.100.{i % 50 + 1}", "admin") for i in range(100)]                 # 50 alamat, satu akun
+LOG += [("192.0.2.8", f"karyawan{i:02d}") for i in range(60)]                      # satu alamat, 60 akun
+LOG += [(f"203.0.113.{r.randrange(1, 80)}", f"karyawan{r.randrange(60):02d}") for _ in range(50)]
+
+per_alamat = Counter(ip for ip, _ in LOG)
+per_akun = Counter(akun for _, akun in LOG)
+akun_dari = defaultdict(set)
+for ip, akun in LOG:
+    akun_dari[ip].add(akun)
+print("per alamat, >= 10 :", [k for k, n in per_alamat.items() if n >= 10])
+print("per akun, >= 10   :", [k for k, n in per_akun.items() if n >= 10])
+print("alamat yang mencoba >= 10 akun:", [ip for ip, a in akun_dari.items() if len(a) >= 10])`,
+      keluaran: `per alamat, >= 10 : ['192.0.2.8']
+per akun, >= 10   : ['admin']
+alamat yang mencoba >= 10 akun: ['192.0.2.8']`,
+      catatan: `Penyerang akun \`admin\` memakai 50 alamat, masing-masing hanya dua kali. Dihitung per alamat, ia tidak terlihat. Dihitung per akun, langsung menonjol.
+
+Serangan kedua kebalikannya: satu sandi umum dicoba ke 60 akun. Dihitung per akun, setiap akun hanya gagal satu dua kali. Yang menangkapnya adalah **banyaknya akun berbeda** dari satu alamat.
+
+Jadi hitung keduanya.
+
+**Tindakannya juga berbeda.** Jangan langsung mengunci akun \`admin\`, karena itu berarti penyerang bisa mengunci siapa pun. Perlambat percobaannya, atau minta verifikasi tambahan.`
+    },
+    {
+      petunjuk: 'Buka Resource Monitor → Network, lalu biarkan 10 menit tanpa menyentuh apa pun.',
+      jawab: `Contoh yang biasanya ditemukan:
+
+| Program | Melapor ke | Kira-kira setiap | Untuk apa |
+|---|---|---|---|
+| Penyimpanan awan | servernya sendiri | 30 detik sampai beberapa menit | mengecek berkas baru |
+| Aplikasi pesan | servernya sendiri | 1 menit | menjaga sambungan tetap terbuka |
+| Pembaruan peramban | server pembuatnya | beberapa jam | mengecek versi baru |
+
+**Kenapa ini penting:** program jahat juga melapor secara teratur. Kalau aturan pendeteksinya hanya "jeda teratur", ketiga program ini ikut tertangkap.
+
+**Cara membedakannya:** periksa nama programnya, letak berkasnya, tanda tangan digitalnya, dan alamat tujuannya. Buat daftar yang sudah dikenal, supaya yang baru langsung menonjol.`
+    },
+    {
+      petunjuk: `Saring dengan \`dns\` dulu. Lalu, untuk HTTPS, cari nama situs di pesan pertama sambungannya.`,
+      jawab: `**Tiga saringan:**
+
+| Ketik di kotak filter | Yang terlihat |
+|---|---|
+| \`dns\` | nama yang ditanyakan ke server DNS |
+| \`tls.handshake.extensions_server_name\` | nama situs HTTPS, dari pesan pembukanya |
+| \`http.request\` | alamat lengkap, hanya untuk situs tanpa HTTPS |
+
+Untuk melihatnya sebagai kolom: klik kanan pada nama servernya di panel rincian, lalu pilih **Apply as Column**.
+
+**Yang bisa dan tidak bisa dilihat:** pada HTTPS, nama situsnya terbaca, tetapi halaman mana yang dibuka dan apa yang diketik tidak.
+
+Kalau DNS-nya juga terenkripsi dan situsnya memakai Encrypted Client Hello, nama situsnya pun tersembunyi. Yang tersisa hanya alamat IP, waktu, dan jumlah datanya.
+
+Pakai rekaman contoh dari situs Wireshark, atau rekaman laptopmu sendiri. Merekam lalu lintas orang lain tanpa izin melanggar hukum.`
+    }
   ]
 });
 
@@ -3917,6 +4946,74 @@ Yang lebih buruk, percobaan masuk juga tidak dibatasi. Jadi penebak sandi bisa m
     'Tulis ringkasan lima kalimat dari garis waktu di Bagian 1 untuk seorang pimpinan.',
     'Berapa hari log harus disimpan supaya 95% kasus masih terlacak?',
     'Susun daftar kontak dan langkah pertama untuk satu server yang kamu kelola.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis dulu pertanyaannya, baru buka log aplikasimu dan coba jawab.',
+      jawab: `Contoh untuk aplikasi inventaris barang:
+
+| Pertanyaan | Bisa dijawab? | Dari mana |
+|---|---|---|
+| Siapa yang masuk kemarin pukul 22.00? | ya | tabel riwayat masuk |
+| Dari alamat mana? | **tidak** | alamatnya tidak disimpan |
+| Siapa yang mengubah stok barang ini? | ya | kolom \`diubah_oleh\` |
+| Berapa nilainya **sebelum** diubah? | **tidak** | hanya nilai terakhir yang disimpan |
+| Siapa yang mengunduh seluruh daftar pelanggan? | **tidak** | ekspor tidak dicatat |
+| Apakah log-nya pernah dihapus? | **tidak** | tersimpan di server yang sama |
+
+Empat dari enam tidak bisa dijawab. Yang paling murah diperbaiki lebih dulu: catat alamat, dan catat setiap ekspor. Keduanya beberapa baris kode.
+
+Yang terakhir paling penting: kirim log ke tempat lain. Penyerang yang menguasai server biasanya menghapus log-nya.`
+    },
+    {
+      petunjuk: 'Apa yang terjadi, sejak kapan, apa akibatnya, apa yang sudah dilakukan, apa yang dibutuhkan darinya.',
+      jawab: `"Pada 2 Maret seseorang masuk ke sistem kita tanpa izin, dan baru kita ketahui pada 16 Maret, dua minggu kemudian. Pada 9 Maret ia mengambil salinan data pelanggan. Aksesnya sudah kita putus dua setengah jam setelah diketahui, dan sistem kembali berjalan normal pada 18 Maret. Karena data pribadi ikut terambil, kita wajib memberi tahu pelanggan dan lembaga pengawas secara tertulis paling lambat 3 × 24 jam. Kami membutuhkan persetujuan Bapak/Ibu hari ini untuk isi pemberitahuannya, dan untuk anggaran penyimpanan log selama satu tahun."
+
+**Yang sengaja tidak ada:** nama kerentanan, alamat IP, dan istilah teknis. Itu untuk laporan teknisi.
+
+**Yang harus ada:** akibatnya, dan **keputusan** yang dibutuhkan dari pembacanya. Pimpinan membaca untuk memutuskan sesuatu.`
+    },
+    {
+      petunjuk: 'Urutkan semua lama tak terlihat, lalu ambil yang berada di posisi 95 persen.',
+      bahasa: 'python',
+      kode: `import random
+
+r = random.Random(3)
+diam = sorted(r.lognormvariate(3.0, 1.2) for _ in range(20_000))
+for p in (0.50, 0.90, 0.95, 0.99):
+    print(f"{p:.0%} kasus terlacak kalau log disimpan {diam[int(p * len(diam))]:.0f} hari")`,
+      keluaran: `50% kasus terlacak kalau log disimpan 20 hari
+90% kasus terlacak kalau log disimpan 94 hari
+95% kasus terlacak kalau log disimpan 145 hari
+99% kasus terlacak kalau log disimpan 337 hari`,
+      catatan: `Untuk 95 persen dibutuhkan sekitar **lima bulan**. Dari 95 ke 99 persen, lamanya naik lebih dari dua kali lipat lagi.
+
+Praktiknya: simpan 90 hari terakhir di tempat yang cepat dicari, dan sisanya sampai satu tahun di penyimpanan murah yang terkompresi.
+
+Angka ini milik model andaian di halaman ini. Untuk organisasi sungguhan, pakai laporan insidennya sendiri, dan periksa apakah ada aturan yang mewajibkan lebih lama.`
+    },
+    {
+      petunjuk: 'Bayangkan kamu sedang tidur dan orang lain yang harus menanganinya.',
+      jawab: `**Kontak** (dicetak, bukan hanya di server):
+
+| Peran | Dihubungi untuk | Cara |
+|---|---|---|
+| Pengelola server | memutus akses | telepon |
+| Penggantinya | kalau yang pertama tidak menjawab 15 menit | telepon |
+| Penyedia hosting | mengisolasi server, memulihkan cadangan | tiket dan telepon |
+| Pemilik layanan | memutuskan layanan dimatikan atau tidak | telepon |
+| Bagian hukum | kalau data pribadi terlibat | surel |
+
+**Lima langkah pertama:**
+
+1. **jangan matikan servernya**. Isi memorinya akan hilang
+2. **putuskan dari jaringan** lewat panel hosting. Sisakan satu jalur untuk pemeriksaan
+3. **catat jamnya**, dan catat setiap tindakan sejak saat ini
+4. **salin** log dan ambil snapshot, sebelum mengubah apa pun
+5. baru setelah itu ganti semua sandi dan kunci, dari komputer **lain**
+
+Simpan lembar ini di luar server yang bersangkutan. Kalau servernya mati, petunjuknya ikut hilang.`
+    }
   ]
 });
 
@@ -4175,5 +5272,71 @@ Orang yang datang lalu langsung menyapu perkemahan "supaya rapi" adalah orang ya
     'Tulis tiga jejak yang mungkin ditinggalkan program penghapus aman.',
     'Seorang karyawan diduga menyalin data ke USB. Bukti apa yang kamu cari, dan di mana?',
     'Jelaskan empat tahap ISO/IEC 27037 dengan contoh satu ponsel.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Disk terenkripsi hanya bisa dibaca selama laptopnya menyala. Jadi apa yang tidak boleh dilakukan?',
+      jawab: `1. **foto layarnya** dan letaknya, tanpa menyentuh apa pun
+2. **jaga supaya tidak terkunci atau tidur**: gerakkan tetikus secara berkala, sambungkan dayanya
+3. catat selisih jam laptop dengan jam yang benar
+4. **ambil RAM** ke penyimpanan luar. Catat alat dan waktunya. Di sinilah kunci enkripsinya
+5. catat sambungan jaringan dan proses yang sedang berjalan
+6. putuskan jaringannya
+7. **salin isi disk selagi masih terbuka**, karena setelah mati mungkin tidak bisa dibaca lagi
+8. cari kunci pemulihan yang tersimpan
+9. baru matikan, lalu buat citra disknya dengan penghambat tulis
+
+Langkah 4 dan 7 melanggar kebiasaan "jangan menyentuh apa pun". Alasannya harus ditulis: tanpa itu, buktinya hilang selamanya.`
+    },
+    {
+      petunjuk: 'Apa yang dilakukan ponsel saat tidak menemukan sinyal?',
+      jawab: `Ponsel yang kehilangan sinyal **menaikkan daya pancarnya** dan mencari menara terus-menerus. Di dalam kantong yang memblokir sinyal, pencariannya tidak pernah berhasil dan tidak pernah berhenti. Baterainya habis jauh lebih cepat.
+
+**Kalau ponselnya mati:**
+
+- layar yang tadinya terbuka menjadi terkunci
+- setelah dinyalakan, sebagian besar isinya tetap terenkripsi sampai sandinya dimasukkan **sekali**
+- isi memorinya hilang
+
+Jadi masukkan juga pengisi daya portabel ke dalam kantongnya.
+
+Mode pesawat lebih hemat, kalau bisa diaktifkan. Tetapi di beberapa ponsel, Bluetooth dan Wi-Fi bisa tetap menyala. Periksa satu per satu.`
+    },
+    {
+      petunjuk: 'Program yang menghapus jejak tetap harus diunduh, dipasang, dan dijalankan.',
+      jawab: `1. **Jejak dijalankan**: UserAssist dan berkas Prefetch mencatat nama program, berapa kali dijalankan, dan kapan terakhir
+2. **Jejak dipasang**: folder program, entri di daftar aplikasi terpasang, dan riwayat unduhan di peramban
+3. **Pola di disk**: area kosong yang isinya nol atau acak merata. Disk yang dipakai biasa penuh dengan sisa berkas lama. Sebagian program juga mengganti nama berkasnya menjadi deretan huruf acak sebelum menghapusnya
+
+**Yang bisa disimpulkan:** ada yang dihapus dengan sengaja, dan kira-kira kapan. **Yang tidak bisa:** apa isinya.
+
+Waktunya sering lebih penting daripada isinya. Program pembersih yang dijalankan satu jam setelah surat panggilan diterima bercerita banyak.`
+    },
+    {
+      petunjuk: 'Urutkan: flashdisk-nya dipasang, berkasnya dibaca, lalu disalin.',
+      jawab: `| Yang dicari | Di mana | Menunjukkan |
+|---|---|---|
+| Flashdisk pernah dipasang | registry \`USBSTOR\` | merek, nomor seri, waktu pertama dan terakhir |
+| Akun yang memasangnya | registry milik pengguna (\`MountPoints2\`) | siapa yang masuk saat itu |
+| Berkas yang dibuka | \`RecentDocs\` dan berkas pintasan \`.lnk\` | nama, termasuk yang ada di flashdisk |
+| Folder yang dilihat | ShellBags | isi flashdisk yang pernah dibuka |
+| Waktu berkas asli | tabel berkas NTFS | kapan terakhir dibaca |
+| Flashdisk-nya sendiri | kalau bisa disita | berkasnya, dengan waktu **Born** saat disalin |
+
+**Bukti terkuat** adalah gabungan: nomor seri flashdisk di registry cocok dengan flashdisk yang disita, dan waktu Born berkas di dalamnya jatuh di antara waktu pasang dan cabutnya.
+
+**Yang harus diingat:** Windows biasanya tidak mencatat "berkas ini disalin ke sana". Yang ada hanya jejak di sekelilingnya. Dan memasang flashdisk di tempat kerja bukan pelanggaran, kecuali ada aturan yang melarangnya.`
+    },
+    {
+      petunjuk: 'Kenali, ambil, salin, jaga.',
+      jawab: `Kasusnya: satu ponsel di meja, menyala dan terkunci.
+
+1. **Identifikasi**: temukan dan kenali yang mungkin berisi bukti. Bukan hanya ponselnya, tetapi juga kartu SIM, kartu memori, jam tangan yang tersambung, dan cadangan di awan. Foto semuanya di tempatnya
+2. **Pengumpulan**: ambil barangnya. Aktifkan mode pesawat atau masukkan ke kantong Faraday bersama pengisi daya. Beri label dan segel, lalu catat penyerahannya
+3. **Akuisisi**: buat salinannya di laboratorium, dengan cara yang paling lengkap yang bisa dilakukan. Hitung hash-nya, dan catat alat beserta versinya
+4. **Preservasi**: jaga supaya tidak berubah. Simpan di tempat terkunci, catat setiap orang yang memegangnya, dan periksa hash-nya setiap kali salinannya dipakai
+
+Standar ini berhenti di situ. **Analisis** dan penafsirannya dibahas di standar lain, yaitu ISO/IEC 27042.`
+    }
   ]
 });
