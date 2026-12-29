@@ -315,6 +315,107 @@ Setiap pelari menerima tongkat dari pelari sebelumnya; tidak ada yang mulai deng
     'Tambahkan pembayaran sebagian. Bagaimana status fakturnya?',
     'Gambarkan alur dokumen untuk peminjaman buku di perpustakaan.',
     'Cari satu proses di aplikasimu yang bisa dipicu dari dua tempat. Apakah akibatnya sama?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Retur adalah kebalikan dari dua dokumen: kiriman dan faktur. Jadi ada dua pasang jurnal.',
+      jawab: `Contoh: 10 kopi kembali. Harga jual 50, harga pokok 30.
+
+| Akun | Debit | Kredit | Kenapa |
+|---|---|---|---|
+| retur penjualan | 500 | | penjualannya batal |
+| piutang | | 500 | pelanggan tidak perlu membayar |
+| persediaan | 300 | | barangnya kembali ke gudang |
+| beban pokok | | 300 | biayanya batal juga |`,
+      bahasa: 'python',
+      kode: `class Buku:
+    def __init__(s): s.stok, s.saldo, s.kirim, s.kembali = 100, {}, {}, {}
+    def jurnal(s, *b):
+        assert sum(d - k for _, d, k in b) == 0
+        for a, d, k in b: s.saldo[a] = s.saldo.get(a, 0) + d - k
+    def jual(s, no, n): s.stok -= n; s.kirim[no] = n; s.jurnal(("beban pokok", 30 * n, 0), ("persediaan", 0, 30 * n)); s.jurnal(("piutang", 50 * n, 0), ("penjualan", 0, 50 * n))
+    def retur(s, no, n, layak=True):
+        if n <= 0 or s.kembali.get(no, 0) + n > s.kirim.get(no, 0): return "ditolak: melebihi yang dikirim"
+        s.kembali[no] = s.kembali.get(no, 0) + n; s.jurnal(("retur penjualan", 50 * n, 0), ("piutang", 0, 50 * n)); s.jurnal(("persediaan" if layak else "kerugian barang rusak", 30 * n, 0), ("beban pokok", 0, 30 * n)); s.stok += n * layak; return "dicatat"
+b = Buku(); b.jual("K1", 50); print("retur 10       :", b.retur("K1", 10), "| stok", b.stok); print("retur 2, rusak :", b.retur("K1", 2, False), "| stok", b.stok); print("retur 45       :", b.retur("K1", 45)); print(b.saldo, "| jumlah semua akun", sum(b.saldo.values()))`,
+      keluaran: `retur 10       : dicatat | stok 60
+retur 2, rusak : dicatat | stok 60
+retur 45       : ditolak: melebihi yang dikirim
+{'beban pokok': 1140, 'persediaan': -1200, 'piutang': 1900, 'penjualan': -2500, 'retur penjualan': 600, 'kerugian barang rusak': 60} | jumlah semua akun 0`,
+      catatan: `**Kenapa tidak langsung mengurangi "penjualan"?** Akun tersendiri membuat kamu bisa melihat berapa persen barang yang kembali. Itu tanda mutu.
+
+**Barang yang rusak tidak menambah stok.** Uangnya tetap dikembalikan, tetapi nilainya menjadi kerugian, bukan persediaan.
+
+**Retur harus menunjuk ke kiriman asalnya,** supaya tidak bisa mengembalikan lebih banyak dari yang dibeli.`
+    },
+    {
+      petunjuk: 'Jangan simpan status sebagai tulisan yang diubah-ubah. Hitung dari jumlah pembayarannya.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.executescript("""CREATE TABLE faktur(id INTEGER PRIMARY KEY, nilai INT, jatuh TEXT); CREATE TABLE bayar(kunci TEXT PRIMARY KEY, faktur INT, nilai INT CHECK(nilai > 0), tanggal TEXT);
+CREATE VIEW keadaan AS SELECT f.id, f.nilai, COALESCE(SUM(b.nilai), 0) AS dibayar, f.nilai - COALESCE(SUM(b.nilai), 0) AS sisa, f.jatuh FROM faktur f LEFT JOIN bayar b ON b.faktur = f.id GROUP BY f.id;
+INSERT INTO faktur VALUES(1, 2500, '2027-03-10');""")
+def status(hari): i, n, d, s, j = db.execute("SELECT * FROM keadaan").fetchone(); return f"dibayar {d}, sisa {s}: " + ("lunas" if s == 0 else "lebih bayar" if s < 0 else ("sebagian" if d else "belum dibayar") + (", lewat jatuh tempo" if hari > j else ""))
+def bayar(kunci, nilai, hari):
+    if nilai > db.execute("SELECT sisa FROM keadaan").fetchone()[0]: return "ditolak, melebihi sisa"
+    return "diterima" if db.execute("INSERT OR IGNORE INTO bayar VALUES(?,1,?,?)", (kunci, nilai, hari)).rowcount else "sudah pernah dicatat"
+print("03-01", status("2027-03-01")); print("bayar 1000:", bayar("trf-1", 1000, "2027-03-05"), "|", status("2027-03-05")); print("trf-1 terkirim dua kali:", bayar("trf-1", 1000, "2027-03-05")); print("03-12", status("2027-03-12")); print("bayar 2000:", bayar("trf-2", 2000, "2027-03-12")); print("bayar 1500:", bayar("trf-3", 1500, "2027-03-13"), "|", status("2027-03-13"))`,
+      keluaran: `03-01 dibayar 0, sisa 2500: belum dibayar
+bayar 1000: diterima | dibayar 1000, sisa 1500: sebagian
+trf-1 terkirim dua kali: sudah pernah dicatat
+03-12 dibayar 1000, sisa 1500: sebagian, lewat jatuh tempo
+bayar 2000: ditolak, melebihi sisa
+bayar 1500: diterima | dibayar 2500, sisa 0: lunas`,
+      catatan: `**Status dihitung, tidak disimpan.** Kalau disimpan, suatu hari ada pembayaran yang dibatalkan, dan statusnya tetap "lunas".
+
+**"Sebagian" dan "lewat jatuh tempo" adalah dua hal yang berbeda.** Faktur bisa mengalami keduanya sekaligus.
+
+**Lebih bayar tidak harus ditolak.** Di dunia nyata uangnya sudah telanjur masuk rekening. Catat sebagai uang muka pelanggan, lalu pakai untuk faktur berikutnya.`
+    },
+    {
+      petunjuk: 'Cari padanannya: apa "pesanan"-nya, apa "kiriman"-nya, dan apa yang menggantikan uang?',
+      bahasa: 'teks',
+      kode: ` pemesanan (opsional)      buku ditahan 2 hari          stok tersedia -1
+        |
+        v
+ peminjaman  P-17          buku dibawa pulang           di rak -1, dipinjam +1
+        |                  jatuh tempo 14 hari
+        +--> perpanjangan  jatuh tempo digeser          (ditolak kalau ada yang memesan)
+        |
+        v
+ pengembalian K-09         buku diperiksa               dipinjam -1, di rak +1
+        |
+        +--> tepat waktu dan utuh  ....................  selesai
+        |
+        +--> terlambat --> tagihan denda D-04 --> pembayaran --> selesai
+        |
+        +--> rusak/hilang --> penggantian        --> buku dihapus dari koleksi`,
+      catatan: `**Setiap kotak menunjuk ke kotak sebelumnya.** Dari denda D-04, kamu bisa mundur ke pengembalian K-09, lalu ke peminjaman P-17, dan menjawab "denda ini karena apa?"
+
+**Padanannya dengan penjualan:** peminjaman = kiriman, denda = faktur. Bedanya, barangnya **diharapkan kembali**, jadi "buku yang sedang di luar" perlu dipantau seperti piutang.
+
+**Yang sering terlewat:** apa yang terjadi pada pemesan berikutnya kalau buku itu ternyata hilang? Alurnya harus sampai ke sana.`
+    },
+    {
+      petunjuk: 'Cari tindakan yang punya dua tombol, atau yang bisa dipicu oleh orang **dan** oleh sistem.',
+      jawab: `**Contoh yang sangat umum: membatalkan pesanan.**
+
+| Dipicu dari | Status | Stok kembali | Poin kembali | Pelanggan dikabari |
+|---|---|---|---|---|
+| tombol di aplikasi pelanggan | dibatalkan | ya | ya | ya |
+| tombol di halaman admin | dibatalkan | ya | **tidak** | **tidak** |
+| batas waktu pembayaran habis (otomatis) | dibatalkan | **tidak** | ya | ya |
+
+Statusnya sama, akibatnya berbeda. Orang yang membaca laporan tidak akan melihat apa-apa yang aneh, sampai stoknya dihitung.
+
+**Penyebabnya hampir selalu sama:** kodenya disalin ke tiga tempat, lalu satu tempat diperbaiki dan dua lainnya lupa.
+
+**Perbaikannya:** buat **satu** fungsi \`batalkan_pesanan()\` yang mengerjakan semuanya dalam satu transaksi. Ketiga pemicu hanya memanggilnya, sambil menyebut siapa pemicunya.
+
+**Cara mengujinya:** tulis satu daftar akibat yang wajib terjadi, lalu jalankan uji yang sama untuk ketiga pintu masuknya.
+
+**Tempat lain yang patut dicurigai:** membayar (kasir dan pemberitahuan dari bank), menghapus akun (pengguna dan admin), dan menambah stok (penerimaan dan koreksi).`
+    }
   ]
 });
 
@@ -580,6 +681,101 @@ Kamu punya potongan karcis, petugas punya potongan satunya, dan di tasnya tertem
     'Tulis aturan untuk kiriman yang datang dua kali, 60 dan 40, dengan satu faktur 100.',
     'Cari pola pesanan yang dipecah dalam jendela tujuh hari berjalan, bukan minggu kalender.',
     'Untuk kepanitiaanmu, siapa yang memesan, menerima, dan membayar? Apakah orangnya berbeda?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Faktur ditahan hanya kalau selisihnya melewati batas persen **dan** batas rupiah sekaligus.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(4); L = []
+for _ in range(20000):
+    n, s, c = r.lognormvariate(13.5, 1), r.gauss(0, .006), r.random() < .03
+    L.append((n, s + (r.uniform(.01, .15) if c else 0), c))
+def nilai(nama, tahan): T = [x for x in L if tahan(x)]; bocor = sum(n * s for n, s, c in L if c and not tahan((n, s, c))); print(f"{nama:<34} ditahan {len(T):>5} ({sum(c for *_, c in T) / len(T):>4.0%} memang salah), lolos Rp{abs(bocor) / 1e6:.2f} juta")
+nilai("lebih dari 1%", lambda x: x[1] > .01); nilai("lebih dari 1% DAN Rp10.000", lambda x: x[1] > .01 and x[0] * x[1] > 10000); nilai("lebih dari 2%", lambda x: x[1] > .02); nilai("lebih dari 2% DAN Rp10.000", lambda x: x[1] > .02 and x[0] * x[1] > 10000); nilai("lebih dari 1% ATAU Rp100.000", lambda x: x[1] > .01 or x[0] * x[1] > 1e5)`,
+      keluaran: `lebih dari 1%                      ditahan  1489 ( 37% memang salah), lolos Rp0.09 juta
+lebih dari 1% DAN Rp10.000         ditahan   943 ( 53% memang salah), lolos Rp0.44 juta
+lebih dari 2%                      ditahan   535 ( 99% memang salah), lolos Rp0.51 juta
+lebih dari 2% DAN Rp10.000         ditahan   489 ( 99% memang salah), lolos Rp0.81 juta
+lebih dari 1% ATAU Rp100.000       ditahan  1495 ( 37% memang salah), lolos Rp0.09 juta`,
+      catatan: `**Yang tertahan berkurang banyak, dan yang lolos hanya bertambah sedikit.** Selisih seribu dua ribu rupiah tidak sepadan dengan sepuluh menit kerja petugas.
+
+**Tetapi batas rupiah saja berbahaya.** Pemasok yang tahu batasnya bisa menambahkan Rp9.900 di setiap faktur. Karena itu jumlahkan juga selisih yang lolos **per pemasok per bulan**.
+
+**Baris terakhir memakai ATAU:** faktur besar dengan selisih setengah persen pun bisa berarti ratusan ribu, jadi ikut diperiksa. Di sini tambahannya hanya enam faktur, dan keenamnya bernilai besar.`
+    },
+    {
+      petunjuk: 'Bandingkan faktur dengan **jumlah semua penerimaan** untuk pesanan itu, dikurangi yang sudah pernah difakturkan.',
+      bahasa: 'python',
+      kode: `PESAN = {"PO1": (100, 5000)}; TERIMA, TAGIH = [], []
+def terima(po, n): sudah = sum(m for p, m in TERIMA if p == po); lebih = sudah + n > PESAN[po][0]; TERIMA.append((po, n)); return f"diterima {sudah + n} dari {PESAN[po][0]}" + (" (LEBIH dari pesanan, beri tahu pembelian)" if lebih else "")
+def faktur(no, po, n, harga):
+    if any(x[0] == no for x in TAGIH): return "TOLAK: nomor sudah pernah masuk"
+    boleh = sum(m for p, m in TERIMA if p == po) - sum(m for _, p, m in TAGIH if p == po)
+    if n > boleh: return f"TAHAN: ditagih {n}, yang sudah diterima dan belum ditagih {boleh}"
+    if harga > PESAN[po][1] * 1.02: return "TAHAN: harga"
+    TAGIH.append((no, po, n)); return "bayar"
+print("kiriman 60      :", terima("PO1", 60)); print("faktur F1, 100  :", faktur("F1", "PO1", 100, 5000)); print("kiriman 40      :", terima("PO1", 40)); print("F1 diperiksa lagi:", faktur("F1", "PO1", 100, 5000)); print("F1 dikirim ulang:", faktur("F1", "PO1", 100, 5000)); print("F2, 10 lagi     :", faktur("F2", "PO1", 10, 5000))`,
+      keluaran: `kiriman 60      : diterima 60 dari 100
+faktur F1, 100  : TAHAN: ditagih 100, yang sudah diterima dan belum ditagih 60
+kiriman 40      : diterima 100 dari 100
+F1 diperiksa lagi: bayar
+F1 dikirim ulang: TOLAK: nomor sudah pernah masuk
+F2, 10 lagi     : TAHAN: ditagih 10, yang sudah diterima dan belum ditagih 0`,
+      catatan: `**Faktur yang datang sebelum kiriman kedua ditahan, bukan ditolak.** Begitu kiriman kedua dicatat, ia diperiksa ulang secara otomatis.
+
+**Yang dibandingkan adalah "sudah diterima dikurangi sudah ditagih".** Kalau hanya "sudah diterima", faktur kedua sebesar 100 juga akan lolos.
+
+**Kalau pemasoknya mengirim dua faktur untuk satu kiriman, atau sebaliknya,** aturan yang sama tetap bekerja, karena yang dihitung jumlahnya, bukan banyaknya dokumen.`
+    },
+    {
+      petunjuk: 'Untuk setiap pesanan, jumlahkan pesanan pemasok yang sama dalam tujuh hari sesudahnya.',
+      bahasa: 'python',
+      kode: `from datetime import date, timedelta
+BATAS = 5; P = [("A", date(2027, 3, 4), 4.8), ("A", date(2027, 3, 8), 4.7), ("B", date(2027, 3, 1), 3.0), ("B", date(2027, 3, 20), 4.0), ("C", date(2027, 3, 5), 7.5), ("D", date(2027, 3, 1), 1.0), ("D", date(2027, 3, 3), 1.2), ("A", date(2027, 3, 25), 2.0)]
+minggu = {}; [minggu.setdefault((v, t.isocalendar()[1]), []).append(n) for v, t, n in P]; print("minggu kalender:", {k: round(sum(L), 1) for k, L in minggu.items() if sum(L) > BATAS and max(L) <= BATAS} or "tidak ada")
+def berjalan(P, hari=7):
+    H = []
+    for v in sorted({p[0] for p in P}):
+        L = sorted((t, n) for w, t, n in P if w == v and n <= BATAS); i = 0; s = 0
+        for j, (t, n) in enumerate(L):
+            s += n
+            while L[i][0] <= t - timedelta(hari): s -= L[i][1]; i += 1
+            if s > BATAS and j > i: H.append((v, f"{L[i][0]:%d-%m} sampai {t:%d-%m}", j - i + 1, round(s, 1)))
+    return H
+print("tujuh hari berjalan:", berjalan(P))`,
+      keluaran: `minggu kalender: tidak ada
+tujuh hari berjalan: [('A', '04-03 sampai 08-03', 2, 9.5)]`,
+      catatan: `**Dua pesanan pemasok A lolos dari hitungan per minggu,** karena tanggal 4 dan 8 Maret jatuh di minggu kalender yang berbeda. Jendela yang berjalan menangkapnya.
+
+**Ini tanda, bukan bukti.** Mungkin memang ada dua kebutuhan yang berbeda. Tanyakan ke pemesannya dulu.
+
+**Pesanan yang memang sudah di atas batas tidak ikut dihitung,** karena sudah melewati persetujuan.
+
+**Orang yang tahu jendelanya tujuh hari akan menunggu delapan hari.** Karena itu sesekali periksa juga dengan jendela 30 hari, tanpa mengumumkannya.`
+    },
+    {
+      petunjuk: 'Tulis nama orangnya di samping setiap tugas. Kalau satu nama muncul tiga kali, kamu sudah menemukan jawabannya.',
+      jawab: `**Contoh kepanitiaan seminar:**
+
+| Tugas | Orang | Masalah |
+|---|---|---|
+| memilih pemasok konsumsi | ketua konsumsi | |
+| memesan | ketua konsumsi | |
+| menerima dan menghitung kotaknya | ketua konsumsi | sama dengan pemesan |
+| membayar | bendahara | berbeda, bagus |
+| mencatat | bendahara | sama dengan yang membayar |
+
+**Akibatnya:** kalau yang datang 90 kotak padahal ditagih 100, hanya satu orang yang tahu.
+
+**Perbaikan yang tidak menambah orang:**
+
+- Yang **menghitung** kotak adalah seksi lain, misalnya penerima tamu, dan ia memotret jumlahnya
+- Bendahara membayar hanya kalau ada foto itu
+- Catatan kas dibaca bersama di rapat, bukan hanya dilaporkan jumlah akhirnya
+
+**Ini bukan soal tidak percaya.** Pemisahan tugas juga **melindungi** orang yang jujur: kalau uangnya ternyata kurang, ia bisa menunjukkan bahwa bukan dirinya yang memegang semuanya.`
+    }
   ]
 });
 
@@ -864,6 +1060,107 @@ Resep ditulis dari awal ke akhir, tetapi rencana belanja dibaca dari akhir ke aw
     'Ubah ukuran pesan rangka menjadi 1. Berapa stok sisanya, dan berapa kali memesan?',
     'Tambahkan pesanan 100 papan yang sudah di jalan dan tiba di minggu 4.',
     'Susun BOM dan waktu tunggu untuk satu acara kampus. Apa yang harus dipesan paling dulu?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kursi butuh rangka dan baut. Rangka sendiri juga butuh besi dan baut. Telusuri sampai habis.',
+      jawab: `- **Besi:** 10 kursi → 10 rangka → 10 × 3 = **30**
+- **Baut langsung di kursi:** 10 × 6 = 60
+- **Baut di dalam rangka:** 10 × 4 = 40
+- **Baut seluruhnya:** 60 + 40 = **100**`,
+      bahasa: 'python',
+      kode: `BOM = {"meja": [("rangka", 1), ("papan", 2), ("baut", 8)], "kursi": [("rangka", 1), ("papan", 1), ("baut", 6)], "rangka": [("besi", 3), ("baut", 4)]}
+def urai(b, n, dalam=0, jejak=()):
+    print("   " * dalam + f"{b} {n}"); H = {b: n}
+    for k, j in BOM.get(b, ()):
+        for x, v in urai(k, n * j, dalam + 1).items(): H[x] = H.get(x, 0) + v
+    return H
+print("jumlah:", urai("kursi", 10))`,
+      keluaran: `kursi 10
+   rangka 10
+      besi 30
+      baut 40
+   papan 10
+   baut 60
+jumlah: {'kursi': 10, 'rangka': 10, 'besi': 30, 'baut': 100, 'papan': 10}`,
+      catatan: `**Kesalahan yang paling sering: menjawab 60 baut.** Baut muncul di dua tingkat, dan yang di dalam rangka mudah terlewat.
+
+**Ini kebutuhan kotor.** Stok rangka yang sudah jadi akan mengurangi besi dan sebagian bautnya. Pengurangan itu harus dilakukan **di setiap tingkat**, bukan di akhir.`
+    },
+    {
+      petunjuk: 'Ukuran pesan 1 berarti memesan tepat sebanyak yang kurang. Bandingkan sisa stok dan banyaknya pemesanan.',
+      bahasa: 'python',
+      kode: `from math import ceil
+BUTUH = {5: 40, 6: 90, 7: 80}; STOK = 30                             # kebutuhan rangka dari meja dan kursi di halaman ini
+def coba(lot):
+    stok, pesan, sisa = STOK, {}, []
+    for t in range(1, 10):
+        stok -= BUTUH.get(t, 0)
+        if stok < 0: n = ceil(-stok / lot) * lot; stok += n; pesan[t - 1] = n
+        sisa.append(stok)
+    return pesan, stok, sum(sisa) / 9
+print("lot   dipesan (minggu: jumlah)            sisa akhir   rata-rata stok"); [print(f"{lot:>3}   {str(p):<36} {s:>9} {r:>13.1f}") for lot in (1, 25, 100, 200) for p, s, r in [coba(lot)]]`,
+      keluaran: `lot   dipesan (minggu: jumlah)            sisa akhir   rata-rata stok
+  1   {4: 10, 5: 90, 6: 80}                        0          13.3
+ 25   {4: 25, 5: 75, 6: 100}                      20          21.7
+100   {4: 100, 6: 100}                            20          30.0
+200   {4: 200}                                    20          52.2`,
+      catatan: `**Dengan ukuran 1, stok sisanya nol,** dan tetap memesan tiga kali karena ada tiga minggu yang membutuhkannya.
+
+**Ukuran 25 juga tiga kali memesan,** jadi di sini lot-nya hanya menambah sisa tanpa mengurangi pemesanan. Lot baru menguntungkan kalau cukup besar untuk **melewatkan** satu minggu, seperti 100 dan 200.
+
+**Akibat ke bawah:** pesanan rangka yang pas membuat kebutuhan besi juga pas, sehingga goyangan dari pembulatan hilang.
+
+**Kenapa tidak selalu 1?** Pemasok sering menjual per ikat, dan setiap pemesanan punya ongkos kirim.`
+    },
+    {
+      petunjuk: 'Barang yang sudah di jalan ditambahkan ke stok pada minggu kedatangannya, sebelum menghitung yang kurang.',
+      bahasa: 'python',
+      kode: `from math import ceil
+def mrp(butuh, stok, tunggu, lot, datang={}):
+    pesan, baris = {}, []
+    for t in range(1, 10):
+        stok += datang.get(t, 0) - butuh.get(t, 0)
+        if stok < 0: n = ceil(-stok / lot) * lot; stok += n; pesan[t - tunggu] = n
+        baris.append(stok)
+    return pesan, baris
+B = {5: 80, 6: 90, 7: 160}                                            # papan: 40 meja x 2, 90 kursi x 1, 80 meja x 2
+for nama, d in (("tanpa kiriman di jalan", {}), ("100 papan tiba minggu 4", {4: 100}), ("100 papan tiba minggu 6", {6: 100})): p, s = mrp(B, 50, 2, 100, d); print(f"{nama:<24} pesan {p} | stok per minggu {s}")`,
+      keluaran: `tanpa kiriman di jalan   pesan {3: 100, 4: 100, 5: 100} | stok per minggu [50, 50, 50, 50, 70, 80, 20, 20, 20]
+100 papan tiba minggu 4  pesan {4: 100, 5: 100} | stok per minggu [50, 50, 50, 150, 70, 80, 20, 20, 20]
+100 papan tiba minggu 6  pesan {3: 100, 5: 100} | stok per minggu [50, 50, 50, 50, 70, 80, 20, 20, 20]`,
+      catatan: `**Satu pemesanan hilang,** yaitu yang paling awal. Minggu 5 dan sebagian minggu 6 sudah tertutup oleh 100 papan itu.
+
+**Kalau lupa memasukkannya,** kamu memesan 100 papan lagi untuk kebutuhan yang sama. Ini kesalahan yang sangat biasa, karena barang di jalan tidak terlihat di gudang.
+
+**Baris ketiga:** kiriman yang tiba minggu 6 datang terlambat untuk minggu 5. MRP yang baik akan menyarankan "minta pemasok memajukannya", bukan memesan yang baru.`
+    },
+    {
+      petunjuk: 'Tulis apa saja yang dibutuhkan, berapa hari menyiapkannya, dan apa yang harus selesai sebelum itu. Lalu hitung mundur dari hari acara.',
+      bahasa: 'python',
+      kode: `from datetime import date, timedelta
+ACARA = date(2027, 4, 17); BOM = {"acara": (0, ["ruang", "pemateri", "konsumsi", "peserta"]), "ruang": (14, ["surat izin"]), "surat izin": (7, ["proposal"]), "pemateri": (21, ["proposal"]), "konsumsi": (3, ["jumlah peserta"]), "jumlah peserta": (2, ["peserta"]), "peserta": (14, ["poster"]), "poster": (5, ["pemateri", "ruang"]), "proposal": (4, [])}
+akhir = {}
+def mundur(b, t):                                                     # t = kapan harus sudah selesai
+    if b in akhir and akhir[b] <= t: return
+    akhir[b] = t; [mundur(k, t - timedelta(BOM[b][0])) for k in BOM[b][1]]
+mundur("acara", ACARA)
+for b, t in sorted(akhir.items(), key=lambda x: x[1] - timedelta(BOM[x[0]][0])): print(f"mulai {t - timedelta(BOM[b][0]):%d-%m}  selesai {t:%d-%m}  {b}")`,
+      keluaran: `mulai 27-02  selesai 03-03  proposal
+mulai 03-03  selesai 10-03  surat izin
+mulai 03-03  selesai 24-03  pemateri
+mulai 10-03  selesai 24-03  ruang
+mulai 24-03  selesai 29-03  poster
+mulai 29-03  selesai 12-04  peserta
+mulai 12-04  selesai 14-04  jumlah peserta
+mulai 14-04  selesai 17-04  konsumsi
+mulai 17-04  selesai 17-04  acara`,
+      catatan: `**Yang paling dulu adalah proposal,** tujuh minggu sebelum acara. Bukan karena lama dikerjakan, tetapi karena semuanya menunggunya.
+
+**Pemateri lebih mendesak daripada konsumsi,** walaupun konsumsi lebih sering dibicarakan di rapat. Poster butuh nama pemateri, dan pendaftaran butuh poster.
+
+**Bedanya dengan pabrik:** di acara, sebagian besar "komponen" adalah **jawaban orang**. Waktu tunggunya tidak pasti, jadi beri cadangan dan siapkan pemateri kedua.`
+    }
   ]
 });
 
@@ -1146,6 +1443,106 @@ Rombongan tiba secepat orang paling lambat, tidak lebih. Pemimpin yang menyuruh 
     'Tambahkan 10 jam lembur di mesin potong. Mesin mana yang sekarang membatasi?',
     'Tambahkan waktu ganti 1 jam setiap kali jenis pekerjaan berubah. Apakah urutan terbaiknya sama?',
     'Siapa atau apa leher botol di kelompok tugasmu semester ini?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pisahkan dulu: yang mesin pertamanya lebih singkat (atau sama) ke depan, sisanya ke belakang.',
+      jawab: `Pekerjaan P(3, 6), Q(5, 2), R(1, 2).
+
+1. **Depan** (pertama ≤ kedua): P (3 ≤ 6) dan R (1 ≤ 2). Urutkan dari mesin pertama yang tersingkat: R, P
+2. **Belakang** (pertama > kedua): Q (5 > 2)
+3. Urutannya: **R, P, Q**
+
+| | Mesin 1 | Mesin 2 |
+|---|---|---|
+| R | 0–1 | 1–3 |
+| P | 1–4 | 4–10 |
+| Q | 4–9 | 10–12 |
+
+Semua selesai pada jam **12**.`,
+      bahasa: 'python',
+      kode: `from itertools import permutations
+K = {"P": (3, 6), "Q": (5, 2), "R": (1, 2)}
+def jalan(u):
+    a = b = 0
+    for k in u: a += K[k][0]; b = max(a, b) + K[k][1]
+    return b
+for u in sorted(permutations(K), key=jalan): print("".join(u), jalan(u))`,
+      keluaran: `RPQ 12
+PQR 13
+PRQ 13
+QRP 15
+RQP 15
+QPR 16`,
+      catatan: `**Tidak bisa lebih cepat dari 12.** Mesin kedua butuh 6 + 2 + 2 = 10 jam, dan ia tidak bisa mulai sebelum jam 1. Batas bawahnya 11, dan sisa satu jamnya terjadi karena mesin kedua menunggu P.
+
+**Urutan terburuk memboroskan beberapa jam** dengan mesin, orang, dan pekerjaan yang persis sama.`
+    },
+    {
+      petunjuk: 'Hitung ulang beban dibagi kapasitas untuk setiap mesin setelah potong menjadi 50 jam.',
+      bahasa: 'python',
+      kode: `RUTE = {"kemeja": {"potong": .2, "jahit": .5, "setrika": .1}, "celana": {"potong": .3, "jahit": .4, "setrika": .1}}; LABA = {"kemeja": 60, "celana": 70}; PESAN = {"kemeja": 100, "celana": 90}
+def lihat(nama, KAP):
+    b = {m: sum(PESAN[p] * RUTE[p][m] for p in PESAN) / KAP[m] for m in KAP}; best = max((60 * k + 70 * c, k, c) for k in range(121) for c in range(121) if all(k * RUTE["kemeja"][m] + c * RUTE["celana"][m] <= KAP[m] + 1e-9 for m in KAP))
+    print(f"{nama:<22}", {m: f"{v:.0%}" for m, v in b.items()}, "| tersempit:", max(b, key=b.get), "| laba terbaik", best[0], f"(kemeja {best[1]}, celana {best[2]})"); return best[0]
+a = lihat("sekarang", {"potong": 40, "jahit": 80, "setrika": 40}); b = lihat("lembur potong +10", {"potong": 50, "jahit": 80, "setrika": 40}); lihat("potong +10, jahit +10", {"potong": 50, "jahit": 90, "setrika": 40}); lihat("potong +20", {"potong": 60, "jahit": 80, "setrika": 40}); print(f"nilai lembur 10 jam: {b - a}, atau {(b - a) / 10:.0f} per jam")`,
+      keluaran: `sekarang               {'potong': '118%', 'jahit': '108%', 'setrika': '48%'} | tersempit: potong | laba terbaik 10840 (kemeja 113, celana 58)
+lembur potong +10      {'potong': '94%', 'jahit': '108%', 'setrika': '48%'} | tersempit: jahit | laba terbaik 12240 (kemeja 64, celana 120)
+potong +10, jahit +10  {'potong': '94%', 'jahit': '96%', 'setrika': '48%'} | tersempit: jahit | laba terbaik 13000 (kemeja 100, celana 100)
+potong +20             {'potong': '78%', 'jahit': '108%', 'setrika': '48%'} | tersempit: jahit | laba terbaik 12240 (kemeja 64, celana 120)
+nilai lembur 10 jam: 1400, atau 140 per jam`,
+      catatan: `**Sekarang jahit yang membatasi.** Itulah yang dimaksud "pembatasnya pindah" di langkah kelima teori kendala.
+
+**Bandingkan nilai lemburnya dengan biayanya.** Kalau satu jam lembur lebih murah dari angka di baris terakhir, lakukan. Kalau tidak, jangan.
+
+**Lembur 20 jam di potong tidak menambah apa-apa lagi,** karena jahit sudah penuh. Uang yang dihabiskan di mesin yang bukan pembatas hilang begitu saja.`
+    },
+    {
+      petunjuk: 'Beri setiap pekerjaan sebuah jenis, misalnya warna. Lalu coba semua 720 urutan dengan waktu gantinya.',
+      bahasa: 'python',
+      kode: `from itertools import permutations
+K = {"A": (4, 5, "putih"), "B": (1, 6, "hitam"), "C": (9, 3, "putih"), "D": (6, 7, "hitam"), "E": (3, 2, "putih"), "F": (5, 1, "hitam")}
+def jalan(u, ganti):
+    a = b = 0; w = None
+    for k in u: a += K[k][0] + (ganti if w and w != K[k][2] else 0); b = max(a, b) + K[k][1]; w = K[k][2]
+    return b
+pindah = lambda u: sum(K[p][2] != K[q][2] for p, q in zip(u, u[1:]))
+for g in (0, 1, 3): u = min(permutations(K), key=lambda u: (jalan(u, g), pindah(u))); j = "BADCEF"; print(f"waktu ganti {g} jam: Johnson {j} selesai jam {jalan(j, g)} ({pindah(j)} kali ganti) | terbaik {''.join(u)} jam {jalan(u, g)} ({pindah(u)} kali ganti)")`,
+      keluaran: `waktu ganti 0 jam: Johnson BADCEF selesai jam 29 (4 kali ganti) | terbaik BDACEF jam 29 (2 kali ganti)
+waktu ganti 1 jam: Johnson BADCEF selesai jam 33 (4 kali ganti) | terbaik BDFACE jam 31 (1 kali ganti)
+waktu ganti 3 jam: Johnson BADCEF selesai jam 41 (4 kali ganti) | terbaik BDFACE jam 33 (1 kali ganti)`,
+      catatan: `**Tidak lagi sama.** Aturan Johnson tidak tahu apa-apa tentang waktu ganti, jadi ia dengan senang hati berpindah warna bolak-balik.
+
+**Semakin mahal gantinya, semakin urutan terbaiknya mengelompokkan yang sewarna,** walaupun itu membuat mesin kedua sesekali menunggu.
+
+**Kabar buruknya:** dengan waktu ganti, tidak ada aturan sederhana yang pasti terbaik. Untuk enam pekerjaan, semua 720 urutan bisa dicoba. Untuk dua puluh, pakai pendekatan.
+
+**Pilihan yang sering lebih baik:** perpendek waktu gantinya. Kalau dari 1 jam menjadi 5 menit, masalahnya hampir hilang.`
+    },
+    {
+      petunjuk: 'Cari tempat pekerjaan **menumpuk menunggu**, bukan orang yang paling sibuk.',
+      jawab: `**Contoh:** kelompok empat orang. Tiga orang menulis bab masing-masing, satu orang yang bisa memakai aplikasi desainnya menyatukan semuanya.
+
+| Tanda | Yang terlihat |
+|---|---|
+| Menumpuk di mana? | tiga bab sudah selesai hari Rabu, menunggu digabung |
+| Siapa menganggur setelahnya? | tiga penulis, sampai hari Minggu |
+| Kapan paniknya? | selalu di malam terakhir |
+
+**Leher botolnya adalah penggabungan,** bukan penulisan.
+
+**Memakai lima langkah teori kendala:**
+
+1. **Temukan:** penggabungan
+2. **Manfaatkan sepenuhnya:** jangan beri orang itu tugas menulis juga
+3. **Sesuaikan yang lain:** semua penulis memakai templat yang sama, supaya menggabungnya cepat
+4. **Tambah kapasitasnya:** ajari satu orang lagi
+5. **Ulangi:** sekarang mungkin yang lambat adalah memeriksa isinya
+
+**Bab yang selesai lebih cepat tidak menolong** selama penggabungannya tetap satu orang. Itulah kenapa "ayo kita semua bekerja lebih keras" sering tidak mengubah apa pun.
+
+**Jangan jadikan ini cara menyalahkan orang.** Leher botol adalah **tempat**, dan biasanya diisi oleh orang yang paling bisa diandalkan.`
+    }
   ]
 });
 
@@ -1419,6 +1816,96 @@ Satu memegang kunci, satu menghafal kombinasinya. Masing-masing bebas datang kap
     'Tambahkan aturan "tidak boleh menyetujui buatan sendiri". Apakah bima masih melanggar?',
     'Buat matriks bentrok untuk bendahara dan panitia acara.',
     'Periksa aplikasimu: tindakan apa yang bisa menghapus jejak uang?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang memegang barang tidak boleh sendirian mengubah catatannya. Jadi "ubah stok" harus pindah ke orang lain.',
+      bahasa: 'python',
+      kode: `from itertools import combinations
+BENTROK = {frozenset({"buat pemasok", "bayar"}): "pemasok fiktif", frozenset({"buat pesanan", "setujui pesanan"}): "menyetujui diri sendiri", frozenset({"terima barang", "bayar"}): "membayar barang yang tak datang", frozenset({"terima barang", "ubah stok"}): "menutupi barang hilang", frozenset({"ubah rekening", "bayar"}): "membelokkan pembayaran"}
+PERAN = {"pembelian": {"buat pemasok", "buat pesanan"}, "penerima barang": {"terima barang", "usul koreksi stok"}, "pengendali stok": {"ubah stok", "hitung ulang"}, "keuangan": {"catat faktur", "bayar"}, "penyelia": {"setujui pesanan"}}
+print("peran yang bermasalah sendirian:", [p for p, h in PERAN.items() if any(b <= h for b in BENTROK)] or "tidak ada")
+for a, b in combinations(PERAN, 2): s = [v for k, v in BENTROK.items() if k <= PERAN[a] | PERAN[b]]; s and print(f"jangan digabung: {a} + {b} ({', '.join(s)})")`,
+      keluaran: `peran yang bermasalah sendirian: tidak ada
+jangan digabung: pembelian + keuangan (pemasok fiktif)
+jangan digabung: pembelian + penyelia (menyetujui diri sendiri)
+jangan digabung: penerima barang + pengendali stok (menutupi barang hilang)
+jangan digabung: penerima barang + keuangan (membayar barang yang tak datang)`,
+      catatan: `**Yang mengubah stok adalah pengendali stok,** yang tidak memegang barangnya. Petugas gudang hanya bisa **mengusulkan**: "rak A3 kurang dua, sudah kucari".
+
+**Alurnya:** usulan dari gudang → pengendali menghitung ulang sendiri → baru stoknya diubah, lengkap dengan alasan.
+
+**Stok yang berubah karena penerimaan dan penjualan tidak perlu diubah tangan sama sekali.** Itu terjadi otomatis dari dokumennya. Yang dimaksud "ubah stok" di sini hanya koreksi.
+
+**Kalau orangnya hanya satu,** biarkan ia mengoreksi, tetapi setiap koreksi dikirim ke pemilik pada hari yang sama.`
+    },
+    {
+      petunjuk: 'Sekarang pemeriksaannya per dokumen, bukan per peran. Jalankan lagi catatan kejadian di halaman ini.',
+      bahasa: 'python',
+      kode: `LOG = [("ani", "buat pesanan", "P1", "11:00"), ("bima", "setujui pesanan", "P1", "11:20"), ("bima", "buat pesanan", "P2", "13:00"), ("bima", "setujui pesanan", "P2", "13:01"), ("ani", "setujui pesanan", "P2", "13:05"), ("bima", "ubah pesanan", "P3", "14:00"), ("ani", "buat pesanan", "P3", "13:50"), ("bima", "setujui pesanan", "P3", "14:10")]
+HAK = {"ani": {"buat pesanan"}, "bima": {"buat pesanan", "ubah pesanan", "setujui pesanan"}}; menyentuh = {}
+for siapa, apa, dok, jam in sorted(LOG, key=lambda x: x[3]):
+    if apa not in HAK[siapa]: h = "ditolak: tidak punya hak"
+    elif apa == "setujui pesanan" and siapa in menyentuh.get(dok, ()): h = "ditolak: ia ikut membuat atau mengubahnya"
+    else: h = "boleh"; apa != "setujui pesanan" and menyentuh.setdefault(dok, set()).add(siapa)
+    print(jam, siapa.ljust(5), apa.ljust(16), dok, "->", h)`,
+      keluaran: `11:00 ani   buat pesanan     P1 -> boleh
+11:20 bima  setujui pesanan  P1 -> boleh
+13:00 bima  buat pesanan     P2 -> boleh
+13:01 bima  setujui pesanan  P2 -> ditolak: ia ikut membuat atau mengubahnya
+13:05 ani   setujui pesanan  P2 -> ditolak: tidak punya hak
+13:50 ani   buat pesanan     P3 -> boleh
+14:00 bima  ubah pesanan     P3 -> boleh
+14:10 bima  setujui pesanan  P3 -> ditolak: ia ikut membuat atau mengubahnya`,
+      catatan: `**Bima tidak bisa melanggar lagi, walaupun tetap memegang kedua peran.** P1 boleh ia setujui, karena buatan orang lain. P2 ditolak.
+
+**Perhatikan P3.** Ani yang membuat, tetapi Bima mengubahnya. Kalau aturannya hanya melihat "pembuat", Bima bisa mengubah jumlahnya lalu menyetujuinya sendiri. Karena itu yang dicatat adalah semua orang yang pernah **menyentuh** isinya.
+
+**Sekarang P2 butuh orang lain.** Kalau di kantor itu hanya Bima yang boleh menyetujui, pesanannya macet. Siapkan penyetuju pengganti sebelum aturannya dinyalakan.`
+    },
+    {
+      petunjuk: 'Tulis tugasnya di baris dan kolom. Tandai pasangan yang berbahaya kalau dipegang satu orang.',
+      jawab: `| | Memegang uang | Mencatat | Menyetujui | Belanja | Memeriksa |
+|---|---|---|---|---|---|
+| **Memegang uang** | – | hati-hati | **bentrok** | hati-hati | **bentrok** |
+| **Mencatat** | | – | boleh | **bentrok** | **bentrok** |
+| **Menyetujui** | | | – | **bentrok** | boleh |
+| **Belanja** | | | | – | **bentrok** |
+
+**Alasan yang paling penting:**
+
+- **Memegang uang + memeriksa:** kekurangannya tidak akan pernah dilaporkan
+- **Belanja + mencatat:** nota bisa ditulis lebih tinggi dari harga sebenarnya
+- **Belanja + menyetujui:** tidak ada yang bertanya "memang perlu?"
+
+**Pembagian untuk empat orang:**
+
+| Orang | Tugas |
+|---|---|
+| bendahara | memegang uang, mencatat |
+| ketua | menyetujui |
+| seksi | belanja, dengan nota berfoto |
+| sekretaris | memeriksa: mencocokkan catatan dengan saldo rekening tiap dua minggu |
+
+**"Hati-hati" di bendahara** ditutup oleh sekretaris yang memeriksa langsung ke rekening koran, bukan ke catatan bendahara.`
+    },
+    {
+      petunjuk: 'Cari semua tempat yang bisa menghapus, mengubah nilai, atau mengubah tanggal transaksi yang sudah selesai.',
+      jawab: `**Daftar yang perlu dicari di kodemu:**
+
+| Tindakan | Kenapa menghapus jejak | Gantinya |
+|---|---|---|
+| tombol "hapus transaksi" | uangnya ada, catatannya tidak | "batalkan" dengan alasan, barisnya tetap ada |
+| ubah nilai pesanan yang sudah dibayar | selisihnya masuk kantong | kunci setelah dibayar; koreksi lewat baris baru |
+| ubah tanggal | uang hari ini dipindahkan ke bulan yang sudah tutup | tanggal pencatatan diisi server |
+| hapus pelanggan, transaksinya ikut terhapus | \`ON DELETE CASCADE\` | \`RESTRICT\`, atau samarkan namanya |
+| "ubah status" bebas di halaman admin | lunas tanpa pembayaran | lunas hanya bisa muncul dari baris pembayaran |
+| masuk langsung ke basis data | tidak melewati aplikasi sama sekali | pemicu yang mencatat perubahan, akun terpisah |
+
+**Cara memeriksanya dalam sepuluh menit:** cari kata \`delete\`, \`destroy\`, \`update\`, dan \`cascade\` di seluruh kode. Untuk setiap temuan yang menyentuh uang, tanyakan: "Kalau ini terjadi kemarin, apakah hari ini aku bisa tahu?"
+
+**Kalau jawabannya tidak,** tambahkan satu tabel riwayat: siapa, kapan, apa, nilai lama, nilai baru. Lalu cabut hak menghapus dan mengubah tabel itu dari akun yang dipakai aplikasi.`
+    }
   ]
 });
 
@@ -1688,6 +2175,106 @@ Tidak ada yang mau mendarat dulu, jadi setiap langkah harus punya jalan kembali.
     'Ubah peluang modul bermasalah menjadi 5% dan 30%. Cara mana yang terbaik di setiap keadaan?',
     'Golongkan lima kebutuhan aplikasimu: cocok, setel, ubah cara kerja, atau tambah.',
     'Tulis rencana mundur satu halaman untuk mengganti sistem absensi organisasimu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk lolos dari jumlah nilai **dan** nomor × nilai, perubahannya harus saling menghapus di keduanya. Coba tiga nomor yang berurutan.',
+      jawab: `**Kesalahan 1:** tiga akun berurutan berubah +1.000, −2.000, +1.000.
+
+- Jumlah nilai: 1 − 2 + 1 = 0
+- Nomor × nilai: k − 2(k + 1) + (k + 2) = 0
+
+**Kesalahan 2:** kolom yang tidak ikut dihitung. Misalnya tanggal jatuh tempo semuanya mundur sebulan.`,
+      bahasa: 'python',
+      kode: `import hashlib, random
+r = random.Random(8); lama = [(1000 + i, r.randrange(3, 900) * 1000, f"2027-{r.randrange(1, 10):02d}-15") for i in range(500)]
+a = [(k, v + {1050: 1000, 1051: -2000, 1052: 1000}.get(k, 0), t) for k, v, t in lama]; b = [(k, v, f"2027-{int(t[5:7]) + 1:02d}-15") for k, v, t in lama]
+PERIKSA = {"banyak baris": len, "jumlah nilai": lambda D: sum(v for _, v, _ in D), "jumlah nomor": lambda D: sum(k for k, *_ in D), "nomor x nilai": lambda D: sum(k * v for k, v, _ in D), "sidik semua kolom": lambda D: hashlib.sha256("\\n".join(map(str, sorted(D))).encode()).hexdigest()}
+for nama, D in (("+1000, -2000, +1000", a), ("tanggal mundur sebulan", b)): print(f"{nama:<23}", {n: "cocok" if f(D) == f(lama) else "BEDA" for n, f in PERIKSA.items()}); s = dict((x[0], x) for x in D); print("   baris yang berbeda:", sum(s[x[0]] != x for x in lama))`,
+      keluaran: `+1000, -2000, +1000     {'banyak baris': 'cocok', 'jumlah nilai': 'cocok', 'jumlah nomor': 'cocok', 'nomor x nilai': 'cocok', 'sidik semua kolom': 'BEDA'}
+   baris yang berbeda: 3
+tanggal mundur sebulan  {'banyak baris': 'cocok', 'jumlah nilai': 'cocok', 'jumlah nomor': 'cocok', 'nomor x nilai': 'cocok', 'sidik semua kolom': 'BEDA'}
+   baris yang berbeda: 500`,
+      catatan: `**Keempat pemeriksaan jumlah tidak menangkap satu pun.** Pemeriksaan kelima, sidik dari **semua kolom**, menangkap keduanya.
+
+**Kenapa tidak langsung memakai sidik saja?** Sidik hanya berkata "ada yang beda". Jumlah dan nomor × nilai membantu mencari **di mana**. Pakai keduanya.
+
+**Syarat sidik:** tulisan kedua sistem harus dibakukan dulu. "15/03/2027" dan "2027-03-15" sama artinya, tetapi sidiknya berbeda.`
+    },
+    {
+      petunjuk: 'Tambahkan peluangnya sebagai masukan, lalu bandingkan rata-rata **dan** kejadian terburuknya.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(8)
+def beralih(cara, p, modul=5):
+    if cara == "bertahap":
+        t = 20 + 12 * modul
+        for _ in range(modul): t += 40 * (r.random() < p); p *= .7                                   # belajar dari modul sebelumnya
+        return t
+    n = sum(r.random() < p for _ in range(modul)); return 20 + 60 * n * (1 + .5 * (n > 1)) if cara == "serentak" else 130 + 10 * n
+print("peluang   serentak (rata / 5% terburuk)   bertahap          paralel")
+for p in (.05, .15, .30):
+    b = []
+    for c in ("serentak", "bertahap", "paralel"): h = sorted(beralih(c, p) for _ in range(20000)); b.append((sum(h) / 20000, h[19000]))
+    print(f"{p:>7.0%}   " + "".join(f"{a:>8.0f} / {w:<17.0f}" for a, w in b), "| rata-rata terbaik:", ("serentak", "bertahap", "paralel")[min(range(3), key=lambda i: b[i][0])])`,
+      keluaran: `peluang   serentak (rata / 5% terburuk)   bertahap          paralel
+     5%         37 / 80                     85 / 120                   132 / 140               | rata-rata terbaik: serentak
+    15%         76 / 200                    96 / 160                   137 / 150               | rata-rata terbaik: serentak
+    30%        144 / 290                   113 / 160                   145 / 160               | rata-rata terbaik: bertahap`,
+      catatan: `**5%: serentak.** Hampir selalu lancar, jadi tidak perlu membayar jembatan atau kerja ganda.
+
+**30%: bertahap.** Rata-rata serentak kini sama mahalnya dengan paralel, tetapi kejadian terburuknya hampir dua kali lipat, karena masalah di beberapa modul sekaligus saling memperparah.
+
+**Paralel hampir tidak berubah** di semua keadaan. Kamu membayar mahal untuk kepastian.
+
+**Masalahnya: tidak ada yang tahu angka peluangnya.** Cara menaksirnya adalah **latihan**: pindahkan data sungguhan ke sistem percobaan dua kali. Kalau latihan kedua masih bermasalah di dua dari lima modul, peluangmu bukan 5%.`
+    },
+    {
+      petunjuk: 'Untuk setiap kebutuhan, tanyakan: apakah sistemnya sudah bisa? Bisa lewat pengaturan? Atau justru kebiasaan kita yang sebaiknya berubah?',
+      jawab: `**Contoh untuk aplikasi pemesanan sebuah usaha kecil:**
+
+| Kebutuhan | Golongan | Alasannya |
+|---|---|---|
+| mencatat penjualan dan stok | cocok | semua sistem punya |
+| diskon khusus anggota | setel | tersedia sebagai daftar harga kedua |
+| nota memakai nomor "001/III/2027" | setel, atau ubah cara kerja | formatnya bisa diatur; tanyakan apakah masih perlu |
+| satu pesanan ditulis di buku dulu, disalin malamnya | **ubah cara kerja** | bukan kebutuhan, melainkan kebiasaan |
+| ongkos antar menurut jarak dan jam sibuk | tambah | itu pembeda usahanya |
+
+**Uji untuk golongan "tambah":** "Kalau pesaing memakai sistem yang sama tanpa tambahan ini, apakah pelanggan akan merasakannya?" Kalau tidak, jangan ditambah.
+
+**Yang paling sering salah digolongkan** adalah baris keempat. Orang menyebutnya "kebutuhan", padahal itu cara mengatasi kekurangan sistem yang lama.
+
+**Hitung biayanya:** di halaman ini, 20 tambahan melipatgandakan biaya delapan tahun. Setiap baris "tambah" harus punya nama orang yang akan merawatnya.`
+    },
+    {
+      petunjuk: 'Tulis untuk orang yang panik: kapan menyerah, siapa yang memutuskan, langkahnya satu per satu, dan bagaimana data yang terlanjur masuk.',
+      jawab: `**RENCANA MUNDUR – penggantian presensi**
+
+**Berlaku:** hari pertama sampai hari ke-14 pemakaian sistem baru.
+
+**Mundur kalau salah satu terjadi:**
+
+- Lebih dari 10% anggota gagal presensi dalam satu kegiatan
+- Sistem tidak bisa dibuka lebih dari 15 menit saat kegiatan berlangsung
+- Ada nama yang tercatat hadir padahal tidak, dan sebabnya belum ditemukan dalam sehari
+
+**Yang memutuskan:** sekretaris. Kalau tidak bisa dihubungi dalam 10 menit, wakil ketua. Tidak perlu rapat.
+
+**Langkahnya:**
+
+1. Umumkan di grup: "Presensi hari ini memakai kertas." Tidak perlu menjelaskan sebabnya
+2. Ambil lembar cadangan di map biru. Lembar itu **selalu dibawa** selama 14 hari
+3. Unduh data yang sudah masuk, simpan di folder bersama
+4. Kunci sistem baru supaya tidak ada dua catatan yang berjalan bersamaan
+5. Malamnya, salin yang terlanjur masuk ke catatan lama. Dua orang: satu membaca, satu menulis
+
+**Setelah mundur:** tulis sebabnya dalam satu paragraf, dan tentukan apa yang harus terbukti sebelum mencoba lagi.
+
+**Setelah hari ke-14:** catatan lama ditutup, dan rencana ini tidak berlaku lagi.
+
+**Uji rencananya sekali sebelum mulai.** Rencana mundur yang belum pernah dicoba biasanya gagal di langkah yang tidak disangka, misalnya tidak ada yang tahu di mana mapnya.`
+    }
   ]
 });
 
@@ -1934,6 +2521,105 @@ Obatnya bukan memilih orang yang lebih pintar. Obatnya membiarkan semua orang **
     'Hitung slip: pokok 3.460.000, tanpa tunjangan, lembur 10 jam dengan pengali 1,5, iuran 3%, tanpa pajak.',
     'Tulis tiga pemeriksaan otomatis sebelum gaji dibayarkan.',
     'Jelaskan efek cambuk memakai contoh masker di awal pandemi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Waktu tunggu muncul di dua tempat: berapa banyak barang di jalan, dan seberapa jauh ramalannya harus menjangkau.',
+      bahasa: 'python',
+      kode: `import random
+def rantai(berbagi, tunggu, minggu=300):
+    random.seed(8); n = 4; stok = [10.0 * (tunggu + 2)] * n; jalan = [[10.0] * tunggu for _ in range(n)]; ramal = [10.0] * n; pesan = [[] for _ in range(n)]
+    for _ in range(minggu):
+        beli = max(0, random.gauss(10, 1)); minta = beli
+        for i in range(n): stok[i] += jalan[i].pop(0) - minta; ramal[i] += .3 * ((beli if berbagi else minta) - ramal[i]); p = max(0, minta + (ramal[i] * (tunggu + 2) - stok[i] - sum(jalan[i])) * .5); pesan[i].append(p); jalan[i].append(p); minta = p
+    def goyang(x): x = x[50:]; m = sum(x) / len(x); return (sum((v - m) ** 2 for v in x) / len(x)) ** .5
+    return [goyang(p) for p in pesan]
+print("waktu tunggu         toko  grosir  distributor  pabrik   (pembeli hanya bergoyang 1,0)")
+for t in (1, 2, 4):
+    for b in (False, True): g = rantai(b, t); print(f"{t} minggu{', data dibagi' if b else '             '} {g[0]:>4.1f} {g[1]:>7.1f} {g[2]:>12.1f} {g[3]:>7.1f}")`,
+      keluaran: `waktu tunggu         toko  grosir  distributor  pabrik   (pembeli hanya bergoyang 1,0)
+1 minggu               2.0     4.1          7.5    11.6
+1 minggu, data dibagi  2.0     3.6          5.9     8.6
+2 minggu               2.2     4.7          8.8    13.5
+2 minggu, data dibagi  2.2     4.0          6.5     9.2
+4 minggu               2.5     6.0         11.1    17.4
+4 minggu, data dibagi  2.5     4.7          7.5    10.5`,
+      catatan: `**Semakin lama menunggu, semakin parah goyangannya,** dan bertambahnya paling terasa di ujung hulu.
+
+**Kenapa?** Saat memesan, toko harus menebak sampai barangnya tiba. Perubahan kecil di ramalan dikalikan dengan lamanya menunggu, lalu diteruskan ke tingkat berikutnya, dan dikalikan lagi.
+
+**Bandingkan dua obatnya, mulai dari keadaan terburuk (17,4):** membagi data kasir menurunkannya menjadi 10,5, memangkas waktu tunggu dari empat minggu menjadi satu menurunkannya menjadi 11,6. Keduanya sekaligus: 8,6.
+
+**Membagi data biasanya jauh lebih murah** daripada memindahkan pabrik atau menambah truk. Tetapi tidak satu pun menghapus goyangannya.`
+    },
+    {
+      petunjuk: 'Upah per jam = pokok / 173. Iuran dihitung dari pokok saja.',
+      jawab: `- Upah per jam: 3.460.000 / 173 = 20.000
+- Lembur: 20.000 × 1,5 × 10 = **300.000**
+- Bruto: 3.460.000 + 300.000 = **3.760.000**
+- Iuran pegawai: 3% × 3.460.000 = **103.800**
+- Neto: 3.760.000 − 103.800 = **3.656.200**`,
+      bahasa: 'python',
+      kode: `def slip(pokok, jam_lembur, pengali=1.5, iuran=3, pajak=0): lembur = round(pokok / 173 * pengali * jam_lembur); bruto = pokok + lembur; potong = pokok * iuran // 100; return {"lembur": lembur, "bruto": bruto, "iuran": potong, "pajak": pajak, "neto": bruto - potong - pajak}
+s = slip(3460000, 10); print(s, "| seimbang:", s["bruto"] == s["neto"] + s["iuran"] + s["pajak"])`,
+      keluaran: `{'lembur': 300000, 'bruto': 3760000, 'iuran': 103800, 'pajak': 0, 'neto': 3656200} | seimbang: True`,
+      catatan: `**Dari mana 173?** 40 jam seminggu × 52 minggu / 12 bulan = 173,3.
+
+**Pengali 1,5 di soal ini disederhanakan.** Di aturan Indonesia, jam lembur pertama dan jam-jam berikutnya memakai pengali yang berbeda. Karena itu simpan aturannya sebagai data bertanggal, dan periksa peraturan yang sedang berlaku sebelum dipakai sungguhan.
+
+**Simpan juga rumusnya di slip.** Pegawai berhak tahu dari mana angkanya.`
+    },
+    {
+      petunjuk: 'Pikirkan tiga jenis masalah: orang yang tidak ada, angka yang melonjak, dan jumlah yang tidak cocok.',
+      bahasa: 'python',
+      kode: `GAJI = {"P1": (5_000_000, "rek-11"), "P2": (4_100_000, "rek-22"), "P3": (4_000_000, "rek-11"), "P4": (45_000_000, "rek-44"), "P5": (3_900_000, "rek-55")}
+LALU = {"P1": 5_000_000, "P2": 4_000_000, "P3": 4_000_000, "P4": 4_500_000}; HADIR = {"P1": 21, "P2": 20, "P3": 0, "P4": 22, "P5": 18}; UBAH_REKENING = {"P2": 3}               # hari sejak diubah
+T = []
+for p, (n, rek) in GAJI.items():
+    if not HADIR.get(p): T.append((p, "digaji tanpa pernah hadir"))
+    if [q for q, (_, x) in GAJI.items() if x == rek and q != p]: T.append((p, f"{rek} dipakai lebih dari satu orang"))
+    if p in LALU and abs(n / LALU[p] - 1) > .3: T.append((p, f"berubah {n / LALU[p] - 1:+.0%} dari bulan lalu"))
+    if p not in LALU: T.append((p, "baru: cocokkan dengan surat penerimaan"))
+    if UBAH_REKENING.get(p, 99) < 7: T.append((p, "rekening baru diganti, telepon orangnya"))
+for t in T: print(*t, sep=": ")
+print(f"jumlah yang ditransfer {sum(n for n, _ in GAJI.values()):,} | bulan lalu {sum(LALU.values()):,} -> {'TAHAN SEMUANYA' if T else 'lanjut'}")`,
+      keluaran: `P1: rek-11 dipakai lebih dari satu orang
+P2: rekening baru diganti, telepon orangnya
+P3: digaji tanpa pernah hadir
+P3: rek-11 dipakai lebih dari satu orang
+P4: berubah +900% dari bulan lalu
+P5: baru: cocokkan dengan surat penerimaan
+jumlah yang ditransfer 62,000,000 | bulan lalu 17,500,000 -> TAHAN SEMUANYA`,
+      catatan: `**Tiga pemeriksaan pokoknya:** (1) orangnya nyata dan hadir, (2) rekeningnya milik satu orang dan tidak baru saja diganti, (3) perubahannya masuk akal.
+
+**P4 adalah nol yang kelebihan satu.** 45 juta padahal biasanya 4,5 juta. Kesalahan ketik yang sangat biasa.
+
+**Permintaan ganti rekening lewat surel adalah penipuan yang umum.** Selalu telepon nomor yang **sudah lama** tercatat, bukan nomor di surel itu.
+
+**Yang memeriksa bukan yang memasukkan datanya.**`
+    },
+    {
+      petunjuk: 'Ikuti satu permintaan: seorang pembeli, apotek, distributor, pabrik. Di setiap langkah, tanyakan "dia melihat apa, lalu memesan berapa?"',
+      jawab: `**Awalnya kecil.** Orang yang biasanya membeli satu kotak masker mulai membeli tiga untuk berjaga-jaga. Kebutuhannya memang naik, tetapi belum tiga kali.
+
+**Apotek** melihat raknya kosong dalam sehari. Ia memesan sepuluh kali biasanya, sebagian untuk pembeli besok, sebagian karena takut tidak kebagian.
+
+**Distributor** menerima pesanan seperti itu dari semua apotek sekaligus. Stoknya hanya cukup untuk sebagian, jadi ia membagi rata. Apotek yang hanya mendapat sepersepuluh belajar satu hal: **pesan lebih banyak lagi supaya jatahnya lebih besar.**
+
+**Pabrik** melihat pesanan yang berlipat puluhan kali. Ia membeli mesin baru, yang datangnya berbulan-bulan kemudian.
+
+**Lalu berbalik.** Saat mesinnya mulai bekerja, orang sudah punya simpanan di rumah, pesanan berlebih dibatalkan, dan gudang penuh.
+
+| Penyebab | Bagian mana dari cerita |
+|---|---|
+| memesan berlebih saat langka | apotek menaikkan pesanan demi jatah |
+| ramalan dari pesanan | pabrik tidak tahu berapa yang benar-benar dipakai |
+| waktu tunggu lama | mesin baru datang terlambat |
+
+**Yang menolong:** batas pembelian per orang, jatah menurut penjualan **sebelum** krisis, dan data pemakaian yang sampai langsung ke pabrik.
+
+**Bedanya dengan contoh di program:** di sini permintaan akhirnya memang naik. Efek cambuk tidak menciptakan kelangkaannya; ia membuatnya lebih parah dan lebih lama.`
+    }
   ]
 });
 
@@ -2173,5 +2859,89 @@ Bagian keduanya kusimpan untuk proyek berikutnya: sebelum menyerahkan aplikasi, 
     'Tulis rencana ADKAR lima baris untuk mengganti presensi kertas menjadi digital.',
     'Hitung titik jumlah pengguna saat awan dan pasang sendiri sama mahalnya.',
     'Sebutkan satu penyesuaian ERP yang layak dilakukan dan satu yang tidak, untuk toko roti.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ikuti satu berkas. Catat dua angka di setiap meja: berapa menit dikerjakan, dan berapa jam tergeletak.',
+      jawab: `**Contoh: surat keterangan aktif kuliah** (angka taksiran; ukurlah milikmu sendiri).
+
+| Langkah | Dikerjakan (menit) | Menunggu (jam) |
+|---|---|---|
+| mengisi formulir di kertas | 10 | 0 |
+| diantar ke loket | 5 | 2 |
+| petugas memeriksa status | 3 | 5 |
+| diketik | 5 | 18 |
+| ditandatangani | 1 | 30 |
+| dicap dan diambil | 2 | 16 |`,
+      bahasa: 'python',
+      kode: `L = [("isi formulir", 10, 0), ("antar", 5, 2), ("periksa status", 3, 5), ("ketik", 5, 18), ("tanda tangan", 1, 30), ("cap, ambil", 2, 16)]; k, t = sum(a for _, a, _ in L), sum(b for *_, b in L); print(f"dikerjakan {k} menit, menunggu {t} jam -> {k / (k + 60 * t):.1%} dari waktunya dipakai bekerja")
+print("mengetik dua kali lebih cepat:", f"{(k - 2.5) / 60 + t:.1f} jam"); print("tanda tangan elektronik, status dibaca dari sistem:", f"{(10 + 1) / 60 + 4:.1f} jam")`,
+      keluaran: `dikerjakan 26 menit, menunggu 71 jam -> 0.6% dari waktunya dipakai bekerja
+mengetik dua kali lebih cepat: 71.4 jam
+tanda tangan elektronik, status dibaca dari sistem: 4.2 jam`,
+      catatan: `**Kurang dari satu persen waktunya dipakai untuk bekerja.** Mempercepat mengetik tidak terasa sama sekali.
+
+**Pertanyaan perancangan ulang:** surat ini dipakai untuk apa? Kalau untuk membuktikan status, mungkin yang dibutuhkan bukan surat, melainkan halaman yang bisa diperiksa siapa pun lewat kode QR. Prosesnya **hilang**, bukan dipercepat.`
+    },
+    {
+      petunjuk: 'Satu baris untuk setiap huruf. Untuk dua huruf pertama, tulis alasan **mereka**, bukan alasanmu.',
+      jawab: `| Huruf | Rencana | Tanda berhasil |
+|---|---|---|
+| **A**wareness | tunjukkan data: tiga lembar presensi hilang semester lalu, dan dua orang dianggap tidak hadir | orang bisa menyebut masalahnya dengan kata mereka sendiri |
+| **D**esire | tanya apa yang mereka benci dari cara lama; jawab yang itu dulu (antre di pintu, rekap manual) | ada yang bertanya "kapan mulai?" |
+| **K**nowledge | contoh satu menit di awal rapat, dan lembar satu halaman | 9 dari 10 orang berhasil tanpa dibantu |
+| **A**bility | dua minggu dengan pendamping di pintu; kertas tetap tersedia | pendamping tidak lagi dibutuhkan |
+| **R**einforcement | rekap otomatis dibagikan tiap minggu; lembar kertas ditarik di minggu ketiga | tidak ada yang meminta kertas kembali |
+
+**Mulailah dari orang yang disegani,** bukan yang paling mahir teknologi. Hasil di halaman ini: lima orang yang disegani membuat semua orang ikut, sedangkan lima orang acak hampir tidak mengubah apa pun.
+
+**Yang paling sering dilewati adalah huruf terakhir.** Kalau kertasnya tetap tersedia selamanya, sebulan kemudian semua orang kembali ke kertas.
+
+**Siapkan juga jawaban untuk yang tidak bisa:** baterai habis, tidak punya ponsel, atau tidak nyaman lokasinya dibaca.`
+    },
+    {
+      petunjuk: 'Biaya awan naik sebanding dengan pengguna. Biaya pasang sendiri hampir tetap. Cari jumlah pengguna tempat keduanya bertemu.',
+      jawab: `Angka contoh, untuk 5 tahun:
+
+- **Pasang sendiri:** 300 juta di awal + 80 juta setahun = 700 juta, ditambah 1 juta per pengguna
+- **Awan:** 50 juta di awal + Rp200 ribu per pengguna per bulan = 12 juta per pengguna
+
+700 + 1n = 50 + 12n → n = 650 / 11 = 59,1. Jadi **mulai pengguna ke-60** awan lebih mahal.`,
+      bahasa: 'python',
+      kode: `sendiri = lambda n, th=5, naik=0: 300 + sum(80 * (1 + naik) ** t for t in range(th)) + n; awan = lambda n, th=5, naik=0: 50 + sum(2.4 * n * (1 + naik) ** t for t in range(th))
+titik = lambda **k: next((n for n in range(1, 2000) if awan(n, **k) > sendiri(n, **k)), None)
+for n in (10, 60, 200): print(f"{n:>3} pengguna: pasang sendiri {sendiri(n):,.0f} juta, awan {awan(n):,.0f} juta")
+for nama, k in (("5 tahun", {}), ("3 tahun", {"th": 3}), ("10 tahun", {"th": 10}), ("5 tahun, semua harga naik 10% setahun", {"naik": .1})): print(f"awan lebih mahal mulai, {nama:<39}: {titik(**k)} pengguna")`,
+      keluaran: ` 10 pengguna: pasang sendiri 710 juta, awan 170 juta
+ 60 pengguna: pasang sendiri 760 juta, awan 770 juta
+200 pengguna: pasang sendiri 900 juta, awan 2,450 juta
+awan lebih mahal mulai, 5 tahun                                : 60 pengguna
+awan lebih mahal mulai, 3 tahun                                : 80 pengguna
+awan lebih mahal mulai, 10 tahun                               : 46 pengguna
+awan lebih mahal mulai, 5 tahun, semua harga naik 10% setahun  : 55 pengguna`,
+      catatan: `**Di bawah titik itu awan lebih murah, di atasnya pasang sendiri.** Tetapi titiknya bergeser jauh menurut lamanya pemakaian.
+
+**Yang tidak masuk hitungan sering lebih menentukan:**
+
+- Siapa yang bangun jam dua pagi kalau servernya mati?
+- Kalau pegawai yang merawatnya pindah kerja, siapa penggantinya?
+- Seberapa sulit mengambil kembali datamu dari awan kalau ingin pindah?
+
+**Untuk usaha dengan sepuluh pengguna, jawabannya hampir selalu awan.**`
+    },
+    {
+      petunjuk: 'Layak kalau itulah yang membuat pelanggan memilih toko ini. Tidak layak kalau hanya meniru kebiasaan lama.',
+      jawab: `**Layak: perencanaan panggangan berdasarkan umur roti.** Roti hanya enak sehari. Sistem umum menganggap stok kemarin sama dengan stok hari ini. Tambahannya: setiap loyang punya jam keluar oven, harga turun otomatis di sore hari, dan jumlah panggangan besok dihitung dari sisa hari-hari sebelumnya. Pelanggan **merasakannya** (rotinya selalu segar), dan yang terbuang berkurang.
+
+**Tidak layak: mengubah bentuk laporan laba rugi** supaya sama persis dengan lembar kerja lama pemiliknya, termasuk urutan baris dan warnanya. Tidak ada pelanggan yang merasakannya, dan setiap pembaruan sistem akan merusaknya. Lebih murah belajar membaca laporan bawaannya, atau mengekspor lalu mengatur tampilannya di luar.
+
+| Pertanyaan | Umur roti | Bentuk laporan |
+|---|---|---|
+| Apakah pelanggan merasakannya? | ya | tidak |
+| Bisa lewat pengaturan? | tidak | sebagian |
+| Kalau rusak saat pembaruan? | layak diperbaiki | uang terbuang |
+
+**Coba dulu tanpa program.** Sebelum memesan tambahan "umur roti", jalankan aturannya dengan stiker warna selama sebulan. Kalau tidak ada yang mematuhinya, programnya juga tidak akan menolong.`
+    }
   ]
 });
