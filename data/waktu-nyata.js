@@ -287,6 +287,86 @@ Perbaikannya memakai \`Stopwatch\`, yang di Dart berjalan maju terus. Kodenya su
     'Buat perulangan 100 ms dengan dua cara di Python dan ukur melesetnya setelah satu menit.',
     'Ubah keterlambatan tongkat menjadi 150 ms. Tegak atau jatuh?',
     'Cari di kode lamamu tempat durasi diukur dengan jam dinding.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap fungsi, tanyakan: kalau terlambat dua kali lipat, apakah berbahaya, tidak berguna, atau hanya menjengkelkan?',
+      jawab: `| Fungsi | Tenggat kira-kira | Jenis | Kalau lewat |
+|---|---|---|---|
+| suara saat menelepon | 20 ms per potongan | tegas | potongannya dibuang, terdengar patah |
+| menggambar layar (60 kali per detik) | 16,7 ms | tegas | satu gambar terlewat, terasa tersendat |
+| membalas sentuhan | sekitar 100 ms | lunak | terasa lambat, tetapi tetap berguna |
+| alarm bangun tidur | beberapa detik | lunak | masih berguna, asal tidak satu jam |
+| memutus pengisian saat baterai terlalu panas | puluhan sampai ratusan ms | **keras** | bisa merusak atau berbahaya |
+
+**Yang terakhir biasanya tidak dikerjakan aplikasi,** melainkan oleh rangkaian pelindung kecil di baterainya sendiri. Fungsi yang keras sengaja dipisahkan dari sistem yang bisa macet karena sebuah permainan.
+
+**Alarm bisa menjadi keras untuk orang tertentu,** misalnya pengingat minum obat. Jenis tenggat ditentukan oleh akibatnya, bukan oleh teknologinya.`
+    },
+    {
+      petunjuk: 'Cara pertama menidurkan 100 ms setiap putaran. Cara kedua menghitung jadwal berikutnya dari waktu mulai.',
+      bahasa: 'python',
+      kode: `import time
+def putar(cara, n=50, T=.02):
+    mulai = time.perf_counter()
+    for k in range(n):
+        x = sum(i * i for i in range(20000))                                 # pekerjaannya
+        if cara == "tidur": time.sleep(T)
+        else: time.sleep(max(0, mulai + (k + 1) * T - time.perf_counter()))
+    return (time.perf_counter() - mulai) - n * T                             # meleset, dalam detik
+a, b = putar("tidur"), putar("jadwal"); print("cara 'tidur' meleset lebih jauh :", a > b); print("melesetnya di atas satu putaran :", a > .02); print("cara 'jadwal' meleset di bawah satu putaran:", b < .02)`,
+      keluaran: `cara 'tidur' meleset lebih jauh : True
+melesetnya di atas satu putaran : True
+cara 'jadwal' meleset di bawah satu putaran: True`,
+      catatan: `**Supaya tidak menunggu satu menit,** program ini memakai 50 putaran 20 ms. Ganti menjadi \`n=600, T=.1\` untuk satu menit penuh seperti di soal.
+
+**Angkanya sengaja tidak ditulis di sini,** karena berbeda di setiap komputer. Cetak \`a\` dan \`b\` di komputermu. Yang tidak berubah adalah urutannya: cara pertama menumpuk kesalahan, cara kedua tidak.
+
+**Kalau hasil cara kedua pun meleset beberapa milidetik,** itu wajar. Sistem operasi biasa tidak berjanji membangunkanmu tepat waktu.`
+    },
+    {
+      petunjuk: 'Program di halaman ini memakai langkah 10 ms, jadi 150 ms berarti telat = 15.',
+      bahasa: 'python',
+      kode: `def tongkat(telat, dt=.01, kuat=40, redam=8):
+    x, v, u, tinggi = .05, 0.0, [0.0] * (telat + 1), 0
+    for k in range(3000):
+        u.append(-kuat * x - redam * v); v += (10 * x + u[-1 - telat]) * dt; x += v * dt
+        if k > 2500: tinggi = max(tinggi, abs(x))
+        if abs(x) > 1: return f"jatuh di detik {k * dt:.2f}"
+    return "tegak dan tenang" if tinggi < .001 else f"tidak jatuh, tetapi terus berayun sampai {tinggi:.2f}"
+for d in (10, 11, 12, 13, 15, 20): print(f"terlambat {d * 10} ms: {tongkat(d)}")
+print("150 ms dengan motor lebih lembut:", tongkat(15, kuat=20, redam=5))`,
+      keluaran: `terlambat 100 ms: tegak dan tenang
+terlambat 110 ms: tegak dan tenang
+terlambat 120 ms: tidak jatuh, tetapi terus berayun sampai 0.03
+terlambat 130 ms: jatuh di detik 7.61
+terlambat 150 ms: jatuh di detik 3.12
+terlambat 200 ms: jatuh di detik 1.72
+150 ms dengan motor lebih lembut: tegak dan tenang`,
+      catatan: `**Jatuh,** sedetik lebih lama bertahan daripada yang terlambat 200 ms.
+
+**Batasnya sempit.** Di sekitar batas itu, tambahan 10 atau 20 ms sudah mengubah "tegak" menjadi "jatuh". Karena itu perancang selalu menyisakan jarak yang jauh dari batas.
+
+**Baris terakhir menarik:** motor yang lebih **lembut** justru tahan terhadap keterlambatan yang sama. Pengendali yang galak butuh bacaan yang segar.
+
+**Program di halaman ini hanya mengamati 5 detik.** Di sini 30 detik, supaya ayunan yang membesar pelan-pelan juga ketahuan. Yang terlambat 130 ms, misalnya, baru jatuh setelah detik ketujuh.`
+    },
+    {
+      petunjuk: 'Cari nama fungsi yang mengembalikan tanggal atau "waktu sekarang", lalu lihat apakah hasilnya dikurangkan.',
+      jawab: `| Bahasa | Jam dinding (jangan untuk mengukur) | Gantinya |
+|---|---|---|
+| Python | \`time.time()\`, \`datetime.now()\` | \`time.perf_counter()\` atau \`time.monotonic()\` |
+| JavaScript | \`Date.now()\`, \`new Date()\` | \`performance.now()\` |
+| Java, Kotlin | \`System.currentTimeMillis()\` | \`System.nanoTime()\` |
+| Dart | \`DateTime.now()\` | \`Stopwatch()\` |
+| PHP | \`microtime(true)\`, \`time()\` | \`hrtime(true)\` |
+
+**Contoh temuan yang khas:** \`const lama = Date.now() - mulai\` di pengukur waktu kuis. Kalau jam ponselnya disamakan lewat internet di tengah kuis, peserta tiba-tiba kehilangan atau mendapat beberapa menit.
+
+**Tidak semuanya salah.** Batas "tawaran berakhir 31 Desember" memang harus memakai jam dinding, karena yang dimaksud adalah tanggal, bukan lamanya.
+
+**Untuk batas waktu yang penting, pakai jam server.** Jam ponsel bisa diubah pemiliknya.`
+    }
   ]
 });
 
@@ -553,6 +633,112 @@ Yang kupelajari: "gerak ular" adalah inti permainannya, tetapi prioritasnya just
     'Naikkan C sensor di A sedikit demi sedikit. Kapan mulai gagal?',
     'Buat tiga tugas yang lolos EDF tetapi gagal RM.',
     'Tambahkan satu tugas ke tabel game ular dan periksa ulang.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari R = 4, lalu tambahkan berapa kali motor dan sensor sempat menyela. Ulangi sampai tidak berubah.',
+      jawab: `Layar: C = 4. Motor: 2 tiap 8. Sensor: 3 tiap 10.
+
+| Putaran | Motor menyela | Sensor menyela | R baru |
+|---|---|---|---|
+| mulai | | | 4 |
+| 1 | ⌈4/8⌉ = 1 kali → 2 | ⌈4/10⌉ = 1 kali → 3 | 4 + 2 + 3 = 9 |
+| 2 | ⌈9/8⌉ = 2 kali → 4 | ⌈9/10⌉ = 1 kali → 3 | 4 + 4 + 3 = 11 |
+| 3 | ⌈11/8⌉ = 2 kali → 4 | ⌈11/10⌉ = 2 kali → 6 | 4 + 4 + 6 = 14 |
+| 4 | ⌈14/8⌉ = 2 kali → 4 | ⌈14/10⌉ = 2 kali → 6 | 14, **berhenti** |
+
+**Waktu respons terburuk 14, tenggatnya 16.** Aman, dengan sisa 2.
+
+**Kenapa harus diulang?** Selama layar bekerja lebih lama, lebih banyak penyela sempat datang, sehingga ia lebih lama lagi. Hitungan berhenti saat tidak ada penyela baru.
+
+**Kalau R melewati tenggat, berhenti saja.** Hasilnya sudah pasti gagal.`
+    },
+    {
+      petunjuk: 'Ulangi hitungan waktu respons dengan C sensor 3, 4, 5, dan seterusnya. Perhatikan siapa yang gagal lebih dulu.',
+      bahasa: 'python',
+      kode: `from math import ceil
+def respons(S):
+    u = sorted(S, key=lambda k: S[k][1]); H = {}
+    for i, n in enumerate(u):
+        C, D = S[n]; R = C
+        while (b := C + sum(ceil(R / S[m][1]) * S[m][0] for m in u[:i])) != R and b <= 200: R = b
+        H[n] = (b, D)
+    return H
+for c in (3, 4, 5, 6, 7, 8, 9):
+    S = {"motor": (2, 8), "sensor": (c, 10), "layar": (4, 16)}; H = respons(S); gagal = [n for n, (r, d) in H.items() if r > d]; print(f"C sensor {c}: terpakai {sum(C / T for C, T in S.values()):>4.0%}", {n: f"{r}/{d}" if r <= 200 else f"tak terbatas/{d}" for n, (r, d) in H.items()}, f"-> {', '.join(gagal)} gagal" if gagal else "-> aman")`,
+      keluaran: `C sensor 3: terpakai  80% {'motor': '2/8', 'sensor': '5/10', 'layar': '14/16'} -> aman
+C sensor 4: terpakai  90% {'motor': '2/8', 'sensor': '6/10', 'layar': '16/16'} -> aman
+C sensor 5: terpakai 100% {'motor': '2/8', 'sensor': '7/10', 'layar': '20/16'} -> layar gagal
+C sensor 6: terpakai 110% {'motor': '2/8', 'sensor': '8/10', 'layar': '30/16'} -> layar gagal
+C sensor 7: terpakai 120% {'motor': '2/8', 'sensor': '11/10', 'layar': '80/16'} -> sensor, layar gagal
+C sensor 8: terpakai 130% {'motor': '2/8', 'sensor': '12/10', 'layar': 'tak terbatas/16'} -> sensor, layar gagal
+C sensor 9: terpakai 140% {'motor': '2/8', 'sensor': '13/10', 'layar': 'tak terbatas/16'} -> sensor, layar gagal`,
+      catatan: `**Yang gagal lebih dulu adalah layar, bukan sensor.** Sensor yang bertambah lambat menghukum tugas di bawahnya.
+
+**Mulai gagal di C = 5.** Di C = 4 semuanya masih tepat waktu, tetapi layar selesai persis di tenggatnya, 16 dari 16. Tidak ada sisa sama sekali.
+
+**Lihat baris C = 5: terpakainya tepat 100%, bukan lebih.** Dengan EDF himpunan ini masih berhasil. Dengan prioritas tetap tidak. Itulah kenapa pemakaian saja tidak cukup untuk menyatakan aman.`
+    },
+    {
+      petunjuk: 'Cari tiga pasang (C, T) yang jumlah C/T-nya di bawah atau sama dengan 100%, tetapi waktu responsnya melewati periode.',
+      bahasa: 'python',
+      kode: `from math import ceil, lcm
+def rm(S):
+    S = sorted(S, key=lambda x: x[1])
+    for i, (C, T) in enumerate(S):
+        R = C
+        while (b := C + sum(ceil(R / t) * c for c, t in S[:i])) != R:
+            R = b
+            if R > T: return False
+    return True
+def edf(S):
+    kerja, H = [], lcm(*(t for _, t in S))
+    for t in range(H + 1):
+        kerja = [k for k in kerja if k[1]]
+        if any(k[0] <= t for k in kerja): return False
+        kerja += [[t + T, C] for C, T in S if t % T == 0]
+        if kerja: min(kerja)[1] -= 1
+    return True
+calon = [(c, t) for t in (4, 5, 6, 8, 10) for c in (1, 2, 3)]; H = [(a, b, c) for a in calon for b in calon for c in calon if a[1] < b[1] < c[1] and sum(x / y for x, y in (a, b, c)) <= 1 and not rm((a, b, c))]
+print(len(H), "himpunan lolos hitungan 100% tetapi gagal RM; semuanya lolos EDF:", all(edf(S) for S in H))
+for S in sorted(H, key=lambda S: sum(c / t for c, t in S))[:3]: print("  ", S, f"terpakai {sum(c / t for c, t in S):.0%}")`,
+      keluaran: `25 himpunan lolos hitungan 100% tetapi gagal RM; semuanya lolos EDF: True
+   ((2, 6), (2, 8), (3, 10)) terpakai 88%
+   ((1, 5), (2, 6), (3, 8)) terpakai 91%
+   ((2, 6), (3, 8), (2, 10)) terpakai 91%`,
+      catatan: `**Setiap baris adalah jawaban yang benar,** ditulis sebagai (lama, periode).
+
+**Kenapa EDF selalu lolos?** Untuk tugas berkala yang tenggatnya sama dengan periodenya, EDF berhasil selama pemakaiannya tidak lebih dari 100%. Simulasinya hanya membuktikan ulang.
+
+**RM kalah karena prioritasnya tetap.** Tugas berperiode pendek selalu menang, walaupun tenggat tugas lain tinggal satu langkah lagi.`
+    },
+    {
+      petunjuk: 'Pilih tugas baru, taksir C dan T-nya, lalu hitung ulang waktu respons **semua** tugas yang periodenya lebih panjang.',
+      jawab: 'Tugas baru: menyimpan skor ke berkas, C = 15 ms, T = 100 ms.',
+      bahasa: 'python',
+      kode: `from math import ceil
+def respons(S):
+    u = sorted(S, key=lambda k: S[k][1]); H = {}
+    for i, n in enumerate(u):
+        C = S[n][0]; R = C
+        while (b := C + sum(ceil(R / S[m][1]) * S[m][0] for m in u[:i])) != R and b < 1000: R = b
+        H[n] = b
+    return H
+A = {"suara": (5, 20), "gambar halus": (8, 33), "gerak ular": (10, 200)}
+for ket, S in (("semula", A), ("+ simpan skor 15 tiap 100", {**A, "simpan skor": (15, 100)}), ("+ simpan skor 40 tiap 100", {**A, "simpan skor": (40, 100)}), ("+ lawan komputer 120 tiap 200", {**A, "lawan": (120, 201)})):
+    H = respons(S); print(f"{ket:<30} terpakai {sum(c / t for c, t in S.values()):.0%} |", ", ".join(f"{n} {r}/{S[n][1]}" + (" GAGAL" if r > S[n][1] else "") for n, r in H.items()))`,
+      keluaran: `semula                         terpakai 54% | suara 5/20, gambar halus 13/33, gerak ular 28/200
++ simpan skor 15 tiap 100      terpakai 69% | suara 5/20, gambar halus 13/33, simpan skor 33/100, gerak ular 56/200
++ simpan skor 40 tiap 100      terpakai 94% | suara 5/20, gambar halus 13/33, simpan skor 89/100, gerak ular 99/200
++ lawan komputer 120 tiap 200  terpakai 114% | suara 5/20, gambar halus 13/33, gerak ular 28/200, lawan 287/201 GAGAL`,
+      catatan: `**Menyimpan skor aman,** tetapi waktu respons gerak ular naik dua kali lipat, dari 28 menjadi 56. Tugas baru selalu memengaruhi yang di bawahnya.
+
+**Lawan komputer 120 ms tidak muat.** (Periodenya ditulis 201 supaya ia berada di bawah gerak ular.) Suara, gambar, dan ular tetap tepat waktu, tetapi lawannya terlambat. Itulah sifat prioritas tetap: yang dikorbankan bisa ditebak.
+
+**Jalan keluarnya:** potong perhitungan lawannya menjadi beberapa bagian kecil, atau kurangi kedalamannya. Ular tidak butuh lawan yang sempurna.
+
+**Angka C di sini masih andaian.** Ukur dulu di komputermu, lalu tambahkan cadangan.`
+    }
   ]
 });
 
@@ -822,6 +1008,100 @@ Ada untung kedua. Dengan susunan sekarang, pesan bisa terlanjur terkirim padahal
     'Balik urutan kunci salah satu tugas di Bagian 3. Masih macet?',
     'Tambahkan tugas ketiga yang memakai kunci A. Berapa langit-langitnya?',
     'Cari di proyekmu kunci atau transaksi yang di dalamnya ada panggilan jaringan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis angka waktu 0 sampai 15 di sumbu mendatar. Di setiap kotak, tanyakan: siapa prioritas tertinggi yang **bisa** berjalan?',
+      bahasa: 'teks',
+      kode: ` waktu      0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15
+ biasa      R [R] T [R  S  S  S  S  S  S  S  S  R] T  T  R
+                  |                             |
+                  T meminta A di waktu 3        R melepas A
+
+ pewarisan  R [R] T [R  R] T  T  S  S  S  S  S  S  S  S  R
+                  |      |
+                  T meminta A, R mewarisi prioritas T`,
+      catatan: `Tanda \`[\` dan \`]\` menunjukkan saat Rendah memegang kunci A.
+
+**Baca baris "biasa" di waktu 4 sampai 11.** Sedang berjalan delapan langkah, padahal Tinggi sudah menunggu sejak waktu 3. Sedang tidak memakai kunci apa pun. Ia menang hanya karena prioritasnya di atas Rendah.
+
+**Baca baris "pewarisan" di waktu 4.** Rendah meminjam prioritas Tinggi, sehingga Sedang tidak bisa menyelanya. Rendah selesai, melepas kunci, lalu langsung kembali menjadi rendah.
+
+**Kerjanya sama banyak di kedua baris:** 16 langkah. Yang berubah hanya urutannya, dan Tinggi selesai di 7, bukan 15.
+
+**Kalau gambarmu berbeda satu kotak,** periksa saat kunci dilepas. Melepas kunci tidak memakan waktu di model ini.`
+    },
+    {
+      petunjuk: 'Kalau kedua tugas mengambil A dulu baru B, siapa yang bisa memegang B sambil menunggu A?',
+      bahasa: 'python',
+      kode: `def jalan(T):
+    S = {n: [p, t, list(L)] for n, (p, t, L) in T.items()}; milik, garis = {}, ""
+    for t in range(40):
+        while True:
+            siap = [n for n in S if S[n][1] <= t and S[n][2]]; bisa = [n for n in siap if S[n][2][0][0] != "+" or milik.get(S[n][2][0][1], n) == n]
+            if not bisa: break
+            n = max(bisa, key=lambda n: S[n][0]); a = S[n][2].pop(0)
+            if a[0] == "+": milik[a[1]] = n
+            elif a[0] == "-": del milik[a[1]]
+            else: garis += n[0]; break
+        if not siap and t > 1: return garis + "  selesai semua"
+        if siap and not bisa: return garis + f"  MACET, pemegang kunci: {milik}"
+R = ["+A", "k", "k", "+B", "k", "-B", "-A"]
+print("Rendah A-B, Tinggi B-A:", jalan({"Rendah": (1, 0, R), "Tinggi": (3, 1, ["+B", "k", "+A", "k", "-A", "-B"])})); print("Rendah A-B, Tinggi A-B:", jalan({"Rendah": (1, 0, R), "Tinggi": (3, 1, ["+A", "k", "+B", "k", "-B", "-A"])}))`,
+      keluaran: `Rendah A-B, Tinggi B-A: RTR  MACET, pemegang kunci: {'A': 'Rendah', 'B': 'Tinggi'}
+Rendah A-B, Tinggi A-B: RRRTT  selesai semua`,
+      catatan: `**Tidak macet lagi.** Tinggi meminta A lebih dulu, dan A sedang dipegang, jadi ia menunggu **tanpa memegang apa pun**. Lingkaran saling menunggu tidak bisa terbentuk.
+
+**Aturannya berlaku untuk berapa pun kuncinya:** beri setiap kunci nomor, dan semua tugas mengambilnya dari nomor kecil ke besar.
+
+**Kesulitannya di kode sungguhan:** kunci kedua sering diambil di dalam fungsi lain yang tidak kamu tulis. Karena itu jangan memanggil fungsi asing selagi memegang kunci.
+
+**Di basis data sama saja.** Dua transfer uang yang berlawanan arah bisa macet. Kuncilah selalu rekening bernomor kecil lebih dulu.`
+    },
+    {
+      petunjuk: 'Langit-langit sebuah kunci = prioritas tertinggi di antara **semua** tugas yang pernah memakainya.',
+      jawab: `Kunci A sekarang dipakai Rendah (1) dan Tinggi (3), jadi langit-langitnya 3.
+
+| Tugas ketiga yang memakai A | Langit-langit A |
+|---|---|
+| Sedang, prioritas 2 | tetap **3** |
+| Darurat, prioritas 4 | menjadi **4** |`,
+      bahasa: 'python',
+      kode: `PAKAI = {"Rendah": (1, "AB"), "Tinggi": (3, "AB")}
+def langit(P): return {k: max(p for p, K in P.values() if k in K) for k in "AB"}
+print("semula             :", langit(PAKAI)); print("+ Sedang (2) pakai A:", langit({**PAKAI, "Sedang": (2, "A")})); print("+ Darurat (4) pakai A:", langit({**PAKAI, "Darurat": (4, "A")}))
+print("kalau hanya Sedang dan Rendah yang memakai B:", langit({"Rendah": (1, "AB"), "Sedang": (2, "B"), "Tinggi": (3, "A")}))`,
+      keluaran: `semula             : {'A': 3, 'B': 3}
++ Sedang (2) pakai A: {'A': 3, 'B': 3}
++ Darurat (4) pakai A: {'A': 4, 'B': 3}
+kalau hanya Sedang dan Rendah yang memakai B: {'A': 3, 'B': 2}`,
+      catatan: `**Tugas berprioritas rendah tidak pernah menaikkan langit-langit.** Yang menentukan hanya yang tertinggi.
+
+**Akibat kalau menjadi 4:** selama siapa pun memegang A, tugas berprioritas 4 ke bawah tidak bisa mengambil kunci **apa pun**. Jadi satu tugas darurat yang sesekali memakai A membuat semua orang lebih sering menunggu.
+
+**Pelajaran untuk perancang:** jangan biarkan tugas paling penting berbagi kunci dengan tugas sepele. Beri ia salinan datanya sendiri.
+
+**Langit-langit dihitung sebelum program berjalan.** Kalau ada tugas baru yang memakai kunci itu tetapi lupa didaftarkan, jaminannya hilang.`
+    },
+    {
+      petunjuk: `Cari \`beginTransaction\`, \`synchronized\`, atau \`lock\`, lalu baca apa saja yang dipanggil sebelum penutupnya.`,
+      jawab: '**Contoh yang sangat sering ditemukan:**',
+      bahasa: 'teks',
+      kode: ` SEBELUM                               SESUDAH
+ mulai transaksi                       mulai transaksi
+   kurangi stok                          kurangi stok
+   simpan pesanan                        simpan pesanan, status "menunggu"
+   panggil layanan pembayaran  <- 2-30 dtk    simpan tugas "minta pembayaran"
+   kirim surel                 <- 1-10 dtk  selesai transaksi          <- beberapa ms
+ selesai transaksi                     pekerja terpisah: panggil pembayaran, kirim surel`,
+      catatan: `**Akibat bentuk sebelah kiri:** baris stok terkunci selama layanan luar berpikir. Sepuluh pembeli barang yang sama mengantre di belakangnya. Kalau layanannya mati, semuanya ikut mati.
+
+**Ada masalah kedua:** kalau transaksinya dibatalkan **setelah** pembayaran berhasil, uangnya sudah terpotong tetapi pesanannya tidak ada.
+
+**Bentuk sebelah kanan** menulis "yang harus dikerjakan" di dalam transaksi yang sama, lalu mengerjakannya di luar. Kalau gagal, bisa diulang tanpa mengunci siapa pun.
+
+**Cara cepat memeriksanya:** ukur lama setiap transaksi. Yang lebih dari 100 ms hampir pasti menunggu sesuatu dari luar.`
+    }
   ]
 });
 
@@ -1104,6 +1384,104 @@ Cara yang waktunya terbatas: kumpulkan dulu petak yang kosong (paling banyak 390
     'Ubah peluang cabang mahal menjadi 0,5. Seberapa dekat hasil ukurnya?',
     'Tulis ulang satu `while` di kodemu menjadi perulangan berbatas.',
     'Bandingkan membaca matriks per baris dan per kolom di C.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kerjakan dari dalam ke luar: cabang terdalam dulu, lalu perulangannya, lalu jumlahkan.',
+      jawab: `1. Cabang terdalam: 1 + maks(2, 60) = 61
+2. Urutan 8 lalu cabang itu: 8 + 61 = 69
+3. Cabang luarnya: 1 + maks(3, 69) = 70
+4. Diulang 10 kali: 10 × 70 = 700
+5. Cabang terakhir: 1 + maks(4, 5 × 12) = 61
+6. Seluruhnya: 5 + 700 + 61 = **766**
+
+**Angka 1 di setiap cabang adalah biaya memeriksa syaratnya.** Mudah terlewat, dan di sini jumlahnya 21 siklus.
+
+**Kenapa hasil ukur tidak pernah mendekati 766?** Untuk mencapainya, cabang mahal yang peluangnya 0,3 × 0,002 harus terjadi sepuluh kali berturut-turut. Itu hampir mustahil dengan masukan acak. Tetapi masukan sungguhan tidak acak. Satu berkas yang aneh bisa memicunya terus-menerus.`
+    },
+    {
+      petunjuk: 'Ganti kedua peluang di program menjadi 0,5, lalu ukur lagi. Bandingkan yang terlama dengan 766.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(6)
+def jalankan(p1, p2, p3):
+    t = 5
+    for _ in range(10): t += 1 + ((8 + 1 + (60 if r.random() < p2 else 2)) if r.random() < p1 else 3)
+    return t + 1 + (60 if r.random() < p3 else 4)
+for ket, P in (("semula (0,3 / 0,002 / 0,05)", (.3, .002, .05)), ("cabang mahal terdalam 0,5", (.3, .5, .05)), ("semua 0,5", (.5, .5, .5)), ("semua 0,9", (.9, .9, .9))):
+    U = [jalankan(*P) for _ in range(100000)]; print(f"{ket:<28} rata-rata {sum(U) / 1e5:>4.0f}, terlama {max(U)} ({max(U) / 766:.0%} dari 766)")
+print(f"peluang semua cabang mahal sekaligus, semua 0,5: 1 dari {round(1 / (.25 ** 10 * .5)):,}")`,
+      keluaran: `semula (0,3 / 0,002 / 0,05)  rata-rata   77, terlama 212 (28% dari 766)
+cabang mahal terdalam 0,5    rata-rata  164, terlama 578 (75% dari 766)
+semua 0,5                    rata-rata  263, terlama 644 (84% dari 766)
+semua 0,9                    rata-rata  643, terlama 766 (100% dari 766)
+peluang semua cabang mahal sekaligus, semua 0,5: 1 dari 2,097,152`,
+      catatan: `**Semakin sering cabang mahalnya diambil, semakin dekat hasil ukurnya.** Batas 766 sendiri tidak berubah sama sekali, karena strukturnya sama.
+
+**Dengan semua peluang 0,5 pun, 100.000 kali percobaan tidak menyentuhnya.** Peluangnya satu dari dua juta.
+
+**Baru di 0,9 hasil ukurnya mencapai batas.** Di keadaan itu, mengukur dan menghitung memberi jawaban yang sama. Masalahnya, kamu jarang tahu peluang yang sebenarnya.
+
+**Cara menguji yang lebih baik daripada acak:** susun masukan yang sengaja memicu cabang mahal. Itu menguji hitunganmu, bukan keberuntunganmu.`
+    },
+    {
+      petunjuk: 'Tanyakan: "paling banyak berapa kali perulangan ini masuk akal?" Lalu tulis juga apa yang terjadi kalau batasnya tercapai.',
+      bahasa: 'python',
+      kode: `def cari_akar(f, a, b, teliti=1e-9, maks=60):
+    """Dulu: while b - a > teliti. Berhenti kalau beruntung."""
+    for k in range(maks):
+        if b - a <= teliti: return (a + b) / 2, k, "ketemu"
+        m = (a + b) / 2; a, b = (m, b) if f(m) < 0 else (a, m)
+    return (a + b) / 2, maks, "BATAS TERCAPAI, pakai dengan hati-hati"
+f = lambda x: x * x - 2
+print("teliti 1e-9 :", *cari_akar(f, 0, 2)); print("teliti 0    :", *cari_akar(f, 0, 2, teliti=0))
+a, b, k = 0, 2, 0
+while b - a > 0 and k < 100000: m = (a + b) / 2; a, b = (m, b) if f(m) < 0 else (a, m); k += 1
+print("versi while tanpa batas masih berputar setelah", k, "kali; b - a =", b - a)`,
+      keluaran: `teliti 1e-9 : 1.4142135619185865 31 ketemu
+teliti 0    : 1.414213562373095 60 BATAS TERCAPAI, pakai dengan hati-hati
+versi while tanpa batas masih berputar setelah 100000 kali; b - a = 2.220446049250313e-16`,
+      catatan: `**Versi \`while\`-nya tidak pernah berhenti** kalau ketelitian yang diminta lebih halus daripada yang bisa disimpan komputer. Dua angka terakhirnya bertetangga, jadi titik tengahnya selalu salah satu dari keduanya.
+
+**Dua hal yang wajib ada di penggantinya:** batas yang bisa dijelaskan (60 kali membagi dua sudah lebih teliti daripada bilangan pecahan biasa), dan tanda bahwa batasnya tercapai.
+
+**Jangan diam-diam mengembalikan jawaban setengah jadi.** Pemanggilnya harus tahu.
+
+**Tempat lain yang patut dicari:** \`while (!terhubung)\`, \`while (data belum datang)\`, dan perulangan coba lagi.`
+    },
+    {
+      petunjuk: 'Isi matriks besar, jumlahkan dengan dua urutan, dan ukur masing-masing. Pastikan hasil jumlahnya dipakai supaya tidak dibuang kompilator.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+#include <time.h>
+#define N 4096
+static double detik(void) { struct timespec t; timespec_get(&t, TIME_UTC); return t.tv_sec + t.tv_nsec / 1e9; }
+int main(void) {
+    int *a = malloc(sizeof(int) * N * (size_t)N); long long b = 0, k = 0; double tb = 1e9, tk = 1e9;
+    for (size_t i = 0; i < (size_t)N * N; i++) a[i] = (int)(i % 7);
+    for (int u = 0; u < 3; u++) {                                     /* ambil yang tercepat dari tiga kali */
+        double t = detik(); b = 0; for (int i = 0; i < N; i++) for (int j = 0; j < N; j++) b += a[(size_t)i * N + j];
+        double d = detik() - t; if (d < tb) tb = d;
+        t = detik(); k = 0; for (int j = 0; j < N; j++) for (int i = 0; i < N; i++) k += a[(size_t)i * N + j];
+        d = detik() - t; if (d < tk) tk = d;
+    }
+    printf("jumlahnya sama: %s (%lld)\\n", b == k ? "ya" : "tidak", b);
+    printf("per kolom lebih lambat: %s\\n", tk > tb ? "ya" : "tidak");
+    printf("lebih dari dua kali lipat: %s\\n", tk > 2 * tb ? "ya" : "tidak");
+    free(a); return 0;
+}`,
+      keluaran: `jumlahnya sama: ya (50331645)
+per kolom lebih lambat: ya
+lebih dari dua kali lipat: ya`,
+      catatan: `**Banyaknya penjumlahan persis sama: 16,7 juta.** Yang berbeda hanya urutan mengambilnya dari memori.
+
+**Per baris:** 16 bilangan bertetangga datang sekaligus dalam satu baris cache. **Per kolom:** setiap bilangan berada di baris cache yang lain, dan saat kembali ke baris yang sama, isinya sudah tergusur.
+
+**Cetak juga \`tk / tb\` di komputermu.** Angkanya tidak ditulis di sini karena bergantung pada prosesor dan pilihan \`-O\`.
+
+**Kenapa tidak memakai \`clock()\`?** Di sebagian sistem ketelitiannya hanya belasan milidetik. Untuk mengukur lama yang serius, pakai jam monoton dari sistem operasinya, karena \`TIME_UTC\` adalah jam dinding.`
+    }
   ]
 });
 
@@ -1375,6 +1753,132 @@ Batas dua itu juga keputusan beban lebih. Kalau antreannya tidak dibatasi, orang
     'Hitung utilisasi tugas berkala ditambah server di contoh.',
     'Tambahkan aturan "buang yang paling lama" pada antrean di Bagian 2.',
     'Rancang antrean dua tombol untuk game ular dengan pseudocode.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jatahnya terisi lebih sedikit setiap periode. Bandingkan saat kejadiannya jarang dan saat membanjir.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(3); TUGAS, N = [(2, 8), (3, 12)], 60000; K = {l: [int(r.random() < l) for _ in range(N)] for l in (.10, .30)}
+def layani(K, jatah, T=6):
+    sisa, tugas, antre, H, gagal = 0, [], [], [], 0
+    for t in range(N):
+        if K[t]: antre.append(t)
+        for C, P in TUGAS:
+            if t % P == 0: gagal += sum(k[0] == P for k in tugas); tugas = [k for k in tugas if k[0] != P] + [[P, C]]
+        if t % T == 0: sisa = jatah                                                               # server menunda
+        if antre and (sisa or not tugas): sisa -= bool(sisa); H.append(t + 1 - antre.pop(0))
+        elif tugas:
+            k = min(tugas); k[1] -= 1
+            if not k[1]: tugas.remove(k)
+    return sum(H) / len(H), max(H), gagal
+print("kejadian   jatah   respons rata-rata   terlama   tenggat terlewat")
+for l in K:
+    for j in (2, 1, 0): a, b, g = layani(K[l], j); print(f"{l:>8.0%} {j:>7} {a:>19.1f} {b:>9} {g:>18}")`,
+      keluaran: `kejadian   jatah   respons rata-rata   terlama   tenggat terlewat
+     10%       2                 1.0         6                  0
+     10%       1                 1.3         7                  0
+     10%       0                 2.3         7                  0
+     30%       2                 1.6        12                  0
+     30%       1                 2.4        13                  0
+     30%       0                 3.1        13                  0`,
+      catatan: `**Saat kejadiannya jarang, bedanya kecil.** Hampir tidak pernah ada dua kejadian dalam satu periode, jadi jatah kedua jarang terpakai.
+
+**Saat lebih ramai, jatah yang kecil mulai terasa.** Kejadian kedua harus menunggu periode berikutnya, atau menunggu prosesornya senggang.
+
+**Tidak satu pun tenggat terlewat,** dengan jatah berapa pun. Itulah janji server: tamu sebanyak apa pun tidak bisa merusak jadwal.
+
+**Jatah yang kecil dengan periode yang pendek** sering lebih baik daripada jatah besar dengan periode panjang, walaupun utilisasinya sama.`
+    },
+    {
+      petunjuk: 'Utilisasi = lama dibagi periode, dijumlahkan. Server dihitung seperti tugas biasa: jatah dibagi periodenya.',
+      jawab: `- Tugas pertama: 2/8 = 25%
+- Tugas kedua: 3/12 = 25%
+- Server: 2/6 = 33,3%
+- **Jumlah: 83,3%**`,
+      bahasa: 'python',
+      kode: `from math import ceil
+S = [("server", 2, 6), ("tugas 1", 2, 8), ("tugas 2", 3, 12)]; print(f"terpakai {sum(c / t for _, c, t in S):.1%}, batas cepat untuk tiga tugas {3 * (2 ** (1 / 3) - 1):.1%}")
+def respons(i, menunda):
+    R = C = S[i][1]
+    while (b := C + sum(ceil((R + (menunda and n == "server") * (6 - 2)) / t) * c for n, c, t in S[:i])) != R and b < 99: R = b
+    return b
+for ket, m in (("server berkala", False), ("server menunda", True)): print(f"{ket}:", {S[i][0]: f"{respons(i, m)}/{S[i][2]}" for i in range(3)})`,
+      keluaran: `terpakai 83.3%, batas cepat untuk tiga tugas 78.0%
+server berkala: {'server': '2/6', 'tugas 1': '4/8', 'tugas 2': '11/12'}
+server menunda: {'server': '2/6', 'tugas 1': '6/8', 'tugas 2': '13/12'}`,
+      catatan: `**Di atas batas cepat (78%),** jadi belum tentu aman. Harus dihitung waktu responsnya.
+
+**Server menunda lebih berat bagi tugas lain.** Ia bisa memakai jatahnya di akhir satu periode, lalu langsung jatah berikutnya. Karena itu di rumusnya ditambahkan 6 − 2 = 4.
+
+**Tugas 2 sekarang di atas 12.** Artinya, dengan server menunda, ada kemungkinan terburuk yang melewati tenggat. Simulasi di halaman ini tidak menemukannya karena kejadian acak jarang jatuh tepat di susunan terburuk itu. **Tidak terlihat bukan berarti tidak mungkin.**
+
+**Perbaikannya:** kecilkan jatahnya menjadi 1, atau pakai server sporadis.`
+    },
+    {
+      petunjuk: 'Beri antrean batas panjang. Kalau penuh, keluarkan yang paling depan, lalu catat berapa yang dibuang.',
+      bahasa: 'python',
+      kode: `import random
+from collections import deque
+r = random.Random(3); TUGAS, N = [(2, 8), (3, 12)], 60000; K = [int(r.random() < .6) for _ in range(N)]
+def layani(batas, buang):
+    sisa, tugas, antre, H, gagal, hilang = 0, [], deque(), [], 0, 0
+    for t in range(N):
+        if K[t]:
+            if len(antre) >= batas:
+                hilang += 1
+                if buang == "paling lama": antre.popleft(); antre.append(t)
+            else: antre.append(t)
+        for C, P in TUGAS:
+            if t % P == 0: gagal += sum(k[0] == P for k in tugas); tugas = [k for k in tugas if k[0] != P] + [[P, C]]
+        if t % 6 == 0: sisa = 2
+        if antre and (sisa or not tugas): sisa -= bool(sisa); H.append(t + 1 - antre.popleft())
+        elif tugas:
+            k = min(tugas); k[1] -= 1
+            if not k[1]: tugas.remove(k)
+    return f"respons rata-rata {sum(H) / len(H):>7.1f}, terlama {max(H):>6}, dibuang {hilang / sum(K):.0%}, tenggat terlewat {gagal}"
+print("tanpa batas               :", layani(10 ** 9, "")); print("batas 5, buang yang baru  :", layani(5, "baru")); print("batas 5, buang paling lama:", layani(5, "paling lama"))`,
+      keluaran: `tanpa batas               : respons rata-rata  4995.6, terlama   9864, dibuang 0%, tenggat terlewat 0
+batas 5, buang yang baru  : respons rata-rata     7.5, terlama     12, dibuang 17%, tenggat terlewat 0
+batas 5, buang paling lama: respons rata-rata     6.1, terlama     12, dibuang 17%, tenggat terlewat 0`,
+      catatan: `**Respons turun dari ribuan menjadi beberapa langkah,** dengan membuang sebagian kejadian. Tidak ada cara lain: yang datang memang lebih banyak daripada yang bisa dilayani.
+
+**Kenapa membuang yang lama, bukan yang baru?** Untuk bacaan sensor, yang lama sudah basi. Yang terbaru paling berguna.
+
+**Kapan sebaliknya?** Untuk pesanan atau pembayaran, tidak satu pun boleh dibuang diam-diam. Tolak yang baru dengan jawaban "sedang penuh", supaya pengirimnya tahu dan mencoba lagi.
+
+**Selalu hitung yang dibuang.** Angka itu yang memberi tahu bahwa alatnya kurang kuat.`
+    },
+    {
+      petunjuk: 'Simpan paling banyak dua tombol. Periksa "tidak boleh berbalik" terhadap arah **terakhir di antrean**, bukan arah gerak sekarang.',
+      bahasa: 'python',
+      kode: `from collections import deque
+LAWAN = {"atas": "bawah", "bawah": "atas", "kiri": "kanan", "kanan": "kiri"}
+class Kendali:
+    def __init__(s, arah): s.arah, s.antre = arah, deque()
+    def tekan(s, a):                                                     # dipanggil penangan tombol: singkat
+        akhir = s.antre[-1] if s.antre else s.arah
+        if len(s.antre) < 2 and a != akhir and a != LAWAN[akhir]: s.antre.append(a)
+    def detak(s):                                                        # dipanggil tiap 200 ms
+        if s.antre: s.arah = s.antre.popleft()
+        return s.arah
+def lama(arah, tombol):                                                  # cara semula: satu variabel
+    baru = arah
+    for a in tombol: baru = a if a != LAWAN[baru] else baru
+    return [baru, baru]
+for ket, T in (("atas lalu kiri", ["atas", "kiri"]), ("kiri saja (berbalik)", ["kiri"]), ("atas, atas, kiri, bawah", ["atas", "atas", "kiri", "bawah"])): k = Kendali("kanan"); [k.tekan(a) for a in T]; print(f"{ket:<25} antrean: {[k.detak(), k.detak()]} | cara lama: {lama('kanan', T)}")`,
+      keluaran: `atas lalu kiri            antrean: ['atas', 'kiri'] | cara lama: ['kiri', 'kiri']
+kiri saja (berbalik)      antrean: ['kanan', 'kanan'] | cara lama: ['kanan', 'kanan']
+atas, atas, kiri, bawah   antrean: ['atas', 'kiri'] | cara lama: ['bawah', 'bawah']`,
+      catatan: `**Dalam pseudocode:**
+
+- saat tombol ditekan: ambil arah terakhir di antrean (atau arah gerak kalau kosong); abaikan kalau sama atau berlawanan; masukkan kalau antreannya belum dua
+- setiap detak: ambil satu dari depan kalau ada, lalu bergerak
+
+**Baris pertama adalah kesalahan yang diceritakan di halaman ini.** Cara lama langsung bergerak ke kiri, menabrak badannya sendiri. Antrean bergerak ke atas dulu.
+
+**Kenapa hanya dua?** Kalau sepuluh tombol disimpan, ular masih menuruti tombol yang ditekan dua detik lalu. Pemain merasa kendalinya "tidak mau mendengar".`
+    }
   ]
 });
 
@@ -1635,6 +2139,90 @@ Itu contoh keadaan aman. Dalam mobil bentuknya berbeda (mesin diperlambat), teta
     'Ubah aturan mati menjadi tiga kali berturut-turut lewat 100 ms.',
     'Hitung galat jam kalau pergi 60 dan pulang 10.',
     'Tentukan keadaan aman untuk pintu lift, lampu lalu lintas, dan pompa infus.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rem sekarang bernomor terbesar, jadi ia kalah dari semua pesan lain. Siapa saja yang harus ditunggunya?',
+      bahasa: 'python',
+      kode: `from math import ceil
+bit = 1 / 125; C = (8 * 8 + 47 + (34 + 64 - 1) // 4) * bit
+def respons(P, i):
+    tahan = C if i < len(P) - 1 else 0; w = tahan
+    while (b := tahan + sum(ceil((w + bit) / T) * C for _, T in P[:i])) != w and b < 500: w = b
+    return b + C
+A = [("rem", 5), ("mesin", 10), ("suhu", 20), ("jendela", 50), ("log", 100)]; B = [("log", 100), ("mesin", 10), ("suhu", 20), ("jendela", 50), ("rem", 5)]
+for ket, P in (("semula", A), ("ditukar", B)): print(f"{ket:<8}", ", ".join(f"{n} {respons(P, i):.2f}/{T}" + (" TERLAMBAT" if respons(P, i) > T else "") for i, (n, T) in enumerate(P)))`,
+      keluaran: `semula   rem 2.16/5, mesin 3.24/10, suhu 4.32/20, jendela 5.40/50, log 5.40/100
+ditukar  log 2.16/100, mesin 3.24/10, suhu 4.32/20, jendela 5.40/50, rem 5.40/5 TERLAMBAT`,
+      catatan: `**Rem menjadi 5,40 ms, padahal dikirim setiap 5 ms.** Pesan rem yang lama belum sampai saat yang baru sudah harus dikirim.
+
+**Kabelnya sama, bebannya sama, 41%.** Yang berubah hanya nomor. Di CAN, memilih nomor **adalah** memilih prioritas.
+
+**Log malah dilayani paling cepat,** padahal tidak ada yang membutuhkannya cepat.
+
+**Aturan yang aman:** urutkan nomor menurut periode atau tenggatnya, bukan menurut urutan alat dibuat. Dan sisakan nomor kosong di antaranya, supaya pesan baru bisa disisipkan nanti.`
+    },
+    {
+      petunjuk: 'Hitung berapa kali ada tiga detak berturut-turut yang semuanya lewat 100 ms. Bandingkan juga waktu yang dibutuhkan untuk sadar.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(5); L = [20 + r.expovariate(1 / 15) + (r.uniform(100, 400) if r.random() < .01 else 0) for _ in range(86400)]
+def tuduh(batas, kali):
+    n = b = 0
+    for x in L:
+        b = b + 1 if x > batas else 0
+        if b == kali: n += 1; b = 0
+    return n
+print("batas   berturut-turut   salah tuduh sehari   sadar kalau benar mati (detik)")
+for batas, kali in ((100, 1), (150, 2), (100, 2), (100, 3), (500, 1)): print(f"{batas:>5} {kali:>16} {tuduh(batas, kali):>20} {kali - 1 + batas / 1000:>32.1f}")`,
+      keluaran: `batas   berturut-turut   salah tuduh sehari   sadar kalau benar mati (detik)
+  100                1                 1317                              0.1
+  150                2                    7                              1.1
+  100                2                   17                              1.1
+  100                3                    0                              2.1
+  500                1                    0                              0.5`,
+      catatan: `**Tiga kali berturut-turut lewat 100 ms tidak pernah salah tuduh** di simulasi sehari ini. Bandingkan dengan satu kali lewat 100 ms, yang salah lebih dari seribu kali.
+
+**Baris terakhir juga nol, dan sadarnya lebih cepat.** Tetapi itu hanya karena di simulasi ini tidak ada detak yang terlambat lebih dari setengah detik. Di jaringan sungguhan tidak ada yang menjaminnya, sedangkan aturan "berturut-turut" tetap bertahan.
+
+**Harganya waktu.** Karena detaknya sekali per detik, kamu baru sadar setelah lebih dari dua detik. Untuk membangunkan server cadangan, itu cepat. Untuk rem, itu terlalu lama.
+
+**Jalan tengahnya: percepat detaknya.** Kalau detaknya setiap 100 ms, tiga kali berturut-turut hanya butuh sekitar 0,3 detik.
+
+**Hitungan ini menganggap kelambatan setiap detak tidak saling terkait.** Di jaringan sungguhan kelambatan datang bergerombol, jadi salah tuduhnya akan lebih banyak.`
+    },
+    {
+      petunjuk: 'Pakai rumus yang sama: ((t2 − t1) + (t3 − t4)) / 2. Tandanya akan terbalik dari contoh.',
+      jawab: `Selisih sebenarnya 250, klien mengirim di t1 = 1000.
+
+- t2 = 1000 + 60 + 250 = 1310
+- t3 = 1310 + 5 = 1315
+- t4 = 1000 + 60 + 5 + 10 = 1075
+- Taksiran = ((1310 − 1000) + (1315 − 1075)) / 2 = (310 + 240) / 2 = **275**
+- **Galat: +25 ms**
+
+**Rumus singkatnya:** galat = (pergi − pulang) / 2 = (60 − 10) / 2 = 25.
+
+**Batas galatnya:** setengah waktu bolak-balik = (75 − 5) / 2 = 35. Galat 25 masih di dalamnya, seperti yang dijanjikan.
+
+**Dari sisi klien, kedua keadaan terlihat sama persis:** bolak-baliknya 70 ms. Tidak ada cara mengetahui mana yang lambat. Itu bukan kelemahan program, melainkan memang tidak bisa diketahui dari dalam.
+
+**Yang bisa dilakukan:** ukur beberapa kali, lalu pakai yang bolak-baliknya **paling singkat**. Semakin singkat, semakin sempit batas galatnya.`
+    },
+    {
+      petunjuk: 'Untuk masing-masing, tanyakan dua kali: apa bahayanya kalau berhenti, dan apa bahayanya kalau terus?',
+      jawab: `| Alat | Keadaan aman | Kenapa bukan yang lain |
+|---|---|---|
+| pintu lift | kabin **berhenti** di lantai terdekat, pintu terbuka | terbuka di antara dua lantai justru berbahaya; tertutup mengurung orang |
+| lampu lalu lintas | **kuning berkedip** di semua arah | mati total membuat orang ragu; hijau di dua arah berarti tabrakan |
+| pompa infus | **berhenti mengalirkan** dan berbunyi keras | dosis yang terus mengalir tanpa kendali bisa mematikan |
+
+**Pompa infus tidak sesederhana itu.** Untuk obat penyangga tekanan darah, berhenti tiba-tiba juga berbahaya. Karena itu alarmnya harus segera didengar orang, dan untuk obat tertentu disediakan pompa kedua. **Keadaan aman bergantung pada obatnya, bukan hanya pada alatnya.**
+
+**Lift punya pertahanan yang tidak butuh program sama sekali:** rem mekanis yang tertutup sendiri kalau listriknya mati. Keadaan aman yang terbaik adalah yang terjadi **tanpa** ada yang harus bekerja.
+
+**Untuk ketiganya, tulis juga cara keluarnya.** Siapa yang boleh menyalakan kembali, dan apa yang harus diperiksa sebelumnya?`
+    }
   ]
 });
 
@@ -1921,6 +2509,119 @@ Itu bukan kesalahan yang terlihat di layar, dan tidak ada pengujian yang gagal. 
     'Tambahkan pelepasan T1 saat nomor diputar, lalu jalankan ulang.',
     'Gambar MSC untuk panggilan yang dijawab dan ditutup lawan bicara.',
     'Buat tabel keadaan untuk satu layar di aplikasimu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kerjakan per pesan, bukan per keadaan. Untuk setiap pesan, tanyakan: mungkinkah ia datang di keadaan ini?',
+      bahasa: 'python',
+      kode: `S = ["diam", "siap", "memanggil", "bicara", "ditolak"]; M = ["angkat", "nomor", "dijawab", "sibuk", "lawan_tutup", "tutup", "T1", "T2"]
+PUTUS = {("diam", "angkat"): "siap", ("siap", "nomor"): "memanggil", ("siap", "T1"): "ditolak", ("siap", "tutup"): "diam", ("memanggil", "dijawab"): "bicara", ("memanggil", "sibuk"): "ditolak", ("memanggil", "T2"): "ditolak", ("memanggil", "tutup"): "diam", ("bicara", "tutup"): "diam", ("bicara", "lawan_tutup"): "ditolak", ("ditolak", "tutup"): "diam"}
+def putuskan(s, m):
+    if (s, m) in PUTUS: return "=" + PUTUS[s, m]
+    if m in ("T1", "T2"): return "abaikan"                                # timer yang terlanjur habis
+    if m == "angkat": return "GALAT"                                     # gagang sudah terangkat
+    if m == "tutup": return "abaikan"                                    # sudah tertutup
+    if m == "nomor": return "GALAT" if s == "diam" else "abaikan"        # menekan tombol saat bicara itu biasa
+    return "putuskan" if m == "dijawab" else "abaikan"                   # jawaban yang datang terlambat
+print(f"{'':<11}" + "".join(f"{s:>12}" for s in S)); [print(f"{m:<11}" + "".join(f"{putuskan(s, m):>12}" for s in S)) for m in M]
+from collections import Counter; print(Counter("pindah" if putuskan(s, m)[0] == "=" else putuskan(s, m) for s in S for m in M))`,
+      keluaran: `                   diam        siap   memanggil      bicara     ditolak
+angkat            =siap       GALAT       GALAT       GALAT       GALAT
+nomor             GALAT  =memanggil     abaikan     abaikan     abaikan
+dijawab        putuskan    putuskan     =bicara    putuskan    putuskan
+sibuk           abaikan     abaikan    =ditolak     abaikan     abaikan
+lawan_tutup     abaikan     abaikan     abaikan    =ditolak     abaikan
+tutup           abaikan       =diam       =diam       =diam       =diam
+T1              abaikan    =ditolak     abaikan     abaikan     abaikan
+T2              abaikan     abaikan    =ditolak     abaikan     abaikan
+Counter({'abaikan': 20, 'pindah': 11, 'GALAT': 5, 'putuskan': 4})`,
+      catatan: `**Tiga jenis jawaban, dan masing-masing punya arti:**
+
+- **abaikan:** wajar terjadi dan tidak perlu ditanggapi. Timer yang habis setelah keadaannya berpindah termasuk di sini
+- **GALAT:** seharusnya mustahil. Catat, karena berarti ada yang rusak di alat atau di programnya
+- **putuskan:** lawan bicara menjawab, tetapi penelepon sudah pergi. Kalau diabaikan, telepon di seberang akan tetap tersambung ke kesunyian
+
+**Yang terakhir itulah hadiahnya.** Tanpa mengisi tabel sampai penuh, kamu tidak akan pernah memikirkan "dijawab" di keadaan "diam". Di dunia nyata, ini terjadi setiap kali orang menutup telepon tepat sebelum diangkat.`
+    },
+    {
+      petunjuk: 'Tambahkan "lepas T1" ke aksi baris (siap, nomor). Apa yang hilang dari jejaknya?',
+      bahasa: 'python',
+      kode: `from collections import deque
+def aturan(lepas): return {("diam", "angkat"): ("siap", ["nada_siap", "pasang T1"]), ("siap", "nomor"): ("memanggil", ["dering", "pasang T2"] + ["lepas T1"] * lepas), ("siap", "T1"): ("ditolak", ["nada_sibuk"]), ("memanggil", "T2"): ("ditolak", ["nada_sibuk", "henti_dering"]), ("ditolak", "tutup"): ("diam", [])}
+def jalan(kejadian, A, BATAS={"T1": 10, "T2": 30}):
+    s, timer, J, K = "diam", {}, [], deque(kejadian)
+    while K or timer:
+        tk = min(timer.items(), key=lambda x: x[1]) if timer else (0, 1e9)
+        if K and K[0][0] <= tk[1]: t, m = K.popleft()
+        else: m, t = tk; del timer[m]
+        if (s, m) not in A: J.append((t, m, s, "(diabaikan)")); continue
+        s, aksi = A[s, m]
+        for a in aksi:
+            if a.startswith("pasang"): timer[a[-2:]] = t + BATAS[a[-2:]]
+            if a.startswith("lepas"): timer.pop(a[-2:], None)
+        J.append((t, m, s, ", ".join(aksi)))
+    return J
+for lepas in (False, True): print("T1 dilepas:" if lepas else "T1 dibiarkan:"); [print(f"   detik {t:>2} {m:<7} -> {s:<10} {a}") for t, m, s, a in jalan([(0, "angkat"), (4, "nomor"), (50, "tutup")], aturan(lepas))]`,
+      keluaran: `T1 dibiarkan:
+   detik  0 angkat  -> siap       nada_siap, pasang T1
+   detik  4 nomor   -> memanggil  dering, pasang T2
+   detik 10 T1      -> memanggil  (diabaikan)
+   detik 34 T2      -> ditolak    nada_sibuk, henti_dering
+   detik 50 tutup   -> diam       
+T1 dilepas:
+   detik  0 angkat  -> siap       nada_siap, pasang T1
+   detik  4 nomor   -> memanggil  dering, pasang T2, lepas T1
+   detik 34 T2      -> ditolak    nada_sibuk, henti_dering
+   detik 50 tutup   -> diam`,
+      catatan: `**Baris "T1 (diabaikan)" di detik 10 hilang.** Hasil akhirnya sama, tetapi jejaknya bersih.
+
+**Kenapa tetap layak diperbaiki?** Kebetulan T1 tidak berarti apa-apa di "memanggil". Kalau suatu hari ada yang menambahkan arti di sana, timer yang lupa dilepas akan memicunya entah kapan.
+
+**Tetapi jangan membuang baris "abaikan" dari tabelnya.** Timer bisa habis **tepat** saat nomor diputar, dan pesannya sudah terlanjur masuk antrean. Melepas timer mengurangi kejadiannya, bukan menghapusnya.`
+    },
+    {
+      petunjuk: 'Tiga garis tegak: penelepon, sentral, tujuan. Ikuti waktunya dari atas ke bawah, dan tandai timer yang dipasang dan dilepas.',
+      bahasa: 'teks',
+      kode: ` Penelepon           Sentral              Tujuan
+    |---- angkat ------>|                    |
+    |<--- nada siap ----|  pasang T1         |
+    |---- nomor ------->|  lepas T1          |
+    |                   |------ dering ----->|   pasang T2
+    |                   |<----- dijawab -----|
+    |                   |  lepas T2          |
+    |<==== bicara ======+====== bicara =====>|
+    |                   |                    |
+    |                   |<--- lawan tutup ---|
+    |<--- nada sibuk ---|                    |
+    |---- tutup ------->|                    |
+    |                   |  kembali diam      |`,
+      catatan: `**Periksa terhadap tabel keadaannya:** diam → siap → memanggil → bicara → ditolak → diam. Setiap panah masuk ke Sentral harus punya barisnya di tabel.
+
+**Satu hal yang terlihat dari gambar ini:** di tabel halaman ini, aksi untuk "lawan tutup" hanya "putus". Penelepon tidak diberi nada sibuk, jadi ia mendengar kesunyian. Menggambar ceritanya membuat kekurangan itu kelihatan.
+
+**Gambar satu cerita per diagram.** Kalau mulai menulis "atau" di dalamnya, buat diagram kedua.`
+    },
+    {
+      petunjuk: 'Ambil layar yang memuat data. Tulis keadaannya, bukan variabelnya. Lalu isi setiap kotak.',
+      jawab: `**Contoh: layar riwayat pesanan.**
+
+| Keadaan | dibuka | data datang | gagal | tarik ke bawah | keluar |
+|---|---|---|---|---|---|
+| kosong | → memuat | – | – | – | – |
+| memuat | – | → tampil, atau → tanpa isi | → galat | abaikan | batalkan, → kosong |
+| tampil | – | ganti isinya | tetap tampil, beri pesan | → memuat ulang | → kosong |
+| tanpa isi | – | → tampil | → galat | → memuat | → kosong |
+| galat | – | → tampil | – | → memuat | → kosong |
+| memuat ulang | – | → tampil | → tampil, beri pesan | abaikan | batalkan, → kosong |
+
+**Yang langsung ketahuan setelah tabelnya diisi:**
+
+- "Tanpa isi" dan "galat" adalah dua hal berbeda. Banyak aplikasi menampilkan "Belum ada pesanan" saat jaringannya mati, dan itu menakutkan
+- "Memuat ulang" dipisah dari "memuat", supaya daftar lamanya tidak hilang dari layar
+- Data yang datang setelah layar ditutup harus dibatalkan
+
+**Di kode,** pakai satu variabel \`keadaan\`, bukan tiga boolean \`memuat\`, \`galat\`, \`kosong\`. Tiga boolean punya delapan gabungan, dan sebagian mustahil, misalnya memuat dan galat sekaligus.`
+    }
   ]
 });
 
@@ -2174,5 +2875,99 @@ Bedanya, di sini aku menyadari batasnya. Kalau tiga komputer menjalankan **progr
     'Tambahkan tugas (50, 10) ke jadwal di atas. Masih muat?',
     'Hitung keandalan TMR kalau pemilih suaranya sendiri 0,999.',
     'Rancang degradasi anggun untuk mobil yang kehilangan sensor parkirnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Periksa ketiga syarat satu per satu. Kalau tidak ada yang lolos, tugas mana yang memaksa framenya terlalu panjang?',
+      bahasa: 'python',
+      kode: `from math import gcd, lcm
+def frame(T, potong=None):
+    H = lcm(*(p for p, _ in T)); C = potong or max(c for _, c in T); return H, [(f, "sah" if f >= C and all(2 * f - gcd(f, p) <= p for p, _ in T) else "terlalu pendek" if f < C else "gagal: " + ", ".join(f"2x{f}-{gcd(f, p)}={2 * f - gcd(f, p)}>{p}" for p, _ in T if 2 * f - gcd(f, p) > p)) for f in range(1, H + 1) if H % f == 0]
+T = [(4, 1), (5, 2), (20, 5)]; H, F = frame(T); print("major cycle", H, "| utilisasi", sum(c / p for p, c in T)); [print("  frame", f, s) for f, s in F]
+print("tugas 5 dipotong menjadi 2 + 2 + 1:", [f for f, s in frame(T, 2)[1] if s == "sah"])`,
+      keluaran: `major cycle 20 | utilisasi 0.9
+  frame 1 terlalu pendek
+  frame 2 terlalu pendek
+  frame 4 terlalu pendek
+  frame 5 gagal: 2x5-1=9>4
+  frame 10 gagal: 2x10-2=18>4, 2x10-5=15>5
+  frame 20 gagal: 2x20-4=36>4, 2x20-5=35>5
+tugas 5 dipotong menjadi 2 + 2 + 1: [2]`,
+      catatan: `**Jawabannya: tidak ada.** Tugas (20, 5) memaksa framenya sedikitnya 5, sedangkan tugas (4, 1) memaksa framenya paling panjang 4.
+
+**Itu hasil yang sah, dan sangat biasa.** Jalan keluarnya adalah memotong tugas yang panjang. Setelah dipotong menjadi paling lama 2, frame 2 menjadi sah.
+
+**Sah belum berarti muat.** Setelah memilih framenya, setiap potongan masih harus ditempatkan. Di sini utilisasinya 90%, dan setiap tugas (5, 2) menghabiskan satu frame penuh, jadi susunannya sangat sempit. Dalam praktik, tugas (20, 5) dipotong lebih halus lagi menjadi lima potongan 1.
+
+**Harga memotong:** programmu harus menyimpan keadaannya di antara potongan. Itulah alasan orang akhirnya pindah ke penjadwal berprioritas.`
+    },
+    {
+      petunjuk: 'Lihat kolom "longgar". Tugas baru muncul dua kali, sekali di setiap 50. Bisakah susunannya digeser?',
+      bahasa: 'python',
+      kode: `from itertools import product
+f, H = 25, 100
+def susun(TUGAS):
+    kerja = [(n, c, r, r + t) for n, (t, c) in TUGAS.items() for r in range(0, H, t)]; pilih = [[i for i in range(4) if i * f >= r and (i + 1) * f <= d] for _, _, r, d in kerja]
+    for P in product(*pilih):
+        isi = [0] * 4
+        for (n, c, *_), i in zip(kerja, P): isi[i] += c
+        if max(isi) <= f: return [" + ".join(k[0] for k, i in zip(kerja, P) if i == j) + f" ({isi[j]})" for j in range(4)]
+A = {"kemudi": (25, 6), "sensor": (25, 5), "layar": (50, 9), "catat": (100, 12)}; B = {**A, "baru": (50, 10)}
+print("terpakai", sum(c * H / t for t, c in B.values()), "dari 100 | muat:", susun(B) or "tidak, semua kemungkinan sudah dicoba")
+C = {k: v for k, v in B.items() if k != "catat"} | {"catat-1": (100, 5), "catat-2": (100, 4), "catat-3": (100, 3)}; print("catat dipotong 5 + 4 + 3:"); [print("  ", x) for x in susun(C)]`,
+      keluaran: `terpakai 94.0 dari 100 | muat: tidak, semua kemungkinan sudah dicoba
+catat dipotong 5 + 4 + 3:
+   kemudi + sensor + layar + catat-1 (25)
+   kemudi + sensor + baru + catat-2 (25)
+   kemudi + sensor + layar + catat-3 (23)
+   kemudi + sensor + baru (21)`,
+      catatan: `**Tidak muat, padahal hanya 94% terpakai.** Setelah kemudi dan sensor, setiap frame punya sisa 14. Lima pekerjaan (9, 9, 10, 10, 12) harus masuk ke empat kotak berisi 14, dan tidak ada dua yang muat bersama.
+
+**Kosongnya ada, tetapi terpecah-pecah.** Ini masalah yang sama dengan fragmentasi memori.
+
+**Setelah "catat" dipotong tiga, semuanya masuk.** Ia dipilih karena paling longgar: hanya perlu selesai sekali dalam 100.
+
+**Penjadwal berprioritas** tidak punya masalah ini, karena tugas bisa disela di mana saja.`
+    },
+    {
+      petunjuk: 'Sistemnya bekerja kalau pemilih suaranya bekerja **dan** sedikitnya dua dari tiga komputernya bekerja.',
+      jawab: 'R = 0,999 × (3r² − 2r³)',
+      bahasa: 'python',
+      kode: `tmr = lambda r, v=1.0: v * (3 * r ** 2 - 2 * r ** 3)
+print("satu komputer   tiga, pemilih sempurna   tiga, pemilih 0,999")
+for r in (.90, .95, .99, .9995, .9999): print(f"{r:>13} {tmr(r):>24.6f} {tmr(r, .999):>21.6f}", "" if tmr(r, .999) > r else "  <- lebih buruk daripada satu komputer")
+print("tiga pemilih, masing-masing 0,999, untuk r = 0,9995:", round(tmr(.999) * tmr(.9995), 6))`,
+      keluaran: `satu komputer   tiga, pemilih sempurna   tiga, pemilih 0,999
+          0.9                 0.972000              0.971028 
+         0.95                 0.992750              0.991757 
+         0.99                 0.999702              0.998702 
+       0.9995                 0.999999              0.998999   <- lebih buruk daripada satu komputer
+       0.9999                 1.000000              0.999000   <- lebih buruk daripada satu komputer
+tiga pemilih, masing-masing 0,999, untuk r = 0,9995: 0.999996`,
+      catatan: `**Pemilih suara menjadi mata rantai terlemah.** Keandalan keseluruhan tidak pernah bisa melewati 0,999.
+
+**Kalau komputernya sudah sangat andal, menambah dua lagi malah merugikan,** karena kamu menambahkan satu alat yang lebih rapuh di ujungnya.
+
+**Karena itu dua hal dilakukan bersamaan:** pemilihnya dibuat sangat sederhana (sedikit bagian, sedikit yang bisa rusak), dan di sistem yang kritis pemilihnya juga ada tiga.
+
+**Semua hitungan ini menganggap kerusakannya tidak saling terkait.** Kesalahan program yang sama di ketiganya tidak akan pernah tertangkap.`
+    },
+    {
+      petunjuk: 'Tulis tingkatannya dari "semua berfungsi" sampai "hanya yang penting". Di setiap tingkat, pengemudi harus **tahu** apa yang hilang.',
+      jawab: `| Tingkat | Yang rusak | Yang masih berjalan | Yang diberitahukan |
+|---|---|---|---|
+| 0 | tidak ada | bunyi, gambar jarak, rem otomatis saat parkir | – |
+| 1 | satu dari empat sensor | bunyi dari tiga sisi; sisi yang mati diberi warna abu-abu | "Sensor belakang kiri mati", sekali, di layar |
+| 2 | dua sensor atau lebih | kamera mundur saja, tanpa garis jarak | bunyi khas saat gigi mundur, bukan diam |
+| 3 | seluruh sistem parkir | mobil biasa | lampu tanda menyala terus |
+
+**Tiga aturan di balik tabel itu:**
+
+- **Jangan diam.** Tidak ada bunyi biasanya berarti "aman". Kalau sensornya mati lalu tidak ada bunyi, pengemudi percaya di belakangnya kosong. Itu lebih berbahaya daripada tidak pernah punya sensor
+- **Rem otomatis dimatikan lebih dulu,** karena rem yang mengerem sendiri berdasarkan data yang salah bisa menyebabkan tabrakan
+- **Yang penting tidak ikut turun.** Rem biasa, kemudi, dan lampu tidak bergantung pada apa pun di tabel ini
+
+**Uji dengan sengaja mencabut kabelnya.** Degradasi yang hanya ada di dokumen biasanya tidak bekerja.`
+    }
   ]
 });
