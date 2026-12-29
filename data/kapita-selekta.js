@@ -317,6 +317,89 @@ Model bahasa sungguhan melakukan trik yang sama ditambah ribuan pertanyaan lain 
     'Ubah angka 8 pada kepala penyalin menjadi 1. Apa yang terjadi?',
     'Buat kepala yang mencari kata dua langkah sebelumnya.',
     'Berapa kali lebih mahal membaca 8.000 kata dibanding 2.000?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pangkatkan e dengan setiap skor, jumlahkan, lalu bagi masing-masing dengan jumlahnya.',
+      jawab: `- e² = 7,389; e¹ = 2,718; e⁰ = 1
+- Jumlah: 11,107
+- **Bobot: 0,665; 0,245; 0,090**
+
+**Pemeriksaannya:** ketiganya berjumlah 1, dan urutannya sama dengan urutan skornya.
+
+**Tiga hal yang bisa dicoba tanpa menghitung ulang:**
+
+- Skor 12, 11, 10 menghasilkan bobot yang **sama persis**. Softmax hanya melihat selisih
+- Skor 4, 2, 0 (dikali dua) menghasilkan 0,867; 0,117; 0,016. Lebih tajam
+- Skor 1; 0,5; 0 (dibagi dua) menghasilkan 0,506; 0,307; 0,186. Lebih rata
+
+**Baris kedua dan ketiga itulah alasan pembagian √d.** Skor yang terlalu besar membuat satu kata mengambil hampir semuanya.`
+    },
+    {
+      petunjuk: 'Angka itu mengatur seberapa tajam perhatiannya. Kalau kecil, kata yang tidak cocok ikut kebagian.',
+      bahasa: 'python',
+      kode: `import math
+V = "kopi susu teh manis es batu".split()
+def tebak(K, tajam):
+    s = [tajam * (K[i - 1] == K[-1]) if i else -99 for i in range(len(K))]; e = [math.exp(v) for v in s]; H = {}
+    for k, w in zip(K, e): H[k] = H.get(k, 0) + w / sum(e)
+    return {k: round(H.get(k, 0), 2) for k in V if H.get(k, 0) > .05}
+for t in (8, 3, 1, 0): print(f"tajam {t}: 'teh manis es batu teh ...' -> {tebak('teh manis es batu teh'.split(), t)}")
+print("kalimat panjang, tajam 3:", tebak(("teh manis " + "es batu " * 20 + "teh").split(), 3))`,
+      keluaran: `tajam 8: 'teh manis es batu teh ...' -> {'manis': 1.0}
+tajam 3: 'teh manis es batu teh ...' -> {'manis': 0.87}
+tajam 1: 'teh manis es batu teh ...' -> {'teh': 0.17, 'manis': 0.48, 'es': 0.17, 'batu': 0.17}
+tajam 0: 'teh manis es batu teh ...' -> {'teh': 0.25, 'manis': 0.25, 'es': 0.25, 'batu': 0.25}
+kalimat panjang, tajam 3: {'manis': 0.33, 'es': 0.33, 'batu': 0.33}`,
+      catatan: `**Dengan angka 1, "manis" masih terbesar, tetapi hanya sekitar separuh.** Sisanya bocor ke kata yang tidak ada hubungannya.
+
+**Baris terakhir lebih penting:** ketajaman yang cukup untuk kalimat pendek tidak cukup untuk kalimat panjang. Setiap kata yang tidak cocok hanya mengambil sedikit, tetapi jumlahnya empat puluh.
+
+**Di model sungguhan, ketajaman ini dipelajari** lewat besarnya vektor query dan key. Tidak ada yang menulis angka 8 dengan tangan.`
+    },
+    {
+      petunjuk: 'Kali ini yang dicocokkan bukan katanya, melainkan **posisinya**. Pertanyaannya: "siapa yang berada di posisi milikku dikurangi dua?"',
+      bahasa: 'python',
+      kode: `import math
+def kepala(K, mundur, tajam=10):
+    n = len(K); H = []
+    for i in range(n):
+        tanya = [float(j == i - mundur) for j in range(n)]                                    # posisi yang dicari
+        s = [tajam * tanya[j] if j <= i else -1e9 for j in range(n)]                         # topeng masa depan
+        e = [math.exp(v) for v in s]; b = [v / sum(e) for v in e]; k = max(range(n), key=b.__getitem__); H.append(f"{K[i]}->{K[k]}" if b[k] > .9 and i >= mundur else f"{K[i]}->(rata)")
+    return H
+K = "kopi susu teh manis es batu".split(); print("dua langkah :", kepala(K, 2)); print("satu langkah:", kepala(K, 1)); print("dirinya     :", kepala(K, 0))`,
+      keluaran: `dua langkah : ['kopi->(rata)', 'susu->(rata)', 'teh->kopi', 'manis->susu', 'es->teh', 'batu->manis']
+satu langkah: ['kopi->(rata)', 'susu->kopi', 'teh->susu', 'manis->teh', 'es->manis', 'batu->es']
+dirinya     : ['kopi->kopi', 'susu->susu', 'teh->teh', 'manis->manis', 'es->es', 'batu->batu']`,
+      catatan: `**Dua kata pertama tidak punya jawaban,** karena belum ada dua kata sebelumnya. Bobotnya terbagi rata di antara yang boleh dilihat.
+
+**Perbedaannya dengan kepala penyalin:** kepala penyalin mencocokkan **isi**, kepala ini mencocokkan **letak**. Yang pertama tidak peduli jaraknya, yang kedua tidak peduli katanya.
+
+**Kepala penyalin sebenarnya butuh keduanya.** Ia perlu kepala "satu langkah sebelumnya" di lapis bawah, supaya setiap kata tahu siapa pendahulunya. Setelah itu barulah lapis atas bisa mencarinya. Karena itu ia baru muncul di model yang punya sedikitnya dua lapis.`
+    },
+    {
+      petunjuk: 'Yang tumbuh kuadrat adalah pasangan katanya. Apakah semua biaya tumbuh kuadrat?',
+      jawab: `Teksnya 8.000 / 2.000 = 4 kali lebih panjang.
+
+- **Attention:** 4² = **16 kali** lebih mahal
+- Jaringan maju: 4 kali, karena setiap kata diolah sendiri
+- Memori key dan value: 4 kali`,
+      bahasa: 'python',
+      kode: `def biaya(n, d=1024): pasangan = n * (n + 1) // 2; return pasangan * 2 * d, n * 8 * d * d, n * 2 * d
+a, b = biaya(2000), biaya(8000)
+for k, x, y in zip(("attention", "jaringan maju", "memori KV"), a, b): print(f"{k:<14} {x:.1e} -> {y:.1e} ({y / x:.1f} kali)")
+print(f"attention + jaringan maju: {(b[0] + b[1]) / (a[0] + a[1]):.1f} kali; di 2.000 kata attention hanya {a[0] / (a[0] + a[1]):.0%} dari hitungannya, di 200.000 kata {biaya(200000)[0] / sum(biaya(200000)[:2]):.0%}")`,
+      keluaran: `attention      4.1e+09 -> 6.6e+10 (16.0 kali)
+jaringan maju  1.7e+10 -> 6.7e+10 (4.0 kali)
+memori KV      4.1e+06 -> 1.6e+07 (4.0 kali)
+attention + jaringan maju: 6.4 kali; di 2.000 kata attention hanya 20% dari hitungannya, di 200.000 kata 96%`,
+      catatan: `**Jadi jawaban yang lengkap: antara 4 dan 16 kali,** tergantung bagian mana yang dominan. Untuk teks pendek, jaringan majunya yang paling banyak bekerja, sehingga keseluruhannya sekitar enam kali.
+
+**Untuk teks yang sangat panjang, attention mengambil alih.** Dari situlah lahir berbagai cara untuk tidak melihat semua pasangan.
+
+**Hitungannya disederhanakan:** satu lapis, tanpa bagian lain, dan angka 8d² dianggap untuk jaringan maju empat kali lebar.`
+    }
   ]
 });
 
@@ -614,6 +697,98 @@ Butir kedua baru kusadari saat menulis topik ini.`
     'Ubah potongan menjadi 12 kata. Berapa yang terambil?',
     'Daftar alat yang aman diberikan ke agen kampus, dan yang harus meminta persetujuan.',
     'Hitung peluang per langkah yang dibutuhkan supaya 10 langkah berhasil 90%.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis pertanyaannya dengan bahasa penanya, bukan dengan bahasa dokumennya. Lalu catat di pasal mana jawabannya.',
+      jawab: `**Contoh untuk aturan sebuah himpunan mahasiswa:**
+
+| No | Pertanyaan | Jawabannya di |
+|---|---|---|
+| 1 | "kalau aku cuti kuliah, keanggotaanku gimana?" | pasal keanggotaan |
+| 2 | "berapa kali boleh bolos rapat?" | tata tertib |
+| 3 | "ketua dipilih siapa?" | pasal pemilihan |
+| 4 | "bisa nggak ketua diganti di tengah jalan?" | pasal pemberhentian |
+| 5 | "uang kas boleh dipinjam?" | pasal keuangan |
+| 6 | "minimal berapa orang supaya rapatnya sah?" | pasal kuorum |
+| 7 | "anak semester satu boleh jadi panitia?" | pasal keanggotaan **dan** aturan kepanitiaan |
+| 8 | "aturan tahun lalu soal seragam masih berlaku?" | dua dokumen yang bertentangan |
+| 9 | "berapa gaji pengurus?" | **tidak ada** |
+| 10 | "siapa ketua lima tahun lagi?" | **tidak ada**, dan tidak mungkin ada |
+
+**Yang sengaja dibuat sulit:**
+
+- Nomor 1 dan 4 memakai kata yang tidak ada di dokumennya
+- Nomor 7 butuh dua tempat sekaligus
+- Nomor 8 menguji apakah yang terbaru yang dipakai
+
+**Tulis jawaban yang benar sebelum menjalankan sistemnya.** Kalau sesudahnya, kamu akan tergoda menganggap jawabannya "cukup mirip".`
+    },
+    {
+      petunjuk: 'Ganti angka 6 menjadi 12, lalu coba juga potongan yang saling tumpang tindih.',
+      bahasa: 'python',
+      kode: `import math, re
+from collections import Counter
+DOK = ["Mahasiswa boleh mengambil cuti akademik paling lama dua semester. Permohonan cuti diajukan sebelum masa isian rencana studi berakhir. Selama cuti mahasiswa tidak membayar uang kuliah.", "Nilai diumumkan dua minggu setelah ujian akhir. Keberatan atas nilai diajukan kepada dosen paling lambat tujuh hari setelah pengumuman.", "Laboratorium buka pukul delapan sampai empat sore. Peminjaman alat memakai kartu mahasiswa. Alat yang rusak diganti oleh peminjam.", "Skripsi dapat diambil setelah lulus seratus dua puluh SKS. Batas waktu skripsi adalah dua semester dan dapat diperpanjang satu kali."]
+SOAL = [("berapa lama cuti akademik paling lama", "dua semester"), ("kapan permohonan cuti diajukan", "sebelum masa isian"), ("batas keberatan nilai berapa hari", "tujuh hari"), ("laboratorium buka pukul berapa", "pukul delapan"), ("alat rusak siapa yang mengganti", "peminjam"), ("syarat SKS untuk skripsi", "seratus dua puluh"), ("bisakah skripsi diperpanjang", "satu kali"), ("bayar uang kuliah saat cuti", "tidak membayar")]
+kata = lambda s: [w[:5] for w in re.findall(r"\\w+", s.lower()) if len(w) > 2]
+def uji(n, geser):
+    P = [" ".join(w[i:i + n]) for w in (t.split() for t in DOK) for i in range(0, len(w), geser)]; df = Counter(w for t in P for w in set(kata(t))); rata = sum(len(kata(t)) for t in P) / len(P); kena = kt = 0; gagal = []
+    for q, j in SOAL:
+        def skor(t): c = Counter(kata(t)); return sum(math.log(1 + len(P) / df[w]) * c[w] * 2.2 / (c[w] + 1.2 * (.25 + .75 * len(kata(t)) / rata)) for w in set(kata(q)) if w in c)
+        A = sorted(P, key=skor, reverse=True)[:2]; ok = any(j in t for t in A); kena += ok; kt += sum(len(t.split()) for t in A) / 8; ok or gagal.append(j)
+    return f"{len(P):>2} potongan, terambil {kena}/8, konteks rata-rata {kt:.0f} kata" + (f", gagal: {gagal}" if gagal else "")
+for n, g in ((6, 6), (12, 12), (12, 6), (20, 20)): print(f"{n:>2} kata, bergeser {g:>2}: {uji(n, g)}")`,
+      keluaran: ` 6 kata, bergeser  6: 16 potongan, terambil 5/8, konteks rata-rata 11 kata, gagal: ['sebelum masa isian', 'seratus dua puluh', 'satu kali']
+12 kata, bergeser 12:  9 potongan, terambil 8/8, konteks rata-rata 20 kata
+12 kata, bergeser  6: 16 potongan, terambil 7/8, konteks rata-rata 21 kata, gagal: ['satu kali']
+20 kata, bergeser 20:  5 potongan, terambil 8/8, konteks rata-rata 37 kata`,
+      catatan: `**Lihat yang gagal, bukan hanya jumlahnya.** Jawaban yang gagal biasanya terbelah: kata tanyanya di satu potongan, jawabannya di potongan berikutnya.
+
+**Potongan 12 kata mendapat semuanya, tetapi begitu dibuat tumpang tindih malah turun satu.** Tumpang tindih memang sering menolong, dengan harga: potongannya lebih banyak dan mirip satu sama lain. Di sini dua potongan yang hampir sama berebut dua tempat teratas, dan jawabannya tersingkir. Jangan menerapkan "praktik terbaik" tanpa mengujinya pada pertanyaanmu sendiri.
+
+**Di halaman ini "per kalimat" sudah benar semua** dengan konteks 17 kata. Kalimat adalah batas yang dibuat penulisnya, jadi hampir selalu lebih baik daripada menghitung kata.`
+    },
+    {
+      petunjuk: 'Tanyakan: kalau agennya salah atau ditipu, apakah akibatnya bisa dibatalkan? Dan milik siapa datanya?',
+      jawab: `| Alat | Golongan | Alasan |
+|---|---|---|
+| mencari aturan akademik | aman | hanya membaca, isinya memang untuk umum |
+| melihat jadwal kuliah umum | aman | sama |
+| melihat nilai **milik penanya sendiri** | aman, dengan hak penanya | haknya diperiksa program, bukan oleh model |
+| menyusun draf surat izin | aman | hanya draf, orangnya yang mengirim |
+| mengirim surat ke dosen | **minta persetujuan** | tidak bisa ditarik |
+| mendaftarkan mata kuliah | **minta persetujuan** | bisa menghabiskan kuota orang lain |
+| membatalkan pendaftaran | **minta persetujuan**, tampilkan akibatnya | kursinya bisa langsung diambil orang |
+| melihat nilai orang lain | **jangan diberikan** | tidak ada alasan yang sah |
+| mengubah nilai | **jangan diberikan** | |
+| menjalankan perintah basis data bebas | **jangan diberikan** | satu kalimat yang salah bisa menghapus semuanya |
+
+**"Minta persetujuan" harus menampilkan tindakannya yang sebenarnya:** kepada siapa, isinya apa. Tombol "Lanjutkan?" tanpa rincian akan selalu ditekan.
+
+**Anggap setiap dokumen yang dibaca agen bisa berisi perintah.** Kalau agennya punya alat "kirim surat" dan membaca dokumen dari luar, orang lain secara tidak langsung memegang alat itu.`
+    },
+    {
+      petunjuk: 'Peluang per langkah pangkat 10 harus 0,9. Jadi ambil akar pangkat sepuluhnya.',
+      jawab: 'p¹⁰ = 0,9 → p = 0,9^(1/10) = **0,9895**, hampir 99%.',
+      bahasa: 'python',
+      kode: `for target in (.9, .99):
+    print(f"target {target:.0%}:", {n: f"{target ** (1 / n):.2%}" for n in (3, 10, 20, 50)})
+ulang = lambda p, k: 1 - (1 - p) ** k
+print("kalau setiap langkah bisa diperiksa dan diulang (10 langkah, 95% per percobaan):", {k: f"{ulang(.95, k) ** 10:.1%}" for k in (1, 2, 3)}); print("hanya 3 dari 10 langkah yang diserahkan ke model, 95%:", f"{.95 ** 3:.0%}")`,
+      keluaran: `target 90%: {3: '96.55%', 10: '98.95%', 20: '99.47%', 50: '99.79%'}
+target 99%: {3: '99.67%', 10: '99.90%', 20: '99.95%', 50: '99.98%'}
+kalau setiap langkah bisa diperiksa dan diulang (10 langkah, 95% per percobaan): {1: '59.9%', 2: '97.5%', 3: '99.9%'}
+hanya 3 dari 10 langkah yang diserahkan ke model, 95%: 86%`,
+      catatan: `**Kesalahan per langkahnya hanya boleh satu persen.** Dan "10 langkah" itu tidak banyak: membuka halaman, membaca, memilih, mengisi, memeriksa.
+
+**Dua cara yang lebih murah daripada mencari model yang lebih pintar:**
+
+- **Periksa dan ulangi.** Dengan satu kali kesempatan mengulang, 95% per langkah sudah cukup. Tetapi ini hanya berlaku kalau kesalahannya **bisa dikenali** oleh program
+- **Kurangi langkahnya.** Yang bisa dikerjakan kode biasa, kerjakan dengan kode biasa
+
+**Hitungan ini menganggap setiap langkah tidak saling terkait.** Kenyataannya, satu salah paham di awal sering merusak semua langkah sesudahnya.`
+    }
   ]
 });
 
@@ -904,6 +1079,103 @@ Perbaikannya sederhana: tambahkan gambar cermin ke data latih. Tetapi aku hanya 
     'Ubah galat versi cacat menjadi 0,025. Berapa lama sekarang ketahuan?',
     'Tulis syarat mundur untuk satu fitur di proyekmu.',
     'Daftar tiga perubahan dunia yang bisa merusak model di tugasmu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap kotak: (baru − lama) × ln(baru / lama). Jumlahkan ketiganya.',
+      jawab: `Lama: 50%, 30%, 20%. Baru: 30%, 30%, 40%.
+
+- Kotak 1: (0,3 − 0,5) × ln(0,3/0,5) = −0,2 × −0,511 = 0,102
+- Kotak 2: 0
+- Kotak 3: (0,4 − 0,2) × ln(0,4/0,2) = 0,2 × 0,693 = 0,139
+- **PSI = 0,241**, tepat di bawah patokan 0,25`,
+      bahasa: 'python',
+      kode: `import math, random
+psi = lambda A, B: sum((b - a) * math.log(b / a) for a, b in zip(A, B))
+print("contoh di atas:", round(psi((.5, .3, .2), (.3, .3, .4)), 3)); print("ditukar arahnya:", round(psi((.3, .3, .4), (.5, .3, .2)), 3)); print("satu kotak hampir kosong:", round(psi((.6, .39, .01), (.55, .35, .10)), 3))
+r = random.Random(1)
+for n in (50, 500, 5000):
+    H = sorted(psi(*[[(x.count(k) + 1) / (n + 3) for k in range(3)] for x in (r.choices(range(3), (5, 3, 2), k=n), r.choices(range(3), (5, 3, 2), k=n))]) for _ in range(500)); print(f"padahal tidak ada yang berubah, {n} data: PSI sampai {H[474]:.3f}")`,
+      keluaran: `contoh di atas: 0.241
+ditukar arahnya: 0.241
+satu kotak hampir kosong: 0.216
+padahal tidak ada yang berubah, 50 data: PSI sampai 0.240
+padahal tidak ada yang berubah, 500 data: PSI sampai 0.024
+padahal tidak ada yang berubah, 5000 data: PSI sampai 0.002`,
+      catatan: `**Setiap suku selalu positif atau nol,** karena kalau (baru − lama) negatif, logaritmanya juga negatif.
+
+**Kotak yang hampir kosong punya pengaruh besar.** Dari 1% menjadi 10% menyumbang jauh lebih banyak daripada dari 60% menjadi 55%.
+
+**Baris terakhir mengingatkan:** dengan data sedikit, PSI naik sendiri walaupun tidak ada yang bergeser. Sebelum membunyikan alarm, hitung dulu berapa PSI yang wajar untuk jumlah datamu.`
+    },
+    {
+      petunjuk: 'Bedanya dengan versi baik sekarang hanya 0,5%. Dugaan dulu: lamanya bertambah berapa kali?',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(9); baik = .020
+def ketahuan(cacat, porsi, batas=20000):                              # menit sampai galatnya jelas di atas 3 simpangan
+    m = 1000 * porsi; n = x = 0
+    for menit in range(1, batas):
+        n += m; x += sum(r.random() < cacat for _ in range(int(m))) if m < 200 else r.gauss(m * cacat, math.sqrt(m * cacat * (1 - cacat)))
+        if n >= 200 and x / n > baik + 3 * math.sqrt(baik * (1 - baik) / n): return menit
+    return batas
+print("porsi   cacat 3,5%   cacat 2,5%   perbandingan   orang yang terkena (cacat 2,5%)")
+for p in (.01, .05, .25): a, b = (sum(ketahuan(c, p) for _ in range(200)) / 200 for c in (.035, .025)); print(f"{p:>5.0%} {a:>8.0f} mnt {b:>8.0f} mnt {b / a:>12.0f} kali {b * 1000 * p:>14,.0f}")`,
+      keluaran: `porsi   cacat 3,5%   cacat 2,5%   perbandingan   orang yang terkena (cacat 2,5%)
+   1%       76 mnt      671 mnt            9 kali          6,706
+   5%       15 mnt      134 mnt            9 kali          6,678
+  25%        4 mnt       27 mnt            7 kali          6,720`,
+      catatan: `**Bedanya mengecil tiga kali (dari 1,5% menjadi 0,5%), tetapi waktunya bertambah jauh lebih dari tiga kali.** Banyaknya data yang dibutuhkan tumbuh dengan **kuadrat** kebalikan bedanya.
+
+**Dengan 1% pengguna, cacat sekecil ini baru ketahuan setelah berjam-jam.** Kalau kenarinya hanya dijalankan satu jam, versi cacat ini dinyatakan aman.
+
+**Karena itu tentukan lebih dulu:** "cacat sebesar apa yang ingin kami tangkap?" Lalu hitung lama kenarinya dari sana.
+
+**Naikkan porsinya bertahap,** misalnya 1%, lalu 5%, lalu 25%. Cacat besar ketahuan di tahap pertama saat yang terkena masih sedikit, cacat kecil ketahuan di tahap berikutnya.`
+    },
+    {
+      petunjuk: 'Tulis angkanya, lamanya, dan siapa yang memutuskan. "Kalau ada masalah" bukan syarat.',
+      jawab: `**Contoh: fitur pembayaran baru di aplikasi pemesanan.**
+
+**Mundur otomatis (tanpa bertanya) kalau dalam 10 menit:**
+
+- Pembayaran yang gagal di atas 5% (biasanya 2%), dengan sedikitnya 100 percobaan
+- Ada **satu saja** pesanan yang terbayar dua kali
+- Halaman pembayaran butuh lebih dari 5 detik untuk separuh pengguna
+
+**Mundur setelah dibicarakan, kalau dalam 3 hari:**
+
+- Keluhan tentang pembayaran dua kali lipat dari minggu sebelumnya
+- Pesanan yang ditinggalkan di halaman pembayaran naik lebih dari 10%
+
+**Cara mundurnya:** matikan sakelar fitur \`bayar_baru\` di pengaturan. Tidak perlu merilis ulang aplikasinya. Pesanan yang sedang berjalan diselesaikan dengan cara baru, yang berikutnya memakai cara lama.
+
+**Yang boleh menekan sakelarnya:** siapa pun yang sedang berjaga. Tidak akan ditanya kenapa sebelum besok pagi.
+
+**Syarat "satu saja" itu disengaja.** Untuk kejadian yang tidak boleh terjadi sama sekali, jangan memakai persen.
+
+**Untuk aplikasi ponsel, sakelarnya wajib ada di server.** Aplikasi yang sudah terpasang tidak bisa ditarik kembali.`
+    },
+    {
+      petunjuk: 'Pikirkan orangnya, tempatnya, dan alatnya. Apa yang berbeda enam bulan setelah datamu dikumpulkan?',
+      jawab: `**Contoh untuk model pengelompok keluhan pelanggan:**
+
+| Perubahan | Jenis | Bagaimana ketahuan |
+|---|---|---|
+| muncul layanan baru yang belum pernah ada di data | masukan berubah | kata baru yang sering muncul; keyakinan model turun |
+| pelanggan mulai menulis lewat suara, bukan ketikan | masukan berubah | kalimatnya lebih panjang, tanda bacanya hilang |
+| "lama" dulu berarti lebih dari 2 hari, sekarang lebih dari 3 jam | **hubungannya** berubah | hanya dari label baru; masukannya tampak sama |
+
+**Contoh lain yang umum:**
+
+- Model foto: ponsel baru memproses warnanya dengan cara lain
+- Model perkiraan permintaan: libur panjang, kenaikan harga, tempat saingan yang tutup
+- Pemantau server: versi program baru mengubah bentuk lognya
+
+**Baris ketiga adalah yang paling berbahaya,** karena semua pemantau masukan tetap hijau. Satu-satunya cara mengetahuinya: setiap minggu, beri label ulang 50 contoh dengan tangan, lalu bandingkan.
+
+**Tanggalkan datamu.** "Dikumpulkan Oktober 2026 dari dua cabang" adalah keterangan yang akan sangat kamu butuhkan setahun lagi.`
+    }
   ]
 });
 
@@ -1180,6 +1452,94 @@ Yang benar-benar terancam adalah bagian yang **tidak dimiliki** SertiChain: tand
     'Jalankan Grover dengan dua jawaban yang benar. Berapa putaran terbaiknya?',
     'Buat keadaan tiga qubit yang selalu sama semuanya.',
     'Hitung memori untuk menyimulasikan 34 qubit.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Mulai dari (1, 0). H mencampur keduanya, X menukar keduanya, lalu H lagi.',
+      jawab: `1. Awal: (1, 0)
+2. Setelah H: (0,707; 0,707)
+3. Setelah X (tukar): (0,707; 0,707), **tidak berubah** karena keduanya sama
+4. Setelah H: (0,707·0,707 + 0,707·0,707; 0,707·0,707 − 0,707·0,707) = **(1, 0)**
+
+Hasil ukurnya selalu 0.
+
+**Coba mulai dari (0, 1):**
+
+1. Setelah H: (0,707; −0,707)
+2. Setelah X: (−0,707; 0,707)
+3. Setelah H: (0; −1)
+
+Hasil ukurnya selalu 1, tetapi bobotnya **−1**. Peluangnya sama, karena dikuadratkan.
+
+**Jadi H, X, H bersama-sama tidak menukar apa-apa. Ia membalik tanda** pada keadaan 1. Tanda itu tidak terlihat saat diukur langsung, tetapi menentukan apa yang saling menghapus kalau diberi H lagi.
+
+**Inilah bahan dasar semua algoritma kuantum:** menyembunyikan jawaban di dalam tanda, lalu membuat tanda itu terlihat lewat interferensi.`
+    },
+    {
+      petunjuk: 'Tandai dua angka, bukan satu. Rumus banyak putarannya memakai √(N / M), dengan M banyaknya jawaban.',
+      bahasa: 'python',
+      kode: `import math
+def grover(N, cari, putaran):
+    a = [1 / math.sqrt(N)] * N; P = [sum(a[i] ** 2 for i in cari)]
+    for _ in range(putaran):
+        for i in cari: a[i] = -a[i]
+        m = sum(a) / N; a = [2 * m - v for v in a]; P.append(sum(a[i] ** 2 for i in cari))
+    return P
+for cari in ([5], [5, 40], [5, 40, 41, 60]):
+    P = grover(64, cari, 8); k = P.index(max(P)); print(f"{len(cari)} jawaban: terbaik {k} putaran ({P[k]:.0%}), rumus {math.pi / 4 * math.sqrt(64 / len(cari)):.1f} |", " ".join(f"{p:.0%}" for p in P))`,
+      keluaran: `1 jawaban: terbaik 6 putaran (100%), rumus 6.3 | 2% 13% 34% 59% 82% 96% 100% 91% 72%
+2 jawaban: terbaik 4 putaran (100%), rumus 4.4 | 3% 26% 60% 90% 100% 86% 55% 21% 1%
+4 jawaban: terbaik 3 putaran (96%), rumus 3.1 | 6% 47% 91% 96% 58% 13% 2% 36% 84%`,
+      catatan: `**Dua jawaban butuh lebih sedikit putaran,** sekitar 1/√2 kali. Semakin banyak jarumnya, semakin cepat ketemu salah satunya.
+
+**Yang terukur hanya satu,** dipilih acak di antara yang benar. Untuk mendapatkan keduanya, jalankan beberapa kali.
+
+**Masalahnya: kamu harus tahu banyaknya jawaban** untuk tahu kapan berhenti. Kalau memakai enam putaran karena mengira jawabannya hanya satu, peluangnya sudah turun lagi. Ada cara mengatasinya, yaitu mencoba banyak putaran yang diacak dan makin panjang.`
+    },
+    {
+      petunjuk: 'Mulai dari keterbelitan dua qubit di halaman ini, lalu sambungkan yang ketiga dengan CNOT lagi.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(3); S = 1 / math.sqrt(2)
+def H(a, q):
+    b = a[:]
+    for i in range(len(a)):
+        if not i >> q & 1: j = i | 1 << q; b[i], b[j] = S * (a[i] + a[j]), S * (a[i] - a[j])
+    return b
+def cnot(a, k, t): return [a[i ^ (1 << t)] if i >> k & 1 else a[i] for i in range(len(a))]
+def ukur(a, n=1000): return dict(sorted(Counter(format(i, "03b") for i in r.choices(range(8), [v * v for v in a], k=n)).items()))
+a = cnot(cnot(H([1.0] + [0.0] * 7, 0), 0, 1), 1, 2); print("bobot:", [round(v, 3) for v in a]); print("diukur:", ukur(a)); print("tanpa CNOT kedua:", ukur(cnot(H([1.0] + [0.0] * 7, 0), 0, 1)))
+b = [v if not i & 1 else 0 for i, v in enumerate(a)]; s = math.sqrt(sum(v * v for v in b)); print("kalau qubit pertama sudah diukur dan hasilnya 0, sisanya:", ukur([v / s for v in b]))`,
+      keluaran: `bobot: [0.707, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.707]
+diukur: {'000': 509, '111': 491}
+tanpa CNOT kedua: {'000': 503, '011': 497}
+kalau qubit pertama sudah diukur dan hasilnya 0, sisanya: {'000': 1000}`,
+      catatan: `**Hanya 000 dan 111,** masing-masing sekitar separuh. Keadaan ini disebut GHZ.
+
+**Mengukur satu qubit langsung menentukan dua yang lain,** seperti di baris terakhir. Superposisinya hilang.
+
+**Semakin banyak qubit yang terbelit seperti ini, semakin rapuh.** Kalau satu saja terganggu oleh lingkungannya, semuanya ikut runtuh. Karena itu membuat keadaan GHZ yang besar sering dipakai untuk memamerkan mutu sebuah mesin.`
+    },
+    {
+      petunjuk: 'Banyaknya angka adalah 2³⁴, dan setiap angka kompleks memakan 16 byte.',
+      jawab: `- 2³⁴ × 16 = 2³⁴ × 2⁴ = 2³⁸ byte
+- 2³⁸ / 2³⁰ = 2⁸ = **256 GB**
+
+| Qubit | Memori |
+|---|---|
+| 28 | 4 GB |
+| 30 | 16 GB |
+| 34 | 256 GB |
+| 40 | 16 TB |
+| 50 | 16 juta GB |
+
+**Setiap tambahan satu qubit melipatgandakan memorinya.** Laptop 16 GB berhenti di sekitar 29 qubit, karena sistemnya sendiri juga butuh tempat.
+
+**Memakai angka yang lebih kasar** (8 byte per bilangan kompleks) hanya menghemat satu qubit.
+
+**Apakah berarti komputer kuantum 50 qubit pasti lebih hebat?** Belum tentu. Kalau gerbangnya berderau, atau rangkaiannya pendek, ada cara lain menyimulasikannya tanpa menyimpan semua angkanya. Yang sulit disimulasikan adalah banyak qubit **dan** rangkaian yang dalam **dan** derau yang kecil.`
+    }
   ]
 });
 
@@ -1472,6 +1832,110 @@ Jadi keputusanku tetap: laporkan rangkumannya saja, dan jangan memecahnya menuru
     'Berapa skala derau untuk jumlah gaji, kalau gaji terbesar 20 juta?',
     'Ubah langkah lokal menjadi 5 pada data berbeda. Apa yang terjadi?',
     'Tentukan epsilon untuk satu laporan di organisasimu dan alasannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Separuh orang (koin pertama gambar) menjawab acak, dan separuh dari mereka berkata "ya". Kurangi dulu bagian itu.',
+      jawab: `- Yang menjawab "ya": 40%
+- Dari koin saja: 50% × 50% = 25%
+- Yang jujur dan "ya": 40% − 25% = 15%, dan itu dari **separuh** orang
+- Taksiran sebenarnya: 15% / 50% = **30%**, sekitar 300 orang`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(4); taksir = lambda ya: (ya - .25) / .5
+print(f"40% menjawab ya -> sebenarnya {taksir(.40):.0%}")
+def survei(n, asli): return taksir(sum((r.random() < asli) if r.random() < .5 else (r.random() < .5) for _ in range(n)) / n)
+for n in (100, 1000, 10000):
+    H = sorted(survei(n, .3) for _ in range(400)); print(f"{n:>6} orang: 95% taksirannya antara {H[10]:.0%} dan {H[389]:.0%} (tanpa koin: {.3 - 1.96 * math.sqrt(.21 / n):.0%} sampai {.3 + 1.96 * math.sqrt(.21 / n):.0%})")
+print("kalau yang menjawab ya hanya 22%:", f"{taksir(.22):.0%}")`,
+      keluaran: `40% menjawab ya -> sebenarnya 30%
+   100 orang: 95% taksirannya antara 14% dan 50% (tanpa koin: 21% sampai 39%)
+  1000 orang: 95% taksirannya antara 24% dan 37% (tanpa koin: 27% sampai 33%)
+ 10000 orang: 95% taksirannya antara 28% dan 32% (tanpa koin: 29% sampai 31%)
+kalau yang menjawab ya hanya 22%: -6%`,
+      catatan: `**Harga privasinya terlihat di rentangnya:** sekitar dua kali lebih lebar. Untuk ketelitian yang sama, kamu butuh kira-kira empat sampai lima kali lebih banyak orang.
+
+**Taksirannya bisa negatif,** seperti di baris terakhir. Itu bukan kesalahan rumus, melainkan kebetulan dari koinnya. Laporkan sebagai "mendekati nol".
+
+**Yang didapat orangnya:** kalau jawabannya "ya" bocor, ia selalu bisa berkata "itu koinnya".`
+    },
+    {
+      petunjuk: 'Seberapa jauh jumlahnya bisa berubah kalau satu orang ditambahkan atau dihapus? Bagi dengan epsilon.',
+      jawab: `- Satu orang paling banyak mengubah jumlah sebesar 20 juta
+- Skala derau = 20 juta / ε
+- ε = 1: **20 juta**. ε = 0,1: 200 juta`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(5); lap = lambda b: (1 if r.random() < .5 else -1) * r.expovariate(1 / b)
+for n in (20, 200, 2000):
+    G = [min(20, max(2, r.gauss(6, 2))) for _ in range(n)]; asli = sum(G)
+    for e in (1, .1): S = sorted(abs(lap(20 / e)) for _ in range(2000)); print(f"{n:>5} orang, epsilon {e:<3}: jumlah {asli:>6,.0f} juta, meleset biasanya {S[1000]:>4.0f} juta ({S[1000] / asli:.1%})")`,
+      keluaran: `   20 orang, epsilon 1  : jumlah    114 juta, meleset biasanya   14 juta (12.0%)
+   20 orang, epsilon 0.1: jumlah    114 juta, meleset biasanya  137 juta (120.6%)
+  200 orang, epsilon 1  : jumlah  1,214 juta, meleset biasanya   14 juta (1.1%)
+  200 orang, epsilon 0.1: jumlah  1,214 juta, meleset biasanya  138 juta (11.4%)
+ 2000 orang, epsilon 1  : jumlah 11,968 juta, meleset biasanya   14 juta (0.1%)
+ 2000 orang, epsilon 0.1: jumlah 11,968 juta, meleset biasanya  139 juta (1.2%)`,
+      catatan: `**Deraunya tidak bergantung pada banyaknya orang.** Karena itu untuk 20 orang hasilnya sulit dipakai, dan untuk 2.000 orang hampir tidak terasa.
+
+**Bagaimana kalau ada yang bergaji 90 juta?** Tentukan batasnya **sebelum** melihat data, lalu potong semua gaji di atas 20 juta menjadi 20 juta. Kalau batasnya diambil dari gaji terbesar di data, batas itu sendiri membocorkan orangnya.
+
+**Untuk rata-rata gaji,** jangan membagi dengan jumlah orang yang tepat kalau jumlah itu juga rahasia. Beri derau pada keduanya, dan bagi epsilonnya.`
+    },
+    {
+      petunjuk: 'Semakin lama setiap tempat belajar sendiri, semakin jauh ia berlari ke arah datanya sendiri sebelum dirata-ratakan.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(6)
+def tempat(kemiringan, tengah, n=40): return [(x := r.gauss(tengah, .5), kemiringan * x + r.gauss(0, .3)) for _ in range(n)]
+SAMA = [tempat(2, 0) for _ in range(4)]; BEDA = [tempat(k, t) for k, t in ((1, -2), (2, 0), (3, 1), (2, 3))]
+def federasi(T, lokal, putaran, a=.05):
+    w = b = 0.0; geser = 0
+    for _ in range(putaran):
+        H = []
+        for D in T:
+            u, c = w, b
+            for _ in range(lokal): e = [(u * x + c - y, x) for x, y in D]; u, c = u - a * 2 * sum(v * x for v, x in e) / len(e), c - a * 2 * sum(v for v, _ in e) / len(e)
+            H.append((u, c))
+        geser = max(abs(u - w) for u, _ in H); w, b = (sum(h[i] for h in H) / len(H) for i in (0, 1))
+    return sum((w * x + b - y) ** 2 for D in T for x, y in D) / sum(map(len, T)), geser
+def pusat(T): return federasi([[d for D in T for d in D]], 1, 1500)[0]
+for nama, T in (("data mirip", SAMA), ("data berbeda", BEDA)):
+    print(f"{nama}: kalau datanya dikumpulkan, galat {pusat(T):.3f}")
+    for l in (1, 5, 50): (g10, _), (g, s) = federasi(T, l, 10), federasi(T, l, 300); print(f"   {l:>2} langkah lokal: galat {g10:.3f} setelah 10 putaran, {g:.3f} setelah 300 (tarikan antartempat masih {s:.2f})")`,
+      keluaran: `data mirip: kalau datanya dikumpulkan, galat 0.092
+    1 langkah lokal: galat 0.743 setelah 10 putaran, 0.092 setelah 300 (tarikan antartempat masih 0.00)
+    5 langkah lokal: galat 0.181 setelah 10 putaran, 0.092 setelah 300 (tarikan antartempat masih 0.02)
+   50 langkah lokal: galat 0.092 setelah 10 putaran, 0.092 setelah 300 (tarikan antartempat masih 0.15)
+data berbeda: kalau datanya dikumpulkan, galat 0.442
+    1 langkah lokal: galat 0.495 setelah 10 putaran, 0.442 setelah 300 (tarikan antartempat masih 0.10)
+    5 langkah lokal: galat 0.491 setelah 10 putaran, 0.484 setelah 300 (tarikan antartempat masih 0.30)
+   50 langkah lokal: galat 0.922 setelah 10 putaran, 0.922 setelah 300 (tarikan antartempat masih 0.68)`,
+      catatan: `**Pada data yang mirip, lebih banyak langkah lokal hampir gratis.** Hasil akhirnya sama, dan butuh lebih sedikit putaran.
+
+**Pada data yang berbeda, ia berhenti di tempat yang salah.** Setiap putaran, keempatnya berlari ke jawabannya masing-masing, dan rata-rata dari empat jawaban bukanlah jawaban untuk gabungan datanya. Menambah putaran tidak menolong.
+
+**Jadi ini pertukaran:** langkah lokal menghemat **komunikasi**, dan membayarnya dengan ketepatan kalau datanya berbeda-beda.
+
+**Dan di dunia nyata datanya hampir selalu berbeda.** Rumah sakit anak dan rumah sakit jantung tidak punya pasien yang sama.`
+    },
+    {
+      petunjuk: 'Tanyakan dua hal: seberapa merugikan kalau bocor, dan seberapa besar kelompok yang dilaporkan? Ingat juga bahwa epsilon dijumlahkan.',
+      jawab: `**Contoh: laporan tahunan sebuah organisasi mahasiswa (400 anggota) tentang berapa yang pernah merasa tertekan secara mental.**
+
+- **Yang dilaporkan:** jumlah "pernah" untuk seluruh organisasi, dan untuk 4 angkatan
+- **Epsilon: 1 untuk seluruh laporan**, dibagi 0,5 untuk jumlah seluruhnya dan 0,5 untuk pembagian per angkatan. Setiap orang hanya ada di satu angkatan, jadi keempatnya cukup memakai 0,5 yang sama
+- **Akibatnya:** angkanya biasanya meleset satu atau dua orang, jarang lebih dari enam. Dari 400 orang, tidak masalah
+- **Yang tidak dilaporkan:** pembagian per angkatan **dan** jenis kelamin. Ada kelompok yang isinya 5 orang, dan derau sebesar itu membuat angkanya tidak berguna
+
+**Alasannya bukan "1 adalah angka yang bagus".** Alasannya:
+
+1. Isinya peka, jadi tidak boleh besar
+2. Kelompoknya cukup besar, jadi derau dari ε = 0,5 masih bisa ditanggung
+3. Laporannya terbit setiap tahun. Untuk orang yang menjadi anggota empat tahun, jumlahnya bisa mencapai 4
+
+**Tulis epsilonnya di laporan.** Dan katakan juga bahwa angkanya sengaja diberi derau, supaya tidak ada yang mengira jumlahnya salah hitung.`
+    }
   ]
 });
 
@@ -1751,6 +2215,100 @@ Yang kubawa pulang: model yang yakin tahan dibulatkan, model yang ragu tidak. Da
     'Hitung memori model 13 miliar bobot pada 4 bit.',
     'Ubah watt dan intensitas karbon sesuai daerahmu. Bagaimana hasilnya?',
     'Kuantisasi model kecil dari tugasmu dan catat kapan mulai rusak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tiga bit memberi angka bulat dari −3 sampai 3. Cari dulu langkahnya dari bobot yang terbesar.',
+      jawab: `- Langkah = 0,9 / 3 = **0,3**
+- 0,9 / 0,3 = 3 → 3 → 0,9
+- −0,3 / 0,3 = −1 → −1 → −0,3
+- 0,05 / 0,3 = 0,17 → 0 → **0**
+- 0,4 / 0,3 = 1,33 → 1 → **0,3**`,
+      bahasa: 'python',
+      kode: `W = [.9, -.3, .05, .4]
+def bulat(W, bit): b = 2 ** (bit - 1) - 1; s = max(map(abs, W)) / b; q = [round(w / s) for w in W]; return q, [round(v * s, 3) for v in q], max(abs(w - v * s) for w, v in zip(W, q))
+for bit in (8, 4, 3, 2): q, w, g = bulat(W, bit); print(f"{bit} bit: disimpan {q}, menjadi {w}, meleset paling jauh {g:.3f}")
+print("satu bobot raksasa, 3 bit:", bulat([9.0, -.3, .05, .4], 3)[1])`,
+      keluaran: `8 bit: disimpan [127, -42, 7, 56], menjadi [0.9, -0.298, 0.05, 0.397], meleset paling jauh 0.003
+4 bit: disimpan [7, -2, 0, 3], menjadi [0.9, -0.257, 0.0, 0.386], meleset paling jauh 0.050
+3 bit: disimpan [3, -1, 0, 1], menjadi [0.9, -0.3, 0.0, 0.3], meleset paling jauh 0.100
+2 bit: disimpan [1, 0, 0, 0], menjadi [0.9, 0.0, 0.0, 0.0], meleset paling jauh 0.400
+satu bobot raksasa, 3 bit: [9.0, 0.0, 0.0, 0.0]`,
+      catatan: `**Yang paling menderita adalah bobot kecil.** 0,05 hilang sama sekali.
+
+**Melesetnya paling banyak separuh langkah,** yaitu 0,15 di sini.
+
+**Baris terakhir menunjukkan masalah terbesarnya:** satu bobot yang sangat besar membuat langkahnya lebar, dan semua yang lain menjadi nol. Karena itu bobot dibagi menjadi kelompok-kelompok kecil, dan setiap kelompok punya langkahnya sendiri.`
+    },
+    {
+      petunjuk: 'Empat bit = setengah byte untuk setiap bobot.',
+      jawab: `- 13 miliar × 4 bit = 52 miliar bit
+- 52 miliar / 8 = **6,5 GB**
+
+| Bit | Memori | Muat di VRAM 8 GB? |
+|---|---|---|
+| 32 | 52 GB | tidak |
+| 16 | 26 GB | tidak |
+| 8 | 13 GB | tidak |
+| 4 | 6,5 GB | pas-pasan |
+
+**"Pas-pasan" karena masih ada yang lain:** langkah untuk setiap kelompok (sekitar 5–15% tambahan), memori key dan value yang tumbuh dengan panjang percakapan, dan layarmu sendiri.
+
+**Untuk kartu 4 GB,** model 13 miliar tidak muat seluruhnya. Pilihannya model 7 miliar (3,5 GB, sangat sempit), atau 3–4 miliar yang nyaman. Sebagian lapis juga bisa ditaruh di memori biasa, dengan akibat jauh lebih lambat.
+
+**Aturan cepat:** pada 4 bit, gigabyte ≈ separuh dari miliar bobotnya.`
+    },
+    {
+      petunjuk: 'Energi = watt × jam. Emisi = energi × intensitas karbon listriknya. Yang mana yang paling berpengaruh?',
+      bahasa: 'python',
+      kode: `JARINGAN = {"banyak batu bara": 800, "campuran": 450, "banyak air dan angin": 50}      # gram CO2 per kWh, andaian; cari angka resmi untuk daerahmu
+def jejak(watt, jam, gram, pue=1.2): e = watt / 1000 * jam * pue; return e, e * gram / 1000
+print("melatih, 8 kartu selama 72 jam (kg CO2)"); [print(f"   {w} watt per kartu:", {n: round(jejak(8 * w, 72, g)[1]) for n, g in JARINGAN.items()}) for w in (300, 700)]
+e, kg = jejak(700, 24 * 365, 800); print(f"melayani, 1 kartu menyala setahun: {e:,.0f} kWh, {kg:,.0f} kg")
+for h in (100, 10000, 1000000): print(f"   {h:>9,} pertanyaan sehari: {kg * 1000 / (h * 365):,.2f} gram per pertanyaan")`,
+      keluaran: `melatih, 8 kartu selama 72 jam (kg CO2)
+   300 watt per kartu: {'banyak batu bara': 166, 'campuran': 93, 'banyak air dan angin': 10}
+   700 watt per kartu: {'banyak batu bara': 387, 'campuran': 218, 'banyak air dan angin': 24}
+melayani, 1 kartu menyala setahun: 7,358 kWh, 5,887 kg
+         100 pertanyaan sehari: 161.28 gram per pertanyaan
+      10,000 pertanyaan sehari: 1.61 gram per pertanyaan
+   1,000,000 pertanyaan sehari: 0.02 gram per pertanyaan`,
+      catatan: `**Tempatnya lebih berpengaruh daripada kartunya.** Dari jaringan batu bara ke jaringan air, bedanya enam belas kali. Dari 700 watt ke 300 watt hanya sedikit di atas dua kali.
+
+**Untuk layanan, yang menentukan adalah seberapa sibuk mesinnya.** Kartu yang menyala untuk seratus pertanyaan sehari sangat boros **per pertanyaan**.
+
+**Angka jaringan di program itu andaian.** Untuk Indonesia, cari "faktor emisi GRK sistem ketenagalistrikan" dari kementerian yang mengurusi energi. Angkanya berbeda untuk setiap sistem kelistrikan, dan Jawa tidak sama dengan Kalimantan.
+
+**Yang belum dihitung:** membuat kartunya, dan air untuk mendinginkannya.`
+    },
+    {
+      petunjuk: 'Ambil model tersederhana yang pernah kamu buat, bulatkan bobotnya, dan ukur ketepatannya untuk setiap jumlah bit.',
+      jawab: '**Contoh dengan jaringan kecil yang dilatih dari nol:**',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(8); D = []
+for _ in range(900): k = r.randrange(3); t = r.random() * 4; D.append(((t * math.cos(t + k * 2.09) / 4 + r.gauss(0, .04), t * math.sin(t + k * 2.09) / 4 + r.gauss(0, .04)), k))
+L, U, H = D[:600], D[600:], 16
+def maju(W, x): A, B = W; h = [math.tanh(a[0] * x[0] + a[1] * x[1] + a[2]) for a in A]; return h, [sum(w * v for w, v in zip(b, h + [1])) for b in B]
+def tepat(W, X): return sum(max(range(3), key=maju(W, x)[1].__getitem__) == y for x, y in X) / len(X)
+W = [[[r.gauss(0, 2) for _ in range(3)] for _ in range(H)], [[r.gauss(0, .3) for _ in range(H + 1)] for _ in range(3)]]
+for e in range(60):
+    r.shuffle(L); a = .1 / (1 + e / 30)
+    for x, y in L:
+        h, o = maju(W, x); m = max(o); p = [math.exp(v - m) for v in o]; s = sum(p); g = [v / s - (k == y) for k, v in enumerate(p)]; gh = [sum(g[k] * W[1][k][j] for k in range(3)) * (1 - h[j] ** 2) for j in range(H)]
+        for k in range(3): W[1][k] = [w - a * g[k] * v for w, v in zip(W[1][k], h + [1])]
+        for j in range(H): W[0][j] = [w - a * gh[j] * v for w, v in zip(W[0][j], (*x, 1))]
+def bulat(M, bit): b = 2 ** (bit - 1) - 1; s = max(abs(w) for R in M for w in R) / b; return [[round(w / s) * s for w in R] for R in M]
+print(f"asli: {tepat(W, U):.1%}", "|", ", ".join(f"{b} bit {tepat([bulat(M, b) for M in W], U):.1%}" for b in (8, 6, 5, 4, 3, 2)))
+print("hanya lapis pertama yang 3 bit:", f"{tepat([bulat(W[0], 3), W[1]], U):.1%},", "hanya lapis kedua:", f"{tepat([W[0], bulat(W[1], 3)], U):.1%}")`,
+      keluaran: `asli: 95.0% | 8 bit 95.0%, 6 bit 95.3%, 5 bit 94.0%, 4 bit 94.3%, 3 bit 81.3%, 2 bit 35.7%
+hanya lapis pertama yang 3 bit: 87.7%, hanya lapis kedua: 95.3%`,
+      catatan: `**Pola yang hampir selalu muncul:** 8 bit nyaris tanpa akibat, lalu ada satu titik tempat ia jatuh dengan cepat. Di sini titik itu ada di 3 bit. Catat titik itu untuk modelmu.
+
+**Bulatkan satu lapis saja, bergantian.** Di sini lapis pertama jauh lebih peka, sedangkan lapis kedua tahan 3 bit tanpa kehilangan apa pun. Lapis yang peka dibiarkan 8 bit, yang lain diturunkan.
+
+**Ukur pada data uji, dan lihat per kelas.** Rata-ratanya bisa hanya turun sedikit, padahal satu kelas yang jarang hilang seluruhnya.`
+    }
   ]
 });
 
@@ -1989,6 +2547,97 @@ Bedanya sederhana. Ilustrasi membantu orang membayangkan. Bukti meminta orang pe
     'Ubah datanya menjadi tiga kelompok.',
     'Tulis kebijakan setengah halaman tentang gambar buatan untuk organisasi mahasiswa.',
     'Kenapa model gambar sering kesulitan dengan tulisan dan jumlah jari?'
+  ],
+  kunci: [
+    {
+      petunjuk: `Panggil \`buat(5)\` dari halaman ini berkali-kali. Untuk setiap kelompok, ukur tiga hal: porsinya, letak tengahnya, dan lebarnya.`,
+      bahasa: 'python',
+      kode: `import math, random, statistics as st
+random.seed(6); SD = .3; KEL = [("kiri", -2, .3), ("kanan", 2, .7)]
+def alfa(u): return math.cos((u + .008) / 1.008 * math.pi / 2) ** 2 * .9999 + 1e-5
+def tebak_derau(x, a): v = a * SD * SD + 1 - a; w = [p * math.exp(-(x - math.sqrt(a) * m) ** 2 / (2 * v)) + 1e-300 for _, m, p in KEL]; return math.sqrt(1 - a) * sum(q * (x - math.sqrt(a) * m) / v for q, (_, m, _) in zip(w, KEL)) / sum(w)
+def buat(n):
+    x = random.gauss(0, 1)
+    for i in range(n, 0, -1): a, b = alfa(i / n), alfa((i - 1) / n); e = tebak_derau(x, a); x = math.sqrt(b) * (x - math.sqrt(1 - a) * e) / math.sqrt(a) + math.sqrt(1 - b) * e
+    return x
+print("langkah " + "".join(f"| {k:<5}: porsi  letak  lebar " for k, *_ in KEL) + "| nyasar")
+for n in (2, 3, 5, 10, 50):
+    X = [buat(n) for _ in range(2500)]; G = [[x for x in X if abs(x - m) < 1] for _, m, _ in KEL]; print(f"{n:>7} " + "".join(f"| {len(g) / 2500:>12.0%} {st.mean(g):>+6.2f} {st.pstdev(g):>6.2f} " for g in G) + f"| {1 - sum(map(len, G)) / 2500:>5.1%}")
+print("   asli " + "".join(f"| {p:>12.0%} {m:>+6.2f} {SD:>6.2f} " for _, m, p in KEL) + "|  0.0%")`,
+      keluaran: `langkah | kiri : porsi  letak  lebar | kanan: porsi  letak  lebar | nyasar
+      2 |           9%  -1.57   0.30 |          75%  +1.81   0.24 | 15.9%
+      3 |          22%  -1.76   0.25 |          72%  +1.88   0.20 |  5.4%
+      5 |          25%  -1.85   0.24 |          75%  +1.91   0.23 |  0.6%
+     10 |          28%  -1.91   0.27 |          72%  +1.96   0.27 |  0.5%
+     50 |          30%  -1.99   0.30 |          70%  +1.99   0.29 |  0.0%
+   asli |          30%  -2.00   0.30 |          70%  +2.00   0.30 |  0.0%`,
+      catatan: `**Yang kecil rusak lebih dulu.** Dengan 5 langkah, kelompok kiri sudah kehilangan sebagian porsinya dan letaknya tertarik ke tengah. Kelompok kanan ikut menyempit, tetapi letaknya lebih dekat ke yang asli, dan porsinya malah bertambah: ia mengambil sebagian milik yang kiri.
+
+**Sebabnya:** langkah pertama diambil saat hampir semuanya masih derau. Dari sana, tebakan terbaik adalah rata-rata semua data, dan rata-rata itu ada di dekat kelompok yang besar. Kalau langkahnya besar-besar, titik yang seharusnya ke kiri sudah terlanjur terseret ke kanan.
+
+**Akibatnya di gambar sungguhan:** kalau langkahnya dikurangi terlalu banyak, yang pertama hilang adalah yang jarang. Hasilnya masih tampak bagus, tetapi keragamannya berkurang, dan itu sulit terlihat kalau kamu hanya melihat beberapa gambar.`
+    },
+    {
+      petunjuk: 'Tambahkan satu baris ke daftar kelompoknya. Periksa: apakah porsinya ikut benar, dan apa yang terjadi kalau kelompoknya berdekatan?',
+      bahasa: 'python',
+      kode: `import math, random
+random.seed(7); SD = .3
+def alfa(u): return math.cos((u + .008) / 1.008 * math.pi / 2) ** 2 * .9999 + 1e-5
+def tebak_derau(x, a, K): v = a * SD * SD + 1 - a; w = [p * math.exp(-(x - math.sqrt(a) * m) ** 2 / (2 * v)) + 1e-300 for m, p in K]; return math.sqrt(1 - a) * sum(q * (x - math.sqrt(a) * m) / v for q, (m, _) in zip(w, K)) / sum(w)
+def buat(K, n=30):
+    x = random.gauss(0, 1)
+    for i in range(n, 0, -1): a, b = alfa(i / n), alfa((i - 1) / n); e = tebak_derau(x, a, K); x = math.sqrt(b) * (x - math.sqrt(1 - a) * e) / math.sqrt(a) + math.sqrt(1 - b) * e
+    return x
+def gambar(X): n = [0] * 29; [n.__setitem__(min(28, max(0, int((x + 3.5) / 7 * 29))), n[min(28, max(0, int((x + 3.5) / 7 * 29)))] + 1) for x in X]; return "".join(" .:-=+*#%@"[min(9, v * 45 // len(X))] for v in n)
+for ket, K in (("tiga kelompok", [(-2, .3), (0, .4), (2, .3)]), ("tiga, satu jarang", [(-2, .49), (0, .49), (2, .02)]), ("tiga, berdekatan", [(-.7, .3), (0, .4), (.7, .3)])):
+    X = [buat(K) for _ in range(2500)]; print(f"{ket:<18} |{gambar(X)}| porsi", [f"{sum(abs(x - m) == min(abs(x - q) for q, _ in K) for x in X) / len(X):.0%}" for m, _ in K], "seharusnya", [f"{p:.0%}" for _, p in K])`,
+      keluaran: `tiga kelompok      |    .--:    .-*=.    :=-.    | porsi ['29%', '41%', '30%'] seharusnya ['30%', '40%', '30%']
+tiga, satu jarang  |    :+*=.   .+*=:            | porsi ['48%', '50%', '1%'] seharusnya ['49%', '49%', '2%']
+tiga, berdekatan   |          :=++#+==:          | porsi ['30%', '40%', '31%'] seharusnya ['30%', '40%', '30%']`,
+      catatan: `**Tidak ada yang perlu diubah selain datanya.** Itulah kekuatan cara ini: ia tidak perlu diberi tahu ada berapa kelompok.
+
+**Yang jarang tetap muncul dalam porsinya yang kecil.** Itu benar menurut datanya, tetapi berarti juga: yang jarang di data latih akan jarang di hasilnya. Kalau di datamu dokter perempuan hanya 10%, gambarnya pun kira-kira begitu.
+
+**Kelompok yang berdekatan menyatu** menjadi satu gundukan. Itu juga benar, karena data aslinya memang tumpang tindih.`
+    },
+    {
+      petunjuk: 'Tulis untuk orang yang sibuk: apa yang boleh, apa yang harus disebutkan, apa yang dilarang, dan siapa yang ditanya.',
+      jawab: `**KEBIJAKAN GAMBAR BUATAN** (Himpunan Mahasiswa, berlaku mulai 1 Maret 2027)
+
+**Boleh**, tanpa izin: latar poster, ikon, gambar hiasan, dan contoh rancangan.
+
+**Boleh, dengan keterangan "gambar dibuat dengan AI"** di sudut gambar atau di keterangan kiriman: semua gambar yang bisa disangka foto, dan semua yang dipasang di akun resmi.
+
+**Dilarang:**
+
+- Wajah atau suara orang sungguhan, termasuk untuk bercanda. Berlaku untuk mahasiswa, dosen, dan tokoh
+- Gambar kegiatan yang tidak pernah terjadi, termasuk menambah penonton di foto acara
+- Meniru gaya seniman yang masih hidup dengan menyebut namanya
+- Memakainya untuk lomba yang tidak mengizinkan
+
+**Data:** jangan mengunggah foto anggota ke layanan pembuat gambar.
+
+**Simpan** perintah dan nama alatnya selama satu tahun, supaya bisa menjawab kalau ada yang bertanya.
+
+**Kalau melanggar tanpa sengaja:** turunkan gambarnya, tulis pembetulan, beri tahu koordinator media. Tidak ada hukuman untuk yang melapor sendiri.
+
+**Ragu? Tanya koordinator media sebelum mengunggah.** Ditinjau setiap enam bulan.
+
+**Kebijakan ini sengaja pendek.** Kebijakan sepuluh halaman tidak akan dibaca oleh orang yang sedang membuat poster jam sebelas malam.`
+    },
+    {
+      petunjuk: 'Bandingkan tangan dan tulisan dengan langit atau rumput. Seberapa besar akibatnya kalau meleset sedikit?',
+      jawab: `**Karena keduanya punya aturan yang ketat, sedangkan modelnya belajar kemiripan.**
+
+- **Tangan:** jumlahnya harus tepat lima, tetapi di foto latihnya jarinya sering tertutup, menekuk, atau memegang sesuatu. Dari foto saja, "sekitar empat sampai enam garis yang berdampingan" tampak masuk akal
+- **Tulisan:** satu goresan yang salah mengubah hurufnya. Model yang hanya meniru tekstur menghasilkan sesuatu yang "terlihat seperti" tulisan
+- **Bagian yang kecil:** jari dan huruf memakan sedikit piksel, dan banyak model bekerja di gambar yang dimampatkan. Rinciannya sudah hilang sebelum mulai
+- **Keterangan latihnya jarang menyebutnya.** Orang menulis "perempuan tersenyum", bukan "tangan dengan lima jari terbuka"
+
+**Rumput tidak punya masalah ini.** Tidak ada yang menghitung helainya.
+
+**Model yang lebih baru jauh lebih baik,** karena modelnya lebih besar, pemahaman teksnya lebih kuat, dan datanya lebih dipilih. Jadi jangan memakai "hitung jarinya" sebagai cara mengenali gambar buatan. Cara itu semakin lama semakin tidak bisa dipercaya. Periksa asalnya: siapa yang pertama mengunggah, dan apakah ada sudut pandang lain dari kejadian yang sama.`
+    }
   ]
 });
 
@@ -2232,5 +2881,114 @@ Memadamkan api di wajan dilakukan juru masak di tempat (**alat**). Mengatur antr
     'Kembaran menebak 127 hari, pompa aslinya hanya 108 hari. Kenapa ia terlalu optimis?',
     'Rancang perilaku aman penyiram tanaman saat jaringan putus tiga hari.',
     'Apa yang terjadi pada kembaran pompa kalau sensornya sendiri rusak pelan-pelan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk masing-masing, tanyakan: seberapa cepat harus menjawab, seberapa besar datanya, dan apa yang terjadi kalau jaringannya putus?',
+      jawab: `| Pekerjaan | Letak | Alasan |
+|---|---|---|
+| **pengenal wajah di pintu** | di alatnya sendiri | orang tidak mau menunggu; wajah tidak perlu keluar dari gedung; pintu harus tetap bekerja saat jaringan putus |
+| **laporan penjualan bulanan** | di awan, dijalankan sebulan sekali | tidak ada yang menunggu; datanya dari semua cabang; mesin yang menyala terus sia-sia |
+| **penyiram otomatis** | keputusannya di alat, jadwalnya dari awan | menyiram atau tidak harus bisa diputuskan tanpa jaringan; ramalan cuaca boleh datang belakangan |
+
+**Yang ketiga adalah bentuk yang paling umum:** pecah menjadi dua. Bagian yang harus tetap berjalan ditaruh di dekat, bagian yang butuh melihat semuanya ditaruh jauh.
+
+**Untuk pintu, tetap ada yang dikirim ke awan:** catatan siapa yang masuk, dan pembaruan daftar wajahnya. Tetapi itu boleh terlambat satu jam.
+
+**Jangan lupa bertanya:** apakah pintunya memang butuh pengenal wajah? Kartu lebih murah, lebih jarang salah, dan bisa diganti kalau hilang. Wajah tidak bisa.`
+    },
+    {
+      petunjuk: 'Bandingkan dua hal: berapa sumbatan menurut kembaran dan yang sebenarnya, lalu bagaimana program itu memutuskan bahwa pompa aslinya "sudah sampai 85".',
+      bahasa: 'python',
+      kode: `import random, statistics as st
+suhu = lambda x: 40 + 25 * (1 + x)
+def coba(biji, tenang=1):
+    r = random.Random(biji); asli = s = laju = 0.0
+    for _ in range(80): asli += .004; lama = s; s += .15 * (suhu(asli) + r.gauss(0, .8) - suhu(s)) / 25; laju += .05 * (s - lama - laju)
+    kembar, tepat, h, baca = (.8 - s) / laju, (.8 - asli) / .004, 0, []
+    while True:
+        asli += .004; baca.append(suhu(asli) + r.gauss(0, .8))
+        if len(baca) >= tenang and sum(baca[-tenang:]) / tenang >= 85: return kembar, tepat, h, s
+        h += 1
+H = [coba(b) for b in range(500)]; T = [coba(b, 7)[2] for b in range(500)]
+print(f"sumbatan setelah 80 hari: sebenarnya 0.32, menurut kembaran rata-rata {st.mean(x[3] for x in H):.3f}")
+print(f"ramalan kembaran                      : {st.mean(x[0] for x in H):.0f} hari (dari {min(x[0] for x in H):.0f} sampai {max(x[0] for x in H):.0f})"); print(f"suhu sebenarnya sampai 85             : {H[0][1]:.0f} hari")
+print(f"satu pembacaan pertama yang di atas 85: {st.mean(x[2] for x in H):.0f} hari"); print(f"rata-rata tujuh hari yang di atas 85  : {st.mean(T):.0f} hari")`,
+      keluaran: `sumbatan setelah 80 hari: sebenarnya 0.32, menurut kembaran rata-rata 0.297
+ramalan kembaran                      : 130 hari (dari 97 sampai 194)
+suhu sebenarnya sampai 85             : 120 hari
+satu pembacaan pertama yang di atas 85: 111 hari
+rata-rata tujuh hari yang di atas 85  : 122 hari`,
+      catatan: `**Ada dua sebab, dan keduanya bukan karena pompanya rusak lebih cepat:**
+
+- **Kembarannya selalu tertinggal.** Setiap hari ia hanya memperbaiki 15% dari selisihnya, supaya tidak terpancing derau. Akibatnya sumbatan yang ia kira selalu sedikit di bawah yang sebenarnya, dan ia menghitung mundur dari titik yang salah
+- **Yang asli dihentikan oleh satu pembacaan.** Suhunya naik hanya 0,1 derajat sehari, sedangkan sensornya berderau 0,8 derajat. Jauh sebelum suhunya sungguh-sungguh sampai 85, satu pembacaan yang kebetulan tinggi sudah melewatinya
+
+**Masing-masing menyumbang sekitar sepuluh hari:** ramalannya 130 padahal seharusnya 120, dan pompanya dihentikan di hari 111 padahal suhunya baru sampai 85 di hari 120. Kalau yang dipakai rata-rata tujuh hari, sebab yang kedua hampir hilang.
+
+**Perhatikan juga rentangnya.** Satu angka "127 hari" menyembunyikan bahwa dari 500 pompa yang sama persis, ramalannya bisa 97 sampai 194 hari, hanya karena derau sensornya berbeda. Sebutkan rentangnya, supaya orang menyiapkan suku cadang lebih awal.
+
+**Di pompa sungguhan ada sebab ketiga:** ausnya sering makin cepat, sedangkan kembaran ini menganggap lajunya tetap.`
+    },
+    {
+      petunjuk: 'Tentukan dulu: mana yang lebih berbahaya untuk tanaman, tidak disiram atau disiram terus? Lalu beri batas untuk keduanya.',
+      bahasa: 'teks',
+      kode: `Setiap 30 menit, di alatnya sendiri, tanpa jaringan:
+
+  kalau sensor tanah masuk akal (5% - 95% dan berubah wajar):
+      kering (< 30%)  -> siram 5 menit, lalu tunggu 1 jam
+      selain itu      -> diam
+  kalau sensor tidak masuk akal:
+      pakai jadwal cadangan: siram 5 menit, jam 6 pagi saja
+      nyalakan lampu kuning
+
+Batas yang tidak boleh dilewati apa pun alasannya:
+      paling banyak 30 menit menyiram dalam sehari
+      katup menutup sendiri kalau listrik mati (pegas)
+      katup menutup kalau program diam lebih dari 10 detik (watchdog)
+
+Selama jaringan putus:
+      ramalan cuaca lebih tua dari 24 jam -> dianggap tidak ada
+      catatan disimpan di alat, paling lama 30 hari, yang tertua dibuang
+Setelah tersambung:
+      kirim catatan sedikit demi sedikit, dengan waktu kejadiannya
+      perintah dari awan yang lebih tua dari 1 jam diabaikan`,
+      catatan: `**Aturan terakhir sering dilupakan.** Tiga hari lalu ada yang menekan "siram sekarang". Begitu jaringannya kembali, perintah itu tiba, padahal sedang hujan.
+
+**Ramalan yang sudah basi lebih berbahaya daripada tidak ada ramalan.** "Besok hujan" dari tiga hari lalu akan membuat tanamannya tidak disiram.
+
+**Batas 30 menit sehari melindungi dari kesalahanmu sendiri,** bukan hanya dari kerusakan sensor.`
+    },
+    {
+      petunjuk: 'Kembaran mempercayai sensornya. Kalau sensornya bergeser pelan-pelan, apa yang dikira sedang terjadi pada pompanya?',
+      jawab: '**Kembarannya ikut bergeser, dan mengira pompanya yang berubah.** Karena pelan, tidak ada satu lompatan pun yang mencurigakan.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2); mulai = 30
+def jalan(bantu):
+    for h in range(1, 121):
+        geser = max(0, h - mulai) * .12; suhu_asli = 60 + .02 * h                               # pompanya sehat
+        A = suhu_asli + geser + r.gauss(0, .5); B = suhu_asli + r.gauss(0, .8)                  # sensor A bergeser, B sensor kedua yang murah
+        harap = 60 + .02 * h                                                                    # menurut arus listrik dan beban
+        if not bantu and A > 68: return h, "tanpa pembanding: 'pompa terlalu panas, ganti!'"
+        if bantu:
+            S.append((A - B, A - harap, B - harap))
+            if len(S) >= 7 and abs(sum(s[0] for s in S[-7:]) / 7) > 1.5: a, b = (abs(sum(s[i] for s in S[-7:]) / 7) for i in (1, 2)); return h, f"dengan sensor kedua: 'sensor {'A' if a > b else 'B'} yang bergeser' (A menyimpang {a:.1f}, B {b:.1f})"
+S = []; print("sensor A mulai bergeser di hari", mulai); print(*jalan(False)); print(*jalan(True))`,
+      keluaran: `sensor A mulai bergeser di hari 30
+80 tanpa pembanding: 'pompa terlalu panas, ganti!'
+44 dengan sensor kedua: 'sensor A yang bergeser' (A menyimpang 1.2, B 0.4)`,
+      catatan: `**Tanpa pembanding, pompa yang sehat diganti.** Dan setelah diganti, "panasnya" masih ada.
+
+**Kalau gesernya ke bawah, akibatnya lebih buruk:** pompa yang benar-benar panas tampak normal sampai rusak.
+
+**Tiga cara menangkapnya:**
+
+- **Sensor kedua** yang jenisnya berbeda. Dua sensor yang sama cenderung rusak dengan cara yang sama
+- **Hubungan fisika:** kalau suhunya naik tetapi arus listrik dan bebannya tetap, curigai sensornya
+- **Periksa di keadaan yang diketahui:** setelah pompanya mati semalaman, suhunya harus sama dengan suhu ruangan
+
+**Dua sensor yang berbeda hanya memberi tahu ada yang salah.** Untuk tahu yang mana, kamu butuh pembanding ketiga.`
+    }
   ]
 });
