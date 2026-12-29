@@ -3149,7 +3149,7 @@ print("rata-rata      isi kotak   keliling²/luas   letak tengah")
 for k in range(4): m = [sum(f[i] for f, c in latih if c == k) / 40 for i in range(3)]; print(f"{NAMA[k]:<11} {m[0]:>12.2f} {m[1]:>16.2f} {m[2]:>14.2f}")
 tebak = lambda x: Counter(c for _, c in sorted((sum((a - b) ** 2 for a, b in zip(x, y)), c) for y, c in latih)[:5]).most_common(1)[0][0]
 C = Counter((k, tebak(f)) for f, k in uji); print("ketepatan:", f"{sum(C[k, k] for k in range(4)) / 160:.0%}", "| bintang dijawab:", [C[3, j] for j in range(4)])`,
-      keluaran: `rata-rata      isi kotak   keliling�/luas   letak tengah
+      keluaran: `rata-rata      isi kotak   keliling²/luas   letak tengah
 lingkaran           0.79             1.06           0.45
 kotak               1.00             0.83           0.45
 segitiga            0.55             1.47           0.60

@@ -40,7 +40,7 @@ async function uji({ nama, k, berkas }) {
   let h;
   if (k.bahasa === 'python') {
     fs.writeFileSync(berkas + '.py', k.kode);
-    h = await jalan('python', ['-I', berkas + '.py']);
+    h = await jalan('python', ['-X', 'utf8', '-I', berkas + '.py']);
   } else if (['java', 'js', 'php'].includes(k.bahasa)) {
     fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
     h = await jalan(k.bahasa === 'js' ? process.execPath : k.bahasa, [berkas + '.' + k.bahasa]);
