@@ -5,8 +5,9 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const Pencari = require('../js/cari.js');
 const AKAR = path.join(__dirname, '..');
-const BUKAN_MATERI = ['kategori.js', 'daftar.js', 'glosarium.js'];
+const BUKAN_MATERI = ['kategori.js', 'daftar.js', 'indeks.js', 'glosarium.js'];
 
 function baca(f) { return fs.readFileSync(path.join(AKAR, f), 'utf8'); }
 
@@ -43,23 +44,30 @@ function semua() {
   };
 }
 
-/** Isi data/daftar.js yang seharusnya. Akhir baris disamakan dulu supaya
-    penanda versinya tidak berubah antara Windows dan GitHub. */
-function susunDaftar() {
-  const d = semua();
-  const sidik = function (f) {
-    return crypto.createHash('sha1').update(baca(f).replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
+/** Isi data/daftar.js dan data/indeks.js yang seharusnya, untuk `d` dari semua().
+    Akhir baris disamakan dulu supaya penanda versinya tidak berubah antara
+    Windows dan GitHub. */
+function susunDaftar(d) {
+  const sidik = function (teks) {
+    return crypto.createHash('sha1').update(teks.replace(/\r\n/g, '\n')).digest('hex').slice(0, 8);
   };
+  const nama = {};
+  d.KATEGORI.forEach(function (k) { nama[k.id] = k.nama; });
+  const indeks = '/* DIBUAT OTOMATIS oleh `node tools/buat-daftar.js`. Jangan disunting tangan.\n' +
+    '   Ringkasan kata semua topik untuk pencarian; bentuknya dijelaskan di js/cari.js. */\n' +
+    'const INDEKS_CARI = ' + JSON.stringify(Pencari.susun(d.TOPICS, nama)) + ';\n';
   const isi = {
     istilah: d.GLOSARIUM.length,
-    glosarium: 'data/glosarium.js?v=' + sidik('data/glosarium.js'),
+    glosarium: 'data/glosarium.js?v=' + sidik(baca('data/glosarium.js')),
+    indeks: 'data/indeks.js?v=' + sidik(indeks),
     berkas: d.berkas.map(function (b) {
-      return { url: b.berkas + '?v=' + sidik(b.berkas), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul]; }) };
+      return { url: b.berkas + '?v=' + sidik(baca(b.berkas)), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul]; }) };
     })
   };
-  return '/* DIBUAT OTOMATIS oleh `node tools/buat-daftar.js`. Jangan disunting tangan.\n' +
+  const daftar = '/* DIBUAT OTOMATIS oleh `node tools/buat-daftar.js`. Jangan disunting tangan.\n' +
     '   Daftar judul supaya halaman pertama tidak perlu mengunduh semua materi. */\n' +
     'const DAFTAR = ' + JSON.stringify(isi).replace(/(\{"url")/g, '\n$1') + ';\n';
+  return { 'data/daftar.js': daftar, 'data/indeks.js': indeks };
 }
 
 module.exports = { AKAR: AKAR, baca: baca, materi: materi, semua: semua, susunDaftar: susunDaftar };

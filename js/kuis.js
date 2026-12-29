@@ -206,7 +206,7 @@ const Kuis = (function () {
         '- **Lupa**: soalnya muncul lagi di kuis yang sama, lalu besok.\n' +
         '- **Ingat**: soalnya muncul lagi 3 hari kemudian, lalu 7, 16, 35, dan 90 hari.\n' +
         '- Soal baru didahulukan dari topik yang sudah kamu tandai dibaca.\n' +
-        '- Riwayatnya tersimpan di peramban ini saja, jadi tidak ikut pindah ke perangkat lain.') + '</div></section></div>';
+        '- Riwayatnya tersimpan di peramban ini saja. Untuk memindahkannya, buka halaman Kemajuan di menu atas.') + '</div></section></div>';
   }
 
   function halamanMulai(h, c) {
@@ -383,7 +383,7 @@ const Kuis = (function () {
   }
 
   return {
-    JEDA: JEDA, kartu: kartu, nilai: nilai, susun: susun, pilihan: pilihan, idTopik: idTopik,
+    JEDA: JEDA, KUNCI: KUNCI, kartu: kartu, nilai: nilai, susun: susun, pilihan: pilihan, idTopik: idTopik,
     jatuhTempo: jatuhTempo, halaman: halaman,
     /** Lanjutkan sesi yang ditinggal sebentar, misalnya untuk membaca topiknya. */
     lanjutkan: function (h) { if (!sesi || sesi.hash !== h) return false; gambar(true); return true; },

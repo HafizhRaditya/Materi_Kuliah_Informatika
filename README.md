@@ -17,7 +17,8 @@ untuk apa**, **kenapa begitu**, dan **langkah praktiknya bagaimana**.
 tidak perlu internet, tidak perlu memasang apa pun.
 
 Halaman pertama hanya memuat daftar judul (sekitar 40 KB). Isi satu mata kuliah
-diambil saat topiknya dibuka, dan sisanya baru saat kotak pencarian dipakai.
+diambil saat topiknya dibuka. Kotak pencarian mengambil indeks kata yang sudah
+diringkas (sekitar 370 KB terkompresi), bukan seluruh materi.
 
 Situs ini sengaja dibuat tanpa `fetch()` dan tanpa *build step*, supaya
 benar-benar bisa dibuka langsung dari berkas (`file://`) maupun disajikan
@@ -81,17 +82,19 @@ Aprak Alpro/
 ├─ js/
 │  ├─ store.js             <- wadah data kosong (dimuat paling awal)
 │  ├─ highlight.js         <- pewarna syntax + pemformat teks
-│  ├─ cari.js              <- pencarian berperingkat (BM25, tahan salah ketik)
+│  ├─ cari.js              <- pencarian berperingkat (BM25, tahan salah ketik) & penyusun indeksnya
 │  ├─ muat.js              <- mengambil isi materi seperlunya
 │  ├─ jalankan.js          <- menjalankan contoh kode di halaman
 │  ├─ peta.js              <- prasyarat antar mata kuliah & peta belajar
 │  ├─ visual.js            <- animasi langkah demi langkah: pengurutan, pohon, graf
 │  ├─ kuis.js              <- mode kuis dengan ulangan berjarak
+│  ├─ kemajuan.js          <- cadangan kemajuan belajar: unduh, pulihkan, gabung
 │  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
 └─ data/                   <- SEMUA MATERI ADA DI SINI
    ├─ kategori.js          <- daftar & urutan mata kuliah
    ├─ daftar.js            <- daftar judul, DIBUAT OTOMATIS
+   ├─ indeks.js            <- indeks pencarian, DIBUAT OTOMATIS
    ├─ logika.js
    ├─ algoritma-dasar.js
    ├─ ... (satu berkas per mata kuliah)
@@ -99,7 +102,8 @@ Aprak Alpro/
 ```
 
 Untuk menambah atau mengubah materi, **cukup sentuh folder `data/`**, lalu
-jalankan `node tools/buat-daftar.js` supaya daftar judulnya ikut diperbarui.
+jalankan `node tools/buat-daftar.js` supaya daftar judul dan indeks pencariannya
+ikut diperbarui.
 Folder `js/` dan `css/` tidak perlu diutak-atik.
 
 ---
@@ -350,7 +354,8 @@ unik, backtick berpasangan, sintaks yang tidak didukung, byte NUL, `String.raw`
 yang hilang, bentuk `fungsi` dan `praktik`, serta cakupan bahasa. Di akhir ia
 mencetak **laporan cakupan** `fungsi` dan `praktik` per mata kuliah, sehingga
 langsung terlihat mana yang belum lengkap. Semua berkas di
-folder `data/` ikut diperiksa, dan `data/daftar.js` yang usang dilaporkan.
+folder `data/` ikut diperiksa, dan `data/daftar.js` atau `data/indeks.js` yang
+usang dilaporkan.
 
 **`node tools/uji-render.js`** — melangkah lebih jauh. Kalau `validasi.js`
 memeriksa *struktur*, skrip ini benar-benar menjalankan `fmt()` dan `hl()` pada
@@ -446,12 +451,17 @@ dibandingkan dengan Node.js.
 **Animasi** otomatis dimatikan kalau perangkat pembaca meminta gerakan dikurangi.
 
 **Alamat halaman.** `#/s/semester-1` untuk satu semester, `#/m/basis-data` untuk
-satu mata kuliah, `#/t/queue` untuk satu topik, dan `#/glosarium`.
+satu mata kuliah, `#/t/queue` untuk satu topik, `#/glosarium`, dan `#/kemajuan`.
 
-**Progres "sudah dibaca"**, simpanan, dan latihan yang selesai disimpan di `localStorage` peramban. Artinya progres
-itu menempel pada satu peramban di satu komputer, dan akan hilang bila riwayat
-penjelajahan dibersihkan. Materinya sendiri aman karena tersimpan sebagai
-berkas.
+**Kemajuan belajar** (tanda dibaca, simpanan, latihan yang selesai, dan jadwal kuis)
+disimpan di `localStorage` peramban, jadi menempel pada satu peramban dan hilang bila
+datanya dibersihkan. Halaman `#/kemajuan` mengunduhnya sebagai satu berkas teks. Berkas
+itu bisa dipulihkan di perangkat lain; isinya digabung, tidak menimpa. Setelah mengubah
+`js/kemajuan.js` atau `js/kuis.js`, jalankan `node tools/uji-kemajuan.js`.
+
+**Pencarian.** `data/indeks.js` memuat setiap kata, topik tempatnya muncul, dan bobotnya.
+Setelah mengubah `js/cari.js`, jalankan `node tools/buat-daftar.js` lalu
+`node tools/uji-pencarian.js`, yang menilai hasilnya dengan 191 pertanyaan.
 
 **Berkas data yang panjang.** Beberapa berkas sudah ribuan baris. Cara tercepat
 menemukan satu topik adalah mencari **id**-nya, misalnya `id: 'sorting'` lewat

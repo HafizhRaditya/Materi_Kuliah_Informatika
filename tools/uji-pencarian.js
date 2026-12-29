@@ -213,13 +213,14 @@ TOPICS.forEach(function (t) { id[t.id] = 1; });
 
 const namaMK = {};
 KATEGORI.forEach(function (k) { namaMK[k.id] = k.nama; });
+const ringkasan = Pencari.susun(TOPICS, namaMK);
 let t0 = Date.now();
-const mesin = Pencari.buat(TOPICS, namaMK);
+const mesin = Pencari.buat(TOPICS, ringkasan);
 const waktuBangun = Date.now() - t0;
 
 let p1 = 0, h3 = 0, rr = 0, lama = 0, baru = 0;
 t0 = Date.now();
-const hasil = UJI.map(function (u) { return mesin.cari(u[0], 10).map(function (t) { return t.id; }); });
+const hasil = UJI.map(function (u) { return mesin.cari(u[0]).hasil.slice(0, 10).map(function (t) { return t.id; }); });
 const waktuCari = (Date.now() - t0) / UJI.length;
 
 UJI.forEach(function (u, i) {
@@ -239,6 +240,6 @@ console.log('Berperingkat, tepat di urutan pertama        : ' + p1 + '/' + n);
 console.log('Berperingkat, tepat di tiga teratas          : ' + h3 + '/' + n);
 console.log('  di antaranya kelompok kedua                : ' + baru + '/' + (n - AWAL));
 console.log('Rata-rata kebalikan peringkat (MRR)          : ' + (rr / n).toFixed(3));
-console.log('Menyusun indeks ' + waktuBangun + ' ms, sekali cari ' + waktuCari.toFixed(1) + ' ms');
+console.log('Membaca indeks ' + waktuBangun + ' ms, sekali cari ' + waktuCari.toFixed(1) + ' ms');
 if (h3 / n < 0.85) { console.log('GAGAL - di bawah batas 85%'); process.exitCode = 1; }
 else console.log('BERSIH');

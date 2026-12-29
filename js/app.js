@@ -22,9 +22,13 @@
   }
 
   /* ---------- Keadaan aplikasi ---------- */
-  let dibaca = ambil(KEY.dibaca, []);
-  let simpanan = ambil(KEY.simpanan, []);          // id topik yang disimpan, terbaru di depan
-  let latihan = ambil(KEY.latihan, {});            // id topik -> nomor latihan yang sudah dikerjakan
+  let dibaca, simpanan, latihan;
+  function muatTanda() {
+    dibaca = ambil(KEY.dibaca, []);
+    simpanan = ambil(KEY.simpanan, []);            // id topik yang disimpan, terbaru di depan
+    latihan = ambil(KEY.latihan, {});              // id topik -> nomor latihan yang sudah dikerjakan
+  }
+  muatTanda();
   let bahasaPilihan = ambil(KEY.bahasa, 'cpp');
   let kueri = '';
 
@@ -33,61 +37,22 @@
   const elMain = $('#main');
   const elCari = $('#search');
 
-  /* ---------- Indeks pencarian ---------- */
-  // Seluruh teks tiap topik digabung jadi satu string huruf kecil, supaya
-  // pencarian tinggal cek .indexOf(). Sebelum isinya selesai dimuat, yang
-  // dicari baru judulnya.
-  const INDEKS = {};
-  let isiSiap = 'belum';                           // belum | memuat | siap | gagal
+  /* ---------- Pencarian ---------- */
+  // Mesinnya di js/cari.js. Sebelum indeksnya selesai dimuat, yang dicari baru judulnya.
+  let mesinCari = null;
+  let statusCari = 'belum';                        // belum | memuat | siap | gagal
 
   function siapkanPencarian() {
-    if (isiSiap === 'memuat' || isiSiap === 'siap') return;
-    isiSiap = 'memuat';
-    Muat.semua().then(function () { bangunIndeks(); isiSiap = 'siap'; }, function () { isiSiap = 'gagal'; })
+    if (statusCari === 'memuat' || statusCari === 'siap') return;
+    statusCari = 'memuat';
+    Muat.indeks().then(function () { mesinCari = Pencari.buat(TOPICS, INDEKS_CARI); statusCari = 'siap'; }, function () { statusCari = 'gagal'; })
       .then(function () { if (kueri) renderHasil(); });
   }
 
-  function bangunIndeks() {
-    TOPICS.forEach(function (t) {
-      const bagian = [t.judul, t.ringkas, (t.tag || []).join(' '), t.konsep, t.analogi, t.fungsi];
-      if (t.praktik) {
-        bagian.push(t.praktik.tujuan || '');
-        (t.praktik.alat || []).forEach(function (a) { bagian.push(a); });
-        (t.praktik.langkah || []).forEach(function (l) { bagian.push(l.judul, l.isi); });
-        (t.praktik.cek || []).forEach(function (c) { bagian.push(c); });
-      }
-      (t.logicSyntax || []).forEach(function (l) { bagian.push(l.kode, l.penjelasan); });
-      (t.kesalahanUmum || []).forEach(function (k) { bagian.push(k.salah, k.kenapa, k.benar); });
-      (t.latihan || []).forEach(function (l) { bagian.push(l); });
-      if (t.feynman) {
-        bagian.push(t.feynman.inti);
-        (t.feynman.istilah || []).forEach(function (x) { bagian.push(x.awam, x.teknis); });
-        (t.feynman.uji || []).forEach(function (u) { bagian.push(u); });
-      }
-      (t.proyek || []).forEach(function (p) { bagian.push(p.nama, p.isi); });
-      if (t.kode) Object.keys(t.kode).forEach(function (b) { bagian.push(t.kode[b]); });
-      INDEKS[t.id] = bagian.filter(Boolean).join(' \n ').toLowerCase();
-    });
-  }
-
-  function cocok(t) {
-    if (!kueri) return true;
-    return (INDEKS[t.id] || '').indexOf(kueri) !== -1;
-  }
-
-  /* ---------- Pencarian berperingkat ---------- */
-  // Dipakai kalau pencocokan persis hampir tidak menemukan apa-apa, misalnya
-  // saat pembaca mengetik pertanyaan. Indeksnya baru disusun saat diperlukan.
-  let mesinCari = null;
-
-  function topikMirip(kecuali) {
-    if (kueri.length < 3 || isiSiap !== 'siap') return [];
-    if (!mesinCari) {
-      const nama = {};
-      KATEGORI.forEach(function (k) { nama[k.id] = k.nama; });
-      mesinCari = Pencari.buat(TOPICS, nama);
-    }
-    return mesinCari.cari(kueri, 10).filter(function (t) { return kecuali.indexOf(t) === -1; });
+  function temukan() {
+    if (mesinCari) return mesinCari.cari(kueri);
+    const h = TOPICS.filter(function (t) { return t.judul.toLowerCase().indexOf(kueri) !== -1; });
+    return { hasil: h, pas: h.length };
   }
 
   function topikKategori(katId) {
@@ -130,6 +95,9 @@
   }
   function namaPendek(nama) {
     return ({ 'Mata Kuliah Pilihan': 'Pilihan', 'Bahasa Pemrograman': 'Bahasa' })[nama] || nama;
+  }
+  function kelompokRingkas() {
+    return daftarKelompok().map(function (g) { return { nama: g.nama, slug: slugKelompok(g.nama), isi: g.isi }; });
   }
   function banyakTopik(g) {
     return g.isi.reduce(function (n, k) { return n + topikKategori(k.id).length; }, 0);
@@ -181,7 +149,7 @@
     strip.querySelector('.strip-isi').innerHTML = daftarKelompok().map(function (g) {
       const s = slugKelompok(g.nama);
       return tautan('#/s/' + s, namaPendek(g.nama), s === aktif);
-    }).join('') + tautan('#/peta', 'Peta', location.hash.indexOf('#/peta') === 0) + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium');
+    }).join('') + tautan('#/peta', 'Peta', location.hash.indexOf('#/peta') === 0) + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium') + tautan('#/kemajuan', 'Kemajuan', location.hash === '#/kemajuan');
     // Di HP stripnya digulir ke samping; pastikan yang aktif kelihatan.
     const isi = strip.querySelector('.strip-isi');
     const a = isi.querySelector('.active');
@@ -210,7 +178,7 @@
       '<p>Catatan belajar Informatika yang bisa dibuka tanpa internet.</p></div>' +
       '<nav aria-label="Tautan kaki halaman">' + daftarKelompok().map(function (g) {
         return '<a href="#/s/' + slugKelompok(g.nama) + '">' + esc(namaPendek(g.nama)) + '</a>';
-      }).join('') + '<a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a></nav></div>';
+      }).join('') + '<a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a><a href="#/kemajuan">Kemajuan</a></nav></div>';
   }
 
   /* ---------- Sidebar ---------- */
@@ -282,24 +250,17 @@
     const kotak = $('#hasil');
     if (!kueri) { tutupHasil(); return; }
 
-    // Yang judulnya cocok didahulukan, lalu yang cocok di isinya.
-    const cocokSemua = TOPICS.filter(cocok);
-    const diJudul = function (t) { return t.judul.toLowerCase().indexOf(kueri) !== -1; };
-    const urut = cocokSemua.filter(diJudul).concat(cocokSemua.filter(function (t) { return !diJudul(t); }));
-    // Kurang dari tiga hasil persis: tambahkan yang paling mirip isinya.
-    const mirip = urut.length < 3 ? topikMirip(urut) : [];
+    const h = temukan();
+    const n = h.hasil.length;
+    let info = n + ' topik ditemukan';
+    if (statusCari === 'gagal') info = 'Isi materi gagal dimuat, jadi yang dicari baru judulnya. Periksa sambungan, lalu ketik lagi.';
+    else if (statusCari !== 'siap') info = 'Memuat isi materi… Sementara ini yang dicari baru judulnya.';
+    else if (!n) info = 'Tidak ada materi yang cocok dengan "' + kueri + '". Coba kata yang lebih umum.';
+    else if (!h.pas) info = 'Tidak ada yang memuat "' + kueri + '" persis. Ini yang paling mirip:';
+    else if (n > BATAS_HASIL) info = 'Menampilkan ' + BATAS_HASIL + ' teratas dari ' + n + ' topik. Tambah kata untuk mempersempit.';
 
-    let info = '';
-    if (isiSiap === 'gagal') info = 'Isi materi gagal dimuat, jadi yang dicari baru judulnya. Periksa sambungan, lalu ketik lagi.';
-    else if (isiSiap !== 'siap') info = 'Memuat isi materi… Sementara ini yang dicari baru judulnya.';
-    else if (!urut.length && !mirip.length) info = 'Tidak ada materi yang cocok dengan "' + kueri + '". Coba kata yang lebih umum.';
-    else if (urut.length > BATAS_HASIL) info = 'Menampilkan ' + BATAS_HASIL + ' dari ' + urut.length + ' topik. Tambah kata untuk mempersempit.';
-    else if (urut.length) info = urut.length + ' topik ditemukan';
-
-    kotak.innerHTML = (info ? '<p class="hasil-info" role="status">' + esc(info) + '</p>' : '') +
-      (urut.length ? '<ul>' + urut.slice(0, BATAS_HASIL).map(butirHasil).join('') + '</ul>' : '') +
-      (mirip.length ? '<p class="hasil-info">' + (urut.length ? 'Mungkin juga' : 'Paling mirip') + '</p><ul>' +
-        mirip.map(butirHasil).join('') + '</ul>' : '');
+    kotak.innerHTML = '<p class="hasil-info" role="status">' + esc(info) + '</p>' +
+      (n ? '<ul>' + h.hasil.slice(0, BATAS_HASIL).map(butirHasil).join('') + '</ul>' : '');
     kotak.scrollTop = 0;
     kotak.hidden = false;
   }
@@ -616,7 +577,7 @@
         '<a class="btn" href="#/peta">Lihat peta belajar</a>' +
         '<button type="button" class="btn" data-acak>Buka topik acak</button>' +
       '</div></div></section>' +
-      '<div class="lebar">' + (topikSimpanan.length
+      '<div class="lebar">' + Kemajuan.pengingat() + (topikSimpanan.length
         ? '<section><h2 class="judul-bagian">Tersimpan</h2><ul class="simpanan">' + topikSimpanan.map(butirHasil).join('') + '</ul></section>' : '') +
       '<section><h2 class="judul-bagian">Jelajahi</h2><div class="petak-petak">' + petak + '</div></section>' +
       '<section><h2 class="judul-bagian">Semua mata kuliah</h2><div class="indeks">' + kelompok.map(function (g) {
@@ -740,6 +701,9 @@
       judulTab = 'Glosarium';
       if (!GLOSARIUM.length) tungguIsi(judulTab, Muat.glosarium(), h);
       else elMain.innerHTML = halamanGlosarium();
+    } else if (h === '#/kemajuan') {
+      judulTab = 'Kemajuan belajar';
+      elMain.innerHTML = Kemajuan.halaman();
     } else if (h.indexOf('#/') === 0 && h !== '#/') {
       judulTab = 'Halaman tidak ditemukan';
       elMain.innerHTML = tidakAda(judulTab);
@@ -957,6 +921,13 @@
   /* ---------- Pemasangan event ---------- */
   function pasangEvent() {
     window.addEventListener('hashchange', render);
+
+    // Tanda dari tab lain ikut dibaca. Tanpa ini, tab yang lebih lama terbuka menimpanya.
+    window.addEventListener('storage', function (e) {
+      if (e.key && [KEY.dibaca, KEY.simpanan, KEY.latihan].indexOf(e.key) === -1) return;
+      muatTanda();
+      renderNav();
+    });
 
     $('#btnTheme').addEventListener('click', function () {
       const ganti = function () {
@@ -1203,19 +1174,31 @@
   function mulai() {
     const temaSistem = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     pasangTema(ambil(KEY.tema, temaSistem));
-    TOPICS.forEach(function (t) { INDEKS[t.id] = t.judul.toLowerCase(); });
     pasangUkuran();
     pasangEvent();
     Kuis.pasang({
       main: elMain, simpan: simpan, ambil: ambil, remah: remah, topikKategori: topikKategori,
       sudahDibaca: sudahDibaca, bolehGerak: bolehGerak, butirTopik: butirHasil,
-      kelompok: function () {
-        return daftarKelompok().map(function (g) { return { nama: g.nama, slug: slugKelompok(g.nama), isi: g.isi }; });
-      }
+      kelompok: kelompokRingkas
     });
     Peta.pasang({
       main: elMain, remah: remah, bolehGerak: bolehGerak, kelompok: daftarKelompok,
       tamat: function (id) { const m = kemajuan({ id: id }); return m.semua.length > 0 && m.sudah === m.semua.length; }
+    });
+    Kemajuan.pasang({
+      main: elMain, simpan: simpan, ambil: ambil, remah: remah, pesan: pesan, gambarUlang: render,
+      topikKategori: topikKategori, sudahDibaca: sudahDibaca, kelompok: kelompokRingkas,
+      data: function () {
+        return { dibaca: dibaca, simpanan: simpanan, latihan: latihan, kuis: ambil(Kuis.KUNCI, {}), terakhir: ambil(KEY.terakhir, '') };
+      },
+      terapkan: function (d) {
+        simpan(KEY.dibaca, d.dibaca);
+        simpan(KEY.simpanan, d.simpanan);
+        simpan(KEY.latihan, d.latihan);
+        simpan(Kuis.KUNCI, d.kuis);
+        simpan(KEY.terakhir, d.terakhir);
+        muatTanda();
+      }
     });
     Visual.pasang({ main: elMain, remah: remah, topik: function (id) { return TOPICS.find(function (t) { return t.id === id; }); } });
     renderKaki();

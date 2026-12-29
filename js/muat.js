@@ -2,8 +2,8 @@
    muat.js — memuat isi materi seperlunya.
 
    Halaman pertama hanya memuat data/daftar.js (judul semua topik).
-   Isi satu mata kuliah diambil saat topiknya dibuka, dan sisanya
-   baru diambil saat kotak pencarian dipakai.
+   Isi satu mata kuliah diambil saat topiknya dibuka. Pencarian
+   hanya mengambil data/indeks.js, bukan seluruh materi.
 
    Memakai tag <script>, bukan fetch(), supaya situs tetap bisa
    dibuka dengan klik dua kali (file://).
@@ -52,6 +52,6 @@ const Muat = (function () {
   return {
     topik: function (id) { return berkas(asal[id]); },
     glosarium: function () { return berkas(DAFTAR.glosarium); },
-    semua: function () { return Promise.all(DAFTAR.berkas.map(function (b) { return berkas(b.url); })); }
+    indeks: function () { return berkas(DAFTAR.indeks); }
   };
 })();

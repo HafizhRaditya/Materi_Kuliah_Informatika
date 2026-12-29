@@ -1688,7 +1688,7 @@ Rantai blok dan commit Git memakai cara yang sama.`
 **Yang tidak bisa dilakukan ketiganya:** melindungi kata sandi "123456". Itu ada di tebakan pertama. Karena itu, periksa juga kata sandi baru terhadap daftar yang sudah pernah bocor.`
     },
     {
-      petunjuk: 'Lihat awalan di kolomnya. Lalu ukur satu hash dengan biaya itu, beberapa kali.',
+      petunjuk: 'Lihat awalan di kolomnya. Lalu ukur satu hash dengan biaya itu beberapa kali, dan ambil yang tercepat.',
       jawab: `**Membaca awalannya:** \`$2y$12$…\` berarti bcrypt dengan biaya 12, dan \`$argon2id$v=19$m=65536,t=4,p=1$…\` berarti Argon2id. Kalau isinya 32 karakter heksadesimal, kemungkinan besar MD5, dan harus segera diganti.`,
       bahasa: 'php',
       kode: `<?php
@@ -1697,7 +1697,7 @@ function ukur(int $biaya): float {
     return (hrtime(true) - $t) / 1e6;
 }
 $w = [];
-foreach ([8, 10, 12] as $b) { $x = array_map(fn() => ukur($b), range(1, 3)); sort($x); $w[$b] = $x[1]; }
+foreach ([8, 10, 12] as $b) { $x = array_map(fn() => ukur($b), range(1, 5)); $w[$b] = min($x); }
 echo "biaya naik 2 tingkat, waktunya kira-kira empat kali: ", ($w[12] / $w[10] > 2.5 && $w[12] / $w[10] < 6) ? "ya" : "tidak", "\\n";
 echo "biaya 12 lebih dari 50 ms di laptop ini: ", $w[12] > 50 ? "ya" : "tidak", "\\n";
 $h = password_hash("contoh-saja", PASSWORD_BCRYPT, ["cost" => 10]);
@@ -1705,7 +1705,7 @@ echo substr($h, 0, 7), " perlu dihitung ulang untuk biaya 12: ", var_export(pass
       keluaran: `biaya naik 2 tingkat, waktunya kira-kira empat kali: ya
 biaya 12 lebih dari 50 ms di laptop ini: ya
 $2y$10$ perlu dihitung ulang untuk biaya 12: true`,
-      catatan: `Cetak angka \`$w\` di laptopmu sendiri. Yang dicari sekitar 100 sampai 500 milidetik **di server yang sebenarnya dipakai**, bukan di laptop.
+      catatan: `Yang diambil waktu tercepat dari lima kali, karena program lain yang sedang berjalan hanya bisa membuatnya lebih lambat. Cetak angka \`$w\` di laptopmu sendiri. Yang dicari sekitar 100 sampai 500 milidetik **di server yang sebenarnya dipakai**, bukan di laptop.
 
 **Menaikkan biaya tanpa mengganggu pengguna:** saat pengguna berhasil masuk, kata sandi aslinya ada di tanganmu. Kalau \`password_needs_rehash\` menjawab ya, simpan hash baru saat itu juga.`
     }
