@@ -300,7 +300,9 @@ dengan urutan yang sama: `{ petunjuk, jawab, bahasa, kode, keluaran, catatan }`.
 Yang wajib hanya `petunjuk` dan salah satu dari `jawab` atau `kode`. Keluaran harus
 hasil menjalankan kodenya; kode yang belum dijalankan diberi `belumDijalankan: true`.
 Data contoh untuk kunci SQL ditaruh di `kunciData`. `node tools/uji-kunci.js`
-menjalankan ulang kunci berbahasa Python, C, dan C++.
+menjalankan ulang kunci berbahasa Python, C, C++, Java, dan JavaScript, juga PHP,
+Dart, dan Kotlin kalau alatnya terpasang. Kunci SQL, Bash, dan Rust dijalankan saat
+ditulis (Rust lewat Rust Playground) dan tidak diulang di sini.
 
 > **Cara cepat memastikan tidak ada yang salah:** jalankan
 > `node --check data/namaberkas.js`. Kalau ada backtick yang keliru, perintah

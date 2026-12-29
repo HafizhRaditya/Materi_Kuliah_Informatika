@@ -1,6 +1,7 @@
 /* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript, PHP, Dart, Kotlin) dan
    membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
-   ditulis dan tidak diulang di sini karena butuh server MySQL. Bash juga
+   ditulis dan tidak diulang di sini karena butuh server MySQL. Bash dan Rust
+   (dijalankan saat ditulis lewat Rust Playground) juga
    dilewati, begitu juga contoh HTML dan CSS yang tidak punya keluaran teks.
    Kode PHP, Dart, dan Kotlin dilewati kalau alatnya tidak ada di PATH. Widget Flutter
    juga dilewati, karena butuh proyek dan flutter test.
@@ -67,7 +68,7 @@ async function uji({ nama, k, berkas }) {
   await Promise.all(Array.from({ length: Math.max(2, Math.floor(os.cpus().length * 0.75)) }, async () => { while (antre.length) { const s = await uji(antre.shift()); if (s) salah.push(s); } }));
   fs.rmSync(dir, { recursive: true, force: true });
   salah.forEach(s => console.log('! ' + s));
-  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, HTML, CSS, Flutter, dan yang bertanda belum dijalankan).');
+  console.log(tugas.length + ' kode dijalankan ulang, ' + dilewati + ' dilewati (SQL, bash, Rust, HTML, CSS, Flutter, dan yang bertanda belum dijalankan).');
   console.log(salah.length ? 'GAGAL: ' + salah.length : 'BERSIH');
   process.exit(salah.length ? 1 : 0);
 })();
