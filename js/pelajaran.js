@@ -291,6 +291,18 @@ const PELAJARAN = [
       { t: 'Buka hasilnya.', p: 'buka http://localhost:5173', c: /^(buka|curl) .*5173/ },
       { t: 'Buat versi yang siap dipasang di hosting.', p: 'npm run build' }
     ] },
+  { id: 'typescript', judul: 'TypeScript: periksa, lalu jalankan', kelompok: 'Pemrograman web', topik: ['ts-mulai', 'ts-proyek'],
+    ket: 'Node.js bisa menjalankan berkas `.ts`, tetapi tidak memeriksa tipenya. Yang memeriksa adalah `tsc`. Di laptopmu, pasang dulu dengan `npm install -D typescript`. Di sini kompilatornya diunduh ke perambanmu, jadi butuh internet.', server: true,
+    siap: "mkdir -p toko && cd toko && printf 'interface Barang {\\n  nama: string;\\n  harga: number;\\n}\\n\\nconst kopi: Barang = { nama: \"Kopi\", harga: 18000 };\\nconsole.log(kopi.nama, kopi.hraga * 2);\\n' > harga.ts",
+    langkah: [
+      { t: 'Baca programnya. Ada satu salah ketik di baris terakhir.', p: 'cat harga.ts', c: /^cat .*harga\.ts/ },
+      { t: 'Jalankan langsung. Tidak ada galat sama sekali, hanya hasil yang aneh.', p: 'node harga.ts' },
+      { t: 'Sekarang minta diperiksa. `--noEmit` berarti hanya memeriksa, tanpa membuat berkas.', p: 'npx tsc --noEmit harga.ts', c: /^(npx )?tsc (--noEmit harga\.ts|harga\.ts --noEmit)$/, gagal: true },
+      { t: 'Perbaiki seperti sarannya.', p: 'sed -i s/hraga/harga/ harga.ts', c: /^(sed -i|nano) .*harga\.ts$/ },
+      { t: 'Ubah menjadi JavaScript. Kalau tidak ada pesan, berarti bersih.', p: 'npx tsc harga.ts', c: /^(npx )?tsc harga\.ts$/ },
+      { t: 'Lihat hasilnya. Interface dan semua keterangan tipenya hilang.', p: 'cat harga.js', c: /^cat .*harga\.js/ },
+      { t: 'Jalankan hasilnya.', p: 'node harga.js' }
+    ] },
 
   /* ---------- Basis data ---------- */
   { id: 'mysql', judul: 'MySQL dari terminal', kelompok: 'Basis data', topik: ['basdat-pengantar', 'basdat-ddl', 'basdat-dml', 'basdat-select'], mode: 'mysql', server: true,

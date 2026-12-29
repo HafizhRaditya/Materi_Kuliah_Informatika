@@ -361,7 +361,7 @@ const Mesin = (function () {
         await siap;
       } catch (x) { siap = null; self.postMessage({ rusak: 'TypeScript belum bisa dimuat. Periksa sambungan internetmu, lalu coba lagi.' }); return; }
       self.postMessage({ siap: true });
-      const opsi = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleDetection: ts.ModuleDetectionKind.Force, strict: true, lib: ['lib.es2023.d.ts'], types: [], noEmitOnError: false };
+      const opsi = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleDetection: ts.ModuleDetectionKind.Force, strict: true, erasableSyntaxOnly: !!d.hapusTipe, lib: ['lib.es2023.d.ts'], types: [], noEmitOnError: false };
       isi['main.ts'] = d.kode;
       const sumber = {};
       let js = '';
@@ -567,7 +567,8 @@ const Mesin = (function () {
     if (larangan && !(b === 'js' && tugas.berkas)) return Promise.reject(new Error(larangan));
     if (b === 'js') return js(kode);
     if (b === 'ts') {
-      return lewatPekerja('ts', pekerjaTs, { kode: kode, alamat: ALAMAT.ts }, aman, ini).then(function (d) {
+      return lewatPekerja('ts', pekerjaTs, { kode: kode, alamat: ALAMAT.ts, hapusTipe: tugas.hapusTipe }, aman, ini).then(function (d) {
+        if (tugas.periksa) return d;               // tsc di terminal: hasilnya ditulis ke berkas, bukan dijalankan
         if (d.salah.length) aman.galat('Pemeriksa tipe menemukan ' + d.salah.length + ' masalah:\n' + d.salah.join('\n') + '\n\nKodenya tetap dijalankan di bawah ini.\n');
         return js(d.js);
       });

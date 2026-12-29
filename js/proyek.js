@@ -461,7 +461,7 @@
     }
     throw gagal('Unknown command: "' + apa + '"');
   };
-  const VERSI = { express: '^5.1.0', vite: '^7.1.0', vue: '^3.5.0', react: '^19.1.0', 'react-dom': '^19.1.0', typescript: '^5.9.0', axios: '^1.11.0', bootstrap: '^5.3.7', alpinejs: '^3.14.0', tailwindcss: '^4.1.0', jest: '^30.0.0', eslint: '^9.33.0', nodemon: '^3.1.0', dotenv: '^17.2.0', mysql2: '^3.14.0', cors: '^2.8.5' };
+  const VERSI = { express: '^5.1.0', vite: '^7.1.0', vue: '^3.5.0', react: '^19.1.0', 'react-dom': '^19.1.0', typescript: '^6.0.3', axios: '^1.11.0', bootstrap: '^5.3.7', alpinejs: '^3.14.0', tailwindcss: '^4.1.0', jest: '^30.0.0', eslint: '^9.33.0', nodemon: '^3.1.0', dotenv: '^17.2.0', mysql2: '^3.14.0', cors: '^2.8.5' };
   D.npx = async function (a, os, ctx) { if (a[0] === 'tsc' || a[0] === 'vite') return a[0] === 'tsc' ? D.tsc(a.slice(1), os, ctx) : D.npm(['run', 'dev'], os, ctx); throw gagal('npx: hanya tsc dan vite yang ditiru di sini.'); };
   D.yarn = D.pnpm = async function () { throw gagal('Di terminal ini pakai npm.'); };
 })();

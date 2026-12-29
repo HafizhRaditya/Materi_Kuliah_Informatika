@@ -1174,8 +1174,8 @@ print(json.dumps({'o': ''.join(o), 'e': ''.join(e), 'k': k, 'berkas': berkas}))
     if (ctx.stdin || !os.tanya || !Jalankan.butuhMasukan(bahasa, kode)) return ctx.stdin || '';
     return os.tanya();
   }
-  async function jalankanBerkas(os, ctx, bahasa, a, pesan) {
-    const p = urai(ctx.cwd, a[0]), kode = await isiBerkas(ctx, a[0], pesan), berkas = await isiFolder(ctx), dekat = ctx.cwd === '/' ? '/' : ctx.cwd + '/';
+  async function jalankanBerkas(os, ctx, bahasa, a, pesan, jadi) {
+    const p = urai(ctx.cwd, a[0]), kode = jadi || await isiBerkas(ctx, a[0], pesan), berkas = await isiFolder(ctx), dekat = ctx.cwd === '/' ? '/' : ctx.cwd + '/';
     const n = p.indexOf(dekat) === 0 ? p.slice(dekat.length) : nama(p);
     berkas[n] = kode;
     return jalankan(bahasa, kode, await masukanProgram(os, ctx, bahasa, kode), { berkas: berkas, nama: n, folder: ctx.cwd, argumen: a.slice(1) }, ctx);
@@ -1207,12 +1207,31 @@ print(json.dumps({'o': ''.join(o), 'e': ''.join(e), 'k': k, 'berkas': berkas}))
   };
   daftar.pip3 = daftar.pip;
   daftar.node = async function (a, os, ctx) {
-    if (a[0] === '-v' || a[0] === '--version') return 'v22.12.0\n';
+    if (a[0] === '-v' || a[0] === '--version') return 'v22.21.0\n';
     if (a[0] === '-e' || a[0] === '-p') return jalankan('js', a[0] === '-p' ? 'console.log(' + a[1] + ')' : a[1] || '', ctx.stdin, { berkas: await isiFolder(ctx) }, ctx);
     if (!a.length) throw gagal('Pakai: node berkas.js atau node -e "kode"');
-    return jalankanBerkas(os, ctx, 'js', a, "Error: Cannot find module '" + urai(ctx.cwd, a[0]) + "'");
+    const hilang = "Error: Cannot find module '" + urai(ctx.cwd, a[0]) + "'";
+    if (!/\.m?ts$/.test(a[0])) return jalankanBerkas(os, ctx, 'js', a, hilang);
+    // Node.js hanya menghapus tipenya, tanpa memeriksa. Yang tidak bisa sekadar dihapus ditolak.
+    const h = await kompilasiTs(ctx, a[0], hilang, true), x = h.salah.find(function (s) { return /TS1294/.test(s); });
+    if (x) throw gagal('SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]: ' + x.replace(/ - error TS1294:.*/, '') + ' memakai tulisan yang tidak bisa sekadar dihapus (enum, namespace, atau private di constructor).');
+    return jalankanBerkas(os, ctx, 'js', a, hilang, h.js || ' ');
   };
-  daftar.tsc = async function (a, os, ctx) { return jalankan('ts', await isiBerkas(ctx, a[0] || '', "error TS6053: File '" + a[0] + "' not found."), '', {}, ctx); };
+  /** { js, salah } dari kompilator TypeScript yang sama dengan halaman Coba kode. */
+  async function kompilasiTs(ctx, n, pesan, hapusTipe) {
+    const kode = await isiBerkas(ctx, n, pesan), diam = function () {};
+    await Muat.modul('mesin');
+    const h = await Mesin.jalan({ bahasa: 'ts', kode: kode, periksa: true, hapusTipe: hapusTipe, dalam: true, bisu: true }, { status: diam, teks: diam, galat: diam });
+    return { js: h.js, salah: h.salah.map(function (s) { return s.replace(/^main\.ts/, n); }) };
+  }
+  daftar.tsc = async function (a, os, ctx) {
+    if (/^(-v|--version)$/.test(a[0] || '')) return 'Version 6.0.3\n';
+    const n = a.find(function (x) { return /\.[mc]?tsx?$/.test(x); });
+    if (!n) throw gagal('Di sini tsc memeriksa satu berkas setiap kali.\nPakai: tsc --noEmit berkas.ts, atau tsc berkas.ts untuk membuat berkas.js');
+    const h = await kompilasiTs(ctx, n, "error TS6053: File '" + n + "' not found."), b = h.salah.length;
+    if (a.indexOf('--noEmit') === -1) await ctx.fs.writeFile(urai(ctx.cwd, n).replace(/\.([mc]?)tsx?$/, '.$1js'), h.js);
+    return { o: b ? h.salah.join('\n') + '\n\nFound ' + b + ' error' + (b > 1 ? 's' : '') + ' in ' + n + '\n' : '', e: '', k: b ? 2 : 0 };
+  };
   /** Bahasa yang satu perintahnya mengompilasi sekaligus menjalankan. */
   function langsung(bahasa, kata) {
     return async function (a, os, ctx) {
@@ -1440,7 +1459,7 @@ print(json.dumps({'o': ''.join(o), 'e': ''.join(e), 'k': k, 'berkas': berkas}))
     'Izin dan pengguna': { chmod: 'mengubah izin; 755, u+x', chown: 'mengubah pemilik', whoami: 'siapa kamu', id: 'nomor pengguna dan grup', sudo: 'menjalankan sebagai root', useradd: 'menambah pengguna; -m dengan rumahnya', usermod: 'memasukkan ke grup; -aG', groupadd: 'membuat grup', su: 'berganti pengguna' },
     'Proses dan layanan': { ps: 'daftar proses; aux semuanya', top: 'proses paling sibuk', kill: 'menghentikan proses; -9 paksa', jobs: 'pekerjaan di belakang', systemctl: 'mengatur layanan', journalctl: 'catatan layanan', crontab: 'jadwal otomatis', free: 'memori', df: 'ruang disk', uptime: 'lama menyala', uname: 'versi kernel' },
     'Jaringan': { ip: 'alamat dan rute; ip a, ip r', ping: 'mengecek sambungan', traceroute: 'jalur yang dilewati', nslookup: 'mencari alamat IP', dig: 'rincian DNS', ss: 'porta yang terbuka; -tln', curl: 'mengambil halaman web', buka: 'menampilkan halaman dari server di terminal ini', ufw: 'dinding api', nmap: 'memindai porta di jaringan latihan', suricata: 'pendeteksi serangan; sudo apt install suricata dulu', mikrotik: 'masuk ke router MikroTik tiruan' },
-    'Proyek': { git: 'mencatat versi kode', composer: 'paket PHP; create-project laravel/laravel toko', php: 'menjalankan PHP, artisan, dan spark', npm: 'paket JavaScript', node: 'menjalankan JavaScript', python3: 'menjalankan Python', gcc: 'mengompilasi C; -o nama programnya', 'g++': 'mengompilasi C++', javac: 'mengompilasi Java', java: 'menjalankan Java', cargo: 'proyek Rust', mysql: 'masuk ke MySQL', docker: 'wadah aplikasi', apt: 'memasang program' },
+    'Proyek': { git: 'mencatat versi kode', composer: 'paket PHP; create-project laravel/laravel toko', php: 'menjalankan PHP, artisan, dan spark', npm: 'paket JavaScript', node: 'menjalankan JavaScript dan TypeScript', tsc: 'memeriksa TypeScript; --noEmit tanpa membuat berkas', python3: 'menjalankan Python', gcc: 'mengompilasi C; -o nama programnya', 'g++': 'mengompilasi C++', javac: 'mengompilasi Java', java: 'menjalankan Java', cargo: 'proyek Rust', mysql: 'masuk ke MySQL', docker: 'wadah aplikasi', apt: 'memasang program' },
     'Shell': { echo: 'menampilkan teks', export: 'membuat variabel lingkungan', alias: 'membuat singkatan', history: 'perintah yang pernah diketik', clear: 'membersihkan layar', man: 'penjelasan satu perintah', exit: 'keluar' }
   };
   function cariKet(n) { for (const g in KET) if (KET[g][n]) return KET[g][n]; return ''; }
