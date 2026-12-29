@@ -349,6 +349,95 @@ Rumusnya sendiri juga tidak punya batas atas. Titik di Jayapura untuk outlet di 
     'Tulis pemeriksa yang menolak koordinat di luar Indonesia dan menyarankan kalau tertukar.',
     'Tentukan zona UTM untuk Bandung dan Makassar.',
     'Kenapa titik di bujur 107,99 dan 108,01 tidak boleh dikurangkan koordinat UTM-nya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Salin lintang dan bujurnya dari peta daring, lalu perhatikan jari-jari bumi yang dipakai rumusmu.',
+      jawab: 'Contoh: Candi Borobudur (−7,6079; 110,2038) dan Candi Prambanan (−7,7520; 110,4915).',
+      bahasa: 'python',
+      kode: `import math
+def haversine(p, q, R=6371.0): a, b, c, d = map(math.radians, (*p, *q)); h = math.sin((c - a) / 2) ** 2 + math.cos(a) * math.cos(c) * math.sin((d - b) / 2) ** 2; return 2 * R * math.asin(math.sqrt(h))
+BOROBUDUR, PRAMBANAN = (-7.6079, 110.2038), (-7.7520, 110.4915)
+for nama, R in (("rata-rata bumi, 6371,0", 6371.0), ("khatulistiwa, 6378,137", 6378.137)): print(f"jari-jari {nama}: {haversine(BOROBUDUR, PRAMBANAN, R):.2f} km")
+print(f"lintang dan bujur tertukar: {haversine(BOROBUDUR[::-1], PRAMBANAN[::-1]):.2f} km")`,
+      keluaran: `jari-jari rata-rata bumi, 6371,0: 35.52 km
+jari-jari khatulistiwa, 6378,137: 35.56 km
+lintang dan bujur tertukar: 32.47 km`,
+      catatan: `**Selisih sepersepuluh persen dengan peta daring itu wajar.** Sebagian peta memakai jari-jari 6.371 km, sebagian 6.378 km, dan yang lebih teliti memakai elipsoid.
+
+**Kalau selisihnya jauh lebih besar,** periksa berurutan:
+
+1. Apakah yang ditampilkan peta itu jarak **garis lurus**, bukan jarak lewat jalan?
+2. Apakah lintang dan bujurnya tertukar? Baris terakhir menunjukkan hasilnya tetap tampak wajar, tetapi salah
+3. Apakah sudutnya sudah diubah ke radian?`
+    },
+    {
+      petunjuk: 'Batas kasarnya: lintang −11 sampai 6, bujur 95 sampai 141. Setelah ditolak, coba tukar keduanya.',
+      bahasa: 'python',
+      kode: `def periksa(lat, lon):
+    di = lambda a, b: -11.1 <= a <= 6.2 and 94.9 <= b <= 141.1
+    if not all(isinstance(v, (int, float)) and v == v for v in (lat, lon)): return "TOLAK: bukan angka"
+    if di(lat, lon): return "terima"
+    if di(lon, lat): return f"TOLAK: sepertinya tertukar, maksudmu ({lon}, {lat})?"
+    if di(-lat, lon): return f"TOLAK: tanda minusnya hilang? maksudmu ({-lat}, {lon})?"
+    if (lat, lon) == (0, 0): return "TOLAK: (0, 0) biasanya berarti lokasinya gagal dibaca"
+    return "TOLAK: di luar Indonesia"
+for p in ((-7.2575, 112.7521), (112.7521, -7.2575), (7.2575, 112.7521), (0, 0), (48.86, 2.35), (float("nan"), 110), (1.35, 103.82)): print(f"{str(p):<22}", periksa(*p))`,
+      keluaran: `(-7.2575, 112.7521)    terima
+(112.7521, -7.2575)    TOLAK: sepertinya tertukar, maksudmu (-7.2575, 112.7521)?
+(7.2575, 112.7521)     TOLAK: tanda minusnya hilang? maksudmu (-7.2575, 112.7521)?
+(0, 0)                 TOLAK: (0, 0) biasanya berarti lokasinya gagal dibaca
+(48.86, 2.35)          TOLAK: di luar Indonesia
+(nan, 110)             TOLAK: bukan angka
+(1.35, 103.82)         terima`,
+      catatan: `**Sarankan, jangan diam-diam menukar.** Kalau program memperbaikinya sendiri, kesalahannya tidak pernah ketahuan, dan sumbernya terus mengirim data yang salah.
+
+**Baris terakhir adalah Singapura, dan ia lolos.** Batas berbentuk kotak memang kasar: di dalamnya ada juga Timor Leste dan sebagian Malaysia. Kalau harus tepat, periksa dengan poligon batas negara.
+
+**(0, 0) perlu perhatian khusus.** Titik itu ada di laut dekat Afrika, dan sering muncul karena nilai bawaan yang tidak pernah diisi.`
+    },
+    {
+      petunjuk: 'Zona = lantai((bujur + 180) / 6) + 1. Hurufnya mengikuti belahan bumi.',
+      jawab: `- **Bandung** (107,61° BT): (107,61 + 180) / 6 = 47,9 → 47 + 1 = **48S**
+- **Makassar** (119,43° BT): (119,43 + 180) / 6 = 49,9 → 49 + 1 = **50S**`,
+      bahasa: 'python',
+      kode: `zona = lambda lat, lon: f"{int((lon + 180) // 6) + 1}{'S' if lat < 0 else 'N'}"
+for n, p in (("Bandung", (-6.92, 107.61)), ("Makassar", (-5.15, 119.43)), ("Pontianak", (-0.03, 109.34)), ("Manado", (1.49, 124.84))):
+    z = zona(*p); t = int(z[:-1]) * 6 - 183; print(f"{n:<10} zona {z}, bujur {t - 3} sampai {t + 3}, garis tengahnya {t} | kode EPSG:{(32700 if z[-1] == 'S' else 32600) + int(z[:-1])}")`,
+      keluaran: `Bandung    zona 48S, bujur 102 sampai 108, garis tengahnya 105 | kode EPSG:32748
+Makassar   zona 50S, bujur 114 sampai 120, garis tengahnya 117 | kode EPSG:32750
+Pontianak  zona 49S, bujur 108 sampai 114, garis tengahnya 111 | kode EPSG:32749
+Manado     zona 51N, bujur 120 sampai 126, garis tengahnya 123 | kode EPSG:32651`,
+      catatan: `**"S" di sini berarti selatan (south),** bukan huruf pita lintang. Dalam sistem pita, Bandung berada di 48M, dan kedua cara tulis itu sering tertukar.
+
+**Kode EPSG-nya mudah diingat:** 327 ditambah nomor zona untuk selatan, 326 ditambah nomor zona untuk utara.`
+    },
+    {
+      petunjuk: 'Ada garis batas di antara keduanya. Berapa nilai x masing-masing?',
+      jawab: '**Karena keduanya berada di zona yang berbeda.** Bujur 108 adalah batas antara zona 48 dan 49. Setiap zona punya titik nol sendiri: 500.000 meter diletakkan di garis tengahnya masing-masing (105° dan 111°).',
+      bahasa: 'python',
+      kode: `import math
+def utm(lat, lon, z=None):
+    z = z or int((lon + 180) // 6) + 1; a, e = 6378137.0, .00669437999; p, l = math.radians(lat), math.radians(lon - (z * 6 - 183)); N = a / math.sqrt(1 - e * math.sin(p) ** 2); e2 = e / (1 - e)
+    T, C, A = math.tan(p) ** 2, e2 * math.cos(p) ** 2, math.cos(p) * l; M = a * ((1 - e / 4 - 3 * e * e / 64) * p - (3 * e / 8 + 3 * e * e / 32) * math.sin(2 * p) + 15 * e * e / 256 * math.sin(4 * p))
+    return z, .9996 * N * (A + (1 - T + C) * A ** 3 / 6) + 500000, .9996 * (M + N * math.tan(p) * (A * A / 2 + (5 - T + 9 * C) * A ** 4 / 24)) + 1e7
+A, B = (-7, 107.99), (-7, 108.01); a, b = utm(*A), utm(*B)
+for n, u in (("107,99", a), ("108,01", b)): print(f"bujur {n}: zona {u[0]}, x = {u[1]:,.0f}")
+print(f"dikurangkan begitu saja: {abs(a[1] - b[1]) / 1000:.0f} km"); c = utm(*B, z=48); print(f"keduanya dipaksa ke zona 48: {math.hypot(a[1] - c[1], a[2] - c[2]):.0f} m")`,
+      keluaran: `bujur 107,99: zona 48, x = 830,395
+bujur 108,01: zona 49, x = 169,605
+dikurangkan begitu saja: 661 km
+keduanya dipaksa ke zona 48: 2212 m`,
+      catatan: `**Jarak yang sebenarnya sekitar 2,2 km,** tetapi hasil pengurangannya ratusan kilometer. Angka 830 ribu dan 170 ribu itu diukur dari titik nol yang berbeda.
+
+**Tiga jalan keluarnya:**
+
+- Pakai satu zona untuk semua titik, seperti baris terakhir. Sedikit melewati batas zona masih teliti
+- Hitung langsung dari lintang dan bujur dengan haversine
+- Untuk wilayah selebar pulau, pakai proyeksi yang memang dibuat untuk itu
+
+**Simpan nomor zona di samping x dan y.** Tanpa nomor itu, koordinat UTM tidak punya arti.`
+    }
   ]
 });
 
@@ -642,6 +731,111 @@ Garis lengkungnya digambar dengan beberapa titik kunci, bukan ribuan. Potongan d
     'Uji titik (2, 2) dan (6, 1) yang berada tepat di sudut dan tepi. Apa jawabannya?',
     'Hitung titik berat kelurahan L. Apakah ia di dalam?',
     'Tambahkan kelurahan kedua yang berbagi batas, lalu sederhanakan keduanya. Apakah batasnya tetap berimpit?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tempelkan huruf L-nya ke tempat sungguhan, tulis [bujur, lintang], dan tutup cincinnya dengan mengulang titik pertama.',
+      bahasa: 'python',
+      kode: `import json
+L = [(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)]; cincin = [[round(110.40 + x * .01, 2), round(-7.80 + y * .01, 2)] for x, y in L]; cincin.append(cincin[0])
+luas = sum(a * d - c * b for (a, b), (c, d) in zip(cincin, cincin[1:])) / 2; assert luas > 0 and cincin[0] == cincin[-1]
+print(json.dumps({"type": "Feature", "properties": {"nama": "Kelurahan L", "penduduk": 1000}, "geometry": {"type": "Polygon", "coordinates": [cincin]}}, indent=1).replace("\\n     ", " ").replace("\\n    ]", "]"))`,
+      keluaran: `{
+ "type": "Feature",
+ "properties": {
+  "nama": "Kelurahan L",
+  "penduduk": 1000
+ },
+ "geometry": {
+  "type": "Polygon",
+  "coordinates": [
+   [
+    [ 110.4, -7.8],
+    [ 110.46, -7.8],
+    [ 110.46, -7.78],
+    [ 110.42, -7.78],
+    [ 110.42, -7.74],
+    [ 110.4, -7.74],
+    [ 110.4, -7.8]
+   ]
+  ]
+ }
+}`,
+      catatan: `**Urutannya bujur dulu, baru lintang.** Kalau dibalik menjadi [−7,80; 110,40], angka 110 menjadi lintang yang tidak sah.
+
+**Tiga aturan yang sering terlewat:**
+
+- Titik terakhir harus **sama** dengan titik pertama
+- \`coordinates\` berisi daftar cincin, jadi kurungnya bersarang tiga. Cincin kedua dan seterusnya adalah lubang
+- Cincin luar berputar **berlawanan** arah jarum jam, dan lubangnya searah
+
+**Kalau di geojson.io gambarnya tidak muncul,** perkecil petanya sampai seluruh dunia terlihat. Bentuk yang tersesat biasanya ada di dekat Afrika atau Antartika.`
+    },
+    {
+      petunjuk: 'Jalankan dulu, jangan ditebak. Lalu uji juga titik yang sama dengan arah titik sudut dibalik.',
+      bahasa: 'python',
+      kode: `def di_dalam(p, P):
+    x, y = p; h = False
+    for (a, b), (c, d) in zip(P, P[1:] + P[:1]):
+        if (b > y) != (d > y) and x < a + (y - b) * (c - a) / (d - b): h = not h
+    return h
+def di_tepi(p, P): return any((c - a) * (p[1] - b) == (d - b) * (p[0] - a) and min(a, c) <= p[0] <= max(a, c) and min(b, d) <= p[1] <= max(b, d) for (a, b), (c, d) in zip(P, P[1:] + P[:1]))
+L = [(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)]
+for p in ((2, 2), (6, 1), (0, 1), (3, 0), (3, 2), (1, 1)): print(p, "di dalam?", str(di_dalam(p, L)).ljust(5), "| di garis tepi?", di_tepi(p, L))`,
+      keluaran: `(2, 2) di dalam? False | di garis tepi? True
+(6, 1) di dalam? False | di garis tepi? True
+(0, 1) di dalam? True  | di garis tepi? True
+(3, 0) di dalam? True  | di garis tepi? True
+(3, 2) di dalam? False | di garis tepi? True
+(1, 1) di dalam? True  | di garis tepi? False`,
+      catatan: `**Jawabannya "tidak" untuk keduanya, padahal keduanya tepat di garis.** Tetapi titik (0, 1), yang juga tepat di garis, dijawab "ya".
+
+**Aturan ganjil-genap memihak satu sisi:** tepi kiri dan bawah dianggap di dalam, tepi kanan dan atas dianggap di luar. Itu bukan kesalahan. Untuk dua wilayah yang bersebelahan, titik di batasnya jatuh ke **tepat satu** wilayah.
+
+**Kalau kamu butuh jawaban "di garis",** periksa itu dulu dengan fungsi terpisah. Dengan angka pecahan, pakai toleransi, bukan \`==\`.`
+    },
+    {
+      petunjuk: 'Potong L menjadi dua persegi panjang. Rata-ratakan titik tengahnya dengan bobot luasnya.',
+      jawab: `- Persegi 6 × 2: luas 12, tengahnya (3, 1)
+- Persegi 2 × 4: luas 8, tengahnya (1, 4)
+- x = (12 × 3 + 8 × 1) / 20 = **2,2**
+- y = (12 × 1 + 8 × 4) / 20 = **2,2**`,
+      bahasa: 'python',
+      kode: `L = [(0, 0), (6, 0), (6, 2), (2, 2), (2, 6), (0, 6)]; S = [(a * d - c * b, a + c, b + d) for (a, b), (c, d) in zip(L, L[1:] + L[:1])]; A = sum(s for s, *_ in S) / 2; T = tuple(round(sum(s * v[i] for s, *v in S) / (6 * A), 2) for i in (0, 1))
+def di_dalam(p, P): return sum((b > p[1]) != (d > p[1]) and p[0] < a + (p[1] - b) * (c - a) / (d - b) for (a, b), (c, d) in zip(P, P[1:] + P[:1])) % 2 == 1
+def lebar(y): x = sorted(a + (y - b) * (c - a) / (d - b) for (a, b), (c, d) in zip(L, L[1:] + L[:1]) if (b > y) != (d > y)); return max((q - p, (p + q) / 2, y) for p, q in zip(x[::2], x[1::2]))
+print("titik berat", T, "di dalam?", di_dalam(T, L)); w, x, y = max(lebar(i / 10 + .05) for i in range(60)); print(f"titik pengganti ({x:g}, {y:g}) di dalam?", di_dalam((x, y), L))`,
+      keluaran: `titik berat (2.2, 2.2) di dalam? False
+titik pengganti (3, 1.95) di dalam? True`,
+      catatan: `**Titik beratnya berada di luar,** tepat di lekukan L. Untuk bentuk yang melengkung atau berlubang, ini biasa terjadi.
+
+**Akibatnya nyata:** label nama jatuh di kelurahan tetangga, dan "kelurahan mana yang memuat titik ini?" menjawab yang salah.
+
+**Kalau butuh titik yang pasti di dalam,** ambil tengah-tengah dari irisan mendatar yang paling lebar, seperti baris kedua. PostGIS menyediakannya sebagai \`ST_PointOnSurface\`.`
+    },
+    {
+      petunjuk: 'Batas yang sama disimpan dua kali, sekali di setiap poligon. Apakah Douglas-Peucker memulai dari titik yang sama di keduanya?',
+      bahasa: 'python',
+      kode: `import math, random
+def jarak(p, a, b): dx, dy = b[0] - a[0], b[1] - a[1]; t = min(1, max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy or 1))); return math.dist(p, (a[0] + t * dx, a[1] + t * dy))
+def dp(G, e):
+    if len(G) < 3: return G
+    j, i = max((jarak(p, G[0], G[-1]), i) for i, p in enumerate(G[1:-1], 1)); return [G[0], G[-1]] if j <= e else dp(G[:i + 1], e)[:-1] + dp(G[i:], e)
+r = random.Random(1); batas = [(10 + 1.5 * math.sin(i / 7) + r.gauss(0, .25), i / 4) for i in range(81)]                 # garis yang dipakai bersama
+kiri = [(0, 0)] + batas + [(0, 20)]; kanan = [(20, 20)] + batas[::-1] + [(20, 0)]
+luas = lambda P: abs(sum(a * d - c * b for (a, b), (c, d) in zip(P, P[1:] + P[:1]))) / 2; B = set(batas); total = luas(kiri) + luas(kanan)
+for e in (.5, 1, 1.5):
+    a, b = dp(kiri + kiri[:1], e)[:-1], dp(kanan + kanan[:1], e)[:-1]; g = dp(batas, e); c, d = [(0, 0)] + g + [(0, 20)], [(20, 20)] + g[::-1] + [(20, 0)]
+    print(f"toleransi {e:<3}: sendiri-sendiri, titik batas sama {({*a} & B) == ({*b} & B)}, celah/tumpang {luas(a) + luas(b) - total:+.2f} | batasnya dulu: sama {({*c} & B) == ({*d} & B)}, {luas(c) + luas(d) - total:+.2f}")`,
+      keluaran: `toleransi 0.5: sendiri-sendiri, titik batas sama False, celah/tumpang -3.03 | batasnya dulu: sama True, +0.00
+toleransi 1  : sendiri-sendiri, titik batas sama False, celah/tumpang -2.49 | batasnya dulu: sama True, +0.00
+toleransi 1.5: sendiri-sendiri, titik batas sama False, celah/tumpang -2.31 | batasnya dulu: sama True, +0.00`,
+      catatan: `**Tidak.** Di ketiga toleransi, titik batasnya berbeda dan luas totalnya berubah (minus berarti ada celah yang tidak dimiliki kelurahan mana pun). Setiap poligon dimulai dari titik yang berbeda, jadi garis batasnya dibelah di tempat yang berbeda, dan titik yang bertahan pun berbeda. Kalau disederhanakan sekali untuk berdua, selisihnya nol.
+
+**Caranya: sederhanakan batasnya, bukan poligonnya.** Simpan setiap garis batas satu kali saja, sederhanakan, lalu susun kembali kedua poligonnya. Itulah gagasan TopoJSON dan fitur topologi di PostGIS.
+
+**Tandanya di peta:** garis putih tipis di antara dua wilayah yang seharusnya bersentuhan.`
+    }
   ]
 });
 
@@ -960,6 +1154,141 @@ Semua buku ada di dalam kardus, kardus di dalam rak, rak di dalam ruangan. Di se
     'Ubah banyaknya isi per simpul dari 16 menjadi 4 dan 64. Mana yang paling hemat?',
     'Hitung delapan petak tetangga untuk sebuah geohash.',
     'Buat data yang sangat mengelompok. Kisi atau R-tree yang lebih menderita?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Syaratnya diubah dari "termuat di dalam" menjadi "bersinggungan": batas kanan ≥ kiri kotak, dan batas kiri ≤ kanan kotak.',
+      bahasa: 'python',
+      kode: `import random, sqlite3
+r = random.Random(1); db = sqlite3.connect(":memory:"); db.execute("CREATE TABLE alamat(id INTEGER PRIMARY KEY, lat REAL, lon REAL)"); db.execute("CREATE VIRTUAL TABLE pohon USING rtree(id, a, b, c, d)")
+T = [(i, r.gauss(-7.25, .03), r.gauss(112.75, .03)) for i in range(100000)]; db.executemany("INSERT INTO alamat VALUES(?,?,?)", T); db.executemany("INSERT INTO pohon VALUES(?,?,?,?,?)", [(i, y, y, x, x) for i, y, x in T])
+BENAR = "SELECT count(*) FROM alamat WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ?"; DALAM = "SELECT count(*) FROM pohon WHERE a >= ? AND b <= ? AND c >= ? AND d <= ?"; SINGGUNG = "SELECT count(*) FROM pohon WHERE b >= ? AND a <= ? AND d >= ? AND c <= ?"
+TELITI = "SELECT count(*) FROM pohon JOIN alamat USING(id) WHERE b >= ?1 AND a <= ?2 AND d >= ?3 AND c <= ?4 AND lat BETWEEN ?1 AND ?2 AND lon BETWEEN ?3 AND ?4"
+K = [(y - .005, y + .005, x - .005, x + .005) for _, y, x in r.sample(T, 60)]; h = {n: [db.execute(q, k).fetchone()[0] for k in K] for n, q in (("tabel asli", BENAR), ("termuat di dalam", DALAM), ("bersinggungan", SINGGUNG), ("bersinggungan + teliti", TELITI))}
+for n, v in h.items(): print(f"{n:<23} rata-rata {sum(v) / 60:.2f} | kueri yang cocok dengan tabel asli: {sum(a == b for a, b in zip(v, h['tabel asli']))} dari 60")`,
+      keluaran: `tabel asli              rata-rata 867.08 | kueri yang cocok dengan tabel asli: 60 dari 60
+termuat di dalam        rata-rata 865.67 | kueri yang cocok dengan tabel asli: 20 dari 60
+bersinggungan           rata-rata 868.40 | kueri yang cocok dengan tabel asli: 20 dari 60
+bersinggungan + teliti  rata-rata 867.08 | kueri yang cocok dengan tabel asli: 60 dari 60`,
+      catatan: `**Ya, tercapai, asalkan diperiksa ulang.** Data buatan di sini menghasilkan 867 alamat per kueri, bukan 524, tetapi polanya sama: cara pertama kurang satu lebih, cara kedua lebih satu lebih, dan cara ketiga tepat di semua kueri. Masing-masing langkah punya tugas:
+
+- **Bersinggungan** tidak pernah melewatkan yang benar, tetapi bisa memberi kelebihan
+- **Periksa ulang** dengan koordinat asli membuang kelebihannya
+
+**Kenapa "termuat di dalam" kehilangan:** R-tree SQLite menyimpan angka 32 bit dan membulatkan kotak ke luar. Titik yang tepat di tepi menjadi kotak kecil yang sedikit menonjol, jadi tidak lagi termuat.
+
+**Pola umumnya:** saringan boleh kelebihan, tidak boleh kekurangan.`
+    },
+    {
+      petunjuk: 'Hitung dua hal: berapa kotak yang diperiksa, dan berapa simpul yang harus dibuka (di disk, satu simpul = satu kali baca).',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(2); pusat = [(r.random(), r.random()) for _ in range(12)]; jepit = lambda v: min(1, max(0, v)); T = []
+for i in range(20000): c = r.choice(pusat); T.append((jepit(r.gauss(c[0], .02)), jepit(r.gauss(c[1], .02))) if i % 4 else (r.random(), r.random()))
+def bangun(T, muat):
+    D = [((x, y, x, y), i) for i, (x, y) in enumerate(T)]
+    while len(D) > 1:
+        D.sort(key=lambda b: b[0][0] + b[0][2]); n = math.ceil(math.sqrt(math.ceil(len(D) / muat))) * muat; N = []
+        for a in range(0, len(D), n):
+            S = sorted(D[a:a + n], key=lambda b: b[0][1] + b[0][3])
+            for i in range(0, len(S), muat): g = S[i:i + muat]; N.append(((min(b[0][0] for b in g), min(b[0][1] for b in g), max(b[0][2] for b in g), max(b[0][3] for b in g)), g))
+        D = N
+    return D[0]
+def cari(akar, q):
+    S, periksa, buka = [akar], 0, 0
+    while S:
+        b, isi = S.pop(); periksa += 1
+        if not (b[0] > q[2] or b[2] < q[0] or b[1] > q[3] or b[3] < q[1]) and not isinstance(isi, int): S += isi; buka += 1
+    return periksa, buka
+Q = [(x - .025, y - .025, x + .025, y + .025) for x, y in r.sample(T, 200)]
+for m in (4, 16, 64, 256): a = bangun(T, m); h = [cari(a, q) for q in Q]; t = math.ceil(math.log(20000, m)); print(f"isi {m:>3}: {sum(p for p, _ in h) / 200:>5.0f} kotak diperiksa, {sum(b for _, b in h) / 200:>4.0f} simpul dibuka, tinggi pohon {t}")`,
+      keluaran: `isi   4:   689 kotak diperiksa,  173 simpul dibuka, tinggi pohon 8
+isi  16:   647 kotak diperiksa,   41 simpul dibuka, tinggi pohon 4
+isi  64:   799 kotak diperiksa,   13 simpul dibuka, tinggi pohon 3
+isi 256:  1117 kotak diperiksa,    5 simpul dibuka, tinggi pohon 2`,
+      catatan: `**Tergantung apa yang mahal.** Menurut banyaknya pemeriksaan, **16** yang paling hemat. Isi 4 membuat pohonnya dua kali lebih tinggi, sedangkan isi 64 ke atas membuat setiap simpul berisi banyak kotak yang tidak perlu. Tetapi menurut banyaknya simpul yang dibuka, yang besar selalu menang.
+
+- **Di memori,** yang mahal adalah pemeriksaannya: pilih belasan
+- **Di disk,** yang mahal adalah pembacaannya: satu simpul dibuat sebesar satu halaman disk, sehingga isinya ratusan
+
+**Karena itu tidak ada satu angka yang benar.** Pustaka di memori biasanya memakai belasan, sedangkan basis data memakai sebanyak yang muat di halamannya.`
+    },
+    {
+      petunjuk: 'Ubah geohash menjadi kotaknya, geser titik tengahnya sejauh satu kotak ke delapan arah, lalu ubah kembali.',
+      bahasa: 'python',
+      kode: `H = "0123456789bcdefghjkmnpqrstuvwxyz"
+def kotak(g):
+    A, B, genap = [-90.0, 90.0], [-180.0, 180.0], True
+    for h in g:
+        for i in range(4, -1, -1): R = B if genap else A; R[not (H.index(h) >> i & 1)] = sum(R) / 2; genap = not genap
+    return A, B
+def geohash(lat, lon, n):
+    A, B, h, genap, v = [-90.0, 90.0], [-180.0, 180.0], "", True, 0
+    for i in range(n * 5):
+        R, x = (B, lon) if genap else (A, lat); m = sum(R) / 2; v = v * 2 + (x >= m); R[x < m] = m; genap = not genap
+        if i % 5 == 4: h, v = h + H[v], 0
+    return h
+def tetangga(g):
+    A, B = kotak(g); t, l, y, x = A[1] - A[0], B[1] - B[0], sum(A) / 2, sum(B) / 2
+    return [[geohash(y + dy * t, (x + dx * l + 180) % 360 - 180, len(g)) if -90 < y + dy * t < 90 else "-" for dx in (-1, 0, 1)] for dy in (1, 0, -1)]
+for g in ("qqguyg", "eczbzu", "rzzzzz"): print(g); [print("  ", " ".join(b)) for b in tetangga(g)]
+print("s1b0bh tetangga eczbzu?", "s1b0bh" in sum(tetangga("eczbzu"), []))`,
+      keluaran: `qqguyg
+   qqguys qqguyu qqguzh
+   qqguye qqguyg qqguz5
+   qqguyd qqguyf qqguz4
+eczbzu
+   eczbzt eczbzv s1b0bj
+   eczbzs eczbzu s1b0bh
+   eczbze eczbzg s1b0b5
+rzzzzz
+   xbpbp8 xbpbpb 800000
+   rzzzzx rzzzzz 2pbpbp
+   rzzzzw rzzzzy 2pbpbn
+s1b0bh tetangga eczbzu? True`,
+      catatan: `**Baris terakhir menjawab masalah di halaman ini:** dua titik yang terpaut 22 meter punya geohash yang berbeda sejak huruf pertama, tetapi pencarian di sembilan petak tetap menemukannya.
+
+**Dua tepi yang harus diurus:** bujur 180 harus melompat ke −180 (karena itu ada \`% 360\`), dan di kutub tidak ada petak lebih jauh ke utara atau selatan.
+
+**Ukuran petaknya harus lebih besar dari jari-jari pencarian.** Kalau tidak, delapan tetangga tidak cukup.`
+    },
+    {
+      petunjuk: 'Taruh 95% titik di satu tempat sempit. Bandingkan pekerjaan untuk kueri di tempat ramai dan di tempat sepi.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(5); jepit = lambda v: min(.999999, max(0, v)); RATA = [(r.random(), r.random()) for _ in range(20000)]; KUMPUL = [(jepit(r.gauss(.5, .003)), jepit(r.gauss(.5, .003))) if i % 20 else (r.random(), r.random()) for i in range(20000)]
+def bangun(T, muat=16):
+    D = [((x, y, x, y), i) for i, (x, y) in enumerate(T)]
+    while len(D) > 1:
+        D.sort(key=lambda b: b[0][0]); n = math.ceil(math.sqrt(math.ceil(len(D) / muat))) * muat; N = []
+        for a in range(0, len(D), n):
+            S = sorted(D[a:a + n], key=lambda b: b[0][1])
+            for i in range(0, len(S), muat): g = S[i:i + muat]; N.append(((min(b[0][0] for b in g), min(b[0][1] for b in g), max(b[0][2] for b in g), max(b[0][3] for b in g)), g))
+        D = N
+    return D[0]
+def pohon(akar, q):
+    S, n, h = [akar], 0, 0
+    while S:
+        b, isi = S.pop(); n += 1
+        if not (b[0] > q[2] or b[2] < q[0] or b[1] > q[3] or b[3] < q[1]):
+            if isinstance(isi, int): h += 1
+            else: S += isi
+    return n, h
+def kisi(K, g, q): return sum(1 + len(K.get((u, v), ())) for u in range(int(q[0] * g), int(q[2] * g) + 1) for v in range(int(q[1] * g), int(q[3] * g) + 1))
+for nama, T in (("tersebar rata", RATA), ("mengelompok", KUMPUL)):
+    akar = bangun(T); Q = [(x - .001, y - .001, x + .001, y + .001) for x, y in r.sample([p for p in T if .01 < p[0] < .99 and .01 < p[1] < .99], 200)]; a = [pohon(akar, q) for q in Q]; print(f"{nama}: hasil rata-rata {sum(h for _, h in a) / 200:.1f} | R-tree {sum(n for n, _ in a) / 200:.0f}", end="")
+    for g in (50, 500): K = {}; [K.setdefault((int(x * g), int(y * g)), []).append(i) for i, (x, y) in enumerate(T)]; print(f" | kisi {g}: {sum(kisi(K, g, q) for q in Q) / 200:.0f} (petak terpadat {max(map(len, K.values()))})", end="")
+    print()`,
+      keluaran: `tersebar rata: hasil rata-rata 1.1 | R-tree 63 | kisi 50: 12 (petak terpadat 17) | kisi 500: 5 (petak terpadat 4)
+mengelompok: hasil rata-rata 583.4 | R-tree 904 | kisi 50: 6894 (petak terpadat 4837) | kisi 500: 2203 (petak terpadat 1191)`,
+      catatan: `**Kisi yang jauh lebih menderita.** Dengan 50 petak, hampir semua titik jatuh ke beberapa petak saja, jadi setiap kueri memeriksa ribuan titik.
+
+**Kisi yang lebih halus menolong, tetapi belum mengejar R-tree.** Kalau dihaluskan lagi, hampir semua petak di tempat sepi menjadi kosong.
+
+**Lihat juga baris pertama:** untuk titik yang tersebar rata, kisi justru **lebih hemat** dari R-tree. Jadi pilihannya tergantung datanya, bukan soal mana yang lebih canggih.
+
+**R-tree menyesuaikan diri:** kotaknya kecil di tempat ramai dan besar di tempat sepi, karena dibentuk dari datanya, bukan dari ukuran yang ditebak lebih dulu.`
+    }
   ]
 });
 
@@ -1254,6 +1583,121 @@ Dari bentuk kainnya kamu bisa menebak ada bola di sini dan balok di sana. Tuang 
     'Pindahkan matahari ke tenggara. Apakah bukitnya masih tampak menonjol?',
     'Buat satu cekungan palsu di tengah lembah. Berapa air yang tertahan?',
     'Ubah syarat menjadi skor 0 sampai 1 dan jumlahkan. Lokasi mana yang naik peringkatnya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Masukkan ke rumus Horn: kolom kanan dikurangi kolom kiri, dibagi 8 × ukuran sel.',
+      jawab: `Jendelanya (sel 30 meter):
+
+| | barat | tengah | timur |
+|---|---|---|---|
+| utara | 90 | 100 | 110 |
+| tengah | 90 | 100 | 110 |
+| selatan | 90 | 100 | 110 |
+
+- Ke timur: ((110 + 2 × 110 + 110) − (90 + 2 × 90 + 90)) / (8 × 30) = (440 − 360) / 240 = **0,333**
+- Ke selatan: baris bawah dikurangi baris atas = **0**
+- Kemiringan: atan(0,333) = **18,4°**, atau 33,3%
+- Menghadap: **barat (270°)**, karena airnya mengalir ke barat`,
+      bahasa: 'python',
+      kode: `import math
+def horn(Z, sel): (a, b, c), (d, _, f), (g, h, k) = Z; x = (c + 2 * f + k - a - 2 * d - g) / (8 * sel); y = (g + 2 * h + k - a - 2 * b - c) / (8 * sel); return round(math.degrees(math.atan(math.hypot(x, y))), 1), round(math.degrees(math.atan2(-x, y)) % 360)
+Z = [[90, 100, 110]] * 3
+for sel in (30, 10, 100): print(f"sel {sel:>3} m: lereng dan arah hadap", horn(Z, sel))`,
+      keluaran: `sel  30 m: lereng dan arah hadap (18.4, 270)
+sel  10 m: lereng dan arah hadap (45.0, 270)
+sel 100 m: lereng dan arah hadap (5.7, 270)`,
+      catatan: `**Pemeriksaan cepat tanpa rumus:** naik 10 meter setiap 30 meter adalah 1 banding 3, dan atan(1/3) = 18,4°. Untuk bidang yang rata miringnya, Horn harus tepat sama dengan itu.
+
+**Ukuran selnya ikut menentukan.** Angka ketinggian yang sama dengan sel 10 meter berarti lereng 45°.`
+    },
+    {
+      petunjuk: 'Tenggara berarti azimut 135. Bandingkan bukit yang diterangi dari tenggara dengan **lubang** yang diterangi dari barat laut.',
+      bahasa: 'python',
+      kode: `import math
+def peta(tanda, azimut):
+    Z = [[tanda * 60 * math.exp(-((i - 8) ** 2 + (j - 8) ** 2) / 18) for j in range(17)] for i in range(17)]; H = []
+    for i in range(1, 16):
+        b = []
+        for j in range(1, 16): (p, q, r), (s, _, t), (u, v, w) = (Z[i + d][j - 1:j + 2] for d in (-1, 0, 1)); x, y = (r + 2 * t + w - p - 2 * s - u) / 80, (u + 2 * v + w - p - 2 * q - r) / 80; l = math.atan(math.hypot(x, y)); a = math.atan2(-x, y); b.append(max(0, math.sqrt(.5) * (math.cos(l) + math.sin(l) * math.cos(math.radians(azimut) - a))))
+        H.append(b)
+    return H
+gambar = lambda H: ["".join("@#*+=-. "[min(7, int(v * 7.99))] * 2 for v in b) for b in H[1::2]]
+A, B, C = peta(1, 315), peta(1, 135), peta(-1, 315); print("bukit, cahaya barat laut        bukit, cahaya tenggara          LUBANG, cahaya barat laut"); [print(f"{a:<32}{b:<32}{c}") for a, b, c in zip(*map(gambar, (A, B, C)))]
+print("beda terbesar antara gambar kedua dan ketiga:", round(max(abs(a - b) for p, q in zip(B, C) for a, b in zip(p, q)), 6))`,
+      keluaran: `bukit, cahaya barat laut        bukit, cahaya tenggara          LUBANG, cahaya barat laut
+--......      ......----------  --====++++++**++++====--------  --====++++++**++++====--------
+....          ....--======----  ==++**##@@@@@@####**++==------  ==++**##@@@@@@####**++==------
+..            ..--++****++====  ==++##@@@@@@@@##**++==----....  ==++##@@@@@@@@##**++==----....
+..............--**##@@####++==  ==++####@@##**--..............  ==++####@@##**--..............
+....----==++**##@@@@@@@@##++==  ====++****++--..            ..  ====++****++--..            ..
+------==++**####@@@@@@##**++==  ----======--....          ....  ----======--....          ....
+--------====++++**++++++====--  ----------......      ......--  ----------......      ......--
+beda terbesar antara gambar kedua dan ketiga: 0.0`,
+      catatan: `**Bagi banyak orang, bukitnya berubah menjadi lubang.** Dan itu bukan tipuan mata saja: gambar kedua dan ketiga **persis sama**, angkanya pun sama. Tidak ada apa pun di gambar itu yang bisa membedakan bukit dari lubang.
+
+**Mata kita memutuskan dengan kebiasaan:** cahaya biasanya datang dari atas. Karena itu peta memakai matahari dari barat laut, walaupun di Indonesia matahari sungguhan hanya sesekali berada di arah itu.
+
+**Kalau ragu,** tambahkan garis ketinggian atau warna menurut tinggi.`
+    },
+    {
+      petunjuk: 'Turunkan satu sel di alur utama. Air yang masuk tidak punya tetangga yang lebih rendah untuk dituju.',
+      bahasa: 'python',
+      kode: `import heapq, math
+N = 40; T = lambda i, j: 200 - 2 * i + 3 * abs(j - 20)                          # lembah memanjang, airnya mengalir ke bawah
+def arah_air(Z):
+    A, W = {}, {(i, j): 1 for i in range(N) for j in range(N)}
+    for i, j in W: t = max(((Z[i, j] - Z[a, b]) / math.dist((i, j), (a, b)), a, b) for a in range(max(0, i - 1), min(N, i + 2)) for b in range(max(0, j - 1), min(N, j + 2)) if (a, b) != (i, j)); A[i, j] = t[1:] if t[0] > 0 else None
+    for p in sorted(W, key=lambda p: -Z[p]):
+        if A[p]: W[A[p]] += W[p]
+    return A, W
+def isi_cekungan(Z):                                                  # dari tepi ke dalam, selalu yang terendah dulu
+    F, Q = {}, [(Z[p], p) for p in Z if 0 in p or N - 1 in p]; heapq.heapify(Q); lihat = {p for _, p in Q}
+    while Q:
+        z, (i, j) = heapq.heappop(Q); F[i, j] = z
+        for p in ((i + a, j + b) for a in (-1, 0, 1) for b in (-1, 0, 1)):
+            if p in Z and p not in lihat: lihat.add(p); heapq.heappush(Q, (max(Z[p], z + 1e-4), p))
+    return F
+Z = {(i, j): T(i, j) for i in range(N) for j in range(N)}; R = dict(Z); R[20, 20] -= 15; dalam = lambda p: 0 < p[0] < N - 1 and 0 < p[1] < N - 1
+for nama, X in (("asli", Z), ("ada cekungan", R), ("sudah diisi", isi_cekungan(R))): A, W = arah_air(X); t = [p for p in A if A[p] is None and dalam(p)]; print(f"{nama:<13}: cekungan di dalam {len(t)}, air tertahan {sum(W[p] for p in t):>4} dari {N * N} sel, muara (39, 20) menerima {W[39, 20]}")`,
+      keluaran: `asli         : cekungan di dalam 0, air tertahan    0 dari 1600 sel, muara (39, 20) menerima 1600
+ada cekungan : cekungan di dalam 1, air tertahan  519 dari 1600 sel, muara (39, 20) menerima 1081
+sudah diisi  : cekungan di dalam 0, air tertahan    0 dari 1600 sel, muara (39, 20) menerima 1600`,
+      catatan: `**Satu sel yang salah menahan air dari semua sel di atasnya.** Sungai di hilir kehilangan sekitar sepertiga airnya, padahal tidak ada yang berubah di lapangan.
+
+**Cekungan palsu datang dari derau data ketinggian:** pohon, jembatan, atau pembulatan ke meter bulat.
+
+**Cara membetulkannya adalah mengisinya** sampai airnya bisa meluap ke luar, seperti baris ketiga. Hampir semua perangkat lunak SIG menyediakannya sebagai langkah wajib sebelum menghitung aliran.
+
+**Hati-hati di daerah kapur:** di sana cekungannya sungguhan, airnya masuk ke gua, dan mengisinya justru salah.`
+    },
+    {
+      petunjuk: 'Skor lereng misalnya 1 di 0° dan turun menjadi 0 di 16°. Lalu cari lokasi yang gagal di satu syarat, tetapi skornya tinggi.',
+      bahasa: 'python',
+      kode: `import math
+N, SEL = 60, 30.0; T = lambda i, j: 100 + 300 * math.exp(-((i - 15) ** 2 + (j - 18) ** 2) / 162) + 220 * math.exp(-((i - 38) ** 2 + (j - 44) ** 2) / 242) - .8 * i
+def lereng(i, j): z = lambda a, b: T(i + a, j + b); x = sum(w * (z(a, 1) - z(a, -1)) for a, w in ((-1, 1), (0, 2), (1, 1))) / (8 * SEL); y = sum(w * (z(1, b) - z(-1, b)) for b, w in ((-1, 1), (0, 2), (1, 1))) / (8 * SEL); return math.degrees(math.atan(math.hypot(x, y)))
+jepit = lambda v: min(1, max(0, v)); H = []
+for i in range(1, N - 1):
+    for j in range(1, N - 1): l, t = lereng(i, j), T(i, j); lolos = l < 8 and 150 <= t <= 300; skor = .5 * jepit(1 - l / 16) + .5 * jepit(1 - abs(t - 225) / 150); H.append((skor, lolos, l, t, (i, j)))
+H.sort(reverse=True); n = sum(h[1] for h in H); atas = H[:n]; print(f"lolos kedua syarat: {n} sel. Dari {n} skor tertinggi, yang lolos {sum(h[1] for h in atas)}")
+print("naik peringkat, padahal gagal:"); [print(f"   {p} lereng {l:.2f}, tinggi {t:.0f}, skor {s:.2f}") for s, ok, l, t, p in [h for h in atas if not h[1]][:3]]
+print("lolos, tetapi skornya rendah:"); [print(f"   {p} lereng {l:.2f}, tinggi {t:.0f}, skor {s:.2f}") for s, ok, l, t, p in [h for h in H if h[1]][-3:]]`,
+      keluaran: `lolos kedua syarat: 45 sel. Dari 45 skor tertinggi, yang lolos 40
+naik peringkat, padahal gagal:
+   (25, 35) lereng 8.01, tinggi 185, skor 0.62
+   (26, 35) lereng 8.98, tinggi 190, skor 0.60
+   (28, 34) lereng 9.68, tinggi 196, skor 0.60
+lolos, tetapi skornya rendah:
+   (38, 46) lereng 7.00, tinggi 286, skor 0.58
+   (37, 46) lereng 7.04, tinggi 286, skor 0.58
+   (36, 42) lereng 7.95, tinggi 285, skor 0.55`,
+      catatan: `**Yang naik adalah lokasi yang nyaris lolos di satu syarat, tetapi sangat baik di syarat lain.** Lereng 8,01° dan 7,95° hampir tidak berbeda di lapangan, tetapi cara boolean memperlakukannya seperti langit dan bumi.
+
+**Yang turun adalah yang lolos pas-pasan di semua syarat.**
+
+**Kapan boolean tetap benar?** Kalau batasnya memang aturan: kawasan lindung, jarak minimum dari sungai menurut peraturan. Untuk itu jangan pakai skor, karena skor tinggi di tempat lain bisa menutupinya.`
+    }
   ]
 });
 
@@ -1570,6 +2014,107 @@ Kalau supnya sudah diaduk, sendok mana pun cukup, dan rata-ratanya paling aman. 
     'Hitung kemiringan suhu terhadap ketinggian dari data yang tersisa saja, lalu pakai sebagai pengganti 6,5.',
     'Buat data tanpa pola ruang. Apa yang terjadi pada variogram dan Moran\'s I?',
     'Tambahkan titik ukur di tempat yang ketidakpastian krigingnya terbesar. Seberapa besar perbaikannya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bobotnya 1 / jarak². Bagi jumlah (nilai × bobot) dengan jumlah bobotnya.',
+      jawab: `Misalkan suhunya 30, 26, dan 20 derajat.
+
+| Jarak | Bobot 1/d² | Nilai × bobot |
+|---|---|---|
+| 1 | 1 | 30 |
+| 2 | 0,25 | 6,5 |
+| 4 | 0,0625 | 1,25 |
+| jumlah | 1,3125 | 37,75 |
+
+Taksiran: 37,75 / 1,3125 = **28,76 derajat**`,
+      bahasa: 'python',
+      kode: `D = [(1, 30), (2, 26), (4, 20)]; idw = lambda p: sum(v / d ** p for d, v in D) / sum(1 / d ** p for d, _ in D)
+for p in (0, 1, 2, 4, 20): print(f"pangkat {p:>2}: {idw(p):.2f} | bobot titik terdekat {1 / sum(1 / d ** p for d, _ in D):.0%}")`,
+      keluaran: `pangkat  0: 25.33 | bobot titik terdekat 33%
+pangkat  1: 27.43 | bobot titik terdekat 57%
+pangkat  2: 28.76 | bobot titik terdekat 76%
+pangkat  4: 29.73 | bobot titik terdekat 94%
+pangkat 20: 30.00 | bobot titik terdekat 100%`,
+      catatan: `**Baca dua ujungnya.** Pangkat 0 menjadi rata-rata biasa. Pangkat yang sangat besar menjadi "ikuti yang terdekat saja".
+
+**Pada pangkat 2, titik terdekat memegang 76% keputusannya.** Kalau alat di titik itu salah ukur, taksirannya ikut salah.`
+    },
+    {
+      petunjuk: '"Data yang tersisa saja" berarti: saat menguji satu kota, kota itu tidak boleh ikut menentukan kemiringannya.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(6); D = []
+for _ in range(30): x, y = r.uniform(0, 100), r.uniform(0, 100); t = r.choice([r.uniform(0, 80), r.uniform(300, 1200)]); D.append((x, y, t, 28 + 2 * math.sin(x / 25) - 4.8 * t / 1000 + r.gauss(0, .4)))
+def garis(D): m, n = sum(d[2] for d in D) / len(D), sum(d[3] for d in D) / len(D); return -1000 * sum((d[2] - m) * (d[3] - n) for d in D) / sum((d[2] - m) ** 2 for d in D)
+def idw(p, D, g): W = [math.dist(p[:2], d[:2]) ** -2 for d in D]; return sum(w * (d[3] + g * d[2] / 1000) for w, d in zip(W, D)) / sum(W) - g * p[2] / 1000
+def galat(cara): return math.sqrt(sum((idw(d, S, cara(S)) - d[3]) ** 2 for i, d in enumerate(D) for S in [D[:i] + D[i + 1:]]) / len(D))
+print(f"kemiringan dari semua kota: {garis(D):.2f} derajat per 1.000 m"); K = [garis(D[:i] + D[i + 1:]) for i in range(30)]; print(f"kalau satu kota disisihkan: {min(K):.2f} sampai {max(K):.2f}")
+for nama, c in (("tanpa koreksi", lambda S: 0), ("koreksi 6,5", lambda S: 6.5), ("kemiringan dari yang tersisa", garis)): print(f"{nama:<29}: galat {galat(c):.2f} derajat")`,
+      keluaran: `kemiringan dari semua kota: 4.56 derajat per 1.000 m
+kalau satu kota disisihkan: 4.37 sampai 4.70
+tanpa koreksi                : galat 2.26 derajat
+koreksi 6,5                  : galat 0.96 derajat
+kemiringan dari yang tersisa : galat 0.69 derajat`,
+      catatan: `**Kemiringan dari data sendiri lebih cocok di sini,** karena data buatannya memang dibuat dengan 4,8, bukan 6,5. Angka 6,5 adalah rata-rata atmosfer bebas; di permukaan tanah nilainya bisa berbeda menurut tempat dan musim.
+
+**Kenapa harus dari yang tersisa?** Kalau kota yang diuji ikut menentukan kemiringannya, ia ikut membantu menebak dirinya sendiri, dan galatnya tampak lebih kecil dari yang sebenarnya.
+
+**Kalau datanya sedikit atau semua kotanya setinggi yang sama,** kemiringannya tidak bisa dihitung dengan baik. Di situlah 6,5 lebih aman.`
+    },
+    {
+      petunjuk: 'Acak saja letak nilainya. Apa yang tersisa dari hubungan "dekat berarti mirip"?',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(4); P = [(r.uniform(0, 100), r.uniform(0, 100)) for _ in range(80)]; pola = [25 + 5 * math.sin(x / 18) * math.cos(y / 22) for x, y in P]; acak = pola[:]; r.shuffle(acak)
+def variogram(X):
+    E = {}
+    for i in range(80):
+        for j in range(i): E.setdefault(int(math.dist(P[i], P[j]) // 10), []).append((X[i] - X[j]) ** 2 / 2)
+    return [round(sum(E[k]) / len(E[k]), 1) for k in range(6)]
+W = [(i, j) for i in range(80) for j in range(80) if i != j and math.dist(P[i], P[j]) < 15]
+def moran(X): m = sum(X) / 80; return 80 / len(W) * sum((X[a] - m) * (X[b] - m) for a, b in W) / sum((x - m) ** 2 for x in X)
+for nama, X in (("berpola", pola), ("diacak", acak)): I = moran(X); q = [moran(r.sample(X, 80)) for _ in range(499)]; print(f"{nama:<8} variogram {variogram(X)} | Moran I {I:+.2f}, p = {(1 + sum(v >= I for v in q)) / 500}")`,
+      keluaran: `berpola  variogram [0.3, 1.5, 3.7, 7.1, 10.8, 12.1] | Moran I +0.93, p = 0.002
+diacak   variogram [6.8, 7.8, 7.7, 7.8, 7.4, 7.5] | Moran I +0.01, p = 0.342`,
+      catatan: `**Variogramnya mendatar sejak jarak terdekat.** Titik yang bertetangga sama berbedanya dengan titik yang berjauhan. Seluruhnya "loncatan", tanpa jangkauan.
+
+**Moran's I mendekati nol,** dan nilai p-nya besar.
+
+**Artinya untuk interpolasi:** tidak ada gunanya. Taksiran terbaik di mana pun adalah rata-rata semuanya. Kriging akan sampai pada kesimpulan itu sendiri dan memberi simpangan baku yang sama besar di mana-mana. IDW tidak: ia tetap menggambar bukit dan lembah yang tidak ada.
+
+**Karena itu periksa variogramnya sebelum menggambar peta.**`
+    },
+    {
+      petunjuk: 'Pilih titik baru satu per satu: hitung simpangan baku kriging di seluruh peta, taruh alat di yang terbesar, lalu ulangi.',
+      bahasa: 'python',
+      kode: `import math, random
+medan = lambda x, y: 25 + 5 * math.sin(x / 18) * math.cos(y / 22) - .03 * y; g = lambda h: 0 if h == 0 else .05 + 12 * (1 - math.exp(-(h / 30) ** 2))
+def balik(A):
+    n = len(A); M = [r[:] + [float(i == j) for j in range(n)] for i, r in enumerate(A)]
+    for i in range(n):
+        p = max(range(i, n), key=lambda k: abs(M[k][i])); M[i], M[p] = M[p], M[i]; f = M[i][i]; M[i] = [v / f for v in M[i]]
+        for k in range(n):
+            if k != i and M[k][i]: f = M[k][i]; M[k] = [a - f * b for a, b in zip(M[k], M[i])]
+    return [r[n:] for r in M]
+def kriging(D, U):
+    B = balik([[g(math.dist(a[:2], b[:2])) for b in D] + [1] for a in D] + [[1] * len(D) + [0]]); H = []
+    for u in U: b = [g(math.dist(u, d[:2])) for d in D] + [1]; w = [sum(p * q for p, q in zip(r, b)) for r in B]; H.append((sum(p * d[2] for p, d in zip(w, D)), math.sqrt(max(0, sum(p * q for p, q in zip(w, b))))))
+    return H
+U = [(x, y) for x in range(5, 100, 10) for y in range(5, 100, 10)]; r = random.Random(8); D = [(x, y, medan(x, y)) for x, y in ((r.uniform(0, 70), r.uniform(0, 70)) for _ in range(20))]
+nilai = lambda D: (lambda H: f"galat {math.sqrt(sum((v - medan(*u)) ** 2 for (v, _), u in zip(H, U)) / 100):.2f}, simpangan baku terbesar {max(s for _, s in H):.2f}")(kriging(D, U))
+print("20 titik awal              :", nilai(D)); E = D[:]; letak = []
+for _ in range(5): H = kriging(E, U); u = U[max(range(100), key=lambda i: H[i][1])]; letak.append(u); E.append((*u, medan(*u)))
+print("+5 di tempat paling tak yakin:", nilai(E), letak); print("+5 di tempat acak          :", nilai(D + [(x, y, medan(x, y)) for x, y in ((r.uniform(0, 100), r.uniform(0, 100)) for _ in range(5))]))`,
+      keluaran: `20 titik awal              : galat 1.23, simpangan baku terbesar 3.86
++5 di tempat paling tak yakin: galat 0.67, simpangan baku terbesar 2.49 [(95, 95), (55, 95), (95, 55), (95, 5), (5, 95)]
++5 di tempat acak          : galat 1.01, simpangan baku terbesar 3.70`,
+      catatan: `**Titik barunya langsung menuju sudut yang kosong.** Data awalnya hanya menutupi sebagian peta, dan kriging tahu itu tanpa pernah melihat nilai yang sebenarnya.
+
+**Yang menarik: simpangan bakunya tidak bergantung pada nilainya,** hanya pada letak titik dan variogramnya. Jadi jaringan alat ukur bisa dirancang **sebelum** satu pun alat dipasang.
+
+**Pilih satu per satu, bukan lima sekaligus.** Kalau lima titik dengan simpangan terbesar dipilih bersamaan, semuanya bertetangga di sudut yang sama.`
+    }
   ]
 });
 
@@ -1861,6 +2406,108 @@ Dua hal sudah baik sejak awal. Basis data aplikasinya tidak menyimpan koordinat,
     'Tambahkan jembatan ketiga pada bagian 3. Seberapa besar kasus terburuknya turun?',
     'Tulis penunda (debounce) satu detik untuk kejadian klik peta.',
     'Bulatkan titik di data dengan sedikit rumah. Ketelitian berapa yang menyisakan sedikitnya lima rumah per petak?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Alamatnya z/x/y. Bagian x dari bujur, bagian y dari lintang lewat rumus Mercator.',
+      bahasa: 'python',
+      kode: `import math
+def petak(lat, lon, z): n = 2 ** z; y = math.log(math.tan(math.radians(lat)) + 1 / math.cos(math.radians(lat))); return int((lon + 180) / 360 * n), int((1 - y / math.pi) / 2 * n)
+def sudut(x, y, z): n = 2 ** z; return round(math.degrees(math.atan(math.sinh(math.pi * (1 - 2 * y / n)))), 4), round(x / n * 360 - 180, 4)
+for nama, p in (("Bandung", (-6.9175, 107.6191)), ("Makassar", (-5.1477, 119.4327))):
+    x, y = petak(*p, 12); print(f"{nama}: https://tile.openstreetmap.org/12/{x}/{y}.png"); print(f"   memuat lintang {sudut(x, y + 1, 12)[0]} sampai {sudut(x, y, 12)[0]}, bujur {sudut(x, y, 12)[1]} sampai {sudut(x + 1, y, 12)[1]}")`,
+      keluaran: `Bandung: https://tile.openstreetmap.org/12/3272/2126.png
+   memuat lintang -6.9264 sampai -6.8392, bujur 107.5781 sampai 107.666
+Makassar: https://tile.openstreetmap.org/12/3406/2106.png
+   memuat lintang -5.1785 sampai -5.0909, bujur 119.3555 sampai 119.4434`,
+      catatan: `**Periksa dirimu sendiri:** lintang dan bujur kotanya harus berada di dalam rentang yang tercetak.
+
+**Kalau yang muncul laut kosong,** biasanya x dan y tertukar, atau tanda minus lintangnya hilang.
+
+**Satu petak zoom 12 lebarnya sekitar 10 km,** jadi kota besar terbagi menjadi beberapa petak.
+
+**Buka satu dua petak saja untuk belajar.** Server itu milik bersama; mengunduh ribuan petak sekaligus dilarang oleh aturannya.`
+    },
+    {
+      petunjuk: 'Pakai pasangan titik yang sama sebelum dan sesudah, supaya yang berubah hanya jembatannya.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import deque
+N = 25; r = random.Random(3); P = [(a, b) for a, b in (((r.randrange(N), r.randrange(N)), (r.randrange(N), r.randrange(N))) for _ in range(300)) if a != b]
+def jarak(a, jembatan):
+    D, Q = {a: 0}, deque([a])
+    while Q:
+        i, j = Q.popleft()
+        for p in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if 0 <= p[0] < N and 0 <= p[1] < N and p not in D and ({i, p[0]} != {12, 13} or j in jembatan): D[p] = D[i, j] + 100; Q.append(p)
+    return D
+def nilai(J): R = [(jarak(a, J)[b], a, b) for a, b in P]; k = [d / (100 * math.dist(a, b)) for d, a, b in R]; i = k.index(max(k)); return f"terburuk {max(k):.2f} kali garis lurus {R[i][1:]}, median {sorted(k)[len(k) // 2]:.2f}, jumlah jarak {sum(d for d, *_ in R) / 1000:.0f} km"
+for J in ((5, 19), (5, 12, 19), (5, 19, 24), (0, 5, 19)): print(f"jembatan di {str(J):<12}", nilai(J))
+print("letak ketiga yang paling mengurangi jumlah jarak:", min(range(N), key=lambda j: sum(jarak(a, (5, 19, j))[b] for a, b in P[:80])))`,
+      keluaran: `jembatan di (5, 19)      terburuk 4.16 kali garis lurus ((10, 10), (13, 12)), median 1.34, jumlah jarak 522 km
+jembatan di (5, 12, 19)  terburuk 2.67 kali garis lurus ((12, 1), (16, 2)), median 1.33, jumlah jarak 503 km
+jembatan di (5, 19, 24)  terburuk 4.16 kali garis lurus ((10, 10), (13, 12)), median 1.34, jumlah jarak 519 km
+jembatan di (0, 5, 19)   terburuk 4.16 kali garis lurus ((10, 10), (13, 12)), median 1.34, jumlah jarak 520 km
+letak ketiga yang paling mengurangi jumlah jarak: 13`,
+      catatan: `**Di tengah, kasus terburuknya turun paling banyak,** karena di sanalah jarak ke jembatan terdekat paling jauh.
+
+**Mediannya hampir tidak bergerak.** Sebagian besar perjalanan tidak terhalang sungai atau memang sudah dekat jembatan. Rata-rata menyembunyikan orang yang paling dirugikan.
+
+**Jembatan di ujung kurang berguna,** walaupun biayanya mungkin sama. Letak lebih menentukan daripada jumlah.`
+    },
+    {
+      petunjuk: 'Setiap klik membatalkan penunda sebelumnya. Yang dikirim hanya yang terakhir, setelah satu detik tenang.',
+      bahasa: 'js',
+      kode: `function tunda(kerja, ms, jam = { pasang: setTimeout, batal: clearTimeout }) {
+  let t;
+  return (...isi) => { jam.batal(t); t = jam.pasang(() => kerja(...isi), ms); };
+}
+// jam palsu supaya hasilnya pasti dan ujinya tidak perlu menunggu
+let kini = 0, antre = [], no = 0;
+const jam = { pasang: (f, ms) => { antre.push({ f, pada: kini + ms, no: ++no }); return no; }, batal: n => { antre = antre.filter(a => a.no !== n); } };
+const sampai = t => { antre.sort((a, b) => a.pada - b.pada); while (antre.length && antre[0].pada <= t) { const a = antre.shift(); kini = a.pada; a.f(); } kini = t; };
+
+const minta = [];
+const klik = tunda(p => minta.push(\`\${kini} ms: cari alamat \${p}\`), 1000, jam);
+for (const [t, p] of [[0, 'A'], [200, 'B'], [450, 'C'], [3000, 'D'], [3900, 'E']]) { sampai(t); klik(p); }
+sampai(10000);
+console.log('5 klik menjadi', minta.length, 'permintaan'); minta.forEach(m => console.log('  ' + m));`,
+      keluaran: `5 klik menjadi 2 permintaan
+  1450 ms: cari alamat C
+  4900 ms: cari alamat E`,
+      catatan: `**Klik A dan B tidak pernah dikirim,** karena C menyusul sebelum satu detik. Yang dilayani adalah niat terakhir pengguna.
+
+**Bedanya dengan pembatas (throttle):** pembatas mengirim paling banyak sekali setiap detik **selama** pengguna mengklik. Untuk mengetik alamat, pakai penunda. Untuk peta yang sedang digeser, pakai pembatas.
+
+**Penunda tidak menjamin urutan jawaban.** Kalau jawaban C datang setelah jawaban E, layar menampilkan yang salah. Beri nomor pada setiap permintaan, lalu abaikan jawaban yang bukan nomor terakhir.
+
+**Tampilkan tanda "mencari…" sejak klik pertama,** supaya satu detik itu tidak terasa seperti macet.`
+    },
+    {
+      petunjuk: 'Hitung untuk setiap petak berapa rumah di dalamnya, lalu cari ukuran yang paling halus dengan isi terkecil lima.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+r = random.Random(3); KOTA = [(r.gauss(0, .02), r.gauss(0, .02)) for _ in range(5000)]; DESA = [(r.gauss(0, .02), r.gauss(0, .02)) for _ in range(150)]
+def periksa(R, d): C = Counter((round(a, d), round(b, d)) for a, b in R); return sum(v for v in C.values() if v < 5) / len(R)
+for nama, R in (("5.000 rumah", KOTA), ("150 rumah", DESA)): print(f"{nama}: di petak berisi kurang dari 5 rumah ->", ", ".join(f"{d} angka (~{111000 * 10 ** -d:.0f} m) {periksa(R, d):.0%}" for d in (3, 2, 1, 0)))
+def belah(R, k=5):                                                    # belah dua di tengah selama kedua sisinya masih berisi 5
+    if len(R) < 2 * k: return [R]
+    s = max((0, 1), key=lambda s: max(p[s] for p in R) - min(p[s] for p in R)); R = sorted(R, key=lambda p: p[s]); m = len(R) // 2; return belah(R[:m]) + belah(R[m:])
+sisi = lambda K: max(max(p[s] for p in K) - min(p[s] for p in K) for s in (0, 1)) * 111
+for nama, R in (("5.000 rumah", KOTA), ("150 rumah", DESA)): H = belah(R); L = sorted(map(sisi, H)); print(f"petak menyesuaikan, {nama}: {len(H)} petak, isi terkecil {min(map(len, H))}, sisi biasanya {L[len(L) // 2]:.2f} km, terlebar {L[-1]:.1f} km")`,
+      keluaran: `5.000 rumah: di petak berisi kurang dari 5 rumah -> 3 angka (~111 m) 94%, 2 angka (~1110 m) 2%, 1 angka (~11100 m) 0%, 0 angka (~111000 m) 0%
+150 rumah: di petak berisi kurang dari 5 rumah -> 3 angka (~111 m) 100%, 2 angka (~1110 m) 59%, 1 angka (~11100 m) 3%, 0 angka (~111000 m) 0%
+petak menyesuaikan, 5.000 rumah: 904 petak, isi terkecil 5, sisi biasanya 0.25 km, terlebar 3.6 km
+petak menyesuaikan, 150 rumah: 22 petak, isi terkecil 5, sisi biasanya 1.99 km, terlebar 4.0 km`,
+      catatan: `**Untuk data yang sedikit, pembulatannya harus jauh lebih kasar.** Dua angka di belakang koma hampir aman di kota (tersisa 2%), tetapi di desa lebih dari separuh rumahnya masih mudah dikenali. Satu angka pun masih menyisakan 3%, dan nol angka (111 km) tidak ada gunanya lagi sebagai peta.
+
+**Pembulatan yang seragam selalu merugikan salah satu pihak:** terlalu kasar di tempat ramai, atau terlalu rinci di tempat sepi.
+
+**Petak yang menyesuaikan diri** membelah selama isinya masih cukup, jadi setiap petak dijamin berisi sedikitnya lima rumah.
+
+**Lima rumah belum tentu aman.** Kalau kelima rumah itu sama-sama memesan obat yang sama, rahasianya tetap terbuka.`
+    }
   ]
 });
 
@@ -2163,6 +2810,82 @@ Yang akan kupilih baris ketiga: batasnya kira-kira tiga kali lipat setiap langka
     'Bagi 1, 2, 3, 20, 21, 50 menjadi tiga kelas dengan ketiga cara.',
     'Cari satu peta di berita dan periksa apakah angkanya sudah dinormalkan.',
     'Buat satu peta di QGIS dari data BPS dan minta teman membacanya selama lima detik.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi jumlah kasusnya dengan jumlah warganya, lalu kalikan 1.000.',
+      jawab: '12 / 3.400 × 1.000 = **3,5 kasus per 1.000 warga**',
+      bahasa: 'python',
+      kode: `laju = lambda k, n: k / n * 1000
+for nama, k, n in (("wilayah di soal", 12, 3400), ("wilayah besar", 120, 60000), ("wilayah kecil", 1, 180), ("wilayah kecil, tahun depan", 0, 180)): print(f"{nama:<27} {k:>4} kasus dari {n:>6,} warga: {laju(k, n):.1f} per 1.000")`,
+      keluaran: `wilayah di soal               12 kasus dari  3,400 warga: 3.5 per 1.000
+wilayah besar                120 kasus dari 60,000 warga: 2.0 per 1.000
+wilayah kecil                  1 kasus dari    180 warga: 5.6 per 1.000
+wilayah kecil, tahun depan     0 kasus dari    180 warga: 0.0 per 1.000`,
+      catatan: `**Bandingkan dua baris pertama:** 120 kasus terdengar jauh lebih gawat daripada 12, padahal lajunya lebih rendah.
+
+**Hati-hati dengan wilayah kecil.** Satu kasus saja membuat lajunya melonjak menjadi 5,6, dan tahun depan bisa menjadi nol. Di peta, wilayah kecil sering tampak sebagai yang terburuk **dan** yang terbaik sekaligus, hanya karena kebetulan.
+
+**Cara menahannya:** gabungkan beberapa tahun, gabungkan wilayah yang berdekatan, atau beri tanda "jumlah kecil, jangan disimpulkan".`
+    },
+    {
+      petunjuk: 'Sama lebar: bagi rentangnya. Sama banyak: bagi jumlah datanya. Jenks: cari celah yang paling besar.',
+      jawab: `- **Sama lebar:** (50 − 1) / 3 = 16,3. Batasnya 17,3 dan 33,7 → **1, 2, 3 | 20, 21 | 50**
+- **Sama banyak:** enam data, dua per kelas → **1, 2 | 3, 20 | 21, 50**
+- **Jenks:** sebaran di dalam kelas paling kecil → **1, 2, 3 | 20, 21 | 50**`,
+      bahasa: 'python',
+      kode: `from itertools import combinations
+X = [1, 2, 3, 20, 21, 50]; ragam = lambda L: sum((v - sum(L) / len(L)) ** 2 for v in L); d = (X[-1] - X[0]) / 3
+lebar = [[v for v in X if (v - 1) // d == k or k == 2 and v == 50] for k in range(3)]; banyak = [X[i:i + 2] for i in (0, 2, 4)]; semua = [[X[:a], X[a:b], X[b:]] for a, b in combinations(range(1, 6), 2)]; jenks = min(semua, key=lambda K: sum(map(ragam, K)))
+for nama, K in (("sama lebar", lebar), ("sama banyak", banyak), ("Jenks", jenks)): print(f"{nama:<12} {K} kecocokan {1 - sum(map(ragam, K)) / ragam(X):.3f}")`,
+      keluaran: `sama lebar   [[1, 2, 3], [20, 21], [50]] kecocokan 0.999
+sama banyak  [[1, 2], [3, 20], [21, 50]] kecocokan 0.684
+Jenks        [[1, 2, 3], [20, 21], [50]] kecocokan 0.999`,
+      catatan: `**Sama lebar dan Jenks kebetulan sama** untuk data ini, karena kelompoknya memang terpisah kira-kira merata.
+
+**Sama banyak memisahkan yang mirip dan menyatukan yang berbeda.** Nilai 3 sewarna dengan 20, padahal 20 dan 21 berbeda warna. Pembaca peta akan mengira 21 jauh lebih buruk dari 20.`
+    },
+    {
+      petunjuk: 'Cari satu kalimat di peta atau keterangannya: "per apa?"',
+      jawab: `**Daftar periksanya:**
+
+1. **Judulnya menyebut "jumlah" atau "laju"?** Kalau "jumlah kasus per provinsi" dan wilayahnya diwarnai, itu belum dinormalkan
+2. **Per apa?** Per 100.000 penduduk, per km², per rumah tangga, atau persen
+3. **Apakah peringkatnya mirip dengan peringkat penduduk?** Kalau Jawa selalu paling gelap untuk hal apa pun, curigalah
+4. **Dari tahun berapa** data penduduknya?
+5. **Apakah batas kelasnya dijelaskan?**
+
+**Contoh menuliskan temuannya:**
+
+Peta "Jumlah kendaraan listrik per provinsi" mewarnai wilayah menurut jumlah. DKI Jakarta paling gelap. Tidak ada angka per penduduk. Kalau dibagi jumlah penduduk atau jumlah kendaraan, urutannya mungkin berubah.
+
+**Jumlah mentah tidak selalu salah.** Kalau pertanyaannya "di mana harus menaruh 100 petugas?", jumlah justru yang dicari. Tetapi gambarlah sebagai lingkaran, bukan warna wilayah.`
+    },
+    {
+      petunjuk: 'Uji lima detik: perlihatkan, tutup, lalu tanya apa yang diingat. Jangan menjelaskan dulu.',
+      jawab: `**Langkah di QGIS:**
+
+1. Unduh tabel dari situs BPS (misalnya persentase penduduk per kabupaten) dan batas wilayahnya dalam GeoJSON atau Shapefile
+2. Rapikan tabelnya: satu baris judul, kode wilayah sebagai **teks** supaya angka nol di depan tidak hilang
+3. Gabungkan lewat *Properties → Joins*, dengan **kode** wilayah, bukan nama. Ejaan nama sering berbeda
+4. *Symbology → Graduated*, pilih satu warna dari terang ke gelap, lima kelas
+5. *Print Layout*: judul, legenda, skala batang, sumber, dan tahun
+
+**Pertanyaan untuk temanmu setelah lima detik:**
+
+- "Peta tadi tentang apa?"
+- "Wilayah mana yang paling tinggi?"
+- "Gelap itu berarti banyak atau sedikit?"
+
+| Kalau jawabannya | Yang diperbaiki |
+|---|---|
+| "tidak tahu tentang apa" | judulnya: tulis kesimpulannya, bukan nama tabelnya |
+| menyebut wilayah yang luas, bukan yang tinggi | pakai laju, atau lingkaran |
+| terbalik antara gelap dan terang | warnanya atau legendanya |
+| "banyak warnanya" | kurangi jumlah kelasnya |
+
+**Periksa sebelum percaya:** hitung wilayah yang kosong setelah digabung. Kalau ada, kodenya tidak cocok, dan peta itu diam-diam kehilangan data.`
+    }
   ]
 });
 
@@ -2418,6 +3141,81 @@ Galat di seluruh peta berbeda berkali-kali lipat. Ini pelajaran yang sama dengan
     'Berapa kesalahan jarak kalau jam meleset 10 nanodetik?',
     'Unduh satu citra Sentinel-2 daerah yang kamu kenal. Pita berapa yang merah dan berapa yang inframerah dekat?',
     'Dari 40 titik sawah asli, peta menemukan 34. Dari 50 piksel yang disebut sawah, 34 benar. Hitung kedua akurasinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: '(NIR − merah) / (NIR + merah). Lalu lihat batas kelas di program halaman ini.',
+      jawab: '(0,42 − 0,14) / (0,42 + 0,14) = 0,28 / 0,56 = **0,50** → **tanaman jarang** (antara 0,25 dan 0,6)',
+      bahasa: 'python',
+      kode: `ndvi = lambda nir, merah: (nir - merah) / (nir + merah); kelas = lambda n: "air" if n < 0 else "tanah" if n < .25 else "tanaman jarang" if n < .6 else "tanaman lebat"
+for nama, nir, m in (("di soal", .42, .14), ("separuh teduh", .21, .07), ("ada kabut tipis +0,05", .47, .19), ("air", .03, .05)): n = ndvi(nir, m); print(f"{nama:<22} {n:.2f} {kelas(n)}")`,
+      keluaran: `di soal                0.50 tanaman jarang
+separuh teduh          0.50 tanaman jarang
+ada kabut tipis +0,05  0.42 tanaman jarang
+air                    -0.25 air`,
+      catatan: `**Baris kedua tetap 0,50.** Bayangan mengalikan kedua pita dengan angka yang sama, dan pembagian mencoretnya.
+
+**Baris ketiga turun.** Kabut **menambah** cahaya di kedua pita, bukan mengalikannya, sehingga tidak tercoret. Itulah kenapa citra harus dikoreksi atmosfer dulu sebelum NDVI-nya dibandingkan antarwaktu.`
+    },
+    {
+      petunjuk: 'Jarak = waktu × kecepatan cahaya. Satu nanodetik itu sepersemiliar detik.',
+      jawab: '10 × 10⁻⁹ detik × 299.792.458 m/detik = **3,0 meter**',
+      bahasa: 'python',
+      kode: `C = 299_792_458
+for nama, t in (("1 nanodetik", 1e-9), ("10 nanodetik", 1e-8), ("1 mikrodetik", 1e-6), ("1 milidetik", 1e-3)): print(f"{nama:<13} {t * C:>12,.1f} m")
+print(f"jam satelit tanpa koreksi relativitas (38 mikrodetik per hari): {38e-6 * C / 1000:.1f} km per hari")`,
+      keluaran: `1 nanodetik            0.3 m
+10 nanodetik           3.0 m
+1 mikrodetik         299.8 m
+1 milidetik      299,792.5 m
+jam satelit tanpa koreksi relativitas (38 mikrodetik per hari): 11.4 km per hari`,
+      catatan: `**Pegangan yang mudah diingat:** cahaya menempuh sekitar 30 cm setiap nanodetik.
+
+**Karena itu jam ponsel tidak pernah dipakai apa adanya.** Kesalahannya dianggap sebagai satu besaran yang dicari, bersama x, y, dan z. Itulah alasan butuh empat satelit.
+
+**Kesalahan jaraknya bukan kesalahan posisinya.** Salah 3 meter di satu satelit bisa menjadi 3 atau 10 meter di posisi, tergantung sebaran satelitnya di langit.`
+    },
+    {
+      petunjuk: 'Cari panjang gelombang merah (sekitar 665 nm) dan inframerah dekat (sekitar 842 nm) di daftar pita Sentinel-2.',
+      jawab: `| Pita | Isi | Ukuran piksel |
+|---|---|---|
+| B02 | biru | 10 m |
+| B03 | hijau | 10 m |
+| **B04** | **merah** | 10 m |
+| **B08** | **inframerah dekat** | 10 m |
+| B8A | inframerah dekat, lebih sempit | 20 m |
+
+**NDVI = (B08 − B04) / (B08 + B04).**
+
+**Jebakan saat menghitungnya dari berkas aslinya:** nilainya disimpan sebagai bilangan bulat. Bagi 10.000 untuk mendapat pantulan. Sejak awal 2022 (baseline 04.00), ada tambahan 1.000 yang harus dikurangkan lebih dulu.`,
+      bahasa: 'python',
+      kode: `ndvi = lambda a, b: (a - b) / (a + b); B08, B04 = 4200, 1700
+print(f"tanpa mengurangi 1.000: {ndvi(B08, B04):.2f}"); print(f"yang benar            : {ndvi((B08 - 1000) / 10000, (B04 - 1000) / 10000):.2f}")`,
+      keluaran: `tanpa mengurangi 1.000: 0.42
+yang benar            : 0.64`,
+      catatan: `**Kalau dilupakan, seluruh tanaman tampak kurang sehat,** dan citra 2021 tidak bisa dibandingkan dengan citra 2023.
+
+**Pilih produk Level-2A,** yang sudah dikoreksi atmosfernya. Dan pilih tanggal dengan awan sedikit: di musim hujan, sering kali harus melihat beberapa minggu.`
+    },
+    {
+      petunjuk: 'Yang satu dibagi jumlah sawah asli, yang lain dibagi jumlah piksel yang disebut sawah.',
+      jawab: `- **Producer's accuracy** = 34 / 40 = **85%**: dari sawah yang benar-benar ada, 85% ditemukan
+- **User's accuracy** = 34 / 50 = **68%**: dari yang disebut sawah oleh peta, hanya 68% yang benar`,
+      bahasa: 'python',
+      kode: `benar, asli, disebut = 34, 40, 50; p, u = benar / asli, benar / disebut
+print(f"terlewat {asli - benar} titik sawah, salah sebut {disebut - benar} piksel | F1 {2 * p * u / (p + u):.2f}")
+print(f"luas sawah menurut peta {disebut / asli - 1:+.0%} dari yang sebenarnya")`,
+      keluaran: `terlewat 6 titik sawah, salah sebut 16 piksel | F1 0.76
+luas sawah menurut peta +25% dari yang sebenarnya`,
+      catatan: `**Siapa memakai yang mana?**
+
+- Pembuat peta bertanya "berapa yang terlewat?" → producer's
+- Pemakai peta yang sedang berdiri di satu titik bertanya "bisa kupercaya tidak?" → user's
+
+**Kalau hanya dilaporkan "akurasi 85%",** pembaca mengira petanya bagus, padahal sepertiga dari yang disebut sawah ternyata bukan.
+
+**Di mata kuliah lain** keduanya dikenal sebagai kelengkapan (recall) dan ketepatan (precision).`
+    }
   ]
 });
 
@@ -2689,5 +3487,88 @@ Temanmu punya daftar kos yang sama, tetapi memilih yang lain. Datanya tidak berb
     'Ganti penjumlahan berbobot dengan nilai minimum. Lokasi mana yang menang sekarang?',
     'Buat matriks AHP 3 × 3 untuk lokasi warung, lalu hitung CR-nya.',
     'Tulis tiga hal yang tidak ada di peta tetapi harus diperiksa di lapangan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rumah butuh lahan, bukan satu titik. Rata-rata tetangga menurunkan petak yang bagus tetapi terkepung petak jelek.',
+      bahasa: 'python',
+      kode: `import math
+T, L = 14, 40; tinggi = lambda b, k: 60 * math.exp(-((k - 32) ** 2 + (b - 3) ** 2) / 60) + 25 * math.exp(-((k - 8) ** 2 + (b - 11) ** 2) / 30); lereng = lambda b, k: math.degrees(math.atan(math.hypot((tinggi(b, k + 1) - tinggi(b, k - 1)) / 2, (tinggi(b + 1, k) - tinggi(b - 1, k)) / 2) / 10))
+sungai = {(b, round(18 + 4 * math.sin(b / 3))) for b in range(T)}; jalan = {(7, k) for k in range(L)} | {(b, 27) for b in range(7, T)}; hutan = {(b, k) for b in range(5) for k in range(10)}; jarak = lambda p, s: min(math.dist(p, q) for q in s); jepit = lambda v: max(0, min(1, v)); sel = [(b, k) for b in range(T) for k in range(L)]
+F = {p: (jepit(1 - lereng(*p) / 15), jepit(1 - jarak(p, jalan) / 8), jepit(jarak(p, sungai) / 12)) for p in sel}; boleh = {p: jarak(p, sungai) > 1.5 and p not in hutan and p not in jalan for p in sel}; W = (.65, .23, .12); S = {p: sum(a * b for a, b in zip(W, F[p])) if boleh[p] else 0 for p in sel}
+def rata(p): N = [(p[0] + a, p[1] + b) for a in (-1, 0, 1) for b in (-1, 0, 1)]; return sum(S.get(q, 0) for q in N) / 9
+R = {p: rata(p) if boleh[p] else 0 for p in sel}
+for nama, X in (("satu petak", S), ("rata-rata 3 x 3", R)): print(nama, "->", ", ".join(f"{p} {X[p]:.2f}" for p in sorted(sel, key=lambda p: -X[p])[:4]))
+p = (3, 32); print(f"puncak bukit {p}: sendirian {S[p]:.2f} (peringkat {1 + sum(v > S[p] for v in S.values())}), bersama tetangganya {R[p]:.2f} (peringkat {1 + sum(v > R[p] for v in R.values())}), lereng tetangga timurnya {lereng(3, 33):.0f} derajat")`,
+      keluaran: `satu petak -> (3, 32) 0.87, (6, 17) 0.84, (11, 8) 0.83, (5, 16) 0.80
+rata-rata 3 x 3 -> (5, 16) 0.75, (5, 17) 0.73, (4, 16) 0.73, (4, 15) 0.71
+puncak bukit (3, 32): sendirian 0.87 (peringkat 1), bersama tetangganya 0.37 (peringkat 72), lereng tetangga timurnya 11 derajat`,
+      catatan: `**Tidak lagi.** Puncak bukitnya datar sehingga nilainya tinggi, tetapi begitu melangkah satu petak, lerengnya curam. Rata-rata tetangga menangkap itu.
+
+**Ukuran jendelanya harus sesuai kebutuhan.** Untuk satu rumah, satu petak mungkin cukup. Untuk sekolah atau perumahan, pakai jendela seluas lahannya.
+
+**Petak terlarang dihitung nol di sini,** jadi lokasi yang menempel ke jalan atau hutan ikut turun. Kalau menempel ke jalan justru bagus, hitung rata-ratanya hanya dari petak yang boleh dipakai.`
+    },
+    {
+      petunjuk: 'Dengan minimum, setiap lokasi dinilai dari kelemahan terbesarnya. Tidak ada yang bisa ditutupi.',
+      bahasa: 'python',
+      kode: `import math
+T, L = 14, 40; tinggi = lambda b, k: 60 * math.exp(-((k - 32) ** 2 + (b - 3) ** 2) / 60) + 25 * math.exp(-((k - 8) ** 2 + (b - 11) ** 2) / 30); lereng = lambda b, k: math.degrees(math.atan(math.hypot((tinggi(b, k + 1) - tinggi(b, k - 1)) / 2, (tinggi(b + 1, k) - tinggi(b - 1, k)) / 2) / 10))
+sungai = {(b, round(18 + 4 * math.sin(b / 3))) for b in range(T)}; jalan = {(7, k) for k in range(L)} | {(b, 27) for b in range(7, T)}; hutan = {(b, k) for b in range(5) for k in range(10)}; jarak = lambda p, s: min(math.dist(p, q) for q in s); jepit = lambda v: max(0, min(1, v)); sel = [(b, k) for b in range(T) for k in range(L)]
+F = {p: (jepit(1 - lereng(*p) / 15), jepit(1 - jarak(p, jalan) / 8), jepit(jarak(p, sungai) / 12)) for p in sel if jarak(p, sungai) > 1.5 and p not in hutan and p not in jalan}; jumlah = lambda p: sum(a * b for a, b in zip((.65, .23, .12), F[p])); kecil = lambda p: min(F[p])
+for nama, f in (("berbobot", jumlah), ("minimum", kecil)): p = max(F, key=f); print(f"{nama:<9} -> {p}: lereng {F[p][0]:.2f}, dekat jalan {F[p][1]:.2f}, jauh sungai {F[p][2]:.2f} | nilai {f(p):.2f}")
+p = max(F, key=jumlah); print("juara berbobot kalau dinilai dengan minimum: peringkat", 1 + sum(kecil(q) > kecil(p) for q in F), "dari", len(F))`,
+      keluaran: `berbobot  -> (3, 32): lereng 1.00, dekat jalan 0.50, jauh sungai 0.84 | nilai 0.87
+minimum   -> (5, 0): lereng 0.77, dekat jalan 0.75, jauh sungai 1.00 | nilai 0.75
+juara berbobot kalau dinilai dengan minimum: peringkat 8 dari 403`,
+      catatan: `**Pemenangnya berganti** ke lokasi yang tidak punya kelemahan menonjol, walaupun tidak istimewa di mana pun.
+
+**Bedanya ada pada pertanyaan yang dijawab:**
+
+- **Berbobot:** "seberapa bagus secara keseluruhan?" Lereng yang landai boleh menebus jalan yang jauh
+- **Minimum:** "seberapa buruk bagian terburuknya?" Tidak ada yang boleh ditebus
+
+**Pilih minimum untuk hal yang menyangkut keselamatan.** Warga tidak bisa berkata "memang rawan longsor, tetapi dekat jalan".
+
+**Kelemahannya:** banyak lokasi mendapat nilai yang sama, dan perbaikan di faktor lain tidak pernah dihargai.`
+    },
+    {
+      petunjuk: 'Bandingkan berpasangan, ambil rata-rata geometrik tiap baris, lalu hitung λ, CI, dan CR. Untuk n = 3, RI = 0,58.',
+      jawab: 'Penilaiannya: keramaian sedikit lebih penting dari sewa (3), dan jauh lebih penting dari tempat parkir (5). Sewa sedikit lebih penting dari parkir (2).',
+      bahasa: 'python',
+      kode: `import math
+def ahp(nama, A):
+    n = len(A); g = [math.prod(b) ** (1 / n) for b in A]; w = [v / sum(g) for v in g]; lam = sum(sum(a * b for a, b in zip(r, w)) / v for r, v in zip(A, w)) / n; ci = (lam - n) / (n - 1); print(f"{nama:<14}", [round(v, 3) for v in w], f"lambda {lam:.3f}, CI {ci:.3f}, CR {ci / .58:.3f}", "cukup konsisten" if ci / .58 <= .1 else "PERIKSA LAGI")
+ahp("warung", [[1, 3, 5], [1 / 3, 1, 2], [1 / 5, 1 / 2, 1]]); ahp("berputar-putar", [[1, 3, 1 / 5], [1 / 3, 1, 3], [5, 1 / 3, 1]])`,
+      keluaran: `warung         [0.648, 0.23, 0.122] lambda 3.004, CI 0.002, CR 0.003 cukup konsisten
+berputar-putar [0.278, 0.33, 0.391] lambda 4.838, CI 0.919, CR 1.585 PERIKSA LAGI`,
+      catatan: `**Bobotnya: keramaian 65%, sewa 23%, parkir 12%.** Kebetulan, itulah bobot yang dipakai di program halaman ini.
+
+**CR yang kecil berarti jawabanmu tidak saling membantah.** Keramaian 3 kali sewa dan sewa 2 kali parkir seharusnya berarti keramaian 6 kali parkir; kamu menjawab 5, jadi hampir pas.
+
+**Baris kedua berputar-putar:** A lebih penting dari B, B lebih dari C, tetapi C lebih dari A. Bobotnya tetap keluar, tetapi tidak berarti apa-apa.
+
+**CR kecil tidak berarti bobotnya benar.** Orang bisa konsisten dalam pendapat yang keliru.`
+    },
+    {
+      petunjuk: 'Pikirkan siapa yang tinggal di sana, apa yang terjadi di musim yang berbeda, dan milik siapa tanahnya.',
+      jawab: `**1. Status dan riwayat tanahnya.** Apakah bersertifikat, sedang disengketakan, atau dipakai bersama oleh warga walaupun tidak tertulis. Tanyakan ke kantor pertanahan **dan** ke orang yang tinggal di sebelahnya.
+
+**2. Keadaan di musim yang lain.** Peta dibuat dari satu waktu. Tanyakan ke warga lama: "pernah banjir sampai mana?", "sumurnya kering di bulan apa?", "jalannya bisa dilewati saat hujan?"
+
+**3. Orang yang terkena akibatnya.** Siapa yang kehilangan sawah, jalan pintas, atau tempat bermain? Apakah mereka setuju, dan apakah mereka sudah ditanya?
+
+**Yang juga sering terlewat:**
+
+| Di peta | Di lapangan |
+|---|---|
+| ada jalan | jembatannya hanya kuat untuk motor |
+| dekat sekolah | sekolahnya sudah penuh |
+| landai | tanahnya urukan yang masih turun |
+
+**Bawa petanya saat ke lapangan, dan bawa pulang koreksinya.** Setiap hal yang ternyata salah harus dimasukkan kembali, supaya peta berikutnya lebih baik.
+
+**Peta mempersempit pilihan dari ratusan menjadi beberapa.** Keputusannya tetap dibuat setelah ada yang berdiri di sana.`
+    }
   ]
 });

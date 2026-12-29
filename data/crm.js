@@ -309,6 +309,108 @@ Map pertama mencatat alergi, map kedua obat rutin, map ketiga hasil laboratorium
     'Tambahkan alamat sebagai petunjuk ketiga. Apakah kelengkapannya naik tanpa merusak ketepatan?',
     'Rancang tabel yang mencatat penggabungan supaya bisa dibatalkan.',
     'Di ponselmu, cari satu orang yang punya lebih dari satu kontak. Petunjuk apa yang membuatmu yakin?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Buang semua yang bukan angka, lalu seragamkan awalannya: 0, 62, dan 0062 menjadi satu bentuk.',
+      bahasa: 'python',
+      kode: `def baku(hp):
+    a = "".join(c for c in hp if c.isdigit())
+    if a.startswith("00"): a = a[2:]                                  # 0062 = +62
+    if a.startswith("0"): a = "62" + a[1:]
+    elif a.startswith("8"): a = "62" + a                              # orang sering menulis tanpa 0
+    return a if a.startswith("628") and 11 <= len(a) <= 14 else None
+for hp in ("0812-3456-7890", "(+62) 812 3456 7890", "812 3456 7890", "0062 812 3456 7890", "+62 0812 3456 7890", "0812-3456", "(021) 555 0100"): print(f"{hp:<22}", baku(hp))`,
+      keluaran: `0812-3456-7890         6281234567890
+(+62) 812 3456 7890    6281234567890
+812 3456 7890          6281234567890
+0062 812 3456 7890     6281234567890
++62 0812 3456 7890     None
+0812-3456              None
+(021) 555 0100         None`,
+      catatan: `**Kedua nomor di soal menjadi 6281234567890.**
+
+**Baris kelima gagal, dan itu disengaja terlihat:** "+62 0812" (dengan 0 yang tidak perlu) sering ditulis orang. Tambahkan aturan untuk \`620\` kalau datamu banyak yang begitu.
+
+**Kembalikan "tidak sah", jangan menebak.** Nomor yang terpotong lebih baik kosong daripada kebetulan cocok dengan orang lain.
+
+**Simpan dua-duanya:** yang ditulis pelanggan dan yang sudah dibakukan. Yang dibakukan untuk mencari, yang asli untuk memeriksa kalau aturanmu keliru.`
+    },
+    {
+      petunjuk: 'Aturan barunya: HP sama, ATAU nama mirip DAN alamat mirip. Hati-hati dengan saudara serumah.',
+      bahasa: 'python',
+      kode: `import random
+from itertools import combinations
+r = random.Random(3); DEPAN = "Andi Budi Citra Dewi Eko Fitri Gilang Hana Indra Joko Kartika Maya Nanda Putri".split(); BELAKANG = "Saputra Wijaya Lestari Santoso Pratama Hidayat Utami Nugroho Rahayu Kusuma".split(); JALAN = "Melati Kenanga Mawar Anggrek Cempaka Dahlia Teratai Flamboyan".split()
+def mirip(a, b):
+    L = list(range(len(b) + 1))
+    for i, x in enumerate(a, 1):
+        K = [i]
+        for j, y in enumerate(b, 1): K.append(min(L[j] + 1, K[-1] + 1, L[j - 1] + (x != y)))
+        L = K
+    return 1 - L[-1] / max(len(a), len(b))
+typo = lambda s: (lambda i: s[:i] + s[i + 1:])(r.randrange(1, len(s) - 1)); hp = lambda: "628" + "".join(r.choice("0123456789") for _ in range(9)); D = []; o = 0
+for _ in range(110):
+    jl, no, akhir = r.choice(JALAN), r.randrange(1, 150), r.choice(BELAKANG)
+    for _ in range(2 if r.random() < .25 else 1):                     # kadang dua orang serumah, nama belakangnya sama
+        n, h = f"{r.choice(DEPAN)} {akhir}", hp(); o += 1; D.append((o, n, h, f"jl {jl} no {no}".lower()))
+        if r.random() < .3: D.append((o, typo(n) if r.random() < .6 else n, hp() if r.random() < .4 else h, f"jln. {typo(jl) if r.random() < .3 else jl} {no}".lower()))
+rapi = lambda a: a.replace("jln.", "jl").replace(" no ", " "); P = list(combinations(range(len(D)), 2)); benar = {(i, j) for i, j in P if D[i][0] == D[j][0]}
+S = {(i, j): (D[i][2] == D[j][2], mirip(D[i][1].lower(), D[j][1].lower()), mirip(rapi(D[i][3]), rapi(D[j][3])) if rapi(D[i][3]).split()[-1] == rapi(D[j][3]).split()[-1] else 0) for i, j in P}
+for nama, f in (("HP sama", lambda h, n, a: h), ("HP sama ATAU nama mirip", lambda h, n, a: h or n >= .85), ("HP sama ATAU alamat mirip", lambda h, n, a: h or a >= .85), ("HP sama ATAU (nama DAN alamat mirip)", lambda h, n, a: h or n >= .85 and a >= .85)):
+    p = {k for k, v in S.items() if f(*v)}; k = len(p & benar); print(f"{nama:<38} tepat {k / len(p):>4.0%}, lengkap {k / len(benar):>4.0%}")`,
+      keluaran: `HP sama                                tepat 100%, lengkap  43%
+HP sama ATAU nama mirip                tepat  24%, lengkap 100%
+HP sama ATAU alamat mirip              tepat  40%, lengkap 100%
+HP sama ATAU (nama DAN alamat mirip)   tepat  98%, lengkap 100%`,
+      catatan: `**Ya, asalkan alamatnya digabung dengan nama, bukan berdiri sendiri.** Alamat saja menyatukan kakak dan adik yang serumah. Nama saja menyatukan dua orang yang kebetulan bernama sama.
+
+**Dua petunjuk lemah bersama-sama menjadi kuat,** karena jarang sekali kebetulan terjadi dua kali.
+
+**Nomor rumahnya diperiksa persis,** tidak hanya "mirip". "Melati 12" dan "Melati 13" mirip 90%, tetapi itu tetangga.`
+    },
+    {
+      petunjuk: 'Jangan ubah transaksi lama. Catat saja bahwa "id 91 sekarang berarti id 7", dan siapa yang memutuskan.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s, *a: db.execute(s, a).fetchall()
+db.executescript("""CREATE TABLE pelanggan(id INTEGER PRIMARY KEY, nama TEXT); CREATE TABLE transaksi(pelanggan INT, nilai INT);
+CREATE TABLE gabung(id INTEGER PRIMARY KEY, lama INT, tujuan INT, alasan TEXT, oleh TEXT, kapan TEXT, batal_oleh TEXT, batal_kapan TEXT, CHECK(lama <> tujuan));
+CREATE UNIQUE INDEX satu_saja ON gabung(lama) WHERE batal_kapan IS NULL;
+CREATE VIEW siapa AS SELECT p.id, COALESCE(g.tujuan, p.id) AS jadi FROM pelanggan p LEFT JOIN gabung g ON g.lama = p.id AND g.batal_kapan IS NULL;
+INSERT INTO pelanggan VALUES(7,'Budi S'),(91,'Budi Santoso'),(140,'Budi Santosa'); INSERT INTO transaksi VALUES(7,40),(91,15),(140,5);""")
+lihat = lambda: q("SELECT s.jadi, SUM(t.nilai) FROM transaksi t JOIN siapa s ON s.id = t.pelanggan GROUP BY 1")
+print("awal              :", lihat()); db.executemany("INSERT INTO gabung(lama,tujuan,alasan,oleh,kapan) VALUES(?,7,?,?,?)", [(91, "HP sama", "sistem", "03-01"), (140, "nama mirip 92%", "ani", "03-02")]); print("setelah digabung  :", lihat())
+db.execute("UPDATE gabung SET batal_oleh='bima', batal_kapan='03-09' WHERE lama=140"); print("140 dibatalkan    :", lihat()); print("riwayat 140       :", q("SELECT alasan, oleh, kapan, batal_oleh, batal_kapan FROM gabung WHERE lama=140")[0])
+try: db.execute("INSERT INTO gabung(lama,tujuan,alasan,oleh,kapan) VALUES(91,140,'x','x','x')")
+except sqlite3.IntegrityError: print("91 digabung ke dua orang sekaligus: ditolak")`,
+      keluaran: `awal              : [(7, 40), (91, 15), (140, 5)]
+setelah digabung  : [(7, 60)]
+140 dibatalkan    : [(7, 55), (140, 5)]
+riwayat 140       : ('nama mirip 92%', 'ani', '03-02', 'bima', '03-09')
+91 digabung ke dua orang sekaligus: ditolak`,
+      catatan: `**Kuncinya: transaksi tidak pernah disentuh.** Kalau \`transaksi.pelanggan\` diubah menjadi 7, tidak ada lagi yang tahu mana yang asalnya 140, dan pembatalan menjadi mustahil.
+
+**Simpan alasannya.** Kalau ternyata aturan "nama mirip 92%" sering keliru, kamu bisa mencari dan membatalkan semua penggabungan dengan alasan itu.
+
+**Satu hal yang masih harus diurus:** gabungan berantai (91 → 7, lalu 7 → 3). Paling mudah, larang tujuan yang sendirinya sudah digabung, lalu arahkan semuanya ke tujuan terakhir.`
+    },
+    {
+      petunjuk: 'Perhatikan petunjuk apa yang kamu pakai tanpa sadar: nomor, foto, isi percakapan, atau siapa yang mengenalkan.',
+      jawab: `**Contoh:** "Pak Tono AC" dan "Tono Service". Nomornya berbeda.
+
+| Petunjuk | Seberapa kuat | Bisa dipakai program? |
+|---|---|---|
+| nomor sama setelah dibakukan | sangat kuat | ya |
+| foto profil sama | kuat | sulit, dan menyangkut privasi |
+| nama mirip dan pekerjaan sama | sedang | sebagian |
+| isi percakapan menyambung | kuat | tidak pantas dibaca program |
+| kamu ingat ia pernah ganti nomor | sangat kuat | tidak ada di data |
+
+**Yang biasanya ditemukan:** kamu yakin karena **beberapa** petunjuk lemah sekaligus, bukan karena satu yang kuat. Itulah cara Fellegi-Sunter bekerja.
+
+**Dan sering kali petunjuk terkuatnya tidak ada di data.** Karena itu sistem yang baik tidak memaksakan jawaban. Pasangan yang meragukan ditaruh di daftar "periksa", lalu ditanyakan ke orangnya saat ia datang: "Nomor yang lama masih dipakai, Pak?"`
+    }
   ]
 });
 
@@ -580,6 +682,91 @@ Tidak semua biji tumbuh, tidak semua bibit selamat, tidak semua tanaman berbuah.
     'Hitung peluang bahwa hasilnya di bawah 150 pada bagian 2.',
     'Rancang tahap corong untuk pendaftaran anggota himpunan, dengan bukti di setiap tahap.',
     'Tambahkan ciri kelima yang sebenarnya acak. Apakah skornya memburuk?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung peluang dari kontak sampai menang untuk kedua keadaan, lalu 5 dibagi peluang itu.',
+      jawab: `- Sekarang: 0,5 × 0,6 × 0,55 × 0,7 = 0,1155 → 5 / 0,1155 = 43,3 → **44 kontak**
+- Baru: 0,5 × 0,6 × **0,65** × 0,7 = 0,1365 → 5 / 0,1365 = 36,6 → **37 kontak**
+- Yang dihemat: **7 kontak**`,
+      bahasa: 'python',
+      kode: `import math
+K = [.5, .6, .55, .7]; butuh = lambda K: math.ceil(5 / math.prod(K)); print("sekarang", butuh(K), "kontak")
+for i, n in enumerate(("kontak", "cocok", "penawaran", "negosiasi")): T = K[:]; T[i] += .1; print(f"{n:<10} {K[i]:.0%} -> {T[i]:.0%}: {butuh(T)} kontak (peluang menang naik {math.prod(T) / math.prod(K) - 1:.0%})")`,
+      keluaran: `sekarang 44 kontak
+kontak     50% -> 60%: 37 kontak (peluang menang naik 20%)
+cocok      60% -> 70%: 38 kontak (peluang menang naik 17%)
+penawaran  55% -> 65%: 37 kontak (peluang menang naik 18%)
+negosiasi  70% -> 80%: 38 kontak (peluang menang naik 14%)`,
+      catatan: `**Naik 10 poin di tahap mana pun tidak sama nilainya.** Yang paling berpengaruh adalah tahap yang konversinya paling **rendah**, karena 10 poin dari 50% adalah kenaikan seperlima, sedangkan dari 70% hanya sepertujuh.
+
+**Tetapi biayanya juga berbeda.** Naik 10 poin di negosiasi mungkin cukup dengan satu contoh kontrak yang lebih jelas.`
+    },
+    {
+      petunjuk: 'Calon besar bernilai 200. Kalau ia menang, hasilnya pasti di atas 150. Jadi hanya satu kejadian yang perlu dihitung.',
+      bahasa: 'python',
+      kode: `P = {"negosiasi": .7}; P["penawaran"] = .55 * P["negosiasi"]; P["cocok"] = .6 * P["penawaran"]; P["kontak"] = .5 * P["cocok"]
+pipa = [("kontak", 10)] * 12 + [("cocok", 15)] * 6 + [("penawaran", 20)] * 4 + [("negosiasi", 30)] * 2 + [("negosiasi", 200)]
+def sebaran(pipa):                                                    # peluang tepat untuk setiap jumlah
+    D = {0: 1.0}
+    for t, v in pipa:
+        B = {}
+        for s, p in D.items(): B[s] = B.get(s, 0) + p * (1 - P[t]); B[s + v] = B.get(s + v, 0) + p * P[t]
+        D = B
+    return D
+D, K = sebaran(pipa), sebaran(pipa[:-1]); print(f"peluang di bawah 150: {sum(p for s, p in D.items() if s < 150):.1%}"); print(f"   = peluang calon besar gagal (30%) x peluang yang kecil-kecil di bawah 150 ({sum(p for s, p in K.items() if s < 150):.1%})")
+print(f"peluang tepat di sekitar ramalan 247 (225 sampai 270): {sum(p for s, p in D.items() if 225 <= s <= 270):.0%}"); print("bentuknya:", ", ".join(f"{a}-{a + 49}: {sum(p for s, p in D.items() if a <= s < a + 50):.0%}" for a in range(0, 450, 50)))`,
+      keluaran: `peluang di bawah 150: 26.5%
+   = peluang calon besar gagal (30%) x peluang yang kecil-kecil di bawah 150 (88.4%)
+peluang tepat di sekitar ramalan 247 (225 sampai 270): 10%
+bentuknya: 0-49: 1%, 50-99: 10%, 100-149: 15%, 150-199: 3%, 200-249: 3%, 250-299: 24%, 300-349: 35%, 350-399: 8%, 400-449: 0%`,
+      catatan: `**Sekitar seperempat.** Hampir seluruhnya berasal dari satu calon besar yang gagal.
+
+**Lihat bentuknya: ada dua bukit** dengan lembah di antaranya. Ramalan 247 jatuh di tempat yang jarang terjadi. Kalau kamu melaporkan "sekitar 247", kemungkinan besar kamu meleset jauh, ke atas atau ke bawah.
+
+**Laporkan sebagai dua cerita:** "sekitar 105 kalau calon besar batal, sekitar 305 kalau jadi". Pemilik usaha bisa menyiapkan rencana untuk keduanya.`
+    },
+    {
+      petunjuk: 'Setiap tahap harus punya bukti yang bisa dilihat orang lain, bukan perasaan panitia.',
+      jawab: `| Tahap | Bukti (kalau tidak ada, belum masuk tahap ini) | Yang dikerjakan panitia |
+|---|---|---|
+| tahu | mengisi buku tamu di stan atau mengeklik tautan | kirim satu pesan berisi jadwal |
+| tertarik | datang ke sesi perkenalan (tercatat hadir) | kenalkan ke satu anggota aktif |
+| mendaftar | formulir lengkap | beri kepastian jadwal wawancara dalam 2 hari |
+| wawancara | hadir di wawancara | kabari hasilnya pada tanggal yang dijanjikan |
+| menjadi anggota | hadir di **pertemuan pertama** | beri tugas kecil bersama orang lain |
+
+**Kenapa "menjadi anggota" bukan "diterima"?** Karena banyak yang diterima lalu tidak pernah datang. Kalau berhenti menghitung di "diterima", kebocoran terbesar tidak terlihat.
+
+**Angka yang dicatat setiap tahun:** berapa yang masuk ke setiap tahap, dan berapa hari ia tinggal di sana.
+
+**Contoh membacanya:** dari 200 yang tahu, 120 tertarik, 60 mendaftar, 55 wawancara, 20 datang di pertemuan pertama. Yang harus dibenahi adalah sambutan setelah diterima, bukan posternya.
+
+**Bedanya dengan penjualan:** tujuan himpunan bukan memenangkan sebanyak mungkin orang. Orang yang mundur karena tahu ini bukan tempatnya adalah hasil yang baik juga.`
+    },
+    {
+      petunjuk: 'Coba dengan banyak catatan lama, lalu dengan sedikit. Ciri acak hanya berbahaya kalau rasionya meleset jauh dari 1.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(7); BOBOT = [1.2, 1.5, .1, 1.8]
+def calon(): x = [int(r.random() < q) for q in (.4, .2, .6, .3, .5)]; return x, int(r.random() < 1 / (1 + math.exp(3 - sum(a * b for a, b in zip(x, BOBOT)))))
+def rasio(L, i): A, C = [y for x, y in L if x[i]], [y for x, y in L if not x[i]]; return ((sum(A) + .5) / (len(A) + 1)) / ((sum(C) + .5) / (len(C) + 1))
+baru = [calon() for _ in range(6000)]; m = sum(y for _, y in baru)
+def dapat(L, n): W = [math.log(rasio(L, i)) for i in range(n)]; U = sorted(baru, key=lambda t: -sum(w for w, a in zip(W, t[0]) if a)); return sum(y for _, y in U[:1200]) / m
+print("catatan lama   rasio ciri acak (terkecil-terbesar)   menang di 20% teratas: 4 ciri, 5 ciri")
+for n in (40, 200, 3000): H = [[calon() for _ in range(n)] for _ in range(12)]; R = [rasio(L, 4) for L in H]; print(f"{n:>12}   {min(R):>14.2f} - {max(R):<18.2f}   {sum(dapat(L, 4) for L in H) / 12:>28.1%}, {sum(dapat(L, 5) for L in H) / 12:.1%}")`,
+      keluaran: `catatan lama   rasio ciri acak (terkecil-terbesar)   menang di 20% teratas: 4 ciri, 5 ciri
+          40             0.50 - 1.52                                        39.6%, 39.0%
+         200             0.66 - 1.59                                        48.7%, 47.8%
+        3000             0.80 - 1.13                                        50.8%, 50.9%`,
+      catatan: `**Dengan catatan yang banyak, hampir tidak ada bedanya.** Rasionya mendekati 1, jadi bobotnya mendekati nol dan ciri itu tidak ikut berbicara.
+
+**Dengan catatan sedikit, skornya memburuk, tetapi tipis:** kurang dari satu persen. Rasionya memang bisa meleset sampai 0,5 atau 1,5, tetapi empat ciri lain masih lebih kuat.
+
+**Yang jauh lebih merugikan adalah catatannya yang sedikit.** Dari 3.000 catatan ke 40, hasilnya turun dari 51% menjadi 40%, dengan atau tanpa ciri acak. Kalau yang kamu tambahkan sepuluh ciri acak, bukan satu, barulah pengaruhnya terasa.
+
+**Kebiasaan yang aman:** sebelum memakai sebuah ciri, tanyakan dua hal. Apakah masuk akal? Dan apakah rasionya tetap sama kalau catatan lama dibelah dua?`
+    }
   ]
 });
 
@@ -842,6 +1029,114 @@ Kamu mengumpulkan lampu yang sudah putus dan menghitung rata-ratanya: 400 jam. T
     'Tambahkan biaya melayani Rp15.000 per bulan. Berapa CLV yang baru?',
     'Buat dua kelompok pelanggan dari dua saluran iklan. Apakah kurvanya berbeda?',
     'Untuk toko tanpa langganan, bagaimana kamu menentukan bahwa seseorang sudah "pergi"?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hanya bulan yang ada kepergiannya yang mengubah kurva. Yang masih aktif tetap dihitung berisiko sampai bulan terakhirnya.',
+      jawab: `| Bulan | Berisiko | Pergi | Dikali | S(t) |
+|---|---|---|---|---|
+| 1 | 5 | 1 | 4/5 | **0,80** |
+| 2 | 4 | 0 (satu keluar dari pengamatan) | 1 | 0,80 |
+| 3 | 3 | 2 | 1/3 | **0,27** |
+| 5 | 1 | 0 | 1 | 0,27 |`,
+      bahasa: 'python',
+      kode: `O = [(1, 1), (2, 0), (3, 1), (3, 1), (5, 0)]; s = 1                       # (bulan, sudah pergi?)
+for t in range(1, 6): risiko, pergi = sum(a >= t for a, _ in O), sum(a == t and d for a, d in O); s *= 1 - pergi / risiko; print(f"bulan {t}: berisiko {risiko}, pergi {pergi}, S = {s:.3f}")
+print("yang aktif dibuang         :", round(sum(a > 3 for a, d in O if d) / 3, 3)); print("yang aktif dianggap pergi  :", round(sum(a > 3 for a, _ in O) / 5, 3))`,
+      keluaran: `bulan 1: berisiko 5, pergi 1, S = 0.800
+bulan 2: berisiko 4, pergi 0, S = 0.800
+bulan 3: berisiko 3, pergi 2, S = 0.267
+bulan 4: berisiko 1, pergi 0, S = 0.267
+bulan 5: berisiko 1, pergi 0, S = 0.267
+yang aktif dibuang         : 0.0
+yang aktif dianggap pergi  : 0.2`,
+      catatan: `**Dua cara yang salah memberi 0 dan 0,20.** Membuang yang masih aktif berarti membuang justru orang-orang yang paling setia.
+
+**Orang kedua berhenti dihitung setelah bulan 2,** bukan karena ia pergi, tetapi karena kita tidak tahu lagi nasibnya. Ia tetap menyumbang keterangan: "sampai bulan 2, ia belum pergi".
+
+**Dengan lima orang, kurvanya sangat kasar.** Satu kepergian mengubahnya puluhan persen.`
+    },
+    {
+      petunjuk: 'Laba bersihnya menjadi 50 − 15 = 35 ribu per bulan. Apakah kurva bertahannya ikut berubah?',
+      jawab: '**Kurvanya tetap, jadi CLV-nya hanya dikalikan 35/50:** Rp383 ribu × 0,7 = **Rp268 ribu**.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(5); O = []
+def lama():
+    p, t = r.betavariate(.7, 2.1), 1
+    while r.random() > p and t < 400: t += 1
+    return t
+for _ in range(2000): m = r.randrange(24); t = lama(); O.append((min(t, 24 - m), t <= 24 - m))
+K, s = [1], 1
+for t in range(1, 25): n = sum(a >= t for a, _ in O); s *= 1 - sum(a == t and d for a, d in O) / n if n else 1; K.append(s)
+clv = lambda laba, layan=0, awal=0: sum((laba - layan) * s / 1.01 ** t for t, s in enumerate(K[:24])) - awal
+print(f"laba 50, tanpa biaya melayani    : Rp{clv(50):.0f} ribu"); print(f"laba 50, biaya melayani 15       : Rp{clv(50, 15):.0f} ribu"); print(f"laba 12, biaya melayani 15       : Rp{clv(12, 15):.0f} ribu"); print(f"biaya akuisisi paling tinggi (sepertiga CLV): dari Rp{clv(50) / 3:.0f} ribu menjadi Rp{clv(50, 15) / 3:.0f} ribu")`,
+      keluaran: `laba 50, tanpa biaya melayani    : Rp383 ribu
+laba 50, biaya melayani 15       : Rp268 ribu
+laba 12, biaya melayani 15       : Rp-23 ribu
+biaya akuisisi paling tinggi (sepertiga CLV): dari Rp128 ribu menjadi Rp89 ribu`,
+      catatan: `**Baris ketiga yang perlu diperhatikan.** Pelanggan yang labanya di bawah biaya melayaninya bernilai **negatif**, dan semakin setia ia, semakin besar ruginya.
+
+**Jangan langsung menolak mereka.** Cari dulu kenapa biayanya tinggi: mungkin mereka sering bertanya karena aplikasinya membingungkan. Memperbaiki itu menguntungkan semua orang.
+
+**Batas biaya akuisisi ikut turun.** Kalau iklannya masih memakai angka lama, setiap pelanggan baru dibeli terlalu mahal.`
+    },
+    {
+      petunjuk: 'Hitung dua kurva Kaplan-Meier, lalu uji apakah bedanya bisa muncul dari kebetulan dengan mengacak label salurannya.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(5)
+def orang(a, b):
+    masuk, p, t = r.randrange(12), r.betavariate(a, b), 1
+    while r.random() > p and t < 400: t += 1
+    return min(t, 12 - masuk), t <= 12 - masuk
+A, B = [orang(.7, 3) for _ in range(300)], [orang(.7, 1.3) for _ in range(300)]
+def km(O):
+    s, K = 1, [1]
+    for t in range(1, 11): n = sum(a >= t for a, _ in O); s *= 1 - sum(a == t and d for a, d in O) / n if n else 1; K.append(s)
+    return K
+beda = lambda P, Q: sum(a - b for a, b in zip(km(P), km(Q))) / 11; a, b = km(A), km(B)
+print("bulan        " + "".join(f"{t:>6}" for t in (1, 3, 6, 10))); [print(f"{n:<12} " + "".join(f"{K[t]:>6.0%}" for t in (1, 3, 6, 10))) for n, K in (("dari teman", a), ("iklan video", b))]
+semua, asli, lebih = A + B, beda(A, B), 0
+for _ in range(299): r.shuffle(semua); lebih += abs(beda(semua[:300], semua[300:])) >= asli
+print(f"beda rata-rata {asli:.0%}, p = {(1 + lebih) / 300:.3f}")`,
+      keluaran: `bulan             1     3     6    10
+dari teman      79%   60%   44%   29%
+iklan video     62%   43%   28%   24%
+beda rata-rata 13%, p = 0.003`,
+      catatan: `**Ya, dan bedanya sudah terlihat sejak bulan pertama.** Mengacak labelnya hampir tidak pernah menghasilkan beda sebesar itu.
+
+**Akibatnya untuk anggaran iklan:** membandingkan "biaya per pelanggan baru" saja menipu. Saluran yang murah bisa membawa orang yang langsung pergi. Bandingkan biaya dengan **CLV per saluran**.
+
+**Hati-hati menyimpulkan sebabnya.** Orang yang datang dari teman memang berbeda sejak awal. Menaikkan anggaran untuk hadiah ajak-teman belum tentu menghasilkan orang yang sama setianya.`
+    },
+    {
+      petunjuk: 'Tanpa langganan, tidak ada tombol "berhenti". Bandingkan jeda sekarang dengan kebiasaan orang itu sendiri.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2); H = []
+for _ in range(3000):
+    biasa = r.choice([7, 14, 30, 60]); pergi = r.random() < .3; t, K = 0.0, []
+    while t < 365: t += r.expovariate(1 / biasa) * .5 + biasa * .5; K.append(t)
+    K = [k for k in K if k < (r.uniform(150, 330) if pergi else 365)]
+    if len(K) >= 3: H.append((365 - K[-1], sum(b - a for a, b in zip(K, K[1:])) / (len(K) - 1), pergi))
+print("aturan                      disebut pergi, padahal masih | sudah pergi, tetapi terlewat")
+for nama, f in (("30 hari untuk semua", lambda j, b: j > 30), ("60 hari untuk semua", lambda j, b: j > 60), ("120 hari untuk semua", lambda j, b: j > 120), ("2 x jeda biasanya", lambda j, b: j > 2 * b), ("3 x jeda biasanya", lambda j, b: j > 3 * b)):
+    s = [f(j, b) for j, b, p in H if not p]; t = [not f(j, b) for j, b, p in H if p]; print(f"{nama:<27} {sum(s) / len(s):>28.0%} | {sum(t) / len(t):>28.0%}")`,
+      keluaran: `aturan                      disebut pergi, padahal masih | sudah pergi, tetapi terlewat
+30 hari untuk semua                                  18% |                           0%
+60 hari untuk semua                                   6% |                          11%
+120 hari untuk semua                                  1% |                          68%
+2 x jeda biasanya                                     3% |                          12%
+3 x jeda biasanya                                     0% |                          27%`,
+      catatan: `**Satu batas untuk semua orang selalu keliru bagi sebagian orang.** Yang biasanya datang dua bulan sekali langsung disebut hilang, sedangkan yang biasanya datang tiap minggu baru ketahuan setelah berbulan-bulan.
+
+**Pakai kebiasaannya sendiri:** kalau jedanya sudah dua kali lipat dari biasanya, ada yang berubah. Dibanding batas 60 hari, yang keliru disebut pergi tinggal separuhnya (3% lawan 6%), dengan yang terlewat hampir sama banyak.
+
+**Untuk pelanggan yang baru datang sekali,** belum ada kebiasaan. Pakai jeda kedatangan kedua dari pelanggan lain sebagai pegangan sementara.
+
+**Dan tanyakan apa gunanya.** Kalau tindakannya hanya mengirim satu pesan ramah, salah menyebut "pergi" tidak merugikan siapa pun.`
+    }
   ]
 });
 
@@ -1097,6 +1392,80 @@ Ada perenang hebat di tengah laut: jauh, tetapi aman. Ada perahu yang sudah teng
     'Ubah porsi "jangan diganggu" menjadi 25%. Apa yang terjadi pada hasil "semua orang"?',
     'Kenapa membandingkan anggota dengan bukan anggota tidak sama dengan uji acak?',
     'Rancang uji untuk pesan pengingat di aplikasimu. Siapa yang menjadi kontrol?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kupon dibayar untuk setiap penerima, sedangkan labanya hanya datang dari yang berhasil ditahan.',
+      jawab: 'Efek minimum × 150.000 = 20.000, jadi efek minimum = 20 / 150 = **13,3%**.',
+      bahasa: 'python',
+      kode: `laba, kupon = 150, 20; print(f"efek minimum {kupon / laba:.1%}")
+for efek in (.28, .22, .13, .05, -.02): print(f"efek {efek:+.0%}: laba per 100 penerima Rp{100 * (efek * laba - kupon):+,.0f} ribu", "-> kirim" if efek * laba > kupon else "-> jangan")`,
+      keluaran: `efek minimum 13.3%
+efek +28%: laba per 100 penerima Rp+2,200 ribu -> kirim
+efek +22%: laba per 100 penerima Rp+1,300 ribu -> kirim
+efek +13%: laba per 100 penerima Rp-50 ribu -> jangan
+efek +5%: laba per 100 penerima Rp-1,250 ribu -> jangan
+efek -2%: laba per 100 penerima Rp-2,300 ribu -> jangan`,
+      catatan: `**Artinya: dari 100 orang yang diberi kupon, sedikitnya 14 harus bertahan karena kupon itu.** Bukan 14 yang bertahan, tetapi 14 yang **tanpa kupon** akan pergi.
+
+**Dua cara menurunkan ambangnya:** perkecil kuponnya, atau berikan hanya kepada kelompok yang efeknya tinggi.
+
+**Kalau kupon hanya dihitung biayanya saat dipakai,** rumusnya sedikit berubah. Orang yang tidak memakai kupon tidak menghabiskan apa-apa, jadi ambangnya lebih rendah.`
+    },
+    {
+      petunjuk: 'Hitung rata-rata efeknya: porsi × (pergi tanpa kupon − pergi dengan kupon), dijumlahkan untuk keempat jenis.',
+      bahasa: 'python',
+      kode: `def hitung(porsi, n=40000):
+    EFEK = [.05 - .05, .50 - .20, .85 - .83, .20 - .40]; e = sum(p * d for p, d in zip(porsi, EFEK)); print(f"porsi {porsi}: efek rata-rata {e:+.1%}, tertahan {n * e:,.0f} orang, laba Rp{(n * e * 150 - n * 20) / 1000:,.0f} juta")
+hitung((.45, .20, .25, .10)); hitung((.30, .20, .25, .25)); hitung((.20, .20, .25, .35))`,
+      keluaran: `porsi (0.45, 0.2, 0.25, 0.1): efek rata-rata +4.5%, tertahan 1,800 orang, laba Rp-530 juta
+porsi (0.3, 0.2, 0.25, 0.25): efek rata-rata +1.5%, tertahan 600 orang, laba Rp-710 juta
+porsi (0.2, 0.2, 0.25, 0.35): efek rata-rata -0.5%, tertahan -200 orang, laba Rp-830 juta`,
+      catatan: `**Hasil "semua orang" memburuk lebih jauh.** Yang tertahan turun menjadi sepertiganya, padahal biayanya tetap: semua orang tetap menerima kupon.
+
+**Kalau porsinya terus bertambah,** efek rata-ratanya menjadi negatif: kuponnya **mengusir** lebih banyak orang daripada yang ditahannya.
+
+**Siapa mereka?** Biasanya orang yang lupa bahwa ia masih berlangganan. Pesan "kami ingin kamu tetap di sini" mengingatkannya untuk berhenti.
+
+**Yang memilih menurut efek hampir tidak terpengaruh,** karena kelompok itu memang tidak pernah dipilih.`
+    },
+    {
+      petunjuk: 'Siapa yang mendaftar menjadi anggota? Apakah mereka sudah berbeda **sebelum** mendaftar?',
+      jawab: '**Karena anggota memilih dirinya sendiri.** Orang yang memang sering datang lebih mau mendaftar. Bedanya sudah ada sebelum programnya berjalan.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(4); O = []
+for _ in range(20000): rajin = r.random(); O.append((rajin, r.random() < rajin))                    # makin rajin, makin mau mendaftar
+datang = lambda rajin, anggota: sum(r.random() < .1 + .5 * rajin for _ in range(12))                 # programnya sama sekali tidak berpengaruh
+rata = lambda L: sum(L) / len(L); A, B = [datang(x, 1) for x, a in O if a], [datang(x, 0) for x, a in O if not a]; print(f"membandingkan anggota dengan bukan anggota: {rata(A):.1f} lawan {rata(B):.1f} kunjungan -> 'programnya menaikkan {rata(A) / rata(B) - 1:.0%}'")
+K = [(x, r.random() < .5) for x, _ in O]; A, B = [datang(x, 1) for x, a in K if a], [datang(x, 0) for x, a in K if not a]; print(f"keanggotaan diundi                        : {rata(A):.1f} lawan {rata(B):.1f} kunjungan -> beda {abs(rata(A) / rata(B) - 1):.1%}")`,
+      keluaran: `membandingkan anggota dengan bukan anggota: 5.2 lawan 3.2 kunjungan -> 'programnya menaikkan 62%'
+keanggotaan diundi                        : 4.2 lawan 4.2 kunjungan -> beda 0.5%`,
+      catatan: `**Di sini programnya sengaja dibuat tidak berpengaruh sama sekali,** tetapi perbandingan pertama tetap "membuktikan" keberhasilannya.
+
+**Undian membuat kedua kelompok serupa** dalam segala hal, termasuk hal yang tidak pernah kamu ukur.
+
+**Kalau tidak bisa mengundi,** bandingkan orang yang sama sebelum dan sesudah mendaftar, dengan perubahan yang dialami bukan anggota pada waktu yang sama. Itu lebih baik, walaupun tetap tidak sekuat undian.`
+    },
+    {
+      petunjuk: 'Undi per orang, tentukan ukurannya sebelum mulai, dan biarkan sebagian orang tidak menerima apa-apa.',
+      jawab: `**Contoh:** pengingat "cucianmu sudah siap diambil" yang dikirim sehari setelah selesai.
+
+| Yang ditentukan sebelum mulai | Isinya |
+|---|---|
+| Pertanyaan | apakah pengingat mempercepat pengambilan? |
+| Yang diundi | pelanggan, bukan pesanan. Orang yang sama selalu di kelompok yang sama |
+| **Kontrol** | setengah pelanggan, yang tetap menerima pemberitahuan "sudah siap" seperti biasa, tetapi **tanpa** pengingat tambahan |
+| Ukuran utama | persen pesanan yang diambil dalam 2 hari |
+| Penjaga | berapa yang mematikan pemberitahuan |
+| Lama | 4 minggu, tanpa mengintip lalu berhenti lebih awal |
+
+**Kontrolnya bukan "tidak diberi tahu apa-apa".** Yang diuji adalah **tambahan** pengingatnya, jadi semua hal lain harus sama.
+
+**Apakah adil bagi kelompok kontrol?** Ya, karena kita memang belum tahu apakah pengingat itu menolong atau mengganggu. Kalau sudah tahu, tidak perlu diuji.
+
+**Setelah selesai:** lihat juga siapa yang paling terpengaruh. Mungkin hanya pelanggan baru yang membutuhkannya.`
+    }
   ]
 });
 
@@ -1362,6 +1731,107 @@ Koki yang baik tidak memasak menurut urutan kertas. Ia melihat mana yang harus k
     'Hitung NPS dan rentangnya untuk 50 jawaban: 25 promotor, 10 pengkritik.',
     'Bagaimana cara memperkirakan kepuasan sebenarnya kalau tahu siapa saja yang tidak menjawab?',
     'Pilih dua ukuran yang saling mengimbangi supaya petugas tidak bisa mengakalinya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung dulu kesibukannya: tiga petugas terpakai lebih dari 90%. Berapa kalau empat?',
+      bahasa: 'python',
+      kode: `import heapq, random
+r = random.Random(9); JENIS = {"darurat": (15, 60), "biasa": (12, 480), "tanya": (5, 1440)}; L, t = [], 0
+for _ in range(20000): t += r.expovariate(3 / 10.9); u = r.random(); j = "darurat" if u < .1 else "biasa" if u < .7 else "tanya"; L.append((t, j, r.expovariate(1 / JENIS[j][0])))
+def layani(petugas, kunci):
+    bebas, antre, i, H = [0.0] * petugas, [], 0, []
+    while i < len(L) or antre:
+        s = heapq.heappop(bebas)
+        if not antre and i < len(L): s = max(s, L[i][0])
+        while i < len(L) and L[i][0] <= s: heapq.heappush(antre, (kunci(L[i]), i)); i += 1
+        k = heapq.heappop(antre)[1]; heapq.heappush(bebas, s + L[k][2]); H.append((L[k][1], s + L[k][2] - L[k][0]))
+    return H
+sibuk = sum(l for *_, l in L) / t; print(f"terpakai: 3 petugas {sibuk / 3:.0%}, 4 petugas {sibuk / 4:.0%}")
+for nama, k in (("datang duluan", lambda t: t[0]), ("darurat dulu", lambda t: (t[1] != "darurat", t[0])), ("batas waktu terdekat", lambda t: t[0] + JENIS[t[1]][1])):
+    h = []
+    for p in (3, 4): H = layani(p, k); D = [w for j, w in H if j == "darurat"]; h.append((sum(w for _, w in H) / len(H), sum(w <= 60 for w in D) / len(D)))
+    print(f"{nama:<21} rata-rata {h[0][0]:>3.0f} -> {h[1][0]:>2.0f} menit | darurat tepat janji {h[0][1]:.0%} -> {h[1][1]:.0%}")`,
+      keluaran: `terpakai: 3 petugas 95%, 4 petugas 72%
+datang duluan         rata-rata  79 -> 14 menit | darurat tepat janji 46% -> 97%
+darurat dulu          rata-rata  82 -> 14 menit | darurat tepat janji 98% -> 98%
+batas waktu terdekat  rata-rata 131 -> 15 menit | darurat tepat janji 98% -> 98%`,
+      catatan: `**"Datang duluan" yang paling terbantu.** Tiket daruratnya tidak lagi terjebak di belakang antrean panjang, karena antreannya hampir hilang.
+
+**Dua aturan lain sudah menepati janji daruratnya sejak awal,** jadi hampir tidak ada yang tersisa untuk diperbaiki di sana. Yang membaik adalah tiket lainnya.
+
+**Dua pelajarannya:**
+
+- Saat petugasnya longgar, urutan hampir tidak penting. Saat petugasnya penuh, urutan menentukan segalanya
+- Mengubah urutan itu gratis. Petugas keempat tidak. Coba yang gratis lebih dulu`
+    },
+    {
+      petunjuk: 'NPS = persen promotor − persen pengkritik. Untuk rentangnya, anggap setiap jawaban bernilai +1, 0, atau −1.',
+      jawab: `- Promotor 25/50 = 50%, pengkritik 10/50 = 20%
+- **NPS = 30**
+- Ragam satu jawaban: 0,5 + 0,2 − 0,3² = 0,61
+- Simpangan baku rata-ratanya: √(0,61 / 50) = 0,110 → 11 poin
+- Rentang 95%: 30 ± 1,96 × 11 = **30 ± 22**, yaitu 8 sampai 52`,
+      bahasa: 'python',
+      kode: `import math, random
+def nps(p, d, n): a, b = p / n, d / n; return 100 * (a - b), 196 * math.sqrt((a + b - (a - b) ** 2) / n)
+for n, p, d in ((50, 25, 10), (200, 100, 40), (2000, 1000, 400)): v, s = nps(p, d, n); print(f"{n:>4} jawaban: {v:.0f} +- {s:.0f}")
+r = random.Random(1); J = [1] * 25 + [0] * 15 + [-1] * 10; H = sorted(100 * sum(r.choices(J, k=50)) / 50 for _ in range(5000)); print("diperiksa dengan pengambilan ulang:", H[125], "sampai", H[4875])`,
+      keluaran: `  50 jawaban: 30 +- 22
+ 200 jawaban: 30 +- 11
+2000 jawaban: 30 +- 3
+diperiksa dengan pengambilan ulang: 8.0 sampai 52.0`,
+      catatan: `**Jadi "NPS kami naik dari 25 menjadi 30 bulan ini" belum berarti apa-apa** kalau yang menjawab hanya 50 orang.
+
+**Untuk memperkecil rentangnya separuh, butuh empat kali lebih banyak jawaban.**
+
+**Yang sering lebih berguna dari angkanya:** alasan yang ditulis oleh sepuluh pengkritik itu. Sepuluh orang bisa ditelepon dalam satu hari.`
+    },
+    {
+      petunjuk: 'Kelompokkan semua pelanggan (yang menjawab **dan** yang tidak) menurut hal yang diketahui dari keduanya, misalnya lama menunggu.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(3); O = []
+for _ in range(20000): lama = r.random() < .3; puas = r.random() < (.45 if lama else .95); jawab = r.random() < (.25 if lama else .05); O.append((lama, puas, jawab))
+rata = lambda L: sum(L) / len(L); print(f"sebenarnya {rata([p for _, p, _ in O]):.0%} | dari yang menjawab {rata([p for _, p, j in O if j]):.0%}")
+K = {l: ([p for a, p, j in O if a == l and j], sum(a == l for a, *_ in O) / 20000) for l in (True, False)}
+for l, (P, porsi) in K.items(): print(f"   {'lama menunggu' if l else 'cepat dilayani'}: {porsi:.0%} dari pelanggan, tetapi {len(P) / sum(j for *_, j in O):.0%} dari jawaban; yang puas {rata(P):.0%}")
+print(f"ditimbang menurut porsi pelanggan: {sum(rata(P) * w for P, w in K.values()):.0%}")
+D = [(p, j) for _, p, j in O]; diam = [p for p, j in D if not j]; s = r.sample(diam, 100); print(f"menelepon 100 orang yang diam: {rata(s):.0%} puas -> gabungan {(sum(p for p, j in D if j) + rata(s) * len(diam)) / 20000:.0%}")`,
+      keluaran: `sebenarnya 81% | dari yang menjawab 61%
+   lama menunggu: 29% dari pelanggan, tetapi 69% dari jawaban; yang puas 46%
+   cepat dilayani: 71% dari pelanggan, tetapi 31% dari jawaban; yang puas 95%
+ditimbang menurut porsi pelanggan: 81%
+menelepon 100 orang yang diam: 86% puas -> gabungan 83%`,
+      catatan: `**Dua cara, dan keduanya berhasil di sini.**
+
+**1. Menimbang.** Yang lama menunggu jauh lebih rajin mengisi survei. Kembalikan porsinya ke porsi pelanggan yang sebenarnya.
+
+**2. Menelepon sebagian yang diam.** Lebih mahal, tetapi tidak butuh anggapan apa pun. Dengan 100 telepon, hasilnya masih bisa meleset sekitar 7%, jadi 83% di sini wajar.
+
+**Batas cara pertama:** ia hanya memperbaiki perbedaan yang **kamu catat**. Kalau di antara orang yang sama-sama cepat dilayani pun yang kecewa lebih rajin menjawab, hasilnya tetap miring.`
+    },
+    {
+      petunjuk: 'Tanyakan: "Kalau aku hanya mengejar angka ini, kecurangan apa yang paling mudah?" Lalu pilih ukuran kedua yang memburuk karenanya.',
+      jawab: `**Pasangannya: lama penyelesaian, dan persen tiket yang dibuka lagi dalam 7 hari.**
+
+| Akal-akalan | Lama selesai | Dibuka lagi |
+|---|---|---|
+| menutup tiket tanpa menyelesaikan | membaik | **memburuk** |
+| menahan tiket sampai benar-benar yakin | **memburuk** | membaik |
+| menyelesaikannya sungguh-sungguh | membaik | membaik |
+
+Hanya baris terakhir yang membuat keduanya baik.
+
+**Pasangan lain yang setimpal:**
+
+- Banyak tiket per petugas ↔ kepuasan pelanggan yang diundi untuk ditanya
+- Cepat menjawab pertama kali ↔ berapa kali pelanggan harus bertanya ulang
+
+**Yang masih bisa diakali:** petugas memilih tiket yang mudah. Karena itu tiketnya dibagikan sistem, bukan dipilih sendiri.
+
+**Dan jangan jadikan angkanya satu-satunya dasar bonus.** Baca lima percakapan setiap minggu. Angka memberi tahu di mana harus melihat, bukan apa yang terjadi.`
+    }
   ]
 });
 
@@ -1649,6 +2119,92 @@ Kalau ia benar-benar mentraktir sesekali, kamu senang berteman dengannya. Kalau 
     'Tulis pemeriksa yang membandingkan kolom saldo dengan jumlah mutasi untuk semua pelanggan.',
     'Tentukan apakah poin yang hampir hangus sebaiknya dipakai lebih dulu. Bagaimana mencatatnya?',
     'Baca satu pesan promosi yang kamu terima minggu ini. Apakah cara berhentinya jelas?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Poinnya dibulatkan ke bawah. Seberapa besar uang yang terbuang dari setiap nota sekarang?',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2)
+def terima(rata, per, nilai): B = [r.uniform(.5, 1.5) * rata for _ in range(20000)]; return sum(b // per for b in B) * nilai / sum(B)
+print("belanja rata-rata   1 poin per Rp10.000 (Rp100)   1 poin per Rp1.000 (Rp10)")
+for rata in (5000, 15000, 35000, 120000): print(f"Rp{rata:>9,}{terima(rata, 10000, 100):>24.2%}{terima(rata, 1000, 10):>28.2%}")`,
+      keluaran: `belanja rata-rata   1 poin per Rp10.000 (Rp100)   1 poin per Rp1.000 (Rp10)
+Rp    5,000                   0.00%                       0.90%
+Rp   15,000                   0.67%                       0.97%
+Rp   35,000                   0.86%                       0.99%
+Rp  120,000                   0.96%                       1.00%`,
+      catatan: `**Pembeli kecil sekarang menerima sekitar 0,97%,** hampir sama dengan pembeli besar. Sebelumnya hanya 0,67%.
+
+**Janjinya sama, "1% kembali", tetapi yang diterima berbeda.** Pembulatan ke bawah selalu merugikan pembeli kecil, dan merekalah yang paling jarang menyadarinya.
+
+**Ada satu perubahan lagi yang patut dihitung:** biaya programmu naik. Dan "15 poin" terasa lebih banyak daripada "1 poin", walaupun nilainya hampir sama.
+
+**Jalan lain tanpa mengubah aturan:** simpan sisa pembulatannya, lalu tambahkan ke nota berikutnya.`
+    },
+    {
+      petunjuk: 'Satu kueri: jumlahkan mutasi per pelanggan, bandingkan dengan kolom saldo, dan tampilkan hanya yang berbeda.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.executescript("""CREATE TABLE pelanggan(id INTEGER PRIMARY KEY, saldo INT); CREATE TABLE mutasi(pelanggan INT, kunci TEXT UNIQUE, poin INT);
+INSERT INTO pelanggan VALUES(1,30),(2,15),(3,0),(4,20); INSERT INTO mutasi VALUES(1,'n1',12),(1,'n2',18),(2,'n3',25),(2,'t1',-5),(9,'n4',7),(4,'n5',20);""")
+q = """SELECT id, saldo, hitung, saldo - hitung AS selisih FROM (SELECT p.id, p.saldo, COALESCE(SUM(m.poin), 0) AS hitung FROM pelanggan p LEFT JOIN mutasi m ON m.pelanggan = p.id GROUP BY p.id) WHERE saldo <> hitung"""
+print("tidak cocok (id, saldo, menurut mutasi, selisih):", db.execute(q).fetchall()); print("mutasi tanpa pelanggan:", db.execute("SELECT pelanggan, kunci, poin FROM mutasi WHERE pelanggan NOT IN (SELECT id FROM pelanggan)").fetchall())
+db.execute("CREATE TRIGGER ikut AFTER INSERT ON mutasi BEGIN UPDATE pelanggan SET saldo = saldo + NEW.poin WHERE id = NEW.pelanggan; END"); db.execute("INSERT INTO mutasi VALUES(1,'n6',5)"); print("setelah ada pemicu, pelanggan 1:", db.execute("SELECT saldo FROM pelanggan WHERE id=1").fetchone()[0], "| masih tidak cocok:", [b[0] for b in db.execute(q)])`,
+      keluaran: `tidak cocok (id, saldo, menurut mutasi, selisih): [(2, 15, 20, -5)]
+mutasi tanpa pelanggan: [(9, 'n4', 7)]
+setelah ada pemicu, pelanggan 1: 35 | masih tidak cocok: [2]`,
+      catatan: `**\`LEFT JOIN\` dan \`COALESCE\` itu perlu.** Tanpanya, pelanggan yang tidak punya mutasi sama sekali tidak pernah diperiksa, padahal bisa jadi saldonya tidak nol.
+
+**Kalau tidak cocok, mana yang dipercaya?** Mutasinya. Tetapi jangan langsung menimpa saldonya. Cari dulu penyebabnya, karena bagian program yang mengubah saldo tanpa mencatat masih ada di sana.
+
+**Jalankan setiap malam,** dan kirim hasilnya hanya kalau tidak kosong.`
+    },
+    {
+      petunjuk: 'Ya, yang paling dekat hangus dipakai dulu. Artinya setiap perolehan poin harus dicatat sebagai kantong sendiri dengan tanggal hangusnya.',
+      bahasa: 'python',
+      kode: `class Poin:
+    def __init__(s): s.kantong, s.pakai = [], []                      # kantong: [hangus di bulan, sisa]
+    def dapat(s, bulan, n): s.kantong.append([bulan + 12, n])
+    def saldo(s, bulan): return sum(n for h, n in s.kantong if h > bulan)
+    def tukar(s, bulan, n, dekat_dulu=True):
+        if n > s.saldo(bulan): return False
+        for k in sorted((k for k in s.kantong if k[0] > bulan and k[1]), key=lambda k: k[0] if dekat_dulu else -k[0]):
+            a = min(n, k[1]); k[1] -= a; n -= a; s.pakai.append((bulan, k[0], a))
+            if not n: return True
+    def hangus(s, bulan): return sum(n for h, n in s.kantong if h <= bulan)
+for cara in (True, False):
+    p = Poin(); p.dapat(1, 40); p.dapat(6, 30); p.dapat(11, 50); p.tukar(12, 60, cara); print("yang dekat hangus dulu" if cara else "yang terbaru dulu     ", f"| sisa di bulan 12: {p.saldo(12)}, di bulan 13: {p.saldo(13)}, hangus {p.hangus(13)} | diambil dari kantong {[(f'hangus bulan {h}', a) for _, h, a in p.pakai]}")`,
+      keluaran: `yang dekat hangus dulu | sisa di bulan 12: 60, di bulan 13: 60, hangus 0 | diambil dari kantong [('hangus bulan 13', 40), ('hangus bulan 18', 20)]
+yang terbaru dulu      | sisa di bulan 12: 60, di bulan 13: 20, hangus 40 | diambil dari kantong [('hangus bulan 23', 50), ('hangus bulan 18', 10)]`,
+      catatan: `**Untuk pelanggan, bedanya 40 poin.** Kalau yang terbaru dipakai dulu, poin lamanya diam-diam hangus sebulan kemudian, dan ia merasa ditipu.
+
+**Catat dari kantong mana setiap penukaran diambil.** Kalau pesanannya dibatalkan, poinnya harus kembali ke kantong **asalnya**, dengan tanggal hangus yang lama.
+
+**Yang dikembalikan ke kantong yang sudah hangus** perlu keputusan. Yang ramah: beri tenggang 30 hari.
+
+**Tampilkan tanggalnya di aplikasi:** "40 poin hangus 31 Januari". Itu pengingat yang menolong, bukan iklan.`
+    },
+    {
+      petunjuk: 'Cari empat hal: siapa pengirimnya, kenapa kamu menerimanya, bagaimana berhenti, dan apakah berhentinya sungguhan.',
+      jawab: `**Lembar pemeriksaan:**
+
+| Pertanyaan | Jelas | Tidak jelas |
+|---|---|---|
+| Siapa pengirimnya? | nama toko disebut | hanya nomor tak dikenal |
+| Kenapa aku menerimanya? | "karena kamu mendaftar di…" | tidak disebut |
+| Bagaimana berhenti? | "balas STOP" atau satu tautan | harus menelepon, atau tidak ada |
+| Berapa langkah berhentinya? | satu | masuk akun, cari menu, isi alasan |
+| Apakah tenggatnya jujur? | tanggal yang nyata | "HARI INI SAJA", setiap minggu |
+
+**Contoh temuan:** pesan dari sebuah toko daring berisi diskon dan tautan, tanpa cara berhenti. Di aplikasinya, pengaturannya ada di menu keempat, dan pilihannya "nonaktifkan semua" termasuk kabar pengiriman.
+
+**Itulah jebakan yang paling sering:** kabar yang dibutuhkan dan iklan disatukan, sehingga orang terpaksa menerima keduanya.
+
+**Terapkan ke programmu sendiri:** cara berhentinya harus **semudah** cara mendaftarnya. Dan setelah berhenti, kirim tepat satu pesan: "Baik, kamu tidak akan menerima promo lagi. Kabar pesanan tetap kami kirim."
+
+**Jangan menekan tautan "berhenti" di pesan dari pengirim yang tidak kamu kenal.** Itu bisa menjadi tanda bahwa nomormu aktif.`
+    }
   ]
 });
 
@@ -1910,5 +2466,97 @@ Teman yang hanya menghubungi saat ingin menjual sesuatu juga "punya data" tentan
     'Buat aturan untuk kelompok "sering datang tetapi belanjanya kecil".',
     'Tulis alur omnichannel untuk keluhan yang dimulai di Instagram dan selesai di toko.',
     'Rancang percobaan kecil untuk mengetahui apakah pesan "kami rindu" benar-benar berguna.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Support dari keduanya, confidence dari yang membeli barang pertama, lift dibandingkan dengan peluang biasa.',
+      jawab: `- **Support** = 40 / 500 = **8%**
+- **Confidence** roti → selai = 40 / 100 = **40%**
+- **Confidence** selai → roti = 40 / 50 = **80%**
+- **Lift** = 40% / (50/500) = 40% / 10% = **4**`,
+      bahasa: 'python',
+      kode: 'n, roti, selai, dua = 500, 100, 50, 40; print("support", dua / n, "| roti -> selai", dua / roti, "| selai -> roti", dua / selai, "| lift", round(dua * n / (roti * selai), 2)); print("kalau tidak ada kaitan, bersama-sama hanya", roti * selai / n, "kali")',
+      keluaran: `support 0.08 | roti -> selai 0.4 | selai -> roti 0.8 | lift 4.0
+kalau tidak ada kaitan, bersama-sama hanya 10.0 kali`,
+      catatan: `**Lift-nya sama dari kedua arah, confidence-nya tidak.** Pembeli selai hampir pasti membeli roti, tetapi pembeli roti belum tentu membeli selai.
+
+**Jadi tawarkan selai kepada pembeli roti,** bukan sebaliknya. Menawarkan roti ke pembeli selai hampir tidak menambah apa-apa: 80% sudah membelinya.
+
+**Lift 4 berarti** pembeli roti empat kali lebih mungkin membeli selai dibanding pelanggan sembarang.`
+    },
+    {
+      petunjuk: 'Kelompok ini F tinggi, M rendah. Di mana aturannya harus ditaruh supaya tidak ditelan oleh aturan "setia"?',
+      bahasa: 'python',
+      kode: `P = {"A": (3, 24, 1900), "B": (5, 2, 90), "C": (75, 20, 1600), "E": (12, 9, 700), "J": (2, 30, 240), "K": (6, 22, 260), "L": (100, 21, 200), "I": (20, 12, 800), "G": (2, 1, 350)}
+def tingkat(i, balik=False): u = sorted(P, key=lambda p: P[p][i], reverse=balik); return {p: 1 + 3 * k // len(u) for k, p in enumerate(u)}
+R, F, M = tingkat(0, True), tingkat(1), tingkat(2)
+def kelompok(p):
+    if F[p] == 3 and M[p] == 1: return "sering datang, belanja kecil", "tawarkan pelengkap atau paket, bukan potongan harga" if R[p] >= 2 else "tanyakan kabarnya, jangan ditawari dulu"
+    if F[p] == 3: return "setia", "ucapan terima kasih"
+    if R[p] == 3 and F[p] == 1: return "baru", "sambut"
+    return "biasa", "-"
+for p in P: print(p, f"R{R[p]} F{F[p]} M{M[p]} rata-rata Rp{P[p][2] / P[p][1]:.0f} ribu per kunjungan ->", ": ".join(kelompok(p)))`,
+      keluaran: `A R3 F3 M3 rata-rata Rp79 ribu per kunjungan -> setia: ucapan terima kasih
+B R2 F1 M1 rata-rata Rp45 ribu per kunjungan -> biasa: -
+C R1 F2 M3 rata-rata Rp80 ribu per kunjungan -> biasa: -
+E R2 F1 M2 rata-rata Rp78 ribu per kunjungan -> biasa: -
+J R3 F3 M1 rata-rata Rp8 ribu per kunjungan -> sering datang, belanja kecil: tawarkan pelengkap atau paket, bukan potongan harga
+K R2 F3 M2 rata-rata Rp12 ribu per kunjungan -> setia: ucapan terima kasih
+L R1 F2 M1 rata-rata Rp10 ribu per kunjungan -> biasa: -
+I R1 F2 M3 rata-rata Rp67 ribu per kunjungan -> biasa: -
+G R3 F1 M2 rata-rata Rp350 ribu per kunjungan -> baru: sambut`,
+      catatan: `**Aturan yang lebih khusus harus diperiksa lebih dulu.** Kalau "F = 3 → setia" ada di atasnya, kelompok ini tidak pernah muncul.
+
+**K hampir terlewat:** ia 22 kali datang dan hanya Rp12 ribu per kunjungan, tetapi M-nya dihitung dari **total** belanja, sehingga masuk tingkat 2. Untuk kelompok ini, rata-rata per kunjungan adalah ukuran yang lebih tepat.
+
+**Kenapa bukan potongan harga?** Mereka sudah datang tanpa dibujuk. Yang belum terjadi adalah membeli lebih dari satu barang. Paket "kopi + roti" menaikkan belanjanya tanpa menurunkan harga kopinya.
+
+**Tanyakan juga: apakah memang harus dinaikkan?** Mahasiswa yang setiap hari membeli satu kopi mungkin memang hanya mampu itu. Ia meramaikan tempatmu dan mengajak temannya. Jangan membuatnya merasa kurang berharga.`
+    },
+    {
+      petunjuk: 'Tulis setiap langkah dengan dua kolom: apa yang dilakukan pelanggan, dan apa yang tercatat. Ia tidak boleh mengulang ceritanya.',
+      jawab: `| Langkah | Pelanggan | Yang tercatat | Siapa |
+|---|---|---|---|
+| 1 | berkomentar "sepatuku jebol, baru seminggu" | komentar disimpan, status "baru" | petugas media sosial |
+| 2 | menerima jawaban: maaf, dan ajakan pindah ke pesan pribadi | waktu jawaban pertama | petugas media sosial |
+| 3 | mengirim foto dan nomor pesanan | foto, nomor pesanan; **dihubungkan ke data pelanggan** | petugas media sosial |
+| 4 | memilih menukar di toko terdekat | keputusan "tukar", cabang, batas waktu; sepatunya **disisihkan** | layanan pelanggan |
+| 5 | datang, hanya menyebut nama atau nomor tiket | petugas toko membuka tiket yang sama | petugas toko |
+| 6 | menerima sepatu baru | stok berubah, tiket "selesai" | petugas toko |
+| 7 | dua hari kemudian ditanya "sudah nyaman?" | jawabannya; sebab kerusakan dikirim ke bagian mutu | sistem |
+
+**Ujian sebenarnya ada di langkah 5.** Kalau petugas toko berkata "boleh diceritakan masalahnya?", itu bukan omnichannel. Itu dua saluran yang kebetulan milik satu perusahaan.
+
+**Kenapa pindah ke pesan pribadi:** nomor pesanan dan alamat tidak boleh ditulis di kolom komentar. Tetapi jawaban pertamanya tetap di depan umum, supaya orang lain melihat keluhannya ditanggapi.
+
+**Setelah selesai,** tulis kembali di komentar awal: "Terima kasih, sepatunya sudah kami ganti." Jangan meminta komentarnya dihapus.`
+    },
+    {
+      petunjuk: 'Undi, tentukan ukurannya, dan hitung dulu butuh berapa orang supaya bedanya bisa terlihat.',
+      jawab: `**Rancangannya:**
+
+- **Siapa:** pelanggan yang jedanya dua kali lipat dari biasanya, dan sudah memberi izin menerima pesan
+- **Diundi:** separuh menerima "kami rindu", separuh tidak menerima apa pun
+- **Ukuran:** persen yang datang dalam 30 hari, bukan yang membuka pesannya
+- **Penjaga:** persen yang berhenti berlangganan pesan`,
+      bahasa: 'python',
+      kode: `import math, random
+def butuh(p, q): return math.ceil((1.96 + .84) ** 2 * (p * (1 - p) + q * (1 - q)) / (p - q) ** 2)
+for p, q in ((.05, .08), (.05, .10), (.20, .25)): print(f"dari {p:.0%} menjadi {q:.0%}: {butuh(p, q)} orang per kelompok")
+r = random.Random(1); ambil = lambda n, p: sum(r.random() < p for _ in range(n)) / n
+def ketahuan(n, p, q): return sum(b - a > 1.96 * math.sqrt((a * (1 - a) + b * (1 - b)) / n + 1e-12) for a, b in ((ambil(n, p), ambil(n, q)) for _ in range(400))) / 400
+for n in (100, 400, 1055): print(f"{n:>4} per kelompok: beda 5% lawan 8% ketahuan {ketahuan(n, .05, .08):.0%}")`,
+      keluaran: `dari 5% menjadi 8%: 1055 orang per kelompok
+dari 5% menjadi 10%: 432 orang per kelompok
+dari 20% menjadi 25%: 1090 orang per kelompok
+ 100 per kelompok: beda 5% lawan 8% ketahuan 15%
+ 400 per kelompok: beda 5% lawan 8% ketahuan 44%
+1055 per kelompok: beda 5% lawan 8% ketahuan 83%`,
+      catatan: `**Dengan 100 orang per kelompok, kemungkinan besar kamu menyimpulkan "tidak berguna" padahal berguna.** Hitung ini sebelum mulai, bukan sesudahnya.
+
+**Kalau pelangganmu hanya 200,** uji yang lebih besar bedanya, misalnya telepon langsung, atau kumpulkan selama setahun.
+
+**Kalau ternyata tidak berguna, itu temuan yang baik.** Kamu berhenti mengganggu orang, dan bisa mencari sebab mereka pergi.`
+    }
   ]
 });
