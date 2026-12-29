@@ -299,6 +299,108 @@ Untuk melanjutkan permainan, kamu hanya perlu tahu bidakmu ada di petak mana. Ba
     'Gabungkan "genap angka 1" ATAU "berakhiran 01". Apa yang berubah dari programnya?',
     'Gambarkan keadaan layar login: kosong, mengirim, berhasil, gagal. Transisi mana yang harus dilarang?',
     'Tulis DFA untuk mengenali komentar satu baris yang diawali dua garis miring.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Simpan sisa baginya saja. Membaca bit b mengubah sisa s menjadi (2s + b) mod 5.',
+      jawab: `**Lima keadaan,** satu untuk setiap sisa bagi: 0, 1, 2, 3, 4. Keadaan awal dan keadaan terimanya sama-sama 0.
+
+| Sisa | baca 0 | baca 1 |
+|---|---|---|
+| **0** | 0 | 1 |
+| 1 | 2 | 3 |
+| 2 | 4 | 0 |
+| 3 | 1 | 2 |
+| 4 | 3 | 4 |`,
+      bahasa: 'python',
+      kode: `def sisa(t, s=0):
+    for b in t: s = (2 * s + int(b)) % 5
+    return s
+print("salah pada 0..9999:", sum((sisa(bin(i)[2:]) == 0) != (i % 5 == 0) for i in range(10_000)))
+beda = {(p, q): next(z for z in ("", "0", "1", "01", "10", "11", "001", "010", "101") if (sisa(z, p) == 0) != (sisa(z, q) == 0)) for p in range(5) for q in range(p)}
+print("akhiran yang membedakan setiap dua keadaan:", beda)`,
+      keluaran: `salah pada 0..9999: 0
+akhiran yang membedakan setiap dua keadaan: {(1, 0): '', (2, 0): '', (2, 1): '1', (3, 0): '', (3, 1): '01', (3, 2): '1', (4, 0): '', (4, 1): '01', (4, 2): '1', (4, 3): '11'}`,
+      catatan: `**Baris kedua membuktikan 5 tidak bisa dikurangi:** untuk setiap dua keadaan, ada akhiran yang diterima dari yang satu dan ditolak dari yang lain. Jadi tidak ada yang boleh digabung.
+
+**Tidak selalu k keadaan untuk kelipatan k.** Kelipatan 4 cukup 3 keadaan, karena yang penting hanya dua bit terakhir.`
+    },
+    {
+      petunjuk: 'Keadaannya tetap pasangan. Yang berubah hanya pasangan mana yang diterima.',
+      jawab: `**Hanya satu kata yang berubah:** \`and\` menjadi \`or\` pada penentuan keadaan terima. Transisinya sama persis.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+G = {("G", "0"): "G", ("G", "1"): "J", ("J", "0"): "J", ("J", "1"): "G"}; A = {("-", "0"): "0", ("-", "1"): "-", ("0", "0"): "0", ("0", "1"): "01", ("01", "0"): "0", ("01", "1"): "-"}
+def terima(t, gabung):
+    p, q = "G", "-"
+    for c in t: p, q = G[p, c], A[q, c]
+    return gabung(p == "G", q == "01")
+kata = ["".join(t) for n in range(11) for t in product("01", repeat=n)]; dan, atau = lambda x, y: x and y, lambda x, y: x or y
+print("DAN benar :", all(terima(t, dan) == (t.count("1") % 2 == 0 and t.endswith("01")) for t in kata)); print("ATAU benar:", all(terima(t, atau) == (t.count("1") % 2 == 0 or t.endswith("01")) for t in kata))
+print("diterima:", sum(terima(t, dan) for t in kata), "lawan", sum(terima(t, atau) for t in kata), "dari", len(kata))`,
+      keluaran: `DAN benar : True
+ATAU benar: True
+diterima: 255 lawan 1280 dari 2047`,
+      catatan: `**Syarat apa pun yang bisa dihitung dari pasangannya boleh dipakai:** hanya salah satu (XOR), yang pertama tetapi bukan yang kedua, dan seterusnya.
+
+**Satu hal yang harus dijaga:** kedua DFA harus lengkap. Untuk DAN, macet boleh dianggap ditolak. Untuk ATAU, mesin yang satu bisa macet padahal yang lain masih bisa menerima.`
+    },
+    {
+      petunjuk: 'Tulis semua pasangan keadaan. Yang tidak ada di daftar berarti dilarang.',
+      jawab: `| Dari | Kejadian | Ke |
+|---|---|---|
+| kosong | tekan Masuk | mengirim |
+| mengirim | server menjawab ya | berhasil |
+| mengirim | server menjawab tidak, atau jaringan putus | gagal |
+| gagal | tekan Masuk lagi | mengirim |
+| gagal | isian diubah | kosong |`,
+      bahasa: 'python',
+      kode: `PINDAH = {("kosong", "tekan"): "mengirim", ("mengirim", "ya"): "berhasil", ("mengirim", "tidak"): "gagal", ("mengirim", "putus"): "gagal", ("gagal", "tekan"): "mengirim", ("gagal", "ubah"): "kosong"}
+def jalan(*kejadian):
+    q, jejak = "kosong", ["kosong"]
+    for k in kejadian: q = PINDAH.get((q, k), q); jejak.append(q)
+    return " -> ".join(jejak)
+print("ditekan dua kali cepat :", jalan("tekan", "tekan", "ya")); print("jawaban datang terlambat:", jalan("tekan", "ya", "putus")); print("gagal lalu dicoba lagi  :", jalan("tekan", "tidak", "tekan", "ya"))`,
+      keluaran: `ditekan dua kali cepat : kosong -> mengirim -> mengirim -> berhasil
+jawaban datang terlambat: kosong -> mengirim -> berhasil -> berhasil
+gagal lalu dicoba lagi  : kosong -> mengirim -> gagal -> mengirim -> berhasil`,
+      catatan: `**Yang harus dilarang:**
+
+- **mengirim → mengirim.** Menekan tombol dua kali tidak boleh mengirim dua permintaan. Matikan tombolnya selama mengirim
+- **berhasil → gagal.** Jawaban yang terlambat tidak boleh membatalkan yang sudah berhasil
+- **kosong → berhasil.** Tidak ada jalan masuk tanpa jawaban server
+
+**Dibanding tiga peubah ya-atau-tidak** (\`sedangKirim\`, \`berhasil\`, \`galat\`), satu peubah keadaan membuat gabungan aneh seperti "berhasil sekaligus galat" tidak bisa ditulis.`
+    },
+    {
+      petunjuk: 'Butuh keadaan untuk: belum ada garis miring, baru satu, sudah dua, dan sudah gagal.',
+      jawab: `| Keadaan | baca / | baca baris baru | baca huruf lain |
+|---|---|---|---|
+| awal | satu | mati | mati |
+| satu | **isi** | mati | mati |
+| **isi** (terima) | isi | mati | isi |
+| mati | mati | mati | mati |`,
+      bahasa: 'python',
+      kode: `def komentar(t):
+    q = "awal"
+    for c in t: q = {"awal": "satu" if c == "/" else "mati", "satu": "isi" if c == "/" else "mati", "isi": "mati" if c == "\\n" else "isi", "mati": "mati"}[q]
+    return q == "isi"
+import re, itertools
+for t in ("// halo", "//", "/ halo", "// dua\\nbaris", "x // y", "////"): print(f"{t!r:<17}", komentar(t))
+print("sama dengan regex //[^\\\\n]*:", all(komentar(t) == bool(re.fullmatch(r"//[^\\n]*", t)) for n in range(7) for t in map("".join, itertools.product("/a\\n", repeat=n))))`,
+      keluaran: `'// halo'         True
+'//'              True
+'/ halo'          False
+'// dua\\nbaris'   False
+'x // y'          False
+'////'            True
+sama dengan regex //[^\\n]*: True`,
+      catatan: `**Keadaan "mati" perlu ada** supaya setiap huruf punya tujuan. Sekali masuk, tidak ada jalan keluar.
+
+**Pemindai sungguhan bekerja sedikit berbeda:** ia tidak menolak saat bertemu baris baru, tetapi **berhenti di situ** dan menyerahkan komentarnya, lalu mulai dari awal lagi.
+
+**Jebakan:** \`"http://situs"\` di dalam teks berkutip bukan komentar. Karena itu DFA untuk teks berkutip harus digabung di pemindai yang sama.`
+    }
   ]
 });
 
@@ -625,6 +727,115 @@ Runut balik seperti satu orang yang berjalan ke satu arah, kembali, lalu mencoba
     'Tambahkan operator titik (huruf apa saja) pada program.',
     'Kenapa (a|a)*b juga rawan, padahal tidak ada pengulangan bersarang?',
     'Cari satu regex di kodemu sendiri. Tulis masukan terburuknya dan ukur.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'NFA-nya empat keadaan: berputar di awal untuk a dan b, lalu menebak kapan abb dimulai.',
+      jawab: `**NFA:** keadaan 0 berputar untuk a dan b. Lalu 0 –a→ 1 –b→ 2 –b→ 3, dan 3 menerima.
+
+**Menjadi DFA,** setiap keadaannya adalah himpunan:
+
+| Himpunan | baca a | baca b | Terima? |
+|---|---|---|---|
+| {0} | {0,1} | {0} | |
+| {0,1} | {0,1} | {0,2} | |
+| {0,2} | {0,1} | {0,3} | |
+| {0,3} | {0,1} | {0} | ya |`,
+      bahasa: 'python',
+      kode: `from itertools import product
+NFA = {(0, "a"): {0, 1}, (0, "b"): {0}, (1, "b"): {2}, (2, "b"): {3}}; D, antre = {}, [frozenset([0])]
+for S in antre:
+    for c in "ab":
+        T = frozenset().union(*(NFA.get((q, c), set()) for q in S)); D[S, c] = T
+        if T not in antre: antre.append(T)
+def cocok(t):
+    S = frozenset([0])
+    for c in t: S = D[S, c]
+    return 3 in S
+print(len(antre), "keadaan:", [sorted(s) for s in antre]); print("benar sampai panjang 9:", all(cocok(t) == t.endswith("abb") for n in range(10) for t in map("".join, product("ab", repeat=n))))`,
+      keluaran: `4 keadaan: [[0], [0, 1], [0, 2], [0, 3]]
+benar sampai panjang 9: True`,
+      catatan: `**Dari 2⁴ = 16 himpunan yang mungkin, hanya 4 yang pernah muncul.** Karena itu bangun dari keadaan awal, jangan menulis semuanya.
+
+**Program di halaman ini memberi 5,** bukan 4. NFA buatan Thompson punya keadaan tambahan, sehingga ada dua himpunan yang sebenarnya setara. Setelah dikecilkan, hasilnya juga 4.`
+    },
+    {
+      petunjuk: 'Titik tetap dianggap satu huruf di dalam NFA. Yang berubah hanya cara membandingkannya.',
+      jawab: `**Dua tempat yang memakai \`huruf[q][0] == c\`** (di \`cocok\` dan \`ke_dfa\`) diganti menjadi \`huruf[q][0] in (c, ".")\`.`,
+      bahasa: 'python',
+      kode: `import re
+from itertools import product
+def cocok(pola, teks):                                     # versi pendek: himpunan posisi di dalam pola, tanpa kurung
+    U = [(pola[i], pola[i + 1:i + 2] if pola[i + 1:i + 2] in ("*", "+", "?") and pola[i + 1:] else "") for i in range(len(pola)) if pola[i] not in "*+?"]
+    def tutup(S):
+        S = set(S)
+        for i in range(len(U)):
+            if i in S and U[i][1] in ("*", "?") and U[i][1]: S.add(i + 1)
+        return S
+    S = tutup({0})
+    for c in teks: S = tutup({j for i in S if i < len(U) and U[i][0] in (c, ".") for j in ((i, i + 1) if U[i][1] in ("*", "+") and U[i][1] else (i + 1,))})
+    return len(U) in S
+for p in ("a.b", ".*b", "a.?b+", "..", "a*.b"): print(f"{p:<6} beda dengan modul re:", sum(cocok(p, t) != bool(re.fullmatch(p, t)) for n in range(8) for t in map("".join, product("abc", repeat=n))))`,
+      keluaran: `a.b    beda dengan modul re: 0
+.*b    beda dengan modul re: 0
+a.?b+  beda dengan modul re: 0
+..     beda dengan modul re: 0
+a*.b   beda dengan modul re: 0`,
+      catatan: `**Untuk DFA, titik lebih mahal:** satu titik berarti panah untuk **setiap** huruf di abjadnya. Untuk teks Unicode itu lebih dari satu juta, jadi mesin sungguhan memakai rentang huruf.
+
+**Yang ikut diperlukan:** cara menulis titik yang sebenarnya, \`\\.\`. Tanpa itu, pola \`3.5\` juga cocok dengan \`3x5\`.
+
+**Di hampir semua mesin regex, titik tidak cocok dengan baris baru.** Itu sering mengejutkan.`
+    },
+    {
+      petunjuk: 'Untuk satu huruf a, berapa cara mesin runut balik mencocokkannya? Lalu untuk n huruf?',
+      jawab: '**Setiap a bisa dicocokkan dengan dua cara,** lewat pilihan kiri atau kanan. Untuk n huruf ada 2ⁿ jalan yang semuanya sama hasilnya. Kalau tidak ada b di akhir, mesin runut balik mencoba **semuanya** sebelum menyerah.',
+      bahasa: 'python',
+      kode: `def runut(teks, pilihan):
+    langkah = 0
+    def ulang(i):
+        nonlocal langkah
+        for _ in range(pilihan):                                       # setiap cabang yang cocok dengan 'a'
+            langkah += 1
+            if teks[i:i + 1] == "a" and ulang(i + 1): return True
+        return teks[i:i + 1] == "b"
+    return ulang(0), langkah
+for n in (5, 10, 15, 18): print(f"{n:>2} huruf a tanpa b: (a|a)*b {runut('a' * n, 2)[1]:>7,} langkah, a*b {runut('a' * n, 1)[1]:>3} langkah")`,
+      keluaran: ` 5 huruf a tanpa b: (a|a)*b     126 langkah, a*b   6 langkah
+10 huruf a tanpa b: (a|a)*b   4,094 langkah, a*b  11 langkah
+15 huruf a tanpa b: (a|a)*b 131,070 langkah, a*b  16 langkah
+18 huruf a tanpa b: (a|a)*b 1,048,574 langkah, a*b  19 langkah`,
+      catatan: `**Penyebab sebenarnya bukan pengulangan bersarang, melainkan keambiguan:** ada lebih dari satu cara mencocokkan teks yang sama. Pengulangan bersarang hanyalah bentuk yang paling terkenal.
+
+**Bentuk yang lebih tersamar:** \`(\\w|\\d)*x\`, karena angka juga termasuk \`\\w\`. Juga \`\\s*\\s*$\`.
+
+**Obatnya:** buat setiap cabang tidak saling tumpang tindih. Di sini, cukup tulis \`a*b\`.`
+    },
+    {
+      petunjuk: 'Cari pengulangan di dalam pengulangan, atau dua bagian bersebelahan yang bisa memakan huruf yang sama.',
+      jawab: `**Contoh yang sering ditemui:** memeriksa nama dengan \`^([A-Za-z]+\\s?)+$\`. Spasinya boleh tidak ada, jadi "aaaa" bisa dipotong menjadi kata-kata dengan banyak cara.
+
+**Masukan terburuk:** huruf yang banyak, lalu satu tanda di akhir yang membuatnya gagal.`,
+      bahasa: 'python',
+      kode: `import re, time
+RAWAN, AMAN = re.compile(r"^([A-Za-z]+\\s?)+$"), re.compile(r"^[A-Za-z]+(\\s[A-Za-z]+)*$")
+def waktu(p, t): h = []; [h.append(-time.perf_counter() + (p.match(t), time.perf_counter())[1]) for _ in range(3)]; return min(h)
+a, b = waktu(RAWAN, "a" * 17 + "!"), waktu(RAWAN, "a" * 21 + "!"); print("tambah 4 huruf, waktunya lebih dari 6 kali lipat:", b > 6 * a)
+c = waktu(AMAN, "a" * 20_000 + "!"); print("yang aman dengan 20.000 huruf masih lebih cepat dari yang rawan dengan 21:", c < b)
+print("keduanya sepakat:", all(bool(RAWAN.match(t)) == bool(AMAN.match(t)) for t in ("Budi", "Budi Santoso", "Budi  S", "Budi1", "", "a b c")))`,
+      keluaran: `tambah 4 huruf, waktunya lebih dari 6 kali lipat: True
+yang aman dengan 20.000 huruf masih lebih cepat dari yang rawan dengan 21: True
+keduanya sepakat: True`,
+      catatan: `**Setiap tambahan satu huruf menggandakan waktunya.** Dengan 40 huruf, server-mu berhenti melayani selama berjam-jam, hanya karena satu isian formulir.
+
+**Yang harus dilakukan di kode sendiri:**
+
+1. Batasi panjang isiannya **sebelum** regex dijalankan
+2. Tulis ulang polanya dengan pemisah yang wajib, seperti \`AMAN\`
+3. Ukur dengan masukan terburuk, bukan dengan masukan yang wajar
+
+**Kapan aman dibiarkan:** kalau masukannya tidak pernah datang dari pengguna.`
+    }
   ]
 });
 
@@ -898,6 +1109,84 @@ Untuk pertanyaan "apakah jumlah tamunya genap?", satu simpul cukup: ikat, lepas,
     'Hitung kelas untuk "panjangnya kelipatan 4" dan gambar DFA-nya.',
     'Apakah bahasa "string biner yang nilainya kelipatan 7" regular? Berapa kelasnya?',
     'Kenapa bahasa ww (string yang diulang dua kali) tidak regular?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pakai awalan a, aa, aaa, … Cari akhiran yang membedakan setiap dua di antaranya.',
+      jawab: `**Himpunan pembedanya:** semua awalan aⁱ, untuk i = 1, 2, 3, …
+
+Ambil dua yang berbeda, aⁱ dan aᵏ, dengan i < k. Tambahkan akhiran **bⁱ**:
+
+- aⁱbⁱ punya a dan b sama banyak, jadi **tidak** di dalam bahasanya
+- aᵏbⁱ punya a lebih banyak, jadi **ada** di dalam bahasanya
+
+Jadi setiap dua awalan bisa dibedakan. Awalannya tak terhingga, maka kelasnya tak terhingga, dan menurut Myhill-Nerode bahasanya **tidak regular**. ∎`,
+      bahasa: 'python',
+      kode: `L = lambda t: t.count("a") > t.count("b")
+for n in (3, 6, 12): print(f"awalan a^1 .. a^{n}: kelas berbeda", len({tuple(L("a" * i + "b" * j) for j in range(1, n + 1)) for i in range(1, n + 1)}))`,
+      keluaran: `awalan a^1 .. a^3: kelas berbeda 3
+awalan a^1 .. a^6: kelas berbeda 6
+awalan a^1 .. a^12: kelas berbeda 12`,
+      catatan: `**Artinya dalam kata sehari-hari:** mesinnya harus mengingat selisih yang bisa sebesar apa pun, sedangkan keadaannya terbatas.
+
+**Dengan batas, ia menjadi regular.** "Selisihnya paling banyak 10" cukup dengan sekitar dua puluh keadaan.`
+    },
+    {
+      petunjuk: 'Yang harus diingat hanya panjang mod 4.',
+      jawab: '**Empat kelas:** panjang yang bersisa 0, 1, 2, dan 3. DFA-nya cincin: 0 → 1 → 2 → 3 → 0, untuk huruf apa pun. Keadaan 0 adalah awal dan terima.',
+      bahasa: 'python',
+      kode: `from itertools import product
+S = ["".join(t) for n in range(5) for t in product("ab", repeat=n)]; L = lambda t: len(t) % 4 == 0
+kelas = {}
+for x in S: kelas.setdefault(tuple(L(x + z) for z in S), []).append(x or "kosong")
+print(len(kelas), "kelas:", [v[:4] for v in kelas.values()])
+for t in ("abab", "aba", ""): q = 0; j = [q := (q + 1) % 4 for _ in t]; print(repr(t), "jejak", [0] + j, "terima" if q == 0 else "tolak")`,
+      keluaran: `4 kelas: [['kosong', 'aaaa', 'aaab', 'aaba'], ['a', 'b'], ['aa', 'ab', 'ba', 'bb'], ['aaa', 'aab', 'aba', 'abb']]
+'abab' jejak [0, 1, 2, 3, 0] terima
+'aba' jejak [0, 1, 2, 3] tolak
+'' jejak [0] terima`,
+      catatan: `**String kosong diterima,** karena 0 adalah kelipatan 4. Ini sering terlupa.
+
+**Untuk "panjangnya bilangan prima",** kelasnya tak terhingga. Jarak antarbilangan prima tidak pernah menjadi pola yang berulang.`
+    },
+    {
+      petunjuk: 'Pakai cara yang sama dengan kelipatan 3: simpan sisa baginya.',
+      jawab: '**Regular, dengan 7 kelas.** Setiap kelas adalah satu sisa bagi: s menjadi (2s + b) mod 7.',
+      bahasa: 'python',
+      kode: `from itertools import product
+S = ["".join(t) for n in range(6) for t in product("01", repeat=n)]
+def kelas(k): return len({tuple(int("0" + x + z, 2) % k == 0 for z in S) for x in S})
+print("kelipatan k -> banyak kelas:", {k: kelas(k) for k in range(2, 13)})`,
+      keluaran: 'kelipatan k -> banyak kelas: {2: 2, 3: 3, 4: 3, 5: 5, 6: 4, 7: 7, 8: 4, 9: 9, 10: 6, 11: 11, 12: 5}',
+      catatan: `**Lihat angka genapnya.** Kelipatan 8 hanya butuh 4 kelas, karena cukup mengingat berapa nol di akhir. Kelipatan 7, 9, dan 11 butuh sebanyak angkanya.
+
+**Pola umumnya:** kalau k ganjil, kelasnya tepat k. Faktor 2 bisa dihemat, karena hanya bergantung pada bit-bit terakhir.
+
+**Semua bahasa "kelipatan k" regular,** untuk k berapa pun. Yang tidak regular adalah "bilangan prima" dan "bilangan kuadrat".`
+    },
+    {
+      petunjuk: 'Cari awalan yang membuat mesin harus mengingat seluruh paruh pertama.',
+      jawab: `**Awalan pembedanya:** aⁱb, untuk i = 1, 2, 3, … Akhirannya juga **aⁱb**.
+
+- aⁱb·aⁱb adalah ww dengan w = aⁱb, jadi **diterima**
+- aᵏb·aⁱb dengan k ≠ i **ditolak**: kedua paruhnya masing-masing harus berakhir di b, dan itu hanya mungkin kalau k = i
+
+Setiap dua awalan bisa dibedakan, jadi kelasnya tak terhingga. ∎`,
+      bahasa: 'python',
+      kode: `L = lambda t: len(t) % 2 == 0 and t[:len(t) // 2] == t[len(t) // 2:]
+for n in (4, 8, 16): print(f"awalan a^i b, i sampai {n}: kelas berbeda", len({tuple(L("a" * i + "b" + "a" * j + "b") for j in range(1, n + 1)) for i in range(1, n + 1)}))
+from itertools import product
+print("banyak kelas untuk semua awalan sampai panjang n:", [len({tuple(L(x + z) for z in S) for x in S}) for m in range(1, 6) for S in [["".join(t) for k in range(m + 1) for t in product("ab", repeat=k)]]])`,
+      keluaran: `awalan a^i b, i sampai 4: kelas berbeda 4
+awalan a^i b, i sampai 8: kelas berbeda 8
+awalan a^i b, i sampai 16: kelas berbeda 16
+banyak kelas untuk semua awalan sampai panjang n: [3, 7, 15, 31, 63]`,
+      catatan: `**Mesinnya harus mengingat seluruh w,** bukan hanya panjangnya. Itu lebih berat daripada aⁿbⁿ, yang cukup dengan satu penghitung.
+
+**Bahkan tumpukan tidak menolong.** Tumpukan mengeluarkan huruf dalam urutan terbalik, jadi ia bisa mengenali palindrom, tetapi tidak bisa mengenali ww. Bahasa ini juga bukan bebas konteks.
+
+**Regex dengan rujukan mundur,** \`(.*)\\1\`, bisa. Itulah bukti bahwa fitur itu keluar dari dunia regular.`
+    }
   ]
 });
 
@@ -1191,6 +1480,101 @@ Aturannya: sebuah boneka berisi boneka lain, atau kosong. Dengan satu kalimat it
     'Tambahkan operator pangkat yang mengelompok ke kanan pada tata bahasa bertingkat.',
     'Tulis tata bahasa yang menyelesaikan masalah else menggantung.',
     'Hitung pohon untuk "a and b or c" dengan aturan ambigu. Apakah nilainya bisa berbeda?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pisahkan daftar kosong dari yang berisi. Isinya bisa angka, atau daftar lagi.',
+      bahasa: 'teks',
+      kode: `D -> [ ]  |  [ I ]
+I -> U    |  U , I
+U -> angka  |  D`,
+      catatan: `**Rekursinya ada dua:** I memanggil dirinya untuk memperpanjang daftar, dan U memanggil D untuk masuk lebih dalam.
+
+**Penurunan [1,[2],[]]:** D → [ I ] → [ U , I ] → [ 1 , I ] → [ 1 , U , I ] → [ 1 , [ 2 ] , I ] → [ 1 , [ 2 ] , U ] → [ 1 , [ 2 ] , [ ] ].
+
+**Kesalahan yang sering terjadi:** menulis I → ε supaya aturan daftar kosong tidak perlu dipisah. Akibatnya \`[1,]\` ikut diterima, karena setelah koma boleh tidak ada apa-apa. Beberapa bahasa memang membolehkannya, tetapi JSON tidak.
+
+**Ini bukan regular.** Kurungnya bisa sedalam apa pun, jadi regex biasa tidak bisa memeriksa JSON.`
+    },
+    {
+      petunjuk: 'Untuk mengelompok ke kanan, nama aturannya harus muncul lagi di sebelah kanan operatornya.',
+      jawab: `**Tambahkan satu tingkat di antara kali dan faktor:**
+
+- jumlah → jumlah + kali | jumlah − kali | kali
+- kali → kali × pangkat | pangkat
+- **pangkat → faktor ^ pangkat | faktor**
+- faktor → angka | ( jumlah )`,
+      bahasa: 'python',
+      kode: `from functools import lru_cache
+G = {"J": [("J", "+", "K"), ("J", "-", "K"), ("K",)], "K": [("K", "*", "P"), ("P",)], "P": [("F", "^", "P"), ("F",)], "F": [("n",), ("(", "J", ")")]}
+def pohon(t):
+    @lru_cache(None)
+    def A(s, i, j): return [t[i]] if s not in G and j == i + 1 and (t[i] == s or s == "n" and t[i].isdigit()) else [] if s not in G else [h for a in G[s] for h in R(a, i, j)]
+    @lru_cache(None)
+    def R(a, i, j):
+        if len(a) == 1: return A(a[0], i, j)
+        if a[0] == "(": return A("J", i + 1, j - 1) if j - i > 2 and t[i] == "(" and t[j - 1] == ")" else []
+        return [f"({x}{a[1]}{y})" for m in range(i + 1, j - 1) if t[m] == a[1] for x in A(a[0], i, m) for y in A(a[2], m + 1, j)]
+    return A("J", 0, len(t))
+for s in ("2^3^2", "8-3-2", "2*3^2", "(2^3)^2"): h = pohon(tuple(s)); print(f"{s:<8} pohon: {len(h)}, {h[0]} = {eval(h[0].replace('^', '**'))}")`,
+      keluaran: `2^3^2    pohon: 1, (2^(3^2)) = 512
+8-3-2    pohon: 1, ((8-3)-2) = 3
+2*3^2    pohon: 1, (2*(3^2)) = 18
+(2^3)^2  pohon: 1, ((2^3)^2) = 64`,
+      catatan: `**Bandingkan dua aturannya:** pada \`jumlah → jumlah − kali\`, dirinya ada di **kiri**, jadi mengelompok ke kiri. Pada \`pangkat → faktor ^ pangkat\`, dirinya ada di **kanan**.
+
+**Makin dalam tingkatnya, makin kuat prioritasnya.** Pangkat ada di bawah kali, jadi 2 × 3² dihitung 2 × 9.`
+    },
+    {
+      petunjuk: 'Bedakan perintah yang semua if-nya sudah punya else, dan yang belum. Yang boleh berada di antara if dan else hanya jenis pertama.',
+      jawab: `- S → P | B
+- **P** (berpasangan) → if c P else P | s
+- **B** (belum berpasangan) → if c S | if c P else B`,
+      bahasa: 'python',
+      kode: `from functools import lru_cache
+AMBIGU = {"S": ["if c S else S", "if c S", "s"]}; JELAS = {"S": ["P", "B"], "P": ["if c P else P", "s"], "B": ["if c S", "if c P else B"]}
+def banyak(G, kalimat):
+    t = tuple(kalimat.split())
+    @lru_cache(None)
+    def A(s, i, j): return int(j == i + 1 and t[i] == s) if s not in G else sum(R(tuple(a.split()), i, j) for a in G[s])
+    @lru_cache(None)
+    def R(a, i, j): return A(a[0], i, j) if len(a) == 1 else sum(A(a[0], i, m) * R(a[1:], m, j) for m in range(i + 1, j - len(a) + 2) if A(a[0], i, m))
+    return A("S", 0, len(t))
+for k in ("if c s", "if c s else s", "if c if c s else s", "if c if c s else s else s", "if c if c if c s else s"): print(f"{k:<28} ambigu {banyak(AMBIGU, k)} pohon, diperbaiki {banyak(JELAS, k)}")`,
+      keluaran: `if c s                       ambigu 1 pohon, diperbaiki 1
+if c s else s                ambigu 1 pohon, diperbaiki 1
+if c if c s else s           ambigu 2 pohon, diperbaiki 1
+if c if c s else s else s    ambigu 1 pohon, diperbaiki 1
+if c if c if c s else s      ambigu 3 pohon, diperbaiki 1`,
+      catatan: `**Kenapa berhasil:** kalau di antara if dan else boleh ada if yang belum berpasangan, else itu bisa menjadi milik siapa saja. Dengan mewajibkan **P** di sana, else pasti menjadi milik if yang **terdekat**.
+
+**Kalimat yang diterima tetap sama,** hanya pohonnya yang menjadi satu.
+
+**Di praktik ada tiga jalan:** tata bahasa seperti ini, aturan tambahan "else milik if terdekat" di alatnya, atau mewajibkan kurung kurawal. Yang ketiga paling aman untuk manusia.`
+    },
+    {
+      petunjuk: 'Dua pohon: kelompokkan dari kiri, atau dari kanan. Cari nilai a, b, c yang membuat hasilnya berbeda.',
+      jawab: `**Dua pohon:** \`(a and b) or c\`, dan \`a and (b or c)\`.`,
+      bahasa: 'python',
+      kode: `from itertools import product
+for a, b, c in product((False, True), repeat=3):
+    x, y = (a and b) or c, a and (b or c); print(f"a={a!s:<5} b={b!s:<5} c={c!s:<5} (a and b) or c = {x!s:<5} a and (b or c) = {y!s:<5}", "<- BERBEDA" if x != y else "")
+print("yang dipakai Python:", all((a and b or c) == ((a and b) or c) for a, b, c in product((False, True), repeat=3)))`,
+      keluaran: `a=False b=False c=False (a and b) or c = False a and (b or c) = False 
+a=False b=False c=True  (a and b) or c = True  a and (b or c) = False <- BERBEDA
+a=False b=True  c=False (a and b) or c = False a and (b or c) = False 
+a=False b=True  c=True  (a and b) or c = True  a and (b or c) = False <- BERBEDA
+a=True  b=False c=False (a and b) or c = False a and (b or c) = False 
+a=True  b=False c=True  (a and b) or c = True  a and (b or c) = True  
+a=True  b=True  c=False (a and b) or c = True  a and (b or c) = True  
+a=True  b=True  c=True  (a and b) or c = True  a and (b or c) = True  
+yang dipakai Python: True`,
+      catatan: `**Berbeda di dua keadaan,** yaitu setiap kali a salah dan c benar.
+
+**Contoh yang berbahaya:** \`pemilik and aktif or admin\`. Dengan cara Python, admin selalu boleh. Dengan cara kedua, admin yang bukan pemilik ditolak. Keduanya masuk akal, jadi pembacanya bisa salah menebak.
+
+**Karena itu tulis kurungnya,** walaupun bahasanya punya aturan prioritas. Kurung itu untuk manusia.`
+    }
   ]
 });
 
@@ -1518,6 +1902,156 @@ Pelayan memecah ucapan pelanggan menjadi butir pesanan: itu pemindai. Kepala dap
     'Tambahkan pemanggilan fungsi seperti akar(9). Aturan mana yang berubah?',
     'Jalankan modul ast pada satu fungsi buatanmu dan gambar pohonnya.',
     'Tulis penjelajah pohon yang mencetak ekspresi dengan kurung sesedikit mungkin.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tiga tempat: daftar tanda di pemindai, aturan \`kali\`, dan mesin yang menjalankannya.`,
+      bahasa: 'python',
+      kode: `import re
+def pindai(t): return re.findall(r"\\d+|[-+*/%()]", t) + [""]
+class P:
+    def __init__(s, t): s.t, s.i = pindai(t), 0
+    def ambil(s, *o):
+        if s.t[s.i] in o and s.t[s.i]: s.i += 1; return s.t[s.i - 1]
+    def jumlah(s):
+        p = s.kali()
+        while o := s.ambil("+", "-"): q = s.kali(); p = p + q if o == "+" else p - q
+        return p
+    def kali(s):
+        p = s.atom()
+        while o := s.ambil("*", "/", "%"): q = s.atom(); p = {"*": lambda: p * q, "/": lambda: p / q, "%": lambda: p % q}[o]()
+        return p
+    def atom(s):
+        if s.ambil("-"): return -s.atom()
+        if s.ambil("("): p = s.jumlah(); s.ambil(")"); return p
+        s.i += 1; return int(s.t[s.i - 1])
+for t in ("17 % 5", "17 % 5 * 2", "2 * 17 % 5", "1 + 17 % 5", "-7 % 3"): print(f"{t:<11} = {P(t).jumlah()}  Python: {eval(t)}")`,
+      keluaran: `17 % 5      = 2  Python: 2
+17 % 5 * 2  = 4  Python: 4
+2 * 17 % 5  = 4  Python: 4
+1 + 17 % 5  = 3  Python: 3
+-7 % 3      = 2  Python: 2`,
+      catatan: `**Prioritas yang sama berarti dibaca dari kiri.** 2 * 17 % 5 adalah (2 × 17) % 5 = 4, bukan 2 × (17 % 5).
+
+**Baris terakhir berbeda antarbahasa.** Python memberi 2, sedangkan C, Java, dan JavaScript memberi −1. Kalau kamu membuat bahasa sendiri, tentukan dan tuliskan pilihannya.`
+    },
+    {
+      petunjuk: `Setelah membaca sebuah nama, lihat satu token berikutnya. Apa yang membedakan \`akar\` dengan \`akar(9)\`?`,
+      jawab: `**Yang berubah hanya aturan \`atom\`:**
+
+- atom → ANGKA | NAMA | **NAMA ( daftar )** | ( jumlah )
+- daftar → jumlah , daftar | jumlah`,
+      bahasa: 'python',
+      kode: `import math, re
+FUNGSI = {"akar": (1, math.sqrt), "maks": (2, max), "pi": (0, lambda: math.pi)}
+class P:
+    def __init__(s, t): s.t, s.i = re.findall(r"\\d+|\\w+|[-+*/(),]", t) + [""], 0
+    def ambil(s, *o):
+        if s.t[s.i] in o and s.t[s.i]: s.i += 1; return s.t[s.i - 1]
+    def jumlah(s):
+        p = s.kali()
+        while o := s.ambil("+", "-"): q = s.kali(); p = p + q if o == "+" else p - q
+        return p
+    def kali(s):
+        p = s.atom()
+        while o := s.ambil("*", "/"): q = s.atom(); p = p * q if o == "*" else p / q
+        return p
+    def atom(s):
+        if s.ambil("("): p = s.jumlah(); s.ambil(")"); return p
+        v = s.t[s.i]; s.i += 1
+        if v.isdigit(): return int(v)
+        if not s.ambil("("): raise NameError(f"peubah '{v}' belum ada")
+        A = []
+        if not s.ambil(")"):
+            A.append(s.jumlah())
+            while s.ambil(","): A.append(s.jumlah())
+            if not s.ambil(")"): raise SyntaxError("kurung tutup tidak ada")
+        if v not in FUNGSI: raise NameError(f"fungsi '{v}' tidak dikenal")
+        n, f = FUNGSI[v]
+        if len(A) != n: raise TypeError(f"{v} butuh {n} masukan, diberi {len(A)}")
+        return f(*A)
+for t in ("akar(9)", "2 * akar(9 + 7) + 1", "maks(3, akar(maks(4, 25)))", "akar(1, 2)", "akar 9", "tambah(1)"):
+    try: print(f"{t:<27} = {P(t).jumlah()}")
+    except (NameError, TypeError, SyntaxError) as e: print(f"{t:<27} -> {e}")`,
+      keluaran: `akar(9)                     = 3.0
+2 * akar(9 + 7) + 1         = 9.0
+maks(3, akar(maks(4, 25)))  = 5.0
+akar(1, 2)                  -> akar butuh 1 masukan, diberi 2
+akar 9                      -> peubah 'akar' belum ada
+tambah(1)                   -> fungsi 'tambah' tidak dikenal`,
+      catatan: `**Satu token ke depan sudah cukup** untuk membedakan peubah dan pemanggilan. Itu sebabnya bahasa ini tetap mudah diurai.
+
+**Masukannya adalah \`jumlah\`, bukan \`atom\`.** Karena itu akar(9 + 7) dan pemanggilan bersarang langsung bekerja.
+
+**Pemeriksaan banyak masukan bukan tugas tata bahasa.** Ia termasuk pemeriksaan makna, karena bergantung pada fungsi mana yang dipanggil.`
+    },
+    {
+      petunjuk: `\`ast.parse\` memberi pohonnya. Telusuri anak-anaknya sambil menambah jarak dari kiri.`,
+      bahasa: 'python',
+      kode: `import ast
+KODE = """
+def bayar(harga, anggota):
+    if anggota:
+        return harga * 9 / 10
+    return harga
+"""
+def gambar(n, dalam=0):
+    ket = {"Name": lambda: n.id, "Constant": lambda: repr(n.value), "FunctionDef": lambda: n.name, "arg": lambda: n.arg, "BinOp": lambda: type(n.op).__name__}.get(type(n).__name__, lambda: "")()
+    print("  " * dalam + type(n).__name__, ket); [gambar(a, dalam + 1) for a in ast.iter_child_nodes(n) if not isinstance(a, (ast.expr_context, ast.operator))]
+gambar(ast.parse(KODE).body[0])`,
+      keluaran: `FunctionDef bayar
+  arguments 
+    arg harga
+    arg anggota
+  If 
+    Name anggota
+    Return 
+      BinOp Div
+        BinOp Mult
+          Name harga
+          Constant 9
+        Constant 10
+  Return 
+    Name harga`,
+      catatan: `**Yang terlihat dari pohonnya:**
+
+- \`harga * 9 / 10\` menjadi Div di atas Mult, jadi memang dihitung dari kiri
+- Kurung, titik dua, dan jarak barisnya **hilang**. Semuanya sudah menjadi bentuk pohon
+- \`return harga\` yang kedua adalah saudara If, bukan anaknya
+
+**Kegunaannya:** membuat pemeriksa sendiri. Misalnya, menelusuri semua pemanggilan \`eval\`, atau mencari fungsi yang terlalu panjang, tanpa tertipu oleh komentar dan teks berkutip.`
+    },
+    {
+      petunjuk: 'Kurung hanya perlu kalau prioritas anaknya lebih rendah dari induknya. Hati-hati dengan anak kanan pengurangan.',
+      jawab: `**Aturannya:**
+
+- Anak **kiri** dikurung kalau prioritasnya **lebih rendah**
+- Anak **kanan** dikurung kalau prioritasnya lebih rendah **atau sama**`,
+      bahasa: 'python',
+      kode: `import random
+PR = {"+": 1, "-": 1, "*": 2, "/": 2}
+def tulis(p):
+    if not isinstance(p, tuple): return str(p)
+    o, a, b = p; k = lambda x, batas: f"({tulis(x)})" if isinstance(x, tuple) and PR[x[0]] < batas else tulis(x)
+    return f"{k(a, PR[o])} {o} {k(b, PR[o] + 1)}"
+def penuh(p): return f"({penuh(p[1])}{p[0]}{penuh(p[2])})" if isinstance(p, tuple) else str(p)
+for p in (("+", 1, ("*", 2, 3)), ("*", ("+", 1, 2), 3), ("-", 8, ("-", 3, 2)), ("-", ("-", 8, 3), 2), ("/", 8, ("*", 2, 2))): print(f"{penuh(p):<11} -> {tulis(p)}")
+r = random.Random(1); acak = lambda d: r.randint(1, 9) if d == 0 or r.random() < .2 else (r.choice("+-*/"), acak(d - 1), acak(d - 1))
+def nilai(t):
+    try: return round(eval(t), 6)
+    except ZeroDivisionError: return None
+P = [acak(4) for _ in range(3000)]; print("3000 pohon acak, nilainya tidak berubah:", all(nilai(penuh(p)) == nilai(tulis(p)) for p in P)); print("kurung yang hilang:", f"{1 - sum(tulis(p).count('(') for p in P) / sum(penuh(p).count('(') for p in P):.0%}")`,
+      keluaran: `(1+(2*3))   -> 1 + 2 * 3
+((1+2)*3)   -> (1 + 2) * 3
+(8-(3-2))   -> 8 - (3 - 2)
+((8-3)-2)   -> 8 - 3 - 2
+(8/(2*2))   -> 8 / (2 * 2)
+3000 pohon acak, nilainya tidak berubah: True
+kurung yang hilang: 56%`,
+      catatan: `**Baris ketiga dan keempat adalah jebakannya.** 8 − (3 − 2) = 7 butuh kurung, sedangkan (8 − 3) − 2 = 3 tidak.
+
+**Program ini kadang menulis kurung yang tidak perlu,** misalnya 1 + (2 + 3). Hasilnya sama saja kalau kurungnya dibuang, tetapi hanya untuk + dan ×. Untuk angka pecahan di komputer, bahkan itu tidak selalu sama persis, jadi membiarkannya lebih aman.`
+    }
   ]
 });
 
@@ -1813,6 +2347,116 @@ Kamu bertanya: "Apakah aku akan mengangkat tangan?" Kalau ia bilang ya, kamu dia
     'Tunjukkan bahwa "apakah program ini pernah mencetak kata halo?" tidak bisa diputuskan.',
     'Untuk mesin dengan memori terbatas, masalah henti sebenarnya bisa diputuskan. Bagaimana caranya, dan kenapa tidak praktis?',
     'Cari satu tempat di aplikasimu yang seharusnya punya batas waktu tetapi belum.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pergi ke ujung kanan dulu. Lalu dari belakang: 1 menjadi 0 dan lanjut ke kiri; 0 menjadi 1 dan selesai.',
+      jawab: `| Keadaan | baca 0 | baca 1 | baca kosong |
+|---|---|---|---|
+| A (ke kanan) | 0, kanan, A | 1, kanan, A | kosong, kiri, B |
+| B (menambah) | **1**, selesai | **0**, kiri, B | **1**, selesai |`,
+      bahasa: 'python',
+      kode: `P = {("A", "0"): ("0", 1, "A"), ("A", "1"): ("1", 1, "A"), ("A", "_"): ("_", -1, "B"), ("B", "0"): ("1", 0, "H"), ("B", "1"): ("0", -1, "B"), ("B", "_"): ("1", 0, "H")}
+def turing(pita):
+    T, i, q, n = dict(enumerate(pita)), 0, "A", 0
+    while q != "H": t, arah, q = P[q, T.get(i, "_")]; T[i] = t; i += arah; n += 1
+    return "".join(T[k] for k in sorted(T) if T[k] != "_"), n
+for p in ("1010", "1011", "111", "0"): h, n = turing(p); print(f"{p:>4} + 1 = {h:<4} ({n} langkah)")
+print("benar untuk 0..2000:", all(int(turing(bin(i)[2:])[0], 2) == i + 1 for i in range(2001)))`,
+      keluaran: `1010 + 1 = 1011 (6 langkah)
+1011 + 1 = 1100 (8 langkah)
+ 111 + 1 = 1000 (8 langkah)
+   0 + 1 = 1    (3 langkah)
+benar untuk 0..2000: True`,
+      catatan: `**Kotak "B baca kosong" yang paling sering terlupa.** Tanpa itu, 111 + 1 tidak bisa menjadi 1000, karena angkanya bertambah panjang.
+
+**Bandingkan dengan DFA:** mesin ini harus pergi ke kanan lalu **kembali**, dan harus **menulis**. DFA tidak bisa melakukan keduanya.`
+    },
+    {
+      petunjuk: 'Andaikan ada pemeriksa "mencetak halo". Pakai pemeriksa itu untuk menjawab masalah henti.',
+      jawab: `**Pembuktiannya dengan reduksi:**
+
+1. Andaikan ada program \`cetakHalo(P)\` yang selalu benar menjawab apakah P pernah mencetak "halo"
+2. Diberi program Q apa pun, buat program baru P: *jalankan Q dengan keluarannya dibungkam, lalu cetak "halo"*
+3. P mencetak halo **tepat ketika** Q berhenti
+4. Jadi \`cetakHalo(P)\` menjawab apakah Q berhenti
+5. Padahal masalah henti tidak bisa diputuskan. Maka \`cetakHalo\` tidak mungkin ada ∎`,
+      bahasa: 'python',
+      kode: `import contextlib, io
+def buat_P(Q):
+    def P():
+        with contextlib.redirect_stdout(io.StringIO()): Q()                # keluaran Q dibungkam
+        print("halo")
+    return P
+def cerewet(): print("halo halo halo")
+def kabur(): raise SystemExit
+for Q in (cerewet, kabur):
+    try: print(f"{Q.__name__}: ", end=""); buat_P(Q)()
+    except SystemExit: print("(keluar sebelum mencetak)")`,
+      keluaran: `cerewet: halo
+kabur: (keluar sebelum mencetak)`,
+      catatan: `**Kenapa keluaran Q harus dibungkam:** kalau tidak, Q sendiri bisa mencetak "halo" lalu berputar selamanya, dan kesetaraannya rusak.
+
+**Arah reduksinya penting.** Yang ditunjukkan: kalau masalah baru bisa diselesaikan, masalah henti juga bisa. Bukan sebaliknya.
+
+**Akibatnya sehari-hari:** tidak ada pemindai yang bisa memastikan "program ini tidak pernah menghapus berkasmu". Yang bisa: membatasi izinnya.`
+    },
+    {
+      petunjuk: 'Mesin dengan memori terbatas hanya punya sejumlah keadaan. Apa artinya kalau satu keadaan muncul dua kali?',
+      jawab: `**Caranya:** jalankan mesinnya sambil mencatat setiap keadaan (seluruh isi memori dan letaknya di program).
+
+- Kalau ia berhenti, jawabannya "berhenti"
+- Kalau sebuah keadaan **muncul lagi**, ia pasti berputar selamanya, karena langkah berikutnya selalu sama
+- Salah satunya **pasti** terjadi, sebab keadaannya terbatas`,
+      bahasa: 'python',
+      kode: `def henti(langkah, mulai):                                             # dua penunjuk: satu berjalan, satu melompat dua kali
+    a = b = mulai; n = 0
+    while True:
+        for _ in range(2):
+            b = langkah(b); n += 1
+            if b is None: return f"berhenti setelah {n} langkah"
+        a = langkah(a)
+        if a == b: return f"berputar selamanya, ketahuan setelah {n} langkah"
+def mesin(kali, tambah, bit, akhir): return lambda s: None if s == akhir else (s * kali + tambah) % 2 ** bit
+print("memori 16 bit:", henti(mesin(5, 3, 16, 7), 1)); print("memori 16 bit:", henti(mesin(5, 4, 16, 7), 2))
+for kb in (1, 1024): print(f"memori {kb} KB punya 2^{kb * 8192:,} keadaan, angka dengan {int(kb * 8192 * .30103):,} digit")`,
+      keluaran: `memori 16 bit: berhenti setelah 52927 langkah
+memori 16 bit: berputar selamanya, ketahuan setelah 32768 langkah
+memori 1 KB punya 2^8,192 keadaan, angka dengan 2,466 digit
+memori 1024 KB punya 2^8,388,608 keadaan, angka dengan 2,525,222 digit`,
+      catatan: `**Tidak perlu menyimpan semua keadaannya:** dua penunjuk dengan kecepatan berbeda cukup. Yang cepat pasti menyusul yang lambat di dalam putaran.
+
+**Kenapa tidak praktis:** memori 1 KB saja punya keadaan sebanyak bilangan 2.466 digit. Banyak atom di alam semesta kira-kira hanya bilangan 80 digit. Programnya bisa berjalan sangat lama sebelum mengulang.
+
+**Jadi komputer sungguhan secara teori bisa diputuskan,** tetapi teori itu tidak menolong. Yang dipakai adalah batas waktu.`
+    },
+    {
+      petunjuk: 'Cari kode yang menunggu sesuatu di luar kendalimu: server lain, basis data, berkas dari pengguna.',
+      jawab: `**Tempat yang paling sering terlewat: \`fetch\` di aplikasi web.** Tanpa batas waktu, kalau server tujuan menerima sambungan lalu diam, layar "memuat…" berputar selamanya.`,
+      bahasa: 'js',
+      kode: `const http = require('http');
+const diam = http.createServer(() => {});                       // menerima permintaan, tetapi tidak pernah menjawab
+diam.listen(0, '127.0.0.1', async () => {
+  const alamat = \`http://127.0.0.1:\${diam.address().port}/\`;
+  try {
+    await fetch(alamat, { signal: AbortSignal.timeout(300) });
+  } catch (e) {
+    console.log('galat:', e.name);
+    console.log('yang dilihat pengguna: Server lama menjawab. Coba lagi?');
+  }
+  diam.closeAllConnections(); diam.close();
+});`,
+      keluaran: `galat: TimeoutError
+yang dilihat pengguna: Server lama menjawab. Coba lagi?`,
+      catatan: `**Tempat lain yang patut diperiksa:**
+
+- Kueri basis data yang menerima saringan bebas dari pengguna
+- Regex yang memproses isian pengguna
+- Mengubah berkas unggahan (gambar atau PDF besar)
+- Perulangan "coba lagi sampai berhasil" tanpa batas percobaan
+
+**Setelah waktunya habis, tentukan artinya.** "Tidak menjawab dalam 5 detik" **bukan** berarti gagal: pembayarannya mungkin sudah diproses. Karena itu tanyakan lagi statusnya, jangan langsung mengirim ulang.`
+    }
   ]
 });
 
@@ -2103,6 +2747,107 @@ Untuk CNF, aku menguji semua kata sampai enam huruf, bukan hanya beberapa contoh
     'Ubah A → Ab | c menjadi tanpa rekursi kiri, lalu tulis tiga kata yang dihasilkannya.',
     'Gambar mesin Mealy yang mengeluarkan 1 setiap kali jumlah angka 1 genap.',
     'Tempatkan di hierarki: HTML yang tag-nya bersarang, dan kata sandi minimal 8 huruf.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hapus ε dulu: setiap aSa juga boleh menjadi aa. Lalu ganti huruf dengan nama, dan pecah yang tiga menjadi dua-dua.',
+      jawab: `1. **Hapus ε:** S → aSa | bSb | aa | bb, dan S₀ → ε | aSa | bSb | aa | bb
+2. **Beri nama hurufnya:** A → a, B → b
+3. **Pecah:** ASA menjadi A X dengan X → S A; BSB menjadi B Y dengan Y → S B
+
+| Aturan akhir | |
+|---|---|
+| S₀ | ε, AX, BY, AA, BB |
+| S | AX, BY, AA, BB |
+| X | SA |
+| Y | SB |
+| A | a |
+| B | b |`,
+      bahasa: 'python',
+      kode: `from itertools import product
+isi = [("A", "X"), ("B", "Y"), ("A", "A"), ("B", "B")]; G = {"S0": isi, "S": isi, "X": [("S", "A")], "Y": [("S", "B")], "A": ["a"], "B": ["b"]}
+def cyk(w):
+    if not w: return True
+    n = len(w); T = {(i, i + 1): {k for k, v in G.items() if c in v} for i, c in enumerate(w)}
+    for p in range(2, n + 1):
+        for i in range(n - p + 1): T[i, i + p] = {k for k, v in G.items() for q in v if isinstance(q, tuple) and any(q[0] in T[i, m] and q[1] in T[m, i + p] for m in range(i + 1, i + p))}
+    return "S0" in T[0, n]
+kata = ["".join(t) for n in range(9) for t in product("ab", repeat=n)]; beda = [w for w in kata if cyk(w) != (len(w) % 2 == 0 and w == w[::-1])]
+print(len(kata), "kata, beda dengan palindrom genap:", len(beda), "| contoh diterima:", [w for w in kata if cyk(w)][:7])`,
+      keluaran: `511 kata, beda dengan palindrom genap: 0 | contoh diterima: ['', 'aa', 'bb', 'aaaa', 'abba', 'baab', 'bbbb']`,
+      catatan: '**S₀ harus baru.** ε hanya boleh ada di simbol awal, dan simbol awal tidak boleh muncul di ruas kanan. Kalau S sendiri yang diberi ε, X → SA bisa menjadi A saja, dan bentuknya rusak.'
+    },
+    {
+      petunjuk: 'A → Aα | β menjadi A → βA′ dan A′ → αA′ | ε. Di sini α = b dan β = c.',
+      jawab: `- **A → cA′**
+- **A′ → bA′ | ε**
+
+**Tiga kata:** \`c\` (A′ langsung kosong), \`cb\`, dan \`cbb\`.`,
+      bahasa: 'python',
+      kode: `def lama(n): return {"c"} if n == 0 else {w + "b" for w in lama(n - 1)} | lama(n - 1)
+def ekor(n): return {""} if n == 0 else {"b" + w for w in ekor(n - 1)} | {""}
+print(sorted(lama(4)), "| sama:", lama(4) == {"c" + w for w in ekor(4)})
+def urai(t):                                                         # A' menjadi perulangan biasa
+    if t[:1] != "c": return False
+    i = 1
+    while t[i:i + 1] == "b": i += 1
+    return i == len(t)
+print({t: urai(t) for t in ("c", "cbb", "bc", "cbc", "")})`,
+      keluaran: `['c', 'cb', 'cbb', 'cbbb', 'cbbbb'] | sama: True
+{'c': True, 'cbb': True, 'bc': False, 'cbc': False, '': False}`,
+      catatan: `**Yang hilang adalah bahayanya.** Aturan lama, kalau ditulis sebagai fungsi, memanggil dirinya sebelum membaca apa pun, dan berputar selamanya. Aturan baru selalu membaca \`c\` lebih dulu.
+
+**Harganya: bentuk pohonnya berubah.** Dulu mengelompok ke kiri, sekarang ke kanan. Untuk pengurangan, pengelompokannya harus diperbaiki saat pohonnya disusun.`
+    },
+    {
+      petunjuk: 'Dua keadaan: genap dan ganjil. Keluarannya ditulis di panah, bukan di keadaannya.',
+      jawab: `| Keadaan | baca 0 | baca 1 |
+|---|---|---|
+| **genap** (awal) | keluar **1**, tetap genap | keluar 0, ke ganjil |
+| **ganjil** | keluar 0, tetap ganjil | keluar **1**, ke genap |`,
+      bahasa: 'python',
+      kode: `MEALY = {("genap", "0"): ("1", "genap"), ("genap", "1"): ("0", "ganjil"), ("ganjil", "0"): ("0", "ganjil"), ("ganjil", "1"): ("1", "genap")}
+def mealy(t):
+    q, k = "genap", ""
+    for c in t: o, q = MEALY[q, c]; k += o
+    return k
+def moore(t):
+    q, k = "genap", "1"                                              # keluaran keadaan awal ikut keluar
+    for c in t: q = MEALY[q, c][1]; k += "1" if q == "genap" else "0"
+    return k
+for t in ("1101", "0010"): print("masuk", t, "| Mealy", mealy(t), "| Moore", moore(t))
+print("benar:", all(mealy(bin(i)[2:]) == "".join("1" if bin(i)[2:][:k + 1].count("1") % 2 == 0 else "0" for k in range(len(bin(i)) - 2)) for i in range(3000)))`,
+      keluaran: `masuk 1101 | Mealy 0110 | Moore 10110
+masuk 0010 | Mealy 1100 | Moore 11100
+benar: True`,
+      catatan: `**Setiap panah yang tiba di "genap" mengeluarkan 1.** Karena keluarannya hanya bergantung pada tujuan, mesin ini mudah diubah menjadi Moore dengan keadaan yang sama banyak.
+
+**Bedanya di keluaran pertama:** Moore mengeluarkan satu angka lebih banyak, yaitu untuk keadaan awal sebelum membaca apa pun.`
+    },
+    {
+      petunjuk: 'Tanyakan: apa yang harus diingat, dan apakah besarnya terbatas?',
+      jawab: `**Kata sandi minimal 8 huruf: regular (tipe 3).** Cukup menghitung sampai 8 lalu berhenti menghitung. Sembilan keadaan sudah cukup, dan regex-nya \`.{8,}\`. Syarat tambahan seperti "ada angka" tetap regular, karena irisan bahasa regular juga regular.
+
+**HTML dengan tag bersarang: bebas konteks (tipe 2),** selama daftar tag-nya **tetap**. Setiap tag pembuka ditaruh di tumpukan, dan tag penutup harus cocok dengan yang teratas.`,
+      bahasa: 'python',
+      kode: `import re
+def seimbang(t):
+    tumpuk = []
+    for tutup, nama in re.findall(r"<(/?)(\\w+)>", t):
+        if not tutup: tumpuk.append(nama)
+        elif not tumpuk or tumpuk.pop() != nama: return False
+    return not tumpuk
+for t in ("<div><p></p></div>", "<div><p></div></p>", "<div><div></div>"): print(f"{t:<20} tumpukan: {seimbang(t)!s:<5} regex <(div|p)>.*</\\\\1>: {bool(re.fullmatch(r'<(div|p)>.*</\\1>', t))}")`,
+      keluaran: `<div><p></p></div>   tumpukan: True  regex <(div|p)>.*</\\1>: True
+<div><p></div></p>   tumpukan: False regex <(div|p)>.*</\\1>: False
+<div><div></div>     tumpukan: False regex <(div|p)>.*</\\1>: True`,
+      catatan: `**Regex tertipu di baris ketiga,** karena hanya melihat pasangan terluarnya. Ia tidak menghitung bahwa ada dua div yang dibuka.
+
+**Dua catatan yang lebih teliti:**
+
+- Kalau nama tag-nya **bebas** seperti di XML, nama pembuka dan penutup harus sama persis, sepanjang apa pun. Itu mirip ww, dan keluar dari bebas konteks
+- HTML sungguhan membolehkan tag yang tidak ditutup, seperti \`<br>\` dan \`<li>\`. Karena itu standarnya ditulis sebagai mesin, bukan sebagai tata bahasa`
+    }
   ]
 });
 
@@ -2414,5 +3159,125 @@ Aku jadi mengerti kenapa pesan galat PHP dan Python sering menyebut token yang d
     'Tunjukkan bahwa S → aB | aC bukan LL(1), lalu perbaiki dengan memfaktorkan kiri.',
     'Tulis kode tiga alamat untuk x = (a + b) * (a + b), lalu hilangkan perhitungan yang berulang.',
     'Tambahkan pengurangan ke tata bahasanya. Kotak tabel mana yang bertambah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'FIRST: huruf apa yang bisa muncul paling depan? FOLLOW: huruf apa yang bisa muncul tepat sesudah S?',
+      jawab: `- **FIRST(S) = { a, ε }.** Dari aSb muncul a, dan S juga bisa kosong
+- **FOLLOW(S) = { $, b }.** $ karena S simbol awal. b karena di dalam aSb, S diikuti b`,
+      bahasa: 'python',
+      kode: `F, L = set(), {"$"}
+for _ in range(3): F |= {"a", "eps"}; L |= {"b"}
+M = {("S", t): "aSb" for t in F - {"eps"}} | {("S", t): "" for t in L}; print("FIRST", sorted(F), "FOLLOW", sorted(L)); print("tabel:", {k[1]: v or "eps" for k, v in sorted(M.items())})
+def urai(t):
+    tumpuk, i, t, jejak = ["$", "S"], 0, t + "$", []
+    while tumpuk:
+        X = tumpuk.pop()
+        if X == "S":
+            if ("S", t[i]) not in M: return False, jejak
+            jejak.append(M["S", t[i]] or "eps"); tumpuk += M["S", t[i]][::-1]
+        elif X == t[i]: i += 1
+        else: return False, jejak
+    return True, jejak
+for t in ("aabb", "", "aab", "ba"): print(repr(t), *urai(t))`,
+      keluaran: `FIRST ['a', 'eps'] FOLLOW ['$', 'b']
+tabel: {'$': 'eps', 'a': 'aSb', 'b': 'eps'}
+'aabb' True ['aSb', 'aSb', 'eps']
+'' True ['eps']
+'aab' False ['aSb', 'aSb', 'eps']
+'ba' False ['eps']`,
+      catatan: `**FOLLOW dipakai untuk memutuskan kapan memilih kosong.** Saat S di puncak tumpukan dan huruf berikutnya b, S diganti ε, karena b memang boleh muncul sesudah S.
+
+**Tidak ada bentrokan:** a hanya di FIRST, sedangkan b dan $ hanya di FOLLOW. Jadi tata bahasa ini LL(1).`
+    },
+    {
+      petunjuk: 'Saat melihat a, aturan mana yang dipilih? Tunda keputusannya sampai a sudah dibaca.',
+      jawab: `**Kenapa bukan LL(1):** FIRST(aB) = {a} dan FIRST(aC) = {a}. Kotak tabel M[S, a] harus berisi dua aturan sekaligus, dan satu huruf ke depan tidak cukup untuk memilih.
+
+**Diperbaiki:** keluarkan awalan yang sama.
+
+- S → a X
+- X → B | C`,
+      bahasa: 'python',
+      kode: `def tabel(G, awal):
+    def first(p): return {p[0]} if p and p[0] not in G else {"eps"} if not p else set().union(*(first(q) for q in G[p[0]]))
+    M = {}
+    for A, v in G.items():
+        for p in v:
+            for t in first(p): M.setdefault((A, t), []).append(" ".join(p))
+    return M
+for nama, G in (("asli", {"S": [["a", "B"], ["a", "C"]], "B": [["b"]], "C": [["c"]]}), ("difaktorkan", {"S": [["a", "X"]], "X": [["B"], ["C"]], "B": [["b"]], "C": [["c"]]})):
+    M = tabel(G, "S"); print(f"{nama:<12}", {f"{k[0]},{k[1]}": v for k, v in M.items()}, "| bentrok:", sum(len(v) > 1 for v in M.values()))`,
+      keluaran: `asli         {'S,a': ['a B', 'a C'], 'B,b': ['b'], 'C,c': ['c']} | bentrok: 1
+difaktorkan  {'S,a': ['a X'], 'X,b': ['B'], 'X,c': ['C'], 'B,b': ['b'], 'C,c': ['c']} | bentrok: 0`,
+      catatan: `**Ini baru LL(1) kalau B dan C juga diawali huruf yang berbeda.** Kalau keduanya bisa diawali b, bentrokannya hanya berpindah ke X, dan harus difaktorkan lagi.
+
+**Contoh di bahasa sungguhan:** \`x = 5\` dan \`x(5)\` sama-sama diawali nama. Penguraimu harus membaca namanya dulu, baru memutuskan.`
+    },
+    {
+      petunjuk: 'Setiap operasi mendapat satu nama sementara. Lalu cari dua baris dengan ruas kanan yang sama.',
+      jawab: `**Sebelum:**
+
+- t1 = a + b
+- t2 = a + b
+- t3 = t1 * t2
+- x = t3
+
+**Sesudah:** t2 isinya sama dengan t1, jadi dihapus dan semua t2 diganti t1.
+
+- t1 = a + b
+- t3 = t1 * t1
+- x = t3`,
+      bahasa: 'python',
+      kode: `def kode(p, hemat):
+    baris, tahu = [], {}
+    def isi(p):
+        if not isinstance(p, tuple): return p
+        o, a, b = p[0], isi(p[1]), isi(p[2])
+        if hemat and o in "+*" and str(a) > str(b): a, b = b, a                  # b + a sama dengan a + b
+        if hemat and (o, a, b) in tahu: return tahu[o, a, b]
+        t = tahu[o, a, b] = f"t{len(baris) + 1}"; baris.append(f"{t} = {a} {o} {b}"); return t
+    baris.append(f"x = {isi(p)}"); return baris
+P = ("*", ("+", "a", "b"), ("+", "a", "b")); print("asli :", kode(P, False)); print("hemat:", kode(P, True)); print("(a+b)*(b+a):", kode(("*", ("+", "a", "b"), ("+", "b", "a")), True))`,
+      keluaran: `asli : ['t1 = a + b', 't2 = a + b', 't3 = t1 * t2', 'x = t3']
+hemat: ['t1 = a + b', 't2 = t1 * t1', 'x = t2']
+(a+b)*(b+a): ['t1 = a + b', 't2 = t1 * t1', 'x = t2']`,
+      catatan: `**Syaratnya: a dan b tidak berubah di antaranya.** Kalau di tengahnya ada \`a = 0\`, catatan tentang a + b harus dibuang.
+
+**Pemanggilan fungsi tidak boleh digabung begitu saja.** \`ambil() * ambil()\` belum tentu sama dengan kuadratnya, karena fungsinya bisa mengubah sesuatu.`
+    },
+    {
+      petunjuk: `Tambahkan E' → − T E'. Lalu periksa: FOLLOW siapa yang ikut berubah?`,
+      jawab: `**Dua kotak bertambah,** dari 13 menjadi 15:
+
+- **M[E', −]** = − T E', aturan barunya
+- **M[T', −]** = ε, karena sekarang − bisa muncul sesudah sebuah T`,
+      bahasa: 'python',
+      kode: `def tabel(G, awal="E"):
+    F, L = {k: set() for k in G}, {k: set() for k in G}; L[awal].add("$")
+    def first(a):
+        h = set()
+        for s in a:
+            f = F[s] if s in G else {s}; h |= f - {"eps"}
+            if "eps" not in f: return h
+        return h | {"eps"}
+    for _ in range(8):
+        for A, v in G.items():
+            for p in v:
+                F[A] |= first(p)
+                for i, B in enumerate(p):
+                    if B in G: f = first(p[i + 1:]); L[B] |= f - {"eps"} | (L[A] if "eps" in f else set())
+    M = {}
+    for A, v in G.items():
+        for p in v: f = first(p); [M.setdefault((A, t), []).append(" ".join(p) or "eps") for t in f - {"eps"} | (L[A] if "eps" in f else set())]
+    return M
+G = {"E": [["T", "E'"]], "E'": [["+", "T", "E'"], []], "T": [["F", "T'"]], "T'": [["*", "F", "T'"], []], "F": [["(", "E", ")"], ["id"]]}
+a = tabel(G); G["E'"].insert(1, ["-", "T", "E'"]); b = tabel(G); print(len(a), "->", len(b), "kotak, bentrok:", sum(len(v) > 1 for v in b.values())); print("baru:", {k: b[k] for k in b if k not in a})`,
+      keluaran: `13 -> 15 kotak, bentrok: 0
+baru: {("E'", '-'): ["- T E'"], ("T'", '-'): ['eps']}`,
+      catatan: `**Kotak kedua yang sering terlewat.** Tanpa itu, \`id - id\` ditolak: setelah id pertama dibaca, T' tidak tahu apa yang harus dilakukan saat melihat tanda kurang.
+
+**Pelajarannya:** satu aturan baru bisa mengubah tabel di tempat lain, lewat FOLLOW. Karena itu tabelnya dihitung ulang oleh program, bukan ditambal dengan tangan.`
+    }
   ]
 });
