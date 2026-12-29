@@ -294,6 +294,100 @@ Rancangan yang akan kubuat sekarang:
     'Tambahkan peran "apoteker" yang hanya boleh membaca alergi dan resep.',
     'Cari kode ICD-10 untuk lima penyakit yang pernah kamu dengar.',
     'Buat kueri yang menampilkan pembacaan darurat minggu ini.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tabelnya hanya boleh bertambah. Koreksi adalah baris baru yang menunjuk ke baris lama, dan larangannya dipasang di basis data.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:", isolation_level=None); db.executescript("""PRAGMA foreign_keys = ON;
+CREATE TABLE catatan(id INTEGER PRIMARY KEY, pasien TEXT NOT NULL, jenis TEXT NOT NULL, isi TEXT NOT NULL, oleh TEXT NOT NULL, waktu TEXT NOT NULL DEFAULT '2027-03-04 08:00', mengganti INT UNIQUE REFERENCES catatan, alasan TEXT, CHECK(mengganti IS NULL OR COALESCE(length(alasan), 0) > 4));
+CREATE TRIGGER a BEFORE DELETE ON catatan BEGIN SELECT RAISE(ABORT, 'catatan tidak boleh dihapus'); END;
+CREATE TRIGGER b BEFORE UPDATE ON catatan BEGIN SELECT RAISE(ABORT, 'catatan tidak boleh diubah, buat koreksi'); END;
+CREATE TRIGGER c BEFORE INSERT ON catatan WHEN NEW.mengganti IS NOT NULL AND NOT EXISTS(SELECT 1 FROM catatan WHERE id = NEW.mengganti AND pasien = NEW.pasien AND jenis = NEW.jenis) BEGIN SELECT RAISE(ABORT, 'koreksi harus untuk pasien dan jenis yang sama'); END;
+CREATE VIEW berlaku AS SELECT * FROM catatan c WHERE NOT EXISTS(SELECT 1 FROM catatan k WHERE k.mengganti = c.id);
+INSERT INTO catatan(pasien, jenis, isi, oleh) VALUES('P1','suhu','83,5','ns_b'), ('P2','suhu','36,8','ns_b');""")
+for ket, q in (("hapus", "DELETE FROM catatan WHERE id = 1"), ("timpa", "UPDATE catatan SET isi = '38,5' WHERE id = 1"), ("koreksi tanpa alasan", "INSERT INTO catatan(pasien,jenis,isi,oleh,mengganti) VALUES('P1','suhu','38,5','ns_b',1)"), ("koreksi ke pasien lain", "INSERT INTO catatan(pasien,jenis,isi,oleh,mengganti,alasan) VALUES('P1','suhu','38,5','ns_b',2,'salah ketik')"), ("koreksi yang benar", "INSERT INTO catatan(pasien,jenis,isi,oleh,mengganti,alasan) VALUES('P1','suhu','38,5','ns_b',1,'angka tertukar')")):
+    try: db.execute(q); print(f"{ket:<23} diterima")
+    except sqlite3.IntegrityError as e: print(f"{ket:<23} ditolak: {e}")
+print("yang berlaku:", db.execute("SELECT pasien, isi FROM berlaku ORDER BY pasien").fetchall(), "| tersimpan", db.execute("SELECT COUNT(*) FROM catatan").fetchone()[0], "baris")`,
+      keluaran: `hapus                   ditolak: catatan tidak boleh dihapus
+timpa                   ditolak: catatan tidak boleh diubah, buat koreksi
+koreksi tanpa alasan    ditolak: CHECK constraint failed: mengganti IS NULL OR COALESCE(length(alasan), 0) > 4
+koreksi ke pasien lain  ditolak: koreksi harus untuk pasien dan jenis yang sama
+koreksi yang benar      diterima
+yang berlaku: [('P1', '38,5'), ('P2', '36,8')] | tersimpan 3 baris`,
+      catatan: `**\`mengganti\` diberi \`UNIQUE\`** supaya satu catatan hanya punya satu pengganti. Kalau koreksinya salah lagi, koreksilah koreksinya. Dengan begitu selalu ada tepat satu yang berlaku.
+
+**\`COALESCE\` di dalam \`CHECK\` itu penting.** Tanpanya, alasan yang kosong (\`NULL\`) lolos, karena \`CHECK\` hanya menolak yang hasilnya **salah**, bukan yang hasilnya "tidak diketahui".
+
+**Akun yang dipakai aplikasi** sebaiknya memang tidak diberi hak \`DELETE\` dan \`UPDATE\`. Pemicu adalah lapisan kedua.
+
+**Bagaimana kalau pasiennya meminta datanya dihapus?** Rekam medis punya masa simpan yang diatur, jadi permintaan itu tidak selalu bisa dipenuhi. Yang bisa dilakukan adalah membatasi siapa yang boleh membukanya.`
+    },
+    {
+      petunjuk: 'Izinnya sekarang bukan hanya "boleh membaca", tetapi "boleh membaca jenis catatan apa".',
+      bahasa: 'python',
+      kode: `CATATAN = [("P1", "alergi", "penisilin"), ("P1", "resep", "parasetamol 3x1"), ("P1", "diagnosis", "A90"), ("P1", "catatan dokter", "keluhan pribadi"), ("P2", "resep", "omeprazol 1x1")]
+BOLEH = {"dokter": None, "perawat": None, "apoteker": {"alergi", "resep"}, "admin": set()}      # None = semua jenis
+PERAN = {"dr_a": "dokter", "apt_d": "apoteker", "adm": "admin"}; RAWAT = {("dr_a", "P1")}; RESEP_MASUK = {"P1"}; LOG = []
+def baca(oleh, pasien):
+    p = PERAN[oleh]; terkait = (oleh, pasien) in RAWAT or (p == "apoteker" and pasien in RESEP_MASUK); H = [(j, i) for q, j, i in CATATAN if q == pasien and terkait and (BOLEH[p] is None or j in BOLEH[p])]
+    LOG.append((oleh, pasien, [j for j, _ in H] or "DITOLAK")); return H
+for o, p in (("dr_a", "P1"), ("apt_d", "P1"), ("apt_d", "P2"), ("adm", "P1")): baca(o, p); print(*LOG[-1])`,
+      keluaran: `dr_a P1 ['alergi', 'resep', 'diagnosis', 'catatan dokter']
+apt_d P1 ['alergi', 'resep']
+apt_d P2 DITOLAK
+adm P1 DITOLAK`,
+      catatan: `**Apoteker melihat alergi dan resep P1, tetapi tidak diagnosisnya.** Untuk P2 ia ditolak, karena belum ada resep P2 yang masuk ke apoteknya.
+
+**Kenapa alergi termasuk?** Karena apoteker adalah pemeriksa terakhir sebelum obatnya sampai ke tangan pasien.
+
+**Saring di server, bukan di layar.** Kalau semua datanya dikirim lalu disembunyikan, siapa pun bisa melihatnya lewat alat pengembang di peramban.
+
+**Kadang apoteker memang perlu tahu diagnosisnya,** misalnya untuk memeriksa dosis. Itu keputusan yang harus dibicarakan dengan mereka, bukan ditebak programmer.`
+    },
+    {
+      petunjuk: 'Cari di situs ICD-10 milik WHO, atau di daftar referensi SATUSEHAT. Perhatikan angka di belakang titik.',
+      jawab: `| Penyakit | Kode | Catatan |
+|---|---|---|
+| tekanan darah tinggi (primer) | I10 | |
+| diabetes tipe 2 | E11 | angka di belakang titik menyebut komplikasinya |
+| asma | J45 | |
+| tifus (demam tifoid) | A01.0 | berbeda dari tifus karena kutu, yang di A75 |
+| campak | B05 | |
+
+**Yang bisa dipelajari dari mencarinya:**
+
+- **Hurufnya bermakna.** A dan B untuk infeksi, E untuk hormon dan metabolisme, I untuk jantung dan pembuluh, J untuk pernapasan
+- **Nama sehari-hari sering menipu.** "Tifus" yang dimaksud orang Indonesia hampir selalu demam tifoid. "Maag" bisa berarti K29 (radang lambung) atau K30 (gangguan cerna)
+- **Tidak semua yang dicatat adalah penyakit.** Huruf R untuk gejala yang sebabnya belum diketahui, dan Z untuk kunjungan seperti kontrol dan imunisasi
+
+**Catat edisinya bersama kodenya.** Dan jangan memakai tabel ini untuk mendiagnosis diri sendiri. Kode adalah bahasa untuk mencatat, bukan untuk memutuskan.`
+    },
+    {
+      petunjuk: 'Saring dua hal: alasan daruratnya terisi, dan waktunya di dalam tujuh hari terakhir. Tampilkan juga yang belum ditinjau.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.executescript("""CREATE TABLE log(waktu TEXT, oleh TEXT, pasien TEXT, darurat TEXT, ditinjau_oleh TEXT);
+INSERT INTO log VALUES('2027-03-01 09:00','dr_a','P1',NULL,NULL),('2027-02-20 02:10','dr_c','P5','tidak sadar','kepala_igd'),('2027-03-02 23:40','dr_c','P1','tidak sadar di IGD','kepala_igd'),('2027-03-03 10:05','dr_e','P7','perlu cepat',NULL),('2027-03-03 10:06','dr_e','P8','perlu cepat',NULL),('2027-03-04 11:30','dr_e','P9','perlu cepat',NULL);""")
+hari = "2027-03-05"; print("sejak", db.execute("SELECT date(?, '-6 days')", (hari,)).fetchone()[0])
+for b in db.execute("SELECT waktu, oleh, pasien, darurat, COALESCE(ditinjau_oleh, 'BELUM DITINJAU') FROM log WHERE darurat IS NOT NULL AND waktu >= date(?, '-6 days') AND waktu < date(?, '+1 day') ORDER BY ditinjau_oleh IS NOT NULL, waktu", (hari, hari)): print("  ", *b, sep=" | ")
+print("berkali-kali:", db.execute("SELECT oleh, COUNT(*), COUNT(DISTINCT pasien) FROM log WHERE darurat IS NOT NULL AND waktu >= date(?, '-6 days') GROUP BY oleh HAVING COUNT(*) >= 3", (hari,)).fetchall())`,
+      keluaran: `sejak 2027-02-27
+   | 2027-03-03 10:05 | dr_e | P7 | perlu cepat | BELUM DITINJAU
+   | 2027-03-03 10:06 | dr_e | P8 | perlu cepat | BELUM DITINJAU
+   | 2027-03-04 11:30 | dr_e | P9 | perlu cepat | BELUM DITINJAU
+   | 2027-03-02 23:40 | dr_c | P1 | tidak sadar di IGD | kepala_igd
+berkali-kali: [('dr_e', 3, 3)]`,
+      catatan: `**Yang belum ditinjau ditaruh paling atas.** Laporan yang panjang hanya berguna kalau barisnya yang penting terlihat lebih dulu.
+
+**Dokter E patut ditanya.** Tiga pasien berbeda dalam dua hari, siang hari, dengan alasan yang sama persis dan tidak jelas. Mungkin ia baru pindah dan belum didaftarkan sebagai dokter yang merawat mereka. Mungkin bukan.
+
+**\`waktu < besok\`, bukan \`waktu <= hari ini\`.** Kolomnya berisi jam, jadi "2027-03-05 14:00" lebih besar daripada "2027-03-05".
+
+**Kirim laporan ini kepada orang yang bukan dokter itu sendiri.** Dan beri tahu semua orang bahwa laporannya ada. Mengetahuinya saja sudah mencegah sebagian besar penyalahgunaan.`
+    }
   ]
 });
 
@@ -554,6 +648,96 @@ Pelajarannya: data yang cukup untuk aplikasiku belum tentu cukup untuk **siapa p
     'Tambahkan kreatinin beserta konversi satuannya ke contoh.',
     'Buat pemeriksaan yang menolak tanggal hasil di masa depan.',
     'Baca satu contoh resource Condition di dokumentasi SATUSEHAT.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ambil satu tabelmu, lalu tanyakan untuk setiap kolom: FHIR sudah punya tempat untuk ini, atau tidak?',
+      jawab: `**Contoh: tabel \`reservasi\`** dari aplikasi pemesanan jadwal, dipetakan ke resource **Appointment**.
+
+| Kolom | Di FHIR | Catatan |
+|---|---|---|
+| \`id\` | \`identifier\` | nomor kita disimpan di sini, lengkap dengan nama sistemnya |
+| \`user_id\` | \`participant.actor\` → Patient | pasiennya resource tersendiri, bukan sekadar nama |
+| \`petugas_id\` | \`participant.actor\` → Practitioner | |
+| \`mulai\`, \`selesai\` | \`start\`, \`end\` | wajib menyertakan zona waktu |
+| \`status\` | \`status\` | harus salah satu dari daftar baku, misalnya \`booked\`, \`arrived\`, \`cancelled\` |
+| \`catatan\` | \`comment\` | |
+| \`warna_label\` | tidak ada | milik tampilan kita, jangan dikirim |
+
+**Yang paling banyak mengajari adalah kolom status.** Punyaku berisi "menunggu", "oke", dan "batal". Di daftar baku ada bedanya antara dibatalkan dan **tidak datang** (\`noshow\`), yang di tabelku tercampur.
+
+**Kalau tidak ada tempatnya, jangan dipaksakan.** FHIR menyediakan \`extension\` untuk itu, tetapi penerimanya tidak wajib memahaminya.`
+    },
+    {
+      petunjuk: 'Kreatinin punya kode LOINC 2160-0. Satuan yang umum: mg/dL dan µmol/L. Berapa kali bedanya?',
+      bahasa: 'python',
+      kode: `KODE = {"Kreatinin": "2160-0", "Creatinine": "2160-0", "Creat": "2160-0"}; UBAH = {("2160-0", "umol/L"): 1 / 88.42, ("2160-0", "mg/dL"): 1}; WAJAR = {"2160-0": (.1, 30)}
+def observasi(nama, nilai, satuan):
+    k = KODE[nama]; satuan = satuan.replace("µ", "u").replace("μ", "u")
+    if (k, satuan) not in UBAH: return f"DITOLAK: satuan '{satuan}' tidak dikenal"
+    v = nilai * UBAH[k, satuan]; return f"{v:.2f} mg/dL" if WAJAR[k][0] <= v <= WAJAR[k][1] else f"DITOLAK: {v:.2f} mg/dL di luar yang masuk akal"
+for x in (("Kreatinin", 1.1, "mg/dL"), ("Creatinine", 97, "µmol/L"), ("Creat", 97, "mg/dL"), ("Creat", 1.1, "umol/L"), ("Kreatinin", 1.1, "mg/L")): print(*x, "->", observasi(*x))
+print("dari mana 88,42: 1 mg/dL = 10 mg/L, dibagi massa molar 113,12 g/mol =", round(10 / 113.12 * 1000, 1), "umol/L")`,
+      keluaran: `Kreatinin 1.1 mg/dL -> 1.10 mg/dL
+Creatinine 97 µmol/L -> 1.10 mg/dL
+Creat 97 mg/dL -> DITOLAK: 97.00 mg/dL di luar yang masuk akal
+Creat 1.1 umol/L -> DITOLAK: 0.01 mg/dL di luar yang masuk akal
+Kreatinin 1.1 mg/L -> DITOLAK: satuan 'mg/L' tidak dikenal
+dari mana 88,42: 1 mg/dL = 10 mg/L, dibagi massa molar 113,12 g/mol = 88.4 umol/L`,
+      catatan: `**1 mg/dL = 88,42 µmol/L.** Jadi orang yang sama terbaca 1,1 di satu laboratorium dan 97 di laboratorium lain.
+
+**Pemeriksaan "masuk akal" menangkap kedua satuan yang tertukar,** karena bedanya hampir sembilan puluh kali. Untuk hemoglobin bedanya hanya 1,6 kali, dan tertukar pun tetap tampak wajar. Karena itu satuannya harus selalu ikut dikirim.
+
+**Huruf µ punya dua bentuk di Unicode** yang tampak sama persis. Tanpa menyamakannya, sebagian data ditolak dan tidak ada yang tahu sebabnya.`
+    },
+    {
+      petunjuk: 'Bandingkan dengan waktu sekarang di zona waktu yang sama. Beri kelonggaran sedikit untuk jam yang tidak persis sama.',
+      bahasa: 'python',
+      kode: `from datetime import datetime, timedelta, timezone
+SEKARANG = datetime(2027, 3, 4, 3, 0, tzinfo=timezone.utc)                                 # 10.00 WIB
+def periksa(teks, lahir="1990-01-01", longgar=timedelta(minutes=5)):
+    try: t = datetime.fromisoformat(teks)
+    except ValueError: return "ditolak: bukan tanggal yang sah"
+    if t.tzinfo is None: return "ditolak: tanpa zona waktu"
+    if t > SEKARANG + longgar: return f"ditolak: {t - SEKARANG} di masa depan"
+    if t.date().isoformat() < lahir: return "ditolak: sebelum pasiennya lahir"
+    return "diterima"
+for x in ("2027-03-04T09:30:00+07:00", "2027-03-04T09:30:00+00:00", "2027-03-04T09:30:00", "2027-03-04T10:03:00+07:00", "2072-03-04T09:30:00+07:00", "2027-02-30T09:30:00+07:00", "0207-03-04T09:30:00+07:00"): print(x, "->", periksa(x))`,
+      keluaran: `2027-03-04T09:30:00+07:00 -> diterima
+2027-03-04T09:30:00+00:00 -> ditolak: 6:30:00 di masa depan
+2027-03-04T09:30:00 -> ditolak: tanpa zona waktu
+2027-03-04T10:03:00+07:00 -> diterima
+2072-03-04T09:30:00+07:00 -> ditolak: 16436 days, 23:30:00 di masa depan
+2027-02-30T09:30:00+07:00 -> ditolak: bukan tanggal yang sah
+0207-03-04T09:30:00+07:00 -> ditolak: sebelum pasiennya lahir`,
+      catatan: `**Baris kedua adalah kesalahan yang paling sering.** Jam 09.30 WIB dikirim dengan label "+00:00". Hasilnya enam setengah jam di masa depan, dan pemeriksaan inilah yang menangkapnya.
+
+**Kelonggaran lima menit diperlukan,** karena jam di alat laboratorium dan di server tidak pernah persis sama.
+
+**Tanpa zona waktu lebih baik ditolak daripada ditebak.** Indonesia punya tiga zona, dan rumah sakit di Makassar akan selalu meleset satu jam kalau kamu menganggap semuanya WIB.`
+    },
+    {
+      petunjuk: 'Cari bagian "Condition" di dokumentasinya, lalu jawab: apa yang wajib ada, dan resource mana yang ditunjuknya?',
+      jawab: '**Kerangkanya kira-kira seperti ini** (nomornya karangan; bandingkan dengan contoh terbaru di dokumentasinya):',
+      bahasa: 'teks',
+      kode: `{
+  "resourceType": "Condition",
+  "clinicalStatus": { "coding": [ { "system": ".../condition-clinical", "code": "active" } ] },
+  "category": [ { "coding": [ { "code": "encounter-diagnosis" } ] } ],
+  "code": { "coding": [ { "system": "http://hl7.org/fhir/sid/icd-10",
+                          "code": "K35.8", "display": "..." } ] },
+  "subject":   { "reference": "Patient/100000000000" },
+  "encounter": { "reference": "Encounter/aaaa-bbbb" }
+}`,
+      catatan: `**Yang patut diperhatikan saat membacanya:**
+
+- **\`code\` berisi daftar.** Satu diagnosis boleh ditulis dengan ICD-10 dan sistem lain sekaligus
+- **\`system\` tidak boleh hilang.** "K35.8" tanpa nama sistemnya hanya tiga huruf dan angka
+- **\`subject\` dan \`encounter\` adalah penunjuk.** Pasien dan kunjungannya harus sudah terdaftar. Kalau urutannya terbalik, pengirimannya ditolak
+- **\`clinicalStatus\` bukan status pengiriman,** melainkan apakah penyakitnya masih aktif atau sudah sembuh
+
+**Pertanyaan yang bagus untuk dibawa pulang:** kalau dokter mengubah diagnosisnya keesokan hari, apakah kita membuat Condition baru, atau memperbarui yang lama? Cari jawabannya di dokumentasi yang sama.`
+    }
   ]
 });
 
@@ -807,6 +991,91 @@ Yang akan kuubah lebih dulu adalah tulisannya. "3 dari 3 gejala cocok" jujur. "1
     'Berapa spesifisitas yang dibutuhkan supaya PPV 50% pada prevalensi 1%?',
     'Hitung kappa untuk dua orang yang menilai 20 fotomu.',
     'Cari berita tentang tes kesehatan dan tuliskan angka yang tidak disebutkannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi 10.000 orang menjadi sakit dan sehat. Lalu hitung yang positif di masing-masing kelompok.',
+      jawab: `- Sakit: 5% × 10.000 = 500 → positif benar: 95% × 500 = **475**
+- Sehat: 9.500 → positif keliru: 5% × 9.500 = **475**
+- PPV = 475 / (475 + 475) = **50%**
+
+| | Sakit | Sehat | Jumlah |
+|---|---|---|---|
+| Positif | 475 | 475 | 950 |
+| Negatif | 25 | 9.025 | 9.050 |
+| Jumlah | 500 | 9.500 | 10.000 |
+
+**Tes yang "95% akurat" sama tepatnya dengan melempar koin,** begitu hasilnya positif. Kebetulan angkanya pas di sini: prevalensi 5% sama dengan tingkat kelirunya 5%.
+
+**NPV-nya sangat baik:** 9.025 / 9.050 = 99,7%. Jadi tes ini jauh lebih berguna untuk **menyingkirkan** penyakit daripada memastikannya.
+
+**Memakai jumlah orang jauh lebih mudah daripada memakai rumus.** Kalau harus menjelaskannya kepada keluargamu, gambar tabel ini.`
+    },
+    {
+      petunjuk: 'Supaya PPV 50%, banyaknya positif keliru harus sama dengan positif benar.',
+      jawab: `- Positif benar per 10.000: 100 × 0,95 = 95
+- Positif keliru harus 95 juga, dari 9.900 orang sehat
+- 95 / 9.900 = 0,96%
+- **Spesifisitas = 99,04%**`,
+      bahasa: 'python',
+      kode: `def ppv(prev, se, sp): return prev * se / (prev * se + (1 - prev) * (1 - sp))
+def butuh(prev, target, se=.95): return 1 - prev * se * (1 - target) / target / (1 - prev)
+for prev in (.1, .01, .001):
+    for t in (.5, .9): s = butuh(prev, t); print(f"prevalensi {prev:>5.1%}, PPV {t:.0%}: spesifisitas {s:.3%} (diperiksa: PPV {ppv(prev, .95, s):.0%})")
+print(f"kalau sensitivitasnya dinaikkan menjadi 100%, spesifisitas tetap 95%: PPV {ppv(.01, 1, .95):.0%}")`,
+      keluaran: `prevalensi 10.0%, PPV 50%: spesifisitas 89.444% (diperiksa: PPV 50%)
+prevalensi 10.0%, PPV 90%: spesifisitas 98.827% (diperiksa: PPV 90%)
+prevalensi  1.0%, PPV 50%: spesifisitas 99.040% (diperiksa: PPV 50%)
+prevalensi  1.0%, PPV 90%: spesifisitas 99.893% (diperiksa: PPV 90%)
+prevalensi  0.1%, PPV 50%: spesifisitas 99.905% (diperiksa: PPV 50%)
+prevalensi  0.1%, PPV 90%: spesifisitas 99.989% (diperiksa: PPV 90%)
+kalau sensitivitasnya dinaikkan menjadi 100%, spesifisitas tetap 95%: PPV 17%`,
+      catatan: `**Dari 95% ke 99% terdengar kecil, padahal tingkat kelirunya harus turun lima kali lipat.** Perhatikan (1 − spesifisitas), bukan spesifisitasnya.
+
+**Menaikkan sensitivitas hampir tidak menolong PPV,** seperti di baris terakhir. Untuk penyakit yang jarang, yang menentukan adalah seberapa jarang tesnya menuduh orang sehat.
+
+**Itulah kenapa skrining dilakukan dua tahap:** tes pertama yang murah dan peka, lalu tes kedua yang sangat khusus.`
+    },
+    {
+      petunjuk: 'Hitung berapa yang sama, lalu berapa yang diharapkan sama kalau keduanya menebak menurut kebiasaannya masing-masing.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+A = "BBBBBBBBBBBBTTTTTTTT"; B = "BBBBBBBBBTTTTTTTTTBB"                                    # B = bagus, T = tidak
+def kappa(A, B): n = len(A); po = sum(a == b for a, b in zip(A, B)) / n; ca, cb = Counter(A), Counter(B); pe = sum(ca[k] * cb[k] for k in ca) / n ** 2; return po, pe, (po - pe) / (1 - pe)
+print("setuju {:.0%}, kebetulan {:.0%}, kappa {:.2f}".format(*kappa(A, B))); print("tabel:", {f"{a}{b}": n for (a, b), n in sorted(Counter(zip(A, B)).items())})
+C, D = "B" * 18 + "BT", "B" * 18 + "TB"; print("hampir semua bagus: setuju {:.0%}, kebetulan {:.0%}, kappa {:.2f}".format(*kappa(C, D)))`,
+      keluaran: `setuju 75%, kebetulan 51%, kappa 0.49
+tabel: {'BB': 9, 'BT': 3, 'TB': 2, 'TT': 6}
+hampir semua bagus: setuju 90%, kebetulan 90%, kappa -0.05`,
+      catatan: `**Cara menghitungnya dengan tangan untuk contoh pertama:**
+
+- Sama: 15 dari 20 = 75%
+- Orang pertama menjawab "bagus" 12 kali, orang kedua 11 kali. Kebetulan sama-sama "bagus": 0,60 × 0,55 = 0,33. Kebetulan sama-sama "tidak": 0,40 × 0,45 = 0,18. Jumlahnya 0,51
+- Kappa = (0,75 − 0,51) / (1 − 0,51) = **0,49**
+
+**Baris terakhir mengejutkan:** setuju 90%, tetapi kappanya di bawah nol. Keduanya hampir selalu menjawab "bagus", dan satu-satunya saat mereka menemukan yang jelek, mereka tidak sepakat.
+
+**Setelah menghitung, bicarakan yang berbeda.** Sering ternyata definisi "bagus"-nya yang berbeda, bukan matanya.`
+    },
+    {
+      petunjuk: 'Siapkan daftar angka yang seharusnya ada, lalu centang mana yang disebut beritanya.',
+      jawab: `**Yang hampir selalu hilang:**
+
+| Pertanyaan | Kenapa penting |
+|---|---|
+| "Akurat 95%" itu sensitivitas, spesifisitas, atau gabungan? | tanpa itu, angkanya tidak bisa dipakai |
+| Diuji pada berapa orang? Berapa yang benar-benar sakit? | 95% dari 20 orang hampir tidak berarti apa-apa |
+| Diuji pada siapa? | orang yang jelas sakit lawan yang jelas sehat selalu tampak mudah |
+| Dibandingkan dengan apa? | kebenarannya harus dari tes yang sudah dipercaya |
+| Seberapa sering penyakitnya di masyarakat? | tanpa itu, PPV tidak bisa dihitung |
+| Siapa yang membiayai? Sudah ditinjau peneliti lain? | |
+
+**Contoh** (berita karangan yang bentuknya biasa): "Aplikasi deteksi batuk ini 97% akurat!" Setelah dicari, 97% itu sensitivitasnya, diuji pada 90 orang yang sudah dirawat. Spesifisitasnya 60%. Kalau dipakai di kota dengan prevalensi 0,5%, dari 100 yang positif hanya sekitar satu yang benar-benar sakit.
+
+**Judul yang jujur akan berbunyi:** "Aplikasi ini jarang melewatkan orang sakit, tetapi sering menuduh orang sehat."
+
+**Latihan ini berguna di luar kesehatan juga:** pendeteksi tulisan AI, pendeteksi penipuan, dan pengenal wajah semuanya punya pertanyaan yang sama.`
+    }
   ]
 });
 
@@ -1075,6 +1344,96 @@ Yang ketiga cocok dengan butir terakhir daftar periksa di atas. Sistem yang diam
     'Ubah rumus kelelahan di Bagian 2. Di mana ambang terbaiknya sekarang?',
     'Hitung skor untuk napas 25, saturasi 94, sistolik 98, nadi 105.',
     'Catat semua notifikasi ponselmu sehari. Berapa yang mengubah tindakanmu?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tambahkan umur ke data pasien dan batas umur ke data obat. Pikirkan juga kalau umurnya tidak diketahui.',
+      bahasa: 'python',
+      kode: `OBAT = {"parasetamol": dict(gol="analgesik", mg_kg=60, maks=4000), "ibuprofen": dict(gol="nsaid", mg_kg=30, maks=2400, umur_min=.5, lansia=.5), "aspirin": dict(gol="nsaid", mg_kg=60, maks=4000, umur_min=16)}      # disederhanakan untuk belajar
+def periksa(p, resep):
+    H = []
+    for o, mg in resep.items():
+        d = OBAT[o]; umur = p.get("umur"); batas = min(d["maks"], d["mg_kg"] * p["kg"])
+        if umur is None and ("umur_min" in d or "lansia" in d): H.append(("sedang", f"{o}: umur belum diisi, aturan umur tidak bisa diperiksa"))
+        elif umur is not None:
+            if umur < d.get("umur_min", 0): H.append(("berat", f"{o}: tidak untuk umur di bawah {d['umur_min']} tahun"))
+            if umur >= 65 and "lansia" in d: batas *= d["lansia"]
+        if mg > batas: H.append(("berat", f"{o} {mg} mg, batas {batas:.0f} mg"))
+        if umur is not None and umur < 12 and p["kg"] > 60: H.append(("sedang", f"umur {umur} dengan berat {p['kg']} kg: periksa lagi datanya"))
+    return H or "tidak ada peringatan"
+for p, R in (({"umur": 7, "kg": 22}, {"aspirin": 500}), ({"umur": 70, "kg": 60}, {"ibuprofen": 1200}), ({"umur": 30, "kg": 60}, {"ibuprofen": 1200}), ({"kg": 60}, {"ibuprofen": 1200}), ({"umur": 5, "kg": 180}, {"parasetamol": 1500})): print(p, R, "->", periksa(p, R))`,
+      keluaran: `{'umur': 7, 'kg': 22} {'aspirin': 500} -> [('berat', 'aspirin: tidak untuk umur di bawah 16 tahun')]
+{'umur': 70, 'kg': 60} {'ibuprofen': 1200} -> [('berat', 'ibuprofen 1200 mg, batas 900 mg')]
+{'umur': 30, 'kg': 60} {'ibuprofen': 1200} -> tidak ada peringatan
+{'kg': 60} {'ibuprofen': 1200} -> [('sedang', 'ibuprofen: umur belum diisi, aturan umur tidak bisa diperiksa')]
+{'umur': 5, 'kg': 180} {'parasetamol': 1500} -> [('sedang', 'umur 5 dengan berat 180 kg: periksa lagi datanya')]`,
+      catatan: `**Umur yang kosong menghasilkan peringatan,** bukan dianggap dewasa. Diam saat tidak bisa memeriksa adalah kesalahan yang paling berbahaya di sistem seperti ini.
+
+**Baris terakhir menangkap salah ketik:** 180 kg untuk anak lima tahun, mungkin maksudnya 18. Tanpa pemeriksaan itu, 1.500 mg dinyatakan aman, padahal batas untuk 18 kg hanya 1.080 mg.
+
+**Angka-angka di sini hanya untuk belajar.** Aturan sungguhan ditentukan bersama apoteker klinis, berasal dari sumber resmi, dan punya tanggal berlaku.`
+    },
+    {
+      petunjuk: 'Rumusnya punya dua angka: seberapa banyak peringatan sampai orang mulai jenuh (0,05), dan seberapa tajam jenuhnya (1,5). Ubah satu per satu.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1); L = [(b := r.random() < .01, r.gauss(2.2 if b else 0, 1)) for _ in range(40000)]; bahaya = sum(b for b, _ in L)
+def cegah(a, jenuh, tajam): m = [b for b, s in L if s > a]; return sum(m) / bahaya / (1 + (len(m) / len(L) / jenuh) ** tajam), len(m)
+print("jenuh di   tajam   ambang terbaik   bahaya tercegah   peringatan per 1.000 resep")
+for jenuh, tajam in ((.05, 1.5), (.01, 1.5), (.2, 1.5), (.05, .5), (.05, 4)):
+    c, a, n = max((*cegah(a / 10, jenuh, tajam), a / 10)[::2] + (cegah(a / 10, jenuh, tajam)[1],) for a in range(-10, 40)); print(f"{jenuh:>8.0%} {tajam:>7} {a:>16} {c:>17.0%} {n / 40:>28.0f}")
+print(f"kalau tidak pernah jenuh, ambang -1: {cegah(-1, 1e9, 1.5)[0]:.0%}")`,
+      keluaran: `jenuh di   tajam   ambang terbaik   bahaya tercegah   peringatan per 1.000 resep
+      5%     1.5              2.2               44%                           19
+      1%     1.5              2.6               20%                            9
+     20%     1.5              1.5               65%                           74
+      5%     0.5              1.5               36%                           74
+      5%       4              2.0               56%                           29
+kalau tidak pernah jenuh, ambang -1: 100%`,
+      catatan: `**Semakin cepat orang jenuh, semakin tinggi ambang terbaiknya.** Petugas yang sudah kelelahan hanya boleh diberi peringatan yang benar-benar penting.
+
+**Kalau orang tidak pernah jenuh,** ambang serendah mungkin adalah yang terbaik. Itulah anggapan diam-diam dari sistem yang memunculkan peringatan untuk segalanya.
+
+**Kamu tidak tahu angka jenuh di tempatmu,** tetapi bisa mengukurnya: catat berapa persen peringatan yang ditutup dalam waktu kurang dari dua detik. Kalau 90%, ambangnya terlalu rendah.`
+    },
+    {
+      petunjuk: 'Cocokkan setiap angka ke tabelnya, satu per satu. Hati-hati dengan nilai yang tepat di batas.',
+      jawab: `| Ukuran | Nilai | Poin | Kenapa |
+|---|---|---|---|
+| napas | 25 | **3** | di atas 24 |
+| saturasi | 94 | **1** | 94–95 |
+| sistolik | 98 | **2** | 91–100 |
+| nadi | 105 | **1** | 91–110 |
+| **jumlah** | | **7** | |
+
+**Tujuh: panggil dokter sekarang.** Selain jumlahnya, ada satu ukuran yang bernilai 3. Di NEWS2, satu nilai 3 saja sudah meminta perhatian segera, walaupun yang lain normal.
+
+**Tidak satu pun angkanya tampak mengerikan sendirian.** Tekanan 98 bisa normal untuk orang bertubuh kecil, dan nadi 105 bisa karena baru berjalan. Bersama-sama, ceritanya berbeda. Itulah gunanya skor.
+
+**Selisih satu mengubah poinnya:** napas 24 bernilai 2, napas 25 bernilai 3. Karena itu laju napas harus **dihitung** selama satu menit, bukan dikira-kira. Kalau semua pasien di catatan tertulis bernapas tepat 20 kali, itu tanda angkanya dikira-kira.`
+    },
+    {
+      petunjuk: 'Buat tabel kecil dan isi sepanjang hari. Kolom terpenting: "apa yang kulakukan setelah melihatnya?"',
+      jawab: `**Contoh hasil sehari:**
+
+| Sumber | Banyak | Yang mengubah tindakanku |
+|---|---|---|
+| obrolan grup | 64 | 3 |
+| pesan langsung | 11 | 9 |
+| aplikasi belanja | 12 | 0 |
+| media sosial | 17 | 0 |
+| bank | 2 | 1 |
+| kalender | 3 | 3 |
+| **jumlah** | **109** | **16 (15%)** |
+
+**Bandingkan dengan tabel di halaman ini:** "yang benar" 11% dengan ambang 1,6. Ponselmu tidak jauh berbeda dari sistem peringatan rumah sakit.
+
+**Yang paling berbahaya bukan yang tidak berguna, melainkan akibatnya.** Setelah 80 notifikasi kosong, yang ke-81 dari ibumu ikut terlewat.
+
+**Terapkan perbaikan yang sama:** matikan sumber yang nilainya nol selama seminggu, bukan "kurangi". Biarkan pesan langsung dan kalender tetap berbunyi.
+
+**Lalu catat lagi.** Kalau yang mengubah tindakanmu naik dari 15% menjadi 50%, kamu baru saja menaikkan ambang tanpa kehilangan yang penting.`
+    }
   ]
 });
 
@@ -1368,6 +1727,123 @@ Itu masalah yang sama dengan Bagian 4. Kalau yang diamati berubah setiap satu de
     'Hapus jeda minimum 0,25 detik dan hitung ulang detak palsunya.',
     'Hitung frekuensi samaran 50 Hz pada 80 cuplikan per detik.',
     'Unduh satu rekaman dari PhysioNet dan bandingkan dengan penandanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Rata-rata hanya menghapus gelombang yang panjangnya tepat habis. Pada 250 cuplikan per detik, satu gelombang 50 Hz berapa cuplikan?',
+      bahasa: 'python',
+      kode: `import math
+def sisa(w, f, fs=250):                                                 # berapa bagian gelombang f yang lolos rata-rata w cuplikan
+    H = [sum(math.sin(2 * math.pi * f * (i + j) / fs) for j in range(w)) / w for i in range(2000)]; return max(map(abs, H)) / max(abs(math.sin(2 * math.pi * f * i / fs)) for i in range(2000))
+print("lebar   50 Hz tersisa   60 Hz tersisa   10 Hz tersisa (bagian dari QRS)")
+for w in (3, 5, 7, 10): print(f"{w:>5} {sisa(w, 50):>14.0%} {sisa(w, 60):>15.0%} {sisa(w, 10):>15.0%}")`,
+      keluaran: `lebar   50 Hz tersisa   60 Hz tersisa   10 Hz tersisa (bagian dari QRS)
+    3            54%             38%             98%
+    5             0%             17%             94%
+    7            23%             18%             88%
+   10             0%             14%             76%`,
+      catatan: `**Hampir seperempat gangguan 50 Hz lolos,** padahal rata-ratanya lebih lebar. Tujuh cuplikan adalah satu gelombang lebih dua cuplikan, dan kelebihan itu tidak punya pasangan untuk saling menghapus.
+
+**Lebar 5 dan 10 sama-sama menghapus 50 Hz,** karena keduanya kelipatan satu gelombang. Tetapi yang 10 juga menumpulkan sinyal jantungnya.
+
+**Di negara yang listriknya 60 Hz, lebar 5 tidak lagi tepat.** Alat yang dijual ke banyak negara harus tahu ia sedang berada di mana.
+
+**Pelajarannya:** lebih lebar tidak selalu lebih bersih. Yang penting lebarnya **cocok**.`
+    },
+    {
+      petunjuk: `Ganti \`max(j, k + int(.25 * FS))\` menjadi \`j\` saja, lalu hitung yang palsu di setiap tingkat derau.`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(7); FS = 250
+def ekg(derau, detik=20):
+    D, t = [], .5
+    while t < detik - .5: D.append(t); t += 60 / 72 * r.gauss(1, .04)
+    y = [derau * (.5 * math.sin(.6 * math.pi * i / FS) + .2 * math.sin(100 * math.pi * i / FS) + r.gauss(0, .05)) for i in range(detik * FS)]
+    for d in D:
+        for a, g, l in ((.12, -.18, .025), (-.15, -.03, .01), (1, 0, .011), (-.25, .03, .01), (.3, .25, .05)):
+            for i in range(max(0, int((d + g - .2) * FS)), min(len(y), int((d + g + .2) * FS))): y[i] += a * math.exp(-.5 * ((i / FS - d - g) / l) ** 2)
+    return y, D
+def rata(x, w): z = [x[0]] * (w // 2) + x + [x[-1]] * (w // 2); return [sum(z[i:i + w]) / w for i in range(len(x))]
+def cari(y, jeda):
+    x = rata(y, 5); x = [a - b for a, b in zip(x, rata(x, 151))]; x = rata([0] + [(b - a) ** 2 for a, b in zip(x, x[1:])], 31); ambang = .35 * sorted(x)[int(.98 * len(x))]; H, i = [], 0
+    while i < len(x):
+        if x[i] <= ambang: i += 1; continue
+        j = next((j for j in range(i, len(x)) if x[j] <= ambang), len(x)); k = max(range(i, j), key=x.__getitem__); H.append(k / FS); i = max(j, k + int(jeda * FS))
+    return H
+print("derau   detak   jeda 0,25 dtk (kena/palsu)   tanpa jeda (kena/palsu)")
+for d in (0, 1, 3, 5):
+    y, D = ekg(d); h = []
+    for jeda in (.25, 0): H = cari(y, jeda); kena = sum(any(abs(a - b) < .1 for a in H) for b in D); h.append(f"{kena}/{len(H) - kena}")
+    print(f"{d:>5} {len(D):>7} {h[0]:>28} {h[1]:>25}")`,
+      keluaran: `derau   detak   jeda 0,25 dtk (kena/palsu)   tanpa jeda (kena/palsu)
+    0      23                         23/0                      23/0
+    1      23                         23/0                      23/0
+    3      23                         23/1                      23/1
+    5      23                        20/28                     23/73`,
+      catatan: `**Sampai derau 3, jeda itu tidak terasa.** Ia baru berguna saat deraunya besar: satu puncak lebar yang bergerigi naik turun melewati ambang beberapa kali, dan masing-masing dihitung sebagai detak. Di derau 5, yang palsu melonjak dari 28 menjadi 73.
+
+**Jeda juga ada harganya:** di derau 5, tiga detak asli ikut terlewat karena jatuh tepat setelah detak palsu. Tetapi sinyal sekotor itu memang tidak layak dihitung; yang benar adalah berkata "sinyal buruk, periksa elektrodanya".
+
+**Dari mana angka 0,25 detik?** Dari tubuhnya. Setelah berdetak, otot jantung butuh waktu sebelum bisa berdetak lagi. 0,25 detik berarti 240 denyut per menit, batas yang hampir tidak pernah dilewati.
+
+**Inilah pengetahuan bidang di dalam kode.** Tidak ada yang bisa menebaknya hanya dari melihat data yang bersih.`
+    },
+    {
+      petunjuk: 'Frekuensi samaran = jarak 50 ke kelipatan terdekat dari 80.',
+      jawab: `- Kelipatan 80: 0, 80, 160, …
+- Jarak 50 ke 0: 50. Jarak 50 ke 80: **30**
+- Batas yang bisa dibaca (separuh dari 80): 40 Hz
+- **Tampak sebagai 30 Hz**`,
+      bahasa: 'python',
+      kode: `import math
+print("cuplikan ke-   50 Hz asli   30 Hz (tanda dibalik)"); [print(f"{k:>12} {math.sin(2 * math.pi * 50 * k / 80):>12.3f} {-math.sin(2 * math.pi * 30 * k / 80):>14.3f}") for k in range(5)]
+for fs in (250, 120, 100, 80, 60, 45): print(f"{fs} cuplikan/dtk -> tampak {min(abs(50 - k * fs) for k in range(4))} Hz")`,
+      keluaran: `cuplikan ke-   50 Hz asli   30 Hz (tanda dibalik)
+           0        0.000         -0.000
+           1       -0.707         -0.707
+           2        1.000          1.000
+           3       -0.707         -0.707
+           4        0.000         -0.000
+250 cuplikan/dtk -> tampak 50 Hz
+120 cuplikan/dtk -> tampak 50 Hz
+100 cuplikan/dtk -> tampak 50 Hz
+80 cuplikan/dtk -> tampak 30 Hz
+60 cuplikan/dtk -> tampak 10 Hz
+45 cuplikan/dtk -> tampak 5 Hz`,
+      catatan: `**Di titik-titik cuplikannya, kedua gelombang itu sama persis.** Tidak ada program yang bisa membedakannya setelah direkam.
+
+**30 Hz berada di tengah-tengah QRS,** jadi menyaringnya berarti ikut membuang sinyal jantungnya. Karena itu penyaringnya dipasang **sebelum** dicuplik, berupa rangkaian listrik.
+
+**Baris 100 cuplikan per detik punya jebakan sendiri:** 50 Hz tepat di batas. Tergantung saat mulai merekamnya, gangguannya bisa tampak penuh atau tidak tampak sama sekali.`
+    },
+    {
+      petunjuk: 'Rekaman "100" dari MIT-BIH adalah tempat mulai yang biasa. Perhatikan laju cuplikannya, dan pakai jendela toleransi saat mencocokkan.',
+      jawab: `**Langkahnya:**
+
+1. Buka PhysioNet, cari "MIT-BIH Arrhythmia Database". Datanya terbuka
+2. Unduh rekaman 100: \`.dat\` (sinyal), \`.hea\` (keterangan), \`.atr\` (penanda dari ahli)
+3. Baca dengan pustaka \`wfdb\` di Python
+4. **Laju cuplikannya 360 per detik,** bukan 250. Semua lebar saringan di programmu harus dihitung ulang. Rekamannya dari Amerika, jadi gangguannya 60 Hz: 360 / 60 = 6 cuplikan
+5. Cocokkan hasilmu dengan penandanya memakai fungsi di bawah`,
+      bahasa: 'python',
+      kode: `def cocok(hasil, penanda, tol=.15):
+    """Satu hasil hanya boleh memenuhi satu penanda."""
+    hasil, penanda, i, j, kena = sorted(hasil), sorted(penanda), 0, 0, 0
+    while i < len(hasil) and j < len(penanda):
+        if abs(hasil[i] - penanda[j]) <= tol: kena += 1; i += 1; j += 1
+        elif hasil[i] < penanda[j]: i += 1
+        else: j += 1
+    return {"kena": kena, "terlewat": len(penanda) - kena, "palsu": len(hasil) - kena, "peka": f"{kena / len(penanda):.0%}", "tepat": f"{kena / len(hasil):.0%}"}
+P = [.8, 1.6, 2.4, 3.2, 4.0]; print("bagus      :", cocok([.82, 1.61, 2.38, 3.22, 4.01], P)); print("dobel      :", cocok([.82, .90, 1.61, 2.38, 3.22, 4.01], P)); print("satu lepas :", cocok([.82, 1.61, 3.22, 4.01], P))`,
+      keluaran: `bagus      : {'kena': 5, 'terlewat': 0, 'palsu': 0, 'peka': '100%', 'tepat': '100%'}
+dobel      : {'kena': 5, 'terlewat': 0, 'palsu': 1, 'peka': '100%', 'tepat': '83%'}
+satu lepas : {'kena': 4, 'terlewat': 1, 'palsu': 0, 'peka': '80%', 'tepat': '100%'}`,
+      catatan: `**Aturan "satu hasil untuk satu penanda" itu penting.** Fungsi di program halaman ini tidak memeriksanya, jadi detak yang terhitung dua kali di dekat penanda yang sama dianggap benar dua-duanya.
+
+**Jangan kaget kalau hasilnya jauh lebih buruk** daripada di sinyal buatan. Coba juga rekaman yang sulit. Di sana ada detak yang bentuknya memang tidak normal, dan justru itulah yang paling penting ditemukan.
+
+**Program unduhannya tidak dijalankan di sini,** hanya fungsi pencocoknya.`
+    }
   ]
 });
 
@@ -1646,6 +2122,95 @@ Ganti kata "tangan" dengan "pasien", dan itulah kesalahan yang membuat model med
     'Hitung Dice dan IoU untuk dua kotak 4 × 4 yang bergeser satu kolom.',
     'Periksa datasetmu: adakah kelompok yang bocor (orang, tempat, hari)?',
     'Tulis daftar keterangan DICOM yang harus dihapus sebelum berbagi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung batas bawah jendelanya dulu: tengah dikurangi separuh lebar.',
+      jawab: `- Batas bawah: 60 − 75 = −15. Batas atas: 60 + 75 = 135
+- Hati = 60 → (60 − (−15)) / 150 = 0,5
+- 0,5 × 255 = 127,5 → **128**, abu-abu tepat di tengah`,
+      bahasa: 'python',
+      kode: `def jendela(hu, t, l): return round(min(255, max(0, (hu - (t - l / 2)) / l * 255)))
+for ket, t, l in (("tengah 60, lebar 150", 60, 150), ("jaringan lunak (40, 400)", 40, 400), ("sangat sempit (60, 40)", 60, 40)): print(f"{ket:<25}", {n: jendela(h, t, l) for n, h in (("lemak", -100), ("air", 0), ("otot", 50), ("hati", 60), ("hati, bercak", 45), ("tulang", 700))})`,
+      keluaran: `tengah 60, lebar 150      {'lemak': 0, 'air': 26, 'otot': 110, 'hati': 128, 'hati, bercak': 102, 'tulang': 255}
+jaringan lunak (40, 400)  {'lemak': 38, 'air': 102, 'otot': 134, 'hati': 140, 'hati, bercak': 131, 'tulang': 255}
+sangat sempit (60, 40)    {'lemak': 0, 'air': 0, 'otot': 64, 'hati': 128, 'hati, bercak': 32, 'tulang': 255}`,
+      catatan: `**Bandingkan "hati" dengan "bercak"** yang hanya 15 satuan lebih gelap. Di jendela jaringan lunak yang lebar, bedanya 9 tingkat abu-abu dan nyaris tidak terlihat. Di jendela hati, bedanya 26.
+
+**Semakin sempit, semakin jelas bedanya, dan semakin banyak yang hilang.** Di jendela paling sempit, lemak, air, dan tulang menjadi hitam atau putih polos.
+
+**Data aslinya tidak berubah.** Radiolog menggeser jendelanya bolak-balik pada gambar yang sama. Karena itu aplikasimu harus menyimpan nilai aslinya, bukan gambar 8 bit hasil jendela.`
+    },
+    {
+      petunjuk: 'Gambar dua kotak itu di kertas berpetak. Berapa petak yang ditutupi keduanya?',
+      jawab: `- Masing-masing 16 petak
+- Yang sama: 4 baris × 3 kolom = 12
+- Gabungannya: 16 + 16 − 12 = 20
+- **Dice = 2 × 12 / 32 = 0,75**
+- **IoU = 12 / 20 = 0,60**`,
+      bahasa: 'python',
+      kode: `def kotak(x, n): return {(x + i, j) for i in range(n) for j in range(n)}
+def nilai(A, B): s = len(A & B); return 2 * s / (len(A) + len(B)), s / len(A | B)
+for n in (2, 4, 8, 16, 32): d, i = nilai(kotak(0, n), kotak(1, n)); print(f"kotak {n:>2}x{n:<2} bergeser 1: Dice {d:.2f}, IoU {i:.2f}, Dice dari IoU: {2 * i / (1 + i):.2f}")`,
+      keluaran: `kotak  2x2  bergeser 1: Dice 0.50, IoU 0.33, Dice dari IoU: 0.50
+kotak  4x4  bergeser 1: Dice 0.75, IoU 0.60, Dice dari IoU: 0.75
+kotak  8x8  bergeser 1: Dice 0.88, IoU 0.78, Dice dari IoU: 0.88
+kotak 16x16 bergeser 1: Dice 0.94, IoU 0.88, Dice dari IoU: 0.94
+kotak 32x32 bergeser 1: Dice 0.97, IoU 0.94, Dice dari IoU: 0.97`,
+      catatan: `**Keduanya selalu bisa saling dihitung:** Dice = 2 × IoU / (1 + IoU). Jadi tidak perlu melaporkan dua-duanya, tetapi **harus** menyebut yang mana. Dice selalu tampak lebih besar.
+
+**Geser satu petak yang sama menghukum kotak kecil jauh lebih berat.** Tumor kecil dengan Dice 0,5 mungkin hanya meleset satu piksel. Untuk benda kecil, laporkan juga jarak tepinya dalam milimeter.`
+    },
+    {
+      petunjuk: 'Cari kolom yang nilainya berulang di beberapa baris. Lalu tanyakan: apakah nilai yang sama ada di data latih **dan** data uji?',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(3); D = [{"orang": f"o{i // 5}", "tempat": f"t{i // 25 % 4}", "hari": f"h{i % 7}", "alat": f"a{r.randrange(2)}"} for i in range(200)]
+def bocor(L, U, kol): a, b = {d[kol] for d in L}, {d[kol] for d in U}; return f"{sum(d[kol] in a for d in U) / len(U):.0%} baris uji ({len(a & b)} dari {len(b)} nilai)"
+A = D[:]; r.shuffle(A); orang = sorted({d["orang"] for d in D}); r.shuffle(orang); uji = set(orang[:8])
+for ket, L, U in (("acak per baris", A[40:], A[:40]), ("per orang", [d for d in D if d["orang"] not in uji], [d for d in D if d["orang"] in uji])): print(ket); [print(f"   {k:<7} juga ada di latih: {bocor(L, U, k)}") for k in ("orang", "tempat", "hari", "alat")]`,
+      keluaran: `acak per baris
+   orang   juga ada di latih: 100% baris uji (28 dari 28 nilai)
+   tempat  juga ada di latih: 100% baris uji (4 dari 4 nilai)
+   hari    juga ada di latih: 100% baris uji (7 dari 7 nilai)
+   alat    juga ada di latih: 100% baris uji (2 dari 2 nilai)
+per orang
+   orang   juga ada di latih: 0% baris uji (0 dari 8 nilai)
+   tempat  juga ada di latih: 100% baris uji (4 dari 4 nilai)
+   hari    juga ada di latih: 100% baris uji (7 dari 7 nilai)
+   alat    juga ada di latih: 100% baris uji (2 dari 2 nilai)`,
+      catatan: `**Tidak semua yang tumpang tindih adalah kebocoran.** Tanyakan: "Saat dipakai sungguhan, apakah nilai ini akan baru?"
+
+| Kelompok | Masalah kalau tumpang tindih? |
+|---|---|
+| orang | hampir selalu, karena penggunanya orang baru |
+| tempat | ya, kalau mau dipakai di tempat lain |
+| hari | ya, kalau foto sehari dibuat dengan cahaya yang sama |
+| alat | tergantung; kalau alatnya akan tetap sama, tidak |
+
+**Contoh di luar kedokteran:** foto buah yang diambil beruntun dari buah yang sama, atau kalimat dari penulis yang sama.
+
+**Perbaikannya selalu sama:** bagi menurut **kelompoknya**, bukan menurut barisnya. Nilainya akan turun, dan angka yang turun itulah yang jujur.`
+    },
+    {
+      petunjuk: 'Bagi menjadi tiga: yang menyebut orangnya, yang menyebut tempat dan waktunya, dan yang tersembunyi di dalam gambarnya.',
+      jawab: `| Kelompok | Keterangan | Tindakan |
+|---|---|---|
+| **orangnya** | PatientName, PatientID, PatientBirthDate, PatientAddress, OtherPatientIDs | hapus; ganti dengan nomor penelitian |
+| **tempatnya** | InstitutionName, InstitutionAddress, ReferringPhysicianName, OperatorsName, StationName | hapus |
+| **waktunya** | StudyDate, SeriesDate, AcquisitionDate, dan jamnya | geser semuanya dengan jumlah hari acak yang sama per pasien |
+| **nomor unik** | StudyInstanceUID, SeriesInstanceUID, SOPInstanceUID, AccessionNumber | ganti, tetapi tetap konsisten antarberkas |
+| **teks bebas** | StudyDescription, PatientComments | baca atau hapus; orang menulis apa saja di sana |
+| **tag pribadi pembuat alat** | nomor kelompok ganjil | hapus semuanya |
+
+**Yang harus tetap ada:** PixelSpacing, SliceThickness, Modality, RescaleSlope, RescaleIntercept. Tanpa itu gambarnya tidak bisa diukur.
+
+**Kenapa tanggalnya digeser, bukan dihapus?** Jarak antara dua pemeriksaan sering dibutuhkan peneliti.
+
+**Di dalam gambarnya:** tulisan yang tercetak, terutama di USG, dan bentuk wajah di potongan kepala.
+
+**Gunakan daftar resminya.** Standar DICOM punya lampiran khusus tentang ini, jauh lebih panjang daripada tabel di atas. Lebih aman lagi: simpan hanya tag yang **diizinkan**, dan buang semua yang lain.`
+    }
   ]
 });
 
@@ -1917,6 +2482,110 @@ Ini berlaku lebih luas. Setiap kali layanan tatap muka dipindah ke layar, ada pe
     'Hitung waktu kirim 20 foto 3 MB di jaringan 1 Mbit per detik.',
     'Tulis lima tanda yang harus menghentikan percakapan daring di bidang lain, misalnya listrik rumah.',
     'Rancang tampilan yang membedakan "aman" dari "tidak ada data".'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sebelum mengambil pesan berikutnya, periksa: adakah pesan biasa yang sudah menunggu terlalu lama?',
+      bahasa: 'python',
+      kode: `import random
+def antre(batas, n=4000):
+    q = random.Random(2); D, t = [], 0.0
+    for _ in range(n): t += q.expovariate(1 / 6.6); D.append((t, q.choices((0, 1, 2), (5, 25, 70))[0]))
+    i, tunggu, bebas, H = 0, [], 0.0, {0: [], 1: [], 2: []}
+    while i < n or tunggu:
+        if not tunggu: bebas = max(bebas, D[i][0])
+        while i < n and D[i][0] <= bebas: tunggu.append(D[i]); i += 1
+        def nomor(x): g = x[1]; return (0 if g == 0 else 1 if g == 1 else .5 if bebas - x[0] > batas else 2, x[0])   # biasa yang kelamaan naik di atas "cepat"
+        x = min(tunggu, key=nomor); tunggu.remove(x); H[x[1]].append(bebas - x[0]); bebas += q.uniform(3, 9)
+    return H
+print("batas tunggu biasa   gawat rata/terlama   cepat rata/terlama   biasa rata/terlama   biasa > 60 mnt")
+for b in (10 ** 9, 60, 45): H = antre(b); print(f"{'tidak ada' if b > 9999 else str(b) + ' menit':>18}" + "".join(f"{sum(L) / len(L):>14.0f} / {max(L):<4.0f}" for L in H.values()) + f"{sum(x > 60 for x in H[2]) / len(H[2]):>12.0%}")`,
+      keluaran: `batas tunggu biasa   gawat rata/terlama   cepat rata/terlama   biasa rata/terlama   biasa > 60 mnt
+         tidak ada             3 / 9                4 / 22              35 / 169          22%
+          60 menit             3 / 9               15 / 242             31 / 106          22%
+          45 menit             3 / 9               22 / 265             28 / 100           6%`,
+      catatan: `**Yang gawat tetap paling depan,** jadi tidak terpengaruh. Yang membayar adalah golongan "cepat": tunggu terlamanya melonjak dari 22 menit menjadi sekitar empat jam. Saat ramai, selalu ada yang biasa yang kelamaan, dan mereka terus mendahului.
+
+**Dengan batas 60, yang biasa menunggu lebih dari 60 menit tetap 22%.** Aturannya baru bekerja **setelah** batasnya lewat. Yang turun hanya kejadian terburuknya. Kalau janjinya 60 menit, dahulukan mulai menit ke-45.
+
+**Aturan yang lebih adil:** golongan "cepat" juga diberi batasnya sendiri, misalnya 20 menit, lalu dahulukan siapa yang paling dekat dengan batasnya. Itu aturan "batas waktu terdekat" di topik Layanan pada CRM.
+
+**Kalau ini sering terjadi, masalahnya bukan aturannya, melainkan dokternya kurang.** Tidak ada urutan yang bisa menciptakan waktu.
+
+**Beri tahu pasiennya perkiraan tunggunya.** Menunggu 50 menit yang sudah diberitahukan jauh lebih ringan daripada 30 menit tanpa kabar.`
+    },
+    {
+      petunjuk: 'Ubah megabyte menjadi megabit dulu: dikali 8.',
+      jawab: `- 20 × 3 MB = 60 MB
+- 60 × 8 = 480 megabit
+- 480 / 1 = 480 detik = **8 menit**`,
+      bahasa: 'python',
+      kode: `def kirim(n, mb, mbit): return n * mb * 8 / mbit / 60
+print(f"apa adanya: {kirim(20, 3, 1):.1f} menit"); print(f"dikecilkan menjadi 0,4 MB: {kirim(20, .4, 1):.1f} menit"); print(f"jaringan hanya memberi 70% dari janjinya: {kirim(20, 3, .7):.1f} menit")
+import random; r = random.Random(1)
+def putus(sekaligus, p=.002):                                        # peluang putus tiap detik
+    H = []
+    for _ in range(3000):
+        t = 0
+        for potong in ([480] if sekaligus else [24] * 20):
+            while True:
+                k = next((s for s in range(potong) if r.random() < p), None); t += potong if k is None else k
+                if k is None: break
+        H.append(t / 60)
+    return sum(H) / 3000
+print(f"jaringan sesekali putus: sekaligus {putus(True):.0f} menit, satu per satu {putus(False):.1f} menit")`,
+      keluaran: `apa adanya: 8.0 menit
+dikecilkan menjadi 0,4 MB: 1.1 menit
+jaringan hanya memberi 70% dari janjinya: 11.4 menit
+jaringan sesekali putus: sekaligus 14 menit, satu per satu 8.2 menit`,
+      catatan: `**Kesalahan yang paling sering: menjawab satu menit,** karena lupa bahwa kecepatan jaringan dihitung dalam bit, sedangkan berkas dalam byte.
+
+**Kirim satu per satu, bukan sekaligus.** Kalau putus di tengah, yang diulang hanya satu foto.
+
+**Mengecilkan foto adalah penghematan terbesar,** tetapi untuk foto kulit atau luka, tanyakan dulu ke dokternya seberapa kecil yang masih terbaca. Simpan yang aslinya di ponsel.`
+    },
+    {
+      petunjuk: 'Pikirkan keadaan yang kalau dibiarkan beberapa menit saja bisa mencelakakan orang. Untuk setiap tanda, tulis juga kalimat penggantinya.',
+      jawab: `**Bidang: bantuan daring untuk listrik rumah.**
+
+| Tanda | Yang harus dikatakan |
+|---|---|
+| bau hangus atau asap dari stopkontak | "Matikan sakelar utama sekarang, keluar kalau ada asap. Hubungi pemadam." |
+| ada orang tersengat | "Jangan disentuh. Matikan listriknya dulu. Hubungi ambulans." |
+| air masuk ke panel atau stopkontak | "Jangan menyentuh panelnya. Hubungi petugas listrik." |
+| panel berbunyi mendesis atau panas | "Menjauh, matikan dari luar kalau bisa." |
+| orangnya berkata akan membuka panel sendiri sambil menunggu petunjuk | "Berhenti. Ini harus dikerjakan teknisi." |
+
+**Tiga hal yang membuat daftar seperti ini bekerja:**
+
+- **Ditanyakan di awal,** bukan menunggu disebut. Orang yang panik sering menulis "lampu kamar mati", tanpa menyebut bau hangus
+- **Tindakannya lebih dulu, alasannya belakangan**
+- **Percakapannya benar-benar berhenti.** Jangan menulis peringatan lalu melanjutkan dengan "coba periksa sekringnya"
+
+**Aturan yang sama untuk chatbot apa pun:** tentukan kapan ia harus menyerahkan ke manusia, sebelum menentukan apa yang bisa dijawabnya.`
+    },
+    {
+      petunjuk: '"Tidak ada kabar" harus punya bentuk, warna, dan kalimatnya sendiri. Jangan diam, dan jangan hijau.',
+      bahasa: 'teks',
+      kode: ` +------------------------------------------------------------------+
+ |  PERLU DILIHAT (2)                                               |
+ |  [!] Budi     165/98   2 jam lalu    TINGGI        [Hubungi]     |
+ |  [?] Cici     ---      3 hari lalu   TIDAK ADA DATA [Hubungi]    |
+ |               terakhir 121/80, Senin pagi. Alat mungkin mati     |
+ +------------------------------------------------------------------+
+ |  TENANG (1)                                                      |
+ |  [v] Ani      118/76   1 jam lalu    dalam batas                 |
+ +------------------------------------------------------------------+
+   Diperbarui 08.15. Sambungan ke server: baik`,
+      catatan: `**Yang disengaja di rancangan ini:**
+
+- **Angka terakhir Cici tidak ditampilkan sebagai angka sekarang.** Ia ditulis kecil, dengan harinya. Angka 121 yang besar akan membuat orang mengira ia baik-baik saja
+- **Tiga lambang yang berbeda,** bukan hanya warna, supaya terbaca oleh orang buta warna
+- **"Tidak ada data" masuk ke kelompok yang perlu dilihat,** bukan ditaruh paling bawah
+- **Baris paling bawah** membedakan "alat Cici yang diam" dari "seluruh sistem kita yang terputus"
+
+**Uji dengan satu pertanyaan:** cabut internetnya, lalu tanya temanmu apakah semua pasien baik-baik saja. Kalau ia menjawab "ya", rancangannya gagal.`
+    }
   ]
 });
 
@@ -2167,6 +2836,97 @@ Di bagian SIR, yang mengubah pikiranku adalah tinggi puncaknya. Menurunkan konta
     'Ubah programnya menjadi Smith-Waterman. Dua baris mana yang berubah?',
     'Hitung ambang kekebalan kelompok untuk R0 = 15 (mirip campak) dan 1,3.',
     'Tambahkan masa inkubasi 5 hari ke model. Apa yang berubah pada puncaknya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Isi baris dan kolom pertama dengan 0, −1, −2, … Lalu setiap sel mengambil yang terbesar dari tiga arah.',
+      jawab: `Cocok +1, beda −1, sela −1:
+
+| | – | A | G |
+|---|---|---|---|
+| **–** | 0 | −1 | −2 |
+| **A** | −1 | **1** | 0 |
+| **C** | −2 | **0** | 0 |
+| **G** | −3 | −1 | **1** |
+
+**Contoh satu sel, baris C kolom G:**
+
+- dari serong: 1 + (C lawan G, beda) = 1 − 1 = 0
+- dari atas: 0 − 1 = −1
+- dari kiri: 0 − 1 = −1
+- yang terbesar: 0
+
+**Menelusuri mundur** dari pojok kanan bawah: 1 datang dari serong (G cocok), 0 datang dari atas (C berpasangan dengan sela), 1 datang dari serong (A cocok).`,
+      bahasa: 'teks',
+      kode: ` A C G
+ |   |
+ A - G      skor 1 - 1 + 1 = 1`,
+      catatan: '**Kesalahan yang paling sering:** lupa mengisi baris dan kolom pertama dengan angka negatif. Akibatnya sela di awal menjadi gratis.'
+    },
+    {
+      petunjuk: 'Pertama, rumus sel tidak boleh di bawah nol. Kedua, penelusuran mulai dari sel terbesar dan berhenti di nol.',
+      bahasa: 'python',
+      kode: `def lokal(a, b, cocok=1, beda=-1, sela=-1):
+    n, m = len(a), len(b); F = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1): F[i][j] = max(0, F[i-1][j-1] + (cocok if a[i-1] == b[j-1] else beda), F[i-1][j] + sela, F[i][j-1] + sela)      # perubahan 1: ada 0
+    i, j = max(((i, j) for i in range(n + 1) for j in range(m + 1)), key=lambda p: F[p[0]][p[1]]); s, x, y = F[i][j], "", ""
+    while F[i][j]:                                                                                                                             # perubahan 2: berhenti di 0
+        if F[i][j] == F[i-1][j-1] + (cocok if a[i-1] == b[j-1] else beda): x, y, i, j = a[i-1] + x, b[j-1] + y, i - 1, j - 1
+        elif F[i][j] == F[i-1][j] + sela: x, y, i = a[i-1] + x, "-" + y, i - 1
+        else: x, y, j = "-" + x, b[j-1] + y, j - 1
+    return s, x, y, f"mulai di huruf ke-{i + 1} dan ke-{j + 1}"
+print(lokal("TTTTTGATTACATTTTT", "CCCGATTACACC")); print(lokal("ACGTACGT", "ACGAACGT")); print(lokal("AAAA", "CCCC"))`,
+      keluaran: `(7, 'GATTACA', 'GATTACA', 'mulai di huruf ke-6 dan ke-4')
+(6, 'ACGTACGT', 'ACGAACGT', 'mulai di huruf ke-1 dan ke-1')
+(0, '', '', 'mulai di huruf ke-1 dan ke-1')`,
+      catatan: `**Baris dan kolom pertama juga menjadi nol semua,** tetapi itu terjadi sendiri: karena tidak ada nilai di bawah nol, awalnya memang nol.
+
+**Contoh pertama menemukan GATTACA di tengah dua urutan yang sisanya tidak mirip.** Needleman-Wunsch akan memaksa semua hurufnya dipasangkan, dan kemiripan itu tenggelam.
+
+**Kapan memakai yang mana?** Dua gen yang sama dari dua hewan: global. Mencari satu potongan pendek di dalam genom yang panjang: lokal.`
+    },
+    {
+      petunjuk: 'Ambang = 1 − 1/R0.',
+      jawab: `- R0 = 15: 1 − 1/15 = **93,3%**
+- R0 = 1,3: 1 − 1/1,3 = **23,1%**`,
+      bahasa: 'python',
+      kode: 'for r in (1.3, 2.5, 5, 15): a = 1 - 1 / r; print(f"R0 {r:>4}: ambang {a:.1%}" + "".join(f" | vaksin {e:.0%} ampuh: " + (f"{a / e:.0%} harus divaksin" if a / e <= 1 else "tidak akan cukup") for e in (.97, .9)))',
+      keluaran: `R0  1.3: ambang 23.1% | vaksin 97% ampuh: 24% harus divaksin | vaksin 90% ampuh: 26% harus divaksin
+R0  2.5: ambang 60.0% | vaksin 97% ampuh: 62% harus divaksin | vaksin 90% ampuh: 67% harus divaksin
+R0    5: ambang 80.0% | vaksin 97% ampuh: 82% harus divaksin | vaksin 90% ampuh: 89% harus divaksin
+R0   15: ambang 93.3% | vaksin 97% ampuh: 96% harus divaksin | vaksin 90% ampuh: tidak akan cukup`,
+      catatan: `**Kalimat di balik rumusnya:** kalau satu orang menulari 15 orang, 14 di antaranya harus sudah kebal supaya hanya satu yang tertular. 14/15 = 93,3%.
+
+**Vaksin tidak pernah 100% ampuh,** jadi yang harus divaksin lebih banyak daripada ambangnya. Untuk penyakit yang semenular campak, hampir semua orang. Itulah kenapa penurunan cakupan beberapa persen saja sudah memunculkan wabah.
+
+**R0 bukan angka tetap.** Ia bergantung pada kepadatan, kebiasaan, dan cara orang bertemu. Dan ambang ini menganggap orang yang kebal tersebar merata. Kalau yang belum divaksin berkumpul di satu tempat, wabah tetap terjadi di sana.`
+    },
+    {
+      petunjuk: 'Tambahkan satu kotak E di antara S dan I. Orang yang baru tertular menunggu di sana rata-rata lima hari sebelum bisa menulari.',
+      bahasa: 'python',
+      kode: `def model(r0, inkubasi=0, sembuh=7, hari=900, N=100000, dt=.1):
+    g, b = 1 / sembuh, r0 / sembuh; S, E, I, puncak = N - 10.0, 0.0, 10.0, (0, 0)
+    for t in range(int(hari / dt)):
+        tular = b * S * I / N * dt; pindah = E / inkubasi * dt if inkubasi else tular; S -= tular; E += tular - pindah; I += pindah - g * I * dt
+        if I > puncak[0]: puncak = (I, t * dt)
+    return puncak, (N - S) / N
+print("R0    inkubasi   puncak sakit   hari ke-   pernah sakit")
+for r0 in (2.5, 1.5):
+    for k in (0, 5): (p, h), s = model(r0, k); print(f"{r0} {k:>8} hari {p:>12,.0f} {h:>10.0f} {s:>13.1%}")`,
+      keluaran: `R0    inkubasi   puncak sakit   hari ke-   pernah sakit
+2.5        0 hari       23,458         45         89.4%
+2.5        5 hari       13,452         96         89.3%
+1.5        0 hari        6,321        113         58.3%
+1.5        5 hari        3,675        211         58.3%`,
+      catatan: `**Puncaknya datang jauh lebih lambat dan lebih rendah.** Setiap mata rantai penularan sekarang butuh waktu lebih lama.
+
+**Yang pernah sakit pada akhirnya hampir persis sama.** Itu hanya ditentukan oleh R0, dan masa inkubasi tidak mengubah berapa orang yang ditulari setiap orang.
+
+**Akibatnya untuk rumah sakit besar:** jumlah pasiennya sama, tetapi tidak datang sekaligus.
+
+**Ada sisi buruknya:** selama lima hari, orang yang tertular belum terlihat. Saat kasus mulai banyak, yang di kotak E sudah jauh lebih banyak lagi. Tindakan hari ini baru terlihat hasilnya seminggu lebih kemudian.`
+    }
   ]
 });
 
@@ -2424,5 +3184,106 @@ Mobilmu punya satu nomor rangka. Setiap mekanik melihat riwayatnya, tetapi kasir
     'Tambahkan pemeriksaan interaksi dua obat ke fungsi pemberian.',
     'Susun daftar kerja kertas untuk satu jam saat sistem mati.',
     'Sebutkan data dari gelang pintar yang berguna bagi dokter, dan yang hanya menambah kebisingan.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pisahkan dua jalur: menyelamatkan orangnya, dan mengurus datanya. Mana yang boleh saling menunggu?',
+      bahasa: 'teks',
+      kode: ` pasien datang
+     |
+     v
+ triase (warna) -----> gelang "Tn. X, laki-laki, 40-an, IGD-0304-02"
+     |                      |
+     |  TANPA identitas     |  menyusul, boleh berjam-jam
+     v                      v
+ stabilkan             cari identitas: KTP, keluarga, sidik jari
+ periksa darah         daftarkan / temukan nomor rekam medis lama
+ foto, obat darurat        |
+     |                      v
+     |                 GABUNGKAN nomor sementara dengan nomor asli
+     v                 (dua orang memeriksa, bisa dibatalkan)
+ keputusan: rawat, operasi, rujuk, pulang <----+
+     |
+     v
+ pembiayaan dan kelengkapan surat   (paling akhir)`,
+      catatan: `**Yang boleh sebelum identitas lengkap:** triase, menstabilkan, pemeriksaan, dan obat darurat. **Semua yang menyelamatkan nyawa.** Sistem yang menolak menyimpan hasil lab karena "NIK wajib diisi" adalah sistem yang berbahaya.
+
+**Yang tidak boleh dilewati, bahkan saat darurat:** gelang dengan pengenal sementara. Dua pasien tak dikenal yang datang dari kecelakaan yang sama paling mudah tertukar.
+
+**Langkah paling berisiko adalah penggabungan nomor.** Kalau salah gabung, alergi orang lain ikut masuk. Karena itu harus bisa dibatalkan.`
+    },
+    {
+      petunjuk: 'Periksa obat yang akan diberikan terhadap semua obat yang **masih bekerja** di tubuhnya, bukan hanya yang ada di resep hari ini.',
+      bahasa: 'python',
+      kode: `BENTROK = {frozenset({"antikoagulan", "nsaid"}): ("berat", "perdarahan"), frozenset({"analgesik", "antasida"}): ("ringan", "penyerapan melambat")}
+GOL = {"warfarin": "antikoagulan", "ibuprofen": "nsaid", "parasetamol": "analgesik", "antasida": "antasida"}; SISA = {"warfarin": 120, "ibuprofen": 12, "parasetamol": 8, "antasida": 4}      # jam, disederhanakan
+riwayat, log = [], []
+def beri(rm, obat, jam, petugas, alasan=None):
+    T = []
+    for r, o, j in riwayat:
+        if r == rm and jam - j < SISA[o] and (b := BENTROK.get(frozenset({GOL[o], GOL[obat]}))): T.append((*b, f"{o} diberikan {jam - j} jam lalu"))
+    tahan = any(t == "berat" for t, *_ in T) and not alasan
+    if not tahan: riwayat.append((rm, obat, jam))
+    log.append((petugas, rm, obat, "DITAHAN" if tahan else "diberikan" + (f", dengan alasan: {alasan}" if T and alasan else ""), T)); return log[-1][3:]
+print("warfarin, jam 8     ", beri("RM001", "warfarin", 8, "p1")); print("ibuprofen, jam 56   ", beri("RM001", "ibuprofen", 56, "p2")); print("dengan alasan dokter", beri("RM001", "ibuprofen", 56, "p2", "disetujui dr_a, dipantau")); print("pasien lain         ", beri("RM002", "ibuprofen", 56, "p2")); print("parasetamol, antasida", beri("RM002", "parasetamol", 60, "p1"), beri("RM002", "antasida", 61, "p1"))`,
+      keluaran: `warfarin, jam 8      ('diberikan', [])
+ibuprofen, jam 56    ('DITAHAN', [('berat', 'perdarahan', 'warfarin diberikan 48 jam lalu')])
+dengan alasan dokter ('diberikan, dengan alasan: disetujui dr_a, dipantau', [('berat', 'perdarahan', 'warfarin diberikan 48 jam lalu')])
+pasien lain          ('diberikan', [])
+parasetamol, antasida ('diberikan', []) ('diberikan', [('ringan', 'penyerapan melambat', 'parasetamol diberikan 1 jam lalu')])`,
+      catatan: `**Warfarin yang diberikan dua hari lalu masih diperhitungkan.** Kalau hanya resep hari ini yang diperiksa, bentrokan ini lolos.
+
+**Yang ringan tidak menahan,** hanya dicatat. Kalau semuanya ditahan, perawat akan belajar menekan "lanjutkan" tanpa membaca.
+
+**Yang berat boleh dilewati dengan alasan.** Kadang dokter memang memutuskan manfaatnya lebih besar. Sistemnya tidak boleh menghalangi, tetapi harus mencatat siapa dan kenapa.
+
+**Lama kerja obat di sini disederhanakan** dan tidak boleh dipakai untuk pasien.`
+    },
+    {
+      petunjuk: 'Tanyakan ke setiap bagian: "Kalau layarmu mati selama satu jam, informasi apa yang paling cepat kamu butuhkan?"',
+      jawab: `**DAFTAR KERJA SAAT SISTEM MATI** (disimpan di map merah di setiap ruangan)
+
+**Menit 0–5**
+
+- Kepala jaga mengumumkan: "Sistem mati, pakai kertas." Catat jamnya: ______
+- Ambil map merah: formulir resep, formulir lab, gelang kosong, daftar nomor telepon
+- Buka cetakan terakhir daftar pasien (dicetak otomatis **setiap 4 jam**): nama, kamar, alergi, obat berikutnya
+
+**Selama mati**
+
+- Resep ditulis tangan, dibacakan ulang oleh perawat
+- **Alergi ditanyakan langsung** ke pasien atau keluarganya, setiap kali
+- Hasil lab kritis ditelepon, lalu dibacakan ulang oleh penerimanya
+- Nomor lab memakai nomor cadangan: DT-001, DT-002, …
+
+**Setelah menyala**
+
+- Yang dimasukkan lebih dulu: obat yang sudah diberikan, alergi baru, hasil lab
+- Setiap data diberi keterangan "disalin dari kertas", dengan jam **kejadiannya**, bukan jam mengetiknya
+- Kertasnya disimpan, tidak dibuang
+
+**Yang paling sering dilupakan adalah cetakan otomatisnya.** Setelah sistemnya mati, sudah terlambat untuk mencetak.
+
+**Latihlah dua kali setahun,** termasuk sekali di malam hari saat petugasnya sedikit.`
+    },
+    {
+      petunjuk: 'Untuk setiap data, tanyakan: "Kalau dokternya melihat ini, apakah keputusannya bisa berubah?"',
+      jawab: `| Data | Berguna? | Kenapa |
+|---|---|---|
+| denyut istirahat, dirangkum per minggu | ya | perubahan perlahan sulit terlihat tanpa catatan panjang |
+| catatan irama saat jantung terasa berdebar | ya | gejalanya sering hilang saat tiba di klinik |
+| kejadian jatuh | ya | terutama untuk orang tua yang tinggal sendiri |
+| perubahan jumlah langkah setelah operasi | ya | tanda pemulihan yang sederhana |
+| denyut setiap detik selama tiga bulan | tidak | delapan juta angka, tidak ada yang akan membacanya |
+| "skor kebugaran 82" | tidak | rumusnya rahasia, tidak bisa ditafsirkan |
+| tahap tidur menit demi menit | jarang | taksirannya kasar; lama tidurnya lebih bisa dipercaya |
+| kalori terbakar | tidak | melesetnya terlalu besar |
+
+**Polanya:** yang berguna adalah **perubahan terhadap kebiasaan orang itu sendiri**, dan kejadian yang jarang tetapi penting.
+
+**Bentuk kirimannya lebih penting daripada datanya.** Satu halaman: tiga grafik, satu kalimat, dan apa yang ditanyakan pasiennya.
+
+**Kebisingan punya korban.** Gelang yang salah mengira gerakan sebagai irama yang tidak normal mengirim orang sehat ke dokter, dengan cemas. Dan data kesehatan yang dikirim ke pihak ketiga tidak bisa ditarik kembali.`
+    }
   ]
 });
