@@ -287,6 +287,98 @@ Kalau setiap foto adalah satu gerbong pada satu saat, kamu boleh menjumlah foto 
     'Bagi ongkir menurut nilai barang, bukan rata. Apa yang harus dijaga supaya totalnya tetap tepat?',
     'Rancang skema bintang untuk peminjaman perpustakaan.',
     'Cari satu laporan di aplikasimu yang menggabungkan induk dan anaknya. Apakah ada angka induk yang ikut dijumlah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Butirnya adalah satu kejadian yang paling kecil. Kalau tidak ada angka, apa yang bisa dihitung?',
+      jawab: `**Butir:** satu baris untuk **satu mahasiswa di satu pertemuan satu kelas**.
+
+**Ukurannya adalah barisnya sendiri.** Tabel seperti ini disebut *factless fact*. Supaya mudah dijumlah, tambahkan kolom \`hadir\` berisi 1 atau 0.`,
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s: db.execute(s).fetchall()
+db.executescript("""CREATE TABLE fakta_absen(tanggal, mahasiswa, kelas, status, hadir);
+INSERT INTO fakta_absen VALUES (1,'A','BD','hadir',1),(1,'B','BD','izin',0),(1,'C','BD','hadir',1),(2,'A','BD','hadir',1),(2,'B','BD','alpa',0),(2,'C','BD','sakit',0);""")
+print("kehadiran per mahasiswa:", q("SELECT mahasiswa, SUM(hadir), COUNT(*), ROUND(100.0 * SUM(hadir) / COUNT(*)) FROM fakta_absen GROUP BY 1"))
+print("kalau hanya yang hadir yang dicatat:", q("SELECT mahasiswa, COUNT(*) FROM fakta_absen WHERE hadir = 1 GROUP BY 1"))`,
+      keluaran: `kehadiran per mahasiswa: [('A', 2, 2, 100.0), ('B', 0, 2, 0.0), ('C', 1, 2, 50.0)]
+kalau hanya yang hadir yang dicatat: [('A', 2), ('C', 1)]`,
+      catatan: `**Baris kedua kehilangan B seluruhnya.** Mahasiswa yang tidak pernah hadir tidak punya baris, jadi tidak muncul di laporan mana pun, padahal justru dialah yang dicari.
+
+**Karena itu catat semua yang seharusnya hadir,** bukan hanya yang datang.
+
+**Dimensinya:** tanggal, mahasiswa, kelas (mata kuliah, ruang), dan status. Dosen pengajar masuk ke dimensi kelas, atau menjadi dimensi sendiri kalau bergantian.`
+    },
+    {
+      petunjuk: 'Setelah dibulatkan, jumlah bagian-bagiannya bisa selisih beberapa rupiah. Siapa yang menanggung sisanya?',
+      bahasa: 'python',
+      kode: `def bagi(ongkir, nilai):
+    t = sum(nilai); kasar = [ongkir * n / t for n in nilai]; h = [int(k) for k in kasar]
+    for i in sorted(range(len(nilai)), key=lambda i: h[i] - kasar[i])[:ongkir - sum(h)]: h[i] += 1          # sisa ke pecahan terbesar
+    return h
+for ongkir, nilai in ((5000, [10_000, 20_000, 40_000]), (10_000, [1, 1, 1]), (5000, [75_000])): b = [round(ongkir * n / sum(nilai)) for n in nilai]; print(nilai, "->", bagi(ongkir, nilai), "jumlah", sum(bagi(ongkir, nilai)), "| dibulatkan begitu saja:", b, "jumlah", sum(b))
+import random; r = random.Random(1); S = [(r.randint(1, 50_000), [r.randint(1, 99_999) for _ in range(r.randint(1, 9))]) for _ in range(5000)]
+print("5000 nota acak, selalu tepat:", all(sum(bagi(o, n)) == o for o, n in S), "| kalau dibulatkan begitu saja, yang meleset:", sum(sum(round(o * x / sum(n)) for x in n) != o for o, n in S))`,
+      keluaran: `[10000, 20000, 40000] -> [714, 1429, 2857] jumlah 5000 | dibulatkan begitu saja: [714, 1429, 2857] jumlah 5000
+[1, 1, 1] -> [3334, 3333, 3333] jumlah 10000 | dibulatkan begitu saja: [3333, 3333, 3333] jumlah 9999
+[75000] -> [5000] jumlah 5000 | dibulatkan begitu saja: [5000] jumlah 5000
+5000 nota acak, selalu tepat: True | kalau dibulatkan begitu saja, yang meleset: 1657`,
+      catatan: `**Yang harus dijaga:** jumlah bagian setiap nota sama persis dengan ongkir aslinya. Caranya, bulatkan semua **ke bawah**, lalu bagikan sisanya satu rupiah demi satu ke pecahan yang terbesar.
+
+**Kasus yang harus dipikirkan sebelumnya:** semua barangnya gratis. Jumlah nilainya nol, dan pembagiannya gagal. Untuk itu kembali ke pembagian rata.
+
+**Tuliskan aturannya di katalog.** "Omzet bersih per produk" sekarang bergantung pada cara membagi ongkir, dan orang keuangan berhak tahu.`
+    },
+    {
+      petunjuk: 'Butirnya satu buku yang dipinjam satu kali. Berapa tanggal yang dimiliki satu peminjaman?',
+      jawab: `**Fakta:** \`fakta_pinjam\`, satu baris untuk satu eksemplar pada satu peminjaman.
+
+| Dimensi | Isinya |
+|---|---|
+| tanggal (dipakai **tiga kali**) | tanggal pinjam, jatuh tempo, kembali |
+| anggota | jenis, angkatan, prodi |
+| buku | judul, pengarang, golongan, tahun |
+| cabang | nama, gedung |
+
+**Ukuran:** lama pinjam (hari), hari terlambat, denda.`,
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s: db.execute(s).fetchall()
+db.executescript("""CREATE TABLE dim_tanggal(id INTEGER PRIMARY KEY, bulan); CREATE TABLE dim_buku(id INTEGER PRIMARY KEY, judul, golongan); CREATE TABLE dim_anggota(id INTEGER PRIMARY KEY, jenis);
+CREATE TABLE fakta_pinjam(anggota, buku, tgl_pinjam, tgl_tempo, tgl_kembali, terlambat, denda);
+INSERT INTO dim_tanggal VALUES (0,'belum'),(1,'Jan'),(20,'Jan'),(35,'Feb'),(40,'Feb'); INSERT INTO dim_buku VALUES (1,'Basis Data','komputer'),(2,'Aljabar','matematika'); INSERT INTO dim_anggota VALUES (1,'mahasiswa'),(2,'dosen');
+INSERT INTO fakta_pinjam VALUES (1,1,1,15,20,5,5000),(1,2,20,34,35,1,1000),(2,1,20,50,0,0,0),(1,1,35,49,40,0,0);""")
+print("per golongan  :", q("SELECT golongan, COUNT(*), SUM(denda) FROM fakta_pinjam f JOIN dim_buku b ON b.id = f.buku GROUP BY 1"))
+print("bulan pinjam  :", q("SELECT p.bulan, COUNT(*) FROM fakta_pinjam f JOIN dim_tanggal p ON p.id = f.tgl_pinjam GROUP BY 1 ORDER BY MIN(p.id)")); print("bulan kembali :", q("SELECT k.bulan, COUNT(*) FROM fakta_pinjam f JOIN dim_tanggal k ON k.id = f.tgl_kembali GROUP BY 1 ORDER BY MIN(k.id)"))`,
+      keluaran: `per golongan  : [('komputer', 3, 5000), ('matematika', 1, 1000)]
+bulan pinjam  : [('Jan', 3), ('Feb', 1)]
+bulan kembali : [('belum', 1), ('Jan', 1), ('Feb', 2)]`,
+      catatan: `**Satu dimensi tanggal, tiga peran.** Tabelnya cukup satu, digabungkan dengan nama samaran yang berbeda.
+
+**Buku yang belum kembali** menunjuk ke baris khusus "belum", bukan dibiarkan kosong. Dengan begitu ia tidak hilang saat digabungkan.
+
+**Ini potret akumulasi:** barisnya dibuat saat dipinjam, lalu **diperbarui** saat dikembalikan.`
+    },
+    {
+      petunjuk: 'Cari kueri yang menggabungkan tabel pesanan dengan isinya, lalu lihat kolom mana yang dijumlahkan.',
+      jawab: '**Cara memeriksanya tanpa menebak:** bandingkan banyak baris dengan banyak induk yang berbeda. Kalau tidak sama, semua angka milik induk akan terhitung berkali-kali.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s: db.execute(s).fetchall()
+db.executescript("""CREATE TABLE pesanan(id, ongkir, diskon); CREATE TABLE isi(pesanan, barang, harga);
+INSERT INTO pesanan VALUES (1,10000,5000),(2,8000,0),(3,12000,20000); INSERT INTO isi VALUES (1,'a',50000),(1,'b',30000),(1,'c',20000),(2,'a',50000),(3,'b',30000),(3,'c',20000);""")
+G = "FROM pesanan p JOIN isi i ON i.pesanan = p.id"
+print("baris, induk berbeda  :", q(f"SELECT COUNT(*), COUNT(DISTINCT p.id) {G}")[0]); print("salah                 :", q(f"SELECT SUM(harga), SUM(ongkir), SUM(diskon) {G}")[0])
+print("diringkas dulu        :", q("SELECT SUM(h), SUM(ongkir), SUM(diskon) FROM pesanan p JOIN (SELECT pesanan, SUM(harga) h FROM isi GROUP BY 1) i ON i.pesanan = p.id")[0])`,
+      keluaran: `baris, induk berbeda  : (6, 3)
+salah                 : (200000, 62000, 55000)
+diringkas dulu        : (200000, 30000, 25000)`,
+      catatan: `**Harga barangnya benar di kedua kueri,** karena butirnya memang barang. Yang salah hanya ongkir dan diskon. Itulah yang membuat kesalahan ini lolos: angka utamanya tampak cocok.
+
+**Tempat yang sering kena:** halaman ringkasan penjualan, ekspor ke Excel, dan nilai akhir yang digabung dengan daftar tugasnya.
+
+**Perbaikannya:** ringkas anaknya dulu menjadi satu baris per induk, baru gabungkan.`
+    }
   ]
 });
 
@@ -554,6 +646,92 @@ Foto dan alamatmu di sana sudah tidak berlaku, tetapi kontrak yang kamu tanda ta
     'Tulis kueri yang menemukan masa berlaku yang tumpang tindih.',
     'Untuk dimensi mahasiswa, pilih tipe untuk: nama, prodi, IPK, dan tanggal lahir.',
     'Apa yang terjadi kalau dua perubahan untuk pelanggan yang sama tiba dalam satu hari?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Saat kota berubah, baris baru ditambahkan **dan** kolom kota_kini di semua baris lama ikut diperbarui.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s, *a: db.execute(s, a).fetchall()
+db.executescript("CREATE TABLE pelanggan(kunci INTEGER PRIMARY KEY, kode, kota, kota_kini, mulai, sampai, aktif); CREATE TABLE beli(kunci, nilai);")
+def terapkan(kode, kota, tgl):
+    q("UPDATE pelanggan SET sampai = ?, aktif = 0 WHERE kode = ? AND aktif", tgl, kode); q("INSERT INTO pelanggan(kode, kota, mulai, sampai, aktif) VALUES (?,?,?,'9999-12-31',1)", kode, kota, tgl)
+    q("UPDATE pelanggan SET kota_kini = ? WHERE kode = ?", kota, kode)                  # semua versi, termasuk yang lama
+terapkan("P1", "Bandung", "2026-01-01"); terapkan("P2", "Medan", "2026-01-01"); q("INSERT INTO beli VALUES (1, 300), (2, 100)"); terapkan("P1", "Medan", "2026-06-01"); q("INSERT INTO beli VALUES (3, 200)")
+for b in q("SELECT kunci, kode, kota, kota_kini, mulai, sampai FROM pelanggan ORDER BY kode, mulai"): print(b)
+print("kota saat membeli:", q("SELECT kota, SUM(nilai) FROM beli JOIN pelanggan USING(kunci) GROUP BY 1")); print("kota sekarang    :", q("SELECT kota_kini, SUM(nilai) FROM beli JOIN pelanggan USING(kunci) GROUP BY 1"))`,
+      keluaran: `(1, 'P1', 'Bandung', 'Medan', '2026-01-01', '2026-06-01')
+(3, 'P1', 'Medan', 'Medan', '2026-06-01', '9999-12-31')
+(2, 'P2', 'Medan', 'Medan', '2026-01-01', '9999-12-31')
+kota saat membeli: [('Bandung', 300), ('Medan', 300)]
+kota sekarang    : [('Medan', 600)]`,
+      catatan: `**Satu tabel, dua pertanyaan.** Yang berbeda hanya kolom yang dikelompokkan.
+
+- "Berapa omzet di Bandung tahun ini?" memakai \`kota\`
+- "Berapa belanja pelanggan yang sekarang tinggal di Medan?" memakai \`kota_kini\`
+
+**Harganya:** setiap perubahan menulis ulang semua versi lama pelanggan itu. Untuk dimensi yang jarang berubah, itu murah. Gabungan ini sering disebut tipe 6 (1 + 2 + 3).`
+    },
+    {
+      petunjuk: 'Dua rentang tumpang tindih kalau masing-masing mulai sebelum yang lain selesai.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s: db.execute(s).fetchall()
+db.executescript("""CREATE TABLE pelanggan(kunci INTEGER PRIMARY KEY, kode, mulai, sampai);
+INSERT INTO pelanggan VALUES (1,'P1','2026-01-01','2026-06-01'),(2,'P1','2026-06-01','9999-12-31'),(3,'P2','2026-01-01','2026-05-01'),(4,'P2','2026-04-01','9999-12-31'),(5,'P3','2026-01-01','2026-03-01'),(6,'P3','2026-04-01','9999-12-31'),(7,'P4','2026-01-01','9999-12-31'),(8,'P4','2026-02-01','9999-12-31');""")
+print("tumpang tindih:", q("SELECT a.kode, a.kunci, b.kunci FROM pelanggan a JOIN pelanggan b ON a.kode = b.kode AND a.kunci < b.kunci AND a.mulai < b.sampai AND b.mulai < a.sampai"))
+print("ada celah     :", q("SELECT kode, sampai, berikut FROM (SELECT kode, sampai, LEAD(mulai) OVER (PARTITION BY kode ORDER BY mulai) berikut FROM pelanggan) WHERE sampai < berikut"))`,
+      keluaran: `tumpang tindih: [('P2', 3, 4), ('P4', 7, 8)]
+ada celah     : [('P3', '2026-03-01', '2026-04-01')]`,
+      catatan: `**P1 tidak muncul,** karena akhir baris lamanya **sama** dengan awal baris barunya. Itulah gunanya rentang setengah terbuka, dan sebabnya dipakai \`<\`, bukan \`<=\`.
+
+**P4 yang paling berbahaya:** dua baris aktif sekaligus. Biasanya karena baris lamanya lupa ditutup. Semua transaksi pelanggan itu akan terhitung dua kali.
+
+**Celah (P3) sama buruknya:** transaksi di bulan Maret tidak menemukan versi mana pun, lalu hilang dari laporan.
+
+**Jalankan keduanya setiap selesai memuat.** Hasil yang benar adalah kosong.`
+    },
+    {
+      petunjuk: 'Tanyakan untuk setiap kolom: kalau berubah, apakah laporan tahun lalu masih harus memakai nilai lamanya?',
+      jawab: `| Atribut | Tipe | Alasannya |
+|---|---|---|
+| nama | **1** (timpa) | Perubahannya hampir selalu perbaikan ejaan. Tidak ada laporan yang memerlukan ejaan lama |
+| prodi | **2** (baris baru) | Kalau pindah prodi, mata kuliah yang diambil sebelumnya tetap milik prodi lama |
+| IPK | **bukan di dimensi** | Berubah setiap semester. Simpan di tabel fakta: satu baris per mahasiswa per semester |
+| tanggal lahir | **0** (tidak pernah berubah) | Orangnya lahir satu kali |
+
+**Untuk IPK,** kalau tetap ingin mengelompokkan menurut kemampuan, buat **dimensi mini** berisi rentang: di bawah 2,5; 2,5 sampai 3,0; 3,0 sampai 3,5; di atas 3,5. Tabel faktanya menunjuk ke rentang yang berlaku saat itu.
+
+**Dua catatan:**
+
+- Tanggal lahir yang salah ketik tetap harus bisa diperbaiki. Itu **perbaikan** (tipe 1), bukan perubahan
+- Nama bisa sungguh berubah, dan ijazah memakai nama saat itu. Kalau gudangnya dipakai untuk keperluan resmi, nama menjadi tipe 2
+
+**Jadi tipenya milik kebutuhan laporannya,** bukan milik kolomnya.`
+    },
+    {
+      petunjuk: 'Kalau masa berlaku hanya mencatat tanggal, berapa lama baris yang pertama berlaku?',
+      jawab: '**Baris pertama berlaku dari tanggal itu sampai tanggal itu juga,** jadi nol hari. Ia tidak pernah terpilih oleh transaksi mana pun.',
+      bahasa: 'python',
+      kode: `import sqlite3
+def muat(perubahan):
+    db = sqlite3.connect(":memory:"); q = lambda s, *a: db.execute(s, a).fetchall(); db.execute("CREATE TABLE p(kunci INTEGER PRIMARY KEY, kota, mulai, sampai)")
+    for kota, saat in perubahan: q("UPDATE p SET sampai = ? WHERE sampai = '9999'", saat); q("INSERT INTO p(kota, mulai, sampai) VALUES (?,?,'9999')", kota, saat)
+    return q("SELECT kota, mulai, sampai FROM p"), lambda t: q("SELECT kota FROM p WHERE mulai <= ? AND ? < sampai", t, t)
+baris, cari = muat([("Bandung", "2026-01-01"), ("Medan", "2026-06-01"), ("Bali", "2026-06-01")]); print("tanggal saja:", baris[1:], "| 1 Juni ->", cari("2026-06-01"))
+baris, cari = muat([("Bandung", "2026-01-01 00:00"), ("Medan", "2026-06-01 09:00"), ("Bali", "2026-06-01 15:00")]); print("dengan jam  :", baris[1:], "| 1 Juni pukul 10 ->", cari("2026-06-01 10:00"))
+print("urutan terbalik:", muat([("Bandung", "2026-01-01"), ("Bali", "2026-06-01"), ("Medan", "2026-06-01")])[1]("2026-07-01"), "padahal seharusnya Bali")`,
+      keluaran: `tanggal saja: [('Medan', '2026-06-01', '2026-06-01'), ('Bali', '2026-06-01', '9999')] | 1 Juni -> [('Bali',)]
+dengan jam  : [('Medan', '2026-06-01 09:00', '2026-06-01 15:00'), ('Bali', '2026-06-01 15:00', '9999')] | 1 Juni pukul 10 -> [('Medan',)]
+urutan terbalik: [('Medan',)] padahal seharusnya Bali`,
+      catatan: `**Tiga pilihan, pilih satu dan tuliskan:**
+
+1. **Hanya simpan yang terakhir** setiap hari. Paling sederhana, dan cukup untuk hampir semua laporan
+2. **Catat dengan jam,** kalau transaksi pada hari itu memang harus dibedakan
+3. Biarkan baris nol hari. Tidak merusak jumlah, tetapi membingungkan orang yang membacanya
+
+**Bahaya yang sebenarnya ada di baris terakhir:** kalau kedua perubahan tiba dengan urutan terbalik, keadaan akhirnya salah. Karena itu urutkan menurut **waktu kejadian di sumbernya**, bukan waktu tiba.`
+    }
   ]
 });
 
@@ -854,6 +1032,92 @@ Pola pembelian tidak terpengaruh, karena algoritmanya bekerja dengan **himpunan*
     'Tambahkan pencocokan kunci pada bagian 3 supaya baris hantu ditandai.',
     'Aturan mana yang sebaiknya menghentikan seluruh proses, dan mana yang cukup karantina?',
     'Kalau data bisa terlambat sampai 7 hari tetapi 99,9%-nya tiba dalam 1 jam, apa strategimu?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'ON CONFLICT butuh kunci yang unik. Setelah dijalankan dua kali, jumlah barisnya harus tetap.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.execute("CREATE TABLE fakta(id INTEGER PRIMARY KEY, nilai INT, diubah INT)")
+UPSERT = "INSERT INTO fakta VALUES (?,?,?) ON CONFLICT(id) DO UPDATE SET nilai = excluded.nilai, diubah = excluded.diubah WHERE excluded.diubah > fakta.diubah"
+def lihat(ket): print(f"{ket:<28}", db.execute("SELECT COUNT(*), SUM(nilai) FROM fakta").fetchone(), db.execute("SELECT id, nilai FROM fakta").fetchall())
+A = [(1, 50, 10), (2, 70, 11)]; db.executemany(UPSERT, A); lihat("pertama kali"); db.executemany(UPSERT, A); lihat("dijalankan lagi")
+db.executemany(UPSERT, [(2, 75, 20), (3, 40, 21)]); lihat("satu koreksi, satu baru"); db.executemany(UPSERT, A); lihat("kiriman lama datang lagi")`,
+      keluaran: `pertama kali                 (2, 120) [(1, 50), (2, 70)]
+dijalankan lagi              (2, 120) [(1, 50), (2, 70)]
+satu koreksi, satu baru      (3, 165) [(1, 50), (2, 75), (3, 40)]
+kiriman lama datang lagi     (3, 165) [(1, 50), (2, 75), (3, 40)]`,
+      catatan: `**Baris terakhir adalah alasan adanya \`WHERE excluded.diubah > fakta.diubah\`.** Tanpa itu, mengulang muatan lama akan menimpa koreksi 75 menjadi 70 lagi.
+
+**\`excluded\`** adalah nama untuk baris yang gagal dimasukkan, jadi isinya nilai yang baru.
+
+**Di MySQL** bentuknya \`INSERT … ON DUPLICATE KEY UPDATE\`. Di PostgreSQL sama dengan SQLite.`
+    },
+    {
+      petunjuk: 'Ambil daftar kunci dari sumber, lalu cari yang ada di gudang tetapi tidak ada di sana.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s, *a: db.execute(s, a).fetchall()
+db.executescript("CREATE TABLE sumber(id PRIMARY KEY, nilai); CREATE TABLE gudang(id PRIMARY KEY, nilai, dihapus_pada); INSERT INTO sumber VALUES (1,50),(2,70),(3,40),(4,90); INSERT INTO gudang SELECT id, nilai, NULL FROM sumber; DELETE FROM sumber WHERE id IN (2, 4);")
+def tandai_hantu(hari, batas=.6):
+    ada, hilang = q("SELECT COUNT(*) FROM gudang WHERE dihapus_pada IS NULL")[0][0], q("SELECT COUNT(*) FROM gudang WHERE dihapus_pada IS NULL AND id NOT IN (SELECT id FROM sumber)")[0][0]
+    if hilang > batas * ada: return f"DIBATALKAN: {hilang} dari {ada} baris hilang sekaligus, periksa sumbernya"
+    q("UPDATE gudang SET dihapus_pada = ? WHERE dihapus_pada IS NULL AND id NOT IN (SELECT id FROM sumber)", hari); return f"{hilang} baris ditandai"
+print(tandai_hantu("2026-03-05")); print(q("SELECT * FROM gudang")); print("omzet yang berlaku:", q("SELECT SUM(nilai) FROM gudang WHERE dihapus_pada IS NULL")[0][0], "| di sumber:", q("SELECT SUM(nilai) FROM sumber")[0][0])
+db.execute("DELETE FROM sumber"); print(tandai_hantu("2026-03-06"))`,
+      keluaran: `2 baris ditandai
+[(1, 50, None), (2, 70, '2026-03-05'), (3, 40, None), (4, 90, '2026-03-05')]
+omzet yang berlaku: 90 | di sumber: 90
+DIBATALKAN: 2 dari 2 baris hilang sekaligus, periksa sumbernya`,
+      catatan: `**Ditandai, bukan dihapus.** Dengan begitu laporan bulan lalu masih bisa dihitung ulang, dan pertanyaan "ke mana baris ini?" ada jawabannya.
+
+**Pagar 60% itu penting.** Kalau sumbernya kebetulan kosong karena sambungan gagal, tanpa pagar seluruh gudang ditandai terhapus dalam satu malam.
+
+**Ringan dijalankan:** yang diambil hanya kolom kuncinya. Cukup sekali sehari atau sekali seminggu.`
+    },
+    {
+      petunjuk: 'Bayangkan aturan itu dilanggar oleh satu baris, lalu oleh semua baris. Apakah hari itu laporannya masih boleh terbit?',
+      jawab: `| Hentikan seluruhnya | Karantina barisnya | Cukup peringatan |
+|---|---|---|
+| Berkasnya kosong atau tidak datang | Tanggal tidak sah | Jumlah baris 30% lebih sedikit dari biasanya |
+| Kolomnya berubah nama atau urutan | Nilai negatif | Satu kategori baru yang belum dikenal |
+| Kunci ganda dalam jumlah besar | Kode pelanggan tidak ditemukan | Nilai jauh di atas biasanya |
+| Totalnya tidak cocok dengan sumber | | |
+
+**Pembedanya:** kesalahan pada **bentuknya** merusak semua baris, jadi hentikan. Kesalahan pada **isinya** hanya merusak satu baris, jadi sisihkan.
+
+**Tetapi karantina juga perlu batas:**`,
+      bahasa: 'python',
+      kode: `def putusan(masuk, ditahan, batas=.02):
+    if masuk == 0: return "HENTI: tidak ada data"
+    p = ditahan / masuk; return f"HENTI: {p:.1%} ditahan, melewati {batas:.0%}" if p > batas else f"terbitkan, dengan catatan {ditahan} baris ditahan" if ditahan else "terbitkan"
+for m, d in ((10_000, 0), (10_000, 35), (10_000, 900), (0, 0)): print(f"masuk {m:>6}, ditahan {d:>3} -> {putusan(m, d)}")`,
+      keluaran: `masuk  10000, ditahan   0 -> terbitkan
+masuk  10000, ditahan  35 -> terbitkan, dengan catatan 35 baris ditahan
+masuk  10000, ditahan 900 -> HENTI: 9.0% ditahan, melewati 2%
+masuk      0, ditahan   0 -> HENTI: tidak ada data`,
+      catatan: `**Kalau yang dikarantina terlalu banyak,** masalahnya bukan lagi di barisnya. Mungkin sumbernya mengganti format tanggal tadi malam.
+
+**Catatan "35 baris ditahan" harus terlihat di laporannya,** bukan hanya di log. Pembacanya berhak tahu bahwa angkanya belum lengkap.`
+    },
+    {
+      petunjuk: 'Mundur 7 hari setiap jam terlalu mahal, mundur 1 jam kehilangan 0,1%. Bagaimana kalau keduanya digabung?',
+      jawab: '**Dua jadwal:** setiap jam ambil dua jam terakhir, dan setiap malam ambil ulang tujuh hari terakhir. Keduanya memakai upsert, jadi mengambil ulang tidak merusak apa pun.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1); N = 60 * 24 * 40; D = [(t, t + (r.randint(61, 10_080) if r.random() < .001 else r.randint(0, 60))) for t in range(N)]          # satu baris per menit, 40 hari
+def pakai(jadwal):                                                      # jadwal: (tiap berapa menit, mundur berapa menit)
+    dapat = sum(any((tiba // p + 1) * p - p - m <= t for p, m in jadwal) for t, tiba in D); return N - dapat, sum((p + m) / p for p, m in jadwal)
+for nama, j in (("tiap jam, mundur 1 jam", [(60, 60)]), ("tiap jam, mundur 7 hari", [(60, 10_080)]), ("gabungan", [(60, 60), (1440, 10_080)])): h, b = pakai(j); print(f"{nama:<24}: hilang {h:>3} dari {N:,} baris, setiap baris dibaca {b:.0f} kali")`,
+      keluaran: `tiap jam, mundur 1 jam  : hilang  54 dari 57,600 baris, setiap baris dibaca 2 kali
+tiap jam, mundur 7 hari : hilang   0 dari 57,600 baris, setiap baris dibaca 169 kali
+gabungan                : hilang   0 dari 57,600 baris, setiap baris dibaca 10 kali`,
+      catatan: `**Gabungannya tidak kehilangan apa pun, dan jauh lebih murah** daripada mundur 7 hari setiap jam.
+
+**Akibat yang harus dijelaskan ke pembaca:** angka kemarin masih bisa berubah sedikit sampai tujuh hari kemudian. Beri tanda "sementara" pada data yang belum genap tujuh hari.
+
+**Kalau sumbernya mencatat waktu tiba,** semuanya jadi lebih mudah: ambil menurut waktu **tiba**, bukan waktu kejadian. Tidak ada yang terlewat, dan tidak perlu mundur sama sekali.`
+    }
   ]
 });
 
@@ -1151,6 +1415,87 @@ Tidak ada yang mencetak peta untuk setiap jarak pandang yang mungkin. Beberapa t
     'Ubah bobotnya: kalau pertanyaan "per produk" sepuluh kali lebih sering, ringkasan mana yang terpilih?',
     'Simpan jumlah dan banyaknya per hari, lalu hitung rata-rata per bulan. Kenapa tidak boleh merata-ratakan rata-ratanya?',
     'Kurangi embernya menjadi 64. Seberapa jauh taksirannya meleset?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Empat kombinasi: keduanya, hanya yang pertama, hanya yang kedua, dan tidak ada.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.executescript("CREATE TABLE jual(kota, produk, nilai); INSERT INTO jual VALUES ('Medan','teh',10),('Medan','kopi',20),('Bali','teh',30),('Medan','teh',5);")
+for b in db.execute("""
+SELECT kota, produk, SUM(nilai) FROM jual GROUP BY kota, produk
+UNION ALL SELECT kota, '(semua)', SUM(nilai) FROM jual GROUP BY kota
+UNION ALL SELECT '(semua)', produk, SUM(nilai) FROM jual GROUP BY produk
+UNION ALL SELECT '(semua)', '(semua)', SUM(nilai) FROM jual"""): print("%-8s %-8s %3d" % b)`,
+      keluaran: `Bali     teh       30
+Medan    kopi      20
+Medan    teh       15
+Bali     (semua)   30
+Medan    (semua)   35
+(semua)  kopi      20
+(semua)  teh       45
+(semua)  (semua)   65`,
+      catatan: `**Ini persis yang dikerjakan \`GROUP BY CUBE(kota, produk)\`** di PostgreSQL, SQL Server, dan Oracle. MySQL hanya punya \`WITH ROLLUP\`, yang memberi tiga dari empat: tanpa "semua kota per produk".
+
+**Jangan memakai NULL sebagai tanda "semua"** kalau datanya sendiri bisa berisi NULL. Keduanya tidak bisa dibedakan. Di basis data yang punya CUBE, pakai fungsi \`GROUPING()\`.
+
+**Kelemahan UNION ALL:** tabelnya dibaca empat kali. Dengan CUBE, cukup sekali.`
+    },
+    {
+      petunjuk: 'Kalikan biaya pertanyaan "per produk" dengan 10, lalu jalankan pemilihan rakusnya lagi.',
+      bahasa: 'python',
+      kode: `import random
+from itertools import combinations
+r = random.Random(7); NAMA = ["hari", "produk", "toko", "member"]; F = [(r.randrange(360), int(200 * r.random() ** 2), r.randrange(20), int(r.random() < .3), r.randint(1, 9), r.randrange(5000)) for _ in range(60000)]
+UKUR = {d: len({tuple(b[NAMA.index(x)] for x in d) for b in F}) for n in range(5) for d in combinations(NAMA, n)}
+def pilih(bobot, banyak=5):
+    S = [tuple(NAMA)]; biaya = lambda S: sum(bobot.get(d, 1) * min(UKUR[s] for s in S if set(d) <= set(s)) for d in UKUR); awal = biaya(S)
+    for _ in range(banyak): S.append(min((d for d in UKUR if d not in S), key=lambda d: biaya(S + [d])))
+    return [" x ".join(d) or "total" for d in S[1:]], awal, biaya(S)
+for nama, b in (("sama rata", {}), ("per produk 10 kali", {("produk",): 10}), ("per produk 100 kali", {("produk",): 100})): p, a, z = pilih(b); print(f"{nama:<20} {a:>9,} -> {z:>7,} baris | {', '.join(p)}")`,
+      keluaran: `sama rata              934,560 -> 262,766 baris | produk x toko x member, hari x toko x member, hari x member, hari x produk x member, toko x member
+per produk 10 kali   1,460,250 -> 267,806 baris | produk x toko x member, hari x toko x member, produk x member, hari x produk x member, hari x member
+per produk 100 kali  6,717,150 -> 303,806 baris | produk x member, hari x toko x member, produk x toko x member, hari x produk x member, hari x member`,
+      catatan: `**Dengan bobot 10,** ringkasan "produk × member" yang hanya sekitar 400 baris masuk ke urutan ketiga. Yang terpilih bukan "produk" sendirian (200 baris), karena yang ini menjawab dua pertanyaan dengan selisih baris yang kecil.
+
+**Pilihan pertamanya belum berubah:** ringkasan yang bisa menjawab banyak pertanyaan sekaligus masih menang. Baru dengan bobot 100, ringkasan yang kecil itu didahulukan.
+
+**Bobotnya jangan dikarang.** Ambil dari catatan kueri yang sungguh dijalankan sebulan terakhir. Yang sering ditanya biasanya jauh lebih sedikit dari yang dikira.`
+    },
+    {
+      petunjuk: 'Hari yang ramai dan hari yang sepi tidak boleh punya suara yang sama besar.',
+      bahasa: 'python',
+      kode: `HARI = {"sepi": (200_000, 2), "biasa": (1_000_000, 20), "ramai": (1_800_000, 60)}                 # (jumlah nilai, banyak transaksi)
+J, N = (sum(v[i] for v in HARI.values()) for i in (0, 1)); print({k: j / n for k, (j, n) in HARI.items()}); print(f"jumlah / banyaknya          : {J / N:,.0f}"); print(f"rata-rata dari tiga rata-rata: {sum(j / n for j, n in HARI.values()) / 3:,.0f}")`,
+      keluaran: `{'sepi': 100000.0, 'biasa': 50000.0, 'ramai': 30000.0}
+jumlah / banyaknya          : 36,585
+rata-rata dari tiga rata-rata: 60,000`,
+      catatan: `**Yang benar baris pertama.** Rata-rata dari rata-rata memberi hari sepi (2 transaksi) suara yang sama dengan hari ramai (60 transaksi), jadi hasilnya terlalu tinggi.
+
+**Simpan keduanya, jumlah dan banyaknya.** Dari dua angka itu, rata-rata untuk minggu, bulan, atau tahun bisa dihitung tepat tanpa menyentuh data aslinya.
+
+**Untuk simpangan baku,** cukup tambah satu lagi: jumlah kuadratnya. **Untuk median,** tidak ada angka ringkasan yang cukup.`
+    },
+    {
+      petunjuk: 'Galat bakunya kira-kira 1,04 / √m. Untuk m = 64, berapa persen?',
+      jawab: '1,04 / √64 = **13%**. Untuk 1.024 ember: 3,3%.',
+      bahasa: 'python',
+      kode: `def acak(x):
+    x = (x + 1) * 0x9E3779B97F4A7C15 % 2 ** 64; x = (x ^ x >> 30) * 0xBF58476D1CE4E5B9 % 2 ** 64; x = (x ^ x >> 27) * 0x94D049BB133111EB % 2 ** 64; return x ^ x >> 31
+def taksir(orang, m):
+    R = [0] * m
+    for o in orang: h = acak(o); R[h % m] = max(R[h % m], 55 - (h >> 10).bit_length())
+    return .7213 / (1 + 1.079 / m) * m * m / sum(2.0 ** -x for x in R)
+for m in (64, 256, 1024): G = [taksir(range(k * 10_000, k * 10_000 + 5000), m) / 5000 - 1 for k in range(40)]; print(f"{m:>4} ember ({m * 6 // 8:>3} byte): galat baku {(sum(g * g for g in G) / 40) ** .5:.1%} (teori {1.04 / m ** .5:.1%}), terburuk {max(G, key=abs):+.1%}")`,
+      keluaran: `  64 ember ( 48 byte): galat baku 15.3% (teori 13.0%), terburuk +37.4%
+ 256 ember (192 byte): galat baku 7.0% (teori 6.5%), terburuk -19.9%
+1024 ember (768 byte): galat baku 2.7% (teori 3.2%), terburuk +5.4%`,
+      catatan: `**Setiap kali galatnya ingin dibagi dua, embernya harus empat kali lipat.** Itu sifat akar kuadrat, sama dengan survei.
+
+**Pakai yang mana?** Untuk grafik di dasbor, 3% tidak terlihat, dan 768 byte per bulan hampir gratis. Dengan 64 ember, bulan yang sebenarnya naik 10% bisa tampak turun.
+
+**Jangan dipakai untuk menagih.** Kalau angkanya menentukan uang, hitung yang tepat.`
+    }
   ]
 });
 
@@ -1438,6 +1783,87 @@ Keranjang memuat sedikit dari segalanya untuk satu orang: mudah dibawa ke kasir.
     'Urutkan menurut kota dulu, baru tanggal. Kolom mana yang membaik dan memburuk?',
     'Simpan sebuah CSV-mu sebagai Parquet dan bandingkan ukurannya.',
     'Untuk kueri dengan saringan kota dan rentang tanggal, urutan mana yang kamu pilih?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalau tanggalnya terurut, selisih dengan baris sebelumnya hampir selalu nol. Bandingkan untuk dua jenis kolom waktu.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2); N = 100_000; TGL = sorted(r.randrange(28) for _ in range(N)); t, JAM = 1_767_225_600, []
+for _ in range(N): t += r.randrange(1, 60); JAM.append(t)
+def rle(k): return (1 + sum(a != b for a, b in zip(k, k[1:]))) * (8 + 4)                            # nilai 8 byte, banyaknya 4 byte
+def selisih(k, blok=2000):                                                                       # tiap blok: nilai awal, lalu selisih sependek mungkin
+    b = 0
+    for i in range(0, len(k), blok): d = [y - x for x, y in zip(k[i:i + blok], k[i + 1:i + blok])]; b += 9 + (len(d) * max(d).bit_length() + 7) // 8
+    return b
+print(f"{'kolom':<24}{'polos':>9}{'deret':>10}{'selisih':>10}  (byte)")
+for nama, k in (("tanggal (28 nilai)", TGL), ("waktu sampai ke detik", JAM)): print(f"{nama:<24}{8 * N:>9,}{rle(k):>10,}{selisih(k):>10,}")`,
+      keluaran: `kolom                       polos     deret   selisih  (byte)
+tanggal (28 nilai)        800,000       336     7,200
+waktu sampai ke detik     800,000 1,200,000    75,450`,
+      catatan: `**Untuk tanggal, RLE menang.** Hanya ada 28 deret panjang, jadi cukup 28 pasang angka.
+
+**Untuk waktu sampai ke detik, RLE justru lebih besar dari aslinya,** karena tidak ada nilai yang berulang. Selisihnya kecil, di bawah 60 detik, jadi cukup 6 bit per baris: lebih dari 10 kali lebih kecil.
+
+**Karena itu simpanan kolom memilih cara per blok,** bukan satu cara untuk seluruh tabel. Beberapa cara dicoba, lalu dipakai yang terkecil.`
+    },
+    {
+      petunjuk: 'Kolom yang dipakai mengurutkan **pertama** mendapat deret terpanjang. Yang kedua mendapat giliran di dalamnya.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2); KOTA = ["Jakarta", "Surabaya", "Medan", "Makassar", "Bandung"]; ST = ["selesai", "selesai", "selesai", "batal", "dikirim"]
+B = [(20260101 + r.randrange(28), r.choice(KOTA), r.choice(ST), r.randrange(1000)) for _ in range(100_000)]; deret = lambda k: 1 + sum(a != b for a, b in zip(k, k[1:]))
+urut = {"acak": B, "tanggal, kota": sorted(B), "kota, tanggal": sorted(B, key=lambda b: (b[1], b[0], b[2], b[3]))}; print(f"{'banyak deret':<16}" + "".join(f"{n:>10}" for n in ("tanggal", "kota", "status", "produk")) + "   blok yang dibaca: tanggal=15   kota=Medan")
+for n, D in urut.items(): Z = [D[i:i + 2000] for i in range(0, len(D), 2000)]; print(f"{n:<16}" + "".join(f"{deret([b[i] for b in D]):>10,}" for i in range(4)) + f"{sum(min(b[0] for b in z) <= 20260115 <= max(b[0] for b in z) for z in Z):>31}{sum(min(b[1] for b in z) <= 'Medan' <= max(b[1] for b in z) for z in Z):>13}")`,
+      keluaran: `banyak deret       tanggal      kota    status    produk   blok yang dibaca: tanggal=15   kota=Medan
+acak                96,362    79,867    56,126    99,914                             50           50
+tanggal, kota           28       140       420    86,088                              3           47
+kota, tanggal          140         5       420    86,088                              9           11`,
+      catatan: `**Membaik: kota,** dari 140 deret menjadi 5. **Memburuk: tanggal,** dari 28 menjadi 140. Keduanya tetap sangat kecil dibanding 100.000.
+
+**Status dan produk hampir tidak berubah,** karena keduanya ada di urutan ketiga dan keempat.
+
+**Yang lebih terasa adalah blok yang dibaca.** Mencari satu kota sekarang cukup sekitar seperlima bloknya. Sebagai gantinya, mencari satu tanggal menyentuh lebih banyak blok, karena tanggal itu ada di kelima kota.`
+    },
+    {
+      petunjuk: `Di Python: \`pandas.read_csv("data.csv").to_parquet("data.parquet")\`, dengan pustaka pyarrow terpasang. Lalu bandingkan ukuran berkasnya.`,
+      jawab: 'Kalau pustakanya belum terpasang, gagasannya bisa dicoba tanpa Parquet: susun data yang sama per kolom, lalu mampatkan.',
+      bahasa: 'python',
+      kode: `import csv, io, random, zlib
+r = random.Random(1); B = sorted((f"2026-01-{r.randint(1, 28):02}", r.choice(["Jakarta", "Medan", "Bandung"]), r.choice(["selesai", "batal"]), r.randrange(1, 500) * 1000) for _ in range(50_000))
+f = io.StringIO(); csv.writer(f).writerows(B); C = f.getvalue().encode(); kolom = [("\\n".join(map(str, k))).encode() for k in zip(*B)]; K = [len(zlib.compress(k, 6)) for k in kolom]
+print(f"CSV                       {len(C) / 1000:>7.0f} KB"); print(f"CSV dimampatkan           {len(zlib.compress(C, 6)) / 1000:>7.0f} KB"); print(f"per kolom, dimampatkan    {sum(K) / 1000:>7.0f} KB: ", dict(zip(("tanggal", "kota", "status", "nilai"), [round(k / 1000, 1) for k in K])))
+print(f"menjumlah kolom nilai saja: baca {K[3] / 1000:.0f} KB, bukan {len(zlib.compress(C, 6)) / 1000:.0f} KB")`,
+      keluaran: `CSV                          1656 KB
+CSV dimampatkan               119 KB
+per kolom, dimampatkan         63 KB:  {'tanggal': 1.2, 'kota': 1.0, 'status': 1.2, 'nilai': 59.5}
+menjumlah kolom nilai saja: baca 60 KB, bukan 119 KB`,
+      catatan: `**Yang biasanya terlihat pada berkas sungguhan:** Parquet 3 sampai 10 kali lebih kecil dari CSV, dan selisihnya paling besar kalau banyak nilai yang berulang.
+
+**Yang tidak terlihat dari ukurannya:** Parquet menyimpan **tipe data**. Kode "007" tetap teks, dan tanggal tetap tanggal. Di CSV, semuanya harus ditebak lagi setiap kali dibuka.
+
+**Kapan CSV tetap lebih baik:** datanya kecil, atau harus dibuka orang lain dengan aplikasi lembar kerja.`
+    },
+    {
+      petunjuk: 'Kolom yang disaring dengan **sama dengan** diletakkan sebelum kolom yang disaring dengan **rentang**.',
+      jawab: '**Pilih (kota, tanggal).** Di dalam satu kota, tanggalnya terurut, jadi baris yang dicari menempel menjadi satu potongan. Kalau urutannya (tanggal, kota), kota itu tersebar di setiap tanggal.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2); KOTA = ["Bandung", "Jakarta", "Makassar", "Medan", "Surabaya"]; B = [(r.randrange(1, 29), r.choice(KOTA)) for _ in range(200_000)]
+TANYA = {"kota Medan, tanggal 5-20": ("Medan", 5, 20), "kota Medan saja": ("Medan", 1, 28), "tanggal 5-20 saja": (None, 5, 20), "tanggal 15 saja": (None, 15, 15)}; print(f"{'blok dibaca dari 200':<28}(tanggal, kota)  (kota, tanggal)")
+D = [[s[i:i + 1000] for i in range(0, len(s), 1000)] for s in (sorted(B), sorted(B, key=lambda b: (b[1], b[0])))]
+for n, (k, a, z) in TANYA.items(): print(f"{n:<28}" + "".join(f"{sum(min(b[0] for b in p) <= z and max(b[0] for b in p) >= a and (k is None or min(b[1] for b in p) <= k <= max(b[1] for b in p)) for p in x):>15}" for x in D))`,
+      keluaran: `blok dibaca dari 200        (tanggal, kota)  (kota, tanggal)
+kota Medan, tanggal 5-20                 56             26
+kota Medan saja                          93             41
+tanggal 5-20 saja                       115            123
+tanggal 15 saja                           8             16`,
+      catatan: `**Untuk kueri di soal ini,** (kota, tanggal) membaca kurang dari separuh bloknya.
+
+**Tetapi baris terakhir memihak yang lain.** Kalau sebagian besar kuerinya hanya menyaring tanggal, urutan (tanggal, kota) lebih baik.
+
+**Aturannya sama dengan indeks gabungan** di basis data biasa. Bedanya, di simpanan kolom hanya ada **satu** urutan untuk seluruh tabel, jadi pilih menurut kueri yang paling sering atau paling mahal.`
+    }
   ]
 });
 
@@ -1693,6 +2119,82 @@ Setiap orang bisa membangun rumahnya sendiri dengan cepat. Tetapi kalau tonjolan
     'Tulis definisi "mahasiswa aktif" selengkap mungkin. Siapa yang mungkin tidak setuju?',
     'Pada bagian 1, apakah DISTINCT bisa memperbaikinya? Buktikan dengan contoh.',
     'Cari dua angka di situs atau laporan yang seharusnya sama tetapi berbeda. Apa bedanya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Barisnya proses, kolomnya dimensi. Beri tanda kalau proses itu bisa dikelompokkan menurut dimensi tersebut.',
+      jawab: `| Proses | Tanggal | Mahasiswa | Prodi | Mata kuliah | Dosen | Buku |
+|---|---|---|---|---|---|---|
+| Pendaftaran | ✓ | ✓ | ✓ | | | |
+| Perkuliahan (KRS, nilai, hadir) | ✓ | ✓ | ✓ | ✓ | ✓ | |
+| Pembayaran | ✓ | ✓ | ✓ | | | |
+| Perpustakaan | ✓ | ✓ | ✓ | | ✓ | ✓ |
+
+**Cara membacanya:**
+
+- **Ke bawah:** tanggal, mahasiswa, dan prodi dipakai semua proses. Ketiganya harus disepakati **lebih dulu**, sebelum satu tabel fakta pun dibuat
+- **Ke samping:** perkuliahan punya dimensi paling banyak, jadi manfaatnya besar, tetapi pekerjaannya juga paling banyak
+
+**Kesulitan yang nyata ada di kolom Mahasiswa.** Saat mendaftar, orangnya belum punya nomor induk; yang ada nomor pendaftaran. Kalau keduanya tidak dihubungkan, pertanyaan "apakah nilai ujian masuk meramalkan IPK?" tidak akan pernah bisa dijawab.
+
+**Yang dikerjakan pertama:** perkuliahan atau pembayaran. Datanya paling rapi, dan pertanyaannya paling sering diajukan.`
+    },
+    {
+      petunjuk: 'Tentukan: siapa, pada waktu apa, dengan syarat apa, dan bagaimana kasus-kasus pinggirnya.',
+      jawab: `**Mahasiswa aktif pada semester S** adalah orang yang memenuhi **semua** syarat berikut pada tanggal penutupan perubahan KRS semester S:
+
+1. Terdaftar di sebuah prodi dan belum lulus, belum mengundurkan diri, dan belum dikeluarkan
+2. Biaya kuliahnya untuk semester S sudah lunas, atau penundaannya sudah disetujui
+3. Punya sedikitnya satu mata kuliah di KRS yang sudah disetujui
+
+**Kasus pinggir yang harus ditulis:** cuti resmi **tidak** dihitung. Mahasiswa pertukaran yang datang tidak dihitung; yang pergi dihitung. Yang hanya mengerjakan skripsi dihitung, karena skripsi ada di KRS. Orang dengan dua prodi dihitung **satu** kali.
+
+**Yang mungkin tidak setuju:**
+
+| Bagian | Yang mereka anggap aktif |
+|---|---|
+| Keuangan | sudah membayar, walaupun belum mengisi KRS |
+| Akademik | sudah mengisi KRS, walaupun pembayarannya ditunda |
+| Perpustakaan | kartunya masih berlaku |
+| Pelaporan ke pemerintah | mengikuti definisi resmi dari pemerintah, bukan definisi kampus |
+
+**Jalan keluarnya bukan memaksa satu definisi,** melainkan memberi **nama yang berbeda**: "terdaftar", "aktif akademik", "sudah bayar". Yang dilarang hanya dua angka berbeda dengan nama yang sama.`
+    },
+    {
+      petunjuk: 'DISTINCT membuang nilai yang kembar. Bagaimana kalau dua penjualan yang sungguh berbeda kebetulan sama nilainya?',
+      jawab: '**Tidak bisa diandalkan.** Pada data di halaman ini hasilnya kebetulan benar, karena ketiga penjualan A bernilai berbeda. Tambahkan satu penjualan yang nilainya sama, dan ia ikut hilang.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s: db.execute(s).fetchall()
+db.executescript("CREATE TABLE jual(produk, bulan, omzet); CREATE TABLE retur(produk, bulan, nilai); INSERT INTO jual VALUES ('A',1,100),('A',1,150),('A',2,200); INSERT INTO retur VALUES ('A',1,20),('A',1,10),('A',1,5);")
+def lihat(ket): print(f"{ket}: sebenarnya", q("SELECT SUM(omzet) FROM jual")[0][0], "| digabung", q("SELECT SUM(omzet) FROM jual LEFT JOIN retur USING(produk, bulan)")[0][0], "| SUM(DISTINCT)", q("SELECT SUM(DISTINCT omzet) FROM jual LEFT JOIN retur USING(produk, bulan)")[0][0], "| diringkas dulu", q("SELECT SUM(o) FROM (SELECT produk, SUM(omzet) o FROM jual GROUP BY 1) LEFT JOIN (SELECT produk, SUM(nilai) FROM retur GROUP BY 1) USING(produk)")[0][0])
+lihat("data di halaman ini      "); db.execute("INSERT INTO jual VALUES ('A', 2, 100)"); lihat("tambah penjualan 100 lagi")`,
+      keluaran: `data di halaman ini      : sebenarnya 450 | digabung 950 | SUM(DISTINCT) 450 | diringkas dulu 450
+tambah penjualan 100 lagi: sebenarnya 550 | digabung 1050 | SUM(DISTINCT) 450 | diringkas dulu 550`,
+      catatan: `**Ini lebih berbahaya daripada kesalahan aslinya.** Angka yang berlipat dua biasanya ketahuan. Angka yang kurang sedikit, hanya di bulan tertentu, bisa bertahan bertahun-tahun.
+
+**Tanda peringatannya:** kalau seseorang menambahkan DISTINCT "supaya angkanya benar", biasanya ada penggabungan yang salah di bawahnya. Perbaiki penggabungannya.`
+    },
+    {
+      petunjuk: 'Bandingkan angka di halaman depan dengan angka di halaman rinciannya.',
+      jawab: `**Contoh dari situs catatan ini sendiri:** di satu tempat tertulis **561** topik, di tempat lain **551** topik. Mana yang salah?
+
+**Tidak ada.** Yang pertama menghitung semua halaman materi. Yang kedua hanya yang termasuk mata kuliah, tanpa 10 halaman bahasa Rust. Supaya tidak membingungkan, keduanya harus ditulis bersama: "561 topik: 551 di mata kuliah, dan 10 bahasa Rust".
+
+**Penyebab yang paling sering, untuk dicocokkan dengan temuanmu:**
+
+| Penyebab | Contohnya |
+|---|---|
+| Definisi berbeda | "pengguna": yang mendaftar, atau yang pernah masuk |
+| Waktu berbeda | satu dihitung tadi malam, satu dihitung sekarang |
+| Batas hari berbeda | server memakai UTC, laporan memakai WIB |
+| Saringan tersembunyi | satu membuang pesanan yang dibatalkan |
+| Hitungan ganda | satu menggabungkan induk dengan anaknya |
+
+**Cara melacaknya:** persempit sampai **satu hari dan satu barang**. Dari sejuta baris, bedanya tidak terlihat. Dari lima baris, langsung kelihatan.
+
+**Pencegahannya** adalah menghitung angka itu di satu tempat saja, lalu semua halaman mengambil dari sana. Di situs ini, penghitungnya sebuah skrip, bukan ketikan tangan.`
+    }
   ]
 });
 
@@ -1967,6 +2469,87 @@ Perpustakaan tanpa katalog tetap punya semua buku itu. Hanya saja tidak ada yang
     'Tambahkan aturan mutu "tanggal tidak boleh di masa depan".',
     'Tulis definisi bisnis "pelanggan aktif" yang tidak bisa ditafsirkan dua cara.',
     'Kapan karantina lebih baik daripada menolak seluruh muatan, dan sebaliknya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tulis tiga prosesnya sebagai baris. Dimensi mana yang dipakai ketiganya?',
+      jawab: `| Proses | Tanggal | Pasien | Dokter | Poli | Diagnosis | Obat | Penjamin |
+|---|---|---|---|---|---|---|---|
+| Pendaftaran | ✓ | ✓ | ✓ | ✓ | | | ✓ |
+| Pemeriksaan | ✓ | ✓ | ✓ | ✓ | ✓ | | ✓ |
+| Penjualan obat | ✓ | ✓ | ✓ | | | ✓ | ✓ |
+
+**Yang harus disepakati pertama:** tanggal, pasien, dokter, dan penjamin, karena dipakai ketiganya.
+
+**Butir setiap fakta:** satu kunjungan; satu tindakan atau diagnosis dalam kunjungan; satu jenis obat dalam satu resep.
+
+**Pertanyaan yang baru bisa dijawab setelah ketiganya sejalan:** "berapa persen pasien yang diperiksa ternyata tidak menebus obatnya?"
+
+**Dua kasus pinggir:**
+
+- Pembeli obat bebas tidak punya nomor pasien. Sediakan baris "bukan pasien" di dimensi pasien
+- Dokter penulis resep berbeda dari petugas apotek. Beri nama yang jelas, supaya omzet obat tidak dihitung ke orang yang salah
+
+**Data pasien sangat pribadi.** Di gudang, ganti nama dengan kunci buatan, dan simpan umur dalam rentang. Yang menganalisis hampir tidak pernah memerlukan namanya.`
+    },
+    {
+      petunjuk: 'Bandingkan tanggalnya dengan tanggal muatan, bukan dengan jam komputer saat kueri dijalankan.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.executescript("CREATE TABLE stg(muatan, tgl_muatan, id, tgl, jumlah); CREATE TABLE karantina(id, alasan);")
+ATURAN = [("tanggal kosong", "tgl IS NULL"), ("tanggal bukan tanggal", "date(tgl) IS NULL OR date(tgl) <> tgl"), ("tanggal di masa depan", "tgl > tgl_muatan"), ("tanggal terlalu lama", "tgl < date(tgl_muatan, '-30 days')")]
+db.executemany("INSERT INTO stg VALUES (2,'2026-12-02',?,?,?)", [(1, "2026-12-02", 100), (2, "2027-12-02", 100), (3, None, 100), (4, "2026-02-30", 100), (5, "2-12-2026", 100), (6, "2026-10-01", 100), (7, "2026-12-01", 100)])
+for alasan, syarat in ATURAN: db.execute(f"INSERT INTO karantina SELECT id, ? FROM stg WHERE ({syarat}) AND id NOT IN (SELECT id FROM karantina)", (alasan,))
+print("ditahan:", db.execute("SELECT * FROM karantina ORDER BY id").fetchall()); print("lolos  :", [b[0] for b in db.execute("SELECT id FROM stg WHERE id NOT IN (SELECT id FROM karantina)")])`,
+      keluaran: `ditahan: [(2, 'tanggal di masa depan'), (3, 'tanggal kosong'), (4, 'tanggal bukan tanggal'), (5, 'tanggal bukan tanggal'), (6, 'tanggal terlalu lama')]
+lolos  : [1, 7]`,
+      catatan: `**Kenapa bukan \`date('now')\`:** kalau muatan bulan lalu dijalankan ulang hari ini, "masa depan" harus berarti sesudah hari **itu**. Dengan jam komputer, hasilnya berbeda setiap kali diulang.
+
+**Urutannya penting.** Tanggal yang tidak sah diperiksa lebih dulu. \`2-12-2026\` sebagai teks lebih besar dari \`2026-12-02\`, jadi tanpa pemeriksaan itu alasannya akan tercatat keliru sebagai "di masa depan".
+
+**Beri kelonggaran satu hari** kalau sumbernya ada di zona waktu lain.`
+    },
+    {
+      petunjuk: 'Sebutkan peristiwanya, rentang waktunya, tanggal acuannya, dan yang dikecualikan.',
+      jawab: '**Pelanggan aktif pada tanggal T:** pelanggan yang punya sedikitnya **satu pesanan yang sudah dibayar dan tidak dibatalkan** dalam **90 hari sampai dengan T** (dari T − 89 sampai T, menurut WIB), tidak termasuk akun pegawai dan akun uji.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); db.executescript("""CREATE TABLE pelanggan(id, jenis); CREATE TABLE pesanan(pelanggan, dibayar, status);
+INSERT INTO pelanggan VALUES ('biasa','umum'),('tepat 89 hari','umum'),('90 hari','umum'),('dibatalkan','umum'),('besok','umum'),('pegawai','internal'),('dua pesanan','umum');
+INSERT INTO pesanan VALUES ('biasa','2026-06-20','selesai'),('tepat 89 hari','2026-04-02','selesai'),('90 hari','2026-04-01','selesai'),('dibatalkan','2026-06-20','batal'),('besok','2026-07-01','selesai'),('pegawai','2026-06-20','selesai'),('dua pesanan','2026-06-01','selesai'),('dua pesanan','2026-06-02','selesai');""")
+AKTIF = "SELECT DISTINCT p.id FROM pelanggan p JOIN pesanan s ON s.pelanggan = p.id WHERE p.jenis = 'umum' AND s.status <> 'batal' AND s.dibayar BETWEEN date(:t, '-89 days') AND :t"
+aktif = {b[0] for b in db.execute(AKTIF, {"t": "2026-06-30"})}
+for (n,) in db.execute("SELECT id FROM pelanggan"): print(f"{n:<14} {'aktif' if n in aktif else '-'}")`,
+      keluaran: `biasa          aktif
+tepat 89 hari  aktif
+90 hari        -
+dibatalkan     -
+besok          -
+pegawai        -
+dua pesanan    aktif`,
+      catatan: `**Setiap kasus pinggir punya jawabannya.** Itulah ujian definisi yang baik: dua orang yang membacanya memberi jawaban yang sama untuk ketujuh pelanggan ini.
+
+**Simpan di katalog** bersama rumusnya, pemiliknya, dan tanggal mulai berlakunya. Kalau suatu hari 90 diubah menjadi 60, angka lama dan baru tidak boleh disandingkan tanpa catatan.
+
+**Kenapa 90, bukan 30?** Sesuaikan dengan jarak antarbelanja yang wajar. Untuk toko sembako 30 hari masuk akal, untuk toko mebel bahkan setahun terlalu pendek.`
+    },
+    {
+      petunjuk: 'Tanyakan: apakah baris yang baik masih benar artinya tanpa baris yang buruk?',
+      jawab: `| | Karantina | Tolak semuanya |
+|---|---|---|
+| Cocok kalau | baris-barisnya saling bebas | baris-barisnya saling bergantung |
+| Contoh | penjualan harian; 3 dari 5.000 tanpa kode produk | jurnal akuntansi; debit dan kredit harus seimbang |
+| Penyebab lazim | kesalahan ketik, produk baru | berkas terpotong, kolom bergeser |
+| Akibat | laporan terbit, kurang sedikit | laporan terlambat, tetapi tidak salah |
+
+**Karantina lebih baik** kalau laporan yang terlambat lebih merugikan daripada kurang 0,1%. Manajer toko perlu angkanya pukul 7 pagi.
+
+**Menolak lebih baik** kalau jumlah yang kurang sedikit sama saja dengan salah: saldo, gaji, stok obat, dan laporan ke pihak luar.
+
+**Aturan gabungan yang sering dipakai:** karantina kalau yang rusak di bawah 1%, tolak kalau lebih. Angka 1% itu dipilih bersama pemakai laporannya.
+
+**Kesalahan yang paling sering dalam karantina: tidak ada yang membukanya.** Beri pemilik, dan tampilkan jumlahnya di dasbor. Baris yang tertahan tiga bulan sama saja dengan hilang.`
+    }
   ]
 });
 
@@ -2216,5 +2799,114 @@ Hari menanam ada fotonya. Hari-hari sesudahnya tidak. Tetapi kebun yang tidak di
     'Pilih replikasi sinkron atau asinkron untuk: laporan penjualan bulanan, dan saldo rekening di dua kota. Beri alasannya.',
     'Tulis kueri yang mencari baris fakta tanpa pasangan di tabel dimensi pelanggan.',
     'Susun lima pemeriksaan harian untuk gudang data perpustakaan, lengkap dengan batas peringatannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'RPO menentukan jarak antarcadangan. RTO harus dibuktikan dengan sesuatu yang diukur, bukan dijanjikan.',
+      jawab: '**Setiap 4 jam belum cukup,** karena cadangan yang sedang dibuat saat mesinnya mati tidak bisa dipakai.',
+      bahasa: 'python',
+      kode: `def terburuk(jarak, lama): return jarak + lama                       # mesin mati sesaat sebelum cadangan berikutnya selesai
+for jarak, lama in ((240, 40), (200, 40), (180, 40), (15, 1)): t = terburuk(jarak, lama); print(f"tiap {jarak:>3} menit, dibuat {lama:>2} menit: paling banyak hilang {t // 60} jam {t % 60:>2} menit", "memenuhi" if t <= 240 else "MELEWATI RPO 4 jam")
+langkah = {"menyadari dan memutuskan": 10, "menyiapkan mesin": 8, "menyalin cadangan": 22, "memulihkan": 15, "memeriksa hasilnya": 10}; print("latihan pemulihan:", sum(langkah.values()), "menit dari batas 60 ->", "GAGAL" if sum(langkah.values()) > 60 else "lulus", "| paling lama:", max(langkah, key=langkah.get))`,
+      keluaran: `tiap 240 menit, dibuat 40 menit: paling banyak hilang 4 jam 40 menit MELEWATI RPO 4 jam
+tiap 200 menit, dibuat 40 menit: paling banyak hilang 4 jam  0 menit memenuhi
+tiap 180 menit, dibuat 40 menit: paling banyak hilang 3 jam 40 menit memenuhi
+tiap  15 menit, dibuat  1 menit: paling banyak hilang 0 jam 16 menit memenuhi
+latihan pemulihan: 65 menit dari batas 60 -> GAGAL | paling lama: menyalin cadangan`,
+      catatan: `**Jadi cadangkan setiap 3 jam atau lebih sering,** atau kirim catatan perubahannya terus-menerus.
+
+**Yang harus dibuktikan untuk RTO:** pemulihannya sungguh selesai dalam 1 jam, **diukur dengan jam**, dari saat rusak sampai laporan pertama bisa dibuka. Bukan hanya waktu menyalin berkasnya.
+
+**Yang harus dibuktikan juga:** cadangannya bisa dibaca. Pulihkan ke mesin lain sebulan sekali, lalu cocokkan jumlah baris dan totalnya. Angka-angka latihan di atas hanya contoh; gantilah dengan hasil ukuranmu.`
+    },
+    {
+      petunjuk: 'Inkremental hanya berisi perubahan sejak cadangan terakhir, jadi rantainya tidak boleh putus.',
+      jawab: `**Yang dibutuhkan:** penuh hari Minggu, lalu inkremental malam Senin, Selasa, dan Rabu, **berurutan**.
+
+**Yang hilang:** semua perubahan sejak cadangan Rabu malam sampai Kamis siang, sekitar setengah hari.`,
+      bahasa: 'python',
+      kode: `HARI = ["Minggu", "Senin", "Selasa", "Rabu"]; ISI = {h: {h} for h in HARI}
+def pulih(cara, rusak=()):
+    butuh = HARI if cara == "inkremental" else ["Minggu", [h for h in HARI if h not in rusak][-1]]; dapat, n = set(), 0                # diferensial: penuh + yang terbaru
+    for h in butuh:
+        if h in rusak: break                                             # rantai putus: yang sesudahnya tidak bisa dipakai
+        n += 1; dapat |= {h} if cara == "inkremental" or h == "Minggu" else set(HARI[1:HARI.index(h) + 1])
+    return n, [h for h in HARI if h in dapat]
+for cara in ("inkremental", "diferensial"):
+    for r in ((), ("Selasa",), ("Rabu",)): print(f"{cara:<12} berkas rusak {', '.join(r) or '-':<7}: {pulih(cara, r)[0]} berkas dipakai, kembali sampai {pulih(cara, r)[1][-1]}")`,
+      keluaran: `inkremental  berkas rusak -      : 4 berkas dipakai, kembali sampai Rabu
+inkremental  berkas rusak Selasa : 2 berkas dipakai, kembali sampai Senin
+inkremental  berkas rusak Rabu   : 3 berkas dipakai, kembali sampai Selasa
+diferensial  berkas rusak -      : 2 berkas dipakai, kembali sampai Rabu
+diferensial  berkas rusak Selasa : 2 berkas dipakai, kembali sampai Rabu
+diferensial  berkas rusak Rabu   : 2 berkas dipakai, kembali sampai Selasa`,
+      catatan: `**Perhatikan kalau berkas Selasa rusak.** Dengan inkremental, Rabu ikut tidak berguna. Dengan diferensial, berkas Rabu sudah memuat semuanya sejak Minggu, jadi Selasa tidak dibutuhkan.
+
+**Diferensial punya kelemahan sendiri:** berkasnya semakin besar setiap malam, dan kalau yang rusak justru Rabu, kamu harus mundur ke berkas Selasa.
+
+**Untuk memperkecil setengah hari yang hilang,** arsipkan juga catatan transaksinya setiap beberapa menit.`
+    },
+    {
+      petunjuk: 'Apa akibatnya kalau replika tertinggal sepuluh detik: laporan sedikit basi, atau uang yang bisa diambil dua kali?',
+      jawab: `| | Laporan penjualan bulanan | Saldo rekening di dua kota |
+|---|---|---|
+| Pilihan | **asinkron** | **sinkron** |
+| Kalau tertinggal 10 detik | tidak ada yang tahu | uang yang sama bisa ditarik di dua kota |
+| Yang dikorbankan | sedikit kesegaran | setiap transaksi menunggu kota lain |`,
+      bahasa: 'python',
+      kode: `class Rekening:
+    def __init__(s, sinkron): s.sinkron, s.kota = sinkron, {"A": 100, "B": 100}
+    def tarik(s, k, n):
+        if s.kota[k] < n: return "ditolak"
+        s.kota[k] -= n
+        if s.sinkron: s.kota = {x: s.kota[k] for x in s.kota}           # menunggu kota lain sebelum menjawab
+        return "berhasil"
+for sinkron in (False, True): r = Rekening(sinkron); print("sinkron " if sinkron else "asinkron", "| saldo 100, tarik 100 di A:", r.tarik("A", 100), "| lalu tarik 100 di B:", r.tarik("B", 100))`,
+      keluaran: `asinkron | saldo 100, tarik 100 di A: berhasil | lalu tarik 100 di B: berhasil
+sinkron  | saldo 100, tarik 100 di A: berhasil | lalu tarik 100 di B: ditolak`,
+      catatan: `**Harga sinkron bukan hanya lambat.** Kalau sambungan antarkota putus, salah satunya harus **berhenti melayani**, karena tidak bisa memastikan saldonya. Itu pilihan yang disengaja: lebih baik menolak daripada salah.
+
+**Di dunia nyata ada jalan tengahnya:** saldonya dipegang satu kota saja untuk setiap rekening, dan mesin ATM yang sedang terputus hanya boleh memberi jumlah kecil.
+
+**Untuk laporan, asinkron malah lebih baik:** kueri beratnya tidak pernah menahan kasir.`
+    },
+    {
+      petunjuk: 'Gabungkan dengan LEFT JOIN, lalu ambil yang sisi kanannya kosong.',
+      bahasa: 'python',
+      kode: `import sqlite3
+db = sqlite3.connect(":memory:"); q = lambda s: db.execute(s).fetchall()
+db.executescript("CREATE TABLE pelanggan(id, nama); CREATE TABLE fakta(nota, pelanggan, nilai); INSERT INTO pelanggan VALUES (1,'Ani'),(2,'Budi'); INSERT INTO fakta VALUES (10,1,50),(11,9,70),(12,9,30),(13,NULL,20),(14,2,40);")
+print("yatim         :", q("SELECT f.nota, f.pelanggan, f.nilai FROM fakta f LEFT JOIN pelanggan p ON p.id = f.pelanggan WHERE p.id IS NULL")); print("dirangkum     :", q("SELECT f.pelanggan, COUNT(*), SUM(f.nilai) FROM fakta f WHERE NOT EXISTS (SELECT 1 FROM pelanggan p WHERE p.id = f.pelanggan) GROUP BY 1"))
+print("total nilai   :", q("SELECT SUM(nilai) FROM fakta")[0][0], "| di laporan per pelanggan:", q("SELECT SUM(nilai) FROM fakta JOIN pelanggan p ON p.id = pelanggan")[0][0])
+print("NOT IN        :", q("SELECT nota FROM fakta WHERE pelanggan NOT IN (SELECT id FROM pelanggan)")); db.execute("INSERT INTO pelanggan VALUES (NULL, 'rusak')"); print("NOT IN + NULL :", q("SELECT nota FROM fakta WHERE pelanggan NOT IN (SELECT id FROM pelanggan)"))`,
+      keluaran: `yatim         : [(11, 9, 70), (12, 9, 30), (13, None, 20)]
+dirangkum     : [(None, 1, 20), (9, 2, 100)]
+total nilai   : 210 | di laporan per pelanggan: 90
+NOT IN        : [(11,), (12,)]
+NOT IN + NULL : []`,
+      catatan: `**Baris ketiga menunjukkan kenapa ini penting:** laporan per pelanggan diam-diam kehilangan lebih dari separuh nilainya, tanpa satu pun pesan galat.
+
+**Jangan memakai NOT IN.** Ia melewatkan baris yang pelanggannya kosong, dan kalau ada satu saja NULL di tabel pelanggan, hasilnya kosong sama sekali: seolah-olah semuanya baik.
+
+**Setelah ditemukan:** buat baris "belum dikenal" di dimensi untuk kode 9 itu, supaya nilainya tetap muncul, lalu lengkapi namanya nanti.`
+    },
+    {
+      petunjuk: 'Untuk setiap pemeriksaan, tulis angka batasnya dan siapa yang harus bertindak.',
+      jawab: `| Pemeriksaan | Batas peringatan | Yang dilakukan |
+|---|---|---|
+| **Segar:** muatan peminjaman terakhir | lebih dari 26 jam | jalankan ulang, periksa sambungan ke sistem perpustakaan |
+| **Jumlah wajar:** peminjaman kemarin dibanding rata-rata hari yang sama 8 minggu terakhir | di bawah 50% atau di atas 200% | cek kalender dulu: libur, ujian, awal semester |
+| **Utuh:** peminjaman tanpa buku atau anggota di dimensi | lebih dari 0 | tambahkan baris "belum dikenal", laporkan kodenya |
+| **Masuk akal:** tanggal kembali sebelum tanggal pinjam, atau denda negatif | lebih dari 0 | karantina, teruskan ke petugas perpustakaan |
+| **Cocok:** jumlah buku yang sedang dipinjam di gudang dan di sistem asal | selisih lebih dari 0,5% | cari hari pertama selisihnya muncul |
+
+**Kenapa 26 jam, bukan 24:** muatan malam tidak selalu selesai pada menit yang sama. Dengan batas 24 jam, peringatannya berbunyi hampir setiap hari, lalu diabaikan.
+
+**Kenapa dibandingkan dengan hari yang sama:** hari Minggu selalu sepi. Dibanding rata-rata seminggu, setiap Minggu akan menjadi alarm palsu.
+
+**Lima sudah cukup untuk mulai.** Pemeriksaan yang berbunyi terus sama tidak bergunanya dengan yang tidak pernah berbunyi. Setiap bulan, hapus yang tidak pernah menghasilkan tindakan.
+
+**Satu lagi di luar tabel:** pastikan ada yang tahu kalau pemeriksaannya **sendiri** tidak berjalan.`
+    }
   ]
 });
