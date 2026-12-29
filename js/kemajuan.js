@@ -19,7 +19,7 @@ const Kemajuan = (function () {
   const SITUS = 'catatan-kuliah-informatika';
   const VERSI = 1;
   const ID = /^[a-z0-9][\w-]*$/i;                  // huruf depannya dibatasi supaya "__proto__" tidak lolos
-  const SOAL = /^[a-z0-9][\w-]*\/[isu][0-9a-z]+$/i;
+  const SOAL = /^[a-z0-9][\w-]*\/[isul][0-9a-z]+$/i;
 
   function objek(x) { return x && typeof x === 'object' && !Array.isArray(x) ? x : {}; }
   function unik(a) { return Array.from(new Set(a)); }

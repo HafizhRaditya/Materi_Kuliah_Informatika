@@ -2,8 +2,9 @@
    kuis.js — mode kuis dengan ulangan berjarak.
 
    Soalnya tidak ditulis terpisah: setiap topik sudah punya padanan
-   istilah, kesalahan umum, dan pertanyaan uji diri. Bagian pertama
-   (tanpa document) diuji oleh `node tools/uji-kuis.js`.
+   istilah, kesalahan umum, pertanyaan uji diri, dan latihan beserta
+   kuncinya. Bagian pertama (tanpa document) diuji oleh
+   `node tools/uji-kuis.js`.
 
    Riwayat disimpan di peramban: kunci soal -> [tingkat, hari ulang].
    ============================================================ */
@@ -12,7 +13,7 @@ const Kuis = (function () {
 
   /* ---------- Logika (tanpa halaman) ---------- */
   const JEDA = [1, 3, 7, 16, 35, 90];              // hari sampai muncul lagi, menurut tingkatnya
-  const JENIS = { i: 'Istilah', s: 'Kesalahan umum', u: 'Pertanyaan terbuka' };
+  const JENIS = { i: 'Istilah', s: 'Kesalahan umum', u: 'Pertanyaan terbuka', l: 'Latihan' };
 
   /** Sidik pendek dari teks soal, supaya riwayat tidak tertukar kalau urutan soal berubah. */
   function sidik(teks) {
@@ -35,6 +36,7 @@ const Kuis = (function () {
     (f.istilah || []).forEach(function (x) { tambah('i', x.awam, { jawab: x.teknis }); });
     (t.kesalahanUmum || []).forEach(function (x) { tambah('s', x.salah, { kenapa: x.kenapa, benar: x.benar }); });
     (f.uji || []).forEach(function (x) { tambah('u', x, {}); });
+    (t.latihan || []).forEach(function (x, n) { if ((t.kunci || [])[n]) tambah('l', x, { nomor: n }); });
     return hasil;
   }
 
@@ -144,7 +146,11 @@ const Kuis = (function () {
   let sesi = null;
 
   function catatan() { return A.ambil(KUNCI, {}); }
-  function atur() { return Object.assign({ jumlah: 10, jenis: 'isu' }, A.ambil(KUNCI_ATUR, {})); }
+  /** Pilihan terakhir. Yang disimpan sebelum ada soal latihan belum pernah menolaknya, jadi latihannya diikutkan. */
+  function atur() {
+    const p = Object.assign({ jumlah: 10, jenis: 'isu' }, A.ambil(KUNCI_ATUR, {}));
+    return p.latihan ? p : { jumlah: p.jumlah, jenis: p.jenis + 'l' };
+  }
 
   /** Jumlah soal yang perlu diulang hari ini, seluruhnya atau per kelompok topik. */
   function jatuhTempo(ids) {
@@ -205,6 +211,7 @@ const Kuis = (function () {
       '<section><h2 class="judul-bagian">Cara kerjanya</h2><div class="prose">' + fmt(
         '- **Lupa**: soalnya muncul lagi di kuis yang sama, lalu besok.\n' +
         '- **Ingat**: soalnya muncul lagi 3 hari kemudian, lalu 7, 16, 35, dan 90 hari.\n' +
+        '- **Latihan** butuh waktu lebih lama daripada soal lain. Matikan centangnya kalau hanya punya lima menit.\n' +
         '- Soal baru didahulukan dari topik yang sudah kamu tandai dibaca.\n' +
         '- Riwayatnya tersimpan di peramban ini saja. Untuk memindahkannya, buka halaman Kemajuan di menu atas.') + '</div></section></div>';
   }
@@ -232,7 +239,7 @@ const Kuis = (function () {
     const jumlah = Number(form.querySelector('[name=jumlah]:checked').value);
     const galat = form.querySelector('.kuis-galat');
     if (!jenis) { galat.textContent = 'Pilih paling sedikit satu jenis soal.'; return; }
-    A.simpan(KUNCI_ATUR, { jumlah: jumlah, jenis: jenis });
+    A.simpan(KUNCI_ATUR, { jumlah: jumlah, jenis: jenis, latihan: true });
     const h = location.hash;
     const c = cakupan(h);
     const tombol = form.querySelector('[type=submit]');
@@ -262,6 +269,7 @@ const Kuis = (function () {
   function isiSoal(c) {
     if (c.jenis === 'i') return '<p class="kuis-tanya">Apa istilah teknisnya?</p><div class="kuis-depan">' + fmtSebaris(c.depan) + '</div>';
     if (c.jenis === 's') return '<p class="kuis-tanya">Kenapa ini keliru, dan bagaimana seharusnya?</p><div class="kuis-depan prose">' + fmt(c.depan) + '</div>';
+    if (c.jenis === 'l') return '<p class="kuis-tanya">Kerjakan latihan ini dulu.</p><div class="kuis-depan prose">' + fmt(c.depan) + '</div>' + A.bekal(c.topik, c.nomor);
     return '<p class="kuis-tanya">Jelaskan dengan kata-katamu sendiri.</p><div class="kuis-depan prose">' + fmt(c.depan) + '</div>';
   }
 
@@ -272,7 +280,8 @@ const Kuis = (function () {
     else if (c.jenis === 's') {
       h = '<div class="miss"><div class="miss-card"><div class="miss-row miss-w"><span class="miss-badge">SEBAB</span><div class="prose">' + fmt(c.kenapa) +
         '</div></div><div class="miss-row miss-v"><span class="miss-badge">BENAR</span><div class="prose">' + fmt(c.benar) + '</div></div></div></div>';
-    } else {
+    } else if (c.jenis === 'l') h = A.isiKunci(c.topik, c.nomor);
+    else {
       h = '<p class="kuis-ket">Pertanyaan ini belum punya kunci sendiri. Cocokkan jawabanmu dengan catatannya.</p><div class="prose">' + fmt(f.inti || '') + '</div>' +
         (c.topik.konsep ? '<details class="kuis-konsep"><summary>Lihat konsep lengkapnya</summary><div class="prose">' + fmt(c.topik.konsep) + '</div></details>' : '');
     }
@@ -305,7 +314,7 @@ const Kuis = (function () {
         (sesi.opsi && sesi.opsi.pilih !== null ? '<p class="kuis-hasil">' + (keliru ? 'Belum tepat. Yang benar:' : 'Tepat. Kalau tadi hanya menebak, pilih Lupa.') + '</p>' : '') +
         isiJawaban(c) + '</div><div class="kuis-aksi kuis-nilai">' + (keliru
           ? '<button type="button" class="btn btn-utama" data-nilai="0">Lanjut</button>'
-          : '<button type="button" class="btn" data-nilai="0">Lupa <kbd>1</kbd></button><button type="button" class="btn btn-utama" data-nilai="1">Ingat <kbd>2</kbd></button>') + '</div>';
+          : '<button type="button" class="btn" data-nilai="0">' + (c.jenis === 'l' ? 'Belum bisa' : 'Lupa') + ' <kbd>1</kbd></button><button type="button" class="btn btn-utama" data-nilai="1">' + (c.jenis === 'l' ? 'Bisa' : 'Ingat') + ' <kbd>2</kbd></button>') + '</div>';
     }
     A.main.innerHTML = h + '</article></div>';
     const fokus = document.getElementById(sesi.buka ? 'kuisJawab' : 'kuisSoal');
@@ -325,6 +334,7 @@ const Kuis = (function () {
       nilai(riwayat, c.kunci, ingat, hariIni());
       A.simpan(KUNCI, riwayat);
     }
+    if (ingat && c.jenis === 'l') A.tandaiLatihan(c.topik.id, c.nomor);
     if (ingat) sesi.beres++;
     else sesi.antre.splice(Math.min(3, sesi.antre.length), 0, c);
     sesi.buka = false;

@@ -331,16 +331,41 @@
     return ajakCoba('k/' + t.id + '/' + n, k.bahasa, k.kode, true);
   }
 
-  /** Petunjuk dan kunci jawaban satu soal latihan; tertutup sampai diklik. */
-  function bantuan(k, t, n) {
-    if (!k) return '';
-    const lipat = function (judul, isi) { return '<details class="bantu"><summary>' + judul + '</summary><div class="bantu-isi">' + isi + '</div></details>'; };
+  function lipat(judul, isi) { return '<details class="bantu"><summary>' + judul + '</summary><div class="bantu-isi">' + isi + '</div></details>'; }
+
+  /** Isi kunci jawaban latihan ke-n (dihitung dari 0). */
+  function isiKunci(t, n) {
+    const k = t.kunci[n];
     const p = function (s) { return s ? '<div class="prose">' + fmt(s) + '</div>' : ''; };
-    return lipat('Petunjuk', p(k.petunjuk)) + lipat('Kunci jawaban', p(k.jawab) +
-      (k.kode ? blokKode(k.kode, k.bahasa) + ajakKunci(k, t, n) : '') +
+    return p(k.jawab) +
+      (k.kode ? blokKode(k.kode, k.bahasa) + ajakKunci(k, t, n + 1) : '') +
       (k.keluaran ? '<div class="out-block"><div class="out-label">Keluaran</div><pre class="out">' + esc(k.keluaran) + '</pre></div>' : '') +
       (k.belumDijalankan ? '<p class="bantu-ket">' + (k.bahasa === 'sql' ? 'Sintaks ' + (k.dialek || 'Oracle') + '. ' : '') + 'Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
-      p(k.catatan));
+      p(k.catatan);
+  }
+  function petunjuk(t, n) { return lipat('Petunjuk', '<div class="prose">' + fmt(t.kunci[n].petunjuk) + '</div>'); }
+  function dataContoh(t) { return t.kunciData ? '<details class="bantu bantu-data"><summary>Data contoh untuk kunci jawaban</summary><div class="bantu-isi">' + blokKode(t.kunciData, 'sql') + '</div></details>' : ''; }
+
+  /** Petunjuk dan kunci jawaban satu soal latihan; tertutup sampai diklik. */
+  function bantuan(t, n) {
+    return t.kunci && t.kunci[n] ? petunjuk(t, n) + lipat('Kunci jawaban', isiKunci(t, n)) : '';
+  }
+
+  /** Bekal mengerjakan latihan di dalam kuis: petunjuk, data contoh, dan editor kosong kalau jawabannya berupa kode. */
+  function bekalLatihan(t, n) {
+    const k = t.kunci[n];
+    const b = k.bahasa === 'css' ? 'html' : k.bahasa;
+    return dataContoh(t) + petunjuk(t, n) + '<div class="kuis-aksi">' + (k.kode && LANGS[b] && b !== 'teks' && !k.belumDijalankan
+      ? '<a class="btn" href="#/coba/' + b + '">Kerjakan di Coba kode <span aria-hidden="true">»</span></a>' : '') +
+      '<a class="btn" href="#/t/' + esc(t.id) + '">Lihat topiknya</a></div>' +
+      '<p class="kuis-ket">Kuisnya menunggu. Tekan Kembali di peramban untuk melanjutkan.</p>';
+  }
+
+  function tandaiLatihan(id, n, jadi) {
+    const lain = (latihan[id] || []).filter(function (x) { return x !== n; });
+    latihan[id] = jadi ? lain.concat(n) : lain;
+    if (!latihan[id].length) delete latihan[id];
+    simpan(KEY.latihan, latihan);
   }
 
   /** Kotak menuju pelajaran terminal, untuk topik yang disebut di js/pelajaran.js. */
@@ -506,12 +531,12 @@
       h += seksi('Latihan', '<p class="drill-info">Klik nomornya kalau sudah dikerjakan. <span id="majuLatihan" role="status">' +
         teksLatihan(beres.length, t.latihan.length) + '</span>' +
         (t.kunci ? ' Coba kerjakan dulu, baru buka petunjuk atau kunci jawabannya.' : '') + '</p>' +
-        (t.kunciData ? '<details class="bantu bantu-data"><summary>Data contoh untuk kunci jawaban</summary><div class="bantu-isi">' + blokKode(t.kunciData, 'sql') + '</div></details>' : '') +
+        dataContoh(t) +
         '<ol class="drill">' +
         t.latihan.map(function (l, n) {
           return '<li><button type="button" class="drill-no" data-latihan="' + n + '" aria-pressed="' + (beres.indexOf(n) !== -1) +
             '" aria-label="Latihan ' + (n + 1) + ' selesai"><span>' + (n + 1) + '</span></button><div class="prose">' + fmt(l) + '</div>' +
-            bantuan(t.kunci && t.kunci[n], t, n + 1) + '</li>';
+            bantuan(t, n) + '</li>';
         }).join('') + '</ol>');
     }
 
@@ -1162,11 +1187,8 @@
       if (btnLatih) {
         const id = location.hash.slice(4);
         const n = Number(btnLatih.dataset.latihan);
-        const lama = latihan[id] || [];
-        const jadi = lama.indexOf(n) === -1;
-        latihan[id] = jadi ? lama.concat(n) : lama.filter(function (x) { return x !== n; });
-        if (!latihan[id].length) delete latihan[id];
-        simpan(KEY.latihan, latihan);
+        const jadi = (latihan[id] || []).indexOf(n) === -1;
+        tandaiLatihan(id, n, jadi);
         btnLatih.setAttribute('aria-pressed', jadi);
         const semua = elMain.querySelectorAll('[data-latihan]').length;
         const kini = (latihan[id] || []).length;
@@ -1230,7 +1252,8 @@
     Kuis.pasang({
       main: elMain, simpan: simpan, ambil: ambil, remah: remah, topikKategori: topikKategori,
       sudahDibaca: sudahDibaca, bolehGerak: bolehGerak, butirTopik: butirHasil,
-      kelompok: kelompokRingkas
+      kelompok: kelompokRingkas, bekal: bekalLatihan, isiKunci: isiKunci,
+      tandaiLatihan: function (id, n) { tandaiLatihan(id, n, true); }
     });
     Peta.pasang({
       main: elMain, remah: remah, bolehGerak: bolehGerak, kelompok: daftarKelompok,

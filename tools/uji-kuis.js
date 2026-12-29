@@ -8,19 +8,19 @@ const Kuis = new Function(fs.readFileSync(path.join(__dirname, '../js/kuis.js'),
 
 let benih = 7;
 const acak = () => (benih = (benih * 48271) % 2147483647) / 2147483647;
-const jumlah = { i: 0, s: 0, u: 0 };
+const jumlah = { i: 0, s: 0, u: 0, l: 0 };
 const kunci = new Set();
 let bahan = 0;
 for (const t of TOPICS) {
-  bahan += t.feynman.istilah.length + t.feynman.uji.length + (t.kesalahanUmum || []).length;
+  bahan += t.feynman.istilah.length + t.feynman.uji.length + (t.kesalahanUmum || []).length + t.latihan.length;
   const k = Kuis.kartu(t);
-  for (const j of 'isu') assert(k.some(c => c.jenis === j), t.id + ' tidak punya soal jenis ' + j);
+  for (const j of 'isul') assert(k.some(c => c.jenis === j), t.id + ' tidak punya soal jenis ' + j);
   for (const c of k) {
     assert(!kunci.has(c.kunci), 'kunci ganda ' + c.kunci);
     kunci.add(c.kunci);
     jumlah[c.jenis]++;
     assert.strictEqual(Kuis.idTopik(c.kunci), t.id);
-    assert(c.depan.trim() && (c.jenis === 'i' ? c.jawab.trim() : c.jenis === 's' ? c.kenapa.trim() && c.benar.trim() : t.feynman.inti.trim()), 'soal kosong ' + c.kunci);
+    assert(c.depan.trim() && (c.jenis === 'i' ? c.jawab.trim() : c.jenis === 's' ? c.kenapa.trim() && c.benar.trim() : c.jenis === 'l' ? t.latihan[c.nomor] === c.depan && t.kunci[c.nomor].petunjuk.trim() && (t.kunci[c.nomor].jawab || t.kunci[c.nomor].kode) : t.feynman.inti.trim()), 'soal kosong ' + c.kunci);
     if (c.jenis === 'i') {
       const p = Kuis.pilihan(c, TOPICS, acak);
       assert(p.length === 4 && p.includes(c.jawab) && new Set(p.map(x => x.toLowerCase())).size === 4, 'pilihan ' + c.kunci + ' ' + p);
@@ -38,7 +38,7 @@ assert.deepStrictEqual(Kuis.nilai(c, 'x/i1', true, hari), [0, hari + 1]);
 assert.deepStrictEqual(Kuis.nilai(c, 'x/i1', true, hari + 1), [1, hari + 4]);
 
 (async function () {
-  const dasar = { jenis: 'isu', hari: 50, dibaca: () => false, muat: () => Promise.resolve(), acak };
+  const dasar = { jenis: 'isul', hari: 50, dibaca: () => false, muat: () => Promise.resolve(), acak };
   const susun = o => Kuis.susun(Object.assign({}, dasar, o));
   const unik = s => new Set(s.soal.map(x => x.kunci)).size === s.soal.length;
 
@@ -70,6 +70,6 @@ assert.deepStrictEqual(Kuis.nilai(c, 'x/i1', true, hari + 1), [1, hari + 4]);
   s = await susun({ topik: TOPICS, jumlah: 8, catatan: {}, dibaca: id => id === TOPICS[9].id });
   assert(s.soal.every(x => x.topik === TOPICS[9]), 'topik yang sudah dibaca didahulukan');
 
-  console.log(kunci.size + ' soal: ' + jumlah.i + ' istilah, ' + jumlah.s + ' kesalahan umum, ' + jumlah.u + ' pertanyaan terbuka.');
+  console.log(kunci.size + ' soal: ' + jumlah.i + ' istilah, ' + jumlah.s + ' kesalahan umum, ' + jumlah.u + ' pertanyaan terbuka, ' + jumlah.l + ' latihan.');
   console.log('BERSIH');
 })().catch(e => { console.log('GAGAL', e.message); process.exit(1); });

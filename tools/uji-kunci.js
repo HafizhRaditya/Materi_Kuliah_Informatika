@@ -55,7 +55,7 @@ async function uji({ nama, k, berkas }) {
     if (!h.gagal) h = await jalan('java', ['-Dstdout.encoding=UTF-8', '-jar', berkas + '.jar']);
   } else {
     fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
-    h = await jalan(k.bahasa === 'c' ? 'gcc' : 'g++', ['-Wall', '-Wextra', '-O1', berkas + '.' + k.bahasa, '-o', berkas + '.exe']);
+    h = await jalan(k.bahasa === 'c' ? 'gcc' : 'g++', ['-Wall', '-Wextra', '-O1', berkas + '.' + k.bahasa, '-o', berkas + '.exe', '-lm', '-pthread']);
     if (!h.gagal) h = await jalan(berkas + '.exe', []);
   }
   if (h.gagal) return nama + ': ' + h.gagal.slice(0, 300);

@@ -1,0 +1,53 @@
+# Memeriksa situs setiap kali ada perubahan yang dikirim. Hasilnya di tab Actions;
+# kalau ada yang gagal, GitHub mengirim email ke pengirimnya.
+name: Uji
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uji-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  situs:
+    name: Isi dan halaman
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - run: node tools/uji-semua.js -uji-kunci
+
+  # Menjalankan ulang ribuan kode di kunci jawaban, lalu membandingkan keluarannya.
+  kunci:
+    name: Kunci jawaban (${{ matrix.os }})
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: dart-lang/setup-dart@v1
+      - run: node tools/uji-semua.js uji-kunci

@@ -361,6 +361,14 @@ project.
 
 ### Pemeriksa — jalankan setiap kali selesai mengedit `data/`
 
+**`node tools/uji-semua.js`** — menjalankan semua pemeriksa di bawah ini sekaligus, sekitar
+2 menit. `node tools/uji-semua.js -uji-kunci` melewati yang paling lama dan selesai dalam
+belasan detik.
+
+**Otomatis di GitHub.** Setiap perubahan yang dikirim ke `main` diperiksa ulang di server
+GitHub oleh `.github/workflows/uji.yml`, termasuk menjalankan ulang kode di kunci jawaban. Hasilnya ada
+di tab **Actions**, dan GitHub mengirim email kalau ada yang gagal.
+
 **`node tools/validasi.js`** — pemeriksa struktur. Memeriksa field wajib, id
 unik, backtick berpasangan, sintaks yang tidak didukung, byte NUL, `String.raw`
 yang hilang, bentuk `fungsi` dan `praktik`, serta cakupan bahasa. Di akhir ia
@@ -494,6 +502,11 @@ disimpan di `localStorage` peramban, jadi menempel pada satu peramban dan hilang
 datanya dibersihkan. Halaman `#/kemajuan` mengunduhnya sebagai satu berkas teks. Berkas
 itu bisa dipulihkan di perangkat lain; isinya digabung, tidak menimpa. Setelah mengubah
 `js/kemajuan.js` atau `js/kuis.js`, jalankan `node tools/uji-kemajuan.js`.
+
+**Kuis.** Soalnya diambil dari isi topik: padanan istilah, kesalahan umum, pertanyaan uji diri,
+dan latihan beserta kuncinya. Tidak ada yang ditulis terpisah, jadi topik baru langsung ikut.
+Latihan yang dijawab "Bisa" juga ditandai selesai di halaman topiknya. Setelah mengubah
+`js/kuis.js`, jalankan `node tools/uji-kuis.js`.
 
 **Tanpa internet.** `sw.js` menyimpan kerangka situs di kunjungan pertama, dan semua materi
 bila diminta dari halaman `#/luring`. Daftar berkasnya diisi `node tools/buat-daftar.js`.
