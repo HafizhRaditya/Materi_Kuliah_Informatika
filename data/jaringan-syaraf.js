@@ -300,6 +300,106 @@ Hebb seperti memutar kunci menurut catatan lama tanpa mendengarkan. Perceptron m
     'Cari laju Adaline terbesar yang masih stabil untuk gerbang OR, dengan ketelitian 0,05.',
     'Tambahkan algoritma saku pada Perceptron, lalu uji pada data yang tumpang tindih.',
     'Tunjukkan dengan empat pertidaksamaan bahwa XOR tidak punya garis pemisah.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'NAND bernilai −1 hanya saat kedua masukannya 1. Setiap kali salah, tambahkan target × masukan ke bobotnya.',
+      jawab: `Urutan bobotnya (bias, w₁, w₂). Masukan bersih nol dianggap +1.
+
+| Masukan | Target | Bersih | Keluaran | Bobot baru |
+|---|---|---|---|---|
+| (1, 1) | −1 | 0 | +1, salah | (−1, −1, −1) |
+| (1, −1) | 1 | −1 | −1, salah | (0, 0, −2) |
+| (−1, 1) | 1 | −2 | −1, salah | (1, −1, −1) |
+| (−1, −1) | 1 | 3 | +1, benar | (1, −1, −1) |`,
+      bahasa: 'python',
+      kode: `X = [(1, 1), (1, -1), (-1, 1), (-1, -1)]; T = [-1, 1, 1, 1]; w = [0, 0, 0]
+for epoch in (1, 2):
+    salah = 0
+    for x, t in zip(X, T):
+        n = w[0] + w[1] * x[0] + w[2] * x[1]
+        if (1 if n >= 0 else -1) != t: salah += 1; w = [w[0] + t, w[1] + t * x[0], w[2] + t * x[1]]
+    print(f"epoch {epoch}: {salah} kesalahan, bobot {w}")`,
+      keluaran: `epoch 1: 3 kesalahan, bobot [1, -1, -1]
+epoch 2: 0 kesalahan, bobot [1, -1, -1]`,
+      catatan: `**Setelah satu epoch, bobotnya sudah benar.** Epoch kedua hanya memastikan tidak ada lagi yang salah.
+
+**Periksa artinya:** 1 − x₁ − x₂. Hasilnya negatif hanya kalau keduanya 1. Bobotnya kebalikan dari AND, dan itu masuk akal.`
+    },
+    {
+      petunjuk: 'Naikkan lajunya sedikit demi sedikit. Yang tidak stabil terlihat dari bobot yang terus membesar.',
+      bahasa: 'python',
+      kode: `X = [(1, 1, 1), (1, 1, -1), (1, -1, 1), (1, -1, -1)]; T = [1, 1, 1, -1]        # angka pertama untuk bias
+def adaline(laju, epoch=300):
+    w = [0.0] * 3
+    for _ in range(epoch):
+        for x, t in zip(X, T):
+            g = t - sum(a * b for a, b in zip(w, x)); w = [a + laju * g * b for a, b in zip(w, x)]
+            if max(map(abs, w)) > 1e6: return None, w
+    return sum((1 if sum(a * b for a, b in zip(w, x)) >= 0 else -1) == t for x, t in zip(X, T)), w
+stabil = 0
+for k in range(1, 21):
+    benar, w = adaline(k * .05)
+    if benar is not None: stabil = k * .05
+    if k in (1, 4, 8, 12, 13, 14, 16): print(f"laju {k * .05:.2f}: " + ("meledak" if benar is None else f"stabil, {benar}/4 benar, bobot {[round(v, 2) for v in w]}"))
+print(f"terbesar yang masih stabil: {stabil:.2f} | batas teorinya 2/|x|^2 = {2 / 3:.3f}")`,
+      keluaran: `laju 0.05: stabil, 4/4 benar, bobot [0.5, 0.51, 0.53]
+laju 0.20: stabil, 4/4 benar, bobot [0.5, 0.57, 0.64]
+laju 0.40: stabil, 4/4 benar, bobot [0.5, 0.75, 1.0]
+laju 0.60: stabil, 3/4 benar, bobot [0.5, 2.0, 3.5]
+laju 0.65: stabil, 3/4 benar, bobot [0.5, 7.0, 13.5]
+laju 0.70: meledak
+laju 0.80: meledak
+terbesar yang masih stabil: 0.65 | batas teorinya 2/|x|^2 = 0.667`,
+      catatan: `**Dari mana batasnya:** satu langkah mengubah galat sebuah data menjadi (1 − laju × |x|²) kalinya. Di sini |x|² = 1 + 1 + 1 = 3. Supaya tidak membesar, laju × 3 harus kurang dari 2, jadi lajunya di bawah 0,667.
+
+**Stabil belum tentu baik.** Pada laju besar, bobotnya bergoyang jauh dari jawaban terbaik (0,5; 0,5; 0,5), karena setiap data menariknya kuat-kuat ke arahnya sendiri. Pada 0,6 bahkan satu dari empat jawabannya salah. Pilihan yang wajar jauh di bawah batas itu.`
+    },
+    {
+      petunjuk: 'Simpan bobot terbaik yang pernah ditemui di "saku". Bobot yang sedang dilatih boleh terus berayun.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1)
+def data(n): return [((1, r.gauss(k * .8, 1), r.gauss(k * .8, 1)), k) for k in (r.choice((-1, 1)) for _ in range(n))]
+latih, uji = data(100), data(2000); tanda = lambda w, x: 1 if sum(a * b for a, b in zip(w, x)) >= 0 else -1
+benar = lambda w, D: sum(tanda(w, x) == t for x, t in D) / len(D)
+w = [0.0] * 3; saku, nilai = w, 0; jejak = []
+for epoch in range(60):
+    for x, t in latih:
+        if tanda(w, x) != t: w = [a + .1 * t * b for a, b in zip(w, x)]
+    if benar(w, latih) > nilai: saku, nilai = w[:], benar(w, latih)
+    jejak.append(benar(w, latih))
+print("Perceptron, ketepatan latih di 10 epoch terakhir:", [f"{v:.0%}" for v in jejak[-10:]])
+print(f"bobot terakhir: latih {benar(w, latih):.0%}, uji {benar(w, uji):.1%}"); print(f"bobot di saku : latih {nilai:.0%}, uji {benar(saku, uji):.1%}")`,
+      keluaran: `Perceptron, ketepatan latih di 10 epoch terakhir: ['90%', '88%', '72%', '73%', '74%', '77%', '79%', '79%', '87%', '88%']
+bobot terakhir: latih 88%, uji 84.4%
+bobot di saku : latih 90%, uji 86.2%`,
+      catatan: `**Baris pertama menunjukkan masalahnya:** pada data yang tumpang tindih, Perceptron tidak pernah berhenti. Berhenti di epoch 57 atau 58 bisa memberi hasil yang berbeda jauh.
+
+**Saku tidak mengubah cara belajarnya.** Ia hanya mengingat yang terbaik. Biayanya: satu kali pemeriksaan seluruh data latih setiap epoch.
+
+**Prinsip yang sama dipakai di jaringan besar:** simpan bobot dengan galat **validasi** terbaik, bukan yang terakhir.`
+    },
+    {
+      petunjuk: 'Tulis syarat untuk keempat titiknya. Lalu jumlahkan dua yang harus positif, dan dua yang harus negatif.',
+      jawab: `Untuk XOR bipolar, bobot b, w₁, w₂ harus memenuhi:
+
+| Titik | Target | Syarat |
+|---|---|---|
+| (1, 1) | −1 | b + w₁ + w₂ < 0 |
+| (−1, −1) | −1 | b − w₁ − w₂ < 0 |
+| (1, −1) | +1 | b + w₁ − w₂ ≥ 0 |
+| (−1, 1) | +1 | b − w₁ + w₂ ≥ 0 |
+
+1. Jumlahkan dua yang pertama: 2b < 0, jadi **b negatif**
+2. Jumlahkan dua yang terakhir: 2b ≥ 0, jadi **b tidak negatif**
+
+Keduanya tidak mungkin benar bersamaan. **Tidak ada bobot yang memenuhi keempatnya.** ∎
+
+**Kenapa pembuktian ini lebih kuat daripada mencoba:** melatih 100 epoch dan gagal hanya menunjukkan bahwa pelatihannya gagal. Ini menunjukkan bahwa bobotnya **memang tidak ada**.
+
+**Jalan keluarnya: tambahkan masukan ketiga, x₁ × x₂.** Dengan itu, bobot (0, 0, 0, −1) langsung benar. Lapis tersembunyi mempelajari masukan tambahan seperti itu sendiri.`
+    }
   ]
 });
 
@@ -568,6 +668,104 @@ Kalau setiap sambungan bocor sedikit, rumah terakhir kering. Kalau setiap sambun
     'Tambahkan leaky ReLU (kemiringan 0,1) ke program. Inisialisasi mana yang paling cocok?',
     'Ubah LAPIS menjadi 30 untuk tanh dan Xavier. Berapa gradien di lapis pertama?',
     'Isi semua bobot 0,5 lalu tambahkan derau sangat kecil, 0,001. Apakah simetrinya pecah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Varians He = 2 / banyak masukan. Simpangan baku adalah akarnya.',
+      jawab: `- Varians = 2 / 256 = **0,0078**
+- Simpangan baku = √0,0078125 = **0,088**`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(1); s = math.sqrt(2 / 256); x = [r.gauss(0, 1) for _ in range(256)]
+h = [sum(r.gauss(0, s) * v for v in x) for _ in range(4000)]; relu = [max(0, v) for v in h]
+print(f"simpangan baku {s:.4f} | rata-rata kuadrat sebelum {sum(v * v for v in x) / 256:.2f}, sesudah ReLU {sum(v * v for v in relu) / 4000:.2f}")`,
+      keluaran: 'simpangan baku 0.0884 | rata-rata kuadrat sebelum 0.95, sesudah ReLU 0.99',
+      catatan: `**Rata-rata kuadratnya hampir tetap,** dan itulah tujuannya: sinyal tidak mengecil dan tidak membesar.
+
+**Makin banyak masukannya, makin kecil bobotnya.** Menjumlahkan 256 angka acak menghasilkan sesuatu yang besar, jadi setiap bobotnya harus dikecilkan.`
+    },
+    {
+      petunjuk: 'ReLU membuang separuh sinyal. Leaky ReLU membiarkan sedikit yang negatif lewat. Jadi pengalinya sedikit di bawah 2.',
+      jawab: 'Varians yang tepat: **2 / ((1 + 0,1²) × n)** = 1,98 / n. Hampir sama dengan He.',
+      bahasa: 'python',
+      kode: `import math, random
+N, LAPIS = 40, 10
+def jalan(akt, s, seed):
+    r = random.Random(seed); x = [r.gauss(0, 1) for _ in range(N)]; W, H = [], []
+    f = (lambda v: max(0.0, v)) if akt == "relu" else (lambda v: v if v > 0 else .1 * v); d = 0 if akt == "relu" else .1
+    for _ in range(LAPIS): w = [[r.gauss(0, s) for _ in range(N)] for _ in range(N)]; x = [f(sum(a * b for a, b in zip(k, x))) for k in w]; W.append(w); H.append(x)
+    g = [r.gauss(0, 1) for _ in range(N)]
+    for w, h in zip(W[::-1], H[::-1]): e = [a * (1 if b > 0 else d) for a, b in zip(g, h)]; g = [sum(w[i][j] * e[i] for i in range(N)) for j in range(N)]
+    rms = lambda v: math.sqrt(sum(a * a for a in v) / N); return rms(H[-1]), rms(g), sum(v == 0 for v in H[-1]) / N
+for akt in ("relu", "leaky"):
+    for nama, c in (("Xavier 1/n", 1), ("He 2/n", 2), ("1,98/n", 1.98)):
+        h = [jalan(akt, math.sqrt(c / N), k) for k in range(15)]; a, b, m = (sorted(v)[7] for v in zip(*h)); print(f"{akt:<6} {nama:<11}: keluaran lapis 10 {a:.3f}, gradien lapis 1 {b:.3f}, neuron yang diam {m:.0%}")`,
+      keluaran: `relu   Xavier 1/n : keluaran lapis 10 0.022, gradien lapis 1 0.020, neuron yang diam 45%
+relu   He 2/n     : keluaran lapis 10 0.720, gradien lapis 1 0.639, neuron yang diam 45%
+relu   1,98/n     : keluaran lapis 10 0.684, gradien lapis 1 0.608, neuron yang diam 45%
+leaky  Xavier 1/n : keluaran lapis 10 0.025, gradien lapis 1 0.023, neuron yang diam 0%
+leaky  He 2/n     : keluaran lapis 10 0.794, gradien lapis 1 0.730, neuron yang diam 0%
+leaky  1,98/n     : keluaran lapis 10 0.755, gradien lapis 1 0.694, neuron yang diam 0%`,
+      catatan: `**He, atau 1,98/n, paling cocok.** Bedanya dengan He biasa tidak terasa.
+
+**Keuntungan leaky ada di kolom terakhir:** tidak ada neuron yang benar-benar diam. Pada ReLU, sekitar separuhnya bernilai nol untuk satu masukan, dan kalau sebuah neuron nol untuk **semua** masukan, ia tidak akan pernah belajar lagi.
+
+**Kalau kemiringannya bukan 0,1,** pakai rumus umumnya: 2 / ((1 + a²) n). Di PyTorch, \`kaiming_normal_(w, a=0.1)\`.`
+    },
+    {
+      petunjuk: 'Setiap lapis mengecilkan gradiennya sedikit. Pada 10 lapis tersisa 0,29. Bagaimana pada 30?',
+      bahasa: 'python',
+      kode: `import math, random
+def jalan(L, seed, N=40):
+    r = random.Random(seed); s = math.sqrt(1 / N); x = [r.gauss(0, 1) for _ in range(N)]; W, H = [], []
+    for _ in range(L): w = [[r.gauss(0, s) for _ in range(N)] for _ in range(N)]; x = [math.tanh(sum(a * b for a, b in zip(k, x))) for k in w]; W.append(w); H.append(x)
+    g = [r.gauss(0, 1) for _ in range(N)]
+    for w, h in zip(W[::-1], H[::-1]): d = [a * (1 - b * b) for a, b in zip(g, h)]; g = [sum(w[i][j] * d[i] for i in range(N)) for j in range(N)]
+    q = lambda v: math.sqrt(sum(a * a for a in v) / N); return q(H[-1]), q(g)
+for L in (5, 10, 30, 60): h = [jalan(L, k) for k in range(9)]; a, g = (sorted(v)[4] for v in zip(*h)); print(f"{L:>2} lapis: keluaran {a:.3f}, gradien di lapis pertama {g:.3f}")`,
+      keluaran: ` 5 lapis: keluaran 0.319, gradien di lapis pertama 0.303
+10 lapis: keluaran 0.217, gradien di lapis pertama 0.288
+30 lapis: keluaran 0.152, gradien di lapis pertama 0.086
+60 lapis: keluaran 0.089, gradien di lapis pertama 0.032`,
+      catatan: `**Mengecil, tetapi tidak hilang.** Bandingkan dengan sigmoid, yang pada sepuluh lapis saja sudah tinggal sepersejuta.
+
+**Kenapa tetap mengecil walaupun memakai Xavier:** Xavier menganggap tanh berperilaku seperti garis lurus. Padahal turunannya selalu sedikit di bawah 1. Kekurangan kecil itu dikalikan 30 kali.
+
+**Kenapa tidak lebih buruk:** makin dalam, sinyalnya makin kecil, dan di dekat nol tanh hampir lurus. Jadi pengecilannya makin lama makin lambat.
+
+**Untuk jaringan yang jauh lebih dalam,** inisialisasi saja tidak cukup. Yang dipakai: sambungan pintas dan normalisasi.`
+    },
+    {
+      petunjuk: 'Perbedaan sekecil apa pun membuat gradien setiap neuron sedikit berbeda. Apakah perbedaan itu membesar atau menghilang?',
+      bahasa: 'python',
+      kode: `import math, random
+D = [((0, 0), 0), ((0, 1), 1), ((1, 0), 1), ((1, 1), 0)]; sig = lambda v: 1 / (1 + math.exp(-v))
+def xor(derau, epoch, laju=1.0, seed=3, catat=()):
+    r = random.Random(seed); a = lambda: .5 + r.uniform(-derau, derau); W = [[a() for _ in range(3)] for _ in range(3)]; V = [a() for _ in range(4)]
+    for e in range(epoch + 1):
+        if e in catat: print(f"  epoch {e:>5}: beda terbesar antarneuron {max(abs(p - q) for u in W for v in W for p, q in zip(u, v)):.4f}, keluaran {[round(maju(W, V, x)[1], 2) for x, _ in D]}")
+        for x, t in D:
+            h, y = maju(W, V, x); d = (y - t) * y * (1 - y); g = [d * V[i] * h[i] * (1 - h[i]) for i in range(3)]
+            V = [v - laju * d * k for v, k in zip(V, h + [1])]; W = [[w - laju * g[i] * k for w, k in zip(W[i], (*x, 1))] for i in range(3)]
+def maju(W, V, x): h = [sig(sum(w * k for w, k in zip(b, (*x, 1)))) for b in W]; return h, sig(sum(v * k for v, k in zip(V, h + [1])))
+print("derau 0"); xor(0, 10_000, catat=(0, 10_000)); print("derau 0,001"); xor(.001, 10_000, catat=(0, 1000, 10_000)); print("derau 0,1"); xor(.1, 3000, catat=(0, 1000, 3000))`,
+      keluaran: `derau 0
+  epoch     0: beda terbesar antarneuron 0.0000, keluaran [0.81, 0.83, 0.83, 0.85]
+  epoch 10000: beda terbesar antarneuron 0.0000, keluaran [0.02, 0.66, 0.66, 0.66]
+derau 0,001
+  epoch     0: beda terbesar antarneuron 0.0012, keluaran [0.81, 0.83, 0.83, 0.85]
+  epoch  1000: beda terbesar antarneuron 0.0759, keluaran [0.13, 0.64, 0.64, 0.68]
+  epoch 10000: beda terbesar antarneuron 0.5311, keluaran [0.02, 0.66, 0.66, 0.66]
+derau 0,1
+  epoch     0: beda terbesar antarneuron 0.1182, keluaran [0.82, 0.84, 0.84, 0.86]
+  epoch  1000: beda terbesar antarneuron 3.6258, keluaran [0.13, 0.61, 0.69, 0.6]
+  epoch  3000: beda terbesar antarneuron 5.4511, keluaran [0.02, 0.98, 0.98, 0.03]`,
+      catatan: `**Pecah, tetapi tidak berguna.** Bedanya memang tumbuh, dari 0,001 menjadi 0,5. Namun setelah 10.000 epoch keluarannya masih sama buruknya dengan derau 0: tiga masukan dijawab 0,66.
+
+**Kenapa:** selama bedanya masih kecil, ketiga neuron bergerak bersama ke dataran yang sama. Di dataran itu gradiennya hampir nol, jadi beda yang kecil tidak sempat berkembang menjadi tugas yang berbeda. Aku lanjutkan sampai 40.000 epoch pun hasilnya tetap.
+
+**Dengan derau 0,1, soalnya langsung selesai.** Jadi syaratnya bukan sekadar "tidak persis sama". Bobot awalnya harus **cukup** berbeda, dan itulah alasan ukuran acaknya diatur dengan rumus seperti Xavier dan He.`
+    }
   ]
 });
 
@@ -868,6 +1066,104 @@ Pemula membelokkan setang setiap kali mendekati tembok, jadi jalannya zig-zag. S
     'Hitung dengan tangan dua langkah momentum untuk f(w) = w², w awal 1, laju 0,1.',
     'Tambahkan peluruhan bobot 0,001 pada bagian 2. Apakah galat validasi di epoch 6000 membaik?',
     'Kurva validasimu naik-turun tajam setiap epoch. Sebutkan dua penyebab dan cara memeriksanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Langkah RMSProp panjangnya hampir tetap, sebesar lajunya. Kalau lajunya mengecil, langkahnya ikut mengecil.',
+      bahasa: 'python',
+      kode: `import math
+def rmsprop(laju, langkah=300, awal=(10.0, 1.0)):
+    w, v = list(awal), [0.0, 0.0]; rugi = lambda: .5 * (w[0] ** 2 + 100 * w[1] ** 2); capai = None
+    for t in range(1, langkah + 1):
+        for i, g in enumerate((w[0], 100 * w[1])): v[i] = .9 * v[i] + .1 * g * g; w[i] -= laju(t) * g / (math.sqrt(v[i]) + 1e-8)
+        if rugi() < 1e-3 and capai is None: capai = t
+    return capai, rugi(), w
+for nama, f in (("0,1 tetap", lambda t: .1), ("0,1 / akar(t)", lambda t: .1 / math.sqrt(t)), ("0,5 / akar(t)", lambda t: .5 / math.sqrt(t)), ("1 / akar(t)", lambda t: 1 / math.sqrt(t))):
+    for n in (300, 5000): c, r, w = rmsprop(f, n); print(f"{nama:<14} {n:>4} langkah: rugi akhir {r:.2g}, posisi {[round(x, 3) for x in w]}, " + (f"mencapai < 0,001 di langkah {c}" if c else "belum sampai"))`,
+      keluaran: `0,1 tetap       300 langkah: rugi akhir 0.13, posisi [0.05, 0.05], belum sampai
+0,1 tetap      5000 langkah: rugi akhir 0.13, posisi [0.05, 0.05], belum sampai
+0,1 / akar(t)   300 langkah: rugi akhir 19, posisi [6.207, -0.003], belum sampai
+0,1 / akar(t)  5000 langkah: rugi akhir 2.5e-05, posisi [0.001, -0.001], mencapai < 0,001 di langkah 2371
+0,5 / akar(t)   300 langkah: rugi akhir 0.01, posisi [0.014, 0.014], belum sampai
+0,5 / akar(t)  5000 langkah: rugi akhir 0.00063, posisi [0.004, 0.004], mencapai < 0,001 di langkah 3147
+1 / akar(t)     300 langkah: rugi akhir 0.041, posisi [-0.028, -0.028], mencapai < 0,001 di langkah 42
+1 / akar(t)    5000 langkah: rugi akhir 0.0025, posisi [-0.007, -0.007], mencapai < 0,001 di langkah 42`,
+      catatan: `**Sampai, tetapi baru di langkah 2.371.** Dalam 300 langkah belum: jarak yang bisa ditempuh hanya sekitar 0,1 × 2√300 = 3,5, padahal titik awalnya berjarak 10.
+
+**Awal yang lebih besar lebih cepat melintasi dasar,** misalnya 1 / √t di langkah 42. Namun sesudah itu ia masih melompat-lompat, dan ruginya baru turun pelan bersama lajunya.
+
+**Yang diselesaikan oleh penurunan laju adalah goyangannya.** Dengan laju tetap 0,1, posisinya terus melompat di sekitar dasar dan ruginya tidak pernah menjadi kecil, berapa pun langkahnya.
+
+**Dua hal yang harus seimbang:** jumlah semua langkah harus cukup untuk sampai, dan langkah terakhirnya harus cukup kecil untuk berhenti.`
+    },
+    {
+      petunjuk: 'Gradiennya 2w. Kecepatan baru = 0,9 × kecepatan lama + gradien.',
+      jawab: `| Langkah | Gradien 2w | Kecepatan m | w baru |
+|---|---|---|---|
+| mulai | | 0 | 1 |
+| 1 | 2 | 0,9 × 0 + 2 = 2 | 1 − 0,1 × 2 = **0,8** |
+| 2 | 1,6 | 0,9 × 2 + 1,6 = 3,4 | 0,8 − 0,1 × 3,4 = **0,46** |`,
+      bahasa: 'python',
+      kode: `w, m, b = 1.0, 0.0, 1.0; A, B = [], []
+for _ in range(30): m = .9 * m + 2 * w; w -= .1 * m; b -= .1 * 2 * b; A.append(round(w, 2)); B.append(round(b, 2))
+print("momentum :", A[:12]); print("tanpa    :", B[:12]); print("setelah 30 langkah:", A[-1], "lawan", B[-1])`,
+      keluaran: `momentum : [0.8, 0.46, 0.06, -0.31, -0.58, -0.71, -0.68, -0.52, -0.27, 0.0, 0.25, 0.43]
+tanpa    : [0.8, 0.64, 0.51, 0.41, 0.33, 0.26, 0.21, 0.17, 0.13, 0.11, 0.09, 0.07]
+setelah 30 langkah: 0.04 lawan 0.0`,
+      catatan: `**Tanpa momentum, langkah kedua hanya sampai 0,64.** Momentum sudah membawanya ke 0,46.
+
+**Lalu lihat baris pertama seterusnya:** ia melewati nol, sampai ke nilai negatif, lalu berbalik. Seperti bola yang menggelinding ke dasar mangkuk, ia tidak langsung berhenti.
+
+**Pada mangkuk yang bulat, momentum tidak menolong.** Kegunaannya baru terasa di parit yang sempit dan panjang, tempat langkah biasa hanya memantul dari dinding ke dinding.`
+    },
+    {
+      petunjuk: 'Setiap langkah, kurangi bobotnya sedikit ke arah nol. Tambahkan 0,001 × bobot ke gradiennya.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(5); data = lambda n: [(x, math.sin(3 * x) + r.gauss(0, .3)) for x in (r.uniform(-1, 1) for _ in range(n))]
+latih, val, uji = data(12), data(60), data(500); H = 20
+AWAL = [r.gauss(0, 3) for _ in range(H)], [r.gauss(0, 2) for _ in range(H)], [r.gauss(0, .1) for _ in range(H)]
+def latihan(decay, epoch=6000, laju=.02):
+    A, B, V = (v[:] for v in AWAL); q = random.Random(1); hasil = {}; urut = latih[:]
+    def maju(x): h = [math.tanh(a * x + b) for a, b in zip(A, B)]; return h, sum(v * k for v, k in zip(V, h))
+    for e in range(1, epoch + 1):
+        q.shuffle(urut)
+        for x, y in urut:
+            h, p = maju(x); g = p - y
+            for i in range(H): d = g * V[i] * (1 - h[i] ** 2); V[i] -= laju * (g * h[i] + decay * V[i]); A[i] -= laju * (d * x + decay * A[i]); B[i] -= laju * (d + decay * B[i])
+        if e in (200, 1000, 6000): hasil[e] = [round(sum((maju(x)[1] - y) ** 2 for x, y in D) / len(D), 3) for D in (latih, val)]
+    return hasil, math.sqrt(sum(v * v for k in (A, B, V) for v in k))
+for d in (0, .001, .01): h, b = latihan(d); print(f"peluruhan {d:<5}: " + ", ".join(f"epoch {e} latih {a:.3f} validasi {c:.3f}" for e, (a, c) in h.items()) + f" | besar bobot {b:.1f}")`,
+      keluaran: `peluruhan 0    : epoch 200 latih 0.081 validasi 0.100, epoch 1000 latih 0.070 validasi 0.115, epoch 6000 latih 0.040 validasi 0.359 | besar bobot 19.4
+peluruhan 0.001: epoch 200 latih 0.082 validasi 0.100, epoch 1000 latih 0.075 validasi 0.097, epoch 6000 latih 0.078 validasi 0.105 | besar bobot 6.7
+peluruhan 0.01 : epoch 200 latih 0.092 validasi 0.108, epoch 1000 latih 0.140 validasi 0.134, epoch 6000 latih 0.140 validasi 0.122 | besar bobot 3.2`,
+      catatan: `**Bandingkan kolom validasi di epoch 6000.** Dengan peluruhan, kenaikannya lebih kecil atau hilang. Galat latihnya sedikit lebih besar, dan memang itu harganya.
+
+**Kenapa bekerja:** lekukan yang tajam butuh bobot yang besar. Kalau bobotnya terus ditarik ke nol, lekukan yang hanya mengikuti derau tidak sepadan lagi.
+
+**Berhenti dini tetap lebih murah.** Validasi terbaiknya ada di sekitar epoch 200–400, tanpa perlu peluruhan. Keduanya bisa dipakai bersama.
+
+**Biasanya bias tidak diluruhkan.** Di sini ikut diluruhkan supaya programnya pendek.`
+    },
+    {
+      petunjuk: 'Naik-turun bisa berasal dari pelatihannya, atau dari pengukurannya.',
+      jawab: `**1. Laju belajar terlalu besar.** Bobotnya melompat bolak-balik di atas dasar lembah.
+
+- *Memeriksanya:* bagi lajunya dengan 10. Kalau kurvanya menjadi halus, itu sebabnya
+- *Tanda lainnya:* galat **latih** juga naik-turun
+
+**2. Data validasinya terlalu sedikit.** Dengan 50 contoh, satu jawaban yang berubah menggeser akurasinya 2%.
+
+- *Memeriksanya:* ukur dua kali dengan bobot yang **sama**, pada dua bagian validasi yang berbeda. Kalau hasilnya jauh berbeda, pengukurannya yang goyah
+- *Tanda lainnya:* galat latihnya turun mulus
+
+**Dua kemungkinan lain:**
+
+- **Batch terlalu kecil**, sehingga gradiennya berisik. Perbesar batch-nya, lalu lihat
+- **Masih ada yang acak saat validasi.** Lupa \`model.eval()\`, sehingga dropout tetap menyala. Jalankan validasi dua kali tanpa melatih: hasilnya harus **persis** sama
+
+**Mulai dari yang terakhir,** karena paling cepat diperiksa dan paling sering terjadi.`
+    }
   ]
 });
 
@@ -1130,6 +1426,121 @@ Setiap kali seseorang mencari bumbu, botol yang paling mirip digeser mendekati t
     'Latih SOM dengan benih berbeda dan bandingkan petanya. Apa yang tetap sama?',
     'Gambar U-matrix dari bobot akhirnya dengan karakter terang dan gelap.',
     'Kelasmu berbentuk cincin yang mengelilingi kelas lain. Berapa wakil yang kira-kira diperlukan tiap kelas?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tanpa tetangga, hanya pemenangnya yang digeser. Apa yang masih membuat neuron bersebelahan menjadi mirip?',
+      bahasa: 'python',
+      kode: `import math, random
+S = 8; jarak = lambda a, b: sum((p - q) ** 2 for p, q in zip(a, b))
+def latih(tetangga, seed=2, langkah=3000):
+    r = random.Random(seed); peta = {(i, j): [r.random() for _ in range(3)] for i in range(S) for j in range(S)}
+    for t in range(langkah):
+        x = [r.random() for _ in range(3)]; laju = .5 * (1 - t / langkah) + .01; sig = 4 * (1 - t / langkah) + .5
+        c = min(peta, key=lambda k: jarak(peta[k], x))
+        for k, w in peta.items():
+            h = math.exp(-((k[0] - c[0]) ** 2 + (k[1] - c[1]) ** 2) / (2 * sig * sig)) if tetangga else float(k == c)
+            if h > .01: peta[k] = [a + laju * h * (b - a) for a, b in zip(w, x)]
+    beda = [math.sqrt(jarak(peta[i, j], peta[i + a, j + b])) for i, j in peta for a, b in ((0, 1), (1, 0)) if (i + a, j + b) in peta]
+    uji = [[r.random() for _ in range(3)] for _ in range(500)]
+    return sum(beda) / len(beda), sum(math.sqrt(min(jarak(w, x) for w in peta.values())) for x in uji) / 500
+for nama, t in (("dengan tetangga", True), ("tanpa tetangga", False)): b, g = latih(t); print(f"{nama:<16}: beda antartetangga {b:.3f}, jarak warna ke wakil terdekat {g:.3f}")`,
+      keluaran: `dengan tetangga : beda antartetangga 0.152, jarak warna ke wakil terdekat 0.163
+tanpa tetangga  : beda antartetangga 0.665, jarak warna ke wakil terdekat 0.125`,
+      catatan: `**Beda antartetangganya hampir tidak turun** dari 0,672 di awal. Neuron yang bersebelahan di kisi tidak punya hubungan apa pun.
+
+**Namun kolom kedua justru lebih baik.** Tanpa tetangga, setiap neuron bebas mencari tempatnya sendiri, dan itu persis k-means yang belajar satu per satu.
+
+**Jadi tetangga bukan untuk ketelitian.** Ia mengorbankan sedikit ketelitian supaya petanya bisa **dibaca**.`
+    },
+    {
+      petunjuk: 'Bandingkan jaraknya di kisi, bukan letak mutlaknya.',
+      bahasa: 'python',
+      kode: `import math, random
+S = 8; WARNA = {"merah": (1, 0, 0), "jingga": (1, .5, 0), "hijau": (0, 1, 0), "toska": (0, 1, 1), "biru": (0, 0, 1), "putih": (1, 1, 1), "hitam": (0, 0, 0)}
+jarak = lambda a, b: sum((p - q) ** 2 for p, q in zip(a, b))
+def latih(seed, langkah=3000):
+    r = random.Random(seed); peta = {(i, j): [r.random() for _ in range(3)] for i in range(S) for j in range(S)}
+    for t in range(langkah):
+        x = [r.random() for _ in range(3)]; laju = .5 * (1 - t / langkah) + .01; sig = 4 * (1 - t / langkah) + .5; c = min(peta, key=lambda k: jarak(peta[k], x))
+        for k, w in peta.items():
+            h = math.exp(-((k[0] - c[0]) ** 2 + (k[1] - c[1]) ** 2) / (2 * sig * sig))
+            if h > .01: peta[k] = [a + laju * h * (b - a) for a, b in zip(w, x)]
+    return {n: min(peta, key=lambda k: jarak(peta[k], v)) for n, v in WARNA.items()}
+for s in (1, 2, 3):
+    L = latih(s); d = lambda a, b: math.dist(L[a], L[b])
+    print(f"benih {s}: merah di {L['merah']}, putih di {L['putih']} | jarak kisi merah-jingga {d('merah', 'jingga'):.1f}, hijau-toska {d('hijau', 'toska'):.1f}, merah-toska {d('merah', 'toska'):.1f}, putih-hitam {d('putih', 'hitam'):.1f}")`,
+      keluaran: `benih 1: merah di (7, 7), putih di (7, 0) | jarak kisi merah-jingga 2.0, hijau-toska 4.0, merah-toska 7.6, putih-hitam 8.1
+benih 2: merah di (7, 6), putih di (5, 0) | jarak kisi merah-jingga 2.0, hijau-toska 4.0, merah-toska 7.6, putih-hitam 7.1
+benih 3: merah di (0, 4), putih di (7, 0) | jarak kisi merah-jingga 1.0, hijau-toska 3.0, merah-toska 7.0, putih-hitam 7.6`,
+      catatan: `**Yang berubah: letaknya.** Merah bisa ada di tepi mana saja.
+
+**Yang tetap: siapa dekat dengan siapa.** Merah selalu dekat jingga dan jauh dari toska, warna yang berlawanan dengannya. Putih dan hitam pun selalu berjauhan.
+
+**Akibatnya saat menulis laporan:** jangan menulis "kelompok A ada di kiri atas" sebagai temuan. Tulis "kelompok A bersebelahan dengan B dan jauh dari C", lalu periksa apakah itu bertahan di beberapa benih.`
+    },
+    {
+      petunjuk: 'Untuk setiap neuron, hitung rata-rata beda bobotnya dengan tetangganya. Beda besar berarti ada batas kelompok.',
+      jawab: 'Warna acak menyebar rata, jadi U-matrix-nya tidak punya batas yang jelas. Supaya terlihat gunanya, contoh ini memakai **tiga kelompok**.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(4); S = 10; PUSAT = [(.15, .15, .2), (.85, .2, .8), (.4, .9, .4)]
+jarak = lambda a, b: sum((p - q) ** 2 for p, q in zip(a, b)); titik = lambda k: [r.gauss(v, .06) for v in PUSAT[k]]
+peta = {(i, j): [r.random() for _ in range(3)] for i in range(S) for j in range(S)}; N = 3000
+for t in range(N):
+    x = titik(r.randrange(3)); laju = .5 * (1 - t / N) + .01; sig = 4 * (1 - t / N) + .5; c = min(peta, key=lambda k: jarak(peta[k], x))
+    for k, w in peta.items():
+        h = math.exp(-((k[0] - c[0]) ** 2 + (k[1] - c[1]) ** 2) / (2 * sig * sig))
+        if h > .01: peta[k] = [a + laju * h * (b - a) for a, b in zip(w, x)]
+def u(i, j): d = [math.sqrt(jarak(peta[i, j], peta[q])) for q in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)) if q in peta]; return sum(d) / len(d)
+U = {k: u(*k) for k in peta}; atas = max(U.values()); siapa = lambda k: "ABC"[min(range(3), key=lambda q: jarak(PUSAT[q], peta[k]))]
+print("U-matrix (gelap = batas)   kelompok terdekat")
+for i in range(S): print(" ".join(" .:*#"[min(4, int(5 * U[i, j] / atas))] for j in range(S)), "      ", " ".join(siapa((i, j)) for j in range(S)))`,
+      keluaran: `U-matrix (gelap = batas)   kelompok terdekat
+                           A A A A A A A A A A
+: . .                      A A A A A A A A A A
+# # * : .   . . . :        A A A A A A A A A A
+* * # # * . : * * #        B B B A A A A A A A
+  . : # # # * * : :        B B B B A A C C C C
+      . # # : .            B B B B B C C C C C
+      . * * .              B B B B B C C C C C
+      . * * .              B B B B B C C C C C
+      . * : .              B B B B B C C C C C
+      . # * .              B B B B B C C C C C`,
+      catatan: `**Cara membacanya:** daerah kosong adalah satu kelompok, dan garis gelap adalah tebing di antaranya. Letak tebingnya cocok dengan pergantian huruf di sebelah kanan.
+
+**Kenapa ini lebih jujur daripada petanya saja:** di kisi, dua neuron yang bersebelahan selalu berjarak satu. U-matrix menunjukkan mana tetangga yang benar-benar mirip dan mana yang hanya bersebelahan.`
+    },
+    {
+      petunjuk: 'Satu wakil cukup untuk yang di tengah. Untuk cincinnya, bayangkan garis batas yang terbentuk di antara wakil tengah dan wakil-wakil cincin.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(3)
+def titik(k): a = r.uniform(0, 2 * math.pi); j = r.uniform(2, 3) if k else 1.3 * math.sqrt(r.random()); return (j * math.cos(a), j * math.sin(a)), k
+latih, uji = [titik(r.randrange(2)) for _ in range(400)], [titik(r.randrange(2)) for _ in range(2000)]
+def lvq(W, laju=.1, epoch=30):
+    W = [(list(w), k) for w, k in W]
+    for e in range(epoch):
+        for x, y in latih:
+            i = min(range(len(W)), key=lambda i: math.dist(W[i][0], x)); w, k = W[i]; s = laju * (1 - e / epoch) * (1 if k == y else -1); W[i] = ([p + s * (q - p) for p, q in zip(w, x)], k)
+    return W
+benar = lambda W: sum(min(W, key=lambda w: math.dist(w[0], x))[1] == y for x, y in uji) / len(uji)
+for n in (1, 2, 3, 4, 6, 8, 12):
+    rata = [((0, 0), 0)] + [((2.5 * math.cos(2 * math.pi * i / n), 2.5 * math.sin(2 * math.pi * i / n)), 1) for i in range(n)]
+    acak = sorted(benar(lvq([((.1, 0), 0)] + r.sample([d for d in latih if d[1]], n))) for _ in range(5)); print(f"1 wakil tengah + {n:>2} wakil cincin: disebar rata {benar(rata):.1%}, dilatih LVQ dari titik acak {acak[2]:.1%}")`,
+      keluaran: `1 wakil tengah +  1 wakil cincin: disebar rata 64.6%, dilatih LVQ dari titik acak 52.4%
+1 wakil tengah +  2 wakil cincin: disebar rata 81.3%, dilatih LVQ dari titik acak 80.8%
+1 wakil tengah +  3 wakil cincin: disebar rata 97.9%, dilatih LVQ dari titik acak 95.5%
+1 wakil tengah +  4 wakil cincin: disebar rata 99.4%, dilatih LVQ dari titik acak 96.5%
+1 wakil tengah +  6 wakil cincin: disebar rata 98.7%, dilatih LVQ dari titik acak 98.1%
+1 wakil tengah +  8 wakil cincin: disebar rata 98.8%, dilatih LVQ dari titik acak 98.5%
+1 wakil tengah + 12 wakil cincin: disebar rata 97.7%, dilatih LVQ dari titik acak 98.5%`,
+      catatan: `**Kira-kira 1 untuk yang di tengah, dan 4 untuk cincinnya** kalau letaknya rapi. Kalau titik awalnya acak, 6 sampai 8 lebih aman.
+
+**Kenapa tidak bisa 1 lawan 1:** dua wakil hanya menghasilkan satu garis lurus, dan cincin tidak bisa dipisahkan dengan garis lurus. Setiap wakil tambahan menambah satu sisi, sehingga batasnya menjadi segi banyak yang mengurung bagian tengah.
+
+**Lebih banyak tidak selalu lebih baik.** Dengan 12 wakil yang rapi, batasnya hampir berupa lingkaran berjari-jari 1,25, yaitu separuh dari letak wakilnya. Bagian tengahnya berjari-jari 1,3, jadi tepinya sedikit terpotong. Pada LVQ, wakilnya bisa bergeser untuk memperbaiki itu.`
+    }
   ]
 });
 
@@ -1397,6 +1808,124 @@ Hujan jatuh di mana pun akan mengalir ke danau terdekat; air tidak perlu tahu al
     'Tambahkan huruf I pada program. Apakah T masih bisa dipulihkan? Jelaskan dengan kemiripan polanya.',
     'Ubah pembaruannya menjadi serentak dan cari keadaan awal yang membuatnya bolak-balik.',
     'Berapa neuron yang diperlukan untuk menyimpan 50 pola acak?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'w(i,j) = jumlah pᵢpⱼ dari kedua pola, dibagi 4. Diagonalnya nol. Coba perbarui neuron dengan dua urutan yang berbeda.',
+      jawab: `| Pasangan | Pola 1 | Pola 2 | Jumlah / 4 |
+|---|---|---|---|
+| 1–2 | −1 | 1 | 0 |
+| 1–3 | 1 | −1 | 0 |
+| 1–4 | −1 | −1 | **−0,5** |
+| 2–3 | −1 | −1 | **−0,5** |
+| 2–4 | 1 | −1 | 0 |
+| 3–4 | −1 | 1 | 0 |
+
+Artinya: neuron 1 dan 4 harus berlawanan, dan neuron 2 dan 3 harus berlawanan.`,
+      bahasa: 'python',
+      kode: `P = [(1, -1, 1, -1), (1, 1, -1, -1)]; W = [[0 if i == j else sum(p[i] * p[j] for p in P) / 4 for j in range(4)] for i in range(4)]
+def panggil(s, urutan):
+    s = list(s)
+    for _ in range(3):
+        for i in urutan:
+            h = sum(a * b for a, b in zip(W[i], s)); s[i] = 1 if h > 0 else -1 if h < 0 else s[i]
+    return tuple(s)
+for u in ((0, 1, 2, 3), (3, 2, 1, 0)): h = panggil((1, -1, 1, 1), u); print("mulai dari neuron", u[0] + 1, "->", h, "= pola 1" if h == P[0] else "= kebalikan pola 2" if h == tuple(-v for v in P[1]) else "")`,
+      keluaran: `mulai dari neuron 1 -> (-1, -1, 1, 1) = kebalikan pola 2
+mulai dari neuron 4 -> (1, -1, 1, -1) = pola 1`,
+      catatan: `**Hasilnya bergantung pada urutan.** Keadaan (1, −1, 1, 1) berjarak satu angka dari pola 1, dan juga satu angka dari **kebalikan** pola 2. Neuron mana yang diperbarui lebih dulu menentukan lembah mana yang dimasuki.
+
+**Empat neuron untuk dua pola sudah terlalu penuh.** Pada jaringan yang longgar, satu angka yang rusak hampir selalu kembali ke pola yang benar.`
+    },
+    {
+      petunjuk: 'Hitung berapa piksel yang sama antara I dan T. Aturan Hebb menganggap polanya tidak mirip.',
+      bahasa: 'python',
+      kode: `import random
+HURUF = {"A": "..#.. .#.#. #...# ##### #...# #...#", "T": "##### ..#.. ..#.. ..#.. ..#.. ..#..", "L": "#.... #.... #.... #.... #.... #####", "I": "##### ..#.. ..#.. ..#.. ..#.. #####"}
+pola = {k: [1 if c == "#" else -1 for c in v.replace(" ", "")] for k, v in HURUF.items()}; r = random.Random(3)
+def latih(P): return [[0 if i == j else sum(p[i] * p[j] for p in P) / 30 for j in range(30)] for i in range(30)]
+def panggil(W, s):
+    s = s[:]
+    while True:
+        ubah = False
+        for i in r.sample(range(30), 30):
+            v = 1 if sum(a * b for a, b in zip(W[i], s)) >= 0 else -1; ubah |= v != s[i]; s[i] = v
+        if not ubah: return s
+def rusak(p, k): s = p[:]; [s.__setitem__(i, -s[i]) for i in r.sample(range(30), k)]; return s
+print("kemiripan dengan T (1 = sama):", {k: round(sum(a * b for a, b in zip(p, pola["T"])) / 30, 2) for k, p in pola.items()})
+for nama in ("ATL", "ATLI"):
+    W = latih([pola[k] for k in nama]); print(f"menyimpan {nama:<4}: T utuh tetap T: {panggil(W, pola['T']) == pola['T']} | T rusak 3 piksel pulih {sum(panggil(W, rusak(pola['T'], 3)) == pola['T'] for _ in range(200))}/200, I {sum(panggil(W, rusak(pola['I'], 3)) == pola['I'] for _ in range(200))}/200")
+h = panggil(latih(list(pola.values())), pola["T"]); print("T utuh berakhir sebagai:"); [print("  " + "".join("#" if v > 0 else "." for v in h[y * 5:y * 5 + 5])) for y in range(6)]`,
+      keluaran: `kemiripan dengan T (1 = sama): {'A': -0.33, 'T': 1.0, 'L': -0.07, 'I': 0.73}
+menyimpan ATL : T utuh tetap T: True | T rusak 3 piksel pulih 200/200, I 0/200
+menyimpan ATLI: T utuh tetap T: False | T rusak 3 piksel pulih 0/200, I 130/200
+T utuh berakhir sebagai:
+  #####
+  ..#..
+  ..#..
+  ..#..
+  ..#..
+  .###.`,
+      catatan: `**T dan I hanya berbeda 4 piksel dari 30,** semuanya di baris bawah. Keduanya saling menarik ke lembah yang sama.
+
+**T berubah menjadi campuran,** bukan T dan bukan I: dua piksel bawahnya ikut menyala. Di sana dorongan dari I (0,73) hampir menyamai dorongan dari T sendiri (1). A, yang berlawanan dengan T, memberi sisa dorongannya.
+
+**Obatnya:** aturan proyeksi, yang menghitung dulu kemiripan antarpola lalu menguranginya.`
+    },
+    {
+      petunjuk: 'Dua neuron yang saling menguatkan sudah cukup. Mulai dari dua nilai yang berlawanan.',
+      jawab: '**Contoh terkecil:** dua neuron dengan w = 1, mulai dari (1, −1). Masing-masing meniru yang lain **secara bersamaan**, jadi hasilnya (−1, 1), lalu (1, −1), dan seterusnya. Kalau bergantian, neuron pertama meniru dulu, lalu keduanya sama dan berhenti.',
+      bahasa: 'python',
+      kode: `import random
+H = ("..#.. .#.#. #...# ##### #...# #...#", "##### ..#.. ..#.. ..#.. ..#.. ..#..", "#.... #.... #.... #.... #.... #####"); P = [[1 if c == "#" else -1 for c in v.replace(" ", "")] for v in H]
+W = [[0 if i == j else sum(p[i] * p[j] for p in P) / 30 for j in range(30)] for i in range(30)]; E = lambda s: -.5 * sum(W[i][j] * s[i] * s[j] for i in range(30) for j in range(30))
+serentak = lambda s: tuple(1 if sum(a * b for a, b in zip(k, s)) >= 0 else -1 for k in W)
+r = random.Random(1); ayun, contoh = 0, None
+for _ in range(500):
+    s = tuple(r.choice((-1, 1)) for _ in range(30))
+    for _ in range(30): lama, s = s, serentak(s)
+    if s != lama: ayun += 1; contoh = contoh or (lama, s)
+print(f"dari 500 awal acak, {ayun} berakhir bolak-balik")
+a, b = contoh; print("contoh: beda", sum(x != y for x, y in zip(a, b)), "piksel di setiap langkah, dan kembali ke semula setelah dua langkah:", serentak(b) == a); print(f"energinya {E(a):.2f} lalu {E(b):.2f}")`,
+      keluaran: `dari 500 awal acak, 12 berakhir bolak-balik
+contoh: beda 30 piksel di setiap langkah, dan kembali ke semula setelah dua langkah: True
+energinya 1.50 lalu 1.50`,
+      catatan: `Pada contoh ini, **semua** piksel berbalik setiap langkah.
+
+**Yang hilang adalah jaminan energi turun.** Pembuktiannya mengandaikan hanya satu neuron yang berubah setiap kali.
+
+**Ayunannya paling panjang dua langkah.** Untuk bobot simetris, itu bisa dibuktikan. Jadi cara mendeteksinya mudah: bandingkan dengan keadaan dua langkah sebelumnya.`
+    },
+    {
+      petunjuk: 'Kapasitasnya kira-kira 0,138 × N. Selesaikan untuk N, lalu beri ruang lebih.',
+      jawab: 'N = 50 / 0,138 = 362,3, jadi paling sedikit **363 neuron**.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(2)
+def coba(N, m=50, uji=12):
+    P = [[r.choice((-1, 1)) for _ in range(N)] for _ in range(m)]; pulih = 0
+    for p in P[:uji]:
+        s = p[:]; [s.__setitem__(i, -s[i]) for i in r.sample(range(N), N // 20)]; D = [sum(a * b for a, b in zip(q, s)) for q in P]
+        for _ in range(12):
+            ubah = False
+            for i in r.sample(range(N), N):
+                v = 1 if sum(q[i] * d for q, d in zip(P, D)) - m * s[i] >= 0 else -1
+                if v != s[i]: s[i] = v; ubah = True; D = [d + 2 * v * q[i] for q, d in zip(P, D)]
+            if not ubah: break
+        pulih += sum(a == b for a, b in zip(s, p)) >= .95 * N
+    return pulih / uji
+for N in (200, 300, 363, 450, 600): print(f"{N} neuron ({50 / N:.3f} N): {coba(N):.0%} pola pulih, {N * (N - 1) // 2:,} bobot")`,
+      keluaran: `200 neuron (0.250 N): 17% pola pulih, 19,900 bobot
+300 neuron (0.167 N): 92% pola pulih, 44,850 bobot
+363 neuron (0.138 N): 100% pola pulih, 65,703 bobot
+450 neuron (0.111 N): 100% pola pulih, 101,025 bobot
+600 neuron (0.083 N): 100% pola pulih, 179,700 bobot`,
+      catatan: `**363 adalah batasnya, bukan ukuran yang nyaman.** Pada 300 neuron ingatannya mulai bocor, dan pada 200 hampir semuanya hilang. Ambil 450 sampai 600 supaya aman.
+
+**Harganya mahal.** Menyimpan 50 pola × 363 bit = 18.150 bit membutuhkan sekitar 65 ribu bobot. Yang dibeli dengan harga itu adalah kemampuan memanggil dari potongan yang rusak.
+
+**Angka 0,138 hanya untuk pola acak.** Pola yang saling mirip, seperti huruf, kapasitasnya jauh lebih kecil.`
+    }
   ]
 });
 
@@ -1682,6 +2211,99 @@ Kalau setiap orang menceritakan ulang dengan kata-katanya sendiri, takaran garam
     'Ubah bobot awal dekat identitas menjadi 1,2. Apa yang terjadi, dan apakah pemotongan gradien menolong?',
     'Hitung attention dengan tangan: kueri (1,0), kunci (1,0) dan (0,1), nilai 10 dan 20, tanpa pembagian √d.',
     'Untuk menebak suhu besok, tulis pembanding tanpa ingatan dan cara membagi datanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Sisa ingatan = gerbang lupa pangkat banyak langkah.',
+      jawab: `- 0,99²⁰⁰ = **0,134**: tinggal 13%
+- 0,999²⁰⁰ = **0,819**: masih 82%`,
+      bahasa: 'python',
+      kode: `import math
+for f in (.9, .99, .999): print(f"gerbang lupa {f}: sisa setelah 200 langkah {f ** 200:.2g}, tinggal separuh setelah {math.log(.5) / math.log(f):.0f} langkah")`,
+      keluaran: `gerbang lupa 0.9: sisa setelah 200 langkah 7.1e-10, tinggal separuh setelah 7 langkah
+gerbang lupa 0.99: sisa setelah 200 langkah 0.13, tinggal separuh setelah 69 langkah
+gerbang lupa 0.999: sisa setelah 200 langkah 0.82, tinggal separuh setelah 693 langkah`,
+      catatan: `**Selisih 0,009 mengubah segalanya,** karena dikalikan 200 kali. Umur ingatannya kira-kira 1 / (1 − f): 100 langkah untuk 0,99, dan 1.000 langkah untuk 0,999.
+
+**Karena itu bias gerbang lupa biasanya diisi angka positif di awal pelatihan.** Gerbangnya mulai dalam keadaan hampir terbuka, sehingga ingatannya panjang sejak awal.`
+    },
+    {
+      petunjuk: 'Perkirakan dulu: 1,2²⁰ = 38. Lihat gradien terbesarnya, lalu bandingkan hasil dengan dan tanpa pemotongan.',
+      bahasa: 'python',
+      kode: `import math, random
+def jalan(dekat, potong, T, seed, langkah=600, H=6, laju=.1):
+    r = random.Random(seed); g = lambda s: r.gauss(0, s); U = [[g(.5), g(.5)] for _ in range(H)]; W = [[g(.1) + (i == j) * dekat for j in range(H)] for i in range(H)]; V = [g(.5) for _ in range(H)]; c = 0; besar = 0
+    def maju(b):
+        h, jejak = [0.0] * H, []
+        for i, v in enumerate(b): x = (2 * v - 1, float(i == 0)); n = [math.tanh(U[k][0] * x[0] + U[k][1] * x[1] + sum(p * q for p, q in zip(W[k], h))) for k in range(H)]; jejak.append((x, h, n)); h = n
+        return 1 / (1 + math.exp(-max(-50, min(50, sum(p * q for p, q in zip(V, h)) + c)))), jejak
+    for _ in range(langkah):
+        b = [r.randint(0, 1) for _ in range(T)]; y, jejak = maju(b); e = y - b[0]; d = [e * v for v in V]; dU = [[0, 0] for _ in range(H)]; dW = [[0] * H for _ in range(H)]
+        for x, lama, n in reversed(jejak):
+            q = [d[i] * (1 - n[i] ** 2) for i in range(H)]
+            for i in range(H): dU[i][0] += q[i] * x[0]; dU[i][1] += q[i] * x[1]; dW[i] = [a + q[i] * v for a, v in zip(dW[i], lama)]
+            d = [sum(q[i] * W[i][j] for i in range(H)) for j in range(H)]
+        norma = math.sqrt(sum(v * v for m in (dU, dW) for k in m for v in k)); besar = max(besar, norma); L = laju * (min(1, 1 / (norma + 1e-9)) if potong else 1); h = jejak[-1][2]
+        for i in range(H): U[i] = [a - L * k for a, k in zip(U[i], dU[i])]; W[i] = [a - L * k for a, k in zip(W[i], dW[i])]; V[i] -= laju * e * h[i]
+        c -= laju * e
+    U2 = [[r.randint(0, 1) for _ in range(T)] for _ in range(200)]; return sum((maju(b)[0] > .5) == b[0] for b in U2) / 200, besar
+for dekat in (.9, 1.2):
+    for potong in (True, False): h = [jalan(dekat, potong, 20, s) for s in range(5)]; print(f"awal {dekat}, {'dipotong' if potong else 'tidak dipotong':<14}: benar {[f'{a:.0%}' for a, _ in h]}, gradien terbesar {max(b for _, b in h):.1f}")`,
+      keluaran: `awal 0.9, dipotong      : benar ['100%', '88%', '85%', '98%', '92%'], gradien terbesar 407.4
+awal 0.9, tidak dipotong: benar ['84%', '82%', '86%', '48%', '54%'], gradien terbesar 19.1
+awal 1.2, dipotong      : benar ['86%', '90%', '93%', '88%', '91%'], gradien terbesar 2234.6
+awal 1.2, tidak dipotong: benar ['48%', '94%', '100%', '61%', '52%'], gradien terbesar 451.8`,
+      catatan: `**Gradiennya memang meledak,** sampai ratusan dan ribuan. Satu langkah sebesar itu melempar bobotnya jauh dari tempat yang sudah baik.
+
+**Pemotongan menolong.** Dengan pemotongan, kelima latihannya berhasil. Tanpa pemotongan hasilnya untung-untungan: ada yang 100%, ada yang 48%, sama saja dengan menebak.
+
+**Bobot awal 1,2 sendiri tidak merusak di soal ini.** Karena tanh membatasi nilainya, keadaannya mengunci di dekat 1 atau −1, dan itu cara yang baik untuk mengingat satu bit. Yang berbahaya adalah gradiennya.
+
+**Pemotongan hanya mengatasi ledakan.** Ia tidak membantu gradien yang menghilang: memperbesar angka yang hampir nol hanya memperbesar deraunya.`
+    },
+    {
+      petunjuk: 'Hitung kecocokan kueri dengan tiap kunci, ubah menjadi bobot dengan softmax, lalu rata-ratakan nilainya.',
+      jawab: `1. Kecocokan: (1,0)·(1,0) = **1**, dan (1,0)·(0,1) = **0**
+2. Softmax: e¹ / (e¹ + e⁰) = 2,718 / 3,718 = **0,731**. Sisanya **0,269**
+3. Hasil: 0,731 × 10 + 0,269 × 20 = 7,31 + 5,38 = **12,69**`,
+      bahasa: 'python',
+      kode: `import math
+def attention(q, K, V): s = [math.exp(sum(a * b for a, b in zip(q, k))) for k in K]; return [round(v / sum(s), 3) for v in s], round(sum(a * v for a, v in zip(s, V)) / sum(s), 2)
+for q in ((1, 0), (5, 0), (0, 1), (1, 1), (0, 0)): print("kueri", q, "->", *attention(q, [(1, 0), (0, 1)], [10, 20]))`,
+      keluaran: `kueri (1, 0) -> [0.731, 0.269] 12.69
+kueri (5, 0) -> [0.993, 0.007] 10.07
+kueri (0, 1) -> [0.269, 0.731] 17.31
+kueri (1, 1) -> [0.5, 0.5] 15.0
+kueri (0, 0) -> [0.5, 0.5] 15.0`,
+      catatan: `**Hasilnya bukan 10,** walaupun kuncinya cocok persis. Attention mengambil **campuran**, bukan memilih satu.
+
+**Kueri yang lebih panjang membuatnya lebih tegas.** Dengan (5, 0), hampir semua bobotnya jatuh ke yang pertama. Itulah alasan pembagian √d: pada dimensi besar, kecocokannya cenderung besar, softmax-nya menjadi terlalu tegas, dan gradiennya hilang.`
+    },
+    {
+      petunjuk: 'Pembandingnya: besok sama dengan hari ini. Bagi datanya menurut waktu, bukan diacak.',
+      jawab: `**Dua pembanding yang wajib:**
+
+- **Besok = hari ini.** Tidak perlu belajar apa pun, dan sulit dikalahkan
+- **Rata-rata tanggal itu di tahun-tahun sebelumnya.** Mengenal musim, tetapi tidak mengenal keadaan minggu ini`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(4); hari = 365 * 5; a = 0; suhu = []                          # data buatan: musim + cuaca yang bertahan beberapa hari
+for t in range(hari): a = .8 * a + r.gauss(0, 1); suhu.append(27 + 3 * math.sin(2 * math.pi * t / 365) + a)
+latih, uji = range(1, 365 * 4), range(365 * 4, hari); galat = lambda f, H: sum(abs(f(t) - suhu[t]) for t in H) / len(H)
+rapat = [sum(suhu[(k + d) % (365 * 4)] for k in range(h, 365 * 4, 365) for d in range(-10, 11)) / 84 for h in range(365)]; musim = lambda t: rapat[t % 365]     # 4 tahun, 21 hari di sekitarnya
+print(f"besok = hari ini {galat(lambda t: suhu[t - 1], uji):.2f} | rata-rata tanggal itu {galat(musim, uji):.2f} | gabungan musim + 0,8 x simpangan kemarin {galat(lambda t: musim(t) + .8 * (suhu[t - 1] - musim(t - 1)), uji):.2f} derajat")
+acak = set(r.sample(range(1, hari - 1), 365)); curang = lambda t: (suhu[t - 1] + suhu[t + 1]) / 2            # tetangga hari uji ada di data latih
+print(f"dibagi acak, model bisa mengintip hari sesudahnya: {galat(curang, sorted(acak)):.2f} derajat, terlihat hebat tetapi palsu")`,
+      keluaran: `besok = hari ini 0.83 | rata-rata tanggal itu 1.32 | gabungan musim + 0,8 x simpangan kemarin 0.78 derajat
+dibagi acak, model bisa mengintip hari sesudahnya: 0.64 derajat, terlihat hebat tetapi palsu`,
+      catatan: `**Cara membagi:** latih di tahun 1–3, validasi di tahun 4, uji di tahun 5. Selalu yang lama untuk belajar dan yang baru untuk menguji. (Di contoh ini tidak ada yang disetel, jadi tahun 4 ikut dipakai belajar.)
+
+**Kenapa tidak boleh diacak:** hari ke-100 di data uji diapit hari ke-99 dan ke-101 di data latih. Modelnya cukup mengambil tengahnya, padahal saat dipakai sungguhan, hari esok belum terjadi.
+
+**Dua kebocoran yang halus:** menghitung rata-rata dan simpangan baku untuk normalisasi dari **seluruh** data, dan jendela masukan yang melewati batas latih dan uji.
+
+**Kalau RNN-mu tidak mengalahkan "besok = hari ini",** ia belum belajar apa-apa yang berguna.`
+    }
   ]
 });
 
@@ -1811,7 +2433,7 @@ r = random.Random(1)
 
 
 def sig(x):
-    return 1 / (1 + math.exp(-x))
+    return 1 / (1 + math.exp(min(700, -x)))
 
 
 W = {(0, 1): 2.0, (1, 2): -1.5, (0, 2): .5}
@@ -2007,6 +2629,119 @@ Yang pasti, tanpa pembanding yang bodoh, tabel ini akan berjudul "RBM melengkapi
     'Ubah laju pendinginan dari 0,87 menjadi 0,5. Berapa persen yang berhasil?',
     'Kurangi unit tersembunyi menjadi 4. Berapa peluang pada pola garis?',
     'Beri masukan baris atas 1 0 1. Apa yang dibayangkan RBM, dan kenapa?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hanya unit 1 yang menyala, jadi tidak ada sambungan yang ikut dihitung. Sisanya hanya biasnya, dengan tanda dibalik.',
+      jawab: `E = −(jumlah w × sᵢ × sⱼ) − (jumlah b × s)
+
+- Sambungan: 2·1·0 + (−1,5)·0·0 + 0,5·1·0 = 0
+- Bias: −0,5 × 1 = −0,5
+- E = −0 − (−0,5) = **+0,5**`,
+      bahasa: 'python',
+      kode: `import math
+from itertools import product
+W = {(0, 1): 2.0, (1, 2): -1.5, (0, 2): .5}; B = [-.5, 0, .3]
+E = lambda s: -sum(w * s[i] * s[j] for (i, j), w in W.items()) - sum(b * v for b, v in zip(B, s)); S = list(product((0, 1), repeat=3)); Z = sum(math.exp(-E(s)) for s in S)
+for s in sorted(S, key=E): print(s, f"energi {E(s):+.1f}, peluang {math.exp(-E(s)) / Z:.3f}")`,
+      keluaran: `(1, 1, 0) energi -1.5, peluang 0.364
+(1, 1, 1) energi -0.8, peluang 0.181
+(0, 0, 1) energi -0.3, peluang 0.110
+(1, 0, 1) energi -0.3, peluang 0.110
+(0, 0, 0) energi -0.0, peluang 0.081
+(0, 1, 0) energi -0.0, peluang 0.081
+(1, 0, 0) energi +0.5, peluang 0.049
+(0, 1, 1) energi +1.2, peluang 0.024`,
+      catatan: `**Keadaan ini termasuk yang paling jarang.** Unit 1 enggan menyala sendirian (biasnya negatif), tetapi mau menyala kalau unit 2 ikut menyala, karena sambungannya 2.
+
+**Perhatikan (1, 1, 0):** energinya −1,5, padahal hanya berbeda satu unit. Itulah arti sambungan yang kuat.`
+    },
+    {
+      petunjuk: 'Pendinginan yang terlalu cepat hampir sama dengan tidak pernah panas. Bandingkan pada banyak soal, bukan satu saja.',
+      jawab: 'Hasil satu soal sangat bergantung pada bobot acaknya, jadi di sini dipakai 40 soal berbeda.',
+      bahasa: 'python',
+      kode: `import math, random
+from itertools import product
+r = random.Random(1); n = 10; sig = lambda x: 1 / (1 + math.exp(-x)) if x > -500 else 0.0
+def soal():
+    J = [[0] * n for _ in range(n)]
+    for a in range(n):
+        for b in range(a): J[a][b] = J[b][a] = r.choice((-1, 1)) * r.random()
+    E = lambda s: -sum(J[a][b] * s[a] * s[b] for a in range(n) for b in range(a)); return J, E, min(E(s) for s in product((-1, 1), repeat=n) if s[0] == 1)
+SOAL = [soal() for _ in range(40)]
+def cari(J, E, dasar, suhu):
+    s = [r.choice((-1, 1)) for _ in range(n)]
+    for t in suhu:
+        for i in range(n): h = sum(J[i][k] * s[k] for k in range(n)); s[i] = (1 if h > 0 else -1) if t < 1e-3 else 1 if r.random() < sig(2 * h / t) else -1
+    return E(s) < dasar + 1e-9
+for nama, T in (("tanpa panas", [0] * 40), ("laju 0,5", [3 * .5 ** k for k in range(40)]), ("laju 0,87", [3 * .87 ** k for k in range(40)]), ("laju 0,95, 120 putaran", [3 * .95 ** k for k in range(120)])): print(f"{nama:<23}: mencapai dasar {sum(cari(*q, T) for q in SOAL for _ in range(40)) / 1600:.0%}")`,
+      keluaran: `tanpa panas            : mencapai dasar 54%
+laju 0,5               : mencapai dasar 66%
+laju 0,87              : mencapai dasar 77%
+laju 0,95, 120 putaran : mencapai dasar 80%`,
+      catatan: `**Laju 0,5 berada di antara keduanya.** Suhunya turun dari 3 menjadi di bawah 0,1 hanya dalam lima putaran, jadi waktu untuk keluar dari lembah yang salah sangat sedikit.
+
+**Pada program di halaman ini,** mengganti 0,87 menjadi 0,5 memberi 64%, sedangkan 0,87 memberi 73% dan tanpa panas 63%. Jadi pendinginan secepat itu hampir tidak ada gunanya.
+
+**Aturan praktisnya:** habiskan sebagian besar waktunya di suhu tengah, saat jaringannya sudah condong ke lembah yang dalam tetapi masih bisa pindah.`
+    },
+    {
+      petunjuk: 'Empat unit tersembunyi hanya punya 16 gabungan, padahal ada 14 pola yang harus diwakili.',
+      bahasa: 'python',
+      kode: `import math, random
+from itertools import product
+sig = lambda x: 1 / (1 + math.exp(-x)); V = 9
+POLA = sorted({tuple(a >> k & 1 for k in range(3) for _ in range(3)) for a in range(8)} | {tuple(a >> k & 1 for _ in range(3) for k in range(3)) for a in range(8)})
+def rbm(H, seed, putaran=12000):
+    r = random.Random(seed); w = [[r.gauss(0, .1) for _ in range(H)] for _ in range(V)]; bv, bh = [0.0] * V, [0.0] * H
+    ke_h = lambda v: [sig(bh[j] + sum(w[i][j] for i in range(V) if v[i])) for j in range(H)]; ke_v = lambda h: [sig(bv[i] + sum(w[i][j] for j in range(H) if h[j])) for i in range(V)]; dadu = lambda p: [int(r.random() < q) for q in p]
+    for _ in range(putaran):
+        v = r.choice(POLA); p0 = ke_h(v); v1 = dadu(ke_v(dadu(p0))); p1 = ke_h(v1)
+        for i in range(V):
+            for j in range(H): w[i][j] += .1 * (v[i] * p0[j] - v1[i] * p1[j])
+            bv[i] += .1 * (v[i] - v1[i])
+        for j in range(H): bh[j] += .1 * (p0[j] - p1[j])
+    bobot = lambda v: math.exp(sum(b * x for b, x in zip(bv, v)) + sum(math.log1p(math.exp(bh[j] + sum(w[i][j] for i in range(V) if v[i]))) for j in range(H)))
+    Z = sum(bobot(v) for v in product((0, 1), repeat=V)); return sum(bobot(v) for v in POLA) / Z
+for H in (4, 12): h = sorted(rbm(H, s) for s in range(3)); print(f"{H:>2} unit tersembunyi: peluang pada pola garis {h[1]:.0%} (3 benih: {', '.join(f'{v:.0%}' for v in h)})")`,
+      keluaran: ` 4 unit tersembunyi: peluang pada pola garis 51% (3 benih: 46%, 51%, 73%)
+12 unit tersembunyi: peluang pada pola garis 95% (3 benih: 94%, 95%, 95%)`,
+      catatan: `**Dengan 4 unit, peluangnya hanya sekitar separuh** dari yang dicapai 12 unit, dan hasilnya jauh lebih bergantung pada benihnya.
+
+**Kenapa tidak cukup, padahal 16 gabungan lebih banyak dari 14 pola:** unit-unitnya tidak bebas dipasangkan dengan pola. Setiap unit menambahkan dorongan yang **tetap** ke setiap piksel. Garis mendatar dan garis tegak membutuhkan dorongan yang saling bertentangan, jadi perlu unit tambahan untuk memisahkannya.
+
+**Menambah unit terus juga ada batasnya.** Pada data sungguhan, unit yang terlalu banyak mulai menghafal.`
+    },
+    {
+      petunjuk: 'Pola garis mendatar selalu punya baris yang seragam. Apakah 1 0 1 seragam?',
+      jawab: '**Yang diharapkan: 101 / 101 / 101,** yaitu garis tegak di kolom 1 dan 3. Baris 1 0 1 tidak seragam, jadi semua pola mendatar gugur. Dari 14 pola, hanya satu yang tersisa.',
+      bahasa: 'python',
+      kode: `import math, random
+from collections import Counter
+r = random.Random(1); sig = lambda x: 1 / (1 + math.exp(-x)); V, H = 9, 12; dadu = lambda p: [int(r.random() < q) for q in p]
+POLA = sorted({tuple(a >> k & 1 for k in range(3) for _ in range(3)) for a in range(8)} | {tuple(a >> k & 1 for _ in range(3) for k in range(3)) for a in range(8)})
+w = [[r.gauss(0, .1) for _ in range(H)] for _ in range(V)]; bv, bh = [0.0] * V, [0.0] * H
+ke_h = lambda v: [sig(bh[j] + sum(w[i][j] for i in range(V) if v[i])) for j in range(H)]; ke_v = lambda h: [sig(bv[i] + sum(w[i][j] for j in range(H) if h[j])) for i in range(V)]
+for _ in range(12000):
+    v = r.choice(POLA); p0 = ke_h(v); v1 = dadu(ke_v(dadu(p0))); p1 = ke_h(v1)
+    for i in range(V):
+        for j in range(H): w[i][j] += .1 * (v[i] * p0[j] - v1[i] * p1[j])
+        bv[i] += .1 * (v[i] - v1[i])
+    for j in range(H): bh[j] += .1 * (p0[j] - p1[j])
+for atas in ([1, 0, 1], [1, 1, 1], [0, 0, 0]):
+    C = Counter()
+    for _ in range(400):
+        v = atas + dadu([.5] * 6)
+        for _ in range(30): v = atas + dadu(ke_v(dadu(ke_h(v))))[3:]
+        C["".join(map(str, v))] += 1
+    print("baris atas", *atas, "->", ", ".join(f"{g[:3]}/{g[3:6]}/{g[6:]} {k / 400:.0%}" for g, k in C.most_common(4)))`,
+      keluaran: `baris atas 1 0 1 -> 101/101/101 80%, 101/000/111 8%, 101/111/000 3%, 101/000/000 2%
+baris atas 1 1 1 -> 111/111/000 28%, 111/000/111 27%, 111/000/000 24%, 111/111/111 12%
+baris atas 0 0 0 -> 000/111/111 52%, 000/000/111 22%, 000/111/000 15%, 000/000/000 5%`,
+      catatan: `**Bandingkan dengan 1 1 1.** Baris itu cocok dengan empat pola mendatar (dua baris di bawahnya bebas), jadi khayalannya terbagi-bagi. Makin sedikit pola yang cocok, makin yakin RBM-nya.
+
+**Tidak pernah 100%,** karena RBM bermain dadu, dan pelatihannya menyisakan sedikit peluang untuk gambar yang bukan pola.`
+    }
   ]
 });
 
@@ -2271,6 +3006,108 @@ Setelah melihat ketiganya memakai satu rumus, aku tidak lagi menghafalnya sebaga
     'Tambahkan pasangan ketiga ke BAM. Apakah semuanya masih teringat?',
     'Jalankan ART dengan urutan terbalik. Apakah kategorinya sama?',
     'Kenapa keluaran RBF mendekati nol di tempat yang jauh dari data, dan kapan itu menguntungkan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'W(i, j) = x(i) × y(j).',
+      jawab: `| | y₁ = 1 | y₂ = −1 |
+|---|---|---|
+| x₁ = 1 | 1 | −1 |
+| x₂ = −1 | −1 | 1 |
+| x₃ = 1 | 1 | −1 |`,
+      bahasa: 'python',
+      kode: `x, y = (1, -1, 1), (1, -1); W = [[a * b for b in y] for a in x]; t = lambda v: tuple(1 if a > 0 else -1 for a in v)
+maju = lambda x: tuple(sum(x[i] * W[i][j] for i in range(3)) for j in range(2)); balik = lambda y: tuple(sum(W[i][j] * y[j] for j in range(2)) for i in range(3))
+print("W =", W); print("maju dari x:", maju(x), "->", t(maju(x)), "| balik dari y:", balik(y), "->", t(balik(y)))
+s = (-1, -1, 1); print("x rusak satu angka", s, "->", t(maju(s)), "->", t(balik(t(maju(s))))); s = (-1, 1, 1); print("x rusak dua angka ", s, "->", t(maju(s)), "->", t(balik(t(maju(s)))))`,
+      keluaran: `W = [[1, -1], [-1, 1], [1, -1]]
+maju dari x: (3, -3) -> (1, -1) | balik dari y: (2, -2, 2) -> (1, -1, 1)
+x rusak satu angka (-1, -1, 1) -> (1, -1) -> (1, -1, 1)
+x rusak dua angka  (-1, 1, 1) -> (-1, 1) -> (-1, 1, -1)`,
+      catatan: `**Satu angka yang rusak masih pulih.** Hasil majunya (1, −1): tandanya tetap benar, hanya lebih lemah.
+
+**Dua angka yang rusak berbalik ke kebalikannya,** (−1, 1, −1). Seperti Hopfield, kebalikan setiap pasangan juga ikut teringat tanpa diminta.`
+    },
+    {
+      petunjuk: 'Kapasitasnya paling banyak sekitar min(6, 4), dan biasanya kurang. Coba semua kemungkinan pasangan ketiga.',
+      bahasa: 'python',
+      kode: `from itertools import product
+t = lambda v, lama: tuple(1 if a > 0 else -1 if a < 0 else b for a, b in zip(v, lama))
+DUA = [((1, 1, 1, -1, -1, -1), (1, 1, -1, -1)), ((1, -1, 1, -1, 1, -1), (1, -1, 1, -1))]
+def teringat(P):
+    W = [[sum(x[i] * y[j] for x, y in P) for j in range(4)] for i in range(6)]
+    return [t([sum(x[i] * W[i][j] for i in range(6)) for j in range(4)], y) == y and t([sum(W[i][j] * y[j] for j in range(4)) for i in range(6)], x) == x for x, y in P]
+def pulih(P):                                                          # berapa dari 6 kerusakan satu angka yang kembali
+    W = [[sum(x[i] * y[j] for x, y in P) for j in range(4)] for i in range(6)]; hasil = []
+    for x, y in P:
+        n = 0
+        for k in range(6):
+            a, b = tuple(-v if i == k else v for i, v in enumerate(x)), (1,) * 4
+            for _ in range(6): b = t([sum(a[i] * W[i][j] for i in range(6)) for j in range(4)], b); a = t([sum(W[i][j] * b[j] for j in range(4)) for i in range(6)], a)
+            n += (a, b) == (x, y)
+        hasil.append(f"{n}/6")
+    return hasil
+ada = {x for x, _ in DUA} | {tuple(-v for v in x) for x, _ in DUA}; semua = [(x, y) for x in product((1, -1), repeat=6) if x not in ada for y in product((1, -1), repeat=4)]
+hasil = {p: teringat(DUA + [p]) for p in semua}; print(f"dari {len(semua)} pasangan ketiga yang mungkin, {sum(map(all, hasil.values()))} ({sum(map(all, hasil.values())) / len(semua):.0%}) membuat ketiganya teringat")
+print("dua pasangan saja      : pulih dari satu angka rusak", pulih(DUA))
+for n, p in (("x dan y serba berbeda  ", ((1, 1, -1, -1, 1, 1), (1, -1, -1, 1))), ("x mirip, y berkebalikan", ((1, 1, 1, -1, -1, 1), (-1, -1, 1, 1))), ("x mirip kedua x lama   ", ((1, 1, 1, -1, 1, -1), (-1, 1, 1, 1)))): print(f"{n}: teringat {hasil[p]}, pulih {pulih(DUA + [p])}")`,
+      keluaran: `dari 960 pasangan ketiga yang mungkin, 912 (95%) membuat ketiganya teringat
+dua pasangan saja      : pulih dari satu angka rusak ['4/6', '4/6']
+x dan y serba berbeda  : teringat [True, True, True], pulih ['4/6', '4/6', '4/6']
+x mirip, y berkebalikan: teringat [True, True, True], pulih ['0/6', '6/6', '0/6']
+x mirip kedua x lama   : teringat [True, True, False], pulih ['4/6', '4/6', '0/6']`,
+      catatan: `**Hampir selalu masih teringat,** kalau masukannya utuh. Yang gagal adalah x yang mirip **kedua** x lama sekaligus, dan yang terlupakan justru pasangan barunya.
+
+**Namun ingatan gunanya untuk masukan yang rusak, dan di situlah bedanya terlihat.** Baris "x mirip, y berkebalikan" teringat semua, tetapi pasangan pertama dan ketiga tidak pernah pulih dari satu angka yang rusak. Keduanya hampir saling menghapus di dalam bobotnya.
+
+**Bedanya dengan basis data:** menambah satu baris tidak pernah merusak baris lama. Di BAM, semua ingatan berbagi bobot yang sama.`
+    },
+    {
+      petunjuk: 'ART memproses satu per satu, dan pola kategorinya berubah setiap kali ada anggota baru. Coba beberapa urutan.',
+      bahasa: 'python',
+      kode: `import random
+DATA = {"A": "11110000", "B": "11100000", "C": "00001111", "D": "00000111", "E": "11000011", "F": "11110001"}
+def art(rho, urutan):
+    kat = []
+    for nama in urutan:
+        x = {i for i, c in enumerate(DATA[nama]) if c == "1"}
+        for k in sorted(kat, key=lambda k: -len(x & k[0]) / (.5 + len(k[0]))):
+            if len(x & k[0]) / len(x) >= rho: k[0] &= x; k[1].append(nama); break
+        else: kat.append([set(x), [nama]])
+    return sorted("".join(sorted(k[1])) for k in kat)
+r = random.Random(1)
+for rho in (.3, .6, .9): beda = {tuple(art(rho, r.sample("ABCDEF", 6))) for _ in range(200)}; print(f"vigilance {rho}: urutan asli {art(rho, 'ABCDEF')}, terbalik {art(rho, 'FEDCBA')} | dari 200 urutan acak ada {len(beda)} hasil berbeda")`,
+      keluaran: `vigilance 0.3: urutan asli ['ABEF', 'CD'], terbalik ['AB', 'C', 'DEF'] | dari 200 urutan acak ada 4 hasil berbeda
+vigilance 0.6: urutan asli ['ABF', 'CD', 'E'], terbalik ['A', 'BEF', 'CD'] | dari 200 urutan acak ada 5 hasil berbeda
+vigilance 0.9: urutan asli ['AB', 'CD', 'E', 'F'], terbalik ['A', 'BF', 'C', 'D', 'E'] | dari 200 urutan acak ada 10 hasil berbeda`,
+      catatan: `**Tidak sama, di ketiga vigilance.** Pola kategori hanya bisa **menyusut** (irisan), jadi siapa yang datang lebih dulu menentukan bentuk awalnya, dan siapa yang masih boleh masuk.
+
+**Akibatnya untuk pemakaian:** jangan menyimpulkan apa pun dari satu urutan. Jalankan beberapa urutan, lalu percayai kelompok yang selalu muncul.
+
+**Keuntungannya tetap ada:** ia bisa menerima data baru kapan saja tanpa melatih ulang semuanya.`
+    },
+    {
+      petunjuk: 'Lihat rumusnya: apa yang terjadi pada exp(−jarak²) saat jaraknya besar?',
+      jawab: '**Kenapa nol:** setiap neuron hanya menyala di sekitar pusatnya. Jauh dari semua pusat, semuanya padam, dan jumlah dari angka-angka nol adalah nol, berapa pun bobotnya.',
+      bahasa: 'python',
+      kode: `import math
+pusat = [i * 2 * math.pi / 5 for i in range(6)]; nyala = lambda x: max(math.exp(-(x - c) ** 2 / 2) for c in pusat)
+for x in (1, 3, 6.3, 8, 10, 20): print(f"x = {x:<4}: nyala terkuat {nyala(x):.4f} -> {'jawab' if nyala(x) > .3 else 'katakan TIDAK TAHU'}")`,
+      keluaran: `x = 1   : nyala terkuat 0.9676 -> jawab
+x = 3   : nyala terkuat 0.8883 -> jawab
+x = 6.3 : nyala terkuat 0.9999 -> jawab
+x = 8   : nyala terkuat 0.2291 -> katakan TIDAK TAHU
+x = 10  : nyala terkuat 0.0010 -> katakan TIDAK TAHU
+x = 20  : nyala terkuat 0.0000 -> katakan TIDAK TAHU`,
+      catatan: `**Menguntungkan ketika lebih baik diam daripada salah:**
+
+- **Mendeteksi data asing.** Nyala terkuatnya menjadi ukuran "pernah melihat yang seperti ini atau belum"
+- **Kendali mesin.** Di luar daerah yang dikenal, keluaran nol lebih aman daripada perintah besar yang asal
+
+**Merugikan ketika polanya berlanjut di luar data.** Harga yang terus naik akan ditebak nol di tahun depan. Untuk itu, pakai model yang bisa meneruskan garisnya.
+
+**Ingat:** nol bukan berarti "jawabannya nol". Tanpa memeriksa nyalanya, keduanya tidak bisa dibedakan.`
+    }
   ]
 });
 
@@ -2523,5 +3360,89 @@ Baris terakhir memberi peringatan. Dengan kode sebesar masukannya, galat data an
     'Kenapa batch norm bermasalah kalau ukuran batch-nya 1?',
     'Ubah data aneh menjadi (0,5; 0,5; 0,5; 0). Apakah masih ditandai? Kenapa?',
     'Kamu punya 400 foto daun untuk 4 penyakit. Susun rencana transfer learning-nya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang selamat dibagi dengan (1 − p), supaya jumlah rata-ratanya tetap.',
+      jawab: 'Pengalinya 1 / (1 − 0,2) = 1,25. Hasilnya **[12,5; 0; 37,5]**.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1); x = [10, 20, 30]; n = 100_000; jumlah = [0, 0, 0]
+for _ in range(n): jumlah = [a + (v / .8 if r.random() >= .2 else 0) for a, v in zip(jumlah, x)]
+print("rata-rata dari 100.000 kali dropout:", [round(a / n, 1) for a in jumlah])`,
+      keluaran: 'rata-rata dari 100.000 kali dropout: [10.0, 20.0, 29.9]',
+      catatan: `**Rata-ratanya kembali ke [10, 20, 30].** Itulah gunanya pengali: lapis berikutnya menerima besar sinyal yang sama saat dilatih dan saat dipakai.
+
+**Tanpa pengali,** sinyal saat dipakai menjadi 25% lebih besar daripada saat dilatih, dan jaringannya menerima angka yang tidak pernah dilihatnya.`
+    },
+    {
+      petunjuk: 'Hitung rata-rata dan simpangan baku dari satu angka. Lalu kurangkan dan bagikan.',
+      bahasa: 'python',
+      kode: `import math
+def batch_norm(b, eps=1e-5): m = sum(b) / len(b); v = sum((x - m) ** 2 for x in b) / len(b); return [round((x - m) / math.sqrt(v + eps), 2) for x in b]
+print("batch 1:", batch_norm([1200]), batch_norm([7]), batch_norm([-300])); print("batch 2:", batch_norm([1200, 1500]), batch_norm([7, 900])); print("batch 4:", batch_norm([1200, 1500, 900, 1800]))`,
+      keluaran: `batch 1: [0.0] [0.0] [0.0]
+batch 2: [-1.0, 1.0] [-1.0, 1.0]
+batch 4: [-0.45, 0.45, -1.34, 1.34]`,
+      catatan: `**Batch 1: semua masukan menjadi 0.** Angka dikurangi dirinya sendiri selalu nol, jadi informasinya hilang seluruhnya.
+
+**Batch 2 pun hampir sama buruknya:** hasilnya selalu −1 dan 1, berapa pun angkanya. Yang tersisa hanya urutannya.
+
+**Yang membingungkan:** saat dipakai (\`eval\`), ia memakai rata-rata berjalan, sehingga hasilnya terlihat wajar. Jadi galat latih buruk, tetapi penyebabnya tidak terlihat.
+
+**Jalan keluarnya:**
+
+- **Layer norm** atau **group norm**, yang menghitung per contoh
+- Batch yang lebih besar
+- Pada transfer learning, **bekukan** batch norm-nya dan pakai statistik dari data asal`
+    },
+    {
+      petunjuk: 'Periksa kedua aturannya: angka ketiga = 0,5a + 0,5b, dan angka keempat = a − b.',
+      jawab: 'Dengan a = 0,5 dan b = 0,5: angka ketiga seharusnya 0,5, dan angka keempat seharusnya 0. **Keduanya cocok**, jadi ini data normal.',
+      bahasa: 'python',
+      kode: `import math, random
+random.seed(4)
+def normal(): a, b = random.uniform(-1, 1), random.uniform(-1, 1); return [v + random.gauss(0, .03) for v in (a, b, .5 * a + .5 * b, a - b)]
+latih = [normal() for _ in range(300)]; K = range(2); E = [[random.gauss(0, .3) for _ in range(4)] for _ in K]; D = [[random.gauss(0, .3) for _ in K] for _ in range(4)]
+def maju(x): h = [sum(w * v for w, v in zip(r, x)) for r in E]; return h, [sum(w * v for w, v in zip(r, h)) for r in D]
+for _ in range(60):
+    random.shuffle(latih)
+    for x in latih:
+        h, y = maju(x); g = [a - b for a, b in zip(y, x)]; gh = [sum(g[i] * D[i][j] for i in range(4)) for j in K]
+        for i in range(4):
+            for j in K: D[i][j] -= .05 * g[i] * h[j]; E[j][i] -= .05 * gh[j] * x[i]
+galat = lambda x: math.sqrt(sum((a - b) ** 2 for a, b in zip(maju(x)[1], x)) / 4); ambang = max(map(galat, latih)); print(f"ambang {ambang:.3f}")
+for x in ([.5, .5, -.5, 0], [.5, .5, .5, 0], [.5, .5, .5, .3], [3, 3, 3, 0]): print(x, f"galat {galat(x):.3f} ->", "DITANDAI" if galat(x) > ambang else "lolos")`,
+      keluaran: `ambang 0.050
+[0.5, 0.5, -0.5, 0] galat 0.411 -> DITANDAI
+[0.5, 0.5, 0.5, 0] galat 0.001 -> lolos
+[0.5, 0.5, 0.5, 0.3] galat 0.088 -> DITANDAI
+[3, 3, 3, 0] galat 0.004 -> lolos`,
+      catatan: `**Tidak ditandai, dan itu benar.** Yang diperiksa autoencoder bukan besar tiap angkanya, melainkan apakah **gabungannya** mengikuti aturan yang dipelajari.
+
+**Perhatikan baris terakhir.** Angka 3 jauh di luar kebiasaan (paling besar 1), tetapi lolos karena gabungannya tetap cocok. Autoencoder linear tidak menangkap yang seperti ini.
+
+**Karena itu pasangkan dengan pemeriksaan sederhana:** setiap sensor harus berada di batas wajarnya sendiri.`
+    },
+    {
+      petunjuk: '100 foto per kelas itu sedikit. Mulai dari model yang sudah dilatih, lalu ubah sesedikit mungkin.',
+      jawab: `**1. Bagi datanya dulu.** 280 latih, 60 validasi, 60 uji, dengan perbandingan penyakit yang sama. Foto dari **daun atau tanaman yang sama** harus berada di satu bagian. Kalau tidak, nilainya palsu.
+
+**2. Tentukan pembandingnya.** Menebak acak: 25%. Tambahkan satu yang sederhana, misalnya rata-rata warna dengan tetangga terdekat.
+
+**3. Model kecil yang sudah dilatih di ImageNet,** misalnya MobileNet atau EfficientNet-B0. Fotonya mirip foto biasa, jadi fitur tepi dan teksturnya bisa langsung dipakai.
+
+**4. Tahap A: bekukan semuanya, ganti lapis terakhir** menjadi 4 keluaran. Laju 0,001, sekitar 10 epoch.
+
+**5. Tahap B: cairkan satu atau dua blok terakhir,** dengan laju 100 kali lebih kecil. Berhenti dini menurut validasi. Biarkan batch norm tetap beku.
+
+**6. Augmentasi yang masuk akal:** balik, putar, potong acak, dan sedikit perubahan terang. **Hati-hati mengubah warna:** kuning dan cokelat justru tanda penyakitnya.
+
+**7. Nilai per penyakit,** bukan hanya akurasinya. Lihat matriks kebingungan: penyakit mana yang tertukar?
+
+**8. Periksa apa yang dilihatnya.** Kalau semua foto penyakit A diambil di meja yang sama, modelnya bisa mengenali mejanya. Uji dengan foto dari tempat lain, dan sediakan jawaban "tidak yakin".
+
+**Kalau hasilnya masih kurang,** 100 foto tambahan hampir selalu lebih berguna daripada model yang lebih besar.`
+    }
   ]
 });
