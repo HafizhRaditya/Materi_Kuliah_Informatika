@@ -326,6 +326,99 @@ Kalau setiap orang punya satu anak, banyak surat hanya bergantung pada berapa ge
     'Berapa a, b, dan d untuk menghitung pangkat dengan cara membagi dua eksponennya?',
     'Kenapa menukar tetangga saja butuh paling sedikit sebanyak pasangan yang terbalik?',
     'Ada 8 koin dan satu lebih berat. Dengan timbangan dua lengan (tiga jawaban), berapa batas bawah banyak penimbangannya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bandingkan a dengan b^d. Untuk yang pertama: 8 dengan 2² = 4.',
+      jawab: `| Rekurensi | a | b^d | Yang menentukan | Hasil |
+|---|---|---|---|---|
+| 8T(n/2) + n² | 8 | 4 | daun (a lebih besar) | **Θ(n³)**, karena log₂8 = 3 |
+| T(n/2) + n | 1 | 2 | puncak (a lebih kecil) | **Θ(n)** |`,
+      bahasa: 'python',
+      kode: `from functools import lru_cache
+@lru_cache(None)
+def T(a, n, d): return 1 if n <= 1 else a * T(a, n // 2, d) + n ** d
+for nama, a, d in (("8T(n/2) + n^2", 8, 2), ("T(n/2) + n", 1, 1)): print(f"{nama:<14}: T(2n)/T(n) =", [round(T(a, 2 ** (k + 1), d) / T(a, 2 ** k, d), 3) for k in (3, 6, 12, 20)])`,
+      keluaran: `8T(n/2) + n^2 : T(2n)/T(n) = [8.267, 8.031, 8.0, 8.0]
+T(n/2) + n    : T(2n)/T(n) = [2.067, 2.008, 2.0, 2.0]`,
+      catatan: `**Cara membacanya:** kalau n digandakan dan kerjanya menjadi 8 kali, pangkatnya 3 (2³ = 8). Kalau menjadi 2 kali, pangkatnya 1.
+
+**Rekurensi pertama adalah perkalian matriks biasa** yang dibagi empat blok. Membaginya saja tidak mempercepat apa pun. Yang mempercepat adalah mengurangi angka 8 itu, seperti yang dilakukan Strassen.
+
+**Rekurensi kedua muncul di quickselect:** n + n/2 + n/4 + … tidak pernah melewati 2n.`
+    },
+    {
+      petunjuk: 'Untuk xⁿ, berapa masalah yang lebih kecil yang harus dikerjakan: satu atau dua?',
+      jawab: '**a = 1, b = 2, d = 0.** Setiap langkah hanya menghitung **satu** pangkat separuh, lalu mengalikan satu atau dua kali. Karena a = b^d = 1, hasilnya **Θ(log n)**.',
+      bahasa: 'python',
+      kode: `def pintar(x, n):
+    if n == 0: return 1, 0
+    h, c = pintar(x, n // 2); return (h * h * x, c + 2) if n % 2 else (h * h, c + 1)
+def boros(x, n):                                                      # separuhnya dihitung DUA kali
+    if n == 0: return 1, 0
+    if n == 1: return x, 0
+    a, c = boros(x, n // 2); b, d = boros(x, n - n // 2); return a * b, c + d + 1
+for n in (10, 1000, 100_000): p, q = pintar(3, n), boros(3, n); print(f"n = {n:>6}: sekali {p[1]:>3} perkalian, dihitung dua kali {q[1]:>6}, hasil sama: {p[0] == q[0]}")`,
+      keluaran: `n =     10: sekali   6 perkalian, dihitung dua kali      9, hasil sama: True
+n =   1000: sekali  16 perkalian, dihitung dua kali    999, hasil sama: True
+n = 100000: sekali  23 perkalian, dihitung dua kali  99999, hasil sama: True`,
+      catatan: `**Satu baris yang mengubah segalanya:** \`h * h\`, bukan memanggil fungsinya dua kali. Dengan dua panggilan, a menjadi 2 dan waktunya kembali Θ(n).
+
+**Dipakai di mana:** RSA menghitung pangkat dengan eksponen ratusan angka. Tanpa cara ini, perhitungannya tidak akan pernah selesai.`
+    },
+    {
+      petunjuk: 'Lihat apa yang terjadi pada banyaknya pasangan terbalik kalau dua tetangga ditukar.',
+      jawab: `**Pembuktiannya:**
+
+1. Sebut pasangan **terbalik** kalau yang di depan lebih besar dari yang di belakang. Larik yang urut punya nol pasangan terbalik
+2. Menukar dua tetangga hanya mengubah urutan **dua unsur itu**. Letak mereka terhadap semua unsur lain tidak berubah
+3. Jadi satu pertukaran mengurangi pasangan terbalik **paling banyak satu**
+4. Dari k pasangan ke nol butuh sedikitnya **k** pertukaran ∎`,
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1)
+def terbalik(a): return sum(a[i] > a[j] for i in range(len(a)) for j in range(i + 1, len(a)))
+def bubble(a):
+    a, n = a[:], 0
+    for _ in a:
+        for i in range(len(a) - 1):
+            if a[i] > a[i + 1]: a[i], a[i + 1] = a[i + 1], a[i]; n += 1
+    return n
+print("bubble sort selalu tepat sebanyak itu:", all(terbalik(a) == bubble(a) for a in (r.sample(range(30), 30) for _ in range(300))))
+print("larik terbalik penuh, n = 30:", bubble(list(range(30, 0, -1))), "= 30 x 29 / 2")`,
+      keluaran: `bubble sort selalu tepat sebanyak itu: True
+larik terbalik penuh, n = 30: 435 = 30 x 29 / 2`,
+      catatan: `**Akibatnya:** rata-rata ada n(n − 1)/4 pasangan terbalik. Jadi **setiap** algoritma yang hanya menukar tetangga pasti Θ(n²), secerdik apa pun.
+
+**Untuk lebih cepat, unsurnya harus melompat jauh.** Satu pertukaran jarak jauh bisa membereskan banyak pasangan sekaligus, dan itulah yang dilakukan quicksort dan heapsort.`
+    },
+    {
+      petunjuk: 'Satu penimbangan punya tiga hasil: kiri, kanan, atau seimbang. Berapa kemungkinan yang bisa dibedakan oleh k penimbangan?',
+      jawab: `k penimbangan membedakan paling banyak 3^k kemungkinan. Ada 8 kemungkinan, jadi 3^k ≥ 8, dan k ≥ log₃8 = 1,89. **Batas bawahnya 2.**
+
+**Dan 2 memang cukup:**
+
+1. Timbang {1, 2, 3} dengan {4, 5, 6}
+2. Kalau miring ke satu sisi, timbang dua dari tiga koin itu. Kalau seimbang, timbang 7 dengan 8`,
+      bahasa: 'python',
+      kode: `def timbang(kiri, kanan, berat): return (berat in kiri) - (berat in kanan)
+def cari(berat):
+    h = timbang({1, 2, 3}, {4, 5, 6}, berat); a, b, c = {1: (1, 2, 3), -1: (4, 5, 6), 0: (7, 8, None)}[h]
+    return {1: a, -1: b, 0: c}[timbang({a}, {b}, berat)]
+print("semua 8 koin ketemu dalam 2 kali:", all(cari(k) == k for k in range(1, 9)))
+import math
+for n in (3, 8, 9, 10, 27, 28): print(f"{n} koin: paling sedikit {next(k for k in range(9) if 3 ** k >= n)} kali")`,
+      keluaran: `semua 8 koin ketemu dalam 2 kali: True
+3 koin: paling sedikit 1 kali
+8 koin: paling sedikit 2 kali
+9 koin: paling sedikit 2 kali
+10 koin: paling sedikit 3 kali
+27 koin: paling sedikit 3 kali
+28 koin: paling sedikit 4 kali`,
+      catatan: `**Dengan jawaban ya atau tidak, batasnya 3** (2³ = 8). Jawaban yang lebih kaya mengurangi banyaknya pertanyaan.
+
+**Batas bawah belum tentu tercapai.** Ia hanya berkata "tidak mungkin kurang dari ini". Untuk membuktikan bahwa 2 cukup, caranya harus ditunjukkan.`
+    }
   ]
 });
 
@@ -624,6 +717,98 @@ Kalau kamu hanya melihat bulan pembayarannya, pengeluaranmu mengerikan. Kalau di
     'Tumpukan punya operasi "buang k teratas". Tunjukkan biayanya tetap O(1) amortisasi.',
     'Tambahkan operasi turun pada pencacah biner. Cari urutan yang membuat setiap operasi mahal.',
     'Ubah penyimpanan ledger menjadi satu blok per baris. Apa yang harus berubah di fungsi muatnya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Jumlahkan salinannya: 1 + 3 + 9 + … Lalu hitung ruang kosong sesaat setelah membesar.',
+      jawab: 'Salinannya 1 + 3 + 9 + … + 3^k = (3^(k+1) − 1) / 2, kira-kira **1,5 kali** kapasitas terakhir yang penuh. Jadi paling banyak **1,5 salinan per append**, ditambah 1 untuk menulis unsurnya.',
+      bahasa: 'python',
+      kode: `def tumbuh(n, kali):
+    kap, isi, salin, boros, terburuk = 1, 0, 0, 0, 0
+    for _ in range(n):
+        if isi == kap: salin += isi; kap = max(kap + 1, int(kap * kali)); terburuk = max(terburuk, salin / (isi + 1)); boros = max(boros, 1 - (isi + 1) / kap) if kap > 50 else boros
+        isi += 1
+    return salin, terburuk, boros
+for k in (1.5, 2, 3, 10): s, t, b = tumbuh(1_000_000, k); print(f"kali {k:<3}: salinan per append paling buruk {t:.2f}, ruang kosong paling buruk {b:.0%}")`,
+      keluaran: `kali 1.5: salinan per append paling buruk 3.00, ruang kosong paling buruk 33%
+kali 2  : salinan per append paling buruk 2.00, ruang kosong paling buruk 50%
+kali 3  : salinan per append paling buruk 1.50, ruang kosong paling buruk 67%
+kali 10 : salinan per append paling buruk 1.11, ruang kosong paling buruk 90%`,
+      catatan: `**Kerugiannya ruang.** Sesaat setelah membesar, dua pertiga tempatnya kosong. Dengan 1 GB data, bisa ada 2 GB yang menganggur.
+
+**Kerugian kedua:** kapasitas baru selalu lebih besar daripada semua ruang lama digabung, jadi memori bekas larik lama tidak pernah bisa dipakai lagi. Dengan 1,5 kali, bisa. Itu salah satu alasan beberapa pustaka memilih 1,5.`
+    },
+    {
+      petunjuk: 'Setiap unsur hanya bisa dibuang satu kali. Berapa banyak yang pernah dimasukkan?',
+      jawab: `**Cara agregat:** setiap unsur masuk sekali dan keluar paling banyak sekali. Untuk n operasi, paling banyak n unsur pernah masuk, jadi seluruh pembuangannya paling banyak n. Jumlah kerjanya ≤ 2n, atau **O(1) per operasi**.
+
+**Cara akuntansi:** setiap push membayar 2. Satu untuk masuk, satu ditabung untuk keluarnya kelak. "Buang k teratas" dibayar dari tabungan, jadi biayanya 0.`,
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(1)
+def jalankan(n, pilih):
+    isi = kerja = mahal = 0
+    for i in range(n):
+        if pilih(i, isi): isi += 1; k = 1
+        else: k = min(r.randint(1, 1000), isi); isi -= k
+        kerja += k; mahal = max(mahal, k)
+    return kerja / n, mahal
+for nama, f in (("acak, 90% push", lambda i, s: r.random() < .9), ("menumpuk lalu dibuang", lambda i, s: i % 1000 != 999), ("selang-seling", lambda i, s: i % 2 == 0)): a, m = jalankan(100_000, f); print(f"{nama:<22}: rata-rata {a:.2f} per operasi, termahal {m}")`,
+      keluaran: `acak, 90% push        : rata-rata 1.80 per operasi, termahal 80
+menumpuk lalu dibuang : rata-rata 1.44 per operasi, termahal 992
+selang-seling         : rata-rata 1.00 per operasi, termahal 1`,
+      catatan: `**Satu operasi bisa seharga ratusan, tetapi tidak bisa sering.** Untuk membuang 500, harus ada 500 push yang murah lebih dulu.
+
+**Ini berlaku untuk urutan apa pun,** bukan hanya rata-rata. Tidak ada peluang di dalam pembuktiannya.`
+    },
+    {
+      petunjuk: 'Cari angka yang dengan +1 mengubah semua bitnya, dan dengan −1 mengubah semuanya kembali.',
+      jawab: '**Angkanya 0111…1.** Tambah satu menjadi 1000…0: semua bit berubah. Kurangi satu, kembali lagi: semua bit berubah.',
+      bahasa: 'python',
+      kode: `def jalan(mulai, langkah):
+    n, total = mulai, 0
+    for d in langkah: total += bin(n ^ (n + d)).count("1"); n += d
+    return total / len(langkah)
+for bit in (8, 16, 32): print(f"{bit} bit: naik terus {jalan(0, [1] * 1000):.2f} bit per operasi, naik-turun di tempat terburuk {jalan(2 ** (bit - 1) - 1, [1, -1] * 500):.0f}")`,
+      keluaran: `8 bit: naik terus 1.99 bit per operasi, naik-turun di tempat terburuk 8
+16 bit: naik terus 1.99 bit per operasi, naik-turun di tempat terburuk 16
+32 bit: naik terus 1.99 bit per operasi, naik-turun di tempat terburuk 32`,
+      catatan: `**Biaya amortisasinya berubah dari O(1) menjadi O(k),** dengan k banyak bit.
+
+**Yang rusak adalah tabungannya.** Dengan hanya naik, setiap 1 yang dihapus pernah dibayar saat ditulis. Dengan naik-turun, deretan angka yang sama muncul dan hilang berulang-ulang tanpa sempat menabung.
+
+**Polanya sama dengan larik yang menyusut terlalu cepat.** Dua operasi yang saling membatalkan di titik mahal selalu berbahaya. Obatnya juga sama: beri jarak. Misalnya, simpan dua pencacah, satu untuk naik dan satu untuk turun.`
+    },
+    {
+      petunjuk: 'Dulu satu berkas adalah satu nilai JSON. Sekarang setiap baris adalah satu JSON sendiri.',
+      jawab: `**Yang berubah di fungsi muat:** \`json.load(berkas)\` diganti dengan membaca baris demi baris, lalu \`json.loads(baris)\` untuk masing-masing. Dan karena menulisnya bisa terputus di tengah, **baris terakhir yang rusak harus ditangani**.`,
+      bahasa: 'python',
+      kode: `import json, os, tempfile
+nama = os.path.join(tempfile.mkdtemp(), "ledger.jsonl")
+def simpan(blok):
+    with open(nama, "a", encoding="utf-8") as f: f.write(json.dumps(blok) + "\\n"); f.flush(); os.fsync(f.fileno())
+def muat():
+    rantai = []
+    with open(nama, encoding="utf-8") as f:
+        for i, baris in enumerate(f, 1):
+            try: b = json.loads(baris)
+            except ValueError: print(f"  baris {i} terpotong, diabaikan"); break
+            if rantai and b["sebelum"] != rantai[-1]["sidik"]: raise ValueError(f"rantai putus di baris {i}")
+            rantai.append(b)
+    return rantai
+for i in range(3): simpan({"no": i, "sebelum": f"s{i - 1}", "sidik": f"s{i}"})
+print("dimuat:", len(muat()), "blok")
+with open(nama, "a", encoding="utf-8") as f: f.write('{"no": 3, "sebelum": "s2", "si')                    # listrik mati di tengah penulisan
+print("setelah listrik mati:", len(muat()), "blok")`,
+      keluaran: `dimuat: 3 blok
+  baris 4 terpotong, diabaikan
+setelah listrik mati: 3 blok`,
+      catatan: `**Untungnya jelas:** satu blok yang rusak tidak merusak yang lain. Dengan satu JSON besar, satu kurung yang hilang membuat seluruh rantainya tidak terbaca.
+
+**Satu langkah yang mudah terlewat:** sebelum menambah blok berikutnya, potong dulu baris yang rusak itu. Kalau tidak, blok baru menempel di belakangnya dan ikut rusak.
+
+**Memuatnya tetap O(n),** karena seluruh rantai harus diperiksa. Yang menjadi murah hanya penyimpanannya.`
+    }
   ]
 });
 
@@ -925,6 +1110,105 @@ Kalau gunungnya hanya punya satu puncak, aturan itu pasti membawamu ke atas, dan
     'Buat contoh tiga acara yang menggugurkan aturan "paling singkat dulu".',
     'Kerjakan Huffman dengan tangan untuk frekuensi a:5, b:2, c:1, d:1.',
     'Tulis argumen pertukaran untuk aturan: layani pelanggan dengan waktu layanan terpendek dulu supaya total waktu tunggunya terkecil.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Coba semua sistem tiga koin yang kecil. Bandingkan cara rakus dengan cara pasti untuk setiap jumlah.',
+      bahasa: 'python',
+      kode: `def rakus(koin, n):
+    c = 0
+    for k in sorted(koin, reverse=True): c += n // k; n %= k
+    return c
+def gagal(koin, sampai=60):
+    dp = [0]
+    for n in range(1, sampai): dp.append(1 + min(dp[n - k] for k in koin if k <= n))
+    return next((n for n in range(1, sampai) if rakus(koin, n) > dp[n]), None)
+S = [(1, a, b) for b in range(3, 13) for a in range(2, b)]; buruk = [(k, gagal(k)) for k in S if gagal(k)]
+print(f"dari {len(S)} sistem, {len(buruk)} membuat cara rakus gagal"); print("contoh (koin, jumlah pertama yang gagal):", buruk[:6]); print("uang sungguhan (100, 200, 500, 1000 dibagi 100):", gagal((1, 2, 5, 10)))`,
+      keluaran: `dari 55 sistem, 28 membuat cara rakus gagal
+contoh (koin, jumlah pertama yang gagal): [((1, 3, 4), 6), ((1, 4, 5), 8), ((1, 4, 6), 8), ((1, 5, 6), 10), ((1, 5, 7), 10), ((1, 6, 7), 12)]
+uang sungguhan (100, 200, 500, 1000 dibagi 100): None`,
+      catatan: `**Sekitar separuh sistem membuatnya gagal.** Jadi yang membuat cara rakus benar adalah pilihan pecahan uangnya, bukan aturannya.
+
+**Cara mengira-ngira tanpa program:** kalau koin besar **sedikit kurang** dari dua kali koin tengah, curigai. Pada (1, 3, 4), dua keping 3 mengalahkan 4 + 1 + 1.
+
+**Untuk koin yang diawali 1,** kegagalan pertamanya, kalau ada, selalu di bawah jumlah dua koin terbesar. Jadi memeriksanya tidak perlu sampai tak hingga.`
+    },
+    {
+      petunjuk: 'Taruh acara yang singkat tepat di atas sambungan dua acara lain.',
+      jawab: `**Contohnya:** A = 1–5, B = 4–7, C = 6–10.
+
+- **Paling singkat dulu:** B (3 jam). Lalu A dan C sama-sama bertabrakan dengannya. Hasilnya **1 acara**
+- **Selesai paling awal dulu:** A, lalu C. Hasilnya **2 acara**`,
+      bahasa: 'python',
+      kode: `A = {"A": (1, 5), "B": (4, 7), "C": (6, 10)}
+def pilih(kunci):
+    h = []
+    for n in sorted(A, key=lambda n: kunci(*A[n])):
+        if all(A[n][1] <= A[m][0] or A[n][0] >= A[m][1] for m in h): h.append(n)
+    return h
+print("paling singkat     :", pilih(lambda s, e: e - s)); print("selesai paling awal:", pilih(lambda s, e: e)); print("mulai paling awal  :", pilih(lambda s, e: s))`,
+      keluaran: `paling singkat     : ['B']
+selesai paling awal: ['A', 'C']
+mulai paling awal  : ['A', 'C']`,
+      catatan: `**Satu contoh sudah cukup untuk menggugurkan sebuah aturan greedy.** Sebaliknya, seribu contoh yang berhasil tidak membuktikan apa pun.
+
+**Aturan "mulai paling awal" kebetulan benar di sini.** Untuk menggugurkannya, buat satu acara yang mulai paling pagi dan berlangsung sepanjang hari.`
+    },
+    {
+      petunjuk: 'Gabungkan dua yang paling jarang, berulang-ulang. Huruf yang jarang berakhir di tempat paling dalam.',
+      jawab: `1. c (1) + d (1) → cd (2)
+2. b (2) + cd (2) → bcd (4)
+3. a (5) + bcd (4) → semuanya (9)
+
+| Huruf | Frekuensi | Kode | Bit |
+|---|---|---|---|
+| a | 5 | 0 | 5 |
+| b | 2 | 10 | 4 |
+| c | 1 | 110 | 3 |
+| d | 1 | 111 | 3 |
+
+**Jumlahnya 15 bit,** dibandingkan 18 bit dengan kode panjang tetap (2 bit × 9 huruf).`,
+      bahasa: 'python',
+      kode: `import heapq, math
+f = {"a": 5, "b": 2, "c": 1, "d": 1}; h = [(n, c) for c, n in f.items()]; heapq.heapify(h); total = 0
+while len(h) > 1: x, y = heapq.heappop(h), heapq.heappop(h); total += x[0] + y[0]; heapq.heappush(h, (x[0] + y[0], x[1] + y[1])); print("gabung", x, "+", y)
+print("total bit:", total, "| batas entropi:", round(-sum(n * math.log2(n / 9) for n in f.values()), 2))
+K = {"0": "a", "10": "b", "110": "c", "111": "d"}; k = h_ = ""
+for b in "0100110":
+    k += b
+    if k in K: h_ += K[k]; k = ""
+print("0100110 dibaca:", h_)`,
+      keluaran: `gabung (1, 'c') + (1, 'd')
+gabung (2, 'b') + (2, 'cd')
+gabung (4, 'bcd') + (5, 'a')
+total bit: 15 | batas entropi: 14.92
+0100110 dibaca: abac`,
+      catatan: `**Jalan pintas menghitung totalnya:** jumlahkan setiap hasil gabungan, 2 + 4 + 9 = 15.
+
+**Tidak perlu pemisah,** karena tidak ada kode yang menjadi awalan kode lain. Begitu cocok, langsung ditulis.
+
+**Kode 0 dan 1 boleh ditukar** di setiap cabang. Bentuk kodenya berbeda, tetapi totalnya tetap 15.`
+    },
+    {
+      petunjuk: 'Ambil jadwal terbaik yang melanggar aturan. Pasti ada dua tetangga yang terbalik. Tukar, lalu hitung selisihnya.',
+      jawab: `**Argumennya:**
+
+1. Misalkan ada jadwal terbaik yang **tidak** urut dari yang terpendek. Maka ada dua pelanggan bersebelahan, X lalu Y, dengan waktu layanan x > y
+2. Tukar keduanya. Pelanggan lain tidak terpengaruh: jumlah waktu X dan Y tetap sama
+3. Dulu Y menunggu X (tambahan x). Sekarang X menunggu Y (tambahan y)
+4. Total tunggunya berubah sebesar y − x, yang **negatif**. Jadwalnya menjadi lebih baik
+5. Itu bertentangan dengan anggapan bahwa jadwal tadi terbaik. Jadi jadwal terbaik pasti urut dari yang terpendek ∎`,
+      bahasa: 'python',
+      kode: `from itertools import permutations
+import random
+r = random.Random(2); tunggu = lambda u: sum(sum(u[:i]) for i in range(len(u)))
+print("cocok dengan coba semua, 200 soal:", all(tunggu(sorted(s)) == min(map(tunggu, permutations(s))) for s in ([r.randint(1, 20) for _ in range(6)] for _ in range(200))))
+u = [30, 2, 5, 3]; print("urutan datang:", tunggu(u), "menit | terpendek dulu:", tunggu(sorted(u)), "menit")`,
+      keluaran: `cocok dengan coba semua, 200 soal: True
+urutan datang: 99 menit | terpendek dulu: 17 menit`,
+      catatan: '**Kelemahannya di dunia nyata:** pelanggan yang lama bisa terus digeser kalau yang singkat berdatangan. Karena itu banyak sistem menambahkan "umur": makin lama menunggu, makin didahulukan.'
+    }
   ]
 });
 
@@ -1209,6 +1493,116 @@ Mereka menelusurinya dari akhir: "Terakhir kita ke pantai." Sama, coret. "Sebelu
     'Ubah program supaya menukar dua huruf bersebelahan dihitung 1.',
     'Tulis DP untuk mencari potongan bersama terpanjang yang harus bersambung. Apa yang berubah dari LCS?',
     'Untuk knapsack 40 barang dengan kapasitas 10^12, cara mana yang kamu pilih, dan kenapa bukan DP?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Baris dan kolom pertama berisi 0, 1, 2, … Lalu isi dari kiri atas.',
+      jawab: `| | | m | a | l | a | m |
+|---|---|---|---|---|---|---|
+| | 0 | 1 | 2 | 3 | 4 | 5 |
+| **m** | 1 | 0 | 1 | 2 | 3 | 4 |
+| **a** | 2 | 1 | 0 | 1 | 2 | 3 |
+| **k** | 3 | 2 | 1 | 1 | 2 | 3 |
+| **a** | 4 | 3 | 2 | 2 | 1 | 2 |
+| **n** | 5 | 4 | 3 | 3 | 2 | **2** |
+
+Jaraknya **2**: ganti k → l, dan ganti n → m.`,
+      bahasa: 'python',
+      kode: `def tabel(a, b):
+    D = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1): D[i][j] = min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+    return D
+for h, b in zip(" makan", tabel("makan", "malam")): print(h, *b)`,
+      keluaran: `  0 1 2 3 4 5
+m 1 0 1 2 3 4
+a 2 1 0 1 2 3
+k 3 2 1 1 2 3
+a 4 3 2 2 1 2
+n 5 4 3 3 2 2`,
+      catatan: `**Periksa satu kotak:** baris k, kolom l. Di atasnya 1, di kirinya 1, dan di serongnya 0. Karena k ≠ l, hasilnya min(1 + 1, 1 + 1, 0 + 1) = 1.
+
+**Perhatikan deretan 0 di awal:** dua huruf pertama sama, jadi belum ada biaya sama sekali.`
+    },
+    {
+      petunjuk: 'Tambahkan pilihan keempat: kalau dua huruf terakhirnya saling bertukar tempat, ambil dari D[i−2][j−2] + 1.',
+      bahasa: 'python',
+      kode: `def jarak(a, b, tukar):
+    D = [[i + j if i * j == 0 else 0 for j in range(len(b) + 1)] for i in range(len(a) + 1)]
+    for i in range(1, len(a) + 1):
+        for j in range(1, len(b) + 1):
+            D[i][j] = min(D[i - 1][j] + 1, D[i][j - 1] + 1, D[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+            if tukar and i > 1 and j > 1 and a[i - 1] == b[j - 2] and a[i - 2] == b[j - 1]: D[i][j] = min(D[i][j], D[i - 2][j - 2] + 1)
+    return D[-1][-1]
+for a, b in (("algortima", "algoritma"), ("maakn", "makan"), ("ca", "abc")): print(f"{a} -> {b}: biasa {jarak(a, b, False)}, dengan tukar {jarak(a, b, True)}")`,
+      keluaran: `algortima -> algoritma: biasa 2, dengan tukar 1
+maakn -> makan: biasa 2, dengan tukar 1
+ca -> abc: biasa 3, dengan tukar 3`,
+      catatan: `**Lebih cocok untuk salah ketik.** Jari yang terlalu cepat sering menukar dua huruf, dan itu satu kesalahan, bukan dua.
+
+**Baris terakhir menunjukkan batasnya.** Dari "ca" ke "abc" sebenarnya cukup 2 langkah: tukar menjadi "ac", lalu sisipkan b di tengahnya. Versi sederhana ini memberi 3, karena huruf yang sudah ditukar tidak boleh disunting lagi. Versi lengkapnya lebih rumit, dan jarang diperlukan.`
+    },
+    {
+      petunjuk: 'Kalau hurufnya berbeda, potongannya putus. Berapa nilai kotaknya, dan di mana jawabannya dicari?',
+      bahasa: 'python',
+      kode: `def potongan(a, b):
+    D = [[0] * (len(b) + 1) for _ in range(len(a) + 1)]; top = (0, 0)
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1):
+            if x == y: D[i][j] = D[i - 1][j - 1] + 1; top = max(top, (D[i][j], i))
+    return a[top[1] - top[0]:top[1]]
+def lcs(a, b):
+    T = [[""] * (len(b) + 1) for _ in range(len(a) + 1)]
+    for i, x in enumerate(a, 1):
+        for j, y in enumerate(b, 1): T[i][j] = T[i - 1][j - 1] + x if x == y else max(T[i - 1][j], T[i][j - 1], key=len)
+    return T[-1][-1]
+for a, b in (("pemrograman", "program"), ("AGGTAB", "GXTXAYB"), ("belajar bareng", "ajaran baru")): print(f"{a!r} & {b!r}: bersambung {potongan(a, b)!r}, boleh terpisah {lcs(a, b)!r}")`,
+      keluaran: `'pemrograman' & 'program': bersambung 'rogram', boleh terpisah 'program'
+'AGGTAB' & 'GXTXAYB': bersambung 'B', boleh terpisah 'GTAB'
+'belajar bareng' & 'ajaran baru': bersambung ' bar', boleh terpisah 'ajar bar'`,
+      catatan: `| | LCS | Bersambung |
+|---|---|---|
+| Arti kotak | terpanjang **sampai** i dan j | terpanjang yang **berakhir tepat** di i dan j |
+| Huruf berbeda | ambil yang terbaik dari dua tetangga | **0** |
+| Letak jawaban | pojok kanan bawah | **nilai terbesar di mana saja** |
+
+**Satu kata yang berubah di arti kotaknya mengubah tiga hal di programnya.** Karena itu, tulis arti kotaknya lebih dulu, sebelum menulis rumusnya.
+
+**Kapan dipakai:** mencari kalimat yang disalin mentah-mentah. Untuk melihat perubahan antara dua versi berkas, pakai LCS.`
+    },
+    {
+      petunjuk: 'Hitung banyak kotak tabelnya: 40 × 10¹². Lalu ingat bahwa 40 barang bisa dibagi dua.',
+      jawab: `**DP tidak mungkin:** 40 × 10¹² kotak. Dengan 100 juta kotak per detik pun butuh lebih dari 4 hari, dan satu baris tabelnya saja memerlukan sekitar 8 terabyte.
+
+**Pilihanku: bertemu di tengah.** Bagi menjadi dua kelompok 20 barang. Masing-masing punya 2²⁰, sekitar sejuta gabungan. Urutkan satu sisi, lalu pasangkan dengan sisi lain. Gabungan yang lebih berat tetapi tidak lebih berharga dibuang, jadi yang tersisa jauh lebih sedikit.`,
+      bahasa: 'python',
+      kode: `import bisect, random
+from itertools import combinations
+def separuh(B):
+    S = [(0, 0)]
+    for v, w in B: S += [(b + w, n + v) for b, n in S]
+    S.sort(); h = []
+    for b, n in S:
+        if not h or n > h[-1][1]: h.append((b, n))                    # buang yang lebih berat tetapi tidak lebih berharga
+    return h
+def tengah(B, kap):
+    x, y = separuh(B[::2]), separuh(B[1::2]); berat = [b for b, _ in y]
+    return max(n + y[bisect.bisect_right(berat, kap - b) - 1][1] for b, n in x if b <= kap), len(x) + len(y)
+r = random.Random(4); soal = lambda n: [(r.randint(10, 99), r.randint(10 ** 10, 8 * 10 ** 10)) for _ in range(n)]
+B = soal(14); kap = sum(w for _, w in B) // 3; print("14 barang sama dengan coba semua:", tengah(B, kap)[0] == max(sum(v for v, _ in c) for k in range(15) for c in combinations(B, k) if sum(w for _, w in c) <= kap))
+B = soal(30); v, n = tengah(B, sum(w for _, w in B) // 3); print(f"30 barang, berat puluhan miliar: nilai {v}, hanya {n:,} gabungan yang disimpan dari {2 ** 30:,}")`,
+      keluaran: `14 barang sama dengan coba semua: True
+30 barang, berat puluhan miliar: nilai 889, hanya 180 gabungan yang disimpan dari 1,073,741,824`,
+      catatan: `**Kapasitasnya tidak berpengaruh sama sekali.** Yang menentukan hanya banyak barangnya.
+
+**Pilihan lain: branch and bound,** yang biasanya lebih cepat lagi, tetapi tanpa jaminan. Kalau nilainya kecil (bukan beratnya), DP menurut **nilai** juga bisa dipakai.
+
+| Keadaan | Pilih |
+|---|---|
+| Kapasitas sampai jutaan | DP |
+| Barang sampai 40, kapasitas besar | bertemu di tengah |
+| Barang ratusan, kapasitas besar | branch and bound, atau hampiran |`
+    }
   ]
 });
 
@@ -1514,6 +1908,119 @@ Kamu sudah menemukan tiket 900 ribu. Sebuah maskapai menulis "mulai dari 1,1 jut
     'Pada bagian 2, tambahkan pemeriksaan ganjil-genap. Berapa simpulnya sekarang?',
     'Ganti batas knapsack menjadi "jumlah semua nilai yang tersisa". Bandingkan simpulnya.',
     'Untuk TSP, apa yang bisa dipakai sebagai batas bawah panjang rute?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pilih kotak kosong, coba setiap angka yang masih boleh, turun, lalu lepas. Untuk yang kedua, pilih kotak yang pilihannya paling sedikit.',
+      bahasa: 'python',
+      kode: `from itertools import product
+def pecahkan(papan, tersedikit):
+    P = [list(b) for b in papan]; simpul = 0; hasil = []
+    def boleh(b, k): return [a for a in "1234" if a not in P[b] and all(P[i][k] != a for i in range(4)) and all(P[i][j] != a for i in range(b // 2 * 2, b // 2 * 2 + 2) for j in range(k // 2 * 2, k // 2 * 2 + 2))]
+    def turun():
+        nonlocal simpul; simpul += 1; kosong = [(b, k) for b, k in product(range(4), repeat=2) if P[b][k] == "."]
+        if not kosong: hasil.append(["".join(x) for x in P]); return
+        b, k = min(kosong, key=lambda q: len(boleh(*q))) if tersedikit else kosong[0]
+        for a in boleh(b, k): P[b][k] = a; turun(); P[b][k] = "."
+    turun(); return hasil, simpul
+for papan in ((".2..", "...1", "4...", "..3."), ("....", "..1.", ".4..", "...2"), ("....",) * 4): a, b = pecahkan(papan, False), pecahkan(papan, True); print(f"{'/'.join(papan)}: {len(a[0])} jawaban, urut kiri atas {a[1]} simpul, tersedikit dulu {b[1]} simpul")
+print(*pecahkan((".2..", "...1", "4...", "..3."), True)[0][0], sep="\\n")`,
+      keluaran: `.2../...1/4.../..3.: 1 jawaban, urut kiri atas 16 simpul, tersedikit dulu 13 simpul
+..../..1./.4../...2: 3 jawaban, urut kiri atas 87 simpul, tersedikit dulu 26 simpul
+..../..../..../....: 288 jawaban, urut kiri atas 2753 simpul, tersedikit dulu 2273 simpul
+1243
+3421
+4312
+2134`,
+      catatan: `**Simpulnya berkurang,** karena kotak dengan satu pilihan tidak pernah bercabang. Kotak dengan **nol** pilihan langsung ketahuan buntu, jauh sebelum gilirannya.
+
+**Selisihnya kecil di papan 4 × 4.** Di papan 9 × 9 yang sulit, selisihnya jauh lebih besar.
+
+**Yang sering terlupa adalah \`P[b][k] = "."\`** di akhir. Tanpa itu, angka dari percobaan yang gagal tetap tertinggal.
+
+**Papan kosong punya 288 jawaban,** dan memang begitulah banyaknya sudoku 4 × 4 yang sah.`
+    },
+    {
+      petunjuk: 'Semua bilangannya genap, dan targetnya ganjil. Apa yang bisa disimpulkan sebelum mulai?',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(3); A = [2 * r.randint(20, 200) for _ in range(18)]
+def jumlah(A, target, ganjil):
+    A = sorted(A, reverse=True); n = len(A); sisa = [sum(A[i:]) for i in range(n + 1)]; genap = [all(x % 2 == 0 for x in A[i:]) for i in range(n + 1)]; simpul = 0
+    def turun(i, t):
+        nonlocal simpul; simpul += 1
+        if t == 0: return True
+        if i == n or t < 0 or t > sisa[i] or ganjil and genap[i] and t % 2: return False
+        return turun(i + 1, t - A[i]) or turun(i + 1, t)
+    return turun(0, target), simpul
+t = sum(A) // 2 | 1; print("semua genap, target ganjil :", jumlah(A, t, False), "->", jumlah(A, t, True))
+B = A[:-1] + [41]; t = sum(B) // 2 // 2 * 2; print("satu ganjil, target genap  :", jumlah(B, t, False), "->", jumlah(B, t, True))
+C = A[:-1] + [41, 43]; t = sum(C) // 2 // 4 * 4 + 1; print("dua ganjil, target ganjil  :", jumlah(C, t, False), "->", jumlah(C, t, True))`,
+      keluaran: `semua genap, target ganjil : (False, 54055) -> (False, 1)
+satu ganjil, target genap  : (True, 370) -> (True, 370)
+dua ganjil, target ganjil  : (True, 622) -> (True, 622)`,
+      catatan: `**Dari 54.055 simpul menjadi 1.** Jumlah bilangan genap selalu genap, jadi jawabannya langsung diketahui di simpul pertama.
+
+**Pemangkasan terbaik datang dari memahami soalnya,** bukan dari kode yang lebih cepat. Bagian tentang genap itu hanya satu baris.
+
+**Batas dari pemeriksaan ini:** begitu bilangannya bercampur, ia jarang menolong. Lihat baris-baris berikutnya. Bentuk umumnya: kalau semua sisa bilangan habis dibagi g, targetnya juga harus habis dibagi g.`
+    },
+    {
+      petunjuk: 'Jumlah semua nilai yang tersisa mengabaikan beratnya. Batas itu aman, tetapi apakah ketat?',
+      bahasa: 'python',
+      kode: `import random
+def knapsack(B, kap, atas):
+    B = sorted(B, key=lambda t: -t[0] / t[1]); top = simpul = 0
+    def turun(i, w, v):
+        nonlocal top, simpul; simpul += 1; top = max(top, v)
+        if i == len(B) or atas(B, i, w, v) <= top: return
+        if B[i][1] <= w: turun(i + 1, w - B[i][1], v + B[i][0])
+        turun(i + 1, w, v)
+    turun(0, kap, 0); return top, simpul
+def pecahan(B, i, w, v):
+    for x, y in B[i:]:
+        if y > w: return v + x * w / y
+        w, v = w - y, v + x
+    return v
+r = random.Random(1); CARA = {"tanpa batas": lambda *_: 10 ** 9, "jumlah sisa": lambda B, i, w, v: v + sum(x for x, _ in B[i:]), "boleh dipotong": pecahan}
+for n in (10, 14, 18):
+    B = [(r.randint(10, 100), r.randint(5, 40)) for _ in range(n)]; h = {k: knapsack(B, sum(w for _, w in B) // 3, f) for k, f in CARA.items()}; print(n, "barang:", {k: v[1] for k, v in h.items()}, "| nilai sama:", len({v[0] for v in h.values()}) == 1)`,
+      keluaran: `10 barang: {'tanpa batas': 707, 'jumlah sisa': 386, 'boleh dipotong': 45} | nilai sama: True
+14 barang: {'tanpa batas': 7916, 'jumlah sisa': 1137, 'boleh dipotong': 69} | nilai sama: True
+18 barang: {'tanpa batas': 80682, 'jumlah sisa': 7786, 'boleh dipotong': 40} | nilai sama: True`,
+      catatan: `**Jawabannya tetap benar,** karena batasnya tidak pernah terlalu rendah. Tetapi simpulnya jauh lebih banyak.
+
+**Kenapa lemah:** ia menjanjikan "semua sisanya masih bisa masuk", walaupun tasnya hampir penuh. Janji sebesar itu jarang bisa dibantah, jadi cabangnya jarang dibuang.
+
+**Aturan umumnya:** batas yang lebih ketat hampir selalu sepadan, walaupun menghitungnya lebih lama. Simpulnya berkurang berlipat-lipat, sedangkan biaya per simpulnya hanya bertambah sedikit.`
+    },
+    {
+      petunjuk: 'Setiap rute melewati setiap kota tepat dua kali: masuk dan keluar. Dan kalau satu sisinya dibuang, sisanya menjadi pohon.',
+      jawab: `**Tiga batas bawah yang aman:**
+
+- **Pohon rentang minimum (MST).** Rute tanpa satu sisi adalah pohon rentang, jadi panjangnya tidak mungkin kurang dari MST
+- **Dua sisi terpendek per kota, dijumlahkan, lalu dibagi dua.** Setiap kota butuh dua sisi, dan setiap sisi dipakai dua kota
+- **1-tree:** MST untuk semua kota kecuali satu, ditambah dua sisi terpendek dari kota itu`,
+      bahasa: 'python',
+      kode: `import math, random
+from itertools import permutations
+r = random.Random(3)
+def mst(K, d):
+    masuk, h = {K[0]}, 0
+    while len(masuk) < len(K): w, b = min((d(a, b), b) for a in masuk for b in K if b not in masuk); masuk.add(b); h += w
+    return h
+R = {"pohon rentang": [], "dua sisi terpendek": [], "1-tree": []}
+for _ in range(30):
+    T = [(r.random(), r.random()) for _ in range(8)]; d = lambda a, b: math.dist(T[a], T[b]); K = list(range(8)); terbaik = min(sum(d(a, b) for a, b in zip((0, *p), (*p, 0))) for p in permutations(range(1, 8)) if p[0] < p[-1])
+    dua = lambda a: sum(sorted(d(a, b) for b in K if b != a)[:2]); R["pohon rentang"].append(mst(K, d) / terbaik); R["dua sisi terpendek"].append(sum(map(dua, K)) / 2 / terbaik); R["1-tree"].append((mst(K[1:], d) + dua(0)) / terbaik)
+for n, h in R.items(): print(f"{n:<19}: rata-rata {sum(h) / 30:.0%} dari rute terbaik, tidak pernah lewat: {max(h) <= 1 + 1e-9}")`,
+      keluaran: `pohon rentang      : rata-rata 69% dari rute terbaik, tidak pernah lewat: True
+dua sisi terpendek : rata-rata 82% dari rute terbaik, tidak pernah lewat: True
+1-tree             : rata-rata 83% dari rute terbaik, tidak pernah lewat: True`,
+      catatan: `**Untuk branch and bound,** hitung batas ini untuk kota yang **belum** dikunjungi, lalu tambahkan panjang yang sudah ditempuh dan sambungannya.
+
+**Makin dekat ke 100%, makin banyak cabang yang dibuang.** Pemecah TSP sungguhan memperbaiki 1-tree terus-menerus (batas Held-Karp), sampai sekitar 99% dari jawabannya.`
+    }
   ]
 });
 
@@ -1815,6 +2322,101 @@ Kalau seseorang membisikkan angkanya, kamu tahu dalam dua detik apakah ia benar.
     'Tunjukkan 2-pewarnaan graf ada di P dengan menulis algoritmanya.',
     'Buat graf yang membuat cara "pasangan" tepat dua kali optimum.',
     'Pilih satu masalah dari kampusmu, misalnya menyusun jadwal ujian. Tulis versi ya-atau-tidaknya dan tebak kelasnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalau titik-titik di S tidak saling bertetangga, setiap sisi pasti punya ujung di mana?',
+      jawab: `**Satu kalimat:** "Graf G punya independent set berukuran k **tepat ketika** G punya vertex cover berukuran n − k, yaitu semua titik yang tidak dipilih."
+
+**Alasannya:** S tidak punya sisi di dalamnya, jadi setiap sisi punya sedikitnya satu ujung **di luar** S. Itu persis arti vertex cover.`,
+      bahasa: 'python',
+      kode: `import random
+from itertools import combinations
+r = random.Random(1); n = 9; cocok = 0
+for _ in range(200):
+    E = r.sample(list(combinations(range(n), 2)), r.randint(3, 20))
+    bebas = max(k for k in range(n + 1) for S in combinations(range(n), k) if not any(a in S and b in S for a, b in E)); tutup = next(k for k in range(n + 1) for S in combinations(range(n), k) if all(a in S or b in S for a, b in E)); cocok += bebas + tutup == n
+print(f"{cocok} dari 200 graf: independent set terbesar + vertex cover terkecil = banyak titik")`,
+      keluaran: '200 dari 200 graf: independent set terbesar + vertex cover terkecil = banyak titik',
+      catatan: `**Reduksinya sangat murah:** grafnya sama, hanya angka k yang diganti menjadi n − k.
+
+**Jebakannya: hampirannya tidak ikut berpindah.** Untuk vertex cover ada cara yang dijamin paling buruk 2 kali optimum. Untuk independent set, jaminan seperti itu tidak ada. Kalau vertex cover terkecilnya 45 dari 100 dan hampirannya memberi 90, sisanya tinggal 10, padahal yang terbaik 55.`
+    },
+    {
+      petunjuk: 'Warnai satu titik, lalu semua tetangganya harus warna yang lain. Teruskan dengan BFS sampai habis atau bertabrakan.',
+      bahasa: 'python',
+      kode: `from collections import deque
+def dua_warna(n, E):
+    T = [[] for _ in range(n)]; [(T[a].append(b), T[b].append(a)) for a, b in E]; W = [None] * n; kerja = 0
+    for s in range(n):
+        if W[s] is None:
+            W[s] = 0; q = deque([s])
+            while q:
+                u = q.popleft()
+                for v in T[u]:
+                    kerja += 1
+                    if W[v] is None: W[v] = 1 - W[u]; q.append(v)
+                    elif W[v] == W[u]: return None, kerja
+    return W, kerja
+print("persegi          :", dua_warna(4, [(0, 1), (1, 2), (2, 3), (3, 0)])); print("segitiga         :", dua_warna(3, [(0, 1), (1, 2), (2, 0)])); print("dua bagian lepas :", dua_warna(5, [(0, 1), (2, 3), (3, 4)]))
+n = 100_000; print("cincin 100.000   : berhasil", dua_warna(n, [(i, (i + 1) % n) for i in range(n)])[0] is not None, "| kerja", dua_warna(n, [(i, (i + 1) % n) for i in range(n)])[1], "langkah")`,
+      keluaran: `persegi          : ([0, 1, 0, 1], 8)
+segitiga         : (None, 4)
+dua bagian lepas : ([0, 1, 0, 1, 0], 6)
+cincin 100.000   : berhasil True | kerja 200000 langkah`,
+      catatan: `**Setiap titik dan sisi hanya dilihat tetap banyaknya,** jadi waktunya O(V + E). Itu polinomial, jadi masalahnya ada di **P**.
+
+**Kenapa tidak perlu mencoba-coba:** begitu satu titik diwarnai, semua yang lain **terpaksa**. Tidak ada pilihan, jadi tidak ada percabangan.
+
+**Dengan tiga warna, paksaan itu hilang.** Tetangga boleh memilih satu dari dua warna, dan masalahnya langsung menjadi NP-complete. Beda satu angka, beda kelas.`
+    },
+    {
+      petunjuk: 'Carilah graf yang optimumnya hanya mengambil **satu** ujung dari setiap pasangan yang diambil cara itu.',
+      jawab: '**Contoh paling sederhana:** beberapa sisi yang saling lepas. Tiga sisi: optimumnya 3 titik (satu ujung tiap sisi), cara "pasangan" mengambil 6.',
+      bahasa: 'python',
+      kode: `from itertools import combinations, product
+def pasti(n, E): return next(k for k in range(n + 1) for c in combinations(range(n), k) if all(a in c or b in c for a, b in E))
+def pasangan(E):
+    c = set()
+    for a, b in E:
+        if a not in c and b not in c: c |= {a, b}
+    return len(c)
+for nama, n, E in (("3 sisi lepas", 6, [(0, 1), (2, 3), (4, 5)]), ("dua kubu 4 lawan 4", 8, list(product(range(4), range(4, 8)))), ("bintang 6 daun", 7, [(0, i) for i in range(1, 7)])): print(f"{nama:<19}: optimum {pasti(n, E)}, pasangan {pasangan(E)}, {pasangan(E) / pasti(n, E):.0f} kali")`,
+      keluaran: `3 sisi lepas       : optimum 3, pasangan 6, 2 kali
+dua kubu 4 lawan 4 : optimum 4, pasangan 8, 2 kali
+bintang 6 daun     : optimum 1, pasangan 2, 2 kali`,
+      catatan: `**Baris kedua lebih meyakinkan:** grafnya tersambung penuh, dan bisa dibuat sebesar apa pun. Optimumnya cukup satu kubu.
+
+**Artinya jaminan "paling banyak 2 kali" tidak bisa diperketat** untuk cara ini. Analisisnya sudah tepat; yang harus diganti adalah caranya.`
+    },
+    {
+      petunjuk: 'Ubah "cari jadwal terbaik" menjadi pertanyaan dengan jawaban ya atau tidak, dengan satu angka sebagai batas.',
+      jawab: `**Masalahnya:** menyusun jadwal ujian supaya tidak ada mahasiswa dengan dua ujian di waktu yang sama.
+
+**Versi ya-atau-tidak:** "Diberikan daftar peserta tiap mata kuliah dan angka k, **adakah** jadwal dengan paling banyak k sesi tanpa bentrok?"
+
+**Tebakan: NP-complete.** Dua syaratnya:
+
+- **Ada di NP:** kalau seseorang memberi jadwalnya, memeriksanya mudah. Lihat setiap mahasiswa, apakah ada sesi yang rangkap
+- **Sulit:** mata kuliah adalah titik, dan dua mata kuliah dengan peserta yang sama dihubungkan sisi. Sesi adalah warna. Ini persis **pewarnaan graf**, yang NP-complete untuk k ≥ 3`,
+      bahasa: 'python',
+      kode: `import random
+from itertools import combinations
+r = random.Random(3); MK = 14; ambil = [r.sample(range(MK), 4) for _ in range(9)]; bentrok = {frozenset(p) for m in ambil for p in combinations(m, 2)}
+def rakus(urut):
+    s = {}
+    for m in urut: s[m] = next(k for k in range(MK) if all(s.get(x) != k for x in range(MK) if frozenset((m, x)) in bentrok))
+    return max(s.values()) + 1
+def bisa(k, s=()):
+    if len(s) == MK: return True
+    m = len(s); return any(all(not (s[x] == w and frozenset((m, x)) in bentrok) for x in range(m)) and bisa(k, s + (w,)) for w in range(min(k, max(s, default=-1) + 2)))
+sibuk = sorted(range(MK), key=lambda m: -sum(m in b for b in bentrok)); print(f"{MK} mata kuliah, {len(bentrok)} pasangan bentrok"); print("rakus menurut nomor:", rakus(range(MK)), "sesi | yang paling banyak bentrok dulu:", rakus(sibuk), "sesi | pasti:", next(k for k in range(1, MK) if bisa(k)), "sesi")`,
+      keluaran: `14 mata kuliah, 45 pasangan bentrok
+rakus menurut nomor: 6 sesi | yang paling banyak bentrok dulu: 6 sesi | pasti: 6 sesi`,
+      catatan: `**Setelah tahu sulit, jangan menyerah.** Dengan puluhan mata kuliah, cara rakus biasanya sudah cukup baik, dan hasilnya bisa diperbaiki dengan tabu search atau algoritma genetika.
+
+**Kalau k = 2,** masalahnya kembali mudah: lihat soal nomor 2.`
+    }
   ]
 });
 
@@ -2086,6 +2688,97 @@ Pendengar **polos** berkata "tunggu, ulangi dari tadi". **KMP** tidak perlu, kar
     'Jalankan KMP dengan tangan: teks ABABABC, pola ABABC.',
     'Hitung semua nilai rolling hash untuk mencari 26 di 3141592653589793 dengan modulo 11. Di mana tabrakannya?',
     'Bagaimana Rabin-Karp dipakai mencari 100 pola sekaligus dalam satu kali jalan?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap huruf, tanyakan: berapa panjang awalan terpanjang yang juga menjadi akhirannya sampai di sini?',
+      jawab: `| ABACABA | A | B | A | C | A | B | A |
+|---|---|---|---|---|---|---|---|
+| π | 0 | 0 | 1 | 0 | 1 | 2 | **3** |
+
+| AABAAAB | A | A | B | A | A | A | B |
+|---|---|---|---|---|---|---|---|
+| π | 0 | 1 | 0 | 1 | 2 | 2 | **3** |`,
+      bahasa: 'python',
+      kode: `def awalan(p):
+    pi, k = [0] * len(p), 0
+    for i in range(1, len(p)):
+        while k and p[i] != p[k]: k = pi[k - 1]
+        k += p[i] == p[k]; pi[i] = k
+    return pi
+langsung = lambda p: [max(k for k in range(i + 1) if p[:k] == p[i + 1 - k:i + 1]) for i in range(len(p))]
+for p in ("ABACABA", "AABAAAB"): print(p, awalan(p), "| sama dengan definisinya:", awalan(p) == langsung(p))`,
+      keluaran: `ABACABA [0, 0, 1, 0, 1, 2, 3] | sama dengan definisinya: True
+AABAAAB [0, 1, 0, 1, 2, 2, 3] | sama dengan definisinya: True`,
+      catatan: `**Titik yang sering salah:** huruf keenam pada AABAAAB. Sebelumnya cocok 2 (AA). Huruf berikutnya A, sedangkan yang diharapkan B. Jangan langsung nol: mundur dulu ke π[1] = 1, lalu A cocok dengan huruf kedua, jadi hasilnya **2**.
+
+**Kegunaan lain:** kalau panjang − π terakhir membagi habis panjangnya, polanya berulang. Untuk ABABAB: 6 − 4 = 2, jadi ia adalah AB diulang tiga kali.`
+    },
+    {
+      petunjuk: 'Fungsi awalan ABABC adalah 0 0 1 2 0. Saat gagal, polanya yang bergeser; penunjuk teksnya tidak pernah mundur.',
+      bahasa: 'python',
+      kode: `t, p, pi, k = "ABABABC", "ABABC", [0, 0, 1, 2, 0], 0
+for i, c in enumerate(t):
+    catatan = []
+    while k and c != p[k]: catatan.append(f"{c} bukan {p[k]}, cocok {k} -> {pi[k - 1]}"); k = pi[k - 1]
+    if c == p[k]: k += 1
+    print(f"teks[{i}] = {c}: {'; '.join(catatan) + '; ' if catatan else ''}cocok {k}", "<- KETEMU mulai indeks " + str(i - k + 1) if k == len(p) else "")
+    if k == len(p): k = pi[k - 1]`,
+      keluaran: `teks[0] = A: cocok 1 
+teks[1] = B: cocok 2 
+teks[2] = A: cocok 3 
+teks[3] = B: cocok 4 
+teks[4] = A: A bukan C, cocok 4 -> 2; cocok 3 
+teks[5] = B: cocok 4 
+teks[6] = C: cocok 5 <- KETEMU mulai indeks 2`,
+      catatan: `**Kejadian pentingnya di indeks 4.** Empat huruf sudah cocok (ABAB), lalu datang A padahal yang ditunggu C. Cara polos akan mengulang dari indeks 1. KMP tahu bahwa **AB** terakhir di teks bisa dipakai sebagai awal pola yang baru, jadi cukup melanjutkan dari 2.
+
+**Penunjuk teksnya hanya maju.** Karena itu KMP cocok untuk data yang mengalir dan tidak bisa diputar ulang.`
+    },
+    {
+      petunjuk: '26 mod 11 = 4. Cari jendela dua angka yang sisanya 4, lalu periksa isinya.',
+      bahasa: 'python',
+      kode: `t, p, q = "3141592653589793", "26", 11; h = int(t[:2]) % q; sasaran = int(p) % q; baris = []
+for i in range(len(t) - 1):
+    baris.append((t[i:i + 2], h))
+    if i + 2 < len(t): h = ((h - int(t[i]) * 10) * 10 + int(t[i + 2])) % q
+print("sasaran:", sasaran); print(" ".join(f"{a}:{b}" for a, b in baris)); print("hash cocok:", [f"{a} di {i}" + (" BENAR" if a == p else " palsu") for i, (a, b) in enumerate(baris) if b == sasaran])`,
+      keluaran: `sasaran: 4
+31:9 14:3 41:8 15:4 59:4 92:4 26:4 65:10 53:9 35:2 58:3 89:1 97:9 79:2 93:5
+hash cocok: ['15 di 3 palsu', '59 di 4 palsu', '92 di 5 palsu', '26 di 6 BENAR']`,
+      catatan: `**Tabrakannya tiga kali:** 15, 59, dan 92. Sisanya sama-sama 4, padahal bukan 26. Karena itu isinya harus selalu diperiksa setelah hash-nya cocok.
+
+**Satu langkah dihitung tangan:** dari 31 (sisa 9) ke 14. Buang angka 3: 9 − 3 × 10 = −21. Geser: −210. Tambah 4: −206. Sisanya dengan 11 adalah **3**, dan memang 14 mod 11 = 3.
+
+**Modulo 11 terlalu kecil.** Kira-kira 1 dari 11 jendela akan cocok secara kebetulan. Dengan bilangan prima sekitar satu miliar, hampir tidak pernah.`
+    },
+    {
+      petunjuk: 'Hash jendela teksnya hanya dihitung sekali. Bandingkan dengan apa, supaya 100 pola terjawab sekaligus?',
+      jawab: '**Simpan hash semua pola di dalam satu himpunan.** Untuk setiap jendela teks, tanyakan "apakah hash ini ada di himpunan?" Itu O(1), berapa pun banyak polanya.',
+      bahasa: 'python',
+      kode: `import random
+def cari(t, pola, b=256, q=(1 << 61) - 1):
+    hasil, m = {}, len(pola[0]); assert all(len(p) == m for p in pola)
+    def H(s):
+        h = 0
+        for c in s: h = (h * b + ord(c)) % q
+        return h
+    P = {}; [P.setdefault(H(p), []).append(p) for p in pola]; h, atas = H(t[:m]), pow(b, m - 1, q)
+    for i in range(len(t) - m + 1):
+        for p in P.get(h, ()):
+            if t[i:i + m] == p: hasil.setdefault(p, []).append(i)
+        if i + m < len(t): h = ((h - ord(t[i]) * atas) * b + ord(t[i + m])) % q
+    return hasil
+r = random.Random(1); teks = "".join(r.choice("abcd") for _ in range(20_000)); pola = list({"".join(r.choice("abcd") for _ in range(8)) for _ in range(100)}); h = cari(teks, pola)
+print(len(pola), "pola,", len(teks) - 7, "jendela, satu kali jalan:", sum(map(len, h.values())), "temuan"); print("sama dengan mencari satu per satu:", all(h.get(p, []) == [i for i in range(len(teks) - 7) if teks.startswith(p, i)] for p in pola))`,
+      keluaran: `100 pola, 19993 jendela, satu kali jalan: 28 temuan
+sama dengan mencari satu per satu: True`,
+      catatan: `**Syaratnya: semua pola sama panjang.** Kalau tidak, kelompokkan menurut panjangnya, dan jalankan satu hash bergulir untuk setiap panjang.
+
+**Dipakai untuk mencari jiplakan:** potong dokumen lama menjadi potongan 8 kata, simpan semua hash-nya, lalu jalankan dokumen baru satu kali.
+
+**Untuk ribuan pola dengan panjang yang beragam,** Aho-Corasick lebih cocok: gabungan trie dan fungsi awalan KMP.`
+    }
   ]
 });
 
@@ -2361,6 +3054,117 @@ Prasyarat mata kuliah juga ternyata graf. Peta kurikulum di situs ini pun bisa d
     'Di jaringan pipa di atas, pipa mana yang sebaiknya dilebarkan supaya alirannya naik?',
     'Kenapa logaritma dipakai untuk mengubah perkalian kurs menjadi penjumlahan bobot?',
     'Ubah penugasan asisten supaya satu asisten boleh memegang dua kelas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Buat jalan yang tampak murah di awal, lalu jalan lain yang mahal di awal tetapi punya potongan besar di ujungnya.',
+      jawab: '**S → A = 2, S → B = 3, B → A = −2.** Jalan terbaik ke A adalah lewat B: 3 − 2 = **1**.',
+      bahasa: 'python',
+      kode: `import heapq, math
+S = [("S", "A", 2), ("S", "B", 3), ("B", "A", -2)]
+def dijkstra(s):
+    d, beres, q = {s: 0}, [], [(0, s)]
+    while q:
+        j, u = heapq.heappop(q)
+        if u in beres: continue
+        beres.append(u)
+        for a, b, w in S:
+            if a == u and b not in beres and j + w < d.get(b, math.inf): d[b] = j + w; heapq.heappush(q, (d[b], b))
+    return d, beres
+def bellman(s):
+    d = {x: math.inf for e in S for x in e[:2]}; d[s] = 0
+    for _ in range(len(d) - 1):
+        for a, b, w in S: d[b] = min(d[b], d[a] + w)
+    return d
+d, urut = dijkstra("S"); print("Dijkstra    :", d, "| dikunci berurutan", urut); print("Bellman-Ford:", bellman("S"))`,
+      keluaran: `Dijkstra    : {'S': 0, 'A': 2, 'B': 3} | dikunci berurutan ['S', 'A', 'B']
+Bellman-Ford: {'S': 0, 'A': 1, 'B': 3}`,
+      catatan: `**Di mana salahnya:** A dikunci lebih dulu dengan jarak 2, karena 2 < 3. Dijkstra yakin tidak ada jalan yang lebih murah, sebab jalan lain sudah lebih mahal dari 2 sejak awal. Keyakinan itu hanya benar kalau tidak ada bobot yang mengurangi.
+
+**Menambah angka tetap ke semua sisi tidak menolong.** Jalan dengan dua sisi mendapat tambahan dua kali, jadi pemenangnya bisa berubah.`
+    },
+    {
+      petunjuk: 'Yang membatasi aliran hanya pipa di potongan minimum. Melebarkan pipa lain tidak ada gunanya.',
+      bahasa: 'python',
+      kode: `from collections import deque
+PIPA = {("S", "A"): 10, ("S", "B"): 8, ("A", "B"): 5, ("A", "C"): 4, ("B", "C"): 9, ("B", "D"): 3, ("C", "T"): 7, ("D", "T"): 6}
+def aliran(kap):
+    sisa = dict(kap); [sisa.setdefault((b, a), 0) for a, b in kap]; V = {x for e in kap for x in e}; total = 0
+    while True:
+        dari, q = {"S": None}, deque("S")
+        while q:
+            u = q.popleft()
+            for v in sorted(V):
+                if v not in dari and sisa.get((u, v), 0) > 0: dari[v] = u; q.append(v)
+        if "T" not in dari: return total
+        j = ["T"]
+        while dari[j[-1]]: j.append(dari[j[-1]])
+        j = j[::-1]; f = min(sisa[e] for e in zip(j, j[1:])); total += f
+        for a, b in zip(j, j[1:]): sisa[a, b] -= f; sisa[b, a] += f
+print("sekarang:", aliran(PIPA))
+for e in PIPA: print("-".join(e), "dilebarkan +1, +3, +10 ->", [aliran({**PIPA, e: PIPA[e] + t}) for t in (1, 3, 10)])`,
+      keluaran: `sekarang: 10
+S-A dilebarkan +1, +3, +10 -> [10, 10, 10]
+S-B dilebarkan +1, +3, +10 -> [10, 10, 10]
+A-B dilebarkan +1, +3, +10 -> [10, 10, 10]
+A-C dilebarkan +1, +3, +10 -> [10, 10, 10]
+B-C dilebarkan +1, +3, +10 -> [10, 10, 10]
+B-D dilebarkan +1, +3, +10 -> [11, 13, 13]
+C-T dilebarkan +1, +3, +10 -> [11, 13, 16]
+D-T dilebarkan +1, +3, +10 -> [10, 10, 10]`,
+      catatan: `**Hanya B–D dan C–T yang berpengaruh,** persis anggota potongan minimum.
+
+- **C–T** paling berharga: aliran naik sampai 6 lebih banyak
+- **B–D** berhenti menolong setelah +3, karena D–T di belakangnya hanya memuat 6
+
+**Setiap pelebaran memindahkan sumbatannya.** Karena itu, hitung ulang potongan minimumnya setelah satu perubahan, jangan melebarkan beberapa pipa sekaligus dari satu hitungan.`
+    },
+    {
+      petunjuk: 'log(a × b) = log a + log b. Lalu: hasil kali lebih dari 1 berarti jumlah lognya bagaimana?',
+      jawab: `**Algoritma jalur terpendek hanya bisa menjumlahkan,** sedangkan menukar uang berturut-turut berarti **mengalikan** kurs. Logaritma mengubah yang satu menjadi yang lain.
+
+1. Untung kalau k₁ × k₂ × k₃ > 1
+2. Ambil logaritma: log k₁ + log k₂ + log k₃ > 0
+3. Balik tandanya: (−log k₁) + (−log k₂) + (−log k₃) < 0
+
+Itu persis **siklus berbobot negatif**, dan Bellman-Ford bisa menemukannya.`,
+      bahasa: 'python',
+      kode: `import math
+for nama, K in (("X->Y->Z->X", (.90, 1.30, .88)), ("X->Z->Y->X", (1.10, .75, 1.08))): kali = math.prod(K); jumlah = sum(-math.log(k) for k in K); print(f"{nama}: hasil kali {kali:.4f}, jumlah bobot {jumlah:+.4f} ->", "untung" if jumlah < 0 else "rugi")`,
+      keluaran: `X->Y->Z->X: hasil kali 1.0296, jumlah bobot -0.0292 -> untung
+X->Z->Y->X: hasil kali 0.8910, jumlah bobot +0.1154 -> rugi`,
+      catatan: `**Kenapa urutannya tetap benar:** logaritma selalu naik. Yang lebih besar tetap lebih besar setelah dilogaritmakan.
+
+**Trik yang sama dipakai di mana-mana:** mencari jalur dengan **peluang** terbesar, atau mengalikan ratusan peluang kecil tanpa angkanya menjadi nol.`
+    },
+    {
+      petunjuk: 'Kapasitas mana yang mewakili "satu asisten, satu kelas"?',
+      jawab: '**Ubah kapasitas dari sumber ke asisten menjadi 2.** Sisi asisten → kelas dan kelas → muara tetap 1.',
+      bahasa: 'python',
+      kode: `from collections import deque
+BISA = {"asisten1": ["alpro", "basdat"], "asisten2": ["alpro"], "asisten3": ["basdat", "jarkom", "web"]}
+def bagi(batas):
+    kap = {("S", a): batas for a in BISA} | {(a, m): 1 for a, l in BISA.items() for m in l} | {(m, "T"): 1 for l in BISA.values() for m in l}; sisa = dict(kap); [sisa.setdefault((b, a), 0) for a, b in kap]
+    while True:
+        dari, q = {"S": None}, deque(["S"])
+        while q:
+            u = q.popleft()
+            for (a, b), c in sisa.items():
+                if a == u and c > 0 and b not in dari: dari[b] = u; q.append(b)
+        if "T" not in dari: return {a: [m for m in l if sisa[a, m] == 0] for a, l in BISA.items()}
+        v = "T"
+        while dari[v]: sisa[dari[v], v] -= 1; sisa[v, dari[v]] += 1; v = dari[v]
+for b in (1, 2): h = bagi(b); print(f"paling banyak {b} kelas:", h, "->", sum(map(len, h.values())), "dari 4 kelas terisi")`,
+      keluaran: `paling banyak 1 kelas: {'asisten1': ['basdat'], 'asisten2': ['alpro'], 'asisten3': ['jarkom']} -> 3 dari 4 kelas terisi
+paling banyak 2 kelas: {'asisten1': ['alpro', 'basdat'], 'asisten2': [], 'asisten3': ['jarkom', 'web']} -> 4 dari 4 kelas terisi`,
+      catatan: `**Satu angka yang diubah, seluruh programnya tetap.** Itulah keuntungan memodelkan masalah sebagai aliran.
+
+**Aturan lain juga cukup menjadi angka:** asisten senior boleh 3, kelas besar butuh 2 asisten (kapasitas kelas → muara menjadi 2).
+
+**Perhatikan asisten2 menjadi kosong** saat batasnya 2. Aliran hanya memperbanyak kelas yang terisi, tidak memikirkan pembagian yang adil.
+
+**Yang tidak bisa dengan cara ini:** "asisten 1 tidak mau bersama asisten 2", atau "bagilah seadil mungkin". Untuk itu perlu aliran berbiaya, atau pemodelan yang lain.`
+    }
   ]
 });
 
@@ -2644,5 +3448,106 @@ Setelah halaman ini aku tahu bahwa persentil sebenarnya tidak butuh urutan lengk
     'Ubah radix sort supaya mengurutkan kata tiga huruf.',
     'Cari convex hull dari (0,0), (4,0), (4,3), (2,1), (0,3), (2,4) dengan tangan.',
     'Uji prima salah dengan peluang paling besar ¼. Berapa ulangan supaya peluang salahnya di bawah satu per sejuta?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi menjadi yang lebih kecil dan lebih besar dari pivot. Hitung dulu berapa yang lebih kecil, baru pilih sisi mana.',
+      jawab: `Dengan pivot unsur pertama, mencari yang ke-4:
+
+1. Pivot 7: lebih kecil [2, 4, 1, 5] ada 4, jadi yang dicari **ada di sini**
+2. Pivot 2: lebih kecil [1], ada 1. Yang dicari bukan di situ dan bukan 2. Buang dua unsur, cari yang ke-**2** dari [4, 5]
+3. Pivot 4: tidak ada yang lebih kecil, dan 4 adalah yang ke-1. Cari yang ke-1 dari [5]: **5**`,
+      bahasa: 'python',
+      kode: `def quickselect(a, k):
+    while True:
+        p = a[0]; kiri = [x for x in a if x < p]; kanan = [x for x in a if x > p]; print(f"cari ke-{k} dari {a}, pivot {p}: kiri {kiri}, kanan {kanan}")
+        if k <= len(kiri): a = kiri
+        elif k == len(kiri) + 1: return p
+        else: k -= len(kiri) + 1; a = kanan
+A = [7, 2, 9, 4, 1, 8, 5]; print("hasil:", quickselect(A, 4), "| diperiksa dengan mengurutkan:", sorted(A)[3])`,
+      keluaran: `cari ke-4 dari [7, 2, 9, 4, 1, 8, 5], pivot 7: kiri [2, 4, 1, 5], kanan [9, 8]
+cari ke-4 dari [2, 4, 1, 5], pivot 2: kiri [1], kanan [4, 5]
+cari ke-2 dari [4, 5], pivot 4: kiri [], kanan [5]
+cari ke-1 dari [5], pivot 5: kiri [], kanan []
+hasil: 5 | diperiksa dengan mengurutkan: 5`,
+      catatan: `**Yang membuatnya lebih cepat dari mengurutkan:** setiap langkah hanya **satu** sisi yang diteruskan. Quicksort meneruskan keduanya.
+
+**Kesalahan yang paling sering** adalah lupa mengurangi k saat pindah ke kanan.`
+    },
+    {
+      petunjuk: 'Urutkan dari huruf **terakhir** ke huruf pertama, dengan 26 kotak.',
+      bahasa: 'python',
+      kode: `def radix(kata):
+    for pos in (2, 1, 0):
+        kotak = [[] for _ in range(26)]
+        for k in kata: kotak[ord(k[pos]) - 97].append(k)
+        kata = [k for b in kotak for k in b]; print(f"huruf ke-{pos + 1}: {' '.join(kata)}")
+    return kata
+K = ["sap", "api", "ban", "air", "bau", "adu", "ban", "apa"]; print("benar:", radix(K) == sorted(K))`,
+      keluaran: `huruf ke-3: apa api ban ban sap air bau adu
+huruf ke-2: ban ban sap bau adu air apa api
+huruf ke-1: adu air apa api ban ban bau sap
+benar: True`,
+      catatan: `**Kenapa dari belakang:** setiap putaran harus **stabil**, yaitu tidak mengacak urutan yang sudah benar. Saat mengurutkan huruf pertama, kata yang huruf pertamanya sama tetap berada dalam urutan huruf kedua dan ketiganya.
+
+**Kalau dari depan,** hasilnya rusak: putaran terakhir mengurutkan menurut huruf ketiga dan merusak yang sebelumnya.
+
+**Untuk kata yang panjangnya berbeda,** anggap huruf yang tidak ada sebagai "lebih kecil dari a". Sediakan kotak ke-27 di paling depan.`
+    },
+    {
+      petunjuk: 'Mulai dari titik paling kiri. Susuri ke kanan lewat bawah, lalu kembali lewat atas. Setiap belokan harus ke kiri.',
+      jawab: `Urutkan menurut x: (0,0), (0,3), (2,1), (2,4), (4,0), (4,3).
+
+**Lewat bawah:** (0,0) → (4,0). Titik (2,1) ada di atas garis itu, jadi dibuang.
+
+**Lewat atas, dari kanan:** (4,3) → (2,4) → (0,3). Titik (2,4) menonjol keluar, jadi dipakai.
+
+**Pagarnya:** (0,0), (4,0), (4,3), (2,4), (0,3). Di dalam: **(2,1)**.`,
+      bahasa: 'python',
+      kode: `def silang(a, b, c): return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+def setengah(t):
+    h = []
+    for p in t:
+        while len(h) > 1 and silang(h[-2], h[-1], p) <= 0: print(f"  {h[-1]} dibuang: {h[-2]} -> {h[-1]} -> {p} tidak belok kiri ({silang(h[-2], h[-1], p)})"); h.pop()
+        h.append(p)
+    return h[:-1]
+T = sorted([(0, 0), (4, 0), (4, 3), (2, 1), (0, 3), (2, 4)]); H = setengah(T) + setengah(T[::-1]); print("pagar:", H)
+print("luas:", abs(sum(a[0] * b[1] - a[1] * b[0] for a, b in zip(H, H[1:] + H[:1]))) / 2)`,
+      keluaran: `  (0, 3) dibuang: (0, 0) -> (0, 3) -> (2, 1) tidak belok kiri (-6)
+  (2, 4) dibuang: (2, 1) -> (2, 4) -> (4, 0) tidak belok kiri (-6)
+  (2, 1) dibuang: (0, 0) -> (2, 1) -> (4, 0) tidak belok kiri (-4)
+  (4, 0) dibuang: (4, 3) -> (4, 0) -> (2, 4) tidak belok kiri (-6)
+  (2, 1) dibuang: (2, 4) -> (2, 1) -> (0, 3) tidak belok kiri (-6)
+pagar: [(0, 0), (4, 0), (4, 3), (2, 4), (0, 3)]
+luas: 14.0`,
+      catatan: `**Satu perkalian silang dihitung tangan:** (0,0) → (2,1) → (4,0). Nilainya (2)(0) − (1)(4) = −4. Negatif berarti belok **kanan**, jadi titik tengahnya bukan pagar.
+
+**Nilai nol berarti segaris.** Program ini membuangnya juga, supaya pagarnya hanya berisi sudut.`
+    },
+    {
+      petunjuk: '(¼)^k harus kurang dari 0,000001. Ambil logaritmanya.',
+      jawab: 'k > 6 / log₁₀4 = 6 / 0,602 = 9,97, jadi **10 ulangan**. (¼)¹⁰ = 0,00000095.',
+      bahasa: 'python',
+      kode: `import random
+def uji(n, ulang, r):
+    d, s = n - 1, 0
+    while d % 2 == 0: d //= 2; s += 1
+    for _ in range(ulang):
+        x = pow(r.randrange(2, n - 1), d, n)
+        if x not in (1, n - 1) and not any((x := x * x % n) == n - 1 for _ in range(s - 1)): return False
+    return True
+print("(1/4)^9 =", .25 ** 9, "| (1/4)^10 =", .25 ** 10); r = random.Random(1)
+for n in (561, 2047, 49141, 1_000_003): print(f"{n:>7} {'prima  ' if all(n % k for k in range(2, int(n ** .5) + 1)) else 'majemuk'}: lolos satu ulangan {sum(uji(n, 1, r) for _ in range(4000)) / 4000:.1%}, lolos sepuluh ulangan {sum(uji(n, 10, r) for _ in range(500)) / 500:.1%}")`,
+      keluaran: `(1/4)^9 = 3.814697265625e-06 | (1/4)^10 = 9.5367431640625e-07
+    561 majemuk: lolos satu ulangan 1.7%, lolos sepuluh ulangan 0.0%
+   2047 majemuk: lolos satu ulangan 11.5%, lolos sepuluh ulangan 0.0%
+  49141 majemuk: lolos satu ulangan 17.8%, lolos sepuluh ulangan 0.0%
+1000003 prima  : lolos satu ulangan 100.0%, lolos sepuluh ulangan 100.0%`,
+      catatan: `**Bilangan prima selalu lolos.** Yang mungkin salah hanya satu arah: bilangan majemuk yang disangka prima.
+
+**¼ adalah batas terburuk.** Untuk hampir semua bilangan majemuk, peluang lolosnya jauh lebih kecil, seperti terlihat di atas. Bilangan 49141 dipilih karena termasuk yang paling sering lolos.
+
+**Syaratnya: ulangannya harus saling bebas.** Memakai angka penguji yang sama sepuluh kali tidak menambah keyakinan apa pun.`
+    }
   ]
 });
