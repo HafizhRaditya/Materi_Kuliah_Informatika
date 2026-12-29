@@ -774,6 +774,232 @@ Untuk menutup, tunjukkan **tabel perbandingan** pada contoh kode dan biarkan ang
     'Tentukan kompleksitas **waktu dan memori** untuk faktorial versi rekursif dan versi perulangan. Kenapa memorinya berbeda padahal waktunya sama?',
     'Program mahasiswa menggantung saat diberi 200.000 data tetapi baik-baik saja pada 1.000 data. Tanpa melihat kodenya, apa dugaan kompleksitasnya? Susun tiga pertanyaan untuk memastikannya.',
     'Uji pemahaman: rancang peragaan bersalaman untuk 5 lalu 10 mahasiswa. Targetnya, kamu bisa menyimpulkan sendiri bahwa melipatduakan orang membuat salaman sekitar empat kali lipat — tanpa kamu menyebut rumus apa pun.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung berapa kali badan perulangannya dijalankan. Lalu buang konstanta dan suku yang kecil.',
+      jawab: `| Potongan | Banyak langkah | Kompleksitas |
+|---|---|---|
+| (a) satu perulangan sampai n | n | **O(n)** |
+| (b) dua perulangan berurutan | n + n = 2n | **O(n)** |
+| (c) bersarang, keduanya sampai n | n × n | **O(n²)** |
+| (d) bersarang, yang dalam tetap 100 | 100 × n | **O(n)** |`,
+      bahasa: 'python',
+      kode: `def a(n): return sum(1 for _ in range(n))
+def b(n): return sum(1 for _ in range(n)) + sum(1 for _ in range(n))
+def c(n): return sum(1 for _ in range(n) for _ in range(n))
+def d(n): return sum(1 for _ in range(n) for _ in range(100))
+print("potongan   n = 200   n = 400   kalau n digandakan")
+for f in (a, b, c, d): x, y = f(200), f(400); print(f"   ({f.__name__}) {x:>12,} {y:>9,}   langkahnya {y // x} kali")`,
+      keluaran: `potongan   n = 200   n = 400   kalau n digandakan
+   (a)          200       400   langkahnya 2 kali
+   (b)          400       800   langkahnya 2 kali
+   (c)       40,000   160,000   langkahnya 4 kali
+   (d)       20,000    40,000   langkahnya 2 kali`,
+      catatan: `**Yang menentukan adalah kolom terakhir.** (a), (b), dan (d) sama-sama menjadi dua kali, walaupun jumlah langkahnya jauh berbeda.
+
+**(d) adalah jebakannya.** Bersarang tidak berarti O(n²). Tanyakan: apakah batas yang di dalam ikut membesar?
+
+**Tetapi konstanta tetap terasa di dunia nyata.** Untuk n di bawah 100, (d) malah lebih lambat daripada (c). Big-O berbicara tentang data yang **besar**.`
+    },
+    {
+      petunjuk: 'Yang diukur bukan milidetiknya, melainkan perbandingannya. Hitung juga banyaknya perbandingan supaya hasilnya bisa diperiksa.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+long long banding = 0;
+
+bool adaKembar(const vector<int>& a) {
+    for (size_t i = 0; i < a.size(); i++)
+        for (size_t j = i + 1; j < a.size(); j++) {
+            banding++;
+            if (a[i] == a[j]) return true;
+        }
+    return false;
+}
+
+int main() {
+    long long lalu = 0;
+    for (int n : {1000, 2000, 4000, 8000}) {
+        vector<int> a(n);
+        for (int i = 0; i < n; i++) a[i] = i;      // tidak ada yang kembar: kasus terburuk
+        banding = 0;
+        adaKembar(a);
+        cout << "n = " << n << ": " << banding << " perbandingan";
+        if (lalu) cout << ", " << (double) banding / lalu << " kali sebelumnya";
+        cout << endl;
+        lalu = banding;
+    }
+    vector<int> cepat(8000, 7);                     // semuanya sama: kasus terbaik
+    banding = 0;
+    adaKembar(cepat);
+    cout << "semuanya kembar: " << banding << " perbandingan" << endl;
+}`,
+      keluaran: `n = 1000: 499500 perbandingan
+n = 2000: 1999000 perbandingan, 4.002 kali sebelumnya
+n = 4000: 7998000 perbandingan, 4.001 kali sebelumnya
+n = 8000: 31996000 perbandingan, 4.0005 kali sebelumnya
+semuanya kembar: 1 perbandingan`,
+      catatan: `**Rumusnya n(n − 1) / 2.** Untuk 1.000: 1.000 × 999 / 2 = 499.500.
+
+**Waktumu tidak akan tepat empat kali.** Di halaman ini 12, 48, dan 191 ms. Program lain yang berjalan, suhu prosesor, dan cache ikut mengganggu. Ulangi lima kali, lalu ambil yang **paling kecil**.
+
+**Pakai data tanpa kembaran.** Kalau ada yang kembar di depan, fungsinya selesai seketika dan percobaanmu tidak mengukur apa-apa.`
+    },
+    {
+      petunjuk: 'Set menjawab "sudah pernah kulihat?" dalam satu langkah. Jadi cukup satu perulangan.',
+      bahasa: 'python',
+      kode: `import time
+def kuadrat(a):
+    langkah = 0
+    for i in range(len(a)):
+        for j in range(i + 1, len(a)):
+            langkah += 1
+            if a[i] == a[j]: return True, langkah
+    return False, langkah
+def linear(a):
+    lihat, langkah = set(), 0
+    for x in a:
+        langkah += 1
+        if x in lihat: return True, langkah
+        lihat.add(x)
+    return False, langkah
+for n in (500, 1000, 2000): print(f"n = {n:>6}: O(n^2) {kuadrat(range(n))[1]:>12,} langkah | O(n) {linear(range(n))[1]:>7,}")
+n = 40000; print(f"n = {n:>6}: O(n^2) {n * (n - 1) // 2:>12,} langkah | O(n) {linear(range(n))[1]:>7,}   (yang kiri dihitung dengan rumus)")
+def lama(f, a): t = time.perf_counter(); f(a); return time.perf_counter() - t
+print("di n = 2.000, versi set lebih dari 50 kali lebih cepat:", lama(kuadrat, range(2000)) > 50 * min(lama(linear, range(2000)) for _ in range(5)))`,
+      keluaran: `n =    500: O(n^2)      124,750 langkah | O(n)     500
+n =   1000: O(n^2)      499,500 langkah | O(n)   1,000
+n =   2000: O(n^2)    1,999,000 langkah | O(n)   2,000
+n =  40000: O(n^2)  799,980,000 langkah | O(n)  40,000   (yang kiri dihitung dengan rumus)
+di n = 2.000, versi set lebih dari 50 kali lebih cepat: True`,
+      catatan: `**Delapan ratus juta langkah menjadi empat puluh ribu.** Versi C++ dari yang kiri butuh sekitar satu detik, versi Python beberapa puluh detik. Yang kanan tidak terasa sama sekali di keduanya.
+
+**Harganya memori:** set menyimpan sampai n nilai. Itu pertukaran yang paling umum di pemrograman, waktu ditukar dengan tempat.
+
+**Kalau memorinya sangat sempit,** urutkan dulu, lalu bandingkan yang bersebelahan: O(n log n) waktu, hampir tanpa tambahan memori.`
+    },
+    {
+      petunjuk: `Kata \`in\` terlihat seperti satu langkah. Apa yang dilakukan Python di dalamnya kalau wadahnya sebuah list?`,
+      jawab: `**O(n × m),** dengan n panjang \`data\` dan m panjang \`daftar\`. Kalau keduanya sama besar, O(n²).`,
+      bahasa: 'python',
+      kode: `class Hitung(int):                                      # angka yang menghitung berapa kali ia dibandingkan
+    kali = 0
+    def __eq__(s, o): Hitung.kali += 1; return int(s) == int(o)
+    __hash__ = int.__hash__
+def jalan(wadah, data): Hitung.kali = 0; [x in wadah for x in data]; return Hitung.kali
+for n in (100, 200, 400):
+    isi = [Hitung(i) for i in range(n)]; data = [Hitung(i + n) for i in range(n)]      # tidak ada yang ketemu
+    print(f"n = {n}: list {jalan(isi, data):>7,} perbandingan, set {jalan(set(isi), data)}")`,
+      keluaran: `n = 100: list  10,000 perbandingan, set 0
+n = 200: list  40,000 perbandingan, set 0
+n = 400: list 160,000 perbandingan, set 0`,
+      catatan: `**Mengejutkan karena di layar hanya ada satu \`for\`.** Perulangan yang kedua bersembunyi di dalam \`in\`.
+
+**Set tidak perlu membandingkan sama sekali** kalau tempatnya kosong. Ia langsung menghitung di mana nilainya seharusnya berada.
+
+**Perulangan tersembunyi lain di Python:** \`list.index\`, \`list.count\`, \`list.insert(0, x)\`, \`list.pop(0)\`, \`s += "..."\` di dalam perulangan, dan memotong list \`a[1:]\`.
+
+**Kebiasaan yang baik:** setiap kali melihat pemanggilan fungsi di dalam perulangan, tanyakan "berapa biaya fungsi ini?"`
+    },
+    {
+      petunjuk: 'Kedua langkahnya berurutan, jadi dijumlahkan. Lalu buang yang lebih kecil.',
+      jawab: `O(n log n) + O(log n) = **O(n log n)**. Pengurutannya mendominasi.
+
+| n | mengurutkan ≈ n log₂ n | mencari ≈ log₂ n |
+|---|---|---|
+| 1.000 | 10.000 | 10 |
+| 1.000.000 | 20.000.000 | 20 |
+
+**Pertanyaan yang lebih menarik: apakah ini lebih baik daripada mencari biasa?**
+
+- Mencari **satu kali**: pencarian biasa O(n) jauh lebih murah. Mengurutkan dulu malah merugikan
+- Mencari **banyak kali**: pengurutannya cukup sekali. Untuk q pencarian: n log n + q log n, dibandingkan q × n
+
+**Titik impasnya di sekitar q = log₂ n.** Untuk sejuta data, mulai dari sekitar 20 pencarian, mengurutkan dulu sudah menguntungkan.
+
+**Kalau hanya bertanya "ada atau tidak",** pakai set: O(n) sekali di awal, lalu O(1) setiap kali. Binary search tetap unggul untuk pertanyaan seperti "berapa yang lebih kecil dari x?"`
+    },
+    {
+      petunjuk: 'Waktu dihitung dari banyaknya perkalian. Memori dihitung dari banyaknya pemanggilan yang **belum selesai** pada saat yang sama.',
+      jawab: `| | Waktu | Memori |
+|---|---|---|
+| rekursif | O(n) | **O(n)** |
+| perulangan | O(n) | **O(1)** |`,
+      bahasa: 'python',
+      kode: `import sys
+def rekursif(n, dalam=1):
+    global terdalam; terdalam = max(terdalam, dalam)
+    return 1 if n <= 1 else n * rekursif(n - 1, dalam + 1)
+def ulang(n):
+    h = 1
+    for k in range(2, n + 1): h *= k
+    return h
+for n in (5, 50, 500): terdalam = 0; print(f"n = {n:>3}: hasil sama {rekursif(n) == ulang(n)}, tumpukan terdalam {terdalam}")
+sys.setrecursionlimit(1000)
+try: rekursif(5000)
+except RecursionError: print("n = 5000 rekursif : RecursionError")
+print("n = 5000 perulangan:", "berhasil," , ulang(5000).bit_length(), "bit")`,
+      keluaran: `n =   5: hasil sama True, tumpukan terdalam 5
+n =  50: hasil sama True, tumpukan terdalam 50
+n = 500: hasil sama True, tumpukan terdalam 500
+n = 5000 rekursif : RecursionError
+n = 5000 perulangan: berhasil, 54233 bit`,
+      catatan: `**Setiap pemanggilan harus diingat,** karena setelah \`rekursif(n - 1)\` selesai, masih ada yang harus dikerjakan: mengalikannya dengan n. Perulangan hanya mengingat satu angka.
+
+**Python berhenti dengan galat, C++ mungkin langsung mati** tanpa pesan karena tumpukannya habis.
+
+**Catatan kecil untuk yang teliti:** faktorial tumbuh sangat besar, jadi di Python setiap perkaliannya makin lama makin mahal. Hitungan O(n) di atas menganggap satu perkalian sebagai satu langkah.`
+    },
+    {
+      petunjuk: 'Datanya 200 kali lebih banyak. Kalau O(n), waktunya 200 kali. Kalau O(n²), berapa?',
+      jawab: `**Dugaan: O(n²).** 200² = 40.000 kali lebih lama.
+
+| Kompleksitas | 1.000 data | 200.000 data |
+|---|---|---|
+| O(n) | 0,01 detik | 2 detik |
+| O(n log n) | 0,01 detik | 3,5 detik |
+| **O(n²)** | **0,01 detik** | **400 detik, hampir 7 menit** |
+| O(n³) | 0,01 detik | 22 jam |
+| O(2ⁿ) | sudah tidak selesai | – |
+
+Baris terakhir bisa langsung dicoret: kalau 2ⁿ, seribu data pun tidak akan pernah selesai.
+
+**Tiga pertanyaan untuk memastikan:**
+
+1. "Coba dengan 2.000 dan 4.000 data. Berapa detik masing-masing?" Kalau empat kali lipat, dugaannya benar. Ini yang paling berharga, karena menghasilkan angka
+2. "Adakah perulangan di dalam perulangan, atau \`in\`, \`index\`, atau kueri basis data di dalam perulangan?"
+3. "Apakah pemakaian memorinya ikut naik terus?" Kalau ya, mungkin masalahnya bukan waktu, melainkan memori yang habis lalu komputernya memakai piringan
+
+**Benar-benar menggantung, atau hanya lambat?** Cetak nomornya setiap 10.000 data. Kalau masih bergerak tetapi makin pelan, itu O(n²). Kalau berhenti di satu angka, itu perulangan yang tidak berujung.`
+    },
+    {
+      petunjuk: 'Jangan sebut rumusnya. Minta mereka mencatat jumlah salaman, lalu tanyakan apa yang mereka duga untuk 20 orang **sebelum** menghitungnya.',
+      jawab: `**Susunan peragaannya:**
+
+1. Lima orang berdiri. Setiap orang bersalaman satu kali dengan setiap orang lain. Satu orang mencatat
+2. Tanyakan: "Kalau orangnya sepuluh, salamannya berapa?" Tulis tebakannya. Kebanyakan menjawab dua kali lipat
+3. Lakukan dengan sepuluh orang. Terasa jauh lebih lama
+4. "Sekarang kalau dua puluh?" Biarkan mereka memperbaiki tebakannya sendiri`,
+      bahasa: 'python',
+      kode: `lalu = None
+for n in (5, 10, 20, 40, 80, 1000, 2000):
+    s = n * (n - 1) // 2; print(f"{n:>5} orang: {s:>9,} salaman" + (f", {s / lalu:.2f} kali" if lalu and n != 1000 else "")); lalu = s`,
+      keluaran: `    5 orang:        10 salaman
+   10 orang:        45 salaman, 4.50 kali
+   20 orang:       190 salaman, 4.22 kali
+   40 orang:       780 salaman, 4.11 kali
+   80 orang:     3,160 salaman, 4.05 kali
+ 1000 orang:   499,500 salaman
+ 2000 orang: 1,999,000 salaman, 4.00 kali`,
+      catatan: `**Dari 5 ke 10 ternyata 4,5 kali, bukan 4.** Jangan disembunyikan, karena itu bagian terbaiknya. Semakin banyak orangnya, semakin dekat ke 4. Itulah arti "suku yang kecil boleh dibuang".
+
+**Pertanyaan penutup yang membuat orangnya menemukan sendiri:** "Orang yang datang terakhir harus bersalaman dengan berapa orang?" Dari situ muncul 0 + 1 + 2 + … + (n − 1).
+
+**Bandingkan dengan menghitung kehadiran:** setiap orang menyebut namanya satu kali. Sepuluh orang memang dua kali lima orang. Dua peragaan itu berdampingan sudah menjelaskan O(n) dan O(n²).`
+    }
   ]
 });
 
@@ -1667,6 +1893,318 @@ Peragaan penutup yang paling meyakinkan: jalankan bubble sort dan merge sort pad
     'Urutkan daftar mahasiswa menurut **dua kunci**: IPK menurun, dan yang IPK-nya sama diurutkan menurut nama. Manfaatkan sifat stabil — urutkan menurut nama dulu, baru menurut IPK.',
     'Cari tahu algoritma apa yang dipakai `sort` bawaan di bahasa pilihanmu, dan apakah dijamin stabil. Bandingkan jawabannya untuk C++, Java, Python, dan JavaScript.',
     'Uji pemahaman: rancang peragaan 5 menit dengan tumpukan kartu untuk menjelaskan merge sort. Targetnya, kamu bisa menyimpulkan sendiri kenapa penggabungan cuma perlu melihat kartu teratas.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Uji hasilnya dulu, baru waktunya. Untuk membandingkan ketiganya, hitung berapa elemen yang dipindahkan.',
+      bahasa: 'cpp',
+      kode: `#include <algorithm>
+#include <iostream>
+#include <random>
+#include <vector>
+using namespace std;
+
+long long pindah = 0, banding = 0;
+
+void gabung(vector<int>& a, int kiri, int tengah, int kanan) {
+    vector<int> bantu;
+    bantu.reserve(kanan - kiri + 1);
+    int i = kiri, j = tengah + 1;
+    while (i <= tengah && j <= kanan) {
+        banding++;
+        bantu.push_back(a[i] <= a[j] ? a[i++] : a[j++]);
+    }
+    while (i <= tengah) bantu.push_back(a[i++]);
+    while (j <= kanan) bantu.push_back(a[j++]);
+    copy(bantu.begin(), bantu.end(), a.begin() + kiri);
+    pindah += bantu.size();
+}
+
+void mergeSort(vector<int>& a, int kiri, int kanan) {
+    if (kiri >= kanan) return;
+    int tengah = kiri + (kanan - kiri) / 2;
+    mergeSort(a, kiri, tengah);
+    mergeSort(a, tengah + 1, kanan);
+    gabung(a, kiri, tengah, kanan);
+}
+
+int main() {
+    const int n = 10000;
+    mt19937 acak(1);
+    vector<int> A(n), B(n), C(n);
+    for (int i = 0; i < n; i++) { A[i] = acak() % 100000; B[i] = i; C[i] = n - i; }
+    const char* nama[] = {"acak    ", "terurut ", "terbalik"};
+    vector<int>* data[] = {&A, &B, &C};
+    for (int k = 0; k < 3; k++) {
+        pindah = banding = 0;
+        mergeSort(*data[k], 0, n - 1);
+        cout << nama[k] << ": urut " << (is_sorted(data[k]->begin(), data[k]->end()) ? "ya" : "TIDAK")
+             << ", dipindahkan " << pindah << ", dibandingkan " << banding << endl;
+    }
+    vector<int> kosong;
+    mergeSort(kosong, 0, -1);
+    cout << "data kosong tidak membuatnya rusak" << endl;
+}`,
+      keluaran: `acak    : urut ya, dipindahkan 133616, dibandingkan 120457
+terurut : urut ya, dipindahkan 133616, dibandingkan 69008
+terbalik: urut ya, dipindahkan 133616, dibandingkan 64608
+data kosong tidak membuatnya rusak`,
+      catatan: `**Yang dipindahkan persis sama untuk ketiganya,** karena pembagiannya tidak melihat isi datanya. Karena itu waktunya hampir sama.
+
+**Yang dibandingkan berbeda.** Pada data yang sudah terurut, separuh kiri habis duluan dan separuh kanan tinggal disalin. Data acak paling mahal.
+
+**Waktu di komputermu mungkin menunjukkan data acak lebih lambat** sekitar dua kali. Selain lebih banyak perbandingan, prosesor sulit menebak cabang \`if\`-nya kalau datanya acak.`
+    },
+    {
+      petunjuk: 'Hitung perbandingannya dan dalamnya rekursi. Pada data terurut, pivotnya selalu yang terbesar.',
+      bahasa: 'cpp',
+      kode: `#include <algorithm>
+#include <iostream>
+#include <random>
+#include <vector>
+using namespace std;
+
+long long banding = 0;
+int terdalam = 0;
+
+int partisi(vector<int>& a, int kiri, int kanan) {
+    int pivot = a[kanan], i = kiri - 1;
+    for (int j = kiri; j < kanan; j++) {
+        banding++;
+        if (a[j] <= pivot) swap(a[++i], a[j]);
+    }
+    swap(a[i + 1], a[kanan]);
+    return i + 1;
+}
+
+void quickSort(vector<int>& a, int kiri, int kanan, int dalam = 1) {
+    if (kiri >= kanan) return;
+    terdalam = max(terdalam, dalam);
+    int p = partisi(a, kiri, kanan);
+    quickSort(a, kiri, p - 1, dalam + 1);
+    quickSort(a, p + 1, kanan, dalam + 1);
+}
+
+int main() {
+    const int n = 5000;
+    mt19937 acak(1);
+    vector<int> A(n), B(n), C(n, 7);
+    for (int i = 0; i < n; i++) { A[i] = acak() % 100000; B[i] = i; }
+    const char* nama[] = {"acak         ", "terurut      ", "semuanya sama"};
+    vector<int>* data[] = {&A, &B, &C};
+    for (int k = 0; k < 3; k++) {
+        banding = terdalam = 0;
+        quickSort(*data[k], 0, n - 1);
+        cout << nama[k] << ": " << banding << " perbandingan, rekursi sedalam " << terdalam << endl;
+    }
+}`,
+      keluaran: `acak         : 77188 perbandingan, rekursi sedalam 31
+terurut      : 12497500 perbandingan, rekursi sedalam 4999
+semuanya sama: 12497500 perbandingan, rekursi sedalam 4999`,
+      catatan: `**Pada data terurut, setiap pembagian hanya membuang satu elemen,** yaitu pivotnya. Kirinya n − 1, kanannya kosong. Jumlahnya n(n − 1)/2, sama seperti bubble sort.
+
+**Rekursinya sedalam 4.999.** Dengan sejuta data terurut, tumpukannya habis dan programnya mati. Jadi ini bukan hanya lambat, tetapi berbahaya.
+
+**Baris ketiga sering terlupa:** data yang isinya sama semua juga kasus terburuk untuk cara membagi ini. Kolom seperti "status" atau "jurusan" persis begitu.`
+    },
+    {
+      petunjuk: 'Tukar satu elemen acak dengan yang terakhir sebelum membagi. Sisanya tidak perlu diubah.',
+      bahasa: 'cpp',
+      kode: `#include <algorithm>
+#include <cmath>
+#include <iostream>
+#include <random>
+#include <vector>
+using namespace std;
+
+long long banding = 0;
+int terdalam = 0;
+mt19937 acak(1);
+
+int partisi(vector<int>& a, int kiri, int kanan, bool pakaiAcak) {
+    if (pakaiAcak) swap(a[kiri + acak() % (kanan - kiri + 1)], a[kanan]);   // satu-satunya tambahan
+    int pivot = a[kanan], i = kiri - 1;
+    for (int j = kiri; j < kanan; j++) {
+        banding++;
+        if (a[j] <= pivot) swap(a[++i], a[j]);
+    }
+    swap(a[i + 1], a[kanan]);
+    return i + 1;
+}
+
+void quickSort(vector<int>& a, int kiri, int kanan, bool r, int dalam = 1) {
+    if (kiri >= kanan) return;
+    terdalam = max(terdalam, dalam);
+    int p = partisi(a, kiri, kanan, r);
+    quickSort(a, kiri, p - 1, r, dalam + 1);
+    quickSort(a, p + 1, kanan, r, dalam + 1);
+}
+
+int main() {
+    for (int n : {1000, 5000, 10000}) {
+        long long hasil[2];
+        int dalam[2];
+        for (int r = 0; r < 2; r++) {
+            vector<int> a(n);
+            for (int i = 0; i < n; i++) a[i] = i;           // sudah terurut
+            banding = terdalam = 0;
+            quickSort(a, 0, n - 1, r);
+            hasil[r] = banding; dalam[r] = terdalam;
+        }
+        cout << "n = " << n << ": pivot terakhir " << hasil[0] << " (dalam " << dalam[0] << "), pivot acak "
+             << hasil[1] << " (dalam " << dalam[1] << "), " << hasil[0] / hasil[1] << " kali lebih sedikit" << endl;
+    }
+}`,
+      keluaran: `n = 1000: pivot terakhir 499500 (dalam 999), pivot acak 11218 (dalam 22), 44 kali lebih sedikit
+n = 5000: pivot terakhir 12497500 (dalam 4999), pivot acak 72712 (dalam 27), 171 kali lebih sedikit
+n = 10000: pivot terakhir 49995000 (dalam 9999), pivot acak 165535 (dalam 31), 302 kali lebih sedikit`,
+      catatan: `**Perbaikannya makin besar kalau datanya makin banyak,** karena yang berubah adalah kelasnya: dari n² menjadi n log n.
+
+**Kasus terburuknya tidak hilang,** hanya menjadi sangat tidak mungkin. Yang dulu dipicu oleh data yang sangat biasa, sekarang hanya terjadi kalau sangat sial berkali-kali berturut-turut.
+
+**Pivot acak juga melindungi dari orang jahat.** Kalau cara memilih pivotnya bisa ditebak, seseorang bisa mengirim data yang sengaja membuat servermu lambat.
+
+**Yang belum tertolong:** data yang semuanya sama. Untuk itu, bagi menjadi tiga: lebih kecil, sama, lebih besar.`
+    },
+    {
+      petunjuk: 'Hitung langkah keduanya, lalu buat kolom perbandingannya. Kolom itulah yang harus membesar.',
+      bahasa: 'python',
+      kode: `import random
+def bubble(a):
+    a, n, l = a[:], len(a), 0
+    for i in range(n - 1):
+        for j in range(n - 1 - i):
+            l += 1
+            if a[j] > a[j + 1]: a[j], a[j + 1] = a[j + 1], a[j]
+    return a, l
+def merge(a):
+    if len(a) < 2: return a, 0
+    t = len(a) // 2; (x, p), (y, q) = merge(a[:t]), merge(a[t:]); H, i, j, l = [], 0, 0, p + q
+    while i < len(x) and j < len(y):
+        l += 1
+        if x[i] <= y[j]: H.append(x[i]); i += 1
+        else: H.append(y[j]); j += 1
+    return H + x[i:] + y[j:], l
+r = random.Random(1); print("    n       bubble      merge   selisih")
+for n in (500, 1000, 2000, 4000):
+    a = [r.randrange(10 ** 6) for _ in range(n)]; (x, p), (y, q) = bubble(a) if n < 4000 else (sorted(a), n * (n - 1) // 2), merge(a); assert x == y == sorted(a); print(f"{n:>5} {p:>12,} {q:>10,} {p / q:>7.0f} kali")
+print("baris terakhir untuk bubble memakai rumus n(n-1)/2")`,
+      keluaran: `    n       bubble      merge   selisih
+  500      124,750      3,872      32 kali
+ 1000      499,500      8,716      57 kali
+ 2000    1,999,000     19,389     103 kali
+ 4000    7,998,000     42,738     187 kali
+baris terakhir untuk bubble memakai rumus n(n-1)/2`,
+      catatan: `**Selisihnya hampir dua kali lipat setiap datanya digandakan.** Kalau hanya konstantanya yang berbeda, kolom itu akan tetap.
+
+**Bandingkan dengan waktu di halaman ini:** 31, 62, lalu 111 kali. Polanya sama, walaupun yang diukur detik.
+
+**Untuk data yang sangat sedikit, bubble bisa menang,** karena tidak perlu membuat daftar baru. Itulah sebabnya pustaka sungguhan memakai insertion sort untuk potongan di bawah sekitar 16–64 elemen.`
+    },
+    {
+      petunjuk: `Kalau nilainya sama, versi \`<=\` mengambil yang kiri. Versi \`<\` mengambil yang kanan. Siapa yang seharusnya lebih dulu?`,
+      bahasa: 'python',
+      kode: `def merge(a, kunci, stabil=True):
+    if len(a) < 2: return a
+    t = len(a) // 2; x, y = merge(a[:t], kunci, stabil), merge(a[t:], kunci, stabil); H = []
+    while x and y:
+        kiri = kunci(x[0]) <= kunci(y[0]) if stabil else kunci(x[0]) < kunci(y[0])
+        H.append(x.pop(0) if kiri else y.pop(0))
+    return H + x + y
+data = [("Ani", 85), ("Budi", 70), ("Citra", 85), ("Dodi", 70), ("Eka", 85)]; nilai = lambda d: d[1]
+print("asli    :", data)
+for ket, s in (("pakai <=", True), ("pakai < ", False)):
+    H = merge(data, nilai, s); print(f"{ket}:", H, "| nilainya terurut:", [d[1] for d in H] == sorted(d[1] for d in data), "| urutan nama terjaga:", all(a[0] < b[0] for a, b in zip(H, H[1:]) if a[1] == b[1]))`,
+      keluaran: `asli    : [('Ani', 85), ('Budi', 70), ('Citra', 85), ('Dodi', 70), ('Eka', 85)]
+pakai <=: [('Budi', 70), ('Dodi', 70), ('Ani', 85), ('Citra', 85), ('Eka', 85)] | nilainya terurut: True | urutan nama terjaga: True
+pakai < : [('Dodi', 70), ('Budi', 70), ('Eka', 85), ('Citra', 85), ('Ani', 85)] | nilainya terurut: True | urutan nama terjaga: False`,
+      catatan: `**Keduanya terurut dengan benar menurut nilainya.** Karena itu uji yang hanya memeriksa "sudah urut?" tidak akan menemukan perbedaannya.
+
+**Satu karakter yang berubah, dan satu sifat hilang.** Dengan \`<\`, saat nilainya sama yang diambil dari kanan, padahal yang di kanan datang belakangan.
+
+**Kapan ini penting?** Saat datanya sudah terurut menurut hal lain, misalnya waktu pendaftaran. Dua orang dengan nilai sama seharusnya tetap menurut siapa yang mendaftar lebih dulu.`
+    },
+    {
+      petunjuk: `Hati-hati: banyaknya pemanggilan \`gabung\` dan banyaknya pekerjaan di dalamnya adalah dua hal yang berbeda.`,
+      bahasa: 'python',
+      kode: `import math
+def merge(a):
+    global panggil, elemen
+    if len(a) < 2: return a
+    t = len(a) // 2; x, y = merge(a[:t]), merge(a[t:]); panggil += 1; elemen += len(a); return sorted(x + y)
+print("  n   gabung dipanggil   n - 1   elemen yang digabung   n log2 n")
+for n in (8, 16, 32, 100, 1024): panggil = elemen = 0; merge(list(range(n, 0, -1))); print(f"{n:>4} {panggil:>16} {n - 1:>9} {elemen:>21} {n * math.log2(n):>12.0f}")`,
+      keluaran: `  n   gabung dipanggil   n - 1   elemen yang digabung   n log2 n
+   8                7         7                    24           24
+  16               15        15                    64           64
+  32               31        31                   160          160
+ 100               99        99                   672          664
+1024             1023      1023                 10240        10240`,
+      catatan: `**\`gabung\` dipanggil n − 1 kali, bukan n log n.** Setiap pemanggilan menyatukan dua potongan menjadi satu. Dari n potongan menjadi satu butuh n − 1 penyatuan.
+
+**Yang cocok dengan n log n adalah jumlah elemen yang diolah** di semua pemanggilan itu. Di setiap tingkat ada n elemen, dan ada log₂ n tingkat.
+
+**Jadi soalnya memang sedikit menjebak.** Kalau kamu hanya menghitung pemanggilannya, kamu akan menyimpulkan merge sort itu O(n). Selalu tanyakan: satu pemanggilan ini biayanya berapa?
+
+**Untuk n yang bukan pangkat dua,** seperti 100, angkanya mendekati tetapi tidak tepat.`
+    },
+    {
+      petunjuk: 'Urutkan dari kunci yang **paling tidak penting** dulu. Pengurutan berikutnya tidak akan merusaknya, asalkan stabil.',
+      bahasa: 'python',
+      kode: `M = [("Dodi", 3.50), ("Ani", 3.75), ("Budi", 3.50), ("Eka", 3.90), ("Citra", 3.75)]
+dua = sorted(sorted(M, key=lambda m: m[0]), key=lambda m: m[1], reverse=True)
+satu = sorted(M, key=lambda m: (-m[1], m[0]))
+print("dua kali :", dua); print("satu kunci:", satu); print("sama:", dua == satu)
+terbalik = sorted(sorted(M, key=lambda m: m[1], reverse=True), key=lambda m: m[0]); print("urutannya terbalik:", [m[0] for m in terbalik], "<- yang berlaku hanya nama")
+balik = sorted(sorted(M, key=lambda m: m[0]), key=lambda m: m[1])[::-1]; print("dengan [::-1]     :", balik, "<- namanya ikut terbalik")`,
+      keluaran: `dua kali : [('Eka', 3.9), ('Ani', 3.75), ('Citra', 3.75), ('Budi', 3.5), ('Dodi', 3.5)]
+satu kunci: [('Eka', 3.9), ('Ani', 3.75), ('Citra', 3.75), ('Budi', 3.5), ('Dodi', 3.5)]
+sama: True
+urutannya terbalik: ['Ani', 'Budi', 'Citra', 'Dodi', 'Eka'] <- yang berlaku hanya nama
+dengan [::-1]     : [('Eka', 3.9), ('Citra', 3.75), ('Ani', 3.75), ('Dodi', 3.5), ('Budi', 3.5)] <- namanya ikut terbalik`,
+      catatan: `**\`reverse=True\` tetap menjaga urutan yang seri.** Membalik daftarnya dengan \`[::-1]\` tidak: yang seri ikut terbalik, seperti di baris terakhir.
+
+**Cara satu kunci lebih cepat,** karena hanya mengurutkan sekali. Tetapi tanda minus hanya bisa dipakai untuk angka. Untuk "nama menurun, lalu tanggal menaik", cara dua kali lebih mudah.
+
+**Di Excel pun begitu:** mengurutkan menurut nama, lalu menurut IPK, menghasilkan urutan dua tingkat. Itu bekerja karena pengurutannya stabil.`
+    },
+    {
+      petunjuk: 'Cari di dokumentasi resminya kata "stable". Bedakan antara "dijamin" dan "kebetulan begitu di versi ini".',
+      jawab: `| Bahasa | Fungsi | Algoritmanya | Dijamin stabil? |
+|---|---|---|---|
+| C++ | \`std::sort\` | introsort: quick sort, pindah ke heap sort kalau terlalu dalam | **tidak** |
+| C++ | \`std::stable_sort\` | merge sort | ya |
+| Java | \`Arrays.sort(int[])\` | dual-pivot quicksort | tidak, tetapi tidak berarti untuk angka |
+| Java | \`Collections.sort\`, \`Arrays.sort(Object[])\` | Timsort | ya |
+| Python | \`sorted\`, \`list.sort\` | Timsort; sejak 3.11 cara menggabungnya memakai Powersort | ya |
+| JavaScript | \`Array.prototype.sort\` | terserah mesinnya; V8 memakai Timsort | ya, sejak ES2019 |
+| C# | \`Array.Sort\`, \`List.Sort\` | introsort | **tidak** |
+| C# | LINQ \`OrderBy\` | – | ya |
+
+**Kenapa Java memakai dua cara?** Dua angka 5 tidak bisa dibedakan, jadi stabil atau tidak, tidak ada yang tahu. Dua objek dengan nilai 5 bisa dibedakan.
+
+**Jebakan JavaScript yang lebih sering menggigit:** tanpa fungsi pembanding, isinya diurutkan sebagai **teks**. \`[10, 9, 1].sort()\` menghasilkan \`[1, 10, 9]\`.
+
+**Algoritmanya bisa berubah di versi berikutnya.** Yang boleh kamu andalkan hanya yang dijanjikan dokumentasinya.`
+    },
+    {
+      petunjuk: 'Dua orang masing-masing memegang tumpukan yang sudah terurut. Aturannya: hanya kartu teratas yang boleh dilihat.',
+      jawab: `**Bahan:** 8 kartu bernomor, 3 orang.
+
+**Menit 1.** Bagikan dua tumpukan berisi 4 kartu yang **sudah** terurut, yang terkecil di atas, tertutup. Orang ketiga menjadi penggabung.
+
+**Menit 2.** Kedua orang membuka kartu teratasnya. Penggabung mengambil yang lebih kecil dan menaruhnya di meja. Pemiliknya membuka kartu berikutnya. Ulangi sampai habis.
+
+**Menit 3. Pertanyaan pentingnya:** "Kenapa kita tidak pernah perlu mengintip kartu di bawahnya?" Diam, tunggu jawabannya. Biasanya: "Karena yang di bawah pasti lebih besar."
+
+**Menit 4.** "Dari mana datangnya dua tumpukan yang sudah terurut itu?" Bagi 4 kartu menjadi 2 dan 2, lalu 1 dan 1. "Satu kartu sudah terurut atau belum?"
+
+**Menit 5.** Lakukan dari awal dengan 8 kartu acak: 8 tumpukan berisi satu, menjadi 4, menjadi 2, menjadi 1. Hitung bersama: tiga putaran, dan di setiap putaran setiap kartu disentuh satu kali. 3 × 8 = 24.
+
+**Kalau ada yang bertanya "kalau kartunya 16?"** Jawab dengan pertanyaan: "Berapa putaran tambahannya?" Hanya satu. Di situlah log n terasa.
+
+**Kesalahan yang paling sering saat memperagakan:** membuka semua kartunya. Begitu semuanya terlihat, orang langsung mengurutkan dengan mata, dan pelajarannya hilang.`
+    }
   ]
 });
 
@@ -2549,6 +3087,243 @@ Penutup yang paling meyakinkan: jalankan perbandingan \`fib(32)\` polos versus m
     'Kembangkan coin change agar juga menampilkan **koin apa saja** yang dipakai, bukan cuma jumlahnya. Petunjuk: simpan pilihan yang diambil di setiap sel.',
     'Tentukan apakah masalah berikut cocok untuk DP, beserta alasannya: (a) mencari nilai terbesar di array, (b) menghitung jumlah jalur dari pojok kiri atas ke kanan bawah pada grid, (c) mengurutkan array.',
     'Uji pemahaman: jelaskan ulang dalam 5 menit dengan kata-katamu sendiri yang memandu mahasiswa menemukan sendiri relasi rekurens masalah tangga. Wajib memakai pertanyaan "langkah terakhirmu dari mana?", dan jangan memberi rumusnya langsung.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Hitung banyaknya pemanggilan juga, bukan hanya waktunya. Angka itu sama di komputer mana pun.',
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <vector>
+using namespace std;
+
+long long panggil = 0;
+
+long long polos(int n) {
+    panggil++;
+    return n <= 1 ? n : polos(n - 1) + polos(n - 2);
+}
+
+long long memo(int n, vector<long long>& ingat) {
+    panggil++;
+    if (n <= 1) return n;
+    if (ingat[n] >= 0) return ingat[n];
+    return ingat[n] = memo(n - 1, ingat) + memo(n - 2, ingat);
+}
+
+int main() {
+    for (int n : {10, 20, 35}) {
+        panggil = 0;
+        long long a = polos(n), kaliPolos = panggil;
+        vector<long long> ingat(n + 1, -1);
+        panggil = 0;
+        long long b = memo(n, ingat);
+        cout << "fib(" << n << ") = " << a << (a == b ? "" : " BERBEDA!") << ": polos " << kaliPolos
+             << " panggilan, memo " << panggil << ", " << kaliPolos / panggil << " kali lebih sedikit" << endl;
+    }
+}`,
+      keluaran: `fib(10) = 55: polos 177 panggilan, memo 19, 9 kali lebih sedikit
+fib(20) = 6765: polos 21891 panggilan, memo 39, 561 kali lebih sedikit
+fib(35) = 9227465: polos 29860703 panggilan, memo 69, 432763 kali lebih sedikit`,
+      catatan: `**Hampir tiga puluh juta pemanggilan menjadi enam puluh sembilan.**
+
+**Polanya:** versi polos memanggil 2 × fib(n + 1) − 1 kali, jadi biayanya tumbuh secepat Fibonacci itu sendiri. Versi memo memanggil 2n − 1 kali.
+
+**Waktu di komputermu** untuk fib(35) polos kira-kira 0,05 detik di C++ dan 1–3 detik di Python. Versi memonya terlalu cepat untuk diukur sekali jalan. Karena itu "berapa kali lipat" menurut waktu bisa berbeda jauh setiap dicoba, sedangkan menurut jumlah pemanggilan selalu sama.`
+    },
+    {
+      petunjuk: `Tambahkan pencacah yang hanya naik kalau \`n == 3\`. Tebak dulu angkanya sebelum menjalankan.`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+def fib(n):
+    kali[n] += 1
+    return n if n <= 1 else fib(n - 1) + fib(n - 2)
+kali = Counter(); fib(20); print("fib(3) dipanggil", kali[3], "kali"); print({k: kali[k] for k in (20, 19, 18, 17, 16, 10, 5, 3, 2, 1, 0)}); print("semuanya", sum(kali.values()), "panggilan untuk", len(kali), "pertanyaan yang berbeda")`,
+      keluaran: `fib(3) dipanggil 2584 kali
+{20: 1, 19: 1, 18: 2, 17: 3, 16: 5, 10: 89, 5: 987, 3: 2584, 2: 4181, 1: 6765, 0: 4181}
+semuanya 21891 panggilan untuk 21 pertanyaan yang berbeda`,
+      catatan: `**Hitungannya sendiri Fibonacci.** fib(20) dihitung 1 kali, fib(19) 1 kali, fib(18) 2 kali, fib(17) 3 kali, fib(16) 5 kali, dan seterusnya.
+
+**Baris terakhir adalah alasan DP ada:** lebih dari dua puluh ribu pemanggilan, padahal pertanyaan yang berbeda hanya 21. Simpan 21 jawaban, dan sisanya tidak perlu dikerjakan.
+
+**Cara cepat menilai masalah lain:** hitung berapa **pertanyaan yang berbeda**, lalu berapa kali semuanya ditanyakan. Kalau yang kedua jauh lebih besar, DP akan menolong.`
+    },
+    {
+      petunjuk: 'Mulai dari dua angka pertama dan naik. Lalu coba n yang besar pada keduanya.',
+      bahasa: 'python',
+      kode: `import sys
+def memo(n, ingat):
+    if n <= 1: return n
+    if n not in ingat: ingat[n] = memo(n - 1, ingat) + memo(n - 2, ingat)
+    return ingat[n]
+def tabulasi(n):
+    t = [0, 1] + [0] * (n - 1)
+    for i in range(2, n + 1): t[i] = t[i - 1] + t[i - 2]
+    return t[n]
+sys.setrecursionlimit(1000); print("n = 90    :", memo(90, {}), tabulasi(90))
+for n in (900, 5000, 100000):
+    try: m = f"berhasil, {memo(n, {}).bit_length()} bit"
+    except RecursionError: m = "RecursionError"
+    print(f"n = {n:<6}: memo {m:<20} tabulasi berhasil, {tabulasi(n).bit_length()} bit")`,
+      keluaran: `n = 90    : 2880067194370816120 2880067194370816120
+n = 900   : memo berhasil, 624 bit    tabulasi berhasil, 624 bit
+n = 5000  : memo RecursionError       tabulasi berhasil, 3471 bit
+n = 100000: memo RecursionError       tabulasi berhasil, 69424 bit`,
+      catatan: `**Tabulasi yang bertahan.** Memo harus turun sampai dasar dulu sebelum bisa menjawab apa pun, jadi tumpukannya sedalam n.
+
+**Menaikkan batas rekursi bukan jalan keluar.** Batas itu ada untuk melindungi dari tumpukan yang sungguh-sungguh habis.
+
+**Kapan memo tetap lebih baik?** Kalau hanya sebagian kecil jawaban yang dibutuhkan. Tabulasi mengisi semuanya, sedangkan memo hanya mengisi yang ditanya. Dan memo jauh lebih mudah ditulis kalau urutan pengisiannya tidak jelas.`
+    },
+    {
+      petunjuk: 'Lihat rumusnya: untuk menghitung t[i], berapa angka sebelumnya yang benar-benar dibaca?',
+      bahasa: 'python',
+      kode: `def hemat(n):
+    a, b = 0, 1                                 # t[i], t[i+1]
+    for _ in range(n): a, b = b, a + b
+    return a
+def koin_hemat(koin, target):                   # percobaan yang salah: hanya menyimpan dua nilai terakhir
+    a, b = 0, 1
+    for t in range(2, target + 1): a, b = b, 1 + min(a, b)
+    return b
+def koin(K, target):
+    t = [0] + [10 ** 9] * target
+    for i in range(1, target + 1): t[i] = 1 + min((t[i - k] for k in K if k <= i), default=10 ** 9)
+    return t[target]
+print([hemat(n) for n in range(11)]); print("fib(90) =", hemat(90))
+print("koin 1, 5, 12 untuk 15: benar", koin([1, 5, 12], 15), "| dengan dua nilai terakhir saja", koin_hemat([1, 5, 12], 15))`,
+      keluaran: `[0, 1, 1, 2, 3, 5, 8, 13, 21, 34, 55]
+fib(90) = 2880067194370816120
+koin 1, 5, 12 untuk 15: benar 3 | dengan dua nilai terakhir saja 8`,
+      catatan: `**Boleh, karena t[i] hanya membaca dua angka sebelumnya.** Yang lebih lama tidak akan pernah ditanya lagi.
+
+**Tidak boleh dilakukan kalau:**
+
+- **Rumusnya membaca jauh ke belakang.** Pada masalah koin, t[15] membaca t[3], t[10], dan t[14]. Yang harus disimpan sedikitnya sebanyak koin terbesar
+- **Kamu perlu tahu jalannya,** bukan hanya jawabannya. Untuk menampilkan koin apa saja yang dipakai, seluruh catatannya harus ada
+- **Akan ada banyak pertanyaan.** Kalau besok ditanya fib(37) lagi, tabelnya sudah punya
+
+**Untuk tabel dua dimensi,** sering cukup menyimpan satu atau dua **baris**. Triknya sama.`
+    },
+    {
+      petunjuk: 'Tanyakan: langkah terakhirku dari mana? Sekarang ada tiga kemungkinan.',
+      jawab: `**Rumusnya:** f(n) = f(n − 1) + f(n − 2) + **f(n − 3)**
+
+**Kasus awalnya juga berubah:** f(0) = 1 (satu cara: tidak melangkah), f(1) = 1, f(2) = 2.`,
+      bahasa: 'python',
+      kode: `def cara(n, boleh):
+    t = [1] + [0] * n
+    for i in range(1, n + 1): t[i] = sum(t[i - k] for k in boleh if k <= i)
+    return t[n]
+def semua(n, boleh): return [[k] + s for k in boleh if k <= n for s in semua(n - k, boleh)] if n else [[]]
+print("n             ", *range(1, 9)); print("1 atau 2      ", *(cara(n, (1, 2)) for n in range(1, 9))); print("1, 2, atau 3  ", *(cara(n, (1, 2, 3)) for n in range(1, 9))); print("hanya 2 atau 3", *(cara(n, (2, 3)) for n in range(1, 9)))
+print("4 tangga, satu per satu:", semua(4, (1, 2, 3))); print("cocok sampai 10:", all(len(semua(n, (1, 2, 3))) == cara(n, (1, 2, 3)) for n in range(11)))`,
+      keluaran: `n              1 2 3 4 5 6 7 8
+1 atau 2       1 2 3 5 8 13 21 34
+1, 2, atau 3   1 2 4 7 13 24 44 81
+hanya 2 atau 3 0 1 1 1 2 2 3 4
+4 tangga, satu per satu: [[1, 1, 1, 1], [1, 1, 2], [1, 2, 1], [1, 3], [2, 1, 1], [2, 2], [3, 1]]
+cocok sampai 10: True`,
+      catatan: `**f(0) = 1 sering terasa aneh.** Tetapi tanpa itu, langkah tunggal yang langsung sampai tidak terhitung.
+
+**Tulis versi yang mendaftar semuanya dulu.** Ia lambat, tetapi pasti benar, dan bisa dipakai memeriksa versi cepatmu.
+
+**Bentuk umumnya langsung terlihat:** jumlahkan f(n − k) untuk setiap langkah k yang diizinkan.`
+    },
+    {
+      petunjuk: 'Semua pecahannya kelipatan 1.000. Bagi semuanya dengan 1.000 dulu, supaya tabelnya hanya 38 kotak.',
+      bahasa: 'python',
+      kode: `def koin(K, target):
+    skala = min(K); assert target % skala == 0 and all(k % skala == 0 for k in K); K = [k // skala for k in K]; T = target // skala; t = [0] + [None] * T
+    for i in range(1, T + 1):
+        p = [t[i - k] for k in K if k <= i and t[i - k] is not None]; t[i] = min(p) + 1 if p else None
+    return t[T]
+def rakus(K, target):
+    n = 0
+    for k in sorted(K, reverse=True): n += target // k; target %= k
+    return n if target == 0 else None
+K = [1000, 2000, 5000, 10000]; print("37.000:", koin(K, 37000), "keping"); print("4.000 :", koin(K, 4000), "| 9.000 :", koin(K, 9000))
+print("rakus selalu sama untuk rupiah sampai 100.000:", all(koin(K, t) == rakus(K, t) for t in range(1000, 100001, 1000)))
+print("pecahan 1, 3, 4 untuk 6: DP", koin([1, 3, 4], 6), "| rakus", rakus([1, 3, 4], 6)); print("pecahan 3, 6 untuk 9:", koin([3, 6], 9))`,
+      keluaran: `37.000: 5 keping
+4.000 : 2 | 9.000 : 3
+rakus selalu sama untuk rupiah sampai 100.000: True
+pecahan 1, 3, 4 untuk 6: DP 2 | rakus 3
+pecahan 3, 6 untuk 9: 2`,
+      catatan: `**Lima:** 10.000 + 10.000 + 10.000 + 5.000 + 2.000.
+
+**Untuk rupiah, mengambil yang terbesar dulu selalu benar.** Itu sebabnya kasir tidak perlu DP.
+
+**Untuk pecahan 1, 3, 4, cara rakus kalah:** 4 + 1 + 1, padahal 3 + 3 cukup. Karena itu jangan memakai cara rakus sebelum membuktikannya.
+
+**Tanpa dibagi 1.000,** tabelnya 37.001 kotak, dan hampir semuanya tidak pernah bisa dicapai.`
+    },
+    {
+      petunjuk: 'Di setiap kotak, simpan juga koin yang dipilih. Setelah selesai, berjalanlah mundur dari target.',
+      bahasa: 'python',
+      kode: `from collections import Counter
+def koin(K, target):
+    t = [0] + [10 ** 9] * target; pilih = [0] * (target + 1)
+    for i in range(1, target + 1):
+        for k in K:
+            if k <= i and t[i - k] + 1 < t[i]: t[i], pilih[i] = t[i - k] + 1, k
+    if t[target] >= 10 ** 9: return None
+    jalan, sisa = [], target
+    while sisa: jalan.append(pilih[sisa]); sisa -= pilih[sisa]
+    return jalan
+for K, T in (([1, 2, 5, 10], 37), ([1, 3, 4], 6), ([5, 10], 3)):
+    J = koin(K, T); print(K, T, "->", J, dict(Counter(J)) if J else "tidak bisa", "| jumlahnya cocok" if J and sum(J) == T else "")`,
+      keluaran: `[1, 2, 5, 10] 37 -> [2, 5, 10, 10, 10] {2: 1, 5: 1, 10: 3} | jumlahnya cocok
+[1, 3, 4] 6 -> [3, 3] {3: 2} | jumlahnya cocok
+[5, 10] 3 -> None tidak bisa`,
+      catatan: `**Dua daftar, dua tugas:** \`t\` menjawab "berapa", \`pilih\` menjawab "dengan apa".
+
+**Tidak perlu menyimpan seluruh jalannya di setiap kotak.** Cukup langkah terakhirnya, karena sisanya bisa ditelusuri. Cara yang sama dipakai Dijkstra (\`asal\`) dan penyejajaran DNA.
+
+**Kalau ada beberapa jawaban yang sama baiknya,** yang muncul tergantung urutan koinnya dan apakah kamu memakai \`<\` atau \`<=\`.`
+    },
+    {
+      petunjuk: 'Tanyakan dua hal: apakah pertanyaan kecil yang sama muncul berulang, dan apakah jawaban besar bisa disusun dari jawaban kecil?',
+      jawab: `| Masalah | Berulang? | Bisa disusun? | Cocok? |
+|---|---|---|---|
+| (a) terbesar di array | tidak | ya | **tidak perlu**, satu kali jalan sudah cukup |
+| (b) jumlah jalur di grid | **ya** | ya | **ya** |
+| (c) mengurutkan array | tidak | ya | **tidak**, itu bagi dan taklukkan |`,
+      bahasa: 'python',
+      kode: `from collections import Counter
+from math import comb
+def polos(b, k): kali[b, k] += 1; return 1 if b == 0 or k == 0 else polos(b - 1, k) + polos(b, k - 1)
+def dp(b, k):
+    baris = [1] * (k + 1)
+    for _ in range(b):
+        for j in range(1, k + 1): baris[j] += baris[j - 1]
+    return baris[k]
+kali = Counter(); print("grid 9 x 9:", polos(8, 8), "jalur,", f"{sum(kali.values()):,} pemanggilan untuk {len(kali)} kotak, kotak (1,1) ditanya {kali[1, 1]:,} kali"); print("dengan DP:", dp(8, 8), "| rumus kombinasi:", comb(16, 8), "| grid 101 x 101:", dp(100, 100).bit_length(), "bit")`,
+      keluaran: `grid 9 x 9: 12870 jalur, 25,739 pemanggilan untuk 80 kotak, kotak (1,1) ditanya 3,432 kali
+dengan DP: 12870 | rumus kombinasi: 12870 | grid 101 x 101: 196 bit`,
+      catatan: `**(b) cocok** karena untuk sampai ke sebuah kotak, kamu datang dari atas atau dari kiri: jalur(b, k) = jalur(b − 1, k) + jalur(b, k − 1). Dan kotak yang sama dilewati oleh sangat banyak jalur.
+
+**(c) tidak,** karena setiap potongan di merge sort berisi elemen yang berbeda. Tidak ada jawaban yang bisa dipakai lagi.
+
+**(a) bisa saja ditulis seperti DP,** yaitu terbesar(n) = maks(terbesar(n − 1), a[n]). Tetapi itu hanya perulangan biasa dengan nama yang lebih mentereng.`
+    },
+    {
+      petunjuk: 'Jangan mulai dari Fibonacci. Mulai dari tangga sungguhan, dan biarkan mereka mendaftar caranya dengan tangan.',
+      jawab: `**Menit 1.** "Sekali melangkah boleh satu atau dua anak tangga. Untuk 1 anak tangga, ada berapa cara? Untuk 2? Untuk 3?" Suruh mereka menuliskannya. Jawabannya 1, 2, 3.
+
+**Menit 2.** "Untuk 4, tebak dulu." Hampir semua menjawab 4. Suruh mendaftar: 1111, 112, 121, 211, 22. Lima. Sekarang mereka penasaran.
+
+**Menit 3. Pertanyaan kuncinya:** "Bayangkan kamu sudah berdiri di anak tangga ke-4. **Langkah terakhirmu dari mana?**" Diam. Tunggu. Jawabannya: "Dari tangga ke-3, atau ke-2."
+
+**Menit 4.** "Berapa cara sampai di tangga ke-3? Berapa di tangga ke-2?" Tiga dan dua. "Jadi untuk tangga ke-4?" Biarkan mereka yang menjumlahkan.
+
+"Bagaimana dengan tangga ke-5, tanpa mendaftar?" Kalau mereka menjawab delapan, mereka sudah menemukan rumusnya sendiri.
+
+**Menit 5.** "Kalau aku tanya tangga ke-30, apa yang kamu catat di kertas supaya tidak menghitung ulang?" Itulah tabulasi.
+
+**Kalau mereka macet di menit 3,** jangan memberi rumus. Tanyakan: "Bisakah kamu melompat ke tangga 4 dari tangga 1?" Tidak. "Jadi dari mana saja yang bisa?"
+
+**Tanda kamu berhasil:** mereka bertanya "kalau boleh melangkah tiga, berarti ditambah satu lagi?" sebelum kamu sempat menyinggungnya.`
+    }
   ]
 });
 
@@ -3351,5 +4126,300 @@ Peragaan yang efektif di kelas: gambar graph berbobot pada contoh kode di papan 
     'Terapkan Dijkstra pada kasus nyata: buat graph berisi 5 kota dengan jarak antar kota, lalu cari rute terpendek dari kota A ke kota E.',
     'Bandingkan kapan sebaiknya memakai BFS, Dijkstra, dan Bellman-Ford. Buat tabel berisi syarat pemakaian dan kompleksitas masing-masing.',
     'Uji pemahaman: rancang peragaan 5 menit dengan graph berbobot di kertas. Coba dulu sendiri mencari jalur terpendek secara manual lebih dulu, lalu tunjukkan bahwa jalur dengan langkah lebih banyak ternyata lebih murah.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Pakai \`priority_queue\` yang dibalik dengan \`greater\`, dan cocokkan hasilnya: 0, 3, 11, 2, 5, 11.`,
+      bahasa: 'cpp',
+      kode: `#include <iostream>
+#include <queue>
+#include <vector>
+using namespace std;
+
+const int TAKHINGGA = 1e9;
+using Sisi = pair<int, int>;                               // (tetangga, bobot)
+
+vector<int> dijkstra(const vector<vector<Sisi>>& adj, int mulai) {
+    vector<int> jarak(adj.size(), TAKHINGGA);
+    priority_queue<Sisi, vector<Sisi>, greater<Sisi>> pq;  // (jarak, simpul), yang terkecil di atas
+    jarak[mulai] = 0;
+    pq.push({0, mulai});
+    while (!pq.empty()) {
+        auto [d, v] = pq.top();
+        pq.pop();
+        if (d > jarak[v]) continue;                        // catatan usang
+        for (auto [t, b] : adj[v])
+            if (d + b < jarak[t]) pq.push({jarak[t] = d + b, t});
+    }
+    return jarak;
+}
+
+int main() {
+    vector<vector<Sisi>> adj(7);                           // simpul 6 sengaja tidak terhubung
+    int sisi[][3] = {{0,1,4}, {0,3,2}, {1,2,8}, {1,3,1}, {1,4,5}, {2,5,2}, {3,4,3}, {4,5,6}};
+    for (auto& s : sisi) {
+        adj[s[0]].push_back({s[1], s[2]});
+        adj[s[1]].push_back({s[0], s[2]});
+    }
+    auto jarak = dijkstra(adj, 0);
+    for (size_t i = 0; i < jarak.size(); i++) {
+        cout << "ke " << i << ": ";
+        if (jarak[i] == TAKHINGGA) cout << "tidak terhubung" << endl;
+        else cout << jarak[i] << endl;
+    }
+}`,
+      keluaran: `ke 0: 0
+ke 1: 3
+ke 2: 11
+ke 3: 2
+ke 4: 5
+ke 5: 11
+ke 6: tidak terhubung`,
+      catatan: `**Dua kesalahan yang paling sering:**
+
+- **Lupa \`greater\`.** \`priority_queue\` di C++ mengeluarkan yang **terbesar** dulu. Programnya tetap selesai dan sering tetap benar, tetapi jauh lebih lambat
+- **Urutan pasangannya terbalik.** Yang dibandingkan lebih dulu adalah elemen pertama, jadi jaraknya harus di depan
+
+**Kenapa \`1e9\`, bukan \`INT_MAX\`?** \`INT_MAX + bobot\` meluap menjadi negatif, dan tiba-tiba jalur yang tidak ada menjadi yang terpendek.`
+    },
+    {
+      petunjuk: 'Setiap kali jaraknya diperbaiki, catat dari mana. Setelah selesai, berjalan mundur dari tujuan sampai awal.',
+      bahasa: 'python',
+      kode: `import heapq
+SISI = [(0, 1, 4), (0, 3, 2), (1, 2, 8), (1, 3, 1), (1, 4, 5), (2, 5, 2), (3, 4, 3), (4, 5, 6)]
+G = {v: [] for v in range(6)}
+for a, b, w in SISI: G[a].append((b, w)); G[b].append((a, w))
+def dijkstra(G, mulai):
+    jarak, asal, pq = {mulai: 0}, {mulai: None}, [(0, mulai)]
+    while pq:
+        d, v = heapq.heappop(pq)
+        if d > jarak[v]: continue
+        for t, w in G[v]:
+            if d + w < jarak.get(t, float("inf")): jarak[t] = d + w; asal[t] = v; heapq.heappush(pq, (d + w, t))
+    return jarak, asal
+def jalur(asal, v): J = []; [J.append(v) or (v := asal[v]) for _ in asal if v is not None]; return J[::-1]
+jarak, asal = dijkstra(G, 0)
+for v in G: J = jalur(asal, v); w = [next(b for t, b in G[x] if t == y) for x, y in zip(J, J[1:])]; print(f"ke {v}: {jarak[v]:>2} = {' + '.join(map(str, w)) or '0':<9} lewat {' -> '.join(map(str, J))}")
+print("asal:", asal)`,
+      keluaran: `ke 0:  0 = 0         lewat 0
+ke 1:  3 = 2 + 1     lewat 0 -> 3 -> 1
+ke 2: 11 = 2 + 1 + 8 lewat 0 -> 3 -> 1 -> 2
+ke 3:  2 = 2         lewat 0 -> 3
+ke 4:  5 = 2 + 3     lewat 0 -> 3 -> 4
+ke 5: 11 = 2 + 3 + 6 lewat 0 -> 3 -> 4 -> 5
+asal: {0: None, 1: 3, 3: 0, 4: 3, 2: 1, 5: 4}`,
+      catatan: `**\`asal\` membentuk sebuah pohon.** Setiap simpul hanya punya satu asal, dan semuanya berujung di 0. Satu daftar itu cukup untuk semua jalur.
+
+**Jumlahkan bobot di sepanjang jalurnya,** seperti di kolom tengah. Kalau tidak sama dengan jaraknya, \`asal\` dicatat di tempat yang salah.
+
+**Kesalahan yang sering:** mencatat \`asal\` di luar \`if\`. Akibatnya asalnya berisi tetangga yang terakhir dilihat, bukan yang terbaik.`
+    },
+    {
+      petunjuk: 'BFS menghitung langkah. Untuk membandingkannya dengan adil, hitung berapa **biaya** jalur yang dipilih BFS.',
+      bahasa: 'python',
+      kode: `import heapq
+from collections import deque
+SISI = [(0, 1, 4), (0, 3, 2), (1, 2, 8), (1, 3, 1), (1, 4, 5), (2, 5, 2), (3, 4, 3), (4, 5, 6)]
+G = {v: [] for v in range(6)}
+for a, b, w in SISI: G[a].append((b, w)); G[b].append((a, w))
+def bfs(G, s):
+    langkah, biaya, jalan, q = {s: 0}, {s: 0}, {s: "0"}, deque([s])
+    while q:
+        v = q.popleft()
+        for t, w in G[v]:
+            if t not in langkah: langkah[t] = langkah[v] + 1; biaya[t] = biaya[v] + w; jalan[t] = f"{jalan[v]}-{t}"; q.append(t)
+    return langkah, biaya, jalan
+def dijkstra(G, s):
+    jarak, jalan, pq = {s: 0}, {s: "0"}, [(0, s)]
+    while pq:
+        d, v = heapq.heappop(pq)
+        if d > jarak[v]: continue
+        for t, w in G[v]:
+            if d + w < jarak.get(t, 1e9): jarak[t] = d + w; jalan[t] = f"{jalan[v]}-{t}"; heapq.heappush(pq, (d + w, t))
+    return jarak, jalan
+l, b, jb = bfs(G, 0); d, jd = dijkstra(G, 0); print("simpul   BFS: langkah, biaya, jalur     Dijkstra: biaya, jalur")
+for v in G: print(f"{v:>6} {l[v]:>12} {b[v]:>7}   {jb[v]:<12} {d[v]:>13}   {jd[v]:<10}", "<- berbeda" if b[v] != d[v] else "")`,
+      keluaran: `simpul   BFS: langkah, biaya, jalur     Dijkstra: biaya, jalur
+     0            0       0   0                        0   0          
+     1            1       4   0-1                      3   0-3-1      <- berbeda
+     2            2      12   0-1-2                   11   0-3-1-2    <- berbeda
+     3            1       2   0-3                      2   0-3        
+     4            2       9   0-1-4                    5   0-3-4      <- berbeda
+     5            3      14   0-1-2-5                 11   0-3-4-5    <- berbeda`,
+      catatan: `**BFS memilih jalur dengan langkah paling sedikit,** tidak peduli harganya. Di beberapa simpul jawabannya kebetulan sama, dan itulah yang berbahaya: uji dengan graf kecil bisa membuatmu yakin BFS sudah cukup.
+
+**Jalur BFS juga bergantung pada urutan tetangganya.** Kalau dua jalur sama-sama dua langkah, yang dipilih adalah yang ditulis lebih dulu.
+
+**BFS benar kalau semua bobotnya sama.** Dan ia lebih cepat, jadi tidak ada alasan memakai Dijkstra di sana.`
+    },
+    {
+      petunjuk: 'Tanpa baris itu jawabannya tetap benar. Yang berubah hanya pekerjaannya, jadi hitunglah berapa sisi yang diperiksa.',
+      bahasa: 'python',
+      kode: `import heapq, random
+def dijkstra(G, s, lewati):
+    jarak, pq, ambil, periksa = {s: 0}, [(0, s)], 0, 0
+    while pq:
+        d, v = heapq.heappop(pq); ambil += 1
+        if lewati and d > jarak[v]: continue
+        for t, w in G[v]:
+            periksa += 1
+            if d + w < jarak.get(t, 1e18): jarak[t] = d + w; heapq.heappush(pq, (d + w, t))
+    return jarak, ambil, periksa
+def acak(n, m, biji):
+    r = random.Random(biji); G = {v: [] for v in range(n)}
+    for _ in range(m): a, b, w = r.randrange(n), r.randrange(n), r.randint(1, 1000); G[a].append((b, w)); G[b].append((a, w))
+    return G
+print("simpul   sisi     diambil   sisi diperiksa (dengan baris itu)   (tanpa)   lebih banyak")
+for n, m in ((500, 1500), (500, 15000), (500, 60000)):
+    G = acak(n, m, 2); (a, p, x), (b, q, y) = dijkstra(G, 0, True), dijkstra(G, 0, False); assert a == b; print(f"{n:>6} {m:>6} {p:>11} {x:>36,} {y:>9,} {y / x:>10.1f} kali")`,
+      keluaran: `simpul   sisi     diambil   sisi diperiksa (dengan baris itu)   (tanpa)   lebih banyak
+   500   1500         788                                3,000     4,881        1.6 kali
+   500  15000        1845                               30,000   110,805        3.7 kali
+   500  60000        2524                              120,000   606,543        5.1 kali`,
+      catatan: `**Setiap sisi seharusnya diperiksa dua kali saja** (sekali dari tiap ujungnya). Tanpa baris itu, simpul yang tercatat lima kali di antrean menelusuri semua tetangganya lima kali.
+
+**Semakin rapat grafnya, semakin besar pemborosannya,** karena setiap simpul lebih sering diperbaiki sebelum diambil.
+
+**Kenapa ada catatan usang?** \`priority_queue\` tidak bisa mengubah isi yang sudah masuk. Jadi kita memasukkan catatan baru dan membiarkan yang lama, lalu mengabaikannya saat muncul.`
+    },
+    {
+      petunjuk: 'Pakai graf **berarah**. Kalau dua arah, satu sisi negatif bisa dilewati bolak-balik dan jaraknya turun tanpa batas.',
+      bahasa: 'python',
+      kode: `import heapq
+G = {0: [(1, 2), (2, 5)], 1: [(3, 1)], 2: [(1, -4)], 3: []}
+def dijkstra(G, s, kunci):
+    jarak, selesai, pq = {v: 10 ** 9 for v in G}, set(), [(0, s)]; jarak[s] = 0
+    while pq:
+        d, v = heapq.heappop(pq)
+        if (kunci and v in selesai) or d > jarak[v]: continue
+        selesai.add(v)
+        for t, w in G[v]:
+            if not (kunci and t in selesai) and d + w < jarak[t]: jarak[t] = d + w; heapq.heappush(pq, (d + w, t))
+    return jarak
+def bellman(G, s):
+    jarak = {v: 10 ** 9 for v in G}; jarak[s] = 0
+    for i in range(len(G)):
+        berubah = False
+        for v in G:
+            for t, w in G[v]:
+                if jarak[v] < 10 ** 9 and jarak[v] + w < jarak[t]: jarak[t] = jarak[v] + w; berubah = True
+        if not berubah: return jarak
+    return "ada putaran negatif"
+print("Dijkstra, yang diambil dianggap final:", dijkstra(G, 0, True)); print("Dijkstra seperti di halaman ini     :", dijkstra(G, 0, False)); print("Bellman-Ford                        :", bellman(G, 0)); G[3].append((2, 1)); print("ditambah sisi 3 -> 2 (bobot 1)       :", bellman(G, 0))`,
+      keluaran: `Dijkstra, yang diambil dianggap final: {0: 0, 1: 2, 2: 5, 3: 3}
+Dijkstra seperti di halaman ini     : {0: 0, 1: 1, 2: 5, 3: 2}
+Bellman-Ford                        : {0: 0, 1: 1, 2: 5, 3: 2}
+ditambah sisi 3 -> 2 (bobot 1)       : ada putaran negatif`,
+      catatan: `**Dengan tangan:** ke 1 langsung = 2. Lewat 2 = 5 − 4 = **1**. Jadi ke 3 = 1 + 1 = **2**, bukan 3.
+
+**Yang salah adalah janjinya.** Dijkstra mengambil simpul 1 dengan jarak 2 dan menganggapnya final, karena "tidak mungkin ada yang lebih pendek lewat simpul yang lebih jauh". Sisi negatif mematahkan janji itu.
+
+**Hal yang jujur harus disebut:** program di halaman ini ternyata tetap menjawab benar di contoh ini. Ia tidak menandai "selesai", sehingga simpul 1 dimasukkan lagi saat ditemukan jalan yang lebih murah. Tetapi jaminan kecepatannya hilang, dan kalau ada putaran negatif ia **tidak pernah berhenti**.
+
+**Jadi untuk bobot negatif, pakai Bellman-Ford.** Ia juga bisa memberi tahu kalau ada putaran negatif, seperti di baris terakhir.`
+    },
+    {
+      petunjuk: 'Berhentilah saat tujuannya **diambil** dari antrean, bukan saat pertama kali terlihat.',
+      bahasa: 'python',
+      kode: `import heapq, random
+def dijkstra(G, s, tujuan=None, terlalu_awal=False):
+    jarak, pq, ambil = {s: 0}, [(0, s)], 0
+    while pq:
+        d, v = heapq.heappop(pq)
+        if d > jarak[v]: continue
+        ambil += 1
+        if v == tujuan: return d, ambil
+        for t, w in G[v]:
+            if d + w < jarak.get(t, 1e18):
+                jarak[t] = d + w; heapq.heappush(pq, (d + w, t))
+                if terlalu_awal and t == tujuan: return d + w, ambil
+    return jarak.get(tujuan), ambil
+r = random.Random(4); n = 40; G = {(x, y): [] for x in range(n) for y in range(n)}
+for (x, y) in G:
+    for b in ((x + 1, y), (x, y + 1)):
+        if b in G: w = r.randint(1, 9); G[x, y].append((b, w)); G[b].append(((x, y), w))
+print("peta 40 x 40, 1.600 persimpangan, mulai dari tengah"); s = (20, 20)
+for t in ((23, 21), (30, 30), (39, 39)): a, b, c = dijkstra(G, s, t), dijkstra(G, s), dijkstra(G, s, t, True); print(f"ke {t}: jarak {a[0]:>3}, {a[1]:>5} simpul diselesaikan (tanpa berhenti {b[1]}) | berhenti saat terlihat: {c[0]}{' SALAH' if c[0] != a[0] else ''}")`,
+      keluaran: `peta 40 x 40, 1.600 persimpangan, mulai dari tengah
+ke (23, 21): jarak  19,    51 simpul diselesaikan (tanpa berhenti 1600) | berhenti saat terlihat: 22 SALAH
+ke (30, 30): jarak  63,   678 simpul diselesaikan (tanpa berhenti 1600) | berhenti saat terlihat: 63
+ke (39, 39): jarak 118,  1599 simpul diselesaikan (tanpa berhenti 1600) | berhenti saat terlihat: 124 SALAH`,
+      catatan: `**Kenapa sah?** Saat sebuah simpul diambil, semua yang masih di antrean jaraknya sama atau lebih besar. Tidak ada jalan lain yang bisa lebih pendek.
+
+**Kenapa tidak boleh saat pertama terlihat?** Yang pertama melihatnya belum tentu yang termurah. Tetangga lain yang belum diambil mungkin punya jalan yang lebih baik.
+
+**Untuk tujuan yang dekat, penghematannya besar.** Untuk tujuan di pojok, hampir tidak ada, karena Dijkstra menyebar ke semua arah.
+
+**Supaya tidak menyebar ke arah yang salah,** ada A*: ia menambahkan taksiran jarak yang tersisa. Itulah yang dipakai di game dan sebagian besar peta.`
+    },
+    {
+      petunjuk: 'Tulis kotanya sebagai nama, bukan nomor. Pastikan jalur yang paling sedikit kotanya **bukan** yang terpendek, supaya contohnya berguna.',
+      bahasa: 'python',
+      kode: `import heapq
+JALAN = [("A", "B", 45), ("A", "C", 30), ("B", "E", 90), ("C", "D", 35), ("B", "D", 25), ("D", "E", 40), ("C", "B", 12)]      # kilometer, rekaan
+def graf(J, tutup=()): G = {}; [(G.setdefault(a, []).append((b, w)), G.setdefault(b, []).append((a, w))) for a, b, w in J if {a, b} not in tutup]; return G
+def rute(G, s, t):
+    pq = [(0, s, [s])]; selesai = set()
+    while pq:
+        d, v, jalan = heapq.heappop(pq)
+        if v == t: return d, " -> ".join(jalan)
+        if v in selesai: continue
+        selesai.add(v); [heapq.heappush(pq, (d + w, x, jalan + [x])) for x, w in G[v] if x not in selesai]
+    return None, "tidak ada jalan"
+G = graf(JALAN); print("terpendek     :", *rute(G, "A", "E"), sep="  "); print("lewat B saja  :  135  A -> B -> E, hanya dua langkah tetapi lebih jauh")
+print("C - D ditutup :", *rute(graf(JALAN, [{"C", "D"}]), "A", "E"), sep="  "); print("menuju D ditutup semua:", *rute(graf(JALAN, [{"C", "D"}, {"B", "D"}]), "A", "E"), sep="  ")
+waktu = [(a, b, round(w / (25 if {a, b} == {"C", "D"} else 50) * 60)) for a, b, w in JALAN]; print("tercepat (menit), C - D jalan rusak:", *rute(graf(waktu), "A", "E"), sep="  ")`,
+      keluaran: `terpendek     :  105  A -> C -> D -> E
+lewat B saja  :  135  A -> B -> E, hanya dua langkah tetapi lebih jauh
+C - D ditutup :  107  A -> C -> B -> D -> E
+menuju D ditutup semua:  132  A -> C -> B -> E
+tercepat (menit), C - D jalan rusak:  128  A -> C -> B -> D -> E`,
+      catatan: `**Coba menutup satu jalan.** Program yang hanya bisa menjawab satu keadaan belum benar-benar berguna. Yang menarik adalah apa yang terjadi saat keadaannya berubah.
+
+**Terpendek tidak selalu tercepat.** Yang diganti hanya bobotnya, dari kilometer menjadi menit. Algoritmanya tidak disentuh.
+
+**Untuk data sungguhan,** cari jaraknya lewat aplikasi peta, dan catat tanggalnya. Jangan memakai jarak garis lurus, karena jalan jarang lurus.`
+    },
+    {
+      petunjuk: 'Mulai dari pertanyaan tentang bobotnya: apakah semuanya sama? Adakah yang negatif?',
+      jawab: `| | BFS | Dijkstra | Bellman-Ford |
+|---|---|---|---|
+| **Syarat bobot** | semua sama | tidak ada yang negatif | boleh negatif |
+| **Waktu** | O(V + E) | O((V + E) log V) | O(V × E) |
+| **Memori** | O(V) | O(V + E) dengan catatan usang | O(V) |
+| **Struktur data** | antrean biasa | priority queue | tidak ada |
+| **Mendeteksi putaran negatif** | – | tidak | ya |
+| **Contoh** | langkah terpendek di labirin, derajat pertemanan | peta jalan, biaya jaringan | selisih kurs, jaringan yang tidak punya pusat |
+
+**Untuk 10.000 simpul dan 50.000 sisi:** BFS sekitar 60 ribu langkah, Dijkstra sekitar 800 ribu, Bellman-Ford sampai 500 juta. Karena itu jangan memakai Bellman-Ford kalau tidak perlu.
+
+**Cara memilihnya:**
+
+1. Semua bobot sama? **BFS**
+2. Ada yang negatif? **Bellman-Ford**
+3. Selain itu? **Dijkstra**. Kalau tujuannya satu dan letaknya diketahui, **A***
+
+**Bobot hanya 0 dan 1?** Ada jalan tengah: BFS dengan antrean dua ujung. Bobot 0 masuk dari depan, bobot 1 dari belakang.
+
+**Butuh jarak antara semua pasangan simpul?** Floyd-Warshall, O(V³), hanya untuk graf kecil.`
+    },
+    {
+      petunjuk: 'Pilih graf yang jawabannya mengejutkan: jalur langsungnya mahal, jalur memutarnya murah. Biarkan mereka salah dulu.',
+      jawab: `**Bahan:** satu kertas dengan graf dari halaman ini, enam koin, satu pensil.
+
+**Menit 1.** "Kamu di 0, mau ke 4. Cari jalan termurah, satu menit." Jangan memberi petunjuk. Banyak yang menjawab 0 → 1 → 4 = 9, karena itu yang pertama terlihat.
+
+**Menit 2.** Tunjukkan 0 → 3 → 4 = 5. "Bagaimana kamu yakin tidak ada yang lebih murah lagi?" Biasanya hening. Itulah pertanyaan yang dijawab Dijkstra.
+
+**Menit 3.** Tulis 0 di simpul awal dan ∞ di yang lain. "Dari yang belum diberi koin, mana yang angkanya paling kecil?" Beri koin. "Kalau lewat sini, tetangganya jadi berapa?" Coret dan ganti kalau lebih kecil.
+
+**Menit 4. Momen terpentingnya ada di simpul 1.** Angkanya sudah 4, lalu dicoret menjadi 3 lewat simpul 3. "Langkahnya bertambah, tetapi biayanya turun." Biarkan mereka mengatakannya sendiri.
+
+**Menit 5.** "Kenapa yang sudah diberi koin tidak perlu diperiksa lagi?" Jawaban yang dicari: "Karena semua yang lain sudah lebih mahal, jadi memutar lewat sana pasti lebih mahal."
+
+**Kalau masih ada waktu:** "Bagaimana kalau ada jalan yang malah **memberimu** uang?" Biarkan mereka menemukan sendiri bahwa alasannya runtuh.
+
+**Yang sering salah saat memperagakan:** membacakan langkahnya sambil mengisi angkanya sendiri. Pensilnya harus di tangan mereka.`
+    }
   ]
 });
