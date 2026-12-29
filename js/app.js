@@ -178,7 +178,7 @@
       '<p>Catatan belajar Informatika yang bisa dibuka tanpa internet.</p></div>' +
       '<nav aria-label="Tautan kaki halaman">' + daftarKelompok().map(function (g) {
         return '<a href="#/s/' + slugKelompok(g.nama) + '">' + esc(namaPendek(g.nama)) + '</a>';
-      }).join('') + '<a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a><a href="#/kemajuan">Kemajuan</a></nav></div>';
+      }).join('') + '<a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a><a href="#/kemajuan">Kemajuan</a><a href="#/luring">Buka tanpa internet</a></nav></div>';
   }
 
   /* ---------- Sidebar ---------- */
@@ -268,9 +268,14 @@
   /* ---------- Potongan HTML yang dipakai berulang ---------- */
   let daftarSeksi = [];                            // judul seksi di halaman ini, untuk daftar isi
 
+  const IKON_SEKSI = {
+    'Dipakai untuk Apa': 'sasaran', 'Bahasa Mudah — Teknik Feynman': 'feynman', 'Konsep': 'buku', 'Contoh Kode': 'kode',
+    'Langkah Praktik': 'praktik', 'Dari Proyekku': 'proyek', 'Kompleksitas': 'grafik', 'Kesalahan Umum': 'awas',
+    'Analogi & Cara Mengingat': 'ide', 'Latihan': 'latihan'
+  };
   function seksi(judul, isi) {
     daftarSeksi.push(judul);
-    return '<section class="sec" id="bagian-' + daftarSeksi.length + '"><h2>' + judul + '</h2>' + isi + '</section>';
+    return '<section class="sec" id="bagian-' + daftarSeksi.length + '"><h2>' + ikon(IKON_SEKSI[judul] || 'terminal') + judul + '</h2>' + isi + '</section>';
   }
 
   function remah(isi) {
@@ -289,10 +294,6 @@
     return Math.max(1, Math.round(kata / 200));
   }
 
-  const IKON_SIMPAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4.5L6 21z"></path></svg>';
-  const IKON_TAUTAN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3A4.5 4.5 0 0 0 13 4.600l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.400 0l-3 3A4.500 4.500 0 0 0 11 19.400l1.200-1.200"></path></svg>';
-  const IKON_SALIN = '<svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg>';
-
   function blokKode(kode, bahasa, cara) {
     // Nama berkas & label bahasa diambil dari LANGS (highlight.js) supaya
     // menambah bahasa baru cukup dilakukan di satu tempat.
@@ -300,7 +301,7 @@
     return '<div class="code-block"><div class="code-bar">' +
         '<span class="code-file">' + esc(spek ? spek.file : bahasa === 'teks' ? 'teks' : 'kode') + '</span>' +
         (cara ? '<button class="copy-btn" type="button" data-ubah aria-pressed="false">Ubah kode</button>' : '') +
-        '<button class="copy-btn" type="button" data-salin>' + IKON_SALIN + '<span>Salin</span></button>' +
+        '<button class="copy-btn" type="button" data-salin>' + ikon('salin') + '<span>Salin</span></button>' +
         (cara ? '<button class="run-btn" type="button" data-jalan="' + cara + '">' + (cara === 'lihat' ? 'Lihat hasil' : 'Jalankan') + '</button>' : '') +
       '</div><pre class="code"><code>' + hl(kode, bahasa) + '</code></pre>' +
       (cara ? '<div class="jalan" hidden></div>' : '') + '</div>';
@@ -506,9 +507,9 @@
       '<p class="meta">Topik ' + (seKat.indexOf(t) + 1) + ' dari ' + seKat.length +
         ' <span aria-hidden="true">·</span> sekitar ' + lamaBaca(isiSeksi) + ' menit baca</p>' +
       '<div class="alat">' +
-        '<button type="button" data-simpan="' + esc(t.id) + '" aria-pressed="' + tersimpan + '">' + IKON_SIMPAN +
+        '<button type="button" data-simpan="' + esc(t.id) + '" aria-pressed="' + tersimpan + '">' + ikon('simpan') +
           '<span>' + (tersimpan ? 'Tersimpan' : 'Simpan') + '</span></button>' +
-        '<button type="button" data-tautan>' + IKON_TAUTAN + '<span>Salin tautan</span></button>' +
+        '<button type="button" data-tautan>' + ikon('tautan') + '<span>Salin tautan</span></button>' +
         '<div class="alat-ukuran" role="group" aria-label="Ukuran teks">' +
           '<button type="button" data-ukuran="-1" aria-label="Perkecil teks">A−</button>' +
           '<button type="button" data-ukuran="1" aria-label="Perbesar teks">A+</button></div></div>' +
@@ -552,6 +553,14 @@
         (m.sudah ? m.sudah + ' sudah dibaca' : 'Belum dibaca') + '</span></div></a>';
   }
 
+  const ALAT = [
+    ['kuis', 'kuis', 'Kuis', 'Uji ingatan, soal yang lupa muncul lagi'],
+    ['peta', 'peta', 'Peta belajar', 'Lihat apa yang perlu dipelajari dulu'],
+    ['visual', 'animasi', 'Animasi', 'Cara kerja algoritma, langkah demi langkah'],
+    ['glosarium', 'glosarium', 'Glosarium', 'Arti istilah dalam satu kalimat'],
+    ['kemajuan', 'kemajuan', 'Kemajuan', 'Simpan dan pindahkan catatan belajarmu'],
+    ['luring', 'luring', 'Tanpa internet', 'Simpan materi dan pasang di HP']
+  ];
   function halamanBeranda() {
     const kelompok = daftarKelompok();
     const perluUlang = Kuis.jatuhTempo();
@@ -570,15 +579,16 @@
       '<h1>Mau belajar apa hari ini?</h1>' +
       '<p class="hero-sub">' + TOPICS.length + ' topik Informatika, dijelaskan dengan bahasa mudah, contoh kode, dan latihan.</p>' +
       '<div class="hero-aksi">' + (terakhir
-        ? '<a class="btn btn-utama" href="#/t/' + esc(terakhir.id) + '">Lanjutkan: ' + esc(terakhir.judul) + '</a>' +
-          '<a class="btn" href="#/s/semester-1">Buka Semester 1</a>'
-        : '<a class="btn btn-utama" href="#/s/semester-1">Mulai dari Semester 1</a>') +
-        '<a class="btn" href="' + (perluUlang ? '#/kuis/ulang">Ulang ' + perluUlang + ' soal kuis' : '#/kuis">Uji ingatanmu') + '</a>' +
-        '<a class="btn" href="#/peta">Lihat peta belajar</a>' +
-        '<button type="button" class="btn" data-acak>Buka topik acak</button>' +
+        ? '<a class="btn btn-utama" href="#/t/' + esc(terakhir.id) + '">' + ikon('buku') + 'Lanjutkan: ' + esc(terakhir.judul) + '</a>'
+        : '<a class="btn btn-utama" href="#/s/semester-1">' + ikon('buku') + 'Mulai dari Semester 1</a>') +
+        (perluUlang ? '<a class="btn" href="#/kuis/ulang">' + ikon('kuis') + 'Ulang ' + perluUlang + ' soal kuis</a>' : '') +
+        '<button type="button" class="btn" data-acak>' + ikon('acak') + 'Buka topik acak</button>' +
       '</div></div></section>' +
       '<div class="lebar">' + Kemajuan.pengingat() + (topikSimpanan.length
         ? '<section><h2 class="judul-bagian">Tersimpan</h2><ul class="simpanan">' + topikSimpanan.map(butirHasil).join('') + '</ul></section>' : '') +
+      '<section><h2 class="judul-bagian">Alat belajar</h2><ul class="alat-belajar">' + ALAT.map(function (a) {
+        return '<li><a href="#/' + a[0] + '">' + ikon(a[1]) + '<span><strong>' + a[2] + '</strong>' + a[3] + '</span></a></li>';
+      }).join('') + '</ul></section>' +
       '<section><h2 class="judul-bagian">Jelajahi</h2><div class="petak-petak">' + petak + '</div></section>' +
       '<section><h2 class="judul-bagian">Semua mata kuliah</h2><div class="indeks">' + kelompok.map(function (g) {
         return '<div class="indeks-grup"><h3><a href="#/s/' + slugKelompok(g.nama) + '">' + esc(g.nama) + '</a></h3><ul>' +
@@ -704,6 +714,10 @@
     } else if (h === '#/kemajuan') {
       judulTab = 'Kemajuan belajar';
       elMain.innerHTML = Kemajuan.halaman();
+    } else if (h === '#/luring') {
+      judulTab = 'Buka tanpa internet';
+      elMain.innerHTML = Luring.halaman();
+      Luring.perbarui();
     } else if (h.indexOf('#/') === 0 && h !== '#/') {
       judulTab = 'Halaman tidak ditemukan';
       elMain.innerHTML = tidakAda(judulTab);
@@ -1200,6 +1214,7 @@
         muatTanda();
       }
     });
+    Luring.pasang({ main: elMain, simpan: simpan, ambil: ambil, remah: remah, pesan: pesan, ikon: ikon });
     Visual.pasang({ main: elMain, remah: remah, topik: function (id) { return TOPICS.find(function (t) { return t.id === id; }); } });
     renderKaki();
     render();

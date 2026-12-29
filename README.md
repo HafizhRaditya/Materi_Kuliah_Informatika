@@ -76,6 +76,8 @@ tidak terpasang; kodenya dijalankan di Rust Playground resmi.
 ```
 Aprak Alpro/
 ├─ index.html              <- buka berkas ini
+├─ sw.js                   <- membuat situs bisa dibuka tanpa internet
+├─ manifest.webmanifest    <- nama dan ikon saat dipasang di HP (gambarnya di ikon/)
 ├─ css/
 │  └─ style.css            <- semua tampilan
 ├─ font/                   <- Plus Jakarta Sans, lisensi OFL
@@ -89,6 +91,8 @@ Aprak Alpro/
 │  ├─ visual.js            <- animasi langkah demi langkah: pengurutan, pohon, graf
 │  ├─ kuis.js              <- mode kuis dengan ulangan berjarak
 │  ├─ kemajuan.js          <- cadangan kemajuan belajar: unduh, pulihkan, gabung
+│  ├─ luring.js            <- halaman "Buka tanpa internet" dan pemasangan sebagai aplikasi
+│  ├─ ikon.js              <- ikon garis dari Lucide (lisensi ISC)
 │  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
 └─ data/                   <- SEMUA MATERI ADA DI SINI
@@ -451,13 +455,18 @@ dibandingkan dengan Node.js.
 **Animasi** otomatis dimatikan kalau perangkat pembaca meminta gerakan dikurangi.
 
 **Alamat halaman.** `#/s/semester-1` untuk satu semester, `#/m/basis-data` untuk
-satu mata kuliah, `#/t/queue` untuk satu topik, `#/glosarium`, dan `#/kemajuan`.
+satu mata kuliah, `#/t/queue` untuk satu topik, `#/glosarium`, `#/kemajuan`, dan `#/luring`.
 
 **Kemajuan belajar** (tanda dibaca, simpanan, latihan yang selesai, dan jadwal kuis)
 disimpan di `localStorage` peramban, jadi menempel pada satu peramban dan hilang bila
 datanya dibersihkan. Halaman `#/kemajuan` mengunduhnya sebagai satu berkas teks. Berkas
 itu bisa dipulihkan di perangkat lain; isinya digabung, tidak menimpa. Setelah mengubah
 `js/kemajuan.js` atau `js/kuis.js`, jalankan `node tools/uji-kemajuan.js`.
+
+**Tanpa internet.** `sw.js` menyimpan kerangka situs di kunjungan pertama, dan semua materi
+bila diminta dari halaman `#/luring`. Daftar berkasnya diisi `node tools/buat-daftar.js`.
+Setelah mengubah `sw.js`, jalankan `node tools/uji-luring.js`. Di `localhost` fitur ini mati
+supaya perubahan langsung terlihat; buka dengan `?luring` untuk mencobanya.
 
 **Pencarian.** `data/indeks.js` memuat setiap kata, topik tempatnya muncul, dan bobotnya.
 Setelah mengubah `js/cari.js`, jalankan `node tools/buat-daftar.js` lalu

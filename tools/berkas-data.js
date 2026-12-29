@@ -60,6 +60,8 @@ function susunDaftar(d) {
     istilah: d.GLOSARIUM.length,
     glosarium: 'data/glosarium.js?v=' + sidik(baca('data/glosarium.js')),
     indeks: 'data/indeks.js?v=' + sidik(indeks),
+    // Perkiraan unduhan semua materi dalam MB; teksnya menyusut kira-kira sepertiga saat dikirim.
+    ukuran: Math.round(d.berkas.reduce(function (n, b) { return n + Buffer.byteLength(baca(b.berkas).replace(/\r\n/g, '\n')); }, 0) / 3 / 1048576),
     berkas: d.berkas.map(function (b) {
       return { url: b.berkas + '?v=' + sidik(baca(b.berkas)), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul]; }) };
     })
@@ -70,4 +72,22 @@ function susunDaftar(d) {
   return { 'data/daftar.js': daftar, 'data/indeks.js': indeks };
 }
 
-module.exports = { AKAR: AKAR, baca: baca, materi: materi, semua: semua, susunDaftar: susunDaftar };
+/** index.html dengan penanda versi (?v=) terbaru, dan sw.js yang mencatat kerangka situs.
+    Akhir baris berkasnya sendiri tidak diubah. */
+function susunKerangka(daftar) {
+  const versi = function (url) {
+    const teks = (daftar[url] || baca(url)).replace(/\r\n/g, '\n');
+    return url + '?v=' + crypto.createHash('md5').update(teks).digest('hex').slice(0, 8);
+  };
+  const inti = ['index.html', 'manifest.webmanifest'];
+  const html = baca('index.html').replace(/((?:src|href)=")((?:css|js|data|ikon)\/[\w-]+\.(?:css|js|png))(?:\?v=\w+)?"/g, function (_, awal, url) {
+    const u = /\.png$/.test(url) ? url : versi(url);
+    inti.push(u);
+    return awal + u + '"';
+  });
+  baca('css/style.css').replace(/url\("\.\.\/(font\/[^"]+)"\)/g, function (_, u) { inti.push(u); });
+  const sw = baca('sw.js').replace(/^const INTI = .*;/m, 'const INTI = ' + JSON.stringify(inti) + ';');
+  return { 'index.html': html, 'sw.js': sw };
+}
+
+module.exports = { AKAR: AKAR, baca: baca, materi: materi, semua: semua, susunDaftar: susunDaftar, susunKerangka: susunKerangka };
