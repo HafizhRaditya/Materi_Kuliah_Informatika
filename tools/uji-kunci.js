@@ -1,4 +1,4 @@
-/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript, PHP, Dart, Kotlin) dan
+/* Menjalankan ulang kode di kunci jawaban latihan (Python, C, C++, Java, JavaScript, TypeScript, PHP, Dart, Kotlin) dan
    membandingkannya dengan keluaran yang tertulis. Kode SQL dijalankan saat
    ditulis dan tidak diulang di sini karena butuh server MySQL. Bash dan Rust
    (dijalankan saat ditulis lewat Rust Playground) juga
@@ -18,7 +18,7 @@ const { TOPICS } = require('./berkas-data.js').semua();
 
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'uji-kunci-'));
 const ada = (cmd, arg) => spawnSync(cmd, [arg], { shell: true }).status === 0;
-const BAHASA = ['python', 'c', 'cpp', 'java', 'js'].concat(ada('php', '-v') ? 'php' : [], ada('dart', '--version') ? 'dart' : [], ada('kotlinc', '-version') ? 'kotlin' : []);
+const BAHASA = ['python', 'c', 'cpp', 'java', 'js', 'ts'].concat(ada('php', '-v') ? 'php' : [], ada('dart', '--version') ? 'dart' : [], ada('kotlinc', '-version') ? 'kotlin' : []);
 const tugas = [];
 let dilewati = 0;
 TOPICS.forEach(t => (t.kunci || []).forEach((k, i) => {
@@ -34,7 +34,7 @@ function bentuk(teks, berubah) {
   return teks.trimEnd().replace(new RegExp(berubah, 'g'), '(berubah)');
 }
 
-const jalan = (cmd, arg, shell) => new Promise(r => execFile(cmd, arg, { shell, timeout: 60000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } },
+const jalan = (cmd, arg, shell) => new Promise(r => execFile(cmd, arg, { shell, timeout: 60000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8', XDEBUG_MODE: 'off' } },
   (e, out, err) => r({ gagal: e || err ? String(err || e.message) : '', out: out.replace(/\r/g, '').trimEnd() })));
 
 async function uji({ nama, k, berkas }) {
@@ -46,6 +46,9 @@ async function uji({ nama, k, berkas }) {
     fs.writeFileSync(berkas + '.' + k.bahasa, k.kode);
     h = await jalan(k.bahasa === 'js' ? process.execPath : k.bahasa, [berkas + '.' + k.bahasa]);
     h.out = h.out.split(berkas + '.php').join('contoh.php');
+  } else if (k.bahasa === 'ts') {                 // tipenya diperiksa oleh uji-typescript.js
+    fs.writeFileSync(berkas + '.mts', k.kode);
+    h = await jalan(process.execPath, ['--no-warnings', '--experimental-transform-types', berkas + '.mts']);
   } else if (k.bahasa === 'dart') {
     fs.writeFileSync(berkas + '.dart', k.kode);
     h = await jalan('dart', ['run', '"' + berkas + '.dart"'], true);

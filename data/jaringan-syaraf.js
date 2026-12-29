@@ -2249,6 +2249,7 @@ def jalan(dekat, potong, T, seed, langkah=600, H=6, laju=.1):
     U2 = [[r.randint(0, 1) for _ in range(T)] for _ in range(200)]; return sum((maju(b)[0] > .5) == b[0] for b in U2) / 200, besar
 for dekat in (.9, 1.2):
     for potong in (True, False): h = [jalan(dekat, potong, 20, s) for s in range(5)]; print(f"awal {dekat}, {'dipotong' if potong else 'tidak dipotong':<14}: benar {[f'{a:.0%}' for a, _ in h]}, gradien terbesar {max(b for _, b in h):.1f}")`,
+      berubah: 'benar \\[.*',
       keluaran: `awal 0.9, dipotong      : benar ['100%', '88%', '85%', '98%', '92%'], gradien terbesar 407.4
 awal 0.9, tidak dipotong: benar ['84%', '82%', '86%', '48%', '54%'], gradien terbesar 19.1
 awal 1.2, dipotong      : benar ['86%', '90%', '93%', '88%', '91%'], gradien terbesar 2234.6
@@ -2259,7 +2260,9 @@ awal 1.2, tidak dipotong: benar ['48%', '94%', '100%', '61%', '52%'], gradien te
 
 **Bobot awal 1,2 sendiri tidak merusak di soal ini.** Karena tanh membatasi nilainya, keadaannya mengunci di dekat 1 atau −1, dan itu cara yang baik untuk mengingat satu bit. Yang berbahaya adalah gradiennya.
 
-**Pemotongan hanya mengatasi ledakan.** Ia tidak membantu gradien yang menghilang: memperbesar angka yang hampir nol hanya memperbesar deraunya.`
+**Pemotongan hanya mengatasi ledakan.** Ia tidak membantu gradien yang menghilang: memperbesar angka yang hampir nol hanya memperbesar deraunya.
+
+**Angkamu bisa berbeda di komputer lain,** misalnya 100% di tempat yang di sini 48%. Pembulatan yang sangat kecil membesar setiap kali gradiennya meledak. Itu bukti lain bahwa hasilnya untung-untungan.`
     },
     {
       petunjuk: 'Hitung kecocokan kueri dengan tiap kunci, ubah menjadi bobot dengan softmax, lalu rata-ratakan nilainya.',

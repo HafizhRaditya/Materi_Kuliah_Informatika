@@ -1234,6 +1234,7 @@ def coba(laju, hibrida=True, n=400):
     return f"galat akhir {g[-1]:.4f} | pertama kali naik di putaran {naik or '-'} | pusat bertukar di putaran {tukar or '-'}"
 for l in (.05, .5, 5): print(f"hibrida, laju {l:<4}: {coba(l)}")
 for l in (.05, .5, 5): print(f"gradien saja, laju {l:<4}: {coba(l, False)}")`,
+      berubah: 'laju 5 .*',
       keluaran: `hibrida, laju 0.05: galat akhir 0.1312 | pertama kali naik di putaran - | pusat bertukar di putaran -
 hibrida, laju 0.5 : galat akhir 0.0207 | pertama kali naik di putaran 150 | pusat bertukar di putaran -
 hibrida, laju 5   : galat akhir 0.1399 | pertama kali naik di putaran 8 | pusat bertukar di putaran 57
@@ -1246,7 +1247,9 @@ gradien saja, laju 5   : MELEDAK di putaran 10`,
 
 **Cara hibrida lebih tahan,** karena bagian MAKA-nya dihitung langsung dan tidak pernah meledak.
 
-**Kebiasaan yang baik:** simpan parameter terbaik yang pernah dicapai, bukan yang terakhir.`
+**Kebiasaan yang baik:** simpan parameter terbaik yang pernah dicapai, bukan yang terakhir.
+
+**Angkamu bisa berbeda di baris laju 5.** Latihan yang tidak stabil memperbesar beda pembulatan antar-komputer. Kesimpulannya tetap sama.`
     },
     {
       petunjuk: 'Setelah setiap langkah, periksa urutannya. Kalau rusak, kembalikan dan perkecil langkahnya.',
@@ -1279,13 +1282,16 @@ def latih(laju, jaga, n=300):
         P, K = Q, M
     return P, galat(D, P, K), tolak, laju
 for jaga in (False, True): P, g, t, l = latih(5, jaga); print("dengan penjaga" if jaga else "tanpa penjaga ", f"| galat {g:.4f} | ditolak {t} kali, laju akhir {l:.3g} |", " ".join(f"{n}:{c:.2f}/{s:.2f}" for n, (c, s) in zip(("rendah", "sedang", "tinggi"), P)))`,
+      berubah: 'tanpa penjaga .*',
       keluaran: `tanpa penjaga  | galat 0.0777 | ditolak 0 kali, laju akhir 5 | rendah:-0.89/0.94 sedang:-0.77/0.85 tinggi:1.35/0.36
 dengan penjaga | galat 0.0022 | ditolak 4 kali, laju akhir 0.312 | rendah:-2.02/0.90 sedang:-0.52/0.44 tinggi:1.74/0.40`,
       catatan: `**Tanpa penjaga,** "rendah" dan "sedang" hampir bertumpuk (−0,89 dan −0,77). Dua nama untuk satu hal yang sama, dan aturannya tidak bisa lagi dibacakan ke siapa pun. Galatnya pun jauh lebih besar.
 
 **Dengan penjaga, dua hal didapat sekaligus:** artinya terjaga, dan laju belajarnya menyesuaikan diri. Laju yang terlalu besar dibagi dua sampai langkahnya bisa diterima.
 
-**Syarat jaraknya harus lebih besar dari nol.** Kalau hanya "tidak boleh bertukar", dua pusat bisa menempel, dan dua himpunan dengan nama berbeda menjadi sama.`
+**Syarat jaraknya harus lebih besar dari nol.** Kalau hanya "tidak boleh bertukar", dua pusat bisa menempel, dan dua himpunan dengan nama berbeda menjadi sama.
+
+**Angkamu bisa berbeda di baris tanpa penjaga.** Di komputer lain, "sedang" malah melewati "rendah". Latihan yang tidak stabil memperbesar beda pembulatan yang sangat kecil.`
     }
   ]
 });

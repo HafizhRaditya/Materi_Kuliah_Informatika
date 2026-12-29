@@ -20,6 +20,44 @@ const tiruan = kode => new Promise(r => {
   setTimeout(() => { k.kuras(); r(samakan(hasil)); }, 400);
 });
 
+// Isi Worker yang sebenarnya, dijalankan dengan Worker tiruan: `await` di luar fungsi, galat, dan urutannya.
+async function ujiPekerja() {
+  global.Blob = class { constructor(b) { this.isi = b[0]; } };
+  URL.createObjectURL = b => b.isi;
+  URL.revokeObjectURL = () => {};
+  global.Worker = class {
+    constructor(teks) {
+      const kirim = d => setImmediate(() => this.onmessage({ data: d }));
+      this.self = { postMessage: kirim, setTimeout, setInterval: (f, n) => setInterval(f, n).unref(), addEventListener() {} };
+      new Function('self', teks)(this.self);
+    }
+    postMessage(d) { this.self.onmessage({ data: d }); }
+    terminate() {}
+  };
+  const kasus = [
+    ['console.log(1 + 1);', '2\n', ''],
+    ['const t = ms => new Promise(r => setTimeout(r, ms));\nconsole.log("a");\nawait t(30);\nconsole.log("b");', 'a\nb\n', ''],
+    ['for await (const x of [1, Promise.resolve(2)]) console.log(x);', '1\n2\n', ''],
+    ['console.log("a");\nawait Promise.reject(new Error("gagal"));\nconsole.log("b");', 'a\n', 'Error: gagal'],
+    ['// await hanya disebut\nconsole.log("a"', '', 'SyntaxError'],
+    ['const a = ;', '', 'SyntaxError'],
+    ['null.x;', '', 'TypeError']
+  ];
+  let beda = 0;
+  for (const [kode, teks, galat] of kasus) {
+    const h = await new Promise(r => {
+      let isi = '';
+      Jalankan.js(kode, { teks: s => { isi += s; }, galat: s => r([isi, s]), selesai: () => r([isi, '']) });
+    });
+    if (h[0] === teks && (galat ? h[1].startsWith(galat) : !h[1])) continue;
+    beda++;
+    console.log('BEDA PEKERJA ' + JSON.stringify(kode) + '\n  didapat: ' + JSON.stringify(h));
+  }
+  Jalankan.hentikan();
+  console.log(kasus.length + ' perilaku Worker diperiksa, ' + beda + ' berbeda.');
+  return beda;
+}
+
 // Nilai acak (berbenih tetap) dibandingkan dengan util.inspect.
 function ujiAcak(n) {
   let s = 7;
@@ -50,7 +88,7 @@ function ujiAcak(n) {
 (async () => {
   const js = TOPICS.filter(t => t.kode && t.kode.js);
   const jalan = js.filter(t => Jalankan.cara(t.kode, 'js') === 'jalan');
-  const acak = ujiAcak(3000);
+  const acak = ujiAcak(3000) + await ujiPekerja();
   let beda = 0;
   const antre = jalan.slice();
   await Promise.all([1, 2, 3, 4].map(async () => {

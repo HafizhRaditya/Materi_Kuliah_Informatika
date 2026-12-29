@@ -36,8 +36,8 @@ Jekyll, yang kalau dibiarkan akan mengabaikan berkas berawalan titik.
 
 ## Isi saat ini
 
-**561 topik**: 551 topik di **62 mata kuliah** dan 10 topik bahasa **Rust**,
-ditambah glosarium.
+**571 topik**: 551 topik di **62 mata kuliah** dan 20 topik bahasa pemrograman
+(**Rust** dan **TypeScript**), ditambah glosarium.
 
 | Semester | Mata kuliah |
 |----------|-------------|
@@ -49,7 +49,7 @@ ditambah glosarium.
 | **6** | Metode Penelitian Informatika · Hukum dan Etika · Infrastruktur Teknologi Informasi |
 | Pilihan | Kriptografi · Pemrograman Game · Pemrograman Sistem Tertanam · Analisa Kinerja Sistem · Sistem Tersebar · Machine Learning · Pengolahan Citra Digital · Text Mining · Algoritma Genetika · Jaringan Syaraf Tiruan · Sistem Pakar · Analisis Algoritma · Teori Bahasa dan Otomata · Pengenalan Pola · Data Warehouse · Neuro Fuzzy · Sistem Informasi Geografis · CRM · ERP · Pengantar Akuntansi · Pemrograman Waktu Nyata · Informatika Medik · Kapita Selekta · Komputer dan Masyarakat |
 | — | Keamanan Informasi (belum ada berkas kuliahnya — disusun dari referensi luar) |
-| Bahasa | Rust (di luar kurikulum) |
+| Bahasa | Rust · TypeScript (di luar kurikulum) |
 | — | Materi Pelengkap (Big-O, sorting O(n log n), dynamic programming, Dijkstra) |
 
 Urutan mata kuliah di situs mengikuti urutan kurikulum, bukan abjad.
@@ -67,7 +67,8 @@ Seluruh kode contoh **benar-benar dijalankan**, dan isi kolom `output` disalin
 dari hasil eksekusinya — bukan ditulis tangan. Pengecualiannya Kotlin dan Dart,
 yang tidak terpasang di komputer ini; keduanya ditemani model Python yang
 dijalankan sungguhan, dan hal itu disebutkan di kepala berkasnya. Rust juga
-tidak terpasang; kodenya dijalankan di Rust Playground resmi.
+tidak terpasang; kodenya dijalankan di Rust Playground resmi. Kode TypeScript
+diperiksa dengan kompilator TypeScript 6.0, lalu dijalankan di Node.js.
 
 ---
 
@@ -249,6 +250,7 @@ gantinya. `tools/uji-render.js` akan menandai kalau ada yang terlewat.
 | `kotlin` | Kotlin | | `css` | CSS |
 | `dart` | Dart | | `sql` | SQL |
 | `rust` | Rust | | `bash` | Bash |
+| `ts` | TypeScript | | `go` | Go |
 
 Urutan tab **selalu mengikuti `URUTAN_BAHASA`** di `js/highlight.js`, bukan
 urutan penulisan di berkas data. Semua bahasa opsional — isi hanya yang relevan.
@@ -316,7 +318,7 @@ dengan urutan yang sama: `{ petunjuk, jawab, bahasa, kode, keluaran, catatan }`.
 Yang wajib hanya `petunjuk` dan salah satu dari `jawab` atau `kode`. Keluaran harus
 hasil menjalankan kodenya; kode yang belum dijalankan diberi `belumDijalankan: true`.
 Data contoh untuk kunci SQL ditaruh di `kunciData`. `node tools/uji-kunci.js`
-menjalankan ulang kunci berbahasa Python, C, C++, Java, dan JavaScript, juga PHP,
+menjalankan ulang kunci berbahasa Python, C, C++, Java, JavaScript, dan TypeScript, juga PHP,
 Dart, dan Kotlin kalau alatnya terpasang. Kunci SQL, Bash, dan Rust dijalankan saat
 ditulis (Rust lewat Rust Playground) dan tidak diulang di sini.
 
@@ -383,6 +385,11 @@ setiap blok lalu memeriksa HTML hasilnya. Ia menangkap hal yang lolos dari
 pemeriksa struktur: pagar ```` ``` ```` gaya Markdown yang menyisakan backtick
 mentah, tabel Markdown yang tidak terender, tag yang tidak berpasangan, dan
 bahasa yang lupa didaftarkan ke `URUTAN_BAHASA` sehingga tabnya tidak muncul.
+
+**`node tools/uji-typescript.js`** — memeriksa semua kode TypeScript dengan kompilator
+yang sama dengan halaman Coba kode, dimuat dari internet tanpa dipasang. Contoh dan
+kunci harus bebas galat. Di bagian Bedah, galatnya harus sama persis dengan yang
+tertulis di komentar penutupnya.
 
 Keduanya sebaiknya dijalankan berbarengan:
 

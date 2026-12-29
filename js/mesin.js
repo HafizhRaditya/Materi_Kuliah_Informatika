@@ -23,7 +23,7 @@ const Mesin = (function () {
     php: CDN + 'npm/php-wasm@0.2.0/',
     phpMb: CDN + 'npm/php-wasm-mbstring@0.2.0/index.mjs',
     phpSqlite: CDN + 'npm/php-wasm-sqlite@0.2.0/index.mjs',
-    ts: CDN + 'npm/typescript@5.9.3/lib/',
+    ts: CDN + 'npm/typescript@6.0.3/lib/',
     sql: CDN + 'npm/sql.js@1.17.0/dist/'
   };
   const BATAS_KELUARAN = 200000;
@@ -42,7 +42,7 @@ const Mesin = (function () {
     php: [null, ['php-8.3.12', '']]
   };
   const KET = {
-    js: 'JavaScript di perambanmu', html: 'Perambanmu sendiri', css: 'Perambanmu sendiri', ts: 'TypeScript 5.9 di perambanmu',
+    js: 'JavaScript di perambanmu', html: 'Perambanmu sendiri', css: 'Perambanmu sendiri', ts: 'TypeScript 6.0 di perambanmu',
     python: 'Python 3.14 di perambanmu', php: 'PHP 8.4 di perambanmu', sql: 'SQLite di perambanmu, dengan penerjemah MySQL',
     c: 'GCC 15', cpp: 'GCC 15', java: 'Java 27', csharp: '.NET 9', kotlin: 'Kotlin 2.5', dart: 'Dart 3.14', go: 'Go 1.26', rust: 'Rust 1.100'
   };

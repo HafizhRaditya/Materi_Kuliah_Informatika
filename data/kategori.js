@@ -318,6 +318,11 @@ KATEGORI.push(
     ringkas: 'Bahasa — kepemilikan, meminjam, enum & match, galat, iterator, trait, penunjuk cerdas, konkurensi, dan satu proyek kecil.'
   },
   {
+    id: 'typescript',
+    nama: 'TypeScript',
+    ringkas: 'Bahasa — tipe & strict, objek & fungsi, null, union, generik, kelas & modul, validasi data, async, dan satu proyek kecil.'
+  },
+  {
     id: 'lanjutan',
     nama: 'Materi Pelengkap',
     ringkas: 'Di luar silabus — Big-O, sorting O(n log n), dynamic programming, Dijkstra.'

@@ -52,7 +52,8 @@ const Peta = (function () {
     pola: { probstat: 'pengenalan pola memakai sebaran peluang' },
     rt: { 'sistem-operasi': 'penjadwalan adalah inti keduanya' },
     lanjutan: { 'struktur-data': 'pengurutan lanjutan dan Dijkstra memakai heap serta graph' },
-    rust: { algoritma: 'dasar pemrogramannya sama', 'struktur-data': 'aturan kepemilikan paling terasa di struktur data' }
+    rust: { algoritma: 'dasar pemrogramannya sama', 'struktur-data': 'aturan kepemilikan paling terasa di struktur data' },
+    typescript: { 'web-desain': 'TypeScript adalah JavaScript ditambah tipe', oop: 'kelas dan antarmukanya memakai ide yang sama' }
   };
 
   function langsung(id, saran) {

@@ -27,7 +27,7 @@ const uji = nama => new Promise(r => {
   const gagal = [];
   await Promise.all(pakai.map(async nama => {
     const h = await uji(nama);
-    if (h.ok) console.log('ok ' + nama + ' (' + h.detik + ' detik)'); else gagal.push(nama);
+    if (h.ok) console.log('ok ' + nama + ' (' + h.detik + ' detik)'); else { gagal.push(nama); console.log('.. ' + nama + ' belum lolos, diulang nanti:\n' + h.teks.split('\n').filter(b => /^!/.test(b)).slice(0, 5).join('\n').slice(0, 1500)); }
   }));
   let salah = 0;
   for (const nama of gagal) {

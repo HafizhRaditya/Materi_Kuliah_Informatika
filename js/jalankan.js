@@ -13,6 +13,7 @@
 const Jalankan = (function () {
   'use strict';
   const BATAS_WAKTU = 3000;
+  const BATAS_TUNGGU = 15000;                    // untuk kode yang memakai `await` di luar fungsi
   const BATAS_BARIS = 2000;
 
   /** Tiruan `console` dan `process`. Harus berdiri sendiri: teks fungsinya
@@ -264,10 +265,19 @@ const Jalankan = (function () {
       const alat = buatMasukan(e.data.masukan || '', k, berkas, e.data.bisu);
       if (e.data.argumen) k.process.argv = ['node'].concat(e.data.argumen);
       const modul = { exports: {} };
+      const tamat = function () { antre(function () { k.kuras(); self.postMessage({ selesai: true, berkas: berkas }); }, 0); };
+      const nama = ['console', 'process', 'require', 'prompt', 'alert', 'module', 'exports', e.data.kode];
       try {
-        new Function('console', 'process', 'require', 'prompt', 'alert', 'module', 'exports', e.data.kode)(k.console, k.process, alat.require, alat.prompt, k.console.log, modul, modul.exports);
+        let f;
+        try { f = Function.apply(null, nama); } catch (x) {
+          // `await` di luar fungsi hanya sah di dalam modul, jadi dibungkus fungsi asinkron.
+          if (!/\bawait\b/.test(e.data.kode)) throw x;
+          f = Object.getPrototypeOf(async function () {}).constructor.apply(null, nama);
+        }
+        const janji = f(k.console, k.process, alat.require, alat.prompt, k.console.log, modul, modul.exports);
+        if (janji instanceof Promise) { self.postMessage({ tunggu: true }); janji.then(tamat, gagal); return; }
       } catch (x) { gagal(x); return; }
-      antre(function () { k.kuras(); self.postMessage({ selesai: true, berkas: berkas }); }, 0);
+      tamat();
     };
   }
 
@@ -287,15 +297,20 @@ const Jalankan = (function () {
       url = URL.createObjectURL(new Blob([buatKonsol + '\n' + buatMasukan + '\n(' + pekerja + ')();'], { type: 'text/javascript' }));
       const w = new Worker(url);
       const ini = aktif = { w: w, jam: 0 };
-      ini.jam = setTimeout(function () {
-        if (aktif !== ini) return;
-        hentikan();
-        pada.galat('Dihentikan setelah ' + BATAS_WAKTU / 1000 + ' detik. Mungkin ada perulangan yang tidak pernah selesai.');
-      }, BATAS_WAKTU);
+      const batasi = function (ms, sebab) {
+        clearTimeout(ini.jam);
+        ini.jam = setTimeout(function () {
+          if (aktif !== ini) return;
+          hentikan();
+          pada.galat('Dihentikan setelah ' + ms / 1000 + ' detik. ' + sebab);
+        }, ms);
+      };
+      batasi(BATAS_WAKTU, 'Mungkin ada perulangan yang tidak pernah selesai.');
       w.onmessage = function (e) {
         if (aktif !== ini) return;
         const d = e.data;
         if (d.teks) pada.teks(d.teks);
+        if (d.tunggu) batasi(BATAS_TUNGGU, 'Mungkin ada await yang menunggu sesuatu yang tidak pernah datang.');
         if (d.galat) { hentikan(); pada.galat(d.galat); }
         // Workernya dibiarkan hidup sebentar untuk setTimeout di dalam kode.
         if (d.selesai) { clearTimeout(ini.jam); ini.jam = setTimeout(function () { if (aktif === ini) hentikan(); }, 10000); pada.selesai(d.berkas); }

@@ -110,6 +110,8 @@ body {
 }
 
 pre, code, textarea, .logic-code { word-spacing: 0; }
+/* `!==` dan `=>` tampil apa adanya, bukan digabung menjadi satu lambang. `font:` di bawah menyetel ulang nilainya, jadi perlu !important. */
+pre, code, kbd, textarea, input, .logic-code, .sunting-warna, .term-layar, .term-layar * { font-variant-ligatures: none !important; }
 
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
@@ -888,7 +890,7 @@ pre.out { background: var(--surface-2); border-radius: var(--radius); white-spac
 .sunting-no, .sunting-warna, .sunting textarea { margin: 0; padding: 12px 0; font: 14px/1.6 var(--mono); tab-size: 4; }
 .sunting-no { flex: none; min-width: 46px; padding-right: 10px; padding-left: 8px; color: var(--muted); text-align: right; user-select: none; }
 .sunting::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 46px; background: var(--surface-2); }
-.sunting { overflow: hidden; }
+.sunting { overflow: hidden; overflow: clip; }
 .sunting-no { position: relative; }
 .sunting-isi { position: relative; flex: 1; min-width: 0; overflow: hidden; }
 .sunting-warna { position: absolute; inset: 0 auto auto 0; min-width: 100%; padding-left: 12px; white-space: pre; pointer-events: none; }
