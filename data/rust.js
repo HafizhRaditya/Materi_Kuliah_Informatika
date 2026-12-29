@@ -276,6 +276,139 @@ Aku lebih takut pada baris pertama daripada baris kedua. Program yang berhenti m
     'Hitung 20! dengan `u32`, `u64`, dan `u128` memakai `checked_mul`.',
     'Tulis fungsi yang mengubah Celsius ke Fahrenheit tanpa kata `return`.',
     'Hapus satu `mut` di contoh dan baca pesannya sampai habis.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Syarat berhentinya sekarang "sampai n menjadi 1", jadi \`while\` lebih cocok daripada \`loop\`. Simpan juga puncaknya.`,
+      bahasa: 'rust',
+      kode: `/// Mengembalikan (banyak langkah, angka tertinggi) sampai n menjadi 1.
+fn collatz(mut n: u64) -> (u32, u64) {
+    let (mut langkah, mut puncak) = (0, n);
+    while n != 1 {
+        n = if n % 2 == 0 { n / 2 } else { 3 * n + 1 };
+        langkah += 1;
+        puncak = puncak.max(n);
+    }
+    (langkah, puncak) // tanpa titik koma: inilah nilai kembaliannya
+}
+
+fn main() {
+    for awal in [1, 6, 27, 97] {
+        let (langkah, puncak) = collatz(awal);
+        println!("{awal:>3}: {langkah:>3} langkah, puncak {puncak}");
+    }
+    let terlama = (1..10_000).max_by_key(|&n| collatz(n).0).unwrap();
+    println!("terlama di bawah 10.000: {terlama}, {} langkah", collatz(terlama).0);
+}`,
+      keluaran: `  1:   0 langkah, puncak 1
+  6:   8 langkah, puncak 16
+ 27: 111 langkah, puncak 9232
+ 97: 118 langkah, puncak 9232
+terlama di bawah 10.000: 6171, 261 langkah`,
+      catatan: `**27 butuh 111 langkah,** padahal angkanya kecil. Di halaman ini ia baru dihentikan di langkah ke-36, saat pertama kali melewati 1.000.
+
+**\`mut n\` di daftar masukan** berarti fungsinya boleh mengubah salinannya sendiri. Angka milik pemanggil tidak berubah.
+
+**Kenapa \`u64\`, bukan \`u32\`?** Puncaknya bisa jauh lebih besar daripada angka awalnya. Kalau tidak muat, mode debug berhenti dengan panic, dan itu lebih baik daripada berputar diam-diam ke angka yang salah.`
+    },
+    {
+      petunjuk: `\`checked_mul\` mengembalikan \`Option\`. Begitu satu perkalian tidak muat, semuanya menjadi \`None\`. \`try_fold\` melakukannya untukmu.`,
+      bahasa: 'rust',
+      kode: `fn fakt32(n: u32) -> Option<u32> {
+    (1..=n).try_fold(1u32, |hasil, k| hasil.checked_mul(k))
+}
+
+fn fakt64(n: u32) -> Option<u64> {
+    (1..=n).try_fold(1u64, |hasil, k| hasil.checked_mul(k as u64))
+}
+
+fn fakt128(n: u32) -> Option<u128> {
+    (1..=n).try_fold(1u128, |hasil, k| hasil.checked_mul(k as u128))
+}
+
+fn main() {
+    println!("20! u32 : {:?}", fakt32(20));
+    println!("20! u64 : {:?}", fakt64(20));
+    println!("20! u128: {:?}", fakt128(20));
+    println!("yang terbesar yang masih muat:");
+    println!("   u32  sampai {}!", (1..).take_while(|&n| fakt32(n).is_some()).last().unwrap());
+    println!("   u64  sampai {}!", (1..).take_while(|&n| fakt64(n).is_some()).last().unwrap());
+    println!("   u128 sampai {}!", (1..).take_while(|&n| fakt128(n).is_some()).last().unwrap());
+    let salah = (1..=20u32).fold(1u32, |hasil, k| hasil.wrapping_mul(k));
+    println!("kalau dibiarkan berputar: {salah}");
+}`,
+      keluaran: `20! u32 : None
+20! u64 : Some(2432902008176640000)
+20! u128: Some(2432902008176640000)
+yang terbesar yang masih muat:
+   u32  sampai 12!
+   u64  sampai 20!
+   u128 sampai 34!
+kalau dibiarkan berputar: 2192834560`,
+      catatan: `**20! tepat masih muat di \`u64\`.** 21! sudah tidak. Menggandakan jumlah bitnya tidak menggandakan batasnya, karena faktorial tumbuh sangat cepat.
+
+**Baris terakhir adalah yang terjadi di C tanpa peringatan:** sebuah angka yang tampak wajar dan sama sekali salah.
+
+**\`k as u64\` harus ditulis.** Rust tidak pernah mengubah tipe angka diam-diam, bahkan dari yang kecil ke yang besar.`
+    },
+    {
+      petunjuk: `Baris terakhir tanpa titik koma adalah nilainya. Perhatikan juga tipe angkanya: pecahan harus ditulis \`9.0\`, bukan \`9\`.`,
+      bahasa: 'rust',
+      kode: `fn ke_fahrenheit(c: f64) -> f64 {
+    c * 9.0 / 5.0 + 32.0
+}
+
+fn rasa(c: f64) -> &'static str {
+    if c >= 38.0 {
+        "demam"
+    } else if c >= 36.0 {
+        "normal"
+    } else {
+        "periksa termometernya"
+    }
+}
+
+fn main() {
+    for c in [36.6, 38.4, 0.0, -40.0] {
+        println!("{c:>6.1} C = {:>6.1} F, {}", ke_fahrenheit(c), rasa(c));
+    }
+}`,
+      keluaran: `  36.6 C =   97.9 F, normal
+  38.4 C =  101.1 F, demam
+   0.0 C =   32.0 F, periksa termometernya
+ -40.0 C =  -40.0 F, periksa termometernya`,
+      catatan: `**Kalau titik komanya tertinggal,** pesannya tepat sasaran: \`expected f64, found ()\`, lalu \`help: remove this semicolon to return this value\`. Dengan titik koma, barisnya menjadi pernyataan, dan nilainya hilang.
+
+**\`if\` juga menghasilkan nilai.** Semua cabangnya harus bertipe sama, dan \`else\`-nya wajib ada.
+
+**−40 adalah satu-satunya suhu yang angkanya sama** di kedua skala. Pakai itu untuk menguji.`
+    },
+    {
+      petunjuk: 'Kompilatornya menyebut tiga tempat: di mana variabelnya dibuat, di mana ia diubah, dan apa perbaikannya.',
+      jawab: `**Pesan yang sebenarnya** untuk \`let berat = 3;\` yang diikuti \`berat += 1;\`:`,
+      bahasa: 'teks',
+      kode: `error[E0384]: cannot assign twice to immutable variable \`berat\`
+ --> src/main.rs:4:5
+  |
+3 |     let berat = 3;
+  |         ----- first assignment to \`berat\`
+4 |     berat += 1;
+  |     ^^^^^^^^^^ cannot assign twice to immutable variable
+  |
+help: consider making this binding mutable
+  |
+3 |     let mut berat = 3;
+  |         +++`,
+      catatan: `**Cara membacanya:**
+
+- **Baris pertama** menyebut apa yang salah, dan kode \`E0384\`. Jalankan \`rustc --explain E0384\` untuk penjelasan panjangnya dengan contoh
+- **Tanda \`^^^\`** menunjuk tempat yang salah. **Tanda \`---\`** menunjuk tempat lain yang berkaitan
+- **\`help\`** sering bisa langsung disalin
+
+**Tetapi jangan selalu menuruti \`help\`.** Ia tahu cara membuat kodenya diterima, bukan maksudmu. Kalau kamu tidak berniat mengubahnya, yang salah adalah baris 4, bukan baris 3.
+
+**Kebiasaan yang baik:** kalau ada sepuluh galat, perbaiki yang **pertama** saja, lalu kompilasi lagi. Sisanya sering ikut hilang.`
+    }
   ]
 });
 
@@ -527,6 +660,163 @@ Kodeku lolos penilaian, hasilnya benar, dan tidak ada peringatan. Aku baru melih
     'Perbaiki kode di Bedah dengan dua cara: meminjam dan menyalin.',
     'Buat fungsi yang menerima `Vec`, menambah satu angka, dan mengembalikannya.',
     'Cari satu program C lamamu dan hitung `malloc` serta `free`-nya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Dua aturan: blok yang di dalam selesai lebih dulu, dan di dalam satu blok urutannya terbalik dari pembuatannya.',
+      bahasa: 'rust',
+      kode: `struct Simpul(&'static str);
+
+impl Drop for Simpul {
+    fn drop(&mut self) {
+        println!("   ({} dibebaskan)", self.0);
+    }
+}
+
+fn main() {
+    let _a = Simpul("a, blok luar");
+    {
+        let _b = Simpul("b, blok dalam");
+        let _c = Simpul("c, blok dalam");
+        println!("akhir blok dalam");
+    }
+    let _d = Simpul("d, blok luar");
+    let _ = Simpul("tanpa nama");
+    println!("akhir main");
+}`,
+      keluaran: `akhir blok dalam
+   (c, blok dalam dibebaskan)
+   (b, blok dalam dibebaskan)
+   (tanpa nama dibebaskan)
+akhir main
+   (d, blok luar dibebaskan)
+   (a, blok luar dibebaskan)`,
+      catatan: `**Urutannya: c, b, tanpa nama, d, a.**
+
+**Kenapa terbalik?** Yang dibuat belakangan mungkin meminjam yang dibuat lebih dulu. Kalau yang lama dibebaskan duluan, yang baru menunjuk ke sesuatu yang sudah tidak ada.
+
+**Jebakannya ada di \`let _ = ...\`.** Itu bukan variabel bernama garis bawah, melainkan "buang nilainya". Ia dibebaskan **saat itu juga**. \`let _d\` berbeda: namanya ada, jadi hidup sampai akhir blok. Untuk kunci dan berkas, bedanya besar: \`let _ = kunci.lock()\` langsung melepas kuncinya.`
+    },
+    {
+      petunjuk: 'Kalau fungsinya hanya membaca, minta pinjaman. Kalau fungsinya benar-benar butuh memiliki, beri salinan.',
+      bahasa: 'rust',
+      kode: `/// Cara 1: cukup melihat. Pemiliknya tetap di main.
+fn cetak(nama: &str) {
+    println!("   halo, {nama}");
+}
+
+/// Fungsi yang memang harus memiliki, karena nilainya disimpan.
+struct Daftar {
+    isi: Vec<String>,
+}
+
+impl Daftar {
+    fn simpan(&mut self, nama: String) {
+        self.isi.push(nama);
+    }
+}
+
+fn main() {
+    let nama = String::from("Rust");
+    cetak(&nama);
+    println!("masih ada: {nama}");
+
+    let mut d = Daftar { isi: vec![] };
+    d.simpan(nama.clone()); // Cara 2: salinan diberikan, aslinya disimpan
+    println!("masih ada: {nama}, di daftar: {:?}", d.isi);
+    d.simpan(nama); // pemakaian terakhir: berikan saja, tidak perlu disalin
+    println!("di daftar: {:?}", d.isi);
+}`,
+      keluaran: `   halo, Rust
+masih ada: Rust
+masih ada: Rust, di daftar: ["Rust"]
+di daftar: ["Rust", "Rust"]`,
+      catatan: `**Cara pertama hampir selalu yang benar.** Mencetak tidak butuh memiliki.
+
+**Cara kedua untuk yang benar-benar menyimpan.** Dan di pemakaian terakhir, \`clone\` tidak diperlukan lagi.
+
+**Perhatikan tipenya: \`&str\`, bukan \`&String\`.** Dengan \`&str\`, fungsi yang sama menerima \`String\`, potongan, dan teks yang ditulis langsung.`
+    },
+    {
+      petunjuk: `Fungsi yang menerima \`Vec\` tanpa \`&\` menjadi pemiliknya. Supaya boleh mengubahnya, tulis \`mut\` di depan namanya.`,
+      bahasa: 'rust',
+      kode: `/// Mengambil alih, mengubah, lalu mengembalikan.
+fn tambah(mut v: Vec<i32>, angka: i32) -> Vec<i32> {
+    v.push(angka);
+    v
+}
+
+/// Hanya meminjam untuk diubah.
+fn tambah_pinjam(v: &mut Vec<i32>, angka: i32) {
+    v.push(angka);
+}
+
+fn main() {
+    let mut nilai = Vec::with_capacity(8);
+    nilai.extend([10, 12]);
+    let alamat = nilai.as_ptr();
+
+    let nilai = tambah(nilai, 15);
+    println!("{nilai:?}, isinya masih di tempat yang sama: {}", alamat == nilai.as_ptr());
+
+    let mut nilai = tambah(tambah(nilai, 18), 21); // bisa dirangkai
+    tambah_pinjam(&mut nilai, 99);
+    println!("{nilai:?}");
+}`,
+      keluaran: `[10, 12, 15], isinya masih di tempat yang sama: true
+[10, 12, 15, 18, 21, 99]`,
+      catatan: `**Tidak ada isi yang disalin.** Yang berpindah hanya alamat, panjang, dan kapasitasnya, dua kali: masuk dan keluar.
+
+**\`let nilai = tambah(nilai, 15)\`** membuat variabel baru dengan nama yang sama. Yang lama sudah diberikan, jadi tidak ada yang bingung.
+
+**Mana yang lebih baik?** Untuk mengubah sesuatu di tempat, \`&mut\` lebih biasa dan lebih jelas. Bentuk "terima lalu kembalikan" berguna kalau ingin dirangkai, atau kalau bentuknya berubah di tengah jalan.`
+    },
+    {
+      petunjuk: `Hitung juga setiap jalan keluar yang lebih awal. Di situlah \`free\` paling sering terlupa.`,
+      jawab: '**Contoh:** program antrean berantai seperti di praktikum, dengan penghitung.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+
+static int pinjam = 0, kembali = 0;
+static void *ambil(size_t n) { pinjam++; return malloc(n); }
+static void lepas(void *p) { if (p) kembali++; free(p); }
+
+typedef struct Simpul { int isi; struct Simpul *lanjut; } Simpul;
+
+static Simpul *tambah(Simpul *awal, int isi) {
+    Simpul *s = ambil(sizeof *s);
+    s->isi = isi; s->lanjut = awal;
+    return s;
+}
+
+/* Berhenti lebih awal kalau ketemu, dan lupa membersihkan catatannya. */
+static int cari(Simpul *s, int isi) {
+    char *catatan = ambil(64);
+    for (; s; s = s->lanjut)
+        if (s->isi == isi) { snprintf(catatan, 64, "ketemu"); return 1; }
+    lepas(catatan);
+    return 0;
+}
+
+int main(void) {
+    Simpul *awal = NULL;
+    for (int i = 10; i <= 14; i++) awal = tambah(awal, i);
+    printf("cari 12: %d, cari 99: %d\\n", cari(awal, 12), cari(awal, 99));
+    while (awal) { Simpul *lanjut = awal->lanjut; lepas(awal); awal = lanjut; }
+    printf("malloc %d kali, free %d kali, bocor %d\\n", pinjam, kembali, pinjam - kembali);
+    return 0;
+}`,
+      keluaran: `cari 12: 1, cari 99: 0
+malloc 7 kali, free 6 kali, bocor 1`,
+      catatan: `**Yang bocor hanya terjadi kalau pencariannya berhasil.** Kalau diuji dengan data yang tidak ketemu, semuanya tampak rapi.
+
+**Jumlah \`malloc\` di kode bukan jumlah pemanggilannya.** Di kode hanya ada dua, tetapi dijalankan tujuh kali.
+
+**Di Rust, \`catatan\` akan menjadi \`String\`,** dan ia dibebaskan di jalan keluar mana pun, termasuk yang lewat \`return\` di tengah. Tidak ada yang perlu diingat.
+
+**Coba jalankan programmu dengan \`gcc -fsanitize=address\`** di Linux. Ia menunjukkan baris \`malloc\` yang tidak pernah dibebaskan.`
+    }
   ]
 });
 
@@ -807,6 +1097,122 @@ C++ sebenarnya punya \`const\` untuk baris pertama. Bedanya, di sana itu janji y
     'Tulis fungsi yang mengembalikan kata terakhir sebagai `&str`.',
     'Perbaiki potongan pertama di Bedah dengan mengumpulkan dulu, lalu `extend`.',
     'Kenapa `terpanjang` perlu `\'a` tetapi `kata_pertama` tidak?'
+  ],
+  kunci: [
+    {
+      petunjuk: `Pinjamannya sekarang masih dibutuhkan setelah \`push\`. Bayangkan apa yang terjadi kalau isinya harus pindah tempat.`,
+      jawab: '**Pesan yang sebenarnya:**',
+      bahasa: 'teks',
+      kode: `error[E0502]: cannot borrow \`nilai\` as mutable because it is also borrowed as immutable
+ --> src/main.rs:4:5
+  |
+3 |     let kecil = &nilai[0];
+  |                  ----- immutable borrow occurs here
+4 |     nilai.push(99);
+  |     ^^^^^^^^^^^^^^ mutable borrow occurs here
+5 |     println!("terkecil {kecil}");
+  |                         ----- immutable borrow later used here`,
+      catatan: `**Bacalah sebagai cerita tiga babak:** pinjaman dimulai di baris 3, ada yang ingin menulis di baris 4, dan pinjamannya ternyata masih dipakai di baris 5.
+
+**Bahayanya nyata.** \`push\` bisa kehabisan tempat, lalu memindahkan seluruh isinya ke alamat baru dan membebaskan yang lama. \`kecil\` akan menunjuk ke memori yang sudah tidak dimiliki siapa pun. Di C++ itu dikompilasi tanpa peringatan.
+
+**Tiga cara memperbaikinya:**
+
+- Cetak dulu, baru \`push\`. Pinjamannya selesai di pemakaian terakhir
+- \`let kecil = nilai[0];\` tanpa \`&\`. Angka disalin, jadi tidak ada pinjaman
+- Simpan **indeksnya**, bukan pinjamannya`
+    },
+    {
+      petunjuk: `\`rsplit\` atau \`rfind\` mencari dari belakang. Pikirkan juga: apa yang dikembalikan kalau teksnya kosong, atau diakhiri spasi?`,
+      bahasa: 'rust',
+      kode: `fn kata_terakhir(teks: &str) -> &str {
+    teks.split_whitespace().next_back().unwrap_or("")
+}
+
+fn dengan_rfind(teks: &str) -> &str {
+    match teks.rfind(' ') {
+        Some(i) => &teks[i + 1..],
+        None => teks,
+    }
+}
+
+fn main() {
+    for t in ["sistem operasi", "kopi", "  dua   spasi  ", "", "secangkir kafé ☕"] {
+        println!("{t:?}: {:?}, dengan rfind {:?}", kata_terakhir(t), dengan_rfind(t));
+    }
+    let kalimat = String::from("belajar rust pelan pelan");
+    let k = kata_terakhir(&kalimat);
+    let jarak = k.as_ptr() as usize - kalimat.as_ptr() as usize;
+    println!("{k:?} mulai di byte {jarak} dari kalimatnya, tidak ada yang disalin");
+}`,
+      keluaran: `"sistem operasi": "operasi", dengan rfind "operasi"
+"kopi": "kopi", dengan rfind "kopi"
+"  dua   spasi  ": "spasi", dengan rfind ""
+"": "", dengan rfind ""
+"secangkir kafé ☕": "☕", dengan rfind "☕"
+"pelan" mulai di byte 19 dari kalimatnya, tidak ada yang disalin`,
+      catatan: `**Versi \`rfind\` salah untuk teks yang diakhiri spasi:** hasilnya kosong. \`split_whitespace\` mengabaikan spasi di ujung dan yang berderet.
+
+**Hasilnya adalah jendela ke teks aslinya.** Karena itu \`kalimat\` tidak bisa diubah atau dibuang selama \`k\` masih dipakai, dan kompilatornya yang menjaga.
+
+**\`i + 1\` aman di sini** karena spasi tepat satu byte. Untuk pemisah lain yang lebih panjang, memotong di tengah huruf membuat programnya panic.`
+    },
+    {
+      petunjuk: 'Pisahkan menjadi dua babak: baca semuanya dulu ke tempat sementara, lalu tulis.',
+      bahasa: 'rust',
+      kode: `fn main() {
+    let mut nilai = vec![10, 12, 15];
+
+    // Babak 1: hanya membaca. Pinjamannya selesai di titik koma ini.
+    let tambahan: Vec<i32> = nilai.iter().map(|v| v * 2).collect();
+    // Babak 2: hanya menulis.
+    nilai.extend(tambahan);
+    println!("dikumpulkan dulu : {nilai:?}");
+
+    // Dengan indeks: batasnya dicatat sebelum mulai.
+    let mut lain = vec![10, 12, 15];
+    for i in 0..lain.len() {
+        let v = lain[i]; // disalin, bukan dipinjam
+        lain.push(v * 2);
+    }
+    println!("dengan indeks    : {lain:?}");
+
+    // Kalau maksudnya mengubah di tempat, tidak perlu daftar kedua.
+    let mut ganda = vec![10, 12, 15];
+    for v in &mut ganda {
+        *v *= 2;
+    }
+    println!("mengubah di tempat: {ganda:?}");
+}`,
+      keluaran: `dikumpulkan dulu : [10, 12, 15, 20, 24, 30]
+dengan indeks    : [10, 12, 15, 20, 24, 30]
+mengubah di tempat: [20, 24, 30]`,
+      catatan: `**Kalau kode aslinya diterima, ia tidak akan pernah selesai:** setiap angka yang ditambahkan ikut ditelusuri, lalu menambah angka lagi. Penolakan itu menunjukkan bug yang sesungguhnya.
+
+**\`0..lain.len()\` dihitung sekali di awal,** jadi yang ditelusuri hanya tiga angka pertama.
+
+**Pilih yang pertama kalau bisa.** Dua babaknya terlihat jelas, dan tidak ada indeks yang bisa salah.`
+    },
+    {
+      petunjuk: 'Lihat masukannya. Untuk fungsi yang mana kompilatornya bisa menebak sendiri asal hasilnya?',
+      jawab: `**\`kata_pertama\` hanya punya satu masukan pinjaman.** Hasilnya pasti berasal dari sana, jadi Rust mengisinya sendiri. **\`terpanjang\` punya dua,** dan tidak ada yang tahu dari mana hasilnya. Pesannya mengatakan persis itu:`,
+      bahasa: 'teks',
+      kode: `error[E0106]: missing lifetime specifier
+ --> src/main.rs:1:36
+  |
+1 | fn terpanjang(a: &str, b: &str) -> &str {
+  |                  ----     ----     ^ expected named lifetime parameter
+  |
+  = help: this function's return type contains a borrowed value, but the
+          signature does not say whether it is borrowed from \`a\` or \`b\``,
+      catatan: `**Kenapa kompilatornya tidak melihat isi fungsinya saja?** Karena yang memanggil hanya boleh bergantung pada tanda tangannya. Kalau tidak, mengubah isi satu fungsi bisa merusak program orang lain di tempat yang jauh.
+
+**\`'a\` di sini berarti:** hasilnya hanya boleh dipakai selama **keduanya** masih ada.
+
+**Kalau hasilnya selalu dari \`a\`,** katakan begitu, dan \`b\` menjadi bebas: \`fn pilih<'a>(a: &'a str, b: &str) -> &'a str\`.
+
+**Satu aturan lagi:** di dalam method, kalau ada \`&self\`, hasilnya dianggap berasal dari \`self\`. Itulah kenapa method jarang butuh \`'a\`.`
+    }
   ]
 });
 
@@ -1093,6 +1499,211 @@ Aku membacanya dari kode, belum mencobanya di aplikasi yang berjalan. Dengan \`m
     'Buat enum `Bentuk` dengan lingkaran, persegi, dan segitiga, lalu hitung luasnya.',
     'Tulis enum untuk ungkapan `2 + 3 * 4` dan fungsi yang menghitungnya.',
     'Ubah satu `switch` di tugas lamamu menjadi `match`. Adakah yang terlewat?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tambahkan satu baris di enum-nya saja, lalu kompilasi. Kerjakan setiap galat yang muncul sampai habis.',
+      bahasa: 'rust',
+      kode: `#[derive(Debug, Clone, PartialEq)]
+enum Status {
+    Diterima,
+    Dicuci { mesin: u8 },
+    Disetrika { petugas: String }, // baru
+    Selesai { total: u32 },
+    Diambil { total: u32 },
+}
+use Status::*;
+
+fn lanjut(s: Status, kg: f64) -> Option<Status> {
+    match s {
+        Diterima => Some(Dicuci { mesin: 2 }),
+        Dicuci { .. } => Some(Disetrika { petugas: "petugas pagi".into() }), // diubah
+        Disetrika { .. } => Some(Selesai { total: (kg * 7000.0) as u32 }),   // baru
+        Selesai { total } => Some(Diambil { total }),
+        Diambil { .. } => None,
+    }
+}
+
+fn boleh_batal(s: &Status) -> bool {
+    match s {
+        Diterima | Dicuci { .. } => true,
+        Disetrika { .. } | Selesai { .. } | Diambil { .. } => false, // keputusan baru
+    }
+}
+
+fn main() {
+    let mut s = Diterima;
+    loop {
+        println!("{s:?}, boleh dibatalkan: {}", boleh_batal(&s));
+        match lanjut(s, 3.5) {
+            Some(berikut) => s = berikut,
+            None => break,
+        }
+    }
+}`,
+      keluaran: `Diterima, boleh dibatalkan: true
+Dicuci { mesin: 2 }, boleh dibatalkan: true
+Disetrika { petugas: "petugas pagi" }, boleh dibatalkan: false
+Selesai { total: 24500 }, boleh dibatalkan: false
+Diambil { total: 24500 }, boleh dibatalkan: false`,
+      catatan: `**Setelah enum-nya diubah, kompilatornya berkata** \`non-exhaustive patterns: Status::Disetrika { .. } not covered\`, sekali untuk setiap \`match\` yang belum mengenalnya.
+
+**Yang tidak akan ia temukan:** baris \`Dicuci => Selesai\` masih sah menurutnya. Pesanannya akan melompati setrika, dan itu harus kamu perbaiki sendiri.
+
+**Ia juga memaksamu mengambil keputusan** yang mudah terlupa: apakah pesanan yang sedang disetrika masih boleh dibatalkan? \`matches!\` di halaman ini **tidak** memberi peringatan, karena ia diam-diam menganggap sisanya \`false\`.`
+    },
+    {
+      petunjuk: 'Setiap bentuk membawa data yang berbeda. Letakkan ukurannya di dalam enum-nya.',
+      bahasa: 'rust',
+      kode: `use std::f64::consts::PI;
+
+#[derive(Debug)]
+enum Bentuk {
+    Lingkaran { r: f64 },
+    Persegi { sisi: f64 },
+    Segitiga { a: f64, b: f64, c: f64 }, // tiga sisinya
+}
+
+impl Bentuk {
+    fn luas(&self) -> Option<f64> {
+        match self {
+            Self::Lingkaran { r } => Some(PI * r * r),
+            Self::Persegi { sisi } => Some(sisi * sisi),
+            Self::Segitiga { a, b, c } => {
+                let s = (a + b + c) / 2.0;
+                let kuadrat = s * (s - a) * (s - b) * (s - c);
+                (kuadrat > 0.0).then(|| kuadrat.sqrt()) // 1, 2, 9 bukan segitiga
+            }
+        }
+    }
+}
+
+fn main() {
+    let semua = [
+        Bentuk::Lingkaran { r: 2.0 },
+        Bentuk::Persegi { sisi: 3.0 },
+        Bentuk::Segitiga { a: 3.0, b: 4.0, c: 5.0 },
+        Bentuk::Segitiga { a: 1.0, b: 2.0, c: 9.0 },
+    ];
+    for b in &semua {
+        match b.luas() {
+            Some(l) => println!("{l:>6.2}  {b:?}"),
+            None => println!("tidak ada luasnya: {b:?}"),
+        }
+    }
+    println!("jumlah {:.2}", semua.iter().filter_map(Bentuk::luas).sum::<f64>());
+}`,
+      keluaran: ` 12.57  Lingkaran { r: 2.0 }
+  9.00  Persegi { sisi: 3.0 }
+  6.00  Segitiga { a: 3.0, b: 4.0, c: 5.0 }
+tidak ada luasnya: Segitiga { a: 1.0, b: 2.0, c: 9.0 }
+jumlah 27.57`,
+      catatan: `**Bandingkan dengan satu struct berisi \`jenis\`, \`r\`, \`sisi\`, \`a\`, \`b\`, \`c\`.** Di sana ada lingkaran yang punya sisi, dan tidak ada yang melarangnya.
+
+**\`Option\` dipakai karena tidak semua tiga angka membentuk segitiga.** Tanpa pemeriksaan itu, akar dari bilangan negatif menghasilkan \`NaN\`, dan \`NaN\` merusak jumlahnya diam-diam.`
+    },
+    {
+      petunjuk: `Ungkapan bisa memuat ungkapan lain. Supaya ukurannya pasti, isinya ditaruh di dalam \`Box\`.`,
+      bahasa: 'rust',
+      kode: `#[derive(Debug)]
+enum Ung {
+    Angka(i64),
+    Tambah(Box<Ung>, Box<Ung>),
+    Kali(Box<Ung>, Box<Ung>),
+    Bagi(Box<Ung>, Box<Ung>),
+}
+use Ung::*;
+
+fn b(u: Ung) -> Box<Ung> {
+    Box::new(u)
+}
+
+fn hitung(u: &Ung) -> Option<i64> {
+    Some(match u {
+        Angka(n) => *n,
+        Tambah(x, y) => hitung(x)?.checked_add(hitung(y)?)?,
+        Kali(x, y) => hitung(x)?.checked_mul(hitung(y)?)?,
+        Bagi(x, y) => hitung(x)?.checked_div(hitung(y)?)?, // dibagi nol: None
+    })
+}
+
+fn tulis(u: &Ung) -> String {
+    match u {
+        Angka(n) => n.to_string(),
+        Tambah(x, y) => format!("({} + {})", tulis(x), tulis(y)),
+        Kali(x, y) => format!("{} * {}", tulis(x), tulis(y)),
+        Bagi(x, y) => format!("{} / {}", tulis(x), tulis(y)),
+    }
+}
+
+fn main() {
+    let benar = Tambah(b(Angka(2)), b(Kali(b(Angka(3)), b(Angka(4)))));
+    let salah = Kali(b(Tambah(b(Angka(2)), b(Angka(3)))), b(Angka(4)));
+    let nol = Bagi(b(Angka(7)), b(Angka(0)));
+    for u in [&benar, &salah, &nol] {
+        println!("{:<12} = {:?}", tulis(u), hitung(u));
+    }
+}`,
+      keluaran: `(2 + 3 * 4)  = Some(14)
+(2 + 3) * 4  = Some(20)
+7 / 0        = None`,
+      catatan: `**Aturan "kali lebih dulu" tidak ada di dalam \`hitung\`.** Ia ada di **bentuk pohonnya**: perkaliannya berada lebih dalam, jadi dihitung lebih dulu. Menyusun pohon dari teks adalah tugas pengurai (parser).
+
+**Tanpa \`Box\` kompilatornya menolak** dengan \`recursive type has infinite size\`. Kotak berisi kotak berisi kotak tidak punya ukuran.
+
+**Beginilah semua bahasa pemrograman bekerja di dalamnya.** Tambahkan \`Variabel\` dan \`Jika\`, dan kamu punya bahasa kecil.`
+    },
+    {
+      petunjuk: `Cari \`switch\` yang punya \`default\`. Hapus \`default\`-nya saat menulis \`match\`, dan lihat apa yang selama ini ia tutupi.`,
+      jawab: `**Contoh:** tombol arah di sebuah game, semula ditulis di C++ dengan \`default: break;\`.`,
+      bahasa: 'rust',
+      kode: `#[derive(Debug, Clone, Copy)]
+enum Tombol { Atas, Bawah, Kiri, Kanan, Jeda, Keluar }
+
+/* Versi lama di C++:
+     switch (t) {
+       case ATAS:  y--;          <- lupa break, jatuh ke BAWAH
+       case BAWAH: y++; break;
+       case KIRI:  x--; break;
+       case KANAN: x++; break;
+       default: break;           <- JEDA dan KELUAR hilang di sini
+     }                                                            */
+
+#[derive(Debug, PartialEq)]
+enum Akibat { Geser(i32, i32), Berhenti, Selesai }
+
+fn tekan(t: Tombol) -> Akibat {
+    match t {
+        Tombol::Atas => Akibat::Geser(0, -1),
+        Tombol::Bawah => Akibat::Geser(0, 1),
+        Tombol::Kiri => Akibat::Geser(-1, 0),
+        Tombol::Kanan => Akibat::Geser(1, 0),
+        Tombol::Jeda => Akibat::Berhenti,
+        Tombol::Keluar => Akibat::Selesai,
+    }
+}
+
+fn main() {
+    use Tombol::*;
+    for t in [Atas, Bawah, Kiri, Kanan, Jeda, Keluar] {
+        println!("{t:?} -> {:?}", tekan(t));
+    }
+}`,
+      keluaran: `Atas -> Geser(0, -1)
+Bawah -> Geser(0, 1)
+Kiri -> Geser(-1, 0)
+Kanan -> Geser(1, 0)
+Jeda -> Berhenti
+Keluar -> Selesai`,
+      catatan: `**Dua kesalahan ditemukan sekaligus:**
+
+- **Lupa \`break\`.** Tombol atas mengurangi lalu menambah, jadi ularnya diam. \`match\` tidak bisa jatuh ke cabang berikutnya
+- **\`default\` menelan yang terlupa.** Tombol jeda ditekan, tidak terjadi apa-apa, dan tidak ada peringatan
+
+**\`match\` menghasilkan nilai,** sedangkan \`switch\` mengubah variabel di luarnya. Karena itu fungsi ini bisa diuji tanpa game-nya.
+
+**Kalau kamu menulis \`_ => ...\`,** kamu mengembalikan \`default\` beserta masalahnya. Pakai hanya kalau sisanya memang tidak akan pernah penting.`
+    }
   ]
 });
 
@@ -1364,6 +1975,177 @@ Rumusnya kusederhanakan dan bukan hasil fuzzy yang asli. Yang ingin kutunjukkan 
     'Tulis fungsi yang membaca "3,5,8" dan mengembalikan rata-ratanya. Apa hasilnya untuk daftar kosong?.',
     'Ubah tiga `unwrap` di satu contoh internet menjadi `?`.',
     'Di Python, cari fungsi buatanmu yang mengembalikan `None` tanpa disebutkan.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Periksa kosong **sebelum** \`parse\`, karena bagi \`parse\` keduanya sama-sama gagal membaca angka.`,
+      bahasa: 'rust',
+      kode: `use std::fmt;
+use std::num::ParseIntError;
+
+#[derive(Debug, PartialEq)]
+enum Galat {
+    Kosong,
+    BukanAngka(ParseIntError),
+    DiLuar { nilai: i32, maks: i32 },
+}
+
+impl fmt::Display for Galat {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        match self {
+            Galat::Kosong => write!(f, "belum diisi"),
+            Galat::BukanAngka(e) => write!(f, "bukan angka ({e})"),
+            Galat::DiLuar { nilai, maks } => write!(f, "{nilai} di luar 0 sampai {maks}"),
+        }
+    }
+}
+
+impl From<ParseIntError> for Galat {
+    fn from(e: ParseIntError) -> Self {
+        Galat::BukanAngka(e)
+    }
+}
+
+fn kendaraan(teks: &str) -> Result<i32, Galat> {
+    let teks = teks.trim();
+    if teks.is_empty() {
+        return Err(Galat::Kosong);
+    }
+    let nilai: i32 = teks.parse()?;
+    if !(0..=70).contains(&nilai) {
+        return Err(Galat::DiLuar { nilai, maks: 70 });
+    }
+    Ok(nilai)
+}
+
+fn main() {
+    for t in ["42", "", "   ", "banyak", "4 2", "99999999999", "71"] {
+        match kendaraan(t) {
+            Ok(n) => println!("{t:?}: {n}"),
+            Err(Galat::Kosong) => println!("{t:?}: tidak ditampilkan merah, orangnya belum mengisi"),
+            Err(e) => println!("{t:?}: {e}"),
+        }
+    }
+}`,
+      keluaran: `"42": 42
+"": tidak ditampilkan merah, orangnya belum mengisi
+"   ": tidak ditampilkan merah, orangnya belum mengisi
+"banyak": bukan angka (invalid digit found in string)
+"4 2": bukan angka (invalid digit found in string)
+"99999999999": bukan angka (number too large to fit in target type)
+"71": 71 di luar 0 sampai 70`,
+      catatan: `**Kenapa dipisahkan?** Karena tindakannya berbeda. Isian yang belum disentuh tidak perlu dimarahi, sedangkan "banyak" perlu.
+
+**\`trim\` lebih dulu,** supaya tiga spasi juga dianggap kosong.
+
+**Angka yang terlalu besar masuk ke \`BukanAngka\`,** dengan pesan "number too large". Kalau penggunanya perlu dibedakan, periksa \`e.kind()\`.`
+    },
+    {
+      petunjuk: 'Rata-rata dari nol angka tidak ada. Itu bukan galat dan bukan nol. Tipe apa yang cocok?',
+      bahasa: 'rust',
+      kode: `use std::num::ParseIntError;
+
+/// Ok(None): tidak ada datanya. Err: ada data yang tidak bisa dibaca.
+fn rata(teks: &str) -> Result<Option<f64>, ParseIntError> {
+    if teks.trim().is_empty() {
+        return Ok(None);
+    }
+    let angka: Vec<i32> = teks.split(',').map(|t| t.trim().parse()).collect::<Result<_, _>>()?;
+    Ok(Some(angka.iter().sum::<i32>() as f64 / angka.len() as f64))
+}
+
+fn main() {
+    for t in ["3,5,8", " 4 , 6 ", "7", "", "3,x,8", "3,,8"] {
+        match rata(t) {
+            Ok(Some(r)) => println!("{t:?}: {r:.2}"),
+            Ok(None) => println!("{t:?}: belum ada data"),
+            Err(e) => println!("{t:?}: tidak bisa dibaca ({e})"),
+        }
+    }
+    println!("tanpa pemeriksaan: 0/0 = {}", 0.0_f64 / 0.0);
+}`,
+      keluaran: `"3,5,8": 5.33
+" 4 , 6 ": 5.00
+"7": 7.00
+"": belum ada data
+"3,x,8": tidak bisa dibaca (invalid digit found in string)
+"3,,8": tidak bisa dibaca (cannot parse integer from empty string)
+tanpa pemeriksaan: 0/0 = NaN`,
+      catatan: `**Tiga keadaan, tiga tanggapan.** Itulah gunanya \`Result<Option<f64>, _>\`. Awalnya terasa berlebihan, sampai kamu harus menampilkannya di layar.
+
+**Baris terakhir adalah yang terjadi kalau tidak diperiksa:** \`NaN\`. Pembagian pecahan dengan nol tidak menghentikan program. Yang menghentikan adalah pembagian bilangan bulat.
+
+**\`collect\` ke \`Result\`** berhenti di galat pertama. Kalau ingin melewati yang rusak, pakai \`flat_map\` seperti di halaman ini, tetapi katakan kepada penggunanya berapa yang dilewati.`
+    },
+    {
+      petunjuk: `Ubah tipe hasil fungsinya menjadi \`Result<..., Box<dyn Error>>\`, lalu setiap \`unwrap()\` tinggal diganti \`?\`.`,
+      jawab: `**Contoh khas dari internet,** membaca pengaturan dengan tiga \`unwrap\`:
+
+\`let isi = fs::read_to_string(p).unwrap(); let port: u16 = isi.trim().parse().unwrap(); ...\``,
+      bahasa: 'rust',
+      kode: `use std::error::Error;
+use std::fs;
+
+fn baca_port(berkas: &str) -> Result<u16, Box<dyn Error>> {
+    let isi = fs::read_to_string(berkas)?; // semula unwrap
+    let baris = isi
+        .lines()
+        .find(|b| b.starts_with("port="))
+        .ok_or("tidak ada baris port=")?; // semula unwrap pada Option
+    Ok(baris["port=".len()..].trim().parse()?) // semula unwrap
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let p = std::env::temp_dir().join("latihan-port.txt");
+    let p = p.to_str().ok_or("alamat berkas bukan UTF-8")?;
+    for isi in ["nama=toko\\nport=8080\\n", "nama=toko\\n", "port=delapan\\n", "port=70000\\n"] {
+        fs::write(p, isi)?;
+        match baca_port(p) {
+            Ok(n) => println!("port {n}"),
+            Err(e) => println!("gagal: {e}"),
+        }
+    }
+    fs::remove_file(p)?;
+    println!("berkas tidak ada: {}", baca_port(p).is_err());
+    Ok(())
+}`,
+      keluaran: `port 8080
+gagal: tidak ada baris port=
+gagal: invalid digit found in string
+gagal: number too large to fit in target type
+berkas tidak ada: true`,
+      catatan: `**\`?\` pada \`Option\` tidak bisa langsung** di fungsi yang mengembalikan \`Result\`. \`ok_or\` mengubahnya dulu, dan memaksamu menulis pesannya.
+
+**\`Box<dyn Error>\` cukup untuk program kecil,** karena menerima galat jenis apa pun. Untuk pustaka, buat enum sendiri supaya pemakainya bisa membedakan.
+
+**Kapan \`unwrap\` boleh?** Di contoh, di uji, dan kalau kamu bisa menjelaskan kenapa itu mustahil gagal. Untuk yang terakhir, pakai \`expect("alasannya")\`.`
+    },
+    {
+      petunjuk: `Cari fungsi yang punya \`return\` di dalam \`if\` atau \`for\`, tetapi tidak punya apa-apa di baris terakhirnya.`,
+      bahasa: 'python',
+      kode: `def cari_harga(menu, nama):                     # kelihatannya selalu mengembalikan angka
+    for n, h in menu:
+        if n == nama: return h
+def cari_baik(menu, nama) -> int | None:
+    """Harga dalam rupiah, atau None kalau tidak ada di menu."""
+    for n, h in menu:
+        if n == nama: return h
+    return None                                 # ditulis dengan sengaja
+menu = [("kopi", 12000), ("teh", 8000)]
+print("ada      :", cari_harga(menu, "kopi")); print("tidak ada:", cari_harga(menu, "susu"))
+try: print(cari_harga(menu, "susu") * 2)
+except TypeError as e: print("rusaknya di tempat lain:", e)
+h = cari_baik(menu, "susu"); print("dipakai dengan benar:", "tidak ada di menu" if h is None else h * 2)`,
+      keluaran: `ada      : 12000
+tidak ada: None
+rusaknya di tempat lain: unsupported operand type(s) for *: 'NoneType' and 'int'
+dipakai dengan benar: tidak ada di menu`,
+      catatan: `**Pesannya muncul di baris perkalian,** bukan di fungsi yang lupa. Kalau hasilnya disimpan dulu ke basis data, jaraknya bisa berhari-hari.
+
+**Di Rust, fungsi yang sama harus mengembalikan \`Option<i32>\`,** atau kompilatornya menolak. Pemanggilnya pun tidak bisa mengalikannya sebelum memeriksa.
+
+**Di Python, tulis petunjuk tipenya** dan jalankan \`mypy\` atau \`pyright\`. Keduanya menemukan kesalahan yang sama sebelum programnya dijalankan.`
+    }
   ]
 });
 
@@ -1651,6 +2433,148 @@ Jadi sebelum \`zip\`, kutulis satu baris: \`assert_eq!(a.len(), b.len());\`. Ver
     'Tulis rangkaian yang menghasilkan 5 bilangan prima pertama di atas 100.',
     'Ganti `zip` dengan versi yang mengembalikan `Result` kalau panjangnya berbeda.',
     'Buat iterator Fibonacci dan jumlahkan yang genap di bawah 1.000.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kumpulkan jumlah dan banyaknya, seperti di Bagian 2, lalu bagi di akhir. Jangan merata-ratakan sambil jalan.',
+      bahasa: 'rust',
+      kode: `use std::collections::BTreeMap;
+
+fn main() {
+    let data = [("Ular", 2.5), ("Catur", 40.0), ("Ular", 1.0),
+        ("Balap", 0.5), ("Catur", 12.0), ("Ular", 6.5)];
+
+    let mut per_game: BTreeMap<&str, (u32, f64)> = BTreeMap::new();
+    for (game, jam) in data {
+        let e = per_game.entry(game).or_default();
+        e.0 += 1;
+        e.1 += jam;
+    }
+    for (game, (kali, jam)) in &per_game {
+        println!("{game:<6} rata-rata {:>5.2} jam dari {kali} kali", jam / *kali as f64);
+    }
+
+    let semua: f64 = data.iter().map(|(_, j)| j).sum::<f64>() / data.len() as f64;
+    let dari_rata: f64 = per_game.values().map(|(n, j)| j / *n as f64).sum::<f64>()
+        / per_game.len() as f64;
+    println!("rata-rata semua {semua:.2}, rata-rata dari rata-rata {dari_rata:.2}");
+}`,
+      keluaran: `Balap  rata-rata  0.50 jam dari 1 kali
+Catur  rata-rata 26.00 jam dari 2 kali
+Ular   rata-rata  3.33 jam dari 3 kali
+rata-rata semua 10.42, rata-rata dari rata-rata 9.94`,
+      catatan: `**\`BTreeMap\` dipakai supaya urutannya tetap.** Dengan \`HashMap\`, barisnya bertukar tempat setiap dijalankan.
+
+**Dua angka di baris terakhir berbeda,** karena rata-rata dari rata-rata menganggap game yang dimainkan sekali sama pentingnya dengan yang tiga kali. Keduanya sah, tetapi menjawab pertanyaan yang berbeda.
+
+**Tidak perlu khawatir membagi nol:** sebuah game hanya ada di peta kalau pernah dimainkan sedikitnya sekali.`
+    },
+    {
+      petunjuk: 'Mulai dari rentang yang tidak berujung, saring, lalu ambil lima. Tidak ada batas atas yang perlu ditebak.',
+      bahasa: 'rust',
+      kode: `fn prima(n: u32) -> bool {
+    n > 1 && (2..).take_while(|d| d * d <= n).all(|d| n % d != 0)
+}
+
+fn main() {
+    let lima: Vec<u32> = (101..).filter(|&n| prima(n)).take(5).collect();
+    println!("{lima:?}");
+
+    let mut diperiksa = 0;
+    let jumlah: u32 = (101..).inspect(|_| diperiksa += 1).filter(|&n| prima(n)).take(5).sum();
+    println!("jumlahnya {jumlah}, angka yang diperiksa {diperiksa}");
+
+    let kembar = (101..).step_by(2).filter(|&n| prima(n) && prima(n + 2)).nth(2);
+    println!("pasangan kembar ketiga di atas 100: {:?}", kembar.map(|n| (n, n + 2)));
+}`,
+      keluaran: `[101, 103, 107, 109, 113]
+jumlahnya 533, angka yang diperiksa 13
+pasangan kembar ketiga di atas 100: Some((137, 139))`,
+      catatan: `**\`(101..)\` tidak berujung, tetapi programnya selesai,** karena iterator hanya bekerja saat diminta. \`take(5)\` berhenti meminta setelah mendapat lima.
+
+**Urutannya penting.** \`take(5).filter(...)\` mengambil 101 sampai 105 dulu, baru menyaring, dan hasilnya hanya dua angka.
+
+**\`&n\` di \`filter\`** muncul karena \`filter\` hanya meminjamkan nilainya. Kamu diminta menilai, bukan mengambil.`
+    },
+    {
+      petunjuk: `\`zip\` berhenti di yang terpendek tanpa berkata apa-apa. Periksa panjangnya dulu, dan kembalikan \`Err\` yang menyebut keduanya.`,
+      bahasa: 'rust',
+      kode: `#[derive(Debug, PartialEq)]
+struct BedaPanjang {
+    kiri: usize,
+    kanan: usize,
+}
+
+fn pasangkan<'a, A, B>(a: &'a [A], b: &'a [B])
+    -> Result<impl Iterator<Item = (&'a A, &'a B)>, BedaPanjang> {
+    if a.len() != b.len() {
+        return Err(BedaPanjang { kiri: a.len(), kanan: b.len() });
+    }
+    Ok(a.iter().zip(b))
+}
+
+fn terbesar(a: &[i32], b: &[i32]) -> Result<Vec<i32>, BedaPanjang> {
+    Ok(pasangkan(a, b)?.map(|(x, y)| *x.max(y)).collect())
+}
+
+fn main() {
+    println!("{:?}", terbesar(&[3, 9, 4], &[5, 2, 8]));
+    println!("{:?}", terbesar(&[3, 9, 4], &[5, 2, 8, 7]));
+    println!("{:?}", terbesar(&[], &[]));
+    if let Ok(p) = pasangkan(&["Ana", "Budi"], &[85, 90]) {
+        println!("{:?}", p.collect::<Vec<_>>());
+    }
+}`,
+      keluaran: `Ok([5, 9, 8])
+Err(BedaPanjang { kiri: 3, kanan: 4 })
+Ok([])
+[("Ana", 85), ("Budi", 90)]`,
+      catatan: `**Kapan diamnya \`zip\` berbahaya?** Saat dua daftarnya seharusnya sejajar: nama dan nilai, prediksi dan jawaban. Satu baris yang hilang di tengah membuat **semua** pasangan sesudahnya salah, dan panjangnya hanya beda satu.
+
+**Kapan diamnya berguna?** \`a.iter().zip(1..)\` untuk memberi nomor. Yang satu memang sengaja tidak berujung.
+
+**Untuk iterator yang panjangnya tidak diketahui,** pemeriksaannya baru bisa dilakukan sambil jalan. Crate \`itertools\` punya \`zip_eq\`, tetapi ia panic, bukan \`Err\`.`
+    },
+    {
+      petunjuk: `Struct-nya menyimpan dua angka. \`next()\` mengembalikan yang pertama, lalu menggeser keduanya.`,
+      bahasa: 'rust',
+      kode: `struct Fibonacci {
+    a: u64,
+    b: u64,
+}
+
+impl Iterator for Fibonacci {
+    type Item = u64;
+    fn next(&mut self) -> Option<u64> {
+        let ini = self.a;
+        self.a = self.b;
+        self.b = ini.checked_add(self.b)?; // berhenti sendiri kalau tidak muat
+        Some(ini)
+    }
+}
+
+fn fib() -> Fibonacci {
+    Fibonacci { a: 1, b: 2 }
+}
+
+fn main() {
+    let genap: Vec<u64> = fib().take_while(|&n| n < 1000).filter(|n| n % 2 == 0).collect();
+    println!("{genap:?}, jumlah {}", genap.iter().sum::<u64>());
+    let semua: Vec<u64> = fib().take(12).collect();
+    println!("{semua:?}");
+    println!("sebelum u64 penuh: {} angka, terakhir {:?}", fib().count(), fib().last());
+}`,
+      keluaran: `[2, 8, 34, 144, 610], jumlah 798
+[1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 233]
+sebelum u64 penuh: 90 angka, terakhir Some(4660046610375530309)`,
+      catatan: `**Jumlahnya 798.** Yang genap selalu muncul setiap tiga angka.
+
+**\`take_while\`, bukan \`filter(|&n| n < 1000)\`.** Dengan \`filter\`, ia terus mencari angka kecil sampai \`u64\` penuh, karena tidak tahu bahwa Fibonacci tidak pernah turun lagi.
+
+**Dua angka terakhir yang sebenarnya masih muat ikut hilang** di baris ketiga. Struct ini sudah menghitung angka **berikutnya** sebelum mengembalikan yang sekarang, dan di situlah ia menyerah.
+
+**Kamu hanya menulis \`next\`.** \`take\`, \`filter\`, \`sum\`, \`count\`, dan \`last\` didapat tanpa menulis apa-apa.`
+    }
   ]
 });
 
@@ -1945,6 +2869,210 @@ Adil untuk Java: \`interface\` dengan \`default method\` bisa melakukan hal yang
     'Beri `Uang` kemampuan dikali dengan bilangan bulat lewat `Mul`.',
     'Tulis trait `Luas` untuk tiga bentuk, dan fungsi yang menjumlahkan luasnya.',
     'Ganti `Vec<Box<dyn Hewan>>` dengan enum. Mana yang lebih kamu sukai, dan kenapa?'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tulis hanya yang wajib: \`jenis\` dan \`bertulang\`. Yang punya isi bawaan boleh dilewati.`,
+      bahasa: 'rust',
+      kode: `trait Hewan {
+    fn jenis(&self) -> &str;
+    fn bertulang(&self) -> bool;
+
+    fn info(&self) -> String { // isi bawaan
+        let t = if self.bertulang() { "punya" } else { "tidak punya" };
+        format!("{} {t} tulang belakang", self.jenis())
+    }
+}
+
+struct Ikan;
+struct Serangga { nama: String }
+struct Burung { nama: String, terbang: bool }
+
+impl Hewan for Ikan {
+    fn jenis(&self) -> &str { "Ikan" }
+    fn bertulang(&self) -> bool { true }
+}
+
+impl Hewan for Serangga {
+    fn jenis(&self) -> &str { &self.nama }
+    fn bertulang(&self) -> bool { false }
+    fn info(&self) -> String { format!("{}, enam kaki", self.nama) }
+}
+
+impl Hewan for Burung { // info() tidak ditulis, jadi memakai yang bawaan
+    fn jenis(&self) -> &str { &self.nama }
+    fn bertulang(&self) -> bool { true }
+}
+
+fn main() {
+    let penguin = Burung { nama: "Penguin".into(), terbang: false };
+    println!("{} bisa terbang: {}", penguin.nama, penguin.terbang);
+    let kebun: Vec<Box<dyn Hewan>> = vec![
+        Box::new(Ikan),
+        Box::new(Serangga { nama: "Semut".into() }),
+        Box::new(penguin),
+    ];
+    for h in &kebun {
+        println!("{}", h.info());
+    }
+    println!("bertulang belakang: {}", kebun.iter().filter(|h| h.bertulang()).count());
+}`,
+      keluaran: `Penguin bisa terbang: false
+Ikan punya tulang belakang
+Semut, enam kaki
+Penguin punya tulang belakang
+bertulang belakang: 2`,
+      catatan: `**Isian \`terbang\` tidak bisa dilihat lagi setelah masuk ke daftar.** Yang diketahui tentang \`dyn Hewan\` hanyalah kemampuan yang ada di trait-nya. Kalau dibutuhkan, tambahkan \`bisa_terbang\` ke trait, dengan isi bawaan \`false\`.
+
+**Kalau \`bertulang\` lupa ditulis,** kompilatornya menyebut persis apa yang kurang: \`not all trait items implemented, missing: bertulang\`.`
+    },
+    {
+      petunjuk: `\`Mul\` punya dua tipe yang harus dipilih: dikali dengan apa, dan hasilnya apa. Uang dikali uang tidak masuk akal.`,
+      bahasa: 'rust',
+      kode: `use std::fmt;
+use std::ops::Mul;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Uang(i64);
+
+impl Mul<i64> for Uang { // Uang * 3
+    type Output = Uang;
+    fn mul(self, kali: i64) -> Uang {
+        Uang(self.0 * kali)
+    }
+}
+
+impl Mul<Uang> for i64 { // 3 * Uang
+    type Output = Uang;
+    fn mul(self, u: Uang) -> Uang {
+        u * self
+    }
+}
+
+impl fmt::Display for Uang {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        let angka = self.0.abs().to_string();
+        let mut hasil = String::new();
+        for (i, h) in angka.chars().enumerate() {
+            if i > 0 && (angka.len() - i) % 3 == 0 {
+                hasil.push('.');
+            }
+            hasil.push(h);
+        }
+        write!(f, "{}Rp{hasil}", if self.0 < 0 { "-" } else { "" })
+    }
+}
+
+fn main() {
+    let harga = Uang(7_000);
+    println!("{} | {} | {}", harga * 3, 3 * harga, harga * -250);
+    println!("urutannya tidak berpengaruh: {}", harga * 3 == 3 * harga);
+}`,
+      keluaran: `Rp21.000 | Rp21.000 | -Rp1.750.000
+urutannya tidak berpengaruh: true`,
+      catatan: `**\`Uang * 3\` dan \`3 * Uang\` ditulis terpisah.** Bagi Rust, itu dua hal yang berbeda.
+
+**Memasang \`Mul\` pada \`i64\` diizinkan** walaupun \`i64\` bukan milikmu, karena \`Uang\` ada di dalamnya. Itulah aturan yatim.
+
+**\`harga * harga\` ditolak,** dan itu yang kita inginkan. Rupiah kuadrat tidak ada.
+
+**Sengaja tidak menerima pecahan.** \`harga * 0.1\` untuk potongan 10% memunculkan pertanyaan pembulatan, dan jawabannya harus ditulis, bukan ditebak: \`fn persen(self, p: i64)\`.`
+    },
+    {
+      petunjuk: `Trait-nya satu fungsi. Fungsi penjumlahnya bisa menerima daftar campuran (\`dyn\`) atau satu jenis (generik).`,
+      bahasa: 'rust',
+      kode: `use std::f64::consts::PI;
+
+trait Luas {
+    fn luas(&self) -> f64;
+}
+
+struct Lingkaran(f64);
+struct Persegi(f64);
+struct Segitiga { alas: f64, tinggi: f64 }
+
+impl Luas for Lingkaran { fn luas(&self) -> f64 { PI * self.0 * self.0 } }
+impl Luas for Persegi { fn luas(&self) -> f64 { self.0 * self.0 } }
+impl Luas for Segitiga { fn luas(&self) -> f64 { self.alas * self.tinggi / 2.0 } }
+
+/// Boleh campuran.
+fn jumlah(semua: &[&dyn Luas]) -> f64 {
+    semua.iter().map(|b| b.luas()).sum()
+}
+
+/// Hanya satu jenis, tetapi tanpa penunjuk.
+fn jumlah_sejenis<T: Luas>(semua: &[T]) -> f64 {
+    semua.iter().map(T::luas).sum()
+}
+
+fn main() {
+    let (l, p, s) = (Lingkaran(2.0), Persegi(3.0), Segitiga { alas: 4.0, tinggi: 5.0 });
+    println!("campuran: {:.2}", jumlah(&[&l, &p, &s]));
+    println!("sejenis : {:.2}", jumlah_sejenis(&[Persegi(1.0), Persegi(2.0)]));
+    println!("kosong  : {:.2}", jumlah(&[]));
+    println!("ukuran &Persegi {} byte, &dyn Luas {} byte",
+        size_of::<&Persegi>(), size_of::<&dyn Luas>());
+}`,
+      keluaran: `campuran: 31.57
+sejenis : 5.00
+kosong  : -0.00
+ukuran &Persegi 8 byte, &dyn Luas 16 byte`,
+      catatan: `**\`&dyn Luas\` berukuran dua kali lipat:** satu alamat untuk datanya, satu lagi untuk daftar fungsinya.
+
+**Tidak perlu \`Box\` di sini.** \`Box\` dibutuhkan kalau daftarnya harus **memiliki** isinya. Untuk sekadar menjumlahkan, meminjam sudah cukup.
+
+**Jumlah dari daftar kosong tercetak \`-0.00\`,** dan itu bukan bug. Rust memulai penjumlahan pecahan dari −0, supaya hasilnya tetap tepat kalau semua isinya −0. Nilainya sama dengan nol; yang berbeda hanya cara mencetaknya.
+
+**Kalau \`jumlah_sejenis\` diberi campuran,** kompilatornya menolak di baris pemanggilan, dengan pesan yang pendek.`
+    },
+    {
+      petunjuk: 'Setiap jenis menjadi satu kemungkinan di enum. Setelah selesai, bandingkan: apa yang mudah ditambah, dan apa yang sulit?',
+      bahasa: 'rust',
+      kode: `enum Hewan {
+    Ikan,
+    Serangga { nama: String },
+    Burung { nama: String, terbang: bool },
+}
+
+impl Hewan {
+    fn info(&self) -> String {
+        match self {
+            Self::Ikan => "Ikan punya tulang belakang".into(),
+            Self::Serangga { nama } => format!("{nama}, enam kaki"),
+            Self::Burung { nama, terbang: true } => format!("{nama} terbang"),
+            Self::Burung { nama, .. } => format!("{nama} berjalan"),
+        }
+    }
+}
+
+fn main() {
+    let kebun = vec![
+        Hewan::Ikan,
+        Hewan::Serangga { nama: "Semut".into() },
+        Hewan::Burung { nama: "Pipit".into(), terbang: true },
+        Hewan::Burung { nama: "Penguin".into(), terbang: false },
+    ];
+    for h in &kebun {
+        println!("{}", h.info());
+    }
+    println!("setiap Hewan {} byte, berdampingan di memori", size_of::<Hewan>());
+}`,
+      keluaran: `Ikan punya tulang belakang
+Semut, enam kaki
+Pipit terbang
+Penguin berjalan
+setiap Hewan 32 byte, berdampingan di memori`,
+      catatan: `| | Enum | \`Box<dyn Trait>\` |
+|---|---|---|
+| menambah **jenis** baru | ubah enum dan semua \`match\` | tulis satu \`impl\`, yang lain tidak disentuh |
+| menambah **kemampuan** baru | tulis satu fungsi | ubah trait dan semua \`impl\` |
+| orang lain bisa menambah jenis | tidak | ya |
+| melihat isinya lagi | ya, lewat \`match\` | sulit |
+
+**Pilihanku untuk kasus ini: enum.** Jenisnya sedikit, sudah diketahui semua, dan kompilatornya mengingatkan kalau ada yang terlewat.
+
+**Pilih \`dyn\` kalau jenisnya datang dari luar,** misalnya plugin, atau pustaka yang dipakai orang lain.`
+    }
   ]
 });
 
@@ -2252,6 +3380,241 @@ Pertanyaan "siapa pemiliknya?" ternyata juga berlaku di C. Di kode C-ku jawabann
     'Sisipkan 1 sampai 7 secara berurutan. Berapa dalamnya, dan kenapa?',
     'Ganti `Rc` kedua di Bagian 5 dengan `Weak`. Apa hasilnya?',
     'Tulis pohon yang sama dengan `Vec<Simpul>` dan indeks.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Bandingkan dengan isi simpulnya, lalu pilih kiri atau kanan. Pohonnya hanya dibaca, jadi cukup \`&self\`.`,
+      bahasa: 'rust',
+      kode: `use std::cmp::Ordering::*;
+
+#[derive(Default)]
+struct Pohon {
+    akar: Option<Box<Simpul>>,
+}
+
+struct Simpul {
+    isi: i32,
+    kiri: Pohon,
+    kanan: Pohon,
+}
+
+impl Pohon {
+    fn sisip(&mut self, isi: i32) {
+        match &mut self.akar {
+            None => self.akar = Some(Box::new(Simpul { isi, kiri: Pohon::default(), kanan: Pohon::default() })),
+            Some(s) if isi < s.isi => s.kiri.sisip(isi),
+            Some(s) => s.kanan.sisip(isi),
+        }
+    }
+
+    /// Mengembalikan banyaknya simpul yang diperiksa, atau None.
+    fn cari(&self, dicari: i32) -> Option<u32> {
+        let mut kini = &self.akar;
+        let mut periksa = 0;
+        while let Some(s) = kini {
+            periksa += 1;
+            kini = match dicari.cmp(&s.isi) {
+                Equal => return Some(periksa),
+                Less => &s.kiri.akar,
+                Greater => &s.kanan.akar,
+            };
+        }
+        None
+    }
+}
+
+fn main() {
+    let mut p = Pohon::default();
+    for n in [50, 30, 70, 20, 40, 60, 80] {
+        p.sisip(n);
+    }
+    for n in [50, 60, 20, 65] {
+        println!("{n}: {:?}", p.cari(n));
+    }
+}`,
+      keluaran: `50: Some(1)
+60: Some(3)
+20: Some(3)
+65: None`,
+      catatan: `**Ditulis dengan perulangan, bukan rekursi,** karena hanya ada satu jalan yang diikuti. \`kini\` adalah pinjaman yang turun selangkah demi selangkah, dan pohonnya tidak tersentuh.
+
+**Versi rekursinya satu baris lebih pendek,** tetapi pada pohon yang sangat timpang ia bisa menghabiskan tumpukan.
+
+**\`match\` pada \`cmp\`** memaksa ketiga kemungkinan ditangani. Dengan \`if\` bertingkat, "sama" mudah terlupa.`
+    },
+    {
+      petunjuk: 'Setiap angka yang datang lebih besar daripada semua yang sudah ada. Ke mana ia selalu pergi?',
+      bahasa: 'rust',
+      kode: `#[derive(Default)]
+struct Pohon(Option<Box<(i32, Pohon, Pohon)>>);
+
+impl Pohon {
+    fn sisip(&mut self, n: i32) {
+        match &mut self.0 {
+            None => self.0 = Some(Box::new((n, Pohon::default(), Pohon::default()))),
+            Some(s) if n < s.0 => s.1.sisip(n),
+            Some(s) => s.2.sisip(n),
+        }
+    }
+    fn dalam(&self) -> usize {
+        self.0.as_ref().map_or(0, |s| 1 + s.1.dalam().max(s.2.dalam()))
+    }
+}
+
+/// Mengurutkan ulang supaya yang tengah selalu masuk lebih dulu.
+fn tengah_dulu(a: &[i32], hasil: &mut Vec<i32>) {
+    if !a.is_empty() {
+        let t = a.len() / 2;
+        hasil.push(a[t]);
+        tengah_dulu(&a[..t], hasil);
+        tengah_dulu(&a[t + 1..], hasil);
+    }
+}
+
+fn main() {
+    for n in [7, 100, 1000] {
+        let urut: Vec<i32> = (1..=n).collect();
+        let mut bagus = vec![];
+        tengah_dulu(&urut, &mut bagus);
+        let bangun = |data: &[i32]| {
+            let mut p = Pohon::default();
+            data.iter().for_each(|&x| p.sisip(x));
+            p.dalam()
+        };
+        println!("{n:>5} angka: berurutan dalam {}, tengah dulu dalam {}", bangun(&urut), bangun(&bagus));
+    }
+}`,
+      keluaran: `    7 angka: berurutan dalam 7, tengah dulu dalam 3
+  100 angka: berurutan dalam 100, tengah dulu dalam 7
+ 1000 angka: berurutan dalam 1000, tengah dulu dalam 10`,
+      catatan: `**Dalamnya 7,** karena setiap angka masuk ke kanan dari yang sebelumnya. Itu bukan pohon lagi, melainkan daftar berantai.
+
+**Pencariannya kembali menjadi O(n),** padahal alasan memakai pohon adalah O(log n).
+
+**Data yang sudah terurut sangat biasa:** nomor urut, tanggal, nama dari berkas. Karena itu pustaka standar tidak memakai pohon seperti ini. \`BTreeMap\` selalu menyeimbangkan dirinya.
+
+**Pohon yang sangat dalam juga berbahaya saat dibebaskan.** \`Drop\` untuk \`Box\` bertingkat berjalan secara rekursif, dan pohon timpang dengan ratusan ribu simpul bisa menghabiskan tumpukan.`
+    },
+    {
+      petunjuk: 'Panah yang satu tetap memiliki, panah yang lain hanya menunjuk. Setelah keduanya dilepas, apa yang tersisa?',
+      bahasa: 'rust',
+      kode: `use std::cell::RefCell;
+use std::rc::{Rc, Weak};
+
+struct Orang {
+    nama: &'static str,
+    memiliki: RefCell<Option<Rc<Orang>>>,
+    menunjuk: RefCell<Weak<Orang>>,
+}
+
+impl Drop for Orang {
+    fn drop(&mut self) {
+        println!("   ({} dibebaskan)", self.nama);
+    }
+}
+
+fn orang(nama: &'static str) -> Rc<Orang> {
+    Rc::new(Orang { nama, memiliki: RefCell::new(None), menunjuk: RefCell::new(Weak::new()) })
+}
+
+fn main() {
+    println!("dua-duanya Rc:");
+    let (x, y) = (orang("x"), orang("y"));
+    *x.memiliki.borrow_mut() = Some(Rc::clone(&y));
+    *y.memiliki.borrow_mut() = Some(Rc::clone(&x));
+    let intip = Rc::downgrade(&x);
+    drop((x, y));
+    println!("   masih hidup: {}", intip.upgrade().is_some());
+
+    println!("yang kembali memakai Weak:");
+    let (a, b) = (orang("a"), orang("b"));
+    *a.memiliki.borrow_mut() = Some(Rc::clone(&b));
+    *b.menunjuk.borrow_mut() = Rc::downgrade(&a);
+    println!("   b menunjuk ke {:?}", b.menunjuk.borrow().upgrade().map(|o| o.nama));
+    let intip = Rc::downgrade(&a);
+    drop((a, b));
+    println!("   masih hidup: {}", intip.upgrade().is_some());
+}`,
+      keluaran: `dua-duanya Rc:
+   masih hidup: true
+yang kembali memakai Weak:
+   b menunjuk ke Some("a")
+   (a dibebaskan)
+   (b dibebaskan)
+   masih hidup: false`,
+      catatan: `**Hasilnya \`false\`,** dan kedua \`Drop\`-nya dijalankan. Pada pasangan pertama, tidak satu pun pesan "dibebaskan" muncul. Itulah kebocorannya.
+
+**\`Weak\` tidak ikut dihitung.** Saat pemilik terakhir pergi, isinya dibebaskan, dan \`upgrade()\` mengembalikan \`None\` untuk selamanya.
+
+**Cara memilih yang mana yang \`Weak\`:** tanyakan "kalau yang ini hilang, apakah yang itu masih masuk akal?" Folder tanpa induk masih ada artinya. Panah ke induk adalah yang lemah.`
+    },
+    {
+      petunjuk: `Semua simpul ditaruh di satu \`Vec\`. Kiri dan kanan bukan penunjuk, melainkan nomor. Tidak perlu \`Box\`, \`Rc\`, atau \`RefCell\`.`,
+      bahasa: 'rust',
+      kode: `#[derive(Debug)]
+struct Simpul {
+    isi: i32,
+    kiri: Option<usize>,
+    kanan: Option<usize>,
+}
+
+#[derive(Default)]
+struct Pohon {
+    simpul: Vec<Simpul>, // nomor 0 selalu akarnya
+}
+
+impl Pohon {
+    fn sisip(&mut self, isi: i32) {
+        let baru = self.simpul.len();
+        let mut kini = 0;
+        while kini < baru {
+            let s = &mut self.simpul[kini];
+            let tempat = if isi < s.isi { &mut s.kiri } else { &mut s.kanan };
+            match tempat {
+                Some(i) => kini = *i,
+                None => {
+                    *tempat = Some(baru);
+                    break;
+                }
+            }
+        }
+        self.simpul.push(Simpul { isi, kiri: None, kanan: None });
+    }
+
+    fn urut(&self) -> Vec<i32> {
+        let (mut hasil, mut tumpukan) = (vec![], vec![]);
+        let mut kini = (!self.simpul.is_empty()).then_some(0);
+        while kini.is_some() || !tumpukan.is_empty() {
+            while let Some(i) = kini {
+                tumpukan.push(i);
+                kini = self.simpul[i].kiri;
+            }
+            let i = tumpukan.pop().unwrap();
+            hasil.push(self.simpul[i].isi);
+            kini = self.simpul[i].kanan;
+        }
+        hasil
+    }
+}
+
+fn main() {
+    let mut p = Pohon::default();
+    println!("kosong: {:?}", p.urut());
+    for n in [50, 30, 70, 20, 40, 60, 80] {
+        p.sisip(n);
+    }
+    println!("{:?}", p.urut());
+    println!("nomor 0: {:?}", p.simpul[0]);
+}`,
+      keluaran: `kosong: []
+[20, 30, 40, 50, 60, 70, 80]
+nomor 0: Simpul { isi: 50, kiri: Some(1), kanan: Some(2) }`,
+      catatan: `**Kelebihannya:** isinya berdampingan di memori, seluruh pohonnya dibebaskan sekaligus, dan menyimpannya ke berkas tinggal menulis satu daftar. Anak pun boleh menyimpan nomor induknya tanpa membuat lingkaran.
+
+**Kekurangannya:** kompilatornya tidak bisa menjaga nomornya. Kalau simpul nomor 3 dihapus lalu tempatnya dipakai lagi, nomor lama menunjuk ke simpul yang **salah**, tanpa galat. Biasanya diatasi dengan menandai tempat kosong, atau menambahkan nomor generasi.
+
+**Cara ini sangat umum di Rust,** terutama untuk graf dan game.`
+    }
   ]
 });
 
@@ -2538,6 +3901,161 @@ Kalimat "Rust membuat konkurensi aman" jadi perlu dilengkapi: aman dari **data r
     'Ubah Bagian 1 menjadi 8 thread. Apakah hasilnya tetap 4.203?',
     'Tulis ulang Bagian 2 dengan saluran, tanpa `Mutex`.',
     'Buat deadlock sungguhan dengan dua thread, lalu perbaiki urutannya.'
+  ],
+  kunci: [
+    {
+      petunjuk: `Tanpa \`Arc\`, siapa pemilik \`Mutex\`-nya? Thread pertama mengambilnya, lalu apa yang tersisa untuk yang kedua?`,
+      jawab: '**Pesan yang sebenarnya** (dipotong):',
+      bahasa: 'teks',
+      kode: `error[E0507]: cannot move out of \`saldo\`, a captured variable
+              in an \`FnMut\` closure
+ --> src/main.rs:8:27
+  |
+5 |     let saldo = Mutex::new(0);
+  |         ----- captured outer variable
+7 |         .map(|_| {
+  |              --- captured by this \`FnMut\` closure
+8 |             thread::spawn(move || {
+  |                           ^^^^^^^ \`saldo\` is moved here
+9 |                 *saldo.lock().unwrap() += 1;
+  |                  ----- variable moved due to use in closure`,
+      catatan: `**Artinya:** \`move\` memberikan \`saldo\` kepada thread. Itu hanya bisa dilakukan sekali, padahal \`map\` memanggil closure-nya delapan kali.
+
+**Kenapa tidak meminjam saja?** Thread dari \`thread::spawn\` bisa hidup lebih lama daripada \`main\`. Kalau \`move\`-nya dihapus, pesannya berganti menjadi \`saldo does not live long enough\`.
+
+**Dua jalan keluar:**
+
+- \`Arc\`: setiap thread memegang satu bagian kepemilikan
+- \`thread::scope\`: dijamin semua thread selesai sebelum bloknya berakhir, jadi meminjam diperbolehkan. Tidak perlu \`Arc\`
+
+**Kalau \`Arc\` diganti \`Rc\`,** pesannya lain lagi: \`Rc<Mutex<i32>> cannot be sent between threads safely\`. Hitungan di dalam \`Rc\` tidak aman untuk dua thread.`
+    },
+    {
+      petunjuk: 'Yang harus diubah ada dua: banyaknya thread, dan langkahnya. Apa yang terjadi kalau hanya satu yang diubah?',
+      bahasa: 'rust',
+      kode: `use std::thread;
+
+fn prima(n: u32) -> bool {
+    n > 1 && (2..).take_while(|d| d * d <= n).all(|d| n % d != 0)
+}
+
+/// thread ke-i memeriksa i, i + langkah, i + 2 * langkah, ...
+fn hitung(n: u32, regu: u32, langkah: usize) -> (usize, Vec<usize>) {
+    let bagian: Vec<usize> = thread::scope(|s| {
+        let t: Vec<_> = (0..regu)
+            .map(|i| s.spawn(move || (i..n).step_by(langkah).filter(|&x| prima(x)).count()))
+            .collect();
+        t.into_iter().map(|t| t.join().unwrap()).collect()
+    });
+    (bagian.iter().sum(), bagian)
+}
+
+fn main() {
+    println!("4 thread, langkah 4: {:?}", hitung(40_000, 4, 4));
+    println!("8 thread, langkah 8: {:?}", hitung(40_000, 8, 8));
+    println!("8 thread, langkah 4: {}  <- lupa mengubah langkahnya", hitung(40_000, 8, 4).0);
+    println!("7 thread, langkah 7: {:?}", hitung(40_000, 7, 7));
+}`,
+      keluaran: `4 thread, langkah 4: (4203, [0, 2085, 1, 2117])
+8 thread, langkah 8: (4203, [0, 1029, 1, 1056, 0, 1056, 0, 1061])
+8 thread, langkah 4: 8404  <- lupa mengubah langkahnya
+7 thread, langkah 7: (4203, [1, 698, 695, 711, 699, 703, 696])`,
+      catatan: `**Tetap 4.203,** asalkan langkahnya ikut diubah. Kalau tidak, hampir semua angka dihitung dua kali, dan kompilatornya tidak bisa tahu. Aman dari balapan data tidak sama dengan benar.
+
+**Lihat pembagian kerjanya.** Dengan 8 thread, yang bernomor genap hampir tidak menemukan apa-apa: mereka hanya memeriksa angka genap, dan itu selesai seketika. Separuh thread-nya menganggur. Dengan 4 thread pun begitu.
+
+**Dengan 7 thread pekerjaannya lebih merata,** karena 7 tidak punya faktor yang sama dengan pola bilangan prima, kecuali thread nomor 0.`
+    },
+    {
+      petunjuk: 'Setiap thread menghitung sendiri, lalu **mengirim** hasilnya. Hanya satu tempat yang menjumlahkan.',
+      bahasa: 'rust',
+      kode: `use std::sync::mpsc;
+use std::thread;
+
+fn main() {
+    let (kirim, terima) = mpsc::channel();
+    for i in 0..8 {
+        let kirim = kirim.clone();
+        thread::spawn(move || {
+            let mut sendiri = 0;
+            for _ in 0..1000 {
+                sendiri += 1; // tidak ada kunci: variabelnya milik sendiri
+            }
+            kirim.send((i, sendiri)).unwrap();
+        });
+    }
+    drop(kirim); // supaya penerimanya tahu kapan selesai
+
+    let mut saldo = 0;
+    let mut pesan = 0;
+    for (_i, n) in terima {
+        saldo += n;
+        pesan += 1;
+    }
+    println!("8 x 1000 = {saldo}, dari {pesan} pesan");
+}`,
+      keluaran: '8 x 1000 = 8000, dari 8 pesan',
+      catatan: `**Delapan pesan, bukan delapan ribu kali mengunci.** Itu perbaikan yang sebenarnya, dan bukan karena salurannya: \`Mutex\` pun bisa dipakai dengan cara yang sama, yaitu menghitung sendiri dulu lalu mengunci sekali.
+
+**Lupa \`drop(kirim)\`?** Programnya tidak pernah selesai. Penerimanya menunggu pengirim terakhir, dan pengirim itu dipegang oleh \`main\` sendiri.
+
+**Kapan \`Mutex\` lebih cocok?** Kalau semua thread perlu **membaca** nilai terbarunya saat bekerja. Kalau hanya perlu hasil akhirnya, saluran lebih sederhana.`
+    },
+    {
+      petunjuk: 'Thread pertama mengambil A lalu B, thread kedua mengambil B lalu A. Supaya programnya tidak ikut macet, tunggu hasilnya dengan batas waktu.',
+      bahasa: 'rust',
+      kode: `use std::sync::{Arc, Barrier, Mutex, mpsc};
+use std::thread;
+use std::time::Duration;
+
+/// Mengembalikan berapa thread yang selesai dalam satu detik.
+fn coba(terbalik: bool) -> usize {
+    let kunci = Arc::new((Mutex::new(0), Mutex::new(0)));
+    let bersama = Arc::new(Barrier::new(2));
+    let (kirim, terima) = mpsc::channel();
+    for i in 0..2 {
+        let (kunci, bersama, kirim) = (Arc::clone(&kunci), Arc::clone(&bersama), kirim.clone());
+        thread::spawn(move || {
+            let (satu, dua) = if terbalik && i == 1 {
+                (&kunci.1, &kunci.0) // B dulu, baru A
+            } else {
+                (&kunci.0, &kunci.1) // selalu A dulu
+            };
+            if !terbalik {
+                bersama.wait();
+            }
+            let mut p = satu.lock().unwrap();
+            if terbalik {
+                bersama.wait(); // pastikan keduanya sudah memegang satu
+            }
+            let mut q = dua.lock().unwrap();
+            *p += 1;
+            *q += 1;
+            let _ = kirim.send(i);
+        });
+    }
+    drop(kirim);
+    let mut selesai = 0;
+    while terima.recv_timeout(Duration::from_secs(1)).is_ok() {
+        selesai += 1;
+    }
+    selesai
+}
+
+fn main() {
+    println!("urutan berlawanan: {} dari 2 thread selesai", coba(true));
+    println!("urutan sama      : {} dari 2 thread selesai", coba(false));
+}`,
+      keluaran: `urutan berlawanan: 0 dari 2 thread selesai
+urutan sama      : 2 dari 2 thread selesai`,
+      catatan: `**\`Barrier\` membuat deadlock-nya pasti terjadi.** Tanpa itu, programnya mungkin berjalan baik seribu kali, lalu macet sekali di depan pengguna. Itulah yang membuat deadlock sulit dicari.
+
+**Rust tidak mencegahnya.** Tidak ada data yang rusak, dan tidak ada galat. Kedua thread hanya menunggu selamanya.
+
+**Perbaikannya: satu urutan untuk semua orang.** Kalau kuncinya banyak, urutkan menurut nomornya. Untuk pemindahan uang antar rekening, kunci selalu rekening yang nomornya lebih kecil.
+
+**Yang lebih baik lagi:** jangan memegang dua kunci. Taruh kedua datanya di dalam satu \`Mutex\`.`
+    }
   ]
 });
 
@@ -2887,5 +4405,262 @@ Yang kusadari: Rust tidak mencegah satu pun dari ketiganya. Batas yang salah sat
     'Buat pemain otomatis menghindari dinding. Berapa rata-ratanya sekarang?',
     'Pasang Rust dan pecah contoh ini menjadi `main.rs`, `acak.rs`, dan `ular.rs`.',
     'Tambahkan skor tertinggi yang disimpan di berkas, dengan nomor versi.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Susun ular yang melingkar 2 × 2, dengan kepala tepat di sebelah ekornya. Lalu melangkahlah ke ekor itu.',
+      bahasa: 'rust',
+      kode: `use std::collections::VecDeque;
+
+#[derive(Debug, PartialEq)]
+enum Hasil { Jalan, Makan, Mati }
+
+/// Inti dari langkah(), dipisahkan supaya mudah diuji.
+fn langkah(badan: &mut VecDeque<(i32, i32)>, (dx, dy): (i32, i32), apel: (i32, i32)) -> Hasil {
+    let kepala = (badan[0].0 + dx, badan[0].1 + dy);
+    let makan = kepala == apel;
+    if !makan {
+        badan.pop_back(); // ekor pergi lebih dulu
+    }
+    if badan.contains(&kepala) {
+        return Hasil::Mati;
+    }
+    badan.push_front(kepala);
+    if makan { Hasil::Makan } else { Hasil::Jalan }
+}
+
+fn main() {}
+
+#[cfg(test)]
+mod uji {
+    use super::*;
+
+    // kepala (4,5), badan (4,6) (5,6), ekor (5,5): sebuah kotak 2 x 2
+    fn kotak() -> VecDeque<(i32, i32)> {
+        [(4, 5), (4, 6), (5, 6), (5, 5)].into()
+    }
+
+    #[test]
+    fn kotak_yang_ditinggalkan_ekor_boleh_diinjak() {
+        let mut b = kotak();
+        assert_eq!(langkah(&mut b, (1, 0), (0, 0)), Hasil::Jalan);
+        assert_eq!(b, [(5, 5), (4, 5), (4, 6), (5, 6)]);
+    }
+
+    #[test]
+    fn bagian_tengah_badan_tetap_mematikan() {
+        assert_eq!(langkah(&mut kotak(), (0, 1), (0, 0)), Hasil::Mati);
+    }
+
+    #[test]
+    fn bisa_berputar_di_kotak_yang_sama_selamanya() {
+        let mut b = kotak();
+        for d in [(1, 0), (0, 1), (-1, 0), (0, -1)].iter().cycle().take(100) {
+            assert_eq!(langkah(&mut b, *d, (0, 0)), Hasil::Jalan);
+        }
+        assert_eq!(b.len(), 4);
+    }
+}`,
+      keluaran: `test uji::bagian_tengah_badan_tetap_mematikan ... ok
+test uji::kotak_yang_ditinggalkan_ekor_boleh_diinjak ... ok
+test uji::bisa_berputar_di_kotak_yang_sama_selamanya ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out`,
+      catatan: `**Sekarang uji ujinya:** pindahkan \`pop_back\` ke bawah pemeriksaan \`contains\`. Uji pertama dan ketiga menjadi merah, uji kedua tetap hijau. Kalau tidak ada yang merah, ujinya tidak memeriksa apa-apa.
+
+**Uji kedua menjaga dari perbaikan yang kebablasan.** Tanpa itu, seseorang bisa "memperbaiki" bug-nya dengan menghapus pemeriksaan badan, dan semua uji yang lain tetap hijau.
+
+**Di game lengkapnya,** susun lewat \`g.badan\`, dan arahkan lewat \`tekan\`, karena \`arah\` tertutup dari luar.`
+    },
+    {
+      petunjuk: 'Sebelum memilih, buang dulu arah yang langsung mematikan. Di antara yang tersisa, pilih yang paling dekat ke apel.',
+      bahasa: 'rust',
+      kode: `use std::collections::VecDeque;
+type Titik = (i32, i32);
+const PAPAN: Titik = (26, 15);
+const ARAH: [Titik; 4] = [(1, 0), (-1, 0), (0, 1), (0, -1)];
+
+struct Game { badan: VecDeque<Titik>, apel: Titik, skor: u32, gerak: Titik, acak: u64 }
+
+impl Game {
+    fn baru(bibit: u64) -> Self {
+        let mut g = Game { badan: [(5, 7), (4, 7), (3, 7)].into(), apel: (0, 0), skor: 0, gerak: (1, 0), acak: bibit };
+        g.taruh_apel();
+        g
+    }
+
+    fn taruh_apel(&mut self) {
+        let kosong: Vec<Titik> = (0..PAPAN.1).flat_map(|y| (0..PAPAN.0).map(move |x| (x, y)))
+            .filter(|t| !self.badan.contains(t)).collect();
+        self.acak ^= self.acak << 13;
+        self.acak ^= self.acak >> 7;
+        self.acak ^= self.acak << 17;
+        if !kosong.is_empty() {
+            self.apel = kosong[(self.acak % kosong.len() as u64) as usize];
+        }
+    }
+
+    fn tujuan(&self, d: Titik) -> Titik { (self.badan[0].0 + d.0, self.badan[0].1 + d.1) }
+
+    /// Tidak menabrak dinding, dan tidak menabrak badan (ekornya akan pergi).
+    fn aman(&self, d: Titik) -> bool {
+        let k = self.tujuan(d);
+        (0..PAPAN.0).contains(&k.0) && (0..PAPAN.1).contains(&k.1)
+            && !self.badan.iter().take(self.badan.len() - 1).any(|b| *b == k)
+    }
+
+    fn langkah(&mut self, d: Titik) -> bool {
+        if (d.0 + self.gerak.0, d.1 + self.gerak.1) != (0, 0) {
+            self.gerak = d; // berbalik arah diabaikan
+        }
+        let (k, hidup) = (self.tujuan(self.gerak), self.aman(self.gerak));
+        self.badan.push_front(k);
+        if k == self.apel {
+            self.skor += 1;
+            self.taruh_apel();
+        } else {
+            self.badan.pop_back();
+        }
+        hidup
+    }
+}
+
+fn mengejar(g: &Game) -> Titik { // pemain dari halaman ini
+    let ((x, y), (ax, ay)) = (g.badan[0], g.apel);
+    if ax != x { ((ax - x).signum(), 0) } else if ay > y { (0, 1) } else { (0, -1) }
+}
+
+fn hati_hati(g: &Game) -> Titik { // buang yang mematikan, lalu pilih yang terdekat
+    let jarak = |d: &Titik| { let k = g.tujuan(*d); (k.0 - g.apel.0).abs() + (k.1 - g.apel.1).abs() };
+    ARAH.into_iter().filter(|d| g.aman(*d)).min_by_key(jarak).unwrap_or(g.gerak)
+}
+
+fn main() {
+    let pemain: [(&str, fn(&Game) -> Titik); 2] = [("mengejar saja", mengejar), ("menghindar dulu", hati_hati)];
+    for (nama, p) in pemain {
+        let skor: Vec<u32> = (1..=200).map(|bibit| {
+            let mut g = Game::baru(bibit);
+            for _ in 0..5000 {
+                let d = p(&g);
+                if !g.langkah(d) { break; }
+            }
+            g.skor
+        }).collect();
+        println!("{nama:<16}: terendah {}, tertinggi {}, rata-rata {:.1}",
+            skor.iter().min().unwrap(), skor.iter().max().unwrap(), skor.iter().sum::<u32>() as f64 / 200.0);
+    }
+}`,
+      keluaran: `mengejar saja   : terendah 0, tertinggi 31, rata-rata 8.9
+menghindar dulu : terendah 8, tertinggi 78, rata-rata 31.1`,
+      catatan: `**Rata-ratanya naik dari 8,9 menjadi 31,1,** hanya dengan bertanya "apakah langkah ini mematikan?" sebelum melangkah. Pemain yang pertama hasilnya persis sama dengan di halaman ini, jadi perbandingannya adil.
+
+**Yang terburuk pun berubah,** dari 0 menjadi 8. Skor 0 terjadi karena ular menghadap ke kanan, apelnya di kiri, dan tombol berbalik diabaikan, sehingga ia lurus terus sampai dinding.
+
+**Ia tetap mati, karena hanya melihat satu langkah ke depan.** Ia masuk ke lorong yang dibuat badannya sendiri, dan di ujungnya tidak ada jalan keluar.
+
+**Perbaikan berikutnya:** hitung dulu berapa kotak yang masih bisa dicapai setelah melangkah (telusuri dengan BFS). Kalau lebih sedikit daripada panjang badannya, jangan ke sana.`
+    },
+    {
+      petunjuk: `Bagian di dalam \`mod acak { ... }\` pindah ke \`src/acak.rs\` **tanpa** \`mod\` dan kurung kurawalnya. Di \`main.rs\` tinggal \`mod acak;\`.`,
+      bahasa: 'teks',
+      kode: `cargo new ular
+cd ular
+
+src/
+  main.rs     mod acak;
+              mod ular;
+              use ular::{Arah, Game, Hasil};
+              fn main() { ... }
+              #[cfg(test)] mod uji { ... }
+
+  acak.rs     pub struct Acak(pub u64);
+              impl Acak { pub fn kurang_dari(...) ... }
+
+  ular.rs     use crate::acak::Acak;       <- semula: use super::acak::Acak;
+              pub const LEBAR: i32 = 26;
+              pub enum Arah { ... }
+              pub struct Game { ... }
+
+cargo run          menjalankan
+cargo test         menjalankan uji
+cargo clippy       saran gaya dan kesalahan umum
+cargo fmt          merapikan`,
+      catatan: `**Kesalahan yang paling sering:** menulis \`mod acak;\` di \`ular.rs\` juga. \`mod\` berarti "berkas ini ada", dan cukup ditulis **sekali**, di \`main.rs\`. Berkas lain memakai \`use crate::acak::...\`.
+
+**\`file not found for module\`** berarti nama berkasnya tidak sama dengan nama modulnya, atau berkasnya di luar \`src/\`.
+
+**\`super\` atau \`crate\`?** \`super\` berarti satu tingkat di atas, \`crate\` berarti dari akar proyek. Dengan \`crate\`, barisnya tetap benar walaupun berkasnya dipindah.
+
+**Setelah berhasil, jangan berhenti di "bisa jalan".** Jalankan \`cargo clippy\` dan baca sarannya satu per satu. Itu guru yang sabar.
+
+**Langkah ini tidak dijalankan di sini,** karena butuh Rust terpasang di komputermu.`
+    },
+    {
+      petunjuk: 'Nomor versi ditulis di baris pertama. Berkas yang tidak ada, rusak, atau dari versi lama tidak boleh menghentikan game-nya.',
+      bahasa: 'rust',
+      kode: `use std::fs;
+use std::path::Path;
+
+const VERSI: u32 = 2;
+
+#[derive(Debug, PartialEq)]
+enum Muat { Skor(u32), BelumAda, Rusak(String) }
+
+fn muat(p: &Path) -> Muat {
+    let Ok(isi) = fs::read_to_string(p) else {
+        return Muat::BelumAda;
+    };
+    let baris: Vec<&str> = isi.lines().collect();
+    match baris[..] {
+        ["ular 2", skor] => skor.parse().map_or_else(|e| Muat::Rusak(format!("{e}")), Muat::Skor),
+        ["ular 1", skor] => match skor.parse::<u32>() {
+            Ok(s) => Muat::Skor(s / 10), // versi 1 memberi 10 angka per apel
+            Err(e) => Muat::Rusak(e.to_string()),
+        },
+        _ => Muat::Rusak("bentuknya tidak dikenal".into()),
+    }
+}
+
+/// Tulis ke berkas sementara dulu, lalu ganti namanya.
+fn simpan(p: &Path, skor: u32) -> std::io::Result<bool> {
+    if let Muat::Skor(lama) = muat(p) {
+        if lama >= skor {
+            return Ok(false);
+        }
+    }
+    let baru = p.with_extension("baru");
+    fs::write(&baru, format!("ular {VERSI}\\n{skor}\\n"))?;
+    fs::rename(baru, p)?;
+    Ok(true)
+}
+
+fn main() -> std::io::Result<()> {
+    let p = std::env::temp_dir().join("ular-skor.txt");
+    let _ = fs::remove_file(&p);
+    println!("pertama kali : {:?}", muat(&p));
+    for s in [12, 7, 31] {
+        println!("skor {s:>2}      : rekor baru {}, tersimpan {:?}", simpan(&p, s)?, muat(&p));
+    }
+    for isi in ["ular 1\\n250\\n", "ular 2\\ntiga\\n", "ular 9\\n5\\n", ""] {
+        fs::write(&p, isi)?;
+        println!("{isi:?} -> {:?}", muat(&p));
+    }
+    fs::remove_file(p)
+}`,
+      keluaran: `pertama kali : BelumAda
+skor 12      : rekor baru true, tersimpan Skor(12)
+skor  7      : rekor baru false, tersimpan Skor(12)
+skor 31      : rekor baru true, tersimpan Skor(31)
+"ular 1\\n250\\n" -> Skor(25)
+"ular 2\\ntiga\\n" -> Rusak("invalid digit found in string")
+"ular 9\\n5\\n" -> Rusak("bentuknya tidak dikenal")
+"" -> Rusak("bentuknya tidak dikenal")`,
+      catatan: `**Versi 1 memberi 10 angka per apel, versi 2 memberi 1.** Tanpa nomor versi, skor lama 250 akan menjadi rekor yang tidak pernah bisa dikalahkan.
+
+**Berkas dari versi yang lebih baru (9) dianggap rusak,** bukan ditebak. Mungkin orangnya kembali ke versi lama.
+
+**Menulis lalu mengganti nama** menjaga dari listrik yang mati di tengah penulisan. Yang ada di piringan selalu berkas lama yang utuh atau berkas baru yang utuh.
+
+**Satu hal yang masih kurang:** \`simpan\` menimpa berkas yang rusak begitu saja. Untuk skor tidak apa-apa. Untuk data yang penting, pindahkan dulu ke \`.rusak\`, supaya masih bisa diselamatkan.`
+    }
   ]
 });
