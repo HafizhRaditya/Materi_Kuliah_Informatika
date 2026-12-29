@@ -284,6 +284,90 @@ Yang sempat menahannya adalah pencarian, karena ia membutuhkan seluruh isi. Jala
     'Hitung Gini untuk 1, 1, 2, 6 dengan tangan.',
     'Telusuri satu layanan publik daring dan catat setiap syarat tersembunyinya.',
     'Rancang versi 100 KB dari halaman utama proyekmu.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Buka alat pengembang di peramban, tab Network, muat ulang tanpa cache. Catat dua angka: ukuran yang ditransfer dan banyaknya permintaan.',
+      jawab: '**Contoh pencatatan** (angkanya contoh, ganti dengan punyamu):',
+      bahasa: 'python',
+      kode: `JARINGAN = {"4G ramai": (6, 80), "3G": (1, 200), "sinyal tepi": (.15, 600)}      # Mbit/detik, jeda dalam ms
+def detik(kb, minta, mbit, jeda): return kb * 8 / 1000 / mbit + (3 + minta / 6) * jeda / 1000
+SITUS = {"situs belanja": (4200, 95), "situs berita": (6800, 180), "ensiklopedia": (420, 28), "situs pemerintah": (9100, 60)}
+print(f"{'':<17}{'KB':>6}{'minta':>7}" + "".join(f"{n:>13}" for n in JARINGAN) + "   kuota 30 kali buka")
+for n, (kb, m) in SITUS.items(): print(f"{n:<17}{kb:>6}{m:>7}" + "".join(f"{detik(kb, m, *j):>11.0f} s" for j in JARINGAN.values()) + f"{kb * 30 / 1000:>14.0f} MB")
+kb, m = SITUS["situs berita"]; print("situs berita di 3G: karena ukuran", round(kb * 8 / 1000), "s, karena banyaknya permintaan", round((3 + m / 6) * .2, 1), "s")`,
+      keluaran: `                     KB  minta     4G ramai           3G  sinyal tepi   kuota 30 kali buka
+situs belanja      4200     95          7 s         37 s        235 s           126 MB
+situs berita       6800    180         12 s         61 s        382 s           204 MB
+ensiklopedia        420     28          1 s          5 s         27 s            13 MB
+situs pemerintah   9100     60         13 s         75 s        493 s           273 MB
+situs berita di 3G: karena ukuran 54 s, karena banyaknya permintaan 6.6 s`,
+      catatan: `**Cara mengukurnya dengan benar:**
+
+- Pakai jendela penyamaran, supaya tidak ada yang tersisa dari kunjungan sebelumnya
+- Gulir sampai bawah. Banyak gambar baru dimuat saat digulir
+- Di tab yang sama ada pilihan untuk meniru jaringan lambat. Rasakan sendiri selama satu menit
+
+**Hitungannya kasar:** ia menganggap semuanya harus selesai dimuat. Situs yang baik menampilkan teksnya lebih dulu, sehingga sudah bisa dibaca jauh sebelum selesai.`
+    },
+    {
+      petunjuk: 'Urutkan, kalikan setiap angka dengan bobotnya (−3, −1, 1, 3 untuk empat orang), jumlahkan, lalu bagi dengan n × jumlah seluruhnya.',
+      jawab: `- Bobot untuk n = 4: −3, −1, +1, +3
+- (−3 × 1) + (−1 × 1) + (1 × 2) + (3 × 6) = −3 − 1 + 2 + 18 = 16
+- n × jumlah = 4 × 10 = 40
+- **Gini = 16 / 40 = 0,40**
+
+**Periksa dengan dua kasus yang jawabannya sudah diketahui:**
+
+- 5, 5, 5, 5 → (−15 − 5 + 5 + 15) = 0 → Gini **0**
+- 0, 0, 0, 10 → 30 / 40 = **0,75**, bukan 1. Untuk n orang, yang paling timpang bernilai (n − 1)/n
+
+**Cara lain yang lebih mudah dibayangkan:** rata-rata selisih antara dua orang yang dipilih acak, dibagi dua kali rata-ratanya.
+
+**Angka yang sama bisa berarti hal yang berbeda.** Gini 0,40 bisa terjadi karena satu orang sangat kaya, atau karena separuhnya tidak punya apa-apa. Selalu tampilkan juga berapa yang dipegang seperlima teratas.`
+    },
+    {
+      petunjuk: 'Catat bukan hanya yang tertulis di "persyaratan", tetapi juga yang baru ketahuan setelah kamu mulai.',
+      jawab: `**Contoh: mendaftar antrean di sebuah layanan kesehatan lewat aplikasi** (rekaan yang bentuknya umum)
+
+| Langkah | Syarat yang tertulis | Syarat yang tersembunyi |
+|---|---|---|
+| memasang aplikasi | "tersedia di toko aplikasi" | Android 9 ke atas, ruang kosong 200 MB, akun toko aplikasi |
+| mendaftar | nomor identitas dan nomor ponsel | nomor ponselnya harus **aktif dan bisa menerima SMS** |
+| verifikasi | foto wajah | kamera depan, cahaya cukup, bisa menengok saat diminta |
+| memilih jadwal | – | dibuka jam 00.00, habis dalam beberapa menit |
+| datang | "tunjukkan kode" | baterai masih ada, layarnya tidak retak |
+
+**Siapa yang berhenti di setiap baris?** Orang tua yang ponselnya dipakai bersama cucunya. Orang yang nomornya sudah hangus. Orang yang bekerja malam. Orang yang tangannya gemetar saat verifikasi wajah.
+
+**Yang paling banyak menyingkirkan orang biasanya bukan teknologinya,** melainkan anggapan bahwa setiap orang punya ponsel, nomor, dan surel **sendiri**.
+
+**Tulis juga jalan lainnya:** apakah ada loket, dan apakah loketnya disebut di halaman depan?`
+    },
+    {
+      petunjuk: 'Mulai dari pertanyaan: apa satu hal yang dicari kebanyakan orang di halaman itu? Bagikan 100 KB dengan mendahulukannya.',
+      jawab: `**Contoh: halaman utama aplikasi pemesanan jadwal.** Sekarang 3,4 MB.
+
+| Bagian | Sekarang | Versi 100 KB |
+|---|---|---|
+| foto besar di atas | 1.900 KB | dihapus; warna latar saja |
+| pustaka JavaScript | 780 KB | 15 KB, hanya untuk memilih tanggal |
+| huruf khusus, 4 ketebalan | 320 KB | huruf bawaan perangkat |
+| CSS | 210 KB | 12 KB |
+| foto petugas | 160 KB | 6 foto kecil, WebP, 5 KB masing-masing, dimuat saat terlihat |
+| HTML dan jadwal | 30 KB | 25 KB, jadwalnya sudah ada di HTML-nya |
+| **jumlah** | **3.400 KB** | **82 KB** |
+
+**Yang berubah untuk orangnya:** di 3G, dari sekitar setengah menit menjadi kurang dari dua detik.
+
+**Tiga aturan yang membuatnya bertahan:**
+
+- Halamannya berguna **sebelum** JavaScript-nya datang. Formulirnya bisa dikirim tanpa JavaScript
+- Ada pemeriksaan otomatis: kalau halamannya melewati 100 KB, perubahan ditolak
+- Yang ingin menambah sesuatu harus menyebut apa yang dibuang
+
+**Tanyakan juga: apa yang hilang?** Kalau tidak ada yang mengeluh setelah foto besarnya dihapus, foto itu memang untuk kita, bukan untuk mereka.`
+    }
   ]
 });
 
@@ -565,6 +649,125 @@ Yang tersisa pasti masih ada. Kalau kamu menemukannya, itu bukan serangan; itu p
     'Mulai pembetulan dari hub. Seberapa besar bedanya?',
     'Hitung PPV penyaring kalau 30% kabar keliru.',
     'Lacak satu kabar yang kamu terima minggu ini sampai sumber pertamanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Coba beberapa batas: 5, 10, 20, dan tanpa batas. Perhatikan bahwa kebanyakan orang memang punya sedikit sambungan.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(10); N = 3000; T = [set() for _ in range(N)]; kolam = [0, 1, 2]
+for a in range(3, N):
+    for b in {r.choice(kolam) for _ in range(3)}: T[a].add(b); T[b].add(a); kolam += [a, b]
+G = sorted(range(N), key=lambda i: -len(T[i])); D = [sorted(t) for t in T]
+def sebar(batas, p=.15):
+    a = G[r.randrange(10)]; percaya, baru = {a}, [a]
+    while baru:
+        n = []
+        for x in baru:
+            for t in (r.sample(D[x], batas) if batas and batas < len(D[x]) else D[x]):
+                if t not in percaya and r.random() < p: percaya.add(t); n.append(t)
+        baru = n
+    return len(percaya) / N
+print("batas terusan   orang yang terkena batas   terpapar (rata-rata)   kabar yang meluas (> 5%)")
+for b in (3, 5, 10, 20, 50, None): H = [sebar(b) for _ in range(300)]; print(f"{str(b or 'tanpa'):>13} {sum(len(t) > b for t in T) / N if b else 0:>26.1%} {sum(H) / 300:>22.1%} {sum(h > .05 for h in H) / 300:>26.0%}")`,
+      keluaran: `batas terusan   orang yang terkena batas   terpapar (rata-rata)   kabar yang meluas (> 5%)
+            3                      60.5%                   0.1%                         0%
+            5                      29.7%                   0.1%                         0%
+           10                       9.6%                   0.3%                         0%
+           20                       2.6%                   3.1%                        28%
+           50                       0.4%                  16.9%                        84%
+        tanpa                       0.0%                  24.4%                        96%`,
+      catatan: `**Batas 10 masih sangat efektif,** padahal hanya sedikit orang yang merasakannya. Yang dibatasi adalah segelintir akun dengan sangat banyak sambungan, dan merekalah yang membuat kabar meluas.
+
+**Batas 5 hampir tidak menambah apa-apa, tetapi mengganggu tiga kali lebih banyak orang.** Batas 20 sebaliknya: hampir tidak ada yang terganggu, tetapi seperempat kabarnya masih meluas. Memilih batas berarti memilih di antara dua kolom itu.
+
+**Yang tidak dibedakan oleh aturan ini:** kabar benar yang penting, misalnya peringatan banjir, ikut melambat dengan cara yang sama persis.
+
+**Modelnya sederhana.** Di dunia nyata orang bisa meneruskan ke grup, dan satu grup berisi ratusan orang.`
+    },
+    {
+      petunjuk: 'Ganti lima orang acak yang memulai pembetulan menjadi lima akun yang paling terhubung. Bandingkan juga untuk pembetulan yang terlambat.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(10); N = 3000; T = [set() for _ in range(N)]; kolam = [0, 1, 2]
+for a in range(3, N):
+    for b in {r.choice(kolam) for _ in range(3)}: T[a].add(b); T[b].add(a); kolam += [a, b]
+G = sorted(range(N), key=lambda i: -len(T[i])); D = [sorted(t) for t in T]
+def sebar(betul, hub, p=.15, pb=.10):
+    a = G[r.randrange(10)]; percaya, tahu, baru, bb = {a}, set(), [a], []
+    for jam in range(1, 40):
+        if jam == betul: bb = r.sample(G[:40], 5) if hub else r.sample(range(N), 5); tahu |= set(bb)
+        n = []
+        for x in bb:
+            for t in D[x]:
+                if t not in tahu and r.random() < pb: tahu.add(t); n.append(t)
+        bb, n = n, []
+        for x in baru:
+            if x not in tahu:
+                for t in D[x]:
+                    if t not in percaya and t not in tahu and r.random() < p: percaya.add(t); n.append(t)
+        baru = n
+        if not baru: break
+    return len(percaya) / N
+rata = lambda b, h, k=400: sum(sebar(b, h) for _ in range(k)) / k
+print(f"tanpa pembetulan: {rata(None, False):.1%}"); print("mulai jam ke-   lima orang acak   lima akun terkenal")
+for b in (1, 2, 3, 5): print(f"{b:>13} {rata(b, False):>17.1%} {rata(b, True):>20.1%}")`,
+      keluaran: `tanpa pembetulan: 24.2%
+mulai jam ke-   lima orang acak   lima akun terkenal
+            1             20.7%                 8.2%
+            2             21.6%                12.3%
+            3             22.0%                13.8%
+            5             23.1%                16.7%`,
+      catatan: `**Lima akun yang tepat jauh lebih berguna daripada lima orang acak.** Pembetulannya menempuh jalan yang sama dengan kabarnya. Lima akun terkenal yang mulai di jam kelima pun masih lebih menolong daripada lima orang acak yang mulai di jam pertama.
+
+**Waktunya tetap penting.** Dengan akun yang sama, menunggu dari jam pertama ke jam kelima melipatduakan yang terpapar.
+
+**Yang bisa dilakukan sebelum ada kabar apa pun:** kenali siapa yang menjadi hub di lingkunganmu (admin grup besar, ketua angkatan, guru), dan buat hubungan dengan mereka. Saat dibutuhkan, tidak ada waktu untuk berkenalan.
+
+**Anggapan yang patut diragukan:** model ini menganggap orang yang sudah tahu pembetulannya berhenti meneruskan. Kenyataannya tidak semua begitu.`
+    },
+    {
+      petunjuk: 'Ambil 1.000 kabar. Berapa yang keliru, berapa yang tertangkap, dan berapa yang benar ikut ditandai?',
+      jawab: `- Keliru: 300 → tertangkap 95% = 285
+- Benar: 700 → salah ditandai 5% = 35
+- PPV = 285 / (285 + 35) = **89%**
+
+| Kabar keliru | PPV | Kabar benar yang ikut ditandai |
+|---|---|---|
+| 1% | 16% | 5,0% |
+| 10% | 68% | 4,5% |
+| 30% | 89% | 3,5% |
+
+**Penyaringnya sama persis.** Yang berubah hanya tempat ia dipasang.
+
+**Jadi pasanglah di tempat yang memang banyak kabar kelirunya,** misalnya kiriman yang sudah dilaporkan beberapa orang, bukan semua kiriman.
+
+**Walaupun 89% terdengar bagus,** satu dari sembilan yang ditandai sebenarnya benar. Kalau tindakannya menghapus, itu ribuan orang yang dibungkam tanpa salah. Kalau tindakannya memberi keterangan "sedang diperiksa", kesalahannya jauh lebih ringan. Sesuaikan tindakannya dengan ketepatannya.`
+    },
+    {
+      petunjuk: 'Telusuri mundur: siapa yang mengirimnya kepadamu, dari mana ia mendapatnya, dan di mana ia pertama kali muncul? Catat setiap langkahnya.',
+      jawab: `**Contoh pencatatan** (kabar rekaan): "Mulai minggu depan, SIM bisa diperpanjang seumur hidup!"
+
+| Langkah | Yang ditemukan |
+|---|---|
+| 1. Grup keluarga | diteruskan berkali-kali, tanpa tautan, tanpa tanggal |
+| 2. Cari kalimatnya dengan tanda kutip | muncul di puluhan situs, kalimatnya sama persis |
+| 3. Situs yang paling tua | sebuah blog, 14 bulan lalu. Jadi "minggu depan" itu sudah lama lewat |
+| 4. Sumber blog itu | tautan ke berita dengan judul "**Usulan** SIM seumur hidup dibahas" |
+| 5. Situs resminya | tidak ada perubahan aturan |
+
+**Yang terjadi:** sebuah usulan, berubah menjadi keputusan setelah tiga kali disalin. Tidak ada yang berbohong dengan sengaja, tetapi setiap orang menghilangkan satu kata.
+
+**Alat yang membantu:**
+
+- Pencarian gambar terbalik untuk foto. Foto lama dengan keterangan baru adalah bentuk yang paling umum
+- Pencarian dengan batas tanggal
+- Situs pemeriksa fakta, setelah kamu mencoba sendiri
+
+**Kalau tidak ketemu sumbernya, itu juga jawaban:** "Aku tidak bisa memastikannya, jadi tidak kuteruskan."
+
+**Cara membalasnya di grup keluarga:** kirim sumbernya dengan nada biasa, tanpa kata "hoaks" dan tanpa menunjuk siapa yang mengirim.`
+    }
   ]
 });
 
@@ -835,6 +1038,98 @@ Pada percobaan ini semua orang menerima rekomendasinya, dan itu tidak nyata. Ora
     'Jalankan pasar lagu 20 kali. Seberapa sering lagu terbaik menang?',
     'Hitung paradoks pertemanan pada lima orang yang kamu gambar sendiri.',
     'Rancang tombol "atur ulang rekomendasiku": apa saja yang harus dihapus?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Urutkan menurut klik + b × nilai, lalu naikkan b sedikit demi sedikit. Di angka berapa umpan kliknya keluar?',
+      bahasa: 'python',
+      kode: `KONTEN = [("umpan klik", .30, -.2)] * 20 + [("menghibur", .20, .4)] * 40 + [("mendalam", .08, 1.0)] * 40
+print("bobot   20 teratas                                          klik   nilai yang dirasakan"); lalu = None
+for b in range(0, 101, 2):
+    L = sorted(KONTEN, key=lambda k: -(k[1] + b / 100 * k[2]))[:20]; isi = {j: sum(k[0] == j for k in L) for j in ("umpan klik", "menghibur", "mendalam")}
+    if isi != lalu: print(f"{b / 100:>5.2f}   {str(isi):<52} {sum(k[1] for k in L):>4.1f} {sum(k[1] * k[2] for k in L):>10.1f}"); lalu = isi
+print("titik pindah menurut hitungan: umpan klik lawan menghibur", round((.30 - .20) / (.4 + .2), 3), "| menghibur lawan mendalam", round((.20 - .08) / (1 - .4), 3))`,
+      keluaran: `bobot   20 teratas                                          klik   nilai yang dirasakan
+ 0.00   {'umpan klik': 20, 'menghibur': 0, 'mendalam': 0}     6.0       -1.2
+ 0.18   {'umpan klik': 0, 'menghibur': 20, 'mendalam': 0}     4.0        1.6
+ 0.22   {'umpan klik': 0, 'menghibur': 0, 'mendalam': 20}     1.6        1.6
+titik pindah menurut hitungan: umpan klik lawan menghibur 0.167 | menghibur lawan mendalam 0.2`,
+      catatan: `**Bobot yang kecil saja sudah cukup untuk mengusir umpan klik.** Kliknya turun sepertiga, sedangkan nilai yang dirasakan orang berubah dari minus menjadi plus.
+
+**Sedikit di atas itu, yang muncul hanya yang mendalam.** Kliknya turun lagi, sedangkan nilai yang benar-benar **dirasakan** tetap sama, karena orang jarang membukanya. Sesuatu yang bagus tetapi tidak dibaca tidak menolong siapa pun.
+
+**Bagian tersulitnya bukan bobotnya, melainkan kolom ketiganya.** Dari mana kamu tahu nilai menurut orangnya? Tanyakan kepada sebagian kecil pengguna: "Apakah ini sepadan dengan waktumu?"
+
+**Dan siapa yang memilih bobotnya?** Itu bukan pertanyaan teknik.`
+    },
+    {
+      petunjuk: 'Ulangi pasarnya 20 kali dengan unduhan terlihat dan tidak. Hitung berapa kali lagu nomor 19 (yang terbaik) menjadi juara.',
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+r = random.Random(12)
+def pasar(pamer, n=3000):
+    U = [1] * 20; M = [.5 + i * .01 for i in range(20)]
+    for _ in range(n): U[r.choices(range(20), [m * u for m, u in zip(M, U)] if pamer else M)[0]] += 1
+    return U
+for p in (False, True):
+    H = [pasar(p) for _ in range(20)]; J = [max(range(20), key=u.__getitem__) for u in H]
+    print(f"unduhan {'terlihat     ' if p else 'disembunyikan'}: lagu terbaik juara {J.count(19)} dari 20 kali, lima terbaik {sum(j >= 15 for j in J)} kali, juara terburuk nomor {min(J)}, juaranya {len(set(J))} lagu berbeda, memegang {sum(max(u) for u in H) / 20 / 3020:.0%}")`,
+      keluaran: `unduhan disembunyikan: lagu terbaik juara 4 dari 20 kali, lima terbaik 17 kali, juara terburuk nomor 13, juaranya 7 lagu berbeda, memegang 6%
+unduhan terlihat     : lagu terbaik juara 4 dari 20 kali, lima terbaik 14 kali, juara terburuk nomor 9, juaranya 10 lagu berbeda, memegang 22%`,
+      catatan: `**Lagu terbaik hanya juara 4 dari 20 kali, di kedua pasar.** Mutunya memang hampir sama, jadi keberuntungan ikut menentukan di mana pun.
+
+**Bedanya ada di seberapa besar kemenangannya.** Kalau disembunyikan, juaranya memegang 6%, hampir sama dengan yang lain. Kalau terlihat, ia memegang 22%, dan juara itu bisa saja lagu nomor 9.
+
+**Yang juara karena beruntung tidak bisa dibedakan dari yang juara karena bagus,** kalau kamu hanya melihat satu pasar. Dunia nyata hanya punya satu.
+
+**Pelajaran untuk diri sendiri:** kalau karyamu tidak meledak, itu lemah sekali sebagai bukti bahwa mutunya buruk. Dan sebaliknya.`
+    },
+    {
+      petunjuk: 'Gambar lima titik, hubungkan sesukamu. Untuk setiap orang, hitung temannya, lalu rata-rata jumlah teman dari teman-temannya.',
+      jawab: `**Contoh:** Ani berteman dengan semua orang. Budi dan Cici juga saling berteman. Dodi dan Eka hanya punya Ani.
+
+| Orang | Temannya | Jumlah | Teman dari teman-temannya, rata-rata |
+|---|---|---|---|
+| Ani | Budi, Cici, Dodi, Eka | 4 | (2 + 2 + 1 + 1) / 4 = 1,5 |
+| Budi | Ani, Cici | 2 | (4 + 2) / 2 = 3 |
+| Cici | Ani, Budi | 2 | (4 + 2) / 2 = 3 |
+| Dodi | Ani | 1 | 4 |
+| Eka | Ani | 1 | 4 |
+
+- Rata-rata jumlah teman: 10 / 5 = **2**
+- Rata-rata "teman dari temanku": (1,5 + 3 + 3 + 4 + 4) / 5 = **3,1**
+- Empat dari lima orang merasa teman-temannya lebih populer
+
+**Sebabnya:** Ani muncul di daftar empat orang, sedangkan Eka hanya di satu daftar. Orang yang populer dihitung berkali-kali.
+
+**Kapan paradoksnya hilang?** Kalau semua orang punya jumlah teman yang sama, misalnya lima orang yang duduk melingkar dan hanya mengenal sebelahnya.
+
+**Hal yang sama terjadi pada kelas yang ramai, bus yang penuh, dan toko yang antre.** Yang ramai selalu dialami oleh lebih banyak orang.`
+    },
+    {
+      petunjuk: 'Telusuri semua tempat jejaknya disimpan. Kalau satu saja tertinggal, rekomendasi lamanya pelan-pelan kembali.',
+      jawab: `**Yang harus dihapus atau direset:**
+
+- Taksiran minat (vektor atau skor topik)
+- Riwayat tontonan **yang dipakai untuk rekomendasi**
+- Sinyal turunan: lama menonton, yang dilewati, yang dicari
+- Rekomendasi yang sudah dihitung dan tersimpan di cache
+- Kelompok "orang yang mirip denganmu"
+- Salinan di ponsel dan di perangkat lain
+
+**Yang tidak ikut dihapus, dan harus dikatakan:** daftar yang diikuti, simpanan, dan komentar. Kalau orangnya mengikuti 300 akun yang sama, linimasanya akan segera mirip lagi. Tawarkan untuk meninjau daftar itu.
+
+**Tulisan di layarnya:** "Kami akan melupakan minat yang kami tebak darimu. Yang kamu ikuti dan simpan tidak berubah. Beberapa hari pertama isinya akan terasa acak."
+
+**Setelah ditekan:**
+
+- Tanyakan 3–5 topik supaya tidak mulai dari kosong
+- Selama dua minggu, naikkan porsi yang acak
+- Beri kesempatan membatalkan selama 24 jam
+
+**Uji dengan cara sederhana:** buat akun yang hanya menonton satu topik, tekan tombolnya, lalu lihat apakah topik itu kembali mendominasi tanpa ditonton. Kalau ya, ada yang belum dihapus.`
+    }
   ]
 });
 
@@ -1084,6 +1379,102 @@ Jadi tugasnya tidak hilang. Ia berubah dari "mengabari semua orang" menjadi "mem
     'Hitung jumlah pekerja kalau dua kali lebih cepat dengan elastisitas 0,8.',
     'Rancang uji kewaspadaan untuk satu persetujuan di aplikasimu.',
     'Wawancarai seseorang yang pekerjaannya berubah karena aplikasi. Tugas apa yang bertambah?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ikuti satu hari kerjanya dari datang sampai pulang. Tulis kata kerja, bukan jabatan. Porsinya harus berjumlah 100%.',
+      jawab: `**Contoh: penjaga toko fotokopi**
+
+| Tugas | Porsi | Bisa diotomatkan? | Sisa |
+|---|---|---|---|
+| menerima berkas dan bertanya maunya apa | 25% | sebagian (unggah sendiri) | 15% |
+| mengoperasikan mesin | 30% | sebagian besar | 10% |
+| menjilid dan memotong | 20% | hampir tidak | 20% |
+| menghitung dan menerima uang | 15% | hampir semua | 2% |
+| memperbaiki mesin macet dan kertas habis | 10% | tidak | 10% |
+| **jumlah** | **100%** | | **57%** |
+
+**Hasil per orangnya naik 1 / 0,57 ≈ 1,8 kali,** kalau yang tersisa bisa langsung dipakai untuk pelanggan berikutnya.
+
+**Yang menarik ada di baris pertama.** Pelanggan sering tidak tahu apa yang ia butuhkan: "Ini buat sidang, Mas, biasanya gimana?" Itu bukan menerima berkas, melainkan memberi nasihat. Tugas seperti itu tidak terlihat sampai kamu mengikutinya.
+
+**Yang tersisa bukan yang mudah.** Setelah yang rutin hilang, harinya berisi menjilid, mesin macet, dan pelanggan yang bingung. Pekerjaannya bisa menjadi lebih menarik, atau lebih melelahkan.`
+    },
+    {
+      petunjuk: 'Jumlah pekerja = k pangkat (e − 1). Masukkan k = 2 dan e = 0,8.',
+      jawab: `- 2^(0,8 − 1) = 2^(−0,2) = **0,87**
+- Jadi 87 dari 100 pekerja, berkurang 13%`,
+      bahasa: 'python',
+      kode: `for e in (0, .5, .8, 1, 1.6): print(f"elastisitas {e:<3}:", " | ".join(f"{k} kali lebih cepat: {k ** (e - 1):.0%} pekerja" for k in (2, 5)))
+e = .8; print("kalau harganya hanya turun separuh dari yang seharusnya:", f"{(1 + (2 - 1) / 2) ** e / 2:.0%} pekerja")`,
+      keluaran: `elastisitas 0  : 2 kali lebih cepat: 50% pekerja | 5 kali lebih cepat: 20% pekerja
+elastisitas 0.5: 2 kali lebih cepat: 71% pekerja | 5 kali lebih cepat: 45% pekerja
+elastisitas 0.8: 2 kali lebih cepat: 87% pekerja | 5 kali lebih cepat: 72% pekerja
+elastisitas 1  : 2 kali lebih cepat: 100% pekerja | 5 kali lebih cepat: 100% pekerja
+elastisitas 1.6: 2 kali lebih cepat: 152% pekerja | 5 kali lebih cepat: 263% pekerja
+kalau harganya hanya turun separuh dari yang seharusnya: 69% pekerja`,
+      catatan: `**Permintaannya naik 2^0,8 = 1,74 kali, tetapi setiap orang menghasilkan 2 kali.** Selisihnya adalah pekerjaan yang hilang.
+
+**Titik baliknya ada di elastisitas 1.** Di bawah itu berkurang, di atas itu bertambah.
+
+**Baris terakhir memperlihatkan anggapan yang tersembunyi:** rumusnya menganggap harga turun sebanyak kenaikan produktivitas. Kalau keuntungannya disimpan pemiliknya dan harganya hanya turun sedikit, permintaannya tidak naik sebanyak itu, dan pekerjaan yang hilang lebih banyak.
+
+**Tidak seorang pun tahu elastisitasnya sebelum terjadi.** Karena itu ramalan tentang berapa pekerjaan yang hilang sangat berbeda-beda.`
+    },
+    {
+      petunjuk: 'Selipkan kasus yang sengaja salah, yang jawabannya sudah kamu ketahui. Berapa persen yang lolos?',
+      jawab: `**Contoh: persetujuan pengembalian dana di aplikasi toko.** Sistem menyarankan "setujui", dan petugasnya menekan tombol.
+
+**Rancangannya:**
+
+- 1 dari 50 permintaan adalah **ujian**: tampak biasa, tetapi ada yang salah. Barangnya tidak pernah dikirim, jumlahnya lebih besar daripada harganya, atau fotonya sama dengan permintaan lain
+- Yang tertipu ujian tidak menimbulkan akibat: uangnya tidak benar-benar keluar
+- Setelah menekan "setujui" pada ujian, layarnya langsung memberi tahu, dengan nada biasa
+
+**Yang dicatat:** berapa persen ujian yang tertangkap, lamanya melihat sebelum menekan, dan perubahannya sepanjang hari.`,
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(5)
+def kerja(ujian, n=60000):
+    waspada, asli, lolos = .95, 0, 0
+    for _ in range(n):
+        uji = r.random() < ujian; salah = uji or r.random() < .003
+        if salah and r.random() < waspada: waspada = min(.95, waspada + .3)
+        else:
+            if salah and uji: waspada = min(.95, waspada + .3)      # diberi tahu bahwa itu ujian
+            if salah and not uji: lolos += 1
+            if not salah: waspada = max(.15, waspada * .995)
+        asli += salah and not uji
+    return lolos / asli
+for u in (0, .005, .02, .05): print(f"ujian {u:>5.1%} dari permintaan: {kerja(u):.0%} kesalahan sungguhan lolos")`,
+      keluaran: `ujian  0.0% dari permintaan: 84% kesalahan sungguhan lolos
+ujian  0.5% dari permintaan: 60% kesalahan sungguhan lolos
+ujian  2.0% dari permintaan: 24% kesalahan sungguhan lolos
+ujian  5.0% dari permintaan: 13% kesalahan sungguhan lolos`,
+      catatan: `**Ujiannya bukan untuk menghukum.** Begitu dipakai untuk menilai orang, mereka akan saling memberi tahu ciri-cirinya. Beri tahu semua orang bahwa ujiannya ada.
+
+**Kalau yang lolos tetap banyak,** mungkin orangnya tidak diberi cukup waktu atau cukup informasi. Tombol yang harus ditekan 400 kali sehari tidak bisa ditekan dengan sungguh-sungguh.`
+    },
+    {
+      petunjuk: 'Jangan bertanya "apakah aplikasinya membantu?" Minta ia menceritakan kemarin, dari pagi, lalu tanyakan bagian yang dulu tidak ada.',
+      jawab: `**Pertanyaannya:**
+
+1. "Ceritakan kemarin, dari mulai kerja sampai selesai."
+2. "Yang mana yang dulu, sebelum ada aplikasinya, tidak kamu kerjakan?"
+3. "Yang mana yang dulu kamu kerjakan, sekarang tidak lagi? Rindu atau lega?"
+4. "Kalau aplikasinya salah, siapa yang membereskan?"
+5. "Siapa yang sekarang menilai pekerjaanmu?"
+
+**Contoh hasil** (rekaan, tentang seorang pemilik warung makan):
+
+- **Hilang:** menulis pesanan di kertas, menghitung kembalian
+- **Bertambah:** memotret makanan, membalas ulasan, mematikan menu yang habis di tiga aplikasi, menghitung potongan, mengantre keluhan
+- "Dulu kalau ramai, ya ramai. Sekarang kalau ramai, tabletnya bunyi terus dan yang duduk di meja jadi menunggu."
+
+**Tugas yang bertambah hampir selalu kecil-kecil,** jadi tidak ada yang menghitungnya. Jumlahkan: 20 menit membalas ulasan, 15 menit mengatur menu, 30 menit mencocokkan uang. Satu jam lebih, tidak dibayar.
+
+**Izin dulu.** Katakan untuk apa jawabannya, dan jangan menulis namanya. Beberapa jawaban bisa merugikannya kalau dibaca pihak aplikasinya.`
+    }
   ]
 });
 
@@ -1328,6 +1719,97 @@ Yang menyelamatkan sebagian besar orang adalah game populer: memiliki Dota 2 tid
     'Ubah rentang umur menjadi 20 tahun. Berapa kelompok terkecilnya sekarang?',
     'Berapa salah cocok yang bisa diterima kalau 200.000 orang lewat per hari?',
     'Periksa izin lokasi di ponselmu. Mana yang tidak punya alasan?'
+  ],
+  kunci: [
+    {
+      petunjuk: `\`GROUP BY\` semua kolom yang bisa diketahui orang luar, lalu urutkan dari jumlah terkecil. Yang bernilai 1 adalah orang yang langsung ketahuan.`,
+      bahasa: 'python',
+      kode: `import random, sqlite3
+r = random.Random(11); db = sqlite3.connect(":memory:"); db.execute("CREATE TABLE anggota(id INTEGER PRIMARY KEY, angkatan INT, kota TEXT, kelamin TEXT, hobi TEXT)")
+db.executemany("INSERT INTO anggota(angkatan, kota, kelamin, hobi) VALUES(?,?,?,?)", [(r.choice((2023, 2024, 2024, 2025, 2025, 2025)), r.choices(("Tegal", "Solo", "Kudus", "Pati", "Rembang"), (50, 25, 15, 8, 2))[0], r.choice("LP"), r.choice(("musik", "catur", "futsal", "baca"))) for _ in range(180)])
+for kol in ("angkatan", "angkatan, kelamin", "angkatan, kelamin, kota", "angkatan, kelamin, kota, hobi"):
+    a, b, c = db.execute(f"SELECT MIN(n), COUNT(*), SUM(n = 1) FROM (SELECT COUNT(*) AS n FROM anggota GROUP BY {kol})").fetchone(); print(f"{kol:<31}: {b:>3} kelompok, terkecil {a:>2}, sendirian {c} orang")
+print("yang paling mudah dikenali:", db.execute("SELECT angkatan, kelamin, kota, COUNT(*) AS n FROM anggota GROUP BY 1, 2, 3 HAVING n <= 2 ORDER BY n, 1, 2, 3 LIMIT 4").fetchall())
+print("kota kecil digabung menjadi 'lainnya':", db.execute("SELECT MIN(n) FROM (SELECT COUNT(*) AS n FROM anggota GROUP BY angkatan, kelamin, CASE WHEN kota IN ('Tegal', 'Solo') THEN kota ELSE 'lainnya' END)").fetchone()[0], "orang di kelompok terkecil")`,
+      keluaran: `angkatan                       :   3 kelompok, terkecil 33, sendirian 0 orang
+angkatan, kelamin              :   6 kelompok, terkecil 16, sendirian 0 orang
+angkatan, kelamin, kota        :  26 kelompok, terkecil  1, sendirian 3 orang
+angkatan, kelamin, kota, hobi  :  77 kelompok, terkecil  1, sendirian 26 orang
+yang paling mudah dikenali: [(2023, 'L', 'Pati', 1), (2024, 'P', 'Kudus', 1), (2024, 'P', 'Rembang', 1), (2023, 'P', 'Kudus', 2)]
+kota kecil digabung menjadi 'lainnya': 2 orang di kelompok terkecil`,
+      catatan: `**Tidak ada nama di mana pun, tetapi puluhan orang bisa ditunjuk.** Siapa pun yang mengenal satu-satunya orang dari Rembang di angkatannya sudah tahu barisnya.
+
+**Pilih kolomnya dari sudut pandang orang luar.** Kolom \`id\` tidak perlu dimasukkan. Hobi perlu, kalau orang itu sering memamerkannya.
+
+**Perbaikannya:** gabungkan nilai yang jarang, seperti di baris terakhir. Kalau masih terlalu kecil, hilangkan satu kolom.`
+    },
+    {
+      petunjuk: `Ganti \`d[2] // 10\` menjadi \`d[2] // 20\`. Dugaan dulu: apakah terkecilnya menjadi dua kali lipat?`,
+      bahasa: 'python',
+      kode: `import random
+from collections import Counter
+r = random.Random(11); N = 20000
+D = [(r.randrange(40), r.choice("LP"), 1950 + int(r.triangular(0, 60, 45)), r.randrange(365), r.random() < .03) for _ in range(N)]      # kecamatan, kelamin, tahun lahir, hari, sakit
+print("rentang umur   banyak kelompok   terkecil   rata-rata umur meleset")
+for lebar in (5, 10, 20, 30):
+    c = Counter((d[0] // 10, d[1], (d[2] - 1950) // lebar) for d in D); print(f"{lebar:>6} tahun {len(c):>17} {min(c.values()):>10} {sum(abs(d[2] - (1950 + ((d[2] - 1950) // lebar + .5) * lebar)) for d in D) / N:>18.1f} tahun")
+k = Counter((d[0] // 10, d[1], (d[2] - 1950) // 20) for d in D); print("yang terkecil sekarang:", sorted(k.items(), key=lambda x: x[1])[:3])`,
+      keluaran: `rentang umur   banyak kelompok   terkecil   rata-rata umur meleset
+     5 tahun                96         12                1.3 tahun
+    10 tahun                48         80                2.5 tahun
+    20 tahun                24        346                4.9 tahun
+    30 tahun                16        793                6.7 tahun
+yang terkecil sekarang: [((0, 'L', 0), 346), ((3, 'L', 0), 350), ((1, 'P', 0), 359)]`,
+      catatan: `**Naiknya jauh lebih dari dua kali.** Kelompok terkecil adalah orang-orang yang lahir paling awal, dan mereka sedikit. Menggabungkannya dengan dekade berikutnya yang lebih ramai menolong mereka paling banyak.
+
+**Harganya ada di kolom terakhir.** Dengan rentang 20 tahun, peneliti tidak bisa lagi membedakan orang berumur 41 dan 59.
+
+**Cara yang lebih hemat:** jangan melebarkan semuanya. Lebarkan hanya ujungnya, misalnya "1950–1969" sebagai satu kelompok, dan biarkan yang lain tetap 10 tahun.
+
+**Program ini menghitung dari 1950,** bukan dari kelipatan 20 di kalender. Kalau memakai \`tahun // 20\`, batasnya jatuh di 1960 dan 1980, dan angkanya berbeda.`
+    },
+    {
+      petunjuk: 'Tentukan dulu berapa orang yang sanggup diperiksa petugas dengan sopan dalam sehari. Lalu hitung mundur.',
+      bahasa: 'python',
+      kode: `def alarm(lewat, daftar, fmr): return lewat * (1 - (1 - fmr) ** daftar)
+def butuh(lewat, daftar, sanggup): return 1 - (1 - sanggup / lewat) ** (1 / daftar)
+print("200.000 orang lewat sehari")
+for daftar in (10, 500, 5000): print(f"   daftar {daftar:>5}:", " | ".join(f"salah cocok {f:.4%}: {alarm(200000, daftar, f):>8,.0f} orang" for f in (.001, .00001)))
+for sanggup in (20, 5): print(f"supaya paling banyak {sanggup} orang salah dihentikan:", {d: f"1 banding {1 / butuh(200000, d, sanggup):,.0f}" for d in (10, 500, 5000)})`,
+      keluaran: `200.000 orang lewat sehari
+   daftar    10: salah cocok 0.1000%:    1,991 orang | salah cocok 0.0010%:       20 orang
+   daftar   500: salah cocok 0.1000%:   78,724 orang | salah cocok 0.0010%:      998 orang
+   daftar  5000: salah cocok 0.1000%:  198,656 orang | salah cocok 0.0010%:    9,754 orang
+supaya paling banyak 20 orang salah dihentikan: {10: '1 banding 99,995', 500: '1 banding 4,999,750', 5000: '1 banding 49,997,500'}
+supaya paling banyak 5 orang salah dihentikan: {10: '1 banding 399,995', 500: '1 banding 19,999,751', 5000: '1 banding 199,997,501'}`,
+      catatan: `**Kalau petugas hanya sanggup memeriksa 20 orang,** dengan daftar 500 orang, salah cocoknya harus sekitar **1 banding 5 juta**. Itu di pencahayaan stasiun, dari samping, dengan orang yang berjalan.
+
+**Tuas yang paling mudah digeser adalah panjang daftarnya.** Memotong daftar dari 5.000 menjadi 10 menurunkan yang salah dihentikan ratusan kali, tanpa menyentuh modelnya.
+
+**"Bisa diterima" bukan hanya soal jumlah.** Tanyakan juga: apa yang terjadi pada orang yang salah dihentikan? Ditanya kartu identitasnya selama satu menit berbeda dengan ditahan semalam.
+
+**Dan siapa yang salah dihentikan?** Kalau kesalahannya tidak merata antar kelompok, 20 orang itu akan berasal dari orang yang sama setiap hari.`
+    },
+    {
+      petunjuk: 'Buka pengaturan izin lokasi. Untuk setiap aplikasi, tanyakan: "Kalau izin ini kucabut, apa yang berhenti bekerja?"',
+      jawab: `| Aplikasi | Izin sekarang | Alasannya masuk akal? | Diubah menjadi |
+|---|---|---|---|
+| peta | saat dipakai | ya | tetap |
+| ojek daring | **selalu** | hanya saat memesan | saat dipakai |
+| cuaca | selalu, tepat | cukup tahu kotanya | saat dipakai, **perkiraan** |
+| kamera | saat dipakai | untuk menandai foto; fotonya kubagikan | cabut |
+| toko daring | saat dipakai | alamatnya sudah kutulis | cabut |
+| senter | saat dipakai | tidak ada | cabut, lalu ganti aplikasinya |
+| permainan | saat dipakai | iklan | cabut |
+
+**Perhatikan dua hal yang berbeda:** *kapan* boleh melihat (selalu atau saat dipakai), dan *seberapa tepat* (tepat atau perkiraan). Banyak orang hanya tahu yang pertama.
+
+**Yang paling patut dicurigai** adalah izin "selalu", karena ia mencatat di mana kamu tidur.
+
+**Izin yang dicabut tidak menghapus yang sudah terkumpul.** Riwayat lokasinya dihapus di tempat lain, di pengaturan akunmu.
+
+**Dari sisi pembuat aplikasi:** minta izinnya saat tombolnya ditekan, bukan saat aplikasi pertama kali dibuka. Orang lebih mudah setuju kalau tahu untuk apa.`
+    }
   ]
 });
 
@@ -1578,6 +2060,113 @@ Perbaikannya tiga baris: tolak isiannya, katakan kenapa, dan catat. Yang membuat
     'Ubah penghitung menjadi dua byte. Kapan pemeriksaannya terlewat?',
     'Cari di kodemu nilai pengganti (0, "", -1) yang menyembunyikan kesalahan.',
     'Tulis satu postmortem untuk bug yang pernah membuatmu begadang, tanpa menyebut nama siapa pun.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Pilih laporan yang mudah ditemukan dan lengkap. Untuk setiap lapisan, tulis apa yang seharusnya menangkap masalahnya, dan kenapa tidak.',
+      jawab: '**Contoh: Ariane 5, penerbangan pertama, 4 Juni 1996.** Roketnya hancur kira-kira 40 detik setelah terbang. Laporan penyelidikannya terbuka dan hanya belasan halaman.',
+      bahasa: 'teks',
+      kode: ` penyebab: angka 64 bit dimasukkan ke 16 bit, tidak muat
+      |
+ [1] kode lama dari Ariane 4 dipakai lagi   -> lubang: Ariane 5 bergerak lebih cepat
+      |
+ [2] pengubahan angka dijaga                -> lubang: yang ini sengaja tidak dijaga,
+      |                                        katanya "tidak mungkin sebesar itu"
+ [3] diuji sebelum terbang                  -> lubang: lintasan Ariane 5 tidak pernah
+      |                                        disimulasikan dengan alat yang asli
+ [4] ada komputer cadangan                  -> lubang: programnya sama persis,
+      |                                        jadi gagal dengan cara yang sama
+ [5] komputer utama memeriksa datanya       -> lubang: pesan galat dibaca
+      |                                        sebagai data terbang
+   roket membelok tajam dan pecah`,
+      catatan: `**Yang paling menyakitkan:** bagian yang gagal itu tidak ada gunanya lagi setelah roketnya lepas landas. Ia dibiarkan menyala karena di Ariane 4 memang begitu.
+
+**Lubang keempat adalah pelajaran terbesarnya.** Cadangan yang sama persis hanya melindungi dari kerusakan **alat**, bukan dari kesalahan **rancangan**.
+
+**Tidak satu pun lubangnya konyol kalau dilihat sendirian.** Setiap keputusan punya alasan yang masuk akal pada hari itu. Kalau laporan yang kamu baca berakhir dengan "operatornya lalai", cari laporan yang lebih baik.`
+    },
+    {
+      petunjuk: 'Satu byte kembali ke nol setiap 256 kali. Dua byte setiap berapa kali?',
+      jawab: '2¹⁶ = **65.536**, jadi pemeriksaannya terlewat di putaran ke-65.536, 131.072, dan seterusnya.',
+      bahasa: 'python',
+      kode: `def lewat(byte, kali): return [k for k in range(1, kali + 1) if k % 256 ** byte == 0]
+print("satu byte, 1.000 putaran :", lewat(1, 1000)); print("dua byte, 1.000 putaran  :", lewat(2, 1000)); print("dua byte, 200.000 putaran:", lewat(2, 200000))
+for byte in (1, 2, 4):
+    n = 256 ** byte; print(f"{byte} byte: terlewat setiap {n:,} putaran; 500 putaran sehari berarti", f"{500 / n:.1f} kali sehari" if n < 500 else f"sekali dalam {n / 500:,.0f} hari")`,
+      keluaran: `satu byte, 1.000 putaran : [256, 512, 768]
+dua byte, 1.000 putaran  : []
+dua byte, 200.000 putaran: [65536, 131072, 196608]
+1 byte: terlewat setiap 256 putaran; 500 putaran sehari berarti 2.0 kali sehari
+2 byte: terlewat setiap 65,536 putaran; 500 putaran sehari berarti sekali dalam 131 hari
+4 byte: terlewat setiap 4,294,967,296 putaran; 500 putaran sehari berarti sekali dalam 8,589,935 hari`,
+      catatan: `**Bug-nya tidak diperbaiki, hanya dibuat lebih jarang.** Dan itu malah lebih berbahaya: sekali dalam beberapa bulan berarti lolos dari semua pengujian, lalu muncul saat dipakai, dan tidak ada yang bisa mengulanginya.
+
+**Perbaikan yang benar adalah mengisi 1, bukan menambah 1.** Benderanya hanya punya dua arti, jadi jangan disimpan sebagai angka yang bisa tumbuh.
+
+**Di mana pola yang sama masih muncul?** Nomor urut 32 bit yang habis, waktu Unix 32 bit yang habis pada tahun 2038, dan hitungan milidetik yang kembali ke nol setelah 49,7 hari.`
+    },
+    {
+      petunjuk: `Cari \`return 0\`, \`return ""\`, \`return -1\`, \`|| 0\`, \`?? ''\`, dan \`except: pass\`. Untuk setiap temuan, tanyakan: siapa yang akan tahu kalau ini terjadi?`,
+      jawab: `**Contoh temuan yang umum:**
+
+| Kode | Yang disembunyikan | Akibatnya |
+|---|---|---|
+| \`int(x) if x.isdigit() else 0\` | isian "tujuh ribu" | harganya menjadi nol, pesanannya gratis |
+| \`stok = cari(id) ?? 0\` | barangnya tidak ada di tabel | "habis", padahal salah kode |
+| \`except: pass\` | apa saja, termasuk salah ketik nama variabel | programnya diam |
+| \`return -1\` | tidak ketemu | \`data[-1]\` di Python mengambil yang **terakhir** |`,
+      bahasa: 'python',
+      kode: `harga = {"kopi": 12000, "teh": 8000, "roti": 15000}; urut = list(harga)
+def posisi(n): return urut.index(n) if n in urut else -1
+def buruk(n): return harga[urut[posisi(n)]]
+def baik(n):
+    if n not in harga: raise KeyError(f"barang '{n}' tidak ada di daftar harga")
+    return harga[n]
+print("salah ketik 'kopii', versi buruk:", buruk("kopii"))
+try: baik("kopii")
+except KeyError as e: print("versi baik:", e)
+total = lambda L: sum(x or 0 for x in L); print("total dengan data hilang dianggap 0:", total([12000, None, 8000])); print("seharusnya: 20000 dari 2 baris, 1 baris TIDAK ADA HARGANYA")`,
+      keluaran: `salah ketik 'kopii', versi buruk: 15000
+versi baik: "barang 'kopii' tidak ada di daftar harga"
+total dengan data hilang dianggap 0: 20000
+seharusnya: 20000 dari 2 baris, 1 baris TIDAK ADA HARGANYA`,
+      catatan: `**"Kopii" dijual seharga roti,** tanpa satu pun pesan galat. Bug seperti ini baru ketahuan saat menghitung uang di akhir bulan.
+
+**Kapan nilai pengganti boleh dipakai?** Kalau memang itu artinya. Komentar yang belum ada boleh menjadi teks kosong. Tetapi harga yang tidak diketahui bukan nol, dan suhu yang tidak terbaca bukan nol derajat.
+
+**Aturan sederhana:** kalau kamu menulis nilai pengganti, tulis juga di mana kejadiannya dicatat.`
+    },
+    {
+      petunjuk: 'Susunannya: apa yang terjadi, siapa yang terkena, urutan waktunya, sebabnya (lebih dari satu), dan apa yang berubah sesudahnya.',
+      jawab: `**POSTMORTEM: Semua pesanan hari Minggu tercatat di hari Sabtu**
+
+**Akibat:** 41 pesanan salah hari selama tiga minggu. Laporan mingguan salah. Tidak ada uang yang hilang.
+
+**Urutan waktu**
+
+- 3 Mei: aplikasi dipindah ke server baru
+- 24 Mei, 21.10: pemiliknya bertanya kenapa Minggu selalu sepi
+- 24 Mei, 23.40: ketahuan servernya memakai UTC, bukan WIB
+- 25 Mei, 02.15: diperbaiki, data lama dibetulkan
+
+**Kenapa bisa terjadi**
+
+- Kodenya memakai jam server, dan di server lama kebetulan jamnya WIB
+- Tidak ada uji yang memeriksa pesanan antara tengah malam dan jam tujuh pagi
+- Daftar periksa pemindahan server tidak menyebut zona waktu
+- Laporannya tidak menampilkan jam, jadi keanehannya tidak terlihat
+
+**Yang membantu:** pemiliknya bertanya. Kami hampir menjawab "mungkin memang sepi".
+
+**Yang diubah**
+
+- Waktu disimpan dalam UTC dan ditampilkan dalam WIB, di semua tempat (selesai)
+- Uji untuk pesanan jam 00.30 (selesai)
+- "Zona waktu" masuk daftar periksa (selesai)
+- Peringatan kalau satu hari turun lebih dari 80% dari biasanya (minggu depan)
+
+**Kalimat yang harus dihindari:** "Mahasiswa 2 lupa mengatur zona waktu." Walaupun benar, itu berhenti di orangnya. Tulis "daftar periksanya tidak menyebut zona waktu", karena itulah yang bisa diperbaiki.`
+    }
   ]
 });
 
@@ -1822,6 +2411,82 @@ Perancang aplikasi adalah orang yang memutuskan **letak kuenya**. Ia bisa menaru
     'Rancang fitur "libur" untuk aplikasi belajar yang memakai rekor beruntun.',
     'Bandingkan dua penelitian tentang layar dan tidur. Mana yang percobaan, mana yang hanya mengamati?',
     'Tulis pesan singkat untuk teman yang sedang dirundung di grup.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Ingat saat terakhir kamu memakai aplikasi lebih lama daripada niatmu, atau setuju pada sesuatu tanpa sadar. Layar apa yang ada di depanmu?',
+      jawab: `| Pola | Di mana | Perbaikannya |
+|---|---|---|
+| **Tombol yang timpang.** "Terima semua" besar dan berwarna, "Atur" kecil dan abu-abu | izin pelacakan di banyak situs | "Tolak semua" dengan ukuran dan warna yang sama |
+| **Mempermalukan.** "Tidak, aku tidak suka hemat" | jendela potongan harga | "Tidak, terima kasih" |
+| **Kelangkaan yang dibuat-buat.** "18 orang sedang melihat ini", hitungan mundur yang mulai lagi kalau dimuat ulang | toko dan pemesanan | tampilkan stok yang sebenarnya, atau jangan tampilkan apa-apa |
+| **Masuk mudah, keluar sulit.** Berlangganan satu ketukan, berhenti harus lewat surel | layanan berlangganan | berhenti di layar yang sama dengan tempat mendaftar |
+
+**Cara mengenalinya:** bayangkan pesannya dibacakan keras-keras oleh pegawai toko yang berdiri di depanmu. Kalau terasa tidak sopan, itu pola gelap.
+
+**Bedakan dengan membujuk.** "Paket ini lebih hemat 20% dan paling banyak dipilih" boleh, kalau benar. Yang membuatnya gelap adalah menyembunyikan, menekan, atau mempersulit.
+
+**Tulis perbaikannya, bukan hanya keluhannya.** Merancang versi yang jujur dan tetap menarik ternyata lebih sulit, dan itulah latihannya.`
+    },
+    {
+      petunjuk: 'Rekor beruntun membuat orang takut kehilangan. Rancang supaya satu hari libur tidak menghapus usaha berbulan-bulan.',
+      jawab: `**Aturannya:**
+
+- Yang dihitung adalah **hari belajar minggu ini**, bukan hari berturut-turut. Targetnya dipilih sendiri: 3, 4, atau 5
+- Libur tidak perlu dijelaskan dan tidak perlu dibeli
+- Angka yang besar di layar adalah **jumlah seluruh hari belajar**, dan angka itu tidak pernah turun`,
+      bahasa: 'python',
+      kode: `def lama(H): n = 0; [n := n + 1 if h else 0 for h in H]; return n
+def baru(H, target=4): M = [H[i:i + 7] for i in range(0, len(H), 7)]; return sum(H), sum(sum(m) >= target for m in M), sum(M[-1])
+for ket, H in (("rajin, sakit sehari di hari ke-52", [1] * 51 + [0] + [1] * 4), ("lima hari seminggu, akhir pekan libur", [1, 1, 1, 1, 1, 0, 0] * 8), ("semenit sehari supaya tidak hangus", [1] * 56)):
+    a = baru(H); print(f"{ket:<38}: rekor beruntun {lama(H):>2} | cara baru: {a[0]} hari belajar, {a[1]} dari {len(H) // 7} minggu tercapai, minggu ini {a[2]}")`,
+      keluaran: `rajin, sakit sehari di hari ke-52     : rekor beruntun  4 | cara baru: 55 hari belajar, 8 dari 8 minggu tercapai, minggu ini 6
+lima hari seminggu, akhir pekan libur : rekor beruntun  0 | cara baru: 40 hari belajar, 8 dari 8 minggu tercapai, minggu ini 5
+semenit sehari supaya tidak hangus    : rekor beruntun 56 | cara baru: 56 hari belajar, 8 dari 8 minggu tercapai, minggu ini 7`,
+      catatan: `**Orang yang sakit sehari di hari ke-52 tidak kembali ke nol.** Di cara lama, angkanya turun dari 51 menjadi 4, dan di situlah banyak orang berhenti sama sekali.
+
+**Baris kedua orang yang sehat kebiasaannya.** Di cara lama ia tidak pernah melewati 5, jadi aplikasinya terus berkata bahwa ia gagal.
+
+**Teks pengingatnya:** "Minggu ini sudah 3 dari 4. Istirahat juga bagian dari belajar." Bukan "Rekormu akan HILANG dalam 2 jam!"
+
+**Baris ketiga adalah hal yang tidak bisa diperbaiki dengan hitungan.** Membuka aplikasi semenit sehari bukan belajar. Kalau yang diukur kehadiran, yang didapat kehadiran.`
+    },
+    {
+      petunjuk: 'Cari kata kunci ini di bagian metode: apakah penelitinya **menentukan** siapa mendapat apa, atau hanya **bertanya**?',
+      jawab: `| | Mengamati | Percobaan |
+|---|---|---|
+| Yang dilakukan peneliti | menanyakan kebiasaan layar dan tidur kepada 5.000 remaja | mengundi 40 orang: separuh tanpa layar satu jam sebelum tidur, lalu ditukar |
+| Kata yang muncul | "berkaitan dengan", "survei", "potong lintang" | "diacak", "kelompok pembanding", "menyilang" |
+| Kelebihannya | banyak orang, keadaan sungguhan | bisa bicara tentang **sebab** |
+| Kelemahannya | mungkin yang sulit tidur jadi memegang ponsel, bukan sebaliknya | orangnya sedikit, sebentar, dan mereka tahu sedang diteliti |
+
+**Pertanyaan untuk yang mengamati:** adakah hal ketiga yang menyebabkan keduanya? Remaja yang cemas mungkin tidur lebih larut **dan** lebih lama memegang ponsel.
+
+**Pertanyaan untuk percobaannya:** berapa menit bedanya? "Berbeda secara signifikan" bisa berarti tertidur 6 menit lebih lambat.
+
+**Kedua jenis saling melengkapi.** Kalau pengamatan pada ribuan orang dan percobaan pada puluhan orang menunjuk ke arah yang sama, keyakinannya jauh lebih kuat.
+
+**Tulis juga sumber dananya dan tahunnya.** Penelitian tahun 2012 tentang tablet yang terang belum tentu berlaku untuk ponsel dengan mode malam.`
+    },
+    {
+      petunjuk: 'Tulis pendek. Jangan memberi ceramah, jangan bertanya kenapa, dan beri satu tawaran yang nyata.',
+      jawab: `**Contoh pesan:**
+
+"Hei, aku lihat yang di grup tadi. Itu kelewatan, dan itu bukan salahmu. Kamu nggak perlu balas apa-apa ke mereka, dan nggak perlu balas aku juga. Kalau mau ditemani makan siang besok, aku ada di kantin jam 12."
+
+**Kenapa seperti itu:**
+
+- **"Aku lihat"**: yang paling menyakitkan sering bukan ejekannya, melainkan mengira semua orang setuju
+- **"Bukan salahmu"**: tanpa syarat, tanpa "tapi"
+- **"Nggak perlu balas"**: tidak menambah beban
+- **Tawarannya nyata,** punya tempat dan jam. "Kabari kalau butuh apa-apa" hampir tidak pernah dijawab
+
+**Yang sebaiknya tidak ditulis:** "Sabar ya", "abaikan saja", "mungkin mereka bercanda", "coba kamu introspeksi".
+
+**Setelah itu:** simpan tangkapan layarnya kalau ia setuju, karena pesannya bisa dihapus. Jangan membalas di grup dengan ejekan lain. Kalau adminnya kamu kenal, bicaralah dengannya secara pribadi.
+
+**Kalau ada ancaman, atau temanmu berkata ingin menyakiti dirinya, jangan menyimpannya sendirian.** Beri tahu orang dewasa yang kalian percayai, layanan konseling kampus, atau tenaga kesehatan, hari itu juga. Menemani tidak berarti harus menanggungnya sendiri.`
+    }
   ]
 });
 
@@ -2071,5 +2736,99 @@ Yang **belum** kulakukan: mengujinya bersama orang yang benar-benar memakai pemb
     'Pakai satu situs layanan publik hanya dengan papan ketik, lalu tulis tiga temuan.',
     'Cari tempat pengumpulan limbah elektronik terdekat dan apa yang mereka terima.',
     'Kumpulkan 50 kata bahasa daerahmu beserta artinya. Apa yang harus dipikirkan sebelum menerbitkannya?'
+  ],
+  kunci: [
+    {
+      petunjuk: `Yang berubah hanya \`LISTRIK\`. Untuk tenaga surya, sekitar 0,05 kg CO₂ per kWh kalau pembuatan panelnya ikut dihitung.`,
+      bahasa: 'python',
+      kode: `BUAT = 250
+def jejak(umur, watt, listrik, tahun=12, jam=6): return BUAT * tahun / umur, watt / 1000 * jam * 300 * listrik * tahun
+P = (("ganti tiap 2 tahun, 25 W", 2, 25), ("ganti tiap 4 tahun, 30 W", 4, 30), ("ganti tiap 6 tahun, 40 W", 6, 40), ("pakai 12 tahun, 40 W", 12, 40))
+for ket, l in (("listrik batu bara (0,8)", .8), ("tenaga surya (0,05)", .05)):
+    print(ket)
+    for n, u, w in P: a, b = jejak(u, w, l); print(f"   {n:<25} {a + b:>5.0f} kg, dari pembuatan {a / (a + b):.0%}")
+    h = (40 - 25) / 1000 * 6 * 300 * l; print(f"   mengganti 40 W dengan 25 W baru impas setelah {BUAT / h:.0f} tahun")`,
+      keluaran: `listrik batu bara (0,8)
+   ganti tiap 2 tahun, 25 W   1932 kg, dari pembuatan 78%
+   ganti tiap 4 tahun, 30 W   1268 kg, dari pembuatan 59%
+   ganti tiap 6 tahun, 40 W   1191 kg, dari pembuatan 42%
+   pakai 12 tahun, 40 W        941 kg, dari pembuatan 27%
+   mengganti 40 W dengan 25 W baru impas setelah 12 tahun
+tenaga surya (0,05)
+   ganti tiap 2 tahun, 25 W   1527 kg, dari pembuatan 98%
+   ganti tiap 4 tahun, 30 W    782 kg, dari pembuatan 96%
+   ganti tiap 6 tahun, 40 W    543 kg, dari pembuatan 92%
+   pakai 12 tahun, 40 W        293 kg, dari pembuatan 85%
+   mengganti 40 W dengan 25 W baru impas setelah 185 tahun`,
+      catatan: `**Kesimpulannya malah semakin kuat: pakai lebih lama.** Kalau listriknya bersih, hampir semua jejaknya ada di pembuatan. Laptop yang lebih hemat listrik hampir tidak menghemat apa-apa.
+
+**Dengan listrik batu bara,** selisih antara 4 dan 6 tahun kecil. Dengan tenaga surya, selisihnya menjadi jelas.
+
+**Impas 185 tahun** artinya tidak akan pernah. Alasan mengganti laptop bukan lagi lingkungannya, melainkan karena sudah tidak bisa dipakai.
+
+**Angkanya perkiraan untuk contoh.** Pabrikan biasanya menerbitkan jejak setiap modelnya. Yang jarang berubah adalah bentuknya: sebagian besar jejak laptop ada sebelum ia dinyalakan pertama kali.`
+    },
+    {
+      petunjuk: 'Singkirkan tetikusmu. Pakai Tab, Shift+Tab, Enter, spasi, panah, dan Esc. Catat saat kamu tersesat.',
+      jawab: `**Contoh tiga temuan:**
+
+| Temuan | Di mana | Perbaikan |
+|---|---|---|
+| **Tidak tahu sedang di mana.** Garis di sekitar tombol yang sedang dipilih dihilangkan | semua halaman | hapus \`outline: none\`, atau ganti dengan \`:focus-visible\` yang jelas |
+| **Terjebak di pemilih tanggal.** Setelah masuk, Tab hanya berputar di dalamnya, Esc tidak bekerja | formulir pendaftaran | Esc menutup dan mengembalikan ke isian; tanggal boleh diketik |
+| **42 kali Tab sebelum sampai ke isinya** | menu di setiap halaman | tautan "langsung ke isi" sebagai yang pertama |
+
+**Yang sering ditemukan juga:** menu yang hanya terbuka kalau disentuh tetikus, tombol yang sebenarnya \`div\`, dan jendela yang terbuka tetapi pilihannya masih berada di halaman di belakangnya.
+
+**Ukur juga waktunya.** Tugas yang selesai dalam 1 menit dengan tetikus bisa menjadi 6 menit. Itu cara terbaik menjelaskannya kepada orang yang tidak pernah mencoba.
+
+**Kirimkan temuanmu,** dengan sopan dan lengkap: halaman, langkah, dan yang seharusnya terjadi. Pengelola situs layanan publik sering tidak tahu, karena tidak pernah ada yang melapor.`
+    },
+    {
+      petunjuk: 'Cari di peta dengan kata "e-waste" atau "dropbox limbah elektronik", lalu di situs dinas lingkungan hidup daerahmu. Telepon dulu sebelum datang.',
+      jawab: `**Yang perlu dicatat:**
+
+| Pertanyaan | Contoh jawaban |
+|---|---|
+| Di mana dan kapan buka? | dinas lingkungan hidup, Senin–Jumat, 08.00–15.00 |
+| Yang diterima? | ponsel, laptop, kabel, papan sirkuit, baterai kecil |
+| Yang **tidak** diterima? | tabung TV lama, lampu neon, baterai kendaraan |
+| Gratis? Dibayar? | gratis |
+| Ke mana dikirim setelah itu? | pengolah berizin (tanyakan namanya) |
+
+**Pilihan lain:** toko elektronik besar dan beberapa operator seluler kadang punya kotak pengumpulan, dan ada komunitas yang menjemput.
+
+**Sebelum menyerahkan ponsel atau laptop:**
+
+- Salin datamu, lalu keluar dari semua akun, termasuk "temukan perangkatku"
+- Kembalikan ke setelan pabrik. Untuk laptop, pastikan penyimpanannya sudah terenkripsi, atau cabut dan simpan sendiri
+- Lepaskan kartu SIM dan kartu memori
+
+**Baterai yang menggembung jangan dimasukkan ke kotak biasa.** Jangan ditusuk, jangan diisi daya. Taruh di wadah yang tidak mudah terbakar, dan beri tahu petugasnya.
+
+**Tanyakan dulu: apakah masih bisa dipakai orang lain?** Itu selalu lebih baik daripada didaur ulang.`
+    },
+    {
+      petunjuk: 'Mengumpulkannya mudah. Yang sulit adalah pertanyaannya: siapa pemilik kata-kata itu, dan siapa yang akan memakainya?',
+      jawab: `**Bentuk tabelnya** (contoh dari bahasa Jawa):
+
+| Kata | Arti | Tingkat | Contoh kalimat | Dari siapa |
+|---|---|---|---|---|
+| mangan | makan | ngoko | Aku wis mangan. | penutur 1, 62 tahun |
+| nedha | makan | krama | Kula sampun nedha. | penutur 1 |
+| dhahar | makan | krama inggil | Bapak saweg dhahar. | penutur 2, 70 tahun |
+
+**Satu arti, tiga kata.** Kalau kolom "tingkat" tidak ada, orang yang belajar dari daftarmu bisa berbicara tidak sopan kepada neneknya tanpa tahu.
+
+**Yang harus dipikirkan sebelum menerbitkannya:**
+
+- **Izin.** Penuturnya tahu ini akan terbuka untuk semua orang, termasuk perusahaan yang melatih model? Ada kata yang hanya diucapkan dalam upacara, dan tidak semuanya boleh dibagikan
+- **Ejaan.** Pakai ejaan resminya, dan catat kalau penuturnya mengucapkan berbeda. *Dhahar* dan *dahar* bukan salah ketik
+- **Dialek.** Tulis daerahnya. Kata yang sama bisa berarti lain di kabupaten sebelah
+- **Nama penuturnya.** Tanyakan apakah ingin disebut atau tidak
+- **Lisensi.** Tanpa lisensi, tidak ada yang tahu boleh memakainya. Pilih, lalu jelaskan kepada penuturnya apa artinya
+
+**Kembalikan hasilnya.** Cetak satu lembar, berikan kepada penuturnya. Mereka yang paling berhak memilikinya, dan mereka juga yang paling cepat menemukan kesalahanmu.`
+    }
   ]
 });
