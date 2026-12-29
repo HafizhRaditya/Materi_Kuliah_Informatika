@@ -36,12 +36,20 @@ const Luring = (function () {
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () { /* tidak wajib */ });
     jalan = Promise.all([caches.open(RAK), kurang()]).then(function (x) {
       const rak = x[0], antre = x[1];
+      // Sambungan yang putus sebentar jangan menghentikan semuanya: tiap berkas dicoba tiga kali.
+      const ambil = function (u, sisa) {
+        return rak.add(u).catch(function (e) {
+          if (!sisa || (e && e.name === 'QuotaExceededError')) throw e;
+          return new Promise(function (r) { setTimeout(r, 1500); }).then(function () { return ambil(u, sisa - 1); });
+        });
+      };
+      let gagal = null;
       const pekerja = function () {
         const u = antre.shift();
         if (!u) return Promise.resolve();
-        return rak.add(u).then(perbarui).then(pekerja);
+        return ambil(u, 2).catch(function (e) { gagal = e; }).then(perbarui).then(pekerja);
       };
-      return Promise.all([pekerja(), pekerja(), pekerja(), pekerja()]);
+      return Promise.all([pekerja(), pekerja(), pekerja(), pekerja()]).then(function () { if (gagal) throw gagal; });
     }).catch(function (e) {
       galat = e && e.name === 'QuotaExceededError'
         ? 'Penyimpanan perangkat ini penuh. Kosongkan sedikit ruang, lalu coba lagi.'
@@ -93,7 +101,9 @@ const Luring = (function () {
       '<section class="kemajuan-bagian"><h2 class="judul-bagian">Pasang seperti aplikasi</h2><div id="luringPasang">' + bagianPasang() + '</div></section>' +
       '<section class="kemajuan-bagian"><h2 class="judul-bagian">Yang tetap jalan tanpa internet</h2><div class="prose">' + fmt(
         '- Semua materi yang tersimpan, pencarian, kuis, peta, animasi, dan glosarium.\n' +
-        '- Menjalankan contoh HTML, CSS, dan JavaScript.') + '</div></section></div>';
+        '- Menjalankan HTML, CSS, dan JavaScript.\n' +
+        '- Menjalankan Python, PHP, SQL, TypeScript, dan terminal, asalkan pernah dipakai sekali saat ada internet.\n\n' +
+        'C, C++, C#, Java, Kotlin, Dart, Go, dan Rust tetap butuh internet, karena dijalankan di server.') + '</div></section></div>';
   }
 
   function klik(e) {

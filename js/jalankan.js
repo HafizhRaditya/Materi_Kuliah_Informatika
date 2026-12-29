@@ -5,6 +5,8 @@
    perulangan tanpa akhir bisa dihentikan tanpa membuat situs macet.
    HTML/CSS ditampilkan di <iframe sandbox>, tanpa akses ke situs ini.
 
+   Bahasa lain dijalankan js/mesin.js, yang baru dimuat saat dibutuhkan.
+
    Diuji oleh `node tools/uji-jalankan.js`, yang membandingkan
    keluarannya dengan Node.js untuk semua contoh JavaScript.
    ============================================================ */
@@ -183,7 +185,72 @@ const Jalankan = (function () {
     };
   }
 
-  /** Isi Worker. `buatKonsol` ditempel di depannya sebagai teks. */
+  /** Tiruan kecil `prompt` serta modul readline dan fs milik Node.js; masukannya dari kotak Masukan.
+      Yang diketik ikut ditampilkan, seperti di terminal. Berdiri sendiri, sama seperti buatKonsol. */
+  function buatMasukan(teks, k, berkas, bisu) {
+    const baris = teks === '' ? [] : teks.replace(/\r/g, '').replace(/\n$/, '').split('\n');
+    const tulis = k.process.stdout.write;
+    const habis = function () { return new Error('Program ini meminta masukan. Isi dulu kotak Masukan, satu jawaban per baris.'); };
+    const tanya = function (s) { tulis(s || ''); if (!baris.length) throw habis(); const b = baris.shift(); if (!bisu) tulis(b + '\n'); return b; };
+    // Berkas dan modul milik sendiri ('./hitung') datang dari folder kerja di terminal.
+    const rapi = function (n) { return String(n).replace(/^\.\//, ''); };
+    const modul = {};
+    const fs = {
+      readFileSync: function (n) {
+        if (n === 0 || n === '/dev/stdin') return baris.splice(0).join('\n');
+        if (!(rapi(n) in berkas)) throw new Error("ENOENT: no such file or directory, open '" + n + "'");
+        return berkas[rapi(n)];
+      },
+      writeFileSync: function (n, s) { berkas[rapi(n)] = String(s); }, appendFileSync: function (n, s) { berkas[rapi(n)] = (berkas[rapi(n)] || '') + s; },
+      existsSync: function (n) { return rapi(n) in berkas; }, unlinkSync: function (n) { delete berkas[rapi(n)]; }
+    };
+    const readline = function (janji) {
+      return { createInterface: function () {
+        let tutup = false;
+        const acara = { line: [], close: [] };
+        const r = {
+          question: function (s, opsi, f) {
+            f = f || opsi;
+            if (janji) return new Promise(function (jadi) { jadi(tanya(s)); });
+            setTimeout(function () { if (!tutup) f(tanya(s)); }, 0);
+          },
+          on: function (n, f) {
+            (acara[n] = acara[n] || []).push(f);
+            if (n === 'line') setTimeout(function () { while (baris.length && !tutup) f(baris.shift()); r.close(); }, 0);
+            return r;
+          },
+          close: function () { if (!tutup) { tutup = true; acara.close.forEach(function (f) { f(); }); } },
+          setPrompt: function () {}, prompt: function () {},
+          [Symbol.asyncIterator]: async function* () { while (baris.length) yield baris.shift(); }
+        };
+        return r;
+      } };
+    };
+    k.process.stdin = { setEncoding: function () {}, on: function (n, f) { setTimeout(function () { if (n === 'data') { const s = baris.splice(0).join('\n'); if (s) f(s); } else if (n === 'end') setTimeout(f, 0); }, 0); } };
+    const alat = {
+      prompt: function (s) { return baris.length ? tanya((s || '') + ' ') : (tulis((s || '') + '\n'), null); },
+      require: function (n) {
+        const x = String(n).replace(/^node:/, '');
+        if (x === 'readline') return readline(false);
+        if (x === 'readline/promises') return readline(true);
+        if (x === 'fs') return fs;
+        if (x === 'fs/promises') return { readFile: async function (a) { return fs.readFileSync(a); }, writeFile: async function (a, s) { fs.writeFileSync(a, s); } };
+        if (x === 'path') return { join: function () { return Array.from(arguments).join('/').replace(/\/\.?\//g, '/'); }, basename: function (a) { return a.split('/').pop(); }, extname: function (a) { return (/\.[^./]+$/.exec(a) || [''])[0]; } };
+        if (x === 'os') return { EOL: '\n', platform: function () { return 'linux'; }, cpus: function () { return [{}, {}]; } };
+        if (/^\./.test(x)) {
+          const f = [rapi(x), rapi(x) + '.js', rapi(x) + '.json', rapi(x) + '/index.js'].find(function (a) { return a in berkas; });
+          if (!f) throw new Error("Cannot find module '" + n + "'");
+          if (/\.json$/.test(f)) return JSON.parse(berkas[f]);
+          if (!modul[f]) { const m = modul[f] = { exports: {} }; new Function('module', 'exports', 'require', 'console', 'process', berkas[f])(m, m.exports, alat.require, k.console, k.process); }
+          return modul[f].exports;
+        }
+        throw new Error("Modul '" + n + "' hanya ada di Node.js.");
+      }
+    };
+    return alat;
+  }
+
+  /** Isi Worker. `buatKonsol` dan `buatMasukan` ditempel di depannya sebagai teks. */
   function pekerja() {
     self.onmessage = function (e) {
       const k = buatKonsol(function (teks) { self.postMessage({ teks: teks }); }, e.data.batas);
@@ -193,10 +260,14 @@ const Jalankan = (function () {
       function gagal(x) { k.kuras(); self.postMessage({ galat: x instanceof Error ? x.name + ': ' + x.message : String(x) }); }
       self.addEventListener('unhandledrejection', function (p) { p.preventDefault(); gagal(p.reason); });
       self.onerror = function (pesan, _, __, ___, x) { gagal(x || pesan); return true; };
+      const berkas = e.data.berkas || {};
+      const alat = buatMasukan(e.data.masukan || '', k, berkas, e.data.bisu);
+      if (e.data.argumen) k.process.argv = ['node'].concat(e.data.argumen);
+      const modul = { exports: {} };
       try {
-        new Function('console', 'process', e.data.kode)(k.console, k.process);
+        new Function('console', 'process', 'require', 'prompt', 'alert', 'module', 'exports', e.data.kode)(k.console, k.process, alat.require, alat.prompt, k.console.log, modul, modul.exports);
       } catch (x) { gagal(x); return; }
-      antre(function () { k.kuras(); self.postMessage({ selesai: true }); }, 0);
+      antre(function () { k.kuras(); self.postMessage({ selesai: true, berkas: berkas }); }, 0);
     };
   }
 
@@ -208,12 +279,12 @@ const Jalankan = (function () {
     aktif = null;
   }
 
-  /** pada: { teks(s), galat(s), selesai() } */
+  /** pada: { teks(s), galat(s), selesai(), masukan } */
   function js(kode, pada) {
     hentikan();
     let url;
     try {
-      url = URL.createObjectURL(new Blob([buatKonsol + '\n(' + pekerja + ')();'], { type: 'text/javascript' }));
+      url = URL.createObjectURL(new Blob([buatKonsol + '\n' + buatMasukan + '\n(' + pekerja + ')();'], { type: 'text/javascript' }));
       const w = new Worker(url);
       const ini = aktif = { w: w, jam: 0 };
       ini.jam = setTimeout(function () {
@@ -227,10 +298,10 @@ const Jalankan = (function () {
         if (d.teks) pada.teks(d.teks);
         if (d.galat) { hentikan(); pada.galat(d.galat); }
         // Workernya dibiarkan hidup sebentar untuk setTimeout di dalam kode.
-        if (d.selesai) { clearTimeout(ini.jam); ini.jam = setTimeout(function () { if (aktif === ini) hentikan(); }, 10000); pada.selesai(); }
+        if (d.selesai) { clearTimeout(ini.jam); ini.jam = setTimeout(function () { if (aktif === ini) hentikan(); }, 10000); pada.selesai(d.berkas); }
       };
       w.onerror = function () { if (aktif === ini) { hentikan(); pada.galat('Kode ini tidak bisa dijalankan di peramban.'); } };
-      w.postMessage({ kode: kode, batas: BATAS_BARIS });
+      w.postMessage({ kode: kode, batas: BATAS_BARIS, masukan: pada.masukan, berkas: pada.berkas, bisu: pada.bisu, argumen: pada.argumen });
     } catch (x) {
       pada.galat('Peramban ini tidak mengizinkan kode dijalankan dari halaman. Salin kodenya, lalu jalankan dengan Node.js.');
     } finally { if (url) setTimeout(function () { URL.revokeObjectURL(url); }, 1000); }
@@ -247,15 +318,51 @@ const Jalankan = (function () {
       (kode.js ? '<script>' + aman(kode.js) + '</scr' + 'ipt>' : '');
   }
 
-  /** 'jalan' = keluaran teks, 'lihat' = pratinjau halaman, '' = tidak bisa di peramban. */
+  /** 'jalan' = keluaran teks, 'lihat' = pratinjau halaman, 'editor' = perlu masukan atau tampilan
+      lebih, jadi dibuka di halaman Coba kode, '' = tidak bisa dijalankan di situs ini. */
   function cara(kode, bahasa) {
     const web = kode.html && !/<\?/.test(kode.html);
     if (bahasa === 'html' || bahasa === 'css') return web ? 'lihat' : '';
-    if (bahasa !== 'js') return '';
+    if (bahasa !== 'js') {
+      if (bahasa === 'teks' || halangan(bahasa, kode[bahasa])) return '';
+      return bahasa === 'php' || bahasa === 'sql' || bahasa === 'bash' || butuhMasukan(bahasa, kode[bahasa]) ? 'editor' : 'jalan';
+    }
     if (/\b(document|window)\./.test(kode.js)) return web ? 'lihat' : '';
-    return /^[^/\n]*\brequire\(/m.test(kode.js) ? '' : 'jalan';
+    return halangan('js', kode.js) ? '' : butuhMasukan('js', kode.js) ? 'editor' : 'jalan';
   }
 
-  return { js: js, dokumen: dokumen, cara: cara, hentikan: hentikan, buatKonsol: buatKonsol };
+  /** Pustaka yang tidak ada di mana pun: kerangka kerja, paket pihak ketiga, atau perangkat keras. */
+  const TIDAK_BISA = {
+    python: [[/^\s*(?:from|import)\s+(?:mysql|flask|django|tkinter|tensorflow|keras|torch)\b|\bImageDataGenerator\b|\bvalidation_generator\b/m, 'Kode ini butuh pustaka tambahan yang tidak tersedia di sini.']],
+    php: [[/\bIlluminate\\|\bRoute::|extends (?:Model|Controller|CI_Controller|FormRequest|Migration|BaseController)\b|Schema::/, 'Potongan ini bagian dari proyek Laravel atau CodeIgniter, jadi tidak bisa berdiri sendiri.'],
+      [/\bcurl_|\bimagecreate|\bfsockopen\b/, 'Kode ini butuh ekstensi PHP yang tidak tersedia di sini.']],
+    sql: [[/DBMS_OUTPUT|\bVARCHAR2\b|\bNUMBER\s*\(|\bNVL\s*\(|\bSYSDATE\b|\bFROM DUAL\b|%(?:ROW)?TYPE\b|\bELSIF\b|:=\s*:|\bEXCEPTION\s+WHEN\b|\bIS\s+BEGIN\b/i, 'Kode ini PL/SQL milik Oracle, sedangkan halaman ini meniru MySQL. Coba di Oracle Live SQL (livesql.oracle.com), gratis dengan akun Oracle.'],
+      [/\bCREATE POLICY\b|ROW LEVEL SECURITY|\bauth\.uid\(|\bTIMESTAMPTZ\b|\bGENERATE_SERIES\b/i, 'Kode ini khusus PostgreSQL, sedangkan halaman ini meniru MySQL.']],
+    kotlin: [[/\bandroidx?\./, 'Kode ini butuh Android. Jalankan di Android Studio.'], [/@Composable|\bInterceptor\b|\bRetrofit\b/, 'Kode ini butuh Android. Jalankan di Android Studio.']],
+    dart: [[/package:flutter|\bStatefulWidget\b|\bStatelessWidget\b|\bSupabase\b|\bObx\(|\bGetxController\b|\bPostgrestException\b|\btestWidgets\(/, 'Kode ini butuh Flutter. Jalankan di proyek Flutter.']],
+    c: [[/#include\s*[<"](?:avr|Arduino|freertos|FreeRTOS|driver|esp_)/, 'Kode ini untuk mikrokontroler, jadi butuh papan aslinya.']],
+    csharp: [[/using System\.Windows\.Forms|using Microsoft\.EntityFrameworkCore/, 'Kode ini butuh pustaka .NET tambahan.']],
+    js: [[/^[^/\n]*\brequire\(['"](?!(?:node:)?(?:readline|fs)\b)/m, 'Kode ini butuh Node.js.']]
+  };
+  /** Pesan kenapa kode ini tidak bisa dijalankan di sini, atau '' kalau bisa. */
+  function halangan(bahasa, kode) {
+    const x = (TIDAK_BISA[bahasa] || []).find(function (p) { return p[0].test(kode); });
+    return x ? x[1] : '';
+  }
+
+  /** Apakah programnya membaca masukan dari pengguna. */
+  const BACA = {
+    c: /\b(?:scanf|fgets|getchar|gets)\s*\(/, cpp: /\bcin\b/, java: /\bSystem\.in\b/, csharp: /\bConsole\.Read/,
+    python: /\binput\s*\(|\bsys\.stdin\b/, kotlin: /\breadln|\breadLine\s*\(/, dart: /\bstdin\./, go: /\bfmt\.Scan|\bos\.Stdin\b/,
+    js: /\brequire\(['"](?:node:)?readline|\bprompt\s*\(|\bprocess\.stdin\b/, rust: /\bstdin\(\)/, php: /\bSTDIN\b|\breadline\s*\(/
+  };
+  function butuhMasukan(bahasa, kode) {
+    if (!BACA[bahasa]) return false;
+    // Yang hanya disebut di dalam teks atau komentar tidak dihitung. JavaScript dikecualikan: nama modulnya memang teks.
+    if (bahasa !== 'js') kode = kode.replace(bahasa === 'python' ? /"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|#.*/g : /"(?:\\.|[^"\\\n])*"|\/\*[\s\S]*?\*\/|\/\/.*/g, '""');
+    return BACA[bahasa].test(kode);
+  }
+
+  return { halangan: halangan, butuhMasukan: butuhMasukan, js: js, dokumen: dokumen, cara: cara, hentikan: hentikan, buatKonsol: buatKonsol };
 })();
 if (typeof module !== 'undefined') module.exports = Jalankan;

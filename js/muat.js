@@ -16,7 +16,7 @@ const Muat = (function () {
   DAFTAR.berkas.forEach(function (b) {
     b.topik.forEach(function (t) {
       asal[t[0]] = b.url;
-      TOPICS.push({ id: t[0], kategori: t[1], judul: t[2], belum: true });
+      TOPICS.push({ id: t[0], kategori: t[1], judul: t[2], bahasaKode: t[3], belum: true });
     });
   });
   const banyakTopik = TOPICS.length;
@@ -52,6 +52,18 @@ const Muat = (function () {
   return {
     topik: function (id) { return berkas(asal[id]); },
     glosarium: function () { return berkas(DAFTAR.glosarium); },
-    indeks: function () { return berkas(DAFTAR.indeks); }
+    indeks: function () { return berkas(DAFTAR.indeks); },
+    /** Bagian aplikasi yang jarang dipakai: 'coba', 'mesin', 'mysql', 'terminal'.
+        Terminal terdiri dari beberapa berkas yang harus dijalankan berurutan. */
+    modul: function (nama) {
+      if (nama !== 'terminal') return berkas(DAFTAR.modul[nama]);
+      const urut = ['perintah', 'git', 'proyek', 'router', 'suricata', 'pelajaran', 'terminal'].map(function (n) { return DAFTAR.modul[n]; });
+      urut.forEach(function (u) { if (janji[u]) return; const l = document.createElement('link'); l.rel = 'preload'; l.as = 'script'; l.href = u; document.head.appendChild(l); });
+      return urut.reduce(function (p, u) { return p.then(function () { return berkas(u); }); }, Promise.resolve());
+    },
+    skrip: function (url) {
+      if (!janji[url]) { janji[url] = skrip(url); janji[url].catch(function () { delete janji[url]; }); }
+      return janji[url];
+    }
   };
 })();

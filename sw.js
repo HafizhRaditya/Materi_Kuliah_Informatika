@@ -11,7 +11,7 @@
    Diuji oleh `node tools/uji-luring.js`.
    ============================================================ */
 /* Baris berikut DIISI OTOMATIS oleh `node tools/buat-daftar.js`. */
-const INTI = ["index.html","manifest.webmanifest","ikon/ikon-192.png","ikon/ikon-apple-180.png","css/style.css?v=5adcb053","js/store.js?v=f3bc5516","data/kategori.js?v=eb157159","data/daftar.js?v=afdcc98e","js/ikon.js?v=d7303d05","js/highlight.js?v=e6399f30","js/cari.js?v=d27c353f","js/muat.js?v=dd0d2847","js/jalankan.js?v=c30ba389","js/peta.js?v=0b2935cf","js/visual.js?v=3baa6f4d","js/kuis.js?v=b5a2c6c7","js/kemajuan.js?v=2c6dc1cb","js/luring.js?v=e7b883f4","js/app.js?v=66aa1d72","font/plus-jakarta-sans-tegak.woff2","font/plus-jakarta-sans-miring.woff2"];
+const INTI = ["index.html","manifest.webmanifest","ikon/ikon-192.png","ikon/ikon-apple-180.png","css/style.css?v=e38a83ff","js/store.js?v=f3bc5516","data/kategori.js?v=eb157159","data/daftar.js?v=057f8b06","js/ikon.js?v=d7303d05","js/highlight.js?v=752459e8","js/cari.js?v=d27c353f","js/muat.js?v=83dca9fe","js/jalankan.js?v=906d5d19","js/peta.js?v=0b2935cf","js/visual.js?v=3baa6f4d","js/kuis.js?v=b5a2c6c7","js/kemajuan.js?v=f8c261b4","js/luring.js?v=68d1c3bc","js/app.js?v=020d8592","js/coba.js?v=f7e7263b","js/mesin.js?v=04af6dd7","js/mysql.js?v=182792c6","js/perintah.js?v=7d9e373d","js/git.js?v=21f80e01","js/proyek.js?v=d5a63528","js/router.js?v=11964e9f","js/suricata.js?v=0e1ec55f","js/pelajaran.js?v=97e7d082","js/terminal.js?v=f8b72953","font/plus-jakarta-sans-tegak.woff2","font/plus-jakarta-sans-miring.woff2"];
 
 importScripts(INTI.find(function (u) { return u.indexOf('data/daftar.js') === 0; }));
 
@@ -26,6 +26,8 @@ const SAH = new Set(INTI.concat(DAFTAR.glosarium, DAFTAR.indeks, DAFTAR.berkas.m
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(RAK).then(function (rak) {
     const versi = INTI.filter(function (u) { return /\?v=/.test(u); });
+    // Modul tidak disebut di index.html, melainkan di data/daftar.js yang sudah ikut diperiksa.
+    const modul = Object.keys(DAFTAR.modul).map(function (m) { return DAFTAR.modul[m]; });
     const lain = INTI.filter(function (u) { return !/\?v=/.test(u) && u !== 'index.html'; });
     return Promise.all(versi.map(function (u) {
       return rak.match(lengkap(u)).then(function (ada) { return ada || rak.add(lengkap(u)); });
@@ -33,7 +35,7 @@ self.addEventListener('install', function (e) {
       return fetch(new Request(lengkap('index.html'), { cache: 'reload' }));
     }).then(function (r) {
       return r.clone().text().then(function (teks) {
-        if (!r.ok || !versi.every(function (u) { return teks.indexOf(u) !== -1; })) throw new Error('index.html belum versi terbaru');
+        if (!r.ok || !versi.every(function (u) { return teks.indexOf(u) !== -1 || modul.indexOf(u) !== -1; })) throw new Error('index.html belum versi terbaru');
         return rak.put(lengkap('index.html'), r);
       });
     });
@@ -53,7 +55,8 @@ self.addEventListener('activate', function (e) {
 function dariRak(nama, minta, boleh) {
   return caches.open(nama).then(function (rak) {
     return rak.match(minta).then(function (ada) {
-      return ada || fetch(minta).then(function (r) {
+      // Skrip yang dimuat Worker diminta tanpa CORS, dan jawabannya tidak bisa diperiksa; karena itu diminta ulang dengan CORS.
+      return ada || fetch(nama === RAK_MESIN ? new Request(minta.url, { mode: 'cors', credentials: 'omit' }) : minta).then(function (r) {
         if (r.status === 200 && r.type !== 'opaque' && boleh) {
           const salinan = r.clone();
           rak.put(minta, salinan).catch(function () { /* penyimpanan penuh: tetap jalan tanpa disimpan */ });

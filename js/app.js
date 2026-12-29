@@ -9,7 +9,7 @@
 
   /* ---------- Penyimpanan lokal (aman kalau diblokir) ---------- */
   const KEY = { tema: 'asprak:tema', bahasa: 'asprak:bahasa', dibaca: 'asprak:dibaca', terakhir: 'asprak:terakhir',
-    simpanan: 'asprak:simpanan', latihan: 'asprak:latihan', ukuran: 'asprak:ukuran' };
+    simpanan: 'asprak:simpanan', latihan: 'asprak:latihan', ukuran: 'asprak:ukuran', terminal: 'asprak:terminal' };
 
   function simpan(k, v) {
     try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* diabaikan */ }
@@ -149,8 +149,13 @@
     strip.querySelector('.strip-isi').innerHTML = daftarKelompok().map(function (g) {
       const s = slugKelompok(g.nama);
       return tautan('#/s/' + s, namaPendek(g.nama), s === aktif);
-    }).join('') + tautan('#/peta', 'Peta', location.hash.indexOf('#/peta') === 0) + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium') + tautan('#/kemajuan', 'Kemajuan', location.hash === '#/kemajuan');
+    }).join('') + tautan('#/coba', 'Coba kode', false).replace('<a ', '<a data-sempit ') + tautan('#/terminal', 'Terminal', false).replace('<a ', '<a data-sempit ') + tautan('#/peta', 'Peta', location.hash.indexOf('#/peta') === 0) + tautan('#/kuis', 'Kuis', location.hash.indexOf('#/kuis') === 0) + tautan('#/glosarium', 'Glosarium', location.hash === '#/glosarium') + tautan('#/kemajuan', 'Kemajuan', location.hash === '#/kemajuan');
     // Di HP stripnya digulir ke samping; pastikan yang aktif kelihatan.
+    document.querySelectorAll('.pintas a, .strip [data-sempit]').forEach(function (a) {
+      const kini = location.hash.indexOf(a.getAttribute('href')) === 0;
+      a.classList.toggle('active', kini);
+      if (kini) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    });
     const isi = strip.querySelector('.strip-isi');
     const a = isi.querySelector('.active');
     if (a) isi.scrollLeft = a.offsetLeft - (isi.clientWidth - a.offsetWidth) / 2;
@@ -178,7 +183,7 @@
       '<p>Catatan belajar Informatika yang bisa dibuka tanpa internet.</p></div>' +
       '<nav aria-label="Tautan kaki halaman">' + daftarKelompok().map(function (g) {
         return '<a href="#/s/' + slugKelompok(g.nama) + '">' + esc(namaPendek(g.nama)) + '</a>';
-      }).join('') + '<a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a><a href="#/kemajuan">Kemajuan</a><a href="#/luring">Buka tanpa internet</a></nav></div>';
+      }).join('') + '<a href="#/coba">Coba kode</a><a href="#/terminal">Terminal</a><a href="#/peta">Peta belajar</a><a href="#/visual">Animasi</a><a href="#/kuis">Kuis</a><a href="#/glosarium">Glosarium</a><a href="#/kemajuan">Kemajuan</a><a href="#/luring">Buka tanpa internet</a></nav></div>';
   }
 
   /* ---------- Sidebar ---------- */
@@ -294,35 +299,56 @@
     return Math.max(1, Math.round(kata / 200));
   }
 
+  /** Ajakan membuka kode ini di halaman Coba, atau alasan kenapa tidak bisa dijalankan di sini. */
+  function ajakCoba(alamat, bahasa, kode, bisa) {
+    const h = Jalankan.halangan(bahasa, kode);
+    if (h) return '<p class="ajak">' + esc(h) + '</p>';
+    return bisa ? '<p class="ajak"><a class="btn btn-utama" href="#/coba/' + alamat + '">Coba sendiri <span aria-hidden="true">»</span></a></p>' : '';
+  }
+
   function blokKode(kode, bahasa, cara) {
     // Nama berkas & label bahasa diambil dari LANGS (highlight.js) supaya
     // menambah bahasa baru cukup dilakukan di satu tempat.
     const spek = LANGS[bahasa];
     return '<div class="code-block"><div class="code-bar">' +
         '<span class="code-file">' + esc(spek ? spek.file : bahasa === 'teks' ? 'teks' : 'kode') + '</span>' +
-        (cara ? '<button class="copy-btn" type="button" data-ubah aria-pressed="false">Ubah kode</button>' : '') +
         '<button class="copy-btn" type="button" data-salin>' + ikon('salin') + '<span>Salin</span></button>' +
-        (cara ? '<button class="run-btn" type="button" data-jalan="' + cara + '">' + (cara === 'lihat' ? 'Lihat hasil' : 'Jalankan') + '</button>' : '') +
+        (cara && cara !== 'editor' ? '<button class="run-btn" type="button" data-jalan="' + cara + '" data-kode-bahasa="' + bahasa + '">' + (cara === 'lihat' ? 'Lihat hasil' : 'Jalankan') + '</button>' : '') +
       '</div><pre class="code"><code>' + hl(kode, bahasa) + '</code></pre>' +
-      (cara ? '<div class="jalan" hidden></div>' : '') + '</div>';
+      (cara && cara !== 'editor' ? '<div class="jalan" hidden></div>' : '') + '</div>';
   }
 
   /** Satu contoh kode beserta contoh keluarannya. */
   function isiKode(t, bahasa) {
-    return blokKode(t.kode[bahasa], bahasa, Jalankan.cara(t.kode, bahasa)) + (t.output
+    const cara = Jalankan.cara(t.kode, bahasa);
+    return blokKode(t.kode[bahasa], bahasa, cara) + ajakCoba('t/' + t.id + '/' + bahasa, bahasa, t.kode[bahasa], cara) + (t.output
       ? '<div class="out-block"><div class="out-label">Contoh keluaran</div><pre class="out">' + esc(t.output) + '</pre></div>' : '');
   }
 
+  /** Potongan yang belum pernah dijalankan tidak diberi tombol: biasanya bagian dari program yang lebih besar. */
+  function ajakKunci(k, t, n) {
+    if (!LANGS[k.bahasa] || (k.belumDijalankan && k.bahasa !== 'html' && k.bahasa !== 'css') || (k.bahasa === 'js' && /\b(document|window)\./.test(k.kode))) return '';
+    return ajakCoba('k/' + t.id + '/' + n, k.bahasa, k.kode, true);
+  }
+
   /** Petunjuk dan kunci jawaban satu soal latihan; tertutup sampai diklik. */
-  function bantuan(k) {
+  function bantuan(k, t, n) {
     if (!k) return '';
     const lipat = function (judul, isi) { return '<details class="bantu"><summary>' + judul + '</summary><div class="bantu-isi">' + isi + '</div></details>'; };
     const p = function (s) { return s ? '<div class="prose">' + fmt(s) + '</div>' : ''; };
     return lipat('Petunjuk', p(k.petunjuk)) + lipat('Kunci jawaban', p(k.jawab) +
-      (k.kode ? blokKode(k.kode, k.bahasa) : '') +
+      (k.kode ? blokKode(k.kode, k.bahasa) + ajakKunci(k, t, n) : '') +
       (k.keluaran ? '<div class="out-block"><div class="out-label">Keluaran</div><pre class="out">' + esc(k.keluaran) + '</pre></div>' : '') +
       (k.belumDijalankan ? '<p class="bantu-ket">' + (k.bahasa === 'sql' ? 'Sintaks ' + (k.dialek || 'Oracle') + '. ' : '') + 'Kode ini belum dijalankan, jadi periksa lagi saat kamu mencobanya.</p>' : '') +
       p(k.catatan));
+  }
+
+  /** Kotak menuju pelajaran terminal, untuk topik yang disebut di js/pelajaran.js. */
+  function ajakTerminal(t) {
+    return ((DAFTAR.terminal || {})[t.id] || []).map(function (p) {
+      return '<div class="ajak-term"><div><strong>' + esc(p[1]) + '</strong><a class="btn btn-utama" href="#/terminal/' + p[0] + '">Buka terminal <span aria-hidden="true">»</span></a></div><pre>' +
+        p[2].map(function (b) { return (/^\/|^[A-Z]{3,}\b/.test(b) ? '' : '<span aria-hidden="true">$ </span>') + esc(b); }).join('\n') + '</pre></div>';
+    }).join('');
   }
 
   function areaKode(t) {
@@ -404,6 +430,8 @@
 
     const kode = areaKode(t);
     if (kode) h += seksi('Contoh Kode', kode);
+    const term = ajakTerminal(t);
+    if (term) h += seksi('Praktik di Terminal', term);
 
     /* Langkah praktik: apa yang benar-benar dikerjakan sendiri.
        Bentuknya { tujuan, alat[], langkah[{judul,isi}], cek[] };
@@ -483,7 +511,7 @@
         t.latihan.map(function (l, n) {
           return '<li><button type="button" class="drill-no" data-latihan="' + n + '" aria-pressed="' + (beres.indexOf(n) !== -1) +
             '" aria-label="Latihan ' + (n + 1) + ' selesai"><span>' + (n + 1) + '</span></button><div class="prose">' + fmt(l) + '</div>' +
-            bantuan(t.kunci && t.kunci[n]) + '</li>';
+            bantuan(t.kunci && t.kunci[n], t, n + 1) + '</li>';
         }).join('') + '</ol>');
     }
 
@@ -554,6 +582,8 @@
   }
 
   const ALAT = [
+    ['coba', 'kode', 'Coba kode', 'Tulis dan jalankan 15 bahasa tanpa memasang apa pun'],
+    ['terminal', 'terminal', 'Terminal', 'Latihan perintah Linux, Git, Composer, dan lainnya'],
     ['kuis', 'kuis', 'Kuis', 'Uji ingatan, soal yang lupa muncul lagi'],
     ['peta', 'peta', 'Peta belajar', 'Lihat apa yang perlu dipelajari dulu'],
     ['visual', 'animasi', 'Animasi', 'Cara kerja algoritma, langkah demi langkah'],
@@ -672,10 +702,35 @@
       'Cari judulnya di kotak pencarian, atau pilih dari beranda.</p><a class="btn btn-utama" href="#/">Buka beranda</a></div>';
   }
 
+  /** Halaman yang skripnya baru dimuat saat dibuka: Coba kode dan Terminal. */
+  const terpasang = {};
+  function halamanModul(nama, judul, h) {
+    const M = nama === 'coba' ? (typeof Coba === 'undefined' ? null : Coba) : typeof Terminal === 'undefined' ? null : Terminal;
+    if (!M) { tungguIsi(judul, Muat.modul(nama), h); return judul; }
+    if (!terpasang[nama]) {
+      terpasang[nama] = true;
+      M.pasang({
+        main: elMain, simpan: simpan, ambil: ambil, remah: remah, pesan: pesan, bolehGerak: bolehGerak,
+        salin: function (teks) { salin(teks, null); },
+        topik: function (id) { return TOPICS.find(function (t) { return t.id === id; }); },
+        topikKategori: topikKategori,
+        bahasaTopik: function (t) { return t.belum ? t.bahasaKode || [] : Object.keys(t.kode || {}); }
+      });
+    }
+    const x = M.halaman(h);
+    if (x && x.muat) { tungguIsi(x.muat.judul, Muat.topik(x.muat.id), h); return x.muat.judul; }
+    elMain.innerHTML = x ? x.html : tidakAda('Kode tidak ditemukan');
+    if (x) M.siap();
+    return x ? x.judul : 'Kode tidak ditemukan';
+  }
+
   function render() {
     let judulTab = '';
     const h = location.hash || '#/';
     Visual.berhenti();
+    if (typeof Coba !== 'undefined') Coba.tinggalkan();
+    if (typeof Terminal !== 'undefined') Terminal.tinggalkan();
+    if (typeof Mesin !== 'undefined') Mesin.henti();
     if (h.indexOf('#/t/') === 0) {
       const id = h.slice(4);
       const t = TOPICS.find(function (x) { return x.id === id; });
@@ -711,6 +766,10 @@
       judulTab = 'Glosarium';
       if (!GLOSARIUM.length) tungguIsi(judulTab, Muat.glosarium(), h);
       else elMain.innerHTML = halamanGlosarium();
+    } else if (h === '#/coba' || h.indexOf('#/coba/') === 0) {
+      judulTab = halamanModul('coba', 'Coba kode', h);
+    } else if (h === '#/terminal' || h.indexOf('#/terminal/') === 0) {
+      judulTab = halamanModul('terminal', 'Terminal', h);
     } else if (h === '#/kemajuan') {
       judulTab = 'Kemajuan belajar';
       elMain.innerHTML = Kemajuan.halaman();
@@ -799,68 +858,51 @@
   }
 
   /* ---------- Menjalankan & mengubah contoh kode ---------- */
-  function teksKode(blok) {
-    const ta = blok.querySelector('textarea');
-    return ta ? ta.value : blok.querySelector('pre.code').textContent;
-  }
-
-  function ubahKode(tombol) {
-    const blok = tombol.closest('.code-block');
-    const pre = blok.querySelector('pre.code');
-    const lama = blok.querySelector('textarea');
-    if (lama) {                                    // kembali ke kode asli
-      lama.remove();
-      pre.hidden = false;
-    } else {
-      const ta = document.createElement('textarea');
-      ta.className = 'code-edit';
-      ta.value = pre.textContent;
-      ta.spellcheck = false;
-      ta.setAttribute('autocapitalize', 'off');
-      ta.setAttribute('aria-label', 'Kode yang bisa diubah. Tekan Ctrl dan Enter untuk menjalankan.');
-      ta.style.height = Math.min(pre.offsetHeight, 520) + 'px';
-      pre.hidden = true;
-      pre.after(ta);
-      ta.focus({ preventScroll: true });
-      ta.setSelectionRange(0, 0);
-    }
-    tombol.textContent = lama ? 'Ubah kode' : 'Kembalikan';
-    tombol.setAttribute('aria-pressed', !lama);
-  }
-
   function jalankanKode(tombol) {
     const blok = tombol.closest('.code-block');
     const kotak = blok.querySelector('.jalan');
     const t = topikAktif();
     if (!t) return;
-    const kepala = '<div class="jalan-kepala"><span role="status"></span><button type="button" class="copy-btn" data-tutup-hasil>Tutup</button></div>';
+    const kode = blok.querySelector('pre.code').textContent;
     kotak.hidden = false;
+    kotak.innerHTML = '<div class="jalan-kepala"><span role="status"></span><button type="button" class="copy-btn" data-tutup-hasil>Tutup</button></div>';
+    const status = kotak.querySelector('[role=status]');
 
     if (tombol.dataset.jalan === 'lihat') {
-      const kode = Object.assign({}, t.kode);
-      kode[$('.lang-tab[aria-selected="true"]').dataset.bahasa] = teksKode(blok);
-      kotak.innerHTML = kepala + '<iframe sandbox="allow-scripts" title="Hasil contoh kode"></iframe>';
-      kotak.querySelector('[role=status]').textContent = 'Hasil di peramban';
-      kotak.querySelector('iframe').srcdoc = Jalankan.dokumen(kode);
-    } else {
-      kotak.innerHTML = kepala + '<pre class="out" tabindex="0" aria-label="Keluaran"></pre>';
-      const status = kotak.querySelector('[role=status]');
-      const pre = kotak.querySelector('pre');
-      status.textContent = 'Menjalankan…';
-      tombol.disabled = true;
-      const usai = function (teks) { tombol.disabled = false; status.textContent = teks; };
-      Jalankan.js(teksKode(blok), {
-        teks: function (s) { pre.textContent += s; },
-        selesai: function () { usai(pre.textContent ? 'Selesai' : 'Selesai, tanpa keluaran'); },
-        galat: function (s) {
-          usai('Berhenti karena galat');
-          const b = document.createElement('span');
-          b.className = 'jalan-galat';
-          b.textContent = s;
-          pre.append(b);
-        }
-      });
+      kotak.insertAdjacentHTML('beforeend', '<iframe sandbox="allow-scripts" title="Hasil contoh kode"></iframe>');
+      status.textContent = 'Hasil di peramban';
+      kotak.querySelector('iframe').srcdoc = Jalankan.dokumen(t.kode);
+      kotak.scrollIntoView({ block: 'nearest' });
+      return;
     }
+    kotak.insertAdjacentHTML('beforeend', '<pre class="out" tabindex="0" aria-label="Keluaran"></pre>');
+    const pre = kotak.querySelector('pre');
+    const tutup = kotak.querySelector('[data-tutup-hasil]');
+    let gagal = false;
+    const tambah = function (s, kelas) {
+      if (!kelas) { pre.append(s); return; }
+      const b = document.createElement('span');
+      b.className = kelas;
+      b.textContent = s;
+      pre.append(b);
+    };
+    const usai = function (teks) { tombol.disabled = false; tutup.textContent = 'Tutup'; status.textContent = teks; };
+    status.textContent = 'Menyiapkan…';
+    tombol.disabled = true;
+    tutup.textContent = 'Hentikan';
+    Muat.modul('mesin').then(function () {
+      return Mesin.jalan({ bahasa: tombol.dataset.kodeBahasa, kode: kode, masukan: '' }, {
+        status: function (s) { status.textContent = s; },
+        teks: tambah,
+        galat: function (s) { gagal = true; tambah(s + '\n', 'jalan-galat'); },
+        catatan: function (s) { tambah('\n' + s + '\n', 'coba-redup'); },
+        berhenti: function () { usai('Dihentikan'); }
+      });
+    }).then(function () { usai(gagal ? 'Berhenti karena galat' : pre.textContent ? 'Selesai' : 'Selesai, tanpa keluaran'); }, function (e) {
+      if (e.name === 'AbortError') return;
+      tambah(e.message, 'jalan-galat');
+      usai('Belum bisa dijalankan');
+    });
     kotak.scrollIntoView({ block: 'nearest' });
   }
 
@@ -908,6 +950,7 @@
   /* ---------- Salin kode ---------- */
   function salin(teks, tombol) {
     function sukses() {
+      if (!tombol) { pesan('Tersalin'); return; }
       const label = tombol.querySelector('span');
       const asli = label.textContent;
       tombol.classList.add('done');
@@ -1062,13 +1105,6 @@
       requestAnimationFrame(function () { antre = false; saatGulir(); });
     }, { passive: true });
 
-    elMain.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && e.target.matches('.code-edit')) {
-        e.preventDefault();
-        jalankanKode(e.target.closest('.code-block').querySelector('[data-jalan]'));
-      }
-    });
-
     elMain.addEventListener('input', function (e) {
       if (e.target.id === 'saring') $('#gloss').innerHTML = butirGlosarium(e.target.value.trim().toLowerCase());
     });
@@ -1089,17 +1125,18 @@
       /* salin kode */
       const btnSalin = e.target.closest('[data-salin]');
       if (btnSalin) {
-        salin(teksKode(btnSalin.closest('.code-block')), btnSalin);
+        salin(btnSalin.closest('.code-block').querySelector('pre.code').textContent, btnSalin);
         return;
       }
 
-      const btnUbah = e.target.closest('[data-ubah]');
-      if (btnUbah) { ubahKode(btnUbah); return; }
       const btnJalan = e.target.closest('[data-jalan]');
       if (btnJalan) { jalankanKode(btnJalan); return; }
       if (e.target.closest('[data-tutup-hasil]')) {
-        Jalankan.hentikan();
-        e.target.closest('.jalan').hidden = true;
+        const kotak = e.target.closest('.jalan');
+        const tombol = kotak.closest('.code-block').querySelector('[data-jalan]');
+        if (typeof Mesin !== 'undefined') Mesin.henti();
+        kotak.hidden = true;
+        tombol.disabled = false;
         return;
       }
 
@@ -1203,12 +1240,13 @@
       main: elMain, simpan: simpan, ambil: ambil, remah: remah, pesan: pesan, gambarUlang: render,
       topikKategori: topikKategori, sudahDibaca: sudahDibaca, kelompok: kelompokRingkas,
       data: function () {
-        return { dibaca: dibaca, simpanan: simpanan, latihan: latihan, kuis: ambil(Kuis.KUNCI, {}), terakhir: ambil(KEY.terakhir, '') };
+        return { dibaca: dibaca, simpanan: simpanan, latihan: latihan, terminal: ambil(KEY.terminal, {}), kuis: ambil(Kuis.KUNCI, {}), terakhir: ambil(KEY.terakhir, '') };
       },
       terapkan: function (d) {
         simpan(KEY.dibaca, d.dibaca);
         simpan(KEY.simpanan, d.simpanan);
         simpan(KEY.latihan, d.latihan);
+        simpan(KEY.terminal, d.terminal);
         simpan(Kuis.KUNCI, d.kuis);
         simpan(KEY.terakhir, d.terakhir);
         muatTanda();

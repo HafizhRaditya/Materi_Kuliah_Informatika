@@ -7,6 +7,7 @@
    satu berkas, dan menggabungkan berkas itu di perangkat lain.
 
    Isinya: { dibaca: [id], simpanan: [id], latihan: { id: [nomor] },
+             terminal: { pelajaran: [langkah] },
              kuis: { kunci: [tingkat, hari ulang] }, terakhir: id }
 
    Bagian pertama (tanpa document) diuji oleh `node tools/uji-kemajuan.js`.
@@ -27,20 +28,24 @@ const Kemajuan = (function () {
   /** Buang semua yang bentuknya tidak dikenal. `banyakTingkat`: panjang Kuis.JEDA. */
   function rapikan(d, banyakTingkat) {
     d = objek(d);
-    const latihan = {}, kuis = {};
-    Object.keys(objek(d.latihan)).forEach(function (id) {
-      const n = d.latihan[id];
-      if (!ID.test(id) || !Array.isArray(n)) return;
-      const sah = unik(n.filter(function (x) { return Number.isInteger(x) && x >= 0 && x < 100; }));
-      if (sah.length) latihan[id] = sah;
-    });
+    const kuis = {};
+    const bernomor = function (asal) {
+      const h = {};
+      Object.keys(objek(asal)).forEach(function (id) {
+        const n = asal[id];
+        if (!ID.test(id) || !Array.isArray(n)) return;
+        const sah = unik(n.filter(function (x) { return Number.isInteger(x) && x >= 0 && x < 100; }));
+        if (sah.length) h[id] = sah;
+      });
+      return h;
+    };
     Object.keys(objek(d.kuis)).forEach(function (k) {
       const v = d.kuis[k];
       if (SOAL.test(k) && Array.isArray(v) && Number.isInteger(v[0]) && v[0] >= 0 && v[0] < banyakTingkat &&
         Number.isInteger(v[1]) && v[1] > 0) kuis[k] = [v[0], v[1]];
     });
     return {
-      dibaca: daftarId(d.dibaca), simpanan: daftarId(d.simpanan), latihan: latihan, kuis: kuis,
+      dibaca: daftarId(d.dibaca), simpanan: daftarId(d.simpanan), latihan: bernomor(d.latihan), terminal: bernomor(d.terminal), kuis: kuis,
       terakhir: daftarId([d.terakhir])[0] || ''
     };
   }
@@ -62,9 +67,10 @@ const Kemajuan = (function () {
   /** Gabungan dua kemajuan; tidak ada tanda yang hilang. Untuk soal kuis yang ada
       di keduanya, jawaban yang paling baru yang berlaku. */
   function gabung(sini, sana, jeda) {
-    const latihan = {}, kuis = {};
+    const latihan = {}, terminal = {}, kuis = {};
     [sini, sana].forEach(function (d) {
       Object.keys(d.latihan).forEach(function (id) { latihan[id] = unik((latihan[id] || []).concat(d.latihan[id])); });
+      Object.keys(d.terminal).forEach(function (id) { terminal[id] = unik((terminal[id] || []).concat(d.terminal[id])); });
       Object.keys(d.kuis).forEach(function (k) {
         const a = kuis[k], b = d.kuis[k];
         const beda = a ? (b[1] - jeda[b[0]]) - (a[1] - jeda[a[0]]) : 1;    // selisih hari menjawabnya
@@ -73,14 +79,15 @@ const Kemajuan = (function () {
     });
     return {
       dibaca: unik(sini.dibaca.concat(sana.dibaca)), simpanan: unik(sini.simpanan.concat(sana.simpanan)),
-      latihan: latihan, kuis: kuis, terakhir: sini.terakhir || sana.terakhir
+      latihan: latihan, terminal: terminal, kuis: kuis, terakhir: sini.terakhir || sana.terakhir
     };
   }
 
   function hitung(d) {
+    const jumlah = function (x) { return Object.keys(x).reduce(function (n, id) { return n + x[id].length; }, 0); };
     return {
       dibaca: d.dibaca.length, simpanan: d.simpanan.length, kuis: Object.keys(d.kuis).length,
-      latihan: Object.keys(d.latihan).reduce(function (n, id) { return n + d.latihan[id].length; }, 0)
+      latihan: jumlah(d.latihan), terminal: jumlah(d.terminal)
     };
   }
 
@@ -102,7 +109,7 @@ const Kemajuan = (function () {
 
   function rincian(d) {
     const n = hitung(d);
-    return n.dibaca + ' topik dibaca, ' + n.latihan + ' latihan selesai, ' + n.kuis + ' soal kuis, dan ' + n.simpanan + ' topik tersimpan';
+    return n.dibaca + ' topik dibaca, ' + n.latihan + ' latihan selesai, ' + (n.terminal ? n.terminal + ' langkah terminal, ' : '') + n.kuis + ' soal kuis, dan ' + n.simpanan + ' topik tersimpan';
   }
 
   function bisaMenyimpan() {
@@ -123,9 +130,9 @@ const Kemajuan = (function () {
 
   function halaman() {
     const n = hitung(kini());
-    const angka = [[n.dibaca, 'dari ' + TOPICS.length + ' topik dibaca'], [n.latihan, 'latihan selesai'], [n.kuis, 'soal kuis terjadwal'], [n.simpanan, 'topik tersimpan']];
+    const angka = [[n.dibaca, 'dari ' + TOPICS.length + ' topik dibaca'], [n.latihan, 'latihan selesai'], [n.kuis, 'soal kuis terjadwal'], [n.simpanan, 'topik tersimpan']].concat(n.terminal ? [[n.terminal, 'langkah terminal selesai']] : []);
     const terakhir = A.ambil(KUNCI, '');
-    const kosong = !n.dibaca && !n.latihan && !n.kuis && !n.simpanan;
+    const kosong = !n.dibaca && !n.latihan && !n.kuis && !n.simpanan && !n.terminal;
     return '<div class="wrap"><header class="topic-head">' + A.remah([['Kemajuan']]) + '<h1>Kemajuan belajar</h1>' +
       '<p class="ringkas">Semua tandamu hanya tersimpan di peramban ini. Simpan cadangannya supaya tidak hilang, atau supaya bisa dilanjutkan di perangkat lain.</p></header>' +
       (bisaMenyimpan() ? '' : '<p class="kemajuan-galat" role="alert">Peramban ini menolak menyimpan data, mungkin karena mode penyamaran. Kemajuanmu akan hilang saat halamannya ditutup.</p>') +
@@ -146,7 +153,7 @@ const Kemajuan = (function () {
         '1. Di perangkat lama, unduh cadangannya.\n' +
         '2. Kirim berkasnya ke perangkat baru, misalnya lewat Google Drive atau pesan ke dirimu sendiri.\n' +
         '3. Di perangkat baru, buka halaman ini dan pilih berkas itu di bagian **Pulihkan cadangan**.\n\n' +
-        'Kalau kamu belajar di dua perangkat, lakukan ke dua arah sesekali. Soal kuis yang dijawab di keduanya mengikuti jawaban yang paling baru.') + '</div></section>' +
+        'Kalau kamu belajar di dua perangkat, lakukan ke dua arah sesekali. Soal kuis yang dijawab di keduanya mengikuti jawaban yang paling baru.\n\nKode yang kamu ubah di halaman **Coba kode** tidak ikut. Simpan dengan tombol Unduh di sana.') + '</div></section>' +
 
       '<section class="kemajuan-bagian"><h2 class="judul-bagian">Per kelompok</h2><ul class="kemajuan-daftar">' + A.kelompok().map(function (g) {
         const semua = g.isi.reduce(function (s, k) { return s.concat(A.topikKategori(k.id)); }, []);

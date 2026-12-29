@@ -263,7 +263,8 @@ class Program {
 
         // int C# punya batas, berbeda dari Python
         Console.WriteLine($"\nint terbesar : {int.MaxValue}");
-        Console.WriteLine($"ditambah 1   : {int.MaxValue + 1}  <- overflow!");
+        int terbesar = int.MaxValue;  // lewat variabel: kompiler menolak int.MaxValue + 1 langsung
+        Console.WriteLine($"ditambah 1   : {terbesar + 1}  <- overflow!");
     }
 }`,
 
@@ -1066,6 +1067,7 @@ print("tanpa pindah baris...", end="")
 print(" <- lanjut di baris yang sama")`
   },
 
+  masukan: { c: 'Budi\n20\n3.75\nL', cpp: 'Budi Santoso\n20\n3.75', csharp: 'Budi\n20\n3.75\n7', java: '20\nBudi Santoso\n3.75', js: 'Budi\n20', python: 'Budi\n20\n3.75' },
   output: `Masukkan nama    : Budi
 Masukkan umur    : 20
 Masukkan IPK     : 3.75
@@ -1243,7 +1245,7 @@ int main(void) {
 EOF
 gcc -Wall salah.c -o salah 2>&1 | grep -o "warning: .*"
 echo "salah, masukan 20:"; echo 20 | ./salah
-sed 's/, umur);$/, \\&umur);/; s/printf("umur: %d\\\\n", &umur)/printf("umur: %d\\\\n", umur)/' salah.c > benar.c
+sed 's/scanf("%d", umur)/scanf("%d", \\&umur)/' salah.c > benar.c
 echo "benar, masukan 20:"; gcc -Wall benar.c -o benar && echo 20 | ./benar`,
       keluaran: `warning: format '%d' expects argument of type 'int *', but argument 2 has type 'int' [-Wformat=]
 salah, masukan 20:
@@ -1800,6 +1802,7 @@ match menu:
         print("(match) Pilihan tidak ada")`
   },
 
+  masukan: { c: '85\n2\ni', cpp: '85\n2', python: '85\n2' },
   output: `Masukkan nilai (0-100): 85
 Grade A
 Status : LULUS
@@ -2603,6 +2606,7 @@ for i, x in enumerate(data):
     print(f"indeks {i} berisi {x}")`
   },
 
+  masukan: { c: '1\n0', python: '1\n0' },
   output: `1 sampai 5   : 1 2 3 4 5
 mundur       : 5 4 3 2 1
 genap 0-10   : 0 2 4 6 8 10
@@ -4204,6 +4208,7 @@ kata = ["Algoritma", "dan", "Pemrograman"]
 print("hasil join :", " ".join(kata))`
   },
 
+  masukan: { c: 'informatika', cpp: 'Belajar C++ itu seru', python: 'Belajar Python itu seru' },
   output: `isi          : Budi
 strlen (isi) : 4
 sizeof(wadah): 50

@@ -16,7 +16,7 @@ untuk apa**, **kenapa begitu**, dan **langkah praktiknya bagaimana**.
 **Versi luring:** klik dua kali `index.html`. Selesai — tidak perlu server,
 tidak perlu internet, tidak perlu memasang apa pun.
 
-Halaman pertama hanya memuat daftar judul (sekitar 40 KB). Isi satu mata kuliah
+Halaman pertama hanya memuat daftar judul (sekitar 55 KB). Isi satu mata kuliah
 diambil saat topiknya dibuka. Kotak pencarian mengambil indeks kata yang sudah
 diringkas (sekitar 370 KB terkompresi), bukan seluruh materi.
 
@@ -87,6 +87,14 @@ Aprak Alpro/
 │  ├─ cari.js              <- pencarian berperingkat (BM25, tahan salah ketik) & penyusun indeksnya
 │  ├─ muat.js              <- mengambil isi materi seperlunya
 │  ├─ jalankan.js          <- menjalankan contoh kode di halaman
+│  ├─ coba.js              <- halaman "Coba kode": editor dan hasilnya berdampingan
+│  ├─ mesin.js             <- menjalankan 15 bahasa: di peramban atau di server kompiler
+│  ├─ mysql.js             <- menerjemahkan MySQL ke SQLite, dengan data contoh
+│  ├─ terminal.js          <- halaman "Terminal" dan pelajarannya
+│  ├─ pelajaran.js         <- ISI pelajaran terminal: langkah dan perintahnya
+│  ├─ perintah.js          <- perintah Linux yang tidak ada di shell bawaannya
+│  ├─ git.js, proyek.js    <- tiruan Git, Composer, Laravel, CodeIgniter, dan npm
+│  ├─ router.js, suricata.js <- tiruan router MikroTik dan Suricata
 │  ├─ peta.js              <- prasyarat antar mata kuliah & peta belajar
 │  ├─ visual.js            <- animasi langkah demi langkah: pengurutan, pohon, graf
 │  ├─ kuis.js              <- mode kuis dengan ulangan berjarak
@@ -452,12 +460,36 @@ sendiri kalau kodenya bisa jalan di peramban. Setelah menambah contoh JavaScript
 atau mengubah `js/jalankan.js`, jalankan `node tools/uji-jalankan.js`: keluarannya
 dibandingkan dengan Node.js.
 
+**Coba kode.** Tombol "Coba sendiri »" di bawah tiap contoh membuka editornya. Tempat jalannya
+berbeda-beda, dan selalu ditulis di dekat tombol Jalankan:
+
+| Bahasa | Dijalankan oleh |
+|--------|-----------------|
+| HTML, CSS, JavaScript | peramban |
+| Python | Pyodide, di peramban |
+| PHP | php-wasm, di peramban |
+| SQL | SQLite (sql.js) lewat penerjemah MySQL di `js/mysql.js`, di peramban |
+| TypeScript | kompiler TypeScript, di peramban |
+| Bash | just-bash, di peramban |
+| C, C++, C#, Java, Kotlin, Dart, Go, Rust | server Compiler Explorer; sebagian kecil di Wandbox |
+
+Mesin di peramban diunduh dari jsDelivr saat pertama dipakai, lalu disimpan. Bahasa di baris
+terakhir mengirim kodenya ke server itu, jadi butuh internet. Program yang membaca ketikan
+mendapat contoh masukan dari field `masukan` di datanya, misalnya `masukan: { c: '85\n2' }`.
+
+**Terminal.** Semuanya tiruan di dalam peramban: folder, pengguna, proses, layanan, jaringan,
+Git, Composer, npm, router MikroTik, dan Suricata. Tidak ada yang menyentuh komputer pembaca.
+Pelajarannya ada di `js/pelajaran.js`; topik yang disebut di sana otomatis mendapat kotak
+"Buka terminal »". Setelah mengubah salah satu berkasnya, jalankan `node tools/uji-terminal.js`
+(butuh internet), yang mengerjakan semua langkah pelajaran satu per satu.
+
 **Animasi** otomatis dimatikan kalau perangkat pembaca meminta gerakan dikurangi.
 
 **Alamat halaman.** `#/s/semester-1` untuk satu semester, `#/m/basis-data` untuk
-satu mata kuliah, `#/t/queue` untuk satu topik, `#/glosarium`, `#/kemajuan`, dan `#/luring`.
+satu mata kuliah, `#/t/queue` untuk satu topik, `#/glosarium`, `#/kemajuan`,
+`#/luring`, `#/coba/python` untuk editor, dan `#/terminal/git-dasar` untuk satu pelajaran terminal.
 
-**Kemajuan belajar** (tanda dibaca, simpanan, latihan yang selesai, dan jadwal kuis)
+**Kemajuan belajar** (tanda dibaca, simpanan, latihan dan langkah terminal yang selesai, dan jadwal kuis)
 disimpan di `localStorage` peramban, jadi menempel pada satu peramban dan hilang bila
 datanya dibersihkan. Halaman `#/kemajuan` mengunduhnya sebagai satu berkas teks. Berkas
 itu bisa dipulihkan di perangkat lain; isinya digabung, tidak menimpa. Setelah mengubah

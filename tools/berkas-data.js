@@ -9,6 +9,9 @@ const Pencari = require('../js/cari.js');
 const AKAR = path.join(__dirname, '..');
 const BUKAN_MATERI = ['kategori.js', 'daftar.js', 'indeks.js', 'glosarium.js'];
 
+/** Bagian js/ yang baru dimuat saat dibutuhkan, jadi tidak ada di index.html. */
+const MODUL = ['coba', 'mesin', 'mysql', 'perintah', 'git', 'proyek', 'router', 'suricata', 'pelajaran', 'terminal'].filter(function (m) { return fs.existsSync(path.join(AKAR, 'js', m + '.js')); });
+
 function baca(f) { return fs.readFileSync(path.join(AKAR, f), 'utf8'); }
 
 /** Semua berkas materi, misalnya ['data/ads.js', ...]. */
@@ -63,8 +66,14 @@ function susunDaftar(d) {
     // Perkiraan unduhan semua materi dalam MB; teksnya menyusut kira-kira sepertiga saat dikirim.
     ukuran: Math.round(d.berkas.reduce(function (n, b) { return n + Buffer.byteLength(baca(b.berkas).replace(/\r\n/g, '\n')); }, 0) / 3 / 1048576),
     berkas: d.berkas.map(function (b) {
-      return { url: b.berkas + '?v=' + sidik(baca(b.berkas)), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul]; }) };
-    })
+      return { url: b.berkas + '?v=' + sidik(baca(b.berkas)), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul, Object.keys(t.kode).join(' ')]; }) };
+    }),
+    // Topik yang punya pelajaran terminal: { idTopik: [[idPelajaran, judul, contoh perintah], ...] }
+    terminal: require('../js/pelajaran.js').reduce(function (o, p) {
+      p.topik.forEach(function (t) { (o[t] = o[t] || []).push([p.id, p.judul, p.langkah.slice(0, 3).map(function (l) { return l.p.split('\n')[0]; })]); });
+      return o;
+    }, {}),
+    modul: MODUL.reduce(function (o, m) { o[m] = 'js/' + m + '.js?v=' + sidik(baca('js/' + m + '.js')); return o; }, {})
   };
   const daftar = '/* DIBUAT OTOMATIS oleh `node tools/buat-daftar.js`. Jangan disunting tangan.\n' +
     '   Daftar judul supaya halaman pertama tidak perlu mengunduh semua materi. */\n' +
@@ -85,6 +94,8 @@ function susunKerangka(daftar) {
     inti.push(u);
     return awal + u + '"';
   });
+  const modul = JSON.parse(/const DAFTAR = ([\s\S]*);/.exec(daftar['data/daftar.js'])[1]).modul;
+  Object.keys(modul).forEach(function (m) { inti.push(modul[m]); });
   baca('css/style.css').replace(/url\("\.\.\/(font\/[^"]+)"\)/g, function (_, u) { inti.push(u); });
   const sw = baca('sw.js').replace(/^const INTI = .*;/m, 'const INTI = ' + JSON.stringify(inti) + ';');
   return { 'index.html': html, 'sw.js': sw };

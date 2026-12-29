@@ -1737,7 +1737,7 @@ for (const n of [2000, 4000, 8000]) {
 
 // ---------- KASUS TERBURUK QUICK SORT ----------
 console.log("\n--- kasus terburuk quick sort ---");
-const n = 5000;
+const n = 2000;                                  // rekursinya sedalam n, jadi jangan terlalu besar
 const terurut = Array.from({ length: n }, function (_, i) { return i; });
 const acak = Array.from({ length: n }, function () {
     return Math.floor(Math.random() * 100000);
@@ -3541,7 +3541,8 @@ Di mana bobot negatif muncul di dunia nyata? Pada penukaran mata uang, atau jari
   ],
 
   kode: {
-    cpp: String.raw`#include <iostream>
+    cpp: String.raw`#include <algorithm>
+#include <iostream>
 #include <vector>
 #include <queue>
 #include <climits>

@@ -1976,6 +1976,7 @@ Contoh kode menulis ulang kontroler fuzzy lampu lalu lintas dari proyek Logika F
 #include <stdio.h>
 #include <stdint.h>
 #include <math.h>
+#include <stdlib.h>
 
 static double tri(double x, double a, double b, double c) {
     if (x < a || x > c) return 0;

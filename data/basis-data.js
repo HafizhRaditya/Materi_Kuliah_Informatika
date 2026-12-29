@@ -955,6 +955,10 @@ CREATE TABLE mahasiswa_hp (
   FOREIGN KEY (nim) REFERENCES mahasiswa(nim)
 );
 
+-- Isi secukupnya; krs hanya menerima nim dan kode_mk yang sudah terdaftar
+INSERT INTO mahasiswa VALUES ('A1B024001', 'Haikal', '2006-03-14', NULL);
+INSERT INTO mata_kuliah VALUES ('MK001', 'Basis Data', 3);
+
 -- Membuktikan kunci gabungan menolak KRS ganda
 INSERT INTO krs VALUES ('A1B024001', 'MK001', NULL);
 INSERT INTO krs VALUES ('A1B024001', 'MK001', NULL);   -- DITOLAK

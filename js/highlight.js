@@ -149,7 +149,29 @@ const KW_DART = [
 const KW_RUST = ['as', 'async', 'await', 'break', 'const', 'continue', 'crate', 'dyn', 'else', 'enum', 'extern', 'false', 'fn', 'for', 'if', 'impl', 'in', 'let', 'loop', 'match', 'mod', 'move', 'mut', 'pub', 'ref', 'return', 'self', 'Self', 'static', 'struct', 'super', 'trait', 'true', 'type', 'unsafe', 'use', 'where', 'while',
   'bool', 'char', 'str', 'String', 'Vec', 'Option', 'Result', 'Box', 'Some', 'None', 'Ok', 'Err', 'i8', 'i16', 'i32', 'i64', 'i128', 'isize', 'u8', 'u16', 'u32', 'u64', 'u128', 'usize', 'f32', 'f64'];
 
+const KW_TS = KW_JS.concat(['abstract', 'any', 'as', 'asserts', 'bigint', 'boolean', 'declare', 'enum', 'implements', 'infer', 'interface',
+  'is', 'keyof', 'namespace', 'never', 'number', 'private', 'protected', 'public', 'readonly', 'satisfies', 'string', 'symbol', 'type', 'unique', 'unknown',
+  'Record', 'Partial', 'Required', 'Readonly', 'Pick', 'Omit', 'Exclude', 'Extract', 'ReturnType']);
+
+const KW_GO = ['break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else', 'fallthrough', 'for', 'func', 'go', 'goto', 'if', 'import',
+  'interface', 'map', 'package', 'range', 'return', 'select', 'struct', 'switch', 'type', 'var', 'true', 'false', 'nil', 'bool', 'byte', 'error',
+  'float32', 'float64', 'int', 'int32', 'int64', 'rune', 'string', 'uint', 'uint8', 'uint64', 'any'];
+
 const LANGS = {
+  ts: {
+    nama: 'TypeScript', file: 'main.ts',
+    kw: KW_TS,
+    com: '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/',
+    str: '"(?:\\\\[\\s\\S]|[^"\\\\\\n])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\\\n])*\'|`(?:\\\\[\\s\\S]|[^`\\\\])*`',
+    prep: '@[A-Za-z_]\\w*'
+  },
+  go: {
+    nama: 'Go', file: 'main.go',
+    kw: KW_GO,
+    com: '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/',
+    str: '"(?:\\\\[\\s\\S]|[^"\\\\\\n])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\\\n])*\'|`[^`]*`',
+    prep: null
+  },
   rust: {
     nama: 'Rust', file: 'main.rs',
     kw: KW_RUST,
@@ -214,9 +236,8 @@ const LANGS = {
     nama: 'JavaScript', file: 'contoh.js',
     kw: KW_JS,
     com: '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/',
-    // Catatan: template literal `...` sengaja tidak didukung, karena
-    // backtick tidak bisa ditulis di dalam String.raw pada berkas /data.
-    str: '"(?:\\\\[\\s\\S]|[^"\\\\\\n])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\\\n])*\'',
+    // Template literal `...` jarang ada di materi (backtick sulit ditulis di berkas data), tetapi sering diketik pembaca.
+    str: '"(?:\\\\[\\s\\S]|[^"\\\\\\n])*"|\'(?:\\\\[\\s\\S]|[^\'\\\\\\n])*\'|`(?:\\\\[\\s\\S]|[^`\\\\])*`',
     prep: null
   },
   html: {
@@ -269,7 +290,7 @@ const LANGS = {
    Enam yang pertama bahasa prosedural. HTML dan SQL ditaruh paling
    akhir karena beda rumpun: HTML bahasa penanda, SQL bahasa kueri,
    dan keduanya cuma dipakai topik tertentu. */
-const URUTAN_BAHASA = ['c', 'cpp', 'rust', 'csharp', 'java', 'kotlin', 'dart', 'python', 'js', 'php', 'bash', 'html', 'css', 'sql'];
+const URUTAN_BAHASA = ['c', 'cpp', 'rust', 'csharp', 'java', 'kotlin', 'dart', 'python', 'js', 'ts', 'go', 'php', 'bash', 'html', 'css', 'sql'];
 
 /* regex master dibangun sekali per bahasa lalu disimpan */
 const _cache = {};
