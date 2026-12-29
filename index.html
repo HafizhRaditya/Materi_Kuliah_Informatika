@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Catatan Kuliah Informatika</title>
   <meta name="description" content="Catatan kuliah Informatika semester 1 sampai 6 dan mata kuliah pilihan: konsep, bahasa mudah, contoh kode, dan latihan.">
-  <link rel="stylesheet" href="css/style.css?v=cbea765a">
+  <link rel="stylesheet" href="css/style.css?v=8e235d91">
 </head>
 <body>
   <a class="skip-link" href="#main">Lompat ke konten</a>
@@ -45,13 +45,25 @@
       <nav id="nav" aria-label="Daftar materi"></nav>
     </aside>
     <div class="overlay" id="overlay" hidden></div>
-    <main id="main" tabindex="-1"></main>
+    <main id="main" tabindex="-1">
+      <noscript><div class="wrap"><h1>Catatan Kuliah</h1><p class="ringkas">Situs ini membutuhkan JavaScript. Nyalakan dulu di pengaturan perambanmu, lalu muat ulang halaman ini.</p></div></noscript>
+    </main>
   </div>
   <footer class="kaki" id="kaki"></footer>
   <button class="ke-atas" id="keAtas" type="button" aria-label="Kembali ke atas" title="Kembali ke atas">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
   </button>
   <div class="pesan" id="pesan" role="status"></div>
+
+  <!-- Kalau salah satu berkas inti di bawah gagal diunduh, jangan biarkan halamannya kosong. -->
+  <script>
+    window.addEventListener('error', function (e) {
+      if (e.target.tagName !== 'SCRIPT' || e.target.parentNode !== document.body) return;
+      document.getElementById('main').innerHTML = '<div class="wrap"><h1>Halaman belum bisa dimuat</h1>' +
+        '<p class="ringkas" role="alert">Sebagian berkasnya gagal diunduh. Periksa sambungan internetmu, lalu muat ulang.</p>' +
+        '<button type="button" class="btn btn-utama" onclick="location.reload()">Muat ulang</button></div>';
+    }, true);
+  </script>
 
   <!-- 1. Wadah data (harus paling atas) -->
   <script src="js/store.js?v=f3bc5516"></script>
