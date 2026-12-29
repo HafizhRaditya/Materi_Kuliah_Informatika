@@ -287,6 +287,87 @@ Matanya melihat hal yang sama di pertandingan persahabatan maupun final. Tetapi 
     'Untuk FAR 0,1%, berapa orang di basis data sampai peluang salah cocoknya melewati 50%?',
     'Tulis tabel biaya untuk penyaring spam di surelmu sendiri.',
     'Kenapa EER bukan ambang yang tepat untuk pintu ruang penyimpanan uang?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Yang menentukan ambangnya adalah hasil kali peluang × biaya, bukan masing-masing.',
+      jawab: 'Bandingkan taruhannya: 1% × 100 = **1,00** untuk yang rusak, dan 99% × 1 = **0,99** untuk yang baik. Hampir sama besar, jadi ambangnya harus hampir sama dengan kasus 50:50.',
+      bahasa: 'python',
+      kode: `import math
+BAIK, RUSAK = (10.0, 1.0), (7.5, 1.2)
+kumul = lambda x, k: 0.5 * (1 + math.erf((x - k[0]) / (k[1] * 2 ** .5)))
+def ambang(p, lolos, buang=1): return min((i / 1000 for i in range(4000, 13000)), key=lambda t: p * (1 - kumul(t, RUSAK)) * lolos + (1 - p) * kumul(t, BAIK) * buang)
+for p, a in ((.5, 1), (.01, 1), (.01, 100), (.01, 1000)): t = ambang(p, a); print(f"rusak {p:4.0%}, biaya lolos {a:>4}: ambang {t:.2f}, rusak yang lolos {1 - kumul(t, RUSAK):.1%}, baik yang terbuang {kumul(t, BAIK):.1%}")`,
+      keluaran: `rusak  50%, biaya lolos    1: ambang 8.78, rusak yang lolos 14.4%, baik yang terbuang 11.1%
+rusak   1%, biaya lolos    1: ambang 6.86, rusak yang lolos 70.2%, baik yang terbuang 0.1%
+rusak   1%, biaya lolos  100: ambang 8.78, rusak yang lolos 14.3%, baik yang terbuang 11.1%
+rusak   1%, biaya lolos 1000: ambang 9.98, rusak yang lolos 2.0%, baik yang terbuang 49.1%`,
+      catatan: `**Baris kedua lawan ketiga:** kalau biayanya dianggap sama, 70% biji rusak lolos begitu saja, karena rusaknya jarang. Begitu biayanya dimasukkan, ambangnya naik kembali.
+
+**Harganya terlihat di kolom terakhir.** Sekitar 11% biji baik ikut terbuang demi menangkap yang jarang. Itu masuk akal hanya kalau angka 100 itu memang benar, jadi angka biayanya harus dibahas dengan yang menanggungnya.`
+    },
+    {
+      petunjuk: '1 − (1 − 0,001)^N harus lebih dari 0,5. Ambil logaritmanya.',
+      jawab: '0,999^N < 0,5, jadi N > ln 0,5 / ln 0,999 = 692,8. **Cukup 693 orang.**',
+      bahasa: 'python',
+      kode: `import math
+for far in (.01, .001, 1e-4, 1e-6): n = math.ceil(math.log(.5) / math.log(1 - far)); print(f"FAR {far:.4%}: {n:>7,} orang, peluang salah cocok {1 - (1 - far) ** n:.2%}")`,
+      keluaran: `FAR 1.0000%:      69 orang, peluang salah cocok 50.02%
+FAR 0.1000%:     693 orang, peluang salah cocok 50.01%
+FAR 0.0100%:   6,932 orang, peluang salah cocok 50.00%
+FAR 0.0001%: 693,147 orang, peluang salah cocok 50.00%`,
+      catatan: `**Aturan cepatnya:** kira-kira 0,7 dibagi FAR.
+
+**Artinya:** alat yang hanya salah 1 dari 1.000 terdengar sangat baik untuk membuka ponsel. Dipakai untuk mencari satu wajah di antara 693 orang, ia salah tuduh separuh waktu.
+
+**Karena itu hasil pencarian di basis data besar** hanya boleh menjadi petunjuk yang diperiksa manusia, bukan bukti.`
+    },
+    {
+      petunjuk: 'Dua kesalahannya tidak sama mahalnya. Mana yang lebih kamu sesali: melihat satu spam, atau kehilangan satu surat penting?',
+      jawab: `| | Sebenarnya spam | Sebenarnya surat penting |
+|---|---|---|
+| Masukkan ke spam | 0 | **50** |
+| Taruh di folder "ragu" | 0,3 | 2 |
+| Biarkan di kotak masuk | 1 | 0 |
+
+Angkanya pilihanku; yang penting perbandingannya. Pilih tindakan dengan biaya harapan terkecil:`,
+      bahasa: 'python',
+      kode: `BIAYA = {"spam": (0, 50), "ragu": (.3, 2), "kotak masuk": (1, 0)}
+def pilih(p, tindakan=BIAYA): return min(tindakan, key=lambda t: p * BIAYA[t][0] + (1 - p) * BIAYA[t][1])
+sebelum = None
+for i in range(1001):
+    t = pilih(i / 1000)
+    if t != sebelum: print(f"mulai peluang spam {i / 1000:.1%}: {t}"); sebelum = t
+print("tanpa folder ragu, baru dibuang mulai:", f"{next(i / 1000 for i in range(1001) if pilih(i / 1000, ('spam', 'kotak masuk')) == 'spam'):.1%}")`,
+      keluaran: `mulai peluang spam 0.0%: kotak masuk
+mulai peluang spam 74.1%: ragu
+mulai peluang spam 99.4%: spam
+tanpa folder ragu, baru dibuang mulai: 98.1%`,
+      catatan: `**Ambangnya jauh di atas 50%.** Dengan perbandingan 50 banding 1, surat baru dibuang kalau peluang spamnya di atas 98%.
+
+**Folder "ragu" adalah opsi menolak menjawab.** Ia menangkap banyak spam tanpa risiko besar, tetapi hanya berguna kalau kamu sungguh membukanya.
+
+**Untuk surel kampus,** biaya kehilangan pengumuman mungkin lebih dari 50. Naikkan angkanya dan lihat ambangnya bergeser.`
+    },
+    {
+      petunjuk: 'EER adalah titik ketika kedua kesalahan sama **banyaknya**. Apakah keduanya sama **mahalnya**?',
+      jawab: '**Di pintu ruang uang, keduanya sangat berbeda harganya.** Orang asing yang masuk bisa berarti kehilangan semuanya. Pemilik yang ditolak hanya perlu mencoba lagi, atau memanggil petugas.',
+      bahasa: 'python',
+      kode: `import math
+lebih = lambda x, m: .5 * math.erfc((x - m) / (.10 * 2 ** .5))
+def hitung(t): return lebih(t, .40), 1 - lebih(t, .72)                  # asing masuk, pemilik ditolak
+def biaya(t, asing, rugi): f, g = hitung(t); return asing * f * rugi + (1 - asing) * g
+for nama, asing, rugi in (("ponsel pribadi", .05, 20), ("pintu ruang uang", .01, 1_000_000)): t = min((i / 1000 for i in range(1001)), key=lambda t: biaya(t, asing, rugi)); f, g = hitung(t); print(f"{nama:<17}: ambang {t:.2f}, asing masuk {f:.5%}, pemilik ditolak {g:.1%}")
+f, g = hitung(.56); print(f"titik EER        : ambang 0.56, asing masuk {f:.5%}, pemilik ditolak {g:.1%}")`,
+      keluaran: `ponsel pribadi   : ambang 0.56, asing masuk 5.26161%, pemilik ditolak 5.7%
+pintu ruang uang : ambang 0.85, asing masuk 0.00037%, pemilik ditolak 90.0%
+titik EER        : ambang 0.56, asing masuk 5.47993%, pemilik ditolak 5.5%`,
+      catatan: `**Untuk ponsel, ambang terbaiknya kebetulan dekat dengan EER.** Untuk ruang uang, jauh di atasnya, dan hampir semua percobaan pemilik ikut ditolak.
+
+**Angka yang terakhir itu memberi tahu sesuatu:** alat ini memang tidak cukup baik untuk ruang uang. Jawabannya bukan mencari ambang yang pas, melainkan menambah bukti lain, misalnya kartu dan kehadiran dua orang.
+
+**Lalu EER untuk apa?** Untuk membandingkan dua alat dengan satu angka, sebelum tahu alatnya akan dipasang di mana.`
+    }
   ]
 });
 
@@ -579,6 +660,99 @@ Kalau contohnya banyak, kamu bisa membuat cetakan khusus untuk setiap jenis. Kal
     'Tambahkan penyusutan: C = a × C_kelas + (1 - a) × C_gabungan. Cari a terbaik untuk 4 contoh.',
     'Berapa parameter QDA untuk 3 kelas dan 10 fitur? Bandingkan dengan LDA.',
     'Buat dua kelas yang tidak bisa dipisahkan LDA sama sekali, tetapi mudah bagi QDA.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Bagi setiap selisih dengan simpangan bakunya sendiri, bukan dengan ragamnya.',
+      jawab: `Kovarians diagonal 4 dan 1 berarti simpangan bakunya 2 dan 1.
+
+√( 2²/4 + 0²/1 ) = √1 = **1**`,
+      bahasa: 'python',
+      kode: `import math
+d = lambda x, y, vx=4, vy=1: math.sqrt(x * x / vx + y * y / vy)
+for t in ((2, 0), (0, 2), (2, 1)): print(f"{t}: Euclid {math.hypot(*t):.2f}, Mahalanobis {d(*t):.2f}")`,
+      keluaran: `(2, 0): Euclid 2.00, Mahalanobis 1.00
+(0, 2): Euclid 2.00, Mahalanobis 2.00
+(2, 1): Euclid 2.24, Mahalanobis 1.41`,
+      catatan: `**Bandingkan dua titik pertama.** Jarak biasanya sama-sama 2. Tetapi (2, 0) hanya satu simpangan dari pusat, jadi biasa saja, sedangkan (0, 2) dua simpangan, jadi lebih aneh.
+
+**Artinya dalam satu kalimat:** jarak Mahalanobis menghitung "berapa simpangan baku", bukan "berapa sentimeter".`
+    },
+    {
+      petunjuk: 'Pakai pembuat data dari program di halaman ini, lalu coba a = 0; 0,2; … 1.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(1)
+def titik(k, n, beda):
+    h = []
+    for _ in range(n): a, b = r.gauss(0, 1), r.gauss(0, 1); h.append((2 * a, 1.6 * a + 1.2 * b) if k == 0 else (1.5 + a, 1.5 - .8 * a + .6 * b) if beda else (2 + 2 * a, -1 + 1.6 * a + 1.2 * b))
+    return h
+def taksir(X): n = len(X); m = [sum(x[i] for x in X) / n for i in (0, 1)]; return m, [sum((x[i] - m[i]) * (x[j] - m[j]) for x in X) / n for i, j in ((0, 0), (0, 1), (1, 1))]
+def nilai(x, m, C): a, b, c = C; d = max(a * c - b * b, 1e-9); u, v = x[0] - m[0], x[1] - m[1]; return (c * u * u - 2 * b * u * v + a * v * v) / d + math.log(d)
+A = (0, .2, .4, .6, .8, 1); print("a (0 = LDA, 1 = QDA)      ", *(f"{a:>6}" for a in A))
+for beda in (False, True):
+    uji = [(x, k) for k in (0, 1) for x in titik(k, 300, beda)]
+    for n in (4, 100):
+        h = dict.fromkeys(A, 0)
+        for _ in range(60):
+            P = [taksir(titik(k, n, beda)) for k in (0, 1)]; G = [(p + q) / 2 for p, q in zip(P[0][1], P[1][1])]
+            for a in A: M = [(m, [a * c + (1 - a) * g for c, g in zip(C, G)]) for m, C in P]; h[a] += sum((nilai(x, *M[1]) < nilai(x, *M[0])) == k for x, k in uji)
+        print(f"bentuk {'berbeda' if beda else 'sama   '}, {n:>3} contoh   ", *(f"{h[a] / 36000:>6.1%}" for a in A))`,
+      keluaran: `a (0 = LDA, 1 = QDA)            0    0.2    0.4    0.6    0.8      1
+bentuk sama   ,   4 contoh     81.9%  82.0%  81.7%  81.0%  79.5%  74.9%
+bentuk sama   , 100 contoh     86.3%  86.2%  86.2%  86.2%  86.2%  86.2%
+bentuk berbeda,   4 contoh     67.4%  69.3%  71.3%  73.7%  76.3%  76.1%
+bentuk berbeda, 100 contoh     80.0%  80.2%  80.1%  81.2%  83.9%  87.9%`,
+      catatan: `**Yang terbaik bergantung pada dua hal:** apakah bentuknya memang berbeda, dan berapa banyak contohnya.
+
+- Bentuk sama: a kecil menang, karena menggabungkan data membuat taksirannya lebih mantap
+- Bentuk berbeda dengan 4 contoh: a = 0,8 yang terbaik, walaupun hanya tipis di atas QDA murni. LDA murni jauh tertinggal karena salah bentuk
+- Bentuk berbeda dengan 100 contoh: a besar menang
+
+**Jangan memilih a dari data uji.** Di sini boleh karena sedang belajar. Dalam pekerjaan sungguhan, pilih dengan validasi silang pada data latih.`
+    },
+    {
+      petunjuk: 'Setiap kelas punya rata-rata sebanyak d, dan kovarians simetris sebanyak d(d + 1)/2.',
+      jawab: `Untuk d = 10, kovariansnya 10 × 11 / 2 = **55** angka.
+
+| | Rata-rata | Kovarians | Peluang awal | Jumlah |
+|---|---|---|---|---|
+| QDA | 3 × 10 = 30 | 3 × 55 = 165 | 2 | **197** |
+| LDA | 3 × 10 = 30 | 55 | 2 | **87** |
+
+Peluang awalnya cukup 2, karena yang ketiga adalah sisanya.`,
+      bahasa: 'python',
+      kode: `def banyak(K, d): s = d * (d + 1) // 2; return K * (d + s) + K - 1, K * d + s + K - 1
+for K, d in ((3, 10), (3, 100), (2, 784)): q, l = banyak(K, d); print(f"{K} kelas, {d:>3} fitur: QDA {q:>7,}, LDA {l:>7,}")`,
+      keluaran: `3 kelas,  10 fitur: QDA     197, LDA      87
+3 kelas, 100 fitur: QDA  15,452, LDA   5,352
+2 kelas, 784 fitur: QDA 617,009, LDA 309,289`,
+      catatan: `**Yang membuatnya meledak adalah kuadrat dari d.** Untuk gambar 28 × 28 piksel, QDA butuh lebih dari 600.000 angka, padahal contohnya mungkin hanya ribuan.
+
+**Karena itu fiturnya dikurangi dulu,** misalnya dengan PCA, atau kovariansnya dibatasi menjadi diagonal (naive Bayes): cukup 2 × K × d.`
+    },
+    {
+      petunjuk: 'LDA hanya melihat perbedaan rata-rata. Buat dua kelas yang rata-ratanya sama.',
+      jawab: '**Satu kelas rapat di tengah, satu kelas tersebar luas, dengan pusat yang sama.**',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(2)
+def buat(s, n): return [(r.gauss(0, s), r.gauss(0, s)) for _ in range(n)]
+A, B, uji = buat(.6, 200), buat(3, 200), [(x, 0) for x in buat(.6, 1000)] + [(x, 1) for x in buat(3, 1000)]
+def taksir(X): m = [sum(x[i] for x in X) / len(X) for i in (0, 1)]; return m, sum((x[0] - m[0]) ** 2 + (x[1] - m[1]) ** 2 for x in X) / (2 * len(X))
+(ma, va), (mb, vb) = taksir(A), taksir(B); v = (va + vb) / 2
+def nilai(x, m, v): return ((x[0] - m[0]) ** 2 + (x[1] - m[1]) ** 2) / v + 2 * math.log(v)
+print("LDA:", f"{sum((nilai(x, mb, v) < nilai(x, ma, v)) == k for x, k in uji) / 2000:.1%}"); print("QDA:", f"{sum((nilai(x, mb, vb) < nilai(x, ma, va)) == k for x, k in uji) / 2000:.1%}")
+c = 2 * math.log(vb / va) / (1 / va - 1 / vb); print(f"batas QDA: lingkaran berjari-jari kira-kira {math.sqrt(c):.2f}")`,
+      keluaran: `LDA: 50.8%
+QDA: 91.8%
+batas QDA: lingkaran berjari-jari kira-kira 1.56`,
+      catatan: `**LDA tidak lebih baik dari melempar koin,** karena garis lurus mana pun membelah kedua kelas di tengahnya.
+
+**QDA menggambar lingkaran.** Di dalamnya kelas yang rapat, di luarnya kelas yang tersebar.
+
+**Jalan lain tanpa QDA:** tambahkan fitur baru, x² + y². Di fitur itu, garis lurus sudah cukup. Itulah gagasan di balik kernel.`
+    }
   ]
 });
 
@@ -860,6 +1034,120 @@ Menyebut warna setiap titik di wajahnya tidak menolong siapa pun. "Alis tebal, b
     'Jalankan seleksi mundur: mulai dari semua fitur, buang satu per satu. Bandingkan hasilnya.',
     'Kalau jumlah contoh latih dinaikkan 10 kali, apakah semua fitur masih merugikan?',
     'Tulis tiga fitur untuk membedakan tulisan tangan angka 1 dan 7. Apa yang tidak boleh memengaruhinya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'D dibuat dari C ditambah sesuatu yang bergantung pada kelas. Kalau C dikurangkan, apa yang tersisa?',
+      jawab: `**Yang tersisa: (k − 0,5) × 1,6 ditambah derau kecil.** Goyangan besar milik C hilang seluruhnya.
+
+Secara teori: (1,6)² / (0,25 + 0,25) = **5,12**.`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(4)
+def fisher(a, b): ma, mb = sum(a) / len(a), sum(b) / len(b); return (ma - mb) ** 2 / (sum((x - ma) ** 2 for x in a) / len(a) + sum((x - mb) ** 2 for x in b) / len(b))
+def data(n):
+    d = []
+    for i in range(n): k = i % 2; s = r.gauss(0, 3); x = [k * 2 + r.gauss(0, 1), k + r.gauss(0, 1), s, s + (k - .5) * 1.6 + r.gauss(0, .5)]; d.append((x + [r.gauss(0, 1) for _ in range(6)], k))
+    return d
+L, U = data(200), data(400); f = {"A": lambda x: x[0], "C": lambda x: x[2], "D": lambda x: x[3], "D - C": lambda x: x[3] - x[2], "D + C": lambda x: x[3] + x[2]}
+for n, g in f.items(): print(f"{n:<6} rasio Fisher {fisher([g(x) for x, k in L if k], [g(x) for x, k in L if not k]):.2f}, 1-NN {sum(min(L, key=lambda t: abs(g(t[0]) - g(x)))[1] == k for x, k in U) / 400:.1%}")`,
+      keluaran: `A      rasio Fisher 2.08, 1-NN 73.8%
+C      rasio Fisher 0.01, 1-NN 47.5%
+D      rasio Fisher 0.21, 1-NN 51.7%
+D - C  rasio Fisher 4.53, 1-NN 93.0%
+D + C  rasio Fisher 0.07, 1-NN 53.0%`,
+      catatan: `**Dua fitur yang hampir tidak berguna menjadi satu fitur terbaik,** hanya dengan satu pengurangan.
+
+**Bandingkan dengan arah Fisher di halaman ini,** (−0,70, 0,71). Itu persis D − C, hanya panjangnya disesuaikan. Jadi LDA menemukan pengurangan ini sendiri.
+
+**Contoh sehari-hari:** suhu badan hari ini kurang berarti. Selisihnya dengan suhu biasanya sangat berarti.`
+    },
+    {
+      petunjuk: 'Mulai dari sepuluh fitur. Di setiap putaran, buang satu yang kalau dibuang membuat hasil validasinya paling baik.',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(4)
+def data(n):
+    d = []
+    for i in range(n): k = i % 2; s = r.gauss(0, 3); x = [k * 2 + r.gauss(0, 1), k + r.gauss(0, 1), s, s + (k - .5) * 1.6 + r.gauss(0, .5)]; d.append((x + [r.gauss(0, 1) for _ in range(6)], k))
+    return d
+def nn(L, U, f): return sum(min(L, key=lambda t: sum((x[i] - t[0][i]) ** 2 for i in f))[1] == k for x, k in U) / len(U)
+L, U = data(200), data(400); La, V = L[:120], L[120:]; NAMA = ["A", "B", "C", "D"] + [f"derau{i}" for i in range(1, 7)]; f = list(range(10)); jejak = [(nn(La, V, f), f[:])]
+while len(f) > 1:
+    v, i = max((nn(La, V, [j for j in f if j != i]), i) for i in f); f.remove(i); jejak.append((v, f[:])); print(f"buang {NAMA[i]:<7} validasi {v:.1%}, sisa {'+'.join(NAMA[j] for j in f)}")
+v, f = max(jejak, key=lambda t: (t[0], -len(t[1]))); print("dipilih:", "+".join(NAMA[j] for j in f), f"| validasi {v:.1%}, uji {nn(L, U, f):.1%}")`,
+      keluaran: `buang derau6  validasi 78.8%, sisa A+B+C+D+derau1+derau2+derau3+derau4+derau5
+buang derau2  validasi 80.0%, sisa A+B+C+D+derau1+derau3+derau4+derau5
+buang derau3  validasi 83.8%, sisa A+B+C+D+derau1+derau4+derau5
+buang derau4  validasi 83.8%, sisa A+B+C+D+derau1+derau5
+buang derau5  validasi 88.8%, sisa A+B+C+D+derau1
+buang B       validasi 87.5%, sisa A+C+D+derau1
+buang derau1  validasi 83.8%, sisa A+C+D
+buang A       validasi 83.8%, sisa C+D
+buang C       validasi 56.2%, sisa D
+dipilih: A+B+C+D+derau1 | validasi 88.8%, uji 90.2%`,
+      catatan: `**Pasangan C dan D lebih mudah selamat di sini.** Seleksi maju harus memilih salah satunya dulu, padahal sendirian keduanya tampak tidak berguna. Seleksi mundur mulai dengan keduanya sudah ada, sehingga membuang salah satu langsung terasa ruginya.
+
+**Kelemahannya:** putaran pertama harus dijalankan dengan semua fitur. Untuk 10.000 fitur, itu tidak mungkin.
+
+**Jangan melaporkan angka validasinya.** Ia dipakai untuk memilih berkali-kali, jadi biasanya terlalu bagus. Di sini angka ujinya kebetulan tidak lebih rendah, karena saat menguji contoh latihnya 200, bukan 120.`
+    },
+    {
+      petunjuk: 'Tambahan data mengisi ruang yang kosong. Cukupkah untuk menghapus gangguan dari enam fitur derau?',
+      bahasa: 'python',
+      kode: `import random
+r = random.Random(4)
+def data(n):
+    d = []
+    for i in range(n): k = i % 2; s = r.gauss(0, 3); x = [k * 2 + r.gauss(0, 1), k + r.gauss(0, 1), s, s + (k - .5) * 1.6 + r.gauss(0, .5)]; d.append((x + [r.gauss(0, 1) for _ in range(6)], k))
+    return d
+def nn(L, U, f): return sum(min(L, key=lambda t: sum((x[i] - t[0][i]) ** 2 for i in f))[1] == k for x, k in U) / len(U)
+U = data(400); print("contoh latih   A+B+C+D   semua 10 fitur   selisih")
+for n in (50, 200, 2000): L = data(n); a, b = nn(L, U, (0, 1, 2, 3)), nn(L, U, range(10)); print(f"{n:>12}   {a:>7.1%}   {b:>14.1%}   {a - b:>7.1%}")`,
+      keluaran: `contoh latih   A+B+C+D   semua 10 fitur   selisih
+          50     83.5%            71.8%     11.7%
+         200     92.2%            80.5%     11.7%
+        2000     95.8%            89.2%      6.5%`,
+      catatan: `**Masih merugikan, tetapi kerugiannya mengecil.** Sepuluh kali lebih banyak data tidak cukup untuk menghapus enam fitur yang tidak berguna.
+
+**Kenapa pelan sekali:** di ruang berdimensi 10, jarak ke tetangga terdekat hanya turun sebanding dengan n^(−1/10). Sepuluh kali data hanya memendekkan jaraknya sekitar 20%.
+
+**Jadi membuang fitur yang buruk jauh lebih murah** daripada mengumpulkan sepuluh kali lebih banyak data.`
+    },
+    {
+      petunjuk: 'Bayangkan menulis 1 dan 7 dengan ukuran, tebal, dan kemiringan yang berbeda. Apa yang tetap membedakannya?',
+      jawab: `1. **Lebar dibagi tinggi** dari kotak yang membungkus angkanya. Angka 1 kurus
+2. **Bagian tinta di seperlima teratas.** Angka 7 punya garis mendatar di atas
+3. **Pergeseran titik tengah tinta** dari atas ke bawah, dibagi lebarnya. Angka 7 bergeser ke kiri`,
+      bahasa: 'python',
+      kode: `def angka(k, tinggi, lebar, tebal, geser):
+    G = [[0] * 40 for _ in range(40)]
+    for b in range(tinggi):
+        x = lebar // 2 if k == 1 else lebar - 1 - b * (lebar - 1) // (tinggi - 1)
+        for t in range(tebal): G[geser + b][geser + x + t] = 1
+    for b in range(tebal if k == 7 else 0):
+        for x in range(lebar): G[geser + b][geser + x] = 1
+    return G
+def fitur(G):
+    P = [(b, k) for b in range(40) for k in range(40) if G[b][k]]; a, z = min(p[0] for p in P), max(p[0] for p in P); l, m = min(p[1] for p in P), max(p[1] for p in P); T, L = z - a + 1, m - l + 1
+    atas = [k for b, k in P if b < a + T / 5]; bawah = [k for b, k in P if b >= z + 1 - T / 5]
+    return round(L / T, 2), round(len(atas) / len(P), 2), round((sum(atas) / len(atas) - sum(bawah) / len(bawah)) / L, 2)
+for k in (1, 7):
+    for nama, u in (("biasa", (20, 10, 2, 5)), ("kecil", (10, 5, 1, 5)), ("tebal", (20, 10, 4, 5)), ("digeser", (20, 10, 2, 15))): print(f"angka {k} {nama:<8}: lebar/tinggi {fitur(angka(k, *u))[0]:<5} tinta di atas {fitur(angka(k, *u))[1]:<5} bergeser {fitur(angka(k, *u))[2]}")`,
+      keluaran: `angka 1 biasa   : lebar/tinggi 0.1   tinta di atas 0.2   bergeser 0.0
+angka 1 kecil   : lebar/tinggi 0.1   tinta di atas 0.2   bergeser 0.0
+angka 1 tebal   : lebar/tinggi 0.2   tinta di atas 0.2   bergeser 0.0
+angka 1 digeser : lebar/tinggi 0.1   tinta di atas 0.2   bergeser 0.0
+angka 7 biasa   : lebar/tinggi 0.55  tinta di atas 0.45  bergeser 0.37
+angka 7 kecil   : lebar/tinggi 0.5   tinta di atas 0.43  bergeser 0.37
+angka 7 tebal   : lebar/tinggi 0.65  tinta di atas 0.44  bergeser 0.26
+angka 7 digeser : lebar/tinggi 0.55  tinta di atas 0.45  bergeser 0.37`,
+      catatan: `**Yang tidak boleh memengaruhinya:** letak di kertas, ukuran tulisan, tebal pena, dan terangnya foto. Karena itu semuanya berupa **perbandingan**, diukur dari kotak pembungkusnya.
+
+**Yang masih memengaruhi: kemiringan tulisan.** Angka 1 yang ditulis miring menjadi lebih lebar. Obatnya, luruskan dulu tulisannya.
+
+**Jebakan yang nyata:** sebagian orang menulis 1 dengan topi dan alas, dan 7 dengan garis di tengahnya. Kumpulkan contoh dari banyak orang, jangan hanya tulisanmu sendiri.`
+    }
   ]
 });
 
@@ -1143,6 +1431,114 @@ Kalau kamu membandingkan detik demi detik, mereka terdengar menyanyikan lagu ber
     'Tambahkan skor minimum supaya program bisa menjawab "tidak ada".',
     'Hitung tabel DTW dengan tangan untuk [1,2,3] dan [1,1,2,3].',
     'Coba lebar jendela 2, 4, dan 16. Gambar ketepatan dan banyak selnya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Huruf Z yang diputar 90 derajat menjadi huruf apa?',
+      jawab: '**Menjadi N, dan skornya turun jauh.** Tempat yang dianggap terbaik masih ada, karena program selalu memberi jawaban, tetapi skornya memberi tahu bahwa itu bukan Z.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(5); T = [[0, 9, 9, 9, 0], [0, 0, 0, 9, 0], [0, 0, 9, 0, 0], [0, 9, 0, 0, 0], [0, 9, 9, 9, 0]]
+putar = lambda M: [list(b) for b in zip(*M[::-1])]
+def ncc(P, T):
+    a, b = [v for q in P for v in q], [v for q in T for v in q]; ma, mb = sum(a) / 25, sum(b) / 25; d = math.sqrt(sum((x - ma) ** 2 for x in a) * sum((y - mb) ** 2 for y in b)); return sum((x - ma) * (y - mb) for x, y in zip(a, b)) / d if d else 0
+def gambar(M):
+    G = [[20 + r.gauss(0, 1) for _ in range(24)] for _ in range(16)]
+    for i in range(5):
+        for j in range(5): G[8 + i][13 + j] += M[i][j]
+    return G
+def cari(G, T): return max((round(ncc([b[j:j + 5] for b in G[i:i + 5]], T), 2), i, j) for i in range(12) for j in range(20))
+M = T
+for s in (0, 90, 180, 270): G = gambar(M); A = T; semua = []; [semua.append((cari(G, A), 90 * k)) or (A := putar(A)) for k in range(4)]; print(f"Z diputar {s:>3}: templat tegak {cari(G, T)}, empat arah {max(semua, key=lambda t: t[0])[0]} pada putaran {max(semua, key=lambda t: t[0])[1]}"); M = putar(M)`,
+      keluaran: `Z diputar   0: templat tegak (0.98, 8, 13), empat arah (0.98, 8, 13) pada putaran 0
+Z diputar  90: templat tegak (0.52, 6, 16), empat arah (0.99, 8, 13) pada putaran 90
+Z diputar 180: templat tegak (0.99, 8, 13), empat arah (0.99, 8, 13) pada putaran 0
+Z diputar 270: templat tegak (0.65, 7, 8), empat arah (0.98, 8, 13) pada putaran 90`,
+      catatan: `**Yang diputar 180 derajat tetap ditemukan,** karena Z yang dibalik tetap Z.
+
+**Obatnya: coba empat versi templat.** Biayanya empat kali lipat. Untuk putaran sembarang, misalnya setiap 10 derajat, biayanya 36 kali, dan saat itu fitur yang tahan putaran seperti ORB lebih masuk akal.`
+    },
+    {
+      petunjuk: 'Cari tahu dulu: berapa skor tertinggi di gambar yang **tidak** berisi Z?',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(5); T = [[0, 9, 9, 9, 0], [0, 0, 0, 9, 0], [0, 0, 9, 0, 0], [0, 9, 0, 0, 0], [0, 9, 9, 9, 0]]; b = [v for q in T for v in q]; mb = sum(b) / 25; nb = math.sqrt(sum((y - mb) ** 2 for y in b))
+def cari(G):
+    h = []
+    for i in range(12):
+        for j in range(20): a = [v for q in G[i:i + 5] for v in q[j:j + 5]]; ma = sum(a) / 25; h.append((sum((x - ma) * (y - mb) for x, y in zip(a, b)) / (math.sqrt(sum((x - ma) ** 2 for x in a)) * nb), i, j))
+    return max(h)
+def gambar(ada, derau):
+    G = [[20 + r.gauss(0, derau) for _ in range(24)] for _ in range(16)]
+    for i in range(5):
+        for j in range(5): G[8 + i][13 + j] += T[i][j] * ada; G[2 + i][3 + j] += 13.5
+    return G
+for d in (1, 4): kosong, isi = [cari(gambar(0, d))[0] for _ in range(60)], [cari(gambar(1, d))[0] for _ in range(60)]; print(f"derau {d}: skor tanpa Z {min(kosong):.2f} sampai {max(kosong):.2f}, dengan Z {min(isi):.2f} sampai {max(isi):.2f}")
+def jawab(G, batas=.75): s, i, j = cari(G); return f"ada di baris {i}, kolom {j} (skor {s:.2f})" if s >= batas else f"tidak ada (skor tertinggi {s:.2f})"
+print(jawab(gambar(1, 1))); print(jawab(gambar(0, 1)))`,
+      keluaran: `derau 1: skor tanpa Z 0.39 sampai 0.69, dengan Z 0.95 sampai 0.99
+derau 4: skor tanpa Z 0.43 sampai 0.74, dengan Z 0.52 sampai 0.90
+ada di baris 8, kolom 13 (skor 0.98)
+tidak ada (skor tertinggi 0.51)`,
+      catatan: `**Skor tertinggi di gambar tanpa Z bukan nol.** Dari 240 tempat, selalu ada yang kebetulan agak mirip. Karena itu ambangnya tidak bisa ditebak; ia harus diukur dari gambar kosong.
+
+**Semakin berderau gambarnya, semakin dekat kedua rentang itu.** Kalau keduanya bertumpuk, tidak ada ambang yang benar, dan yang harus diperbaiki adalah gambarnya.
+
+**Semakin besar gambarnya, semakin tinggi ambang yang dibutuhkan,** karena kesempatan kebetulannya lebih banyak. Ini masalah yang sama dengan mencari satu wajah di antara banyak orang.`
+    },
+    {
+      petunjuk: 'Isi setiap kotak dengan selisihnya, ditambah yang terkecil dari tiga tetangganya (kiri, atas, serong).',
+      jawab: `| | 1 | 1 | 2 | 3 |
+|---|---|---|---|---|
+| **1** | **0** | **0** | 1 | 3 |
+| **2** | 1 | 1 | **0** | 1 |
+| **3** | 3 | 3 | 1 | **0** |
+
+**Jarak DTW-nya 0:** angka 1 pertama dipasangkan dengan dua angka 1 sekaligus.`,
+      bahasa: 'python',
+      kode: `import math
+a, b = [1, 2, 3], [1, 1, 2, 3]; D = [[math.inf] * (len(b) + 1) for _ in range(len(a) + 1)]; D[0][0] = 0
+for i in range(1, len(a) + 1):
+    for j in range(1, len(b) + 1): D[i][j] = abs(a[i - 1] - b[j - 1]) + min(D[i - 1][j], D[i][j - 1], D[i - 1][j - 1])
+for b_ in D[1:]: print(*b_[1:])
+i, j, jalan = len(a), len(b), []
+while i and j: jalan.append((i, j)); i, j = min(((i - 1, j - 1), (i - 1, j), (i, j - 1)), key=lambda t: D[t[0]][t[1]])
+print("jalannya:", jalan[::-1])`,
+      keluaran: `0 0 1 3
+1 1 0 1
+3 3 1 0
+jalannya: [(1, 1), (1, 2), (2, 3), (3, 4)]`,
+      catatan: `**Satu kotak dihitung lengkap,** baris 2 kolom ketiga: selisih 2 dan 2 adalah 0. Tetangganya 1 (kiri), 1 (atas), dan 0 (serong). Jadi 0 + 0 = 0.
+
+**Jarak nol bukan berarti deretnya sama.** Panjangnya saja berbeda. Artinya: bentuknya sama kalau waktunya boleh mulur.`
+    },
+    {
+      petunjuk: 'Semakin lebar jendelanya, semakin bebas penyelarasannya, dan semakin banyak kotak yang dihitung.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(5)
+def dtw(a, b, w):
+    n = len(a); L = [0] + [math.inf] * n; sel = 0
+    for i in range(1, n + 1):
+        K = [math.inf] * (n + 1)
+        for j in range(max(1, i - w), min(n, i + w) + 1): sel += 1; K[j] = abs(a[i - 1] - b[j - 1]) + min(L[j], K[j - 1], L[j - 1])
+        L = K
+    return L[n], sel
+def gerak(k): p = r.choice((r.uniform(.4, .8), r.uniform(1.3, 2.5))); return [math.sin((k + 2) * math.pi * (i / 39) ** p) ** 2 + r.gauss(0, .15) for i in range(40)]
+L = [(gerak(k), k) for k in range(3) for _ in range(2)]; U = [(gerak(k), k) for k in range(3) for _ in range(40)]
+for w in (0, 2, 4, 8, 16, 39): b = sum(min(L, key=lambda t: dtw(t[0], x, w)[0])[1] == k for x, k in U) / len(U); s = dtw(L[0][0], L[0][0], w)[1]; print(f"lebar {w:>2}: benar {b:>6.1%} {'#' * round(b * 30):<31}| {s:>4} sel {'*' * round(s / 80)}")`,
+      keluaran: `lebar  0: benar  68.3% ####################           |   40 sel 
+lebar  2: benar  73.3% ######################         |  194 sel **
+lebar  4: benar  75.0% ######################         |  340 sel ****
+lebar  8: benar  90.0% ###########################    |  608 sel ********
+lebar 16: benar  90.0% ###########################    | 1048 sel *************
+lebar 39: benar  90.0% ###########################    | 1600 sel ********************`,
+      catatan: `**Lebar 0 sama dengan membandingkan titik per titik.** Lebar 39 sama dengan DTW bebas.
+
+**Ketepatannya naik lalu mendatar,** sedangkan banyak selnya terus naik. Jadi pilih lebar terkecil yang ketepatannya sudah mendatar.
+
+**Cara memilih yang lebih aman:** pikirkan berapa jauh dua gerakan bisa saling mendahului di dunia nyata. Kalau pengguna paling lambat tertinggal seperempat waktu, lebarnya seperempat panjang deretnya.`
+    }
   ]
 });
 
@@ -1459,6 +1855,121 @@ Satu balasan "ok" tidak berarti apa-apa. Tiga hari balasan pendek mulai berarti.
     'Ubah peluang tetap curang menjadi 0,5. Apa yang terjadi pada hasil Viterbi, dan kenapa?',
     'Tulis versi maju-mundur dan bandingkan ketepatannya dengan Viterbi.',
     'Rancang HMM untuk tidur dan bangun dari sensor gerak ponsel. Apa emisinya?'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Untuk setiap lemparan: jumlahkan semua jalan yang sampai ke sebuah keadaan, lalu kalikan dengan peluang angkanya.',
+      jawab: `| Lemparan | Jujur | Curang |
+|---|---|---|
+| 6 | 0,5 × 1/6 = 0,08333 | 0,5 × 0,5 = 0,25 |
+| 6 | (0,08333 × 0,95 + 0,25 × 0,10) × 1/6 = 0,01736 | (0,08333 × 0,05 + 0,25 × 0,90) × 0,5 = 0,11458 |
+| 1 | (0,01736 × 0,95 + 0,11458 × 0,10) × 1/6 = 0,00466 | (0,01736 × 0,05 + 0,11458 × 0,90) × 0,1 = 0,01040 |
+
+**Peluang urutan 6, 6, 1** = 0,00466 + 0,01040 = **0,01506**`,
+      bahasa: 'python',
+      kode: `A = {"J": {"J": .95, "C": .05}, "C": {"J": .10, "C": .90}}; B = {"J": [1 / 6] * 6, "C": [.1] * 5 + [.5]}; a = None
+for o in (6, 6, 1): a = {s: (.5 if a is None else sum(a[q] * A[q][s] for q in A)) * B[s][o - 1] for s in A}; print(o, {s: round(v, 5) for s, v in a.items()}, f"| peluang curang sekarang {a['C'] / sum(a.values()):.0%}")
+print("peluang urutannya:", round(sum(a.values()), 5))`,
+      keluaran: `6 {'J': 0.08333, 'C': 0.25} | peluang curang sekarang 75%
+6 {'J': 0.01736, 'C': 0.11458} | peluang curang sekarang 87%
+1 {'J': 0.00466, 'C': 0.0104} | peluang curang sekarang 69%
+peluang urutannya: 0.01506`,
+      catatan: `**Kolom terakhir adalah hadiahnya.** Setelah dua angka enam, dadunya hampir pasti curang (87%). Satu angka 1 menurunkan keyakinan itu menjadi 69%, tetapi tidak menghapusnya, karena dadu curang juga kadang memberi angka 1.
+
+**Kenapa cukup dua angka per lemparan:** semua jalan yang sampai di "jujur" digabung menjadi satu. Dari 2³ = 8 jalan, tidak ada yang dihitung satu per satu.`
+    },
+    {
+      petunjuk: 'Peluang tetap 0,5 berarti rata-rata hanya bertahan dua lemparan. Apakah Viterbi masih mau menyebut "curang"?',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(12); B = {"J": [1 / 6] * 6, "C": [.1] * 5 + [.5]}
+def viterbi(O, A):
+    d, asal = {s: math.log(.5 * B[s][O[0]]) for s in "JC"}, []
+    for o in O[1:]: b = {s: max("JC", key=lambda q: d[q] + math.log(A[q][s])) for s in "JC"}; d = {s: d[b[s]] + math.log(A[b[s]][s] * B[s][o]) for s in "JC"}; asal.append(b)
+    s = max(d, key=d.get); j = [s]
+    for b in reversed(asal): s = b[s]; j.append(s)
+    return "".join(reversed(j))
+def main(n, A):
+    s, S, O = r.choice("JC"), "", []
+    for _ in range(n): S += s; O.append(r.choices(range(6), B[s])[0]); s = r.choices("JC", [A[s]["J"], A[s]["C"]])[0]
+    return S, O
+ASLI, BARU = ({"J": {"J": .95, "C": .05}, "C": {"J": 1 - c, "C": c}} for c in (.90, .50))
+S, O = main(4000, ASLI); print("lemparan  :", "".join(str(o + 1) for o in O[:60])); print("asli      :", S[:60])
+for nama, A in (("tetap 0,9", ASLI), ("tetap 0,5", BARU)): V = viterbi(O, A); print(f"{nama} : {V[:60]} benar {sum(a == b for a, b in zip(S, V)) / 4000:.1%}, menyebut curang {V.count('C') / 4000:.1%} (sebenarnya {S.count('C') / 4000:.1%})")
+S2, O2 = main(4000, BARU); V = viterbi(O2, BARU); print(f"kalau dadunya memang begitu: benar {sum(a == b for a, b in zip(S2, V)) / 4000:.1%}, asal menjawab jujur {S2.count('J') / 4000:.1%}")`,
+      keluaran: `lemparan  : 346661646661635666664341563235315251344352523666342636566624
+asli      : CCCCCCCCCCCCCCCCCCCCJJJJJJJJJJJJJJJJJJJJJJCCCCCCCCCCCCCCCCJJ
+tetap 0,9 : CCCCCCCCCCCCCCCCCCCCJJJJJJJJJJJJJJJJJJJJJJJJJCCCCCCCCCCCCCJJ benar 81.3%, menyebut curang 25.3% (sebenarnya 31.0%)
+tetap 0,5 : JJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJJ benar 71.2%, menyebut curang 2.4% (sebenarnya 31.0%)
+kalau dadunya memang begitu: benar 90.1%, asal menjawab jujur 90.1%`,
+      catatan: `**Viterbi hampir tidak pernah lagi menjawab "curang".** Masuk ke keadaan curang mahal (peluang 0,05), dan sekarang sekali masuk, ia diperkirakan segera keluar. Satu atau dua angka enam tidak cukup untuk membayar ongkos masuknya.
+
+**Yang tersisa hanya deretan enam yang berurutan.** Di sana buktinya cukup kuat.
+
+**Pelajarannya:** HMM menolong karena keadaannya **bertahan**. Kalau keadaannya berganti hampir setiap langkah, tetangganya tidak memberi keterangan, dan HMM tidak lebih baik dari menjawab yang paling sering.`
+    },
+    {
+      petunjuk: 'Maju memberi peluang dari masa lalu, mundur dari masa depan. Kalikan keduanya untuk setiap waktu.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(12); A = {"J": {"J": .95, "C": .05}, "C": {"J": .10, "C": .90}}; B = {"J": [1 / 6] * 6, "C": [.1] * 5 + [.5]}
+def viterbi(O):
+    d, asal = {s: math.log(.5 * B[s][O[0]]) for s in A}, []
+    for o in O[1:]: b = {s: max(A, key=lambda q: d[q] + math.log(A[q][s])) for s in A}; d = {s: d[b[s]] + math.log(A[b[s]][s] * B[s][o]) for s in A}; asal.append(b)
+    s = max(d, key=d.get); j = [s]
+    for b in reversed(asal): s = b[s]; j.append(s)
+    return "".join(reversed(j))
+def maju_mundur(O):
+    F, a = [], None
+    for o in O: a = {s: (.5 if a is None else sum(a[q] * A[q][s] for q in A)) * B[s][o] for s in A}; t = sum(a.values()); a = {s: v / t for s, v in a.items()}; F.append(a)
+    b, h = {"J": 1.0, "C": 1.0}, []
+    for i in range(len(O) - 1, -1, -1):
+        g = {s: F[i][s] * b[s] for s in A}; t = sum(g.values()); h.append(g["C"] / t); b = {s: sum(A[s][q] * B[q][O[i]] * b[q] for q in A) for s in A}; t = sum(b.values()); b = {s: v / t for s, v in b.items()}
+    return h[::-1]
+s, S, O = "J", "", []
+for _ in range(20_000): S += s; O.append(r.choices(range(6), B[s])[0]); s = r.choices("JC", [A[s]["J"], A[s]["C"]])[0]
+V, P = viterbi(O), maju_mundur(O); M = "".join("C" if p > .5 else "J" for p in P); n = len(S)
+print(f"Viterbi {sum(a == b for a, b in zip(S, V)) / n:.1%}, maju-mundur {sum(a == b for a, b in zip(S, M)) / n:.1%}, jawaban berbeda di {sum(a != b for a, b in zip(V, M)) / n:.1%} tempat")
+for lo in (.5, .7, .9): I = [i for i, p in enumerate(P) if max(p, 1 - p) >= lo]; print(f"keyakinan >= {lo:.0%}: {len(I) / n:.0%} lemparan, benar {sum(S[i] == M[i] for i in I) / len(I):.1%}")`,
+      keluaran: `Viterbi 78.4%, maju-mundur 81.7%, jawaban berbeda di 9.5% tempat
+keyakinan >= 50%: 100% lemparan, benar 81.7%
+keyakinan >= 70%: 78% lemparan, benar 87.8%
+keyakinan >= 90%: 39% lemparan, benar 94.1%`,
+      catatan: `**Maju-mundur sedikit lebih tepat per lemparan,** dan itu bukan kebetulan: ia memang memilih yang paling mungkin di **setiap** waktu. Viterbi memaksimalkan peluang **seluruh jalan**.
+
+**Kelebihan kedua: ia memberi keyakinan.** Baris-baris terakhir menunjukkan bahwa keyakinannya bisa dipercaya.
+
+**Lalu kapan memakai Viterbi?** Kalau jawabannya harus masuk akal sebagai satu rangkaian. Maju-mundur bisa memberi urutan yang setiap titiknya paling mungkin, tetapi perpindahannya mustahil.`
+    },
+    {
+      petunjuk: 'Apa yang tersembunyi, dan apa yang benar-benar bisa diukur ponsel?',
+      jawab: `**Tersembunyi:** bangun (B) atau tidur (T). **Emisi:** banyaknya gerakan dalam satu menit, dikelompokkan menjadi diam, sedikit, atau banyak.
+
+| | diam | sedikit | banyak |
+|---|---|---|---|
+| tidur | 0,90 | 0,08 | 0,02 |
+| bangun | 0,45 | 0,30 | 0,25 |
+
+**Transisi:** tidur bertahan lama, jadi peluang tetapnya besar: 0,995 per menit untuk tidur, dan 0,98 untuk bangun.`,
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(7); A = {"T": {"T": .995, "B": .005}, "B": {"T": .02, "B": .98}}; B = {"T": (.90, .08, .02), "B": (.45, .30, .25)}
+S = "B" * 40 + "T" * 200 + "B" * 12 + "T" * 180 + "B" * 48; O = [r.choices((0, 1, 2), B[s])[0] for s in S]
+d, asal = {s: math.log(.5 * B[s][O[0]]) for s in A}, []
+for o in O[1:]: b = {s: max(A, key=lambda q: d[q] + math.log(A[q][s])) for s in A}; d = {s: d[b[s]] + math.log(A[b[s]][s] * B[s][o]) for s in A}; asal.append(b)
+s = max(d, key=d.get); V = [s]
+for b in reversed(asal): s = b[s]; V.append(s)
+V = "".join(reversed(V)); ganti = lambda x: sum(a != b for a, b in zip(x, x[1:])); H = "".join("T" if o == 0 else "B" for o in O)
+for nama, x in (("sebenarnya", S), ("diam = tidur", H), ("HMM", V)): print(f"{nama:<13} benar {sum(a == b for a, b in zip(S, x)) / len(S):.1%}, berganti {ganti(x):>3} kali, tidur {x.count('T')} menit")`,
+      keluaran: `sebenarnya    benar 100.0%, berganti   4 kali, tidur 380 menit
+diam = tidur  benar 82.5%, berganti 115 kali, tidur 386 menit
+HMM           benar 97.1%, berganti   4 kali, tidur 394 menit`,
+      catatan: `**Aturan sederhana "diam berarti tidur" berganti-ganti puluhan kali semalam.** HMM tahu bahwa orang tidak tidur dan bangun setiap menit.
+
+**Orang yang diam membaca akan salah dikira tidur** kalau cukup lama. Tambahkan emisi kedua yang tersedia di ponsel: layar menyala atau tidak, dan jam berapa sekarang.
+
+**Dua hal untuk aplikasinya:** jangan menyajikan hasilnya sebagai diagnosis, dan hitung semuanya di ponsel tanpa mengirim data geraknya ke server.`
+    }
   ]
 });
 
@@ -1745,6 +2256,93 @@ Kamu tidak tahu letaknya. Tebak dulu, lalu untuk setiap catatan, perkirakan bera
     'Hitung BIC untuk K = 2 dengan tangan dari log-peluang di keluaran program.',
     'Pakai GMM program untuk menandai tinggi yang tidak wajar. Berapa ambangmu?',
     'Pilih lebar jendela Parzen dengan membagi data latih menjadi dua.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kalau kedua awan sama persis, bagaimana setiap titik membagi keanggotaannya?',
+      jawab: '**Tidak pernah terpisah.** Setiap titik dibagi rata 50:50, jadi kedua awan mendapat timbangan yang sama, lalu menghitung rata-rata dan simpangan yang sama. Putaran berikutnya keadaannya persis seperti semula.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(3); padat = lambda x, m, s: math.exp(-(x - m) ** 2 / (2 * s * s)) / (s * math.sqrt(2 * math.pi)); X = [r.gauss(160, 6) if r.random() < .6 else r.gauss(178, 5) for _ in range(600)]
+def em(G, putaran=300):
+    for _ in range(putaran):
+        R = [[w * padat(x, m, s) for w, m, s in G] for x in X]; R = [[v / sum(b) for v in b] for b in R]; G = []
+        for k in range(2): n = sum(b[k] for b in R); m = sum(b[k] * x for b, x in zip(R, X)) / n; G.append((n / len(X), m, max(.5, math.sqrt(sum(b[k] * (x - m) ** 2 for b, x in zip(R, X)) / n))))
+    return [tuple(round(v, 2) for v in g) for g in G]
+print("sama persis          :", em([(.5, 170, 8), (.5, 170, 8)])); print("bobotnya saja berbeda:", em([(.3, 170, 8), (.7, 170, 8)])); print("digeser 0,01         :", em([(.5, 170, 8), (.5, 170.01, 8)]))`,
+      keluaran: `sama persis          : [(0.5, 167.64, 10.41), (0.5, 167.64, 10.41)]
+bobotnya saja berbeda: [(0.3, 167.64, 10.41), (0.7, 167.64, 10.41)]
+digeser 0,01         : [(0.59, 160.21, 5.56), (0.41, 178.43, 4.93)]`,
+      catatan: `**Bobot yang berbeda tidak menolong.** Pembagiannya menjadi 30:70 untuk semua titik, dan tetap begitu selamanya.
+
+**Geseran sekecil apa pun sudah cukup.** Keadaan "sama persis" ibarat pensil yang berdiri di ujungnya: seimbang, tetapi disentuh sedikit langsung jatuh.
+
+**Ini masalah yang sama dengan bobot nol di jaringan saraf.** Karena itu awalnya selalu diacak, dan sebaiknya diulang beberapa kali.`
+    },
+    {
+      petunjuk: 'Hitung dulu banyak parameternya: dua rata-rata, dua simpangan, dan bobot yang jumlahnya harus 1.',
+      jawab: `1. **Parameter:** 2 rata-rata + 2 simpangan + 1 bobot (yang kedua adalah sisanya) = 5
+2. **Hukuman:** 5 × ln 600 = 5 × 6,397 = 31,98
+3. **Kecocokan:** −2 × (−2193,0) = 4386,0
+4. **BIC** = 4386,0 + 31,98 = **4418,0**, sama dengan keluaran program`,
+      bahasa: 'python',
+      kode: `import math
+for K, L in ((1, -2257.1), (2, -2193.0), (3, -2191.6), (5, -2191.1)): p = 3 * K - 1; print(f"K = {K}: {p:>2} parameter, BIC {p * math.log(600) - 2 * L:.1f}, AIC {2 * p - 2 * L:.1f}")`,
+      keluaran: `K = 1:  2 parameter, BIC 4527.0, AIC 4518.2
+K = 2:  5 parameter, BIC 4418.0, AIC 4396.0
+K = 3:  8 parameter, BIC 4434.4, AIC 4399.2
+K = 5: 14 parameter, BIC 4471.8, AIC 4410.2`,
+      catatan: `**Dari K = 2 ke K = 3,** log-peluangnya hanya naik 1,4. Itu mengurangi BIC sebanyak 2,8, sedangkan tiga parameter tambahan menambahnya 19,2. Tidak sepadan.
+
+**BIC dan AIC sepakat di sini.** Kalau tidak sepakat, AIC biasanya memilih yang lebih rumit, karena hukumannya hanya 2 per parameter, sedangkan BIC 6,4.`
+    },
+    {
+      petunjuk: 'Yang tidak wajar bukan "jauh dari rata-rata", melainkan "kepadatannya rendah".',
+      jawab: '**Ambang yang dipakai: kepadatan yang lebih rendah dari 99% data latih.** Artinya, sekitar 1 dari 100 orang biasa akan ikut ditandai.',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(3); padat = lambda x, m, s: math.exp(-(x - m) ** 2 / (2 * s * s)) / (s * math.sqrt(2 * math.pi)); G = [(.59, 160.2, 5.6), (.41, 178.4, 4.9)]      # dari keluaran program
+p = lambda x: sum(w * padat(x, m, s) for w, m, s in G); acak = lambda: r.gauss(160, 6) if r.random() < .6 else r.gauss(178, 5)
+X = [acak() for _ in range(600)]; batas = sorted(p(x) for x in X)[6]; print(f"ambang kepadatan {batas:.5f}")
+for x in (140, 150, 169, 190, 197): print(f"{x} cm: kepadatan {p(x):.5f}", "TIDAK WAJAR" if p(x) < batas else "wajar")
+t = [i / 10 for i in range(1300, 2100) if p(i / 10) >= batas]; print(f"rentang wajar {t[0]} sampai {t[-1]} cm | data baru yang ditandai: {sum(p(acak()) < batas for _ in range(20_000)) / 20_000:.1%}")`,
+      keluaran: `ambang kepadatan 0.00377
+140 cm: kepadatan 0.00006 TIDAK WAJAR
+150 cm: kepadatan 0.00800 wajar
+169 cm: kepadatan 0.01753 wajar
+190 cm: kepadatan 0.00203 TIDAK WAJAR
+197 cm: kepadatan 0.00002 TIDAK WAJAR
+rentang wajar 148.0 sampai 188.6 cm | data baru yang ditandai: 2.1%`,
+      catatan: `**Di data baru yang ditandai 2,1%, bukan 1%.** Ambangnya diambil dari 600 contoh saja, jadi ekornya masih kasar.
+
+**Memilih ambangnya adalah soal biaya.** Kalau setiap tanda harus diperiksa manusia, 1% dari sejuta orang adalah 10.000 pemeriksaan.
+
+**Di sini 169 cm tetap wajar,** walaupun berada di lembah antara dua kelompok. Kalau kedua kelompoknya lebih berjauhan, lembah itu bisa ikut ditandai, dan itulah kelebihan GMM dibanding aturan "tiga simpangan dari rata-rata".
+
+**"Tidak wajar" bukan berarti salah.** Orang setinggi 197 cm memang ada. Tandanya hanya berkata "periksa lagi", misalnya karena salah ketik.`
+    },
+    {
+      petunjuk: 'Bangun jendelanya dari separuh pertama, lalu nilai dengan separuh kedua. Kenapa tidak boleh memakai data yang sama?',
+      bahasa: 'python',
+      kode: `import math, random
+r = random.Random(3); padat = lambda x, m, s: math.exp(-(x - m) ** 2 / (2 * s * s)) / (s * math.sqrt(2 * math.pi)); acak = lambda: r.gauss(160, 6) if r.random() < .6 else r.gauss(178, 5)
+X = [acak() for _ in range(600)]; P, Q = X[:300], X[300:]; baru = [acak() for _ in range(600)]
+def nilai(titik, data, h): return sum(math.log(sum(padat(x, y, h) for y in titik) / len(titik) + 1e-300) for x in data) / len(data)
+H = (.1, .3, 1, 2, 3, 5, 10); print("lebar             ", *(f"{h:>6}" for h in H)); T = {}
+for nama, a, b in (("data yang sama", P, P), ("separuh lain", P, Q), ("bolak-balik", None, None), ("data baru", X, baru)): T[nama] = [nilai(a, b, h) if a else (nilai(P, Q, h) + nilai(Q, P, h)) / 2 for h in H]; print(f"{nama:<18}", *(f"{v:>6.2f}" for v in T[nama]), "| terbaik", H[T[nama].index(max(T[nama]))])`,
+      keluaran: `lebar                 0.1    0.3      1      2      3      5     10
+data yang sama      -3.30  -3.51  -3.62  -3.65  -3.67  -3.72  -3.85 | terbaik 0.1
+separuh lain        -6.53  -3.98  -3.68  -3.66  -3.67  -3.71  -3.85 | terbaik 2
+bolak-balik         -6.25  -3.95  -3.70  -3.67  -3.68  -3.71  -3.85 | terbaik 2
+data baru           -3.90  -3.68  -3.65  -3.65  -3.66  -3.70  -3.84 | terbaik 1`,
+      catatan: `**Baris pertama selalu memilih yang paling sempit.** Setiap titik menilai dirinya sendiri, dan jendela yang sangat sempit memberi puncak tinggi tepat di sana. Itu menghafal.
+
+**Dengan separuh yang lain,** jendela yang terlalu sempit dihukum, karena titik barunya jatuh di antara puncak-puncak.
+
+**Bolak-balik lebih mantap** daripada satu arah, karena setiap titik sempat menjadi penguji. Bentuk paling telitinya: setiap titik dinilai oleh semua titik **kecuali dirinya**.
+
+**Catatan kecil:** lebar terbaik untuk 300 titik sedikit terlalu lebar untuk 600 titik. Semakin banyak data, semakin sempit jendela yang pantas.`
+    }
   ]
 });
 
@@ -2066,6 +2664,104 @@ Karena itu ada program pemeriksa terpisah yang mencari sisa tanda di hasilnya. S
     'Tambahkan aturan yang menerima detak tanpa T, lalu uji akibatnya.',
     'Gambar huruf F dan P sebagai graf. Berapa bedanya?',
     'Hitung W untuk pasangan (1,1)→1 dan (1,−1)→−1, lalu coba ingat keduanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Tambahkan satu huruf untuk arah serong, misalnya s untuk kiri-bawah. Lalu susuri tepinya searah jarum jam.',
+      jawab: '**Segitiga dengan siku di kiri atas:** ke kanan, serong ke kiri-bawah, lalu ke atas. Untuk sisi 3: **kkksssaaa**.',
+      bahasa: 'python',
+      kode: `ARAH = {(1, 0): "k", (0, 1): "b", (-1, 0): "i", (0, -1): "a", (-1, 1): "s", (1, 1): "t", (1, -1): "u", (-1, -1): "v"}
+def baca(T): return "".join(ARAH[c - a, d - b] for (a, b), (c, d) in zip(T, T[1:] + T[:1]))
+def segitiga(n): return [(x, 0) for x in range(n)] + [(n - y, y) for y in range(n)] + [(0, y) for y in range(n, 0, -1)]
+for n in (2, 3, 5): print(n, baca(segitiga(n)))
+def kenal(s): n = len(s) // 3; return n > 0 and s == "k" * n + "s" * n + "a" * n
+putar = lambda s: "".join({"k": "b", "b": "i", "i": "a", "a": "k", "s": "v", "v": "u", "u": "t", "t": "s"}[c] for c in s)
+print("diputar 90 derajat:", putar(baca(segitiga(3))), "| dikenali:", kenal(putar(baca(segitiga(3)))))
+print("mulai dari sudut lain:", (s := baca(segitiga(3)))[3:] + s[:3], "| dikenali:", kenal(s[3:] + s[:3]), "| setelah dicoba semua awal:", any(kenal((s[3:] + s[:3])[i:] + (s[3:] + s[:3])[:i]) for i in range(9)))`,
+      keluaran: `2 kkssaa
+3 kkksssaaa
+5 kkkkksssssaaaaa
+diputar 90 derajat: bbbvvvkkk | dikenali: False
+mulai dari sudut lain: sssaaakkk | dikenali: False | setelah dicoba semua awal: True`,
+      catatan: `**Polanya kⁿsⁿaⁿ, dan itu mengejutkan:** tiga bagian yang harus sama panjang **bukan bebas konteks**. Tata bahasa biasa tidak cukup; harus ada pemeriksaan panjang di luarnya.
+
+**Dua hal yang mengganggu cara ini:** titik mulainya, dan putarannya. Yang pertama diatasi dengan mencoba semua awal. Yang kedua dengan mencatat **perubahan** arah, bukan arahnya.`
+    },
+    {
+      petunjuk: `Perhatikan bahwa aturan untuk satu detak muncul di dua tempat di program: di \`Detak\` dan di \`Irama\`.`,
+      jawab: `**Aturannya:** Detak → P QRS. Tetapi karena \`Irama\` juga ditulis langsung sebagai P Sisa, aturan yang sama harus ditambahkan di sana juga. Kalau tidak, detak tanpa T di **akhir** rekaman tetap ditolak.`,
+      bahasa: 'python',
+      kode: `DASAR = {"Detak": [("P", "Sisa")], "Sisa": [("QRS", "T")], "P": [("n", "t")], "QRS": [("N", "J")], "T": [("n2", "t2")], "n2": [("n", "n")], "t2": [("t", "t")], "Irama": [("Detak", "Irama"), ("P", "Sisa")]}
+SATU = {**DASAR, "Detak": DASAR["Detak"] + [("P", "QRS")]}; DUA = {**SATU, "Irama": SATU["Irama"] + [("P", "QRS")]}
+def cyk(G, s):
+    n = len(s); T = {(i, i + 1): {c} for i, c in enumerate(s)}
+    for p in range(2, n + 1):
+        for i in range(n - p + 1): T[i, i + p] = {A for A, L in G.items() for B, C in L if any(B in T[i, m] and C in T[m, i + p] for m in range(i + 1, i + p))}
+    return "Irama" in T[0, n]
+for nama, s in (("satu detak utuh", "ntNJnntt"), ("tanpa T di tengah", "ntNJ" + "ntNJnntt"), ("tanpa T di akhir", "ntNJnntt" + "ntNJ"), ("P hilang", "ntNJnntt" + "NJnntt"), ("tajam ganda", "ntNJNJnntt")): print(f"{nama:<18}", *("sah    " if cyk(G, s) else "ditolak" for G in (DASAR, SATU, DUA)))
+def kata(G, A, n): return {A} if n == 1 and A in "ntNJ" else {x + y for B, C in G.get(A, ()) for m in range(1, n) for x in kata(G, B, m) for y in kata(G, C, n - m)}
+for n in (8, 12, 16): print(f"rekaman sepanjang {n} yang sah:", [len(kata(G, "Irama", n)) for G in (DASAR, SATU, DUA)])`,
+      keluaran: `satu detak utuh    sah     sah     sah    
+tanpa T di tengah  ditolak sah     sah    
+tanpa T di akhir   ditolak ditolak sah    
+P hilang           ditolak ditolak ditolak
+tajam ganda        ditolak ditolak ditolak
+rekaman sepanjang 8 yang sah: [1, 1, 2]
+rekaman sepanjang 12 yang sah: [0, 1, 3]
+rekaman sepanjang 16 yang sah: [1, 2, 5]`,
+      catatan: `**Akibatnya: gelombang T yang hilang tidak lagi ketahuan.** Dulu penolakannya adalah peringatan; sekarang dianggap wajar.
+
+**Itulah pertukaran di setiap tata bahasa:** semakin longgar, semakin sedikit rekaman baik yang ditolak, dan semakin sedikit kelainan yang tertangkap.
+
+**Jalan tengah:** terima bentuk itu, tetapi beri nama lain, misalnya \`DetakTanpaT\`. Pohonnya tetap terbentuk, dan namanya menjadi catatan untuk dokter.
+
+**Pelajaran menulis aturan:** kalau satu gagasan tertulis di dua tempat, perbaikannya juga harus di dua tempat. Lebih baik \`Irama\` ditulis sebagai \`Detak Irama\` atau \`Detak\`, tetapi bentuk normal Chomsky tidak membolehkan aturan tunggal seperti itu.`
+    },
+    {
+      petunjuk: 'Beri nomor simpul di ujung dan pertemuan garis. Lalu hitung garis yang tidak punya pasangan.',
+      jawab: `**Simpulnya:** 1 kiri atas, 2 kiri tengah, 3 kiri bawah, 4 kanan atas, 5 kanan tengah.
+
+- **F:** 1–2, 2–3, 1–4, 2–5
+- **P:** 1–2, 2–3, 1–4, 2–5, **4–5**
+
+**Bedanya satu garis:** sisi kanan yang menutup kepala P.`,
+      bahasa: 'python',
+      kode: `from itertools import permutations
+H = {"F": "12 23 14 25", "P": "12 23 14 25 45", "E": "12 23 14 25 36", "A": "12 13 24 35 23"}; H = {k: v.split() for k, v in H.items()}
+def beda(a, b):
+    n = max(int(c) for e in a + b for c in e); B = {frozenset(map(int, e)) for e in b}
+    return min(len({frozenset(p[int(c) - 1] for c in e) for e in a} ^ B) for p in permutations(range(1, n + 1)))
+print("    " + "  ".join(H)); [print(k, "|", "  ".join(str(beda(H[k], H[m])) for m in H)) for k in H]
+derajat = lambda g: sorted(sum(str(i) in e for e in g) for i in range(1, 6)); print("derajat simpul F:", derajat(H["F"]), "| P:", derajat(H["P"]))`,
+      keluaran: `    F  P  E  A
+F | 0  1  1  1
+P | 1  0  2  2
+E | 1  2  0  2
+A | 1  2  2  0
+derajat simpul F: [1, 1, 1, 2, 3] | P: [1, 2, 2, 2, 3]`,
+      catatan: `**F juga hanya berbeda satu garis dari E.** Jadi satu goresan yang luput dari pemindai cukup untuk mengubah satu huruf menjadi huruf lain. Karena itu jarak graf biasanya dilengkapi dengan panjang dan arah garisnya.
+
+**Cara cepat tanpa mencoba semua urutan:** bandingkan dulu derajat simpulnya. Kalau berbeda, grafnya pasti berbeda. Kalau sama, belum tentu grafnya sama.`
+    },
+    {
+      petunjuk: 'W adalah jumlah dari jawaban × masukan. Lalu kalikan W dengan setiap masukannya.',
+      jawab: `**W** = 1 × (1, 1) + (−1) × (1, −1) = (1 − 1, 1 + 1) = **(0, 2)**
+
+- Ingat (1, 1): 0 × 1 + 2 × 1 = **2**
+- Ingat (1, −1): 0 × 1 + 2 × (−1) = **−2**
+
+**Tandanya benar, besarnya dua kali lipat,** karena panjang kuadrat masukannya 2. Dibagi 2, hasilnya tepat 1 dan −1.`,
+      bahasa: 'python',
+      kode: `def latih(P): return [sum(y * x[j] for x, y in P) / sum(v * v for v in P[0][0]) for j in range(len(P[0][0]))]
+ingat = lambda W, x: round(sum(a * b for a, b in zip(W, x)), 2)
+P = [((1, 1), 1), ((1, -1), -1)]; W = latih(P); print("tegak lurus:", W, [ingat(W, x) for x, _ in P])
+P = [((1, 1, 1, 1), 1), ((1, 1, 1, -1), -1)]; W = latih(P); print("mirip      :", W, [ingat(W, x) for x, _ in P])`,
+      keluaran: `tegak lurus: [0.0, 1.0] [1.0, -1.0]
+mirip      : [0.0, 0.0, 0.0, 0.5] [0.5, -0.5]`,
+      catatan: `**Sempurna karena masukannya tegak lurus:** (1, 1) · (1, −1) = 0, jadi ingatan yang satu tidak mengganggu yang lain.
+
+**Baris kedua: masukannya mirip.** Tandanya masih benar, tetapi besarnya hanya setengah. Dengan lebih banyak pasangan yang mirip, tandanya pun bisa salah. Obatnya pseudo-invers, yang dibahas di mata kuliah Jaringan Syaraf Tiruan.`
+    }
   ]
 });
 
@@ -2330,5 +3026,100 @@ Kalau ia ditanya "apakah ini celana Pak Tono?", ia hampir pasti benar. Kalau dit
     'Hitung peluang suara terbanyak benar untuk tiga juri 80% yang bebas, dengan tangan.',
     'Buang komponen pertama lalu ukur lagi. Kapan itu justru menolong?',
     'Rancang jalan keluar untuk orang yang sidik jarinya tidak terbaca.'
+  ],
+  kunci: [
+    {
+      petunjuk: '(1 − FAR) dipangkatkan 10.000 harus lebih dari 0,99.',
+      jawab: 'FAR = 1 − 0,99^(1/10.000) ≈ 0,01 / 10.000 = **satu per sejuta** (0,0001%).',
+      bahasa: 'python',
+      kode: 'for N in (1, 100, 10_000, 1_000_000): f = 1 - .99 ** (1 / N); print(f"{N:>9,} orang: FAR paling besar {f:.2e} (1 dari {1 / f:,.0f}) | dengan FAR 0,1% peluang salah cocok {1 - .999 ** N:.1%}")',
+      keluaran: `        1 orang: FAR paling besar 1.00e-02 (1 dari 100) | dengan FAR 0,1% peluang salah cocok 0.1%
+      100 orang: FAR paling besar 1.00e-04 (1 dari 9,950) | dengan FAR 0,1% peluang salah cocok 9.5%
+   10,000 orang: FAR paling besar 1.01e-06 (1 dari 994,992) | dengan FAR 0,1% peluang salah cocok 100.0%
+1,000,000 orang: FAR paling besar 1.01e-08 (1 dari 99,499,163) | dengan FAR 0,1% peluang salah cocok 100.0%`,
+      catatan: `**Setiap kali jumlah orangnya naik 100 kali, alatnya harus 100 kali lebih teliti.** Ambangnya harus dinaikkan jauh, dan pemilik yang sah lebih sering ditolak.
+
+**Dua jalan yang lebih murah:**
+
+1. Ubah menjadi satu lawan satu: minta orangnya menyebut nomornya dulu, lalu bandingkan dengan satu templat saja
+2. Gabungkan dua ciri yang tidak berkaitan, misalnya wajah dan sidik jari. Dua alat dengan FAR 0,1% yang sungguh bebas menghasilkan satu per sejuta
+
+**Syarat "sungguh bebas" itu yang sulit dipenuhi.**`
+    },
+    {
+      petunjuk: 'Suara terbanyak benar kalau tiga-tiganya benar, atau tepat dua yang benar.',
+      jawab: `- Tiga benar: 0,8³ = 0,512
+- Tepat dua benar: 3 × 0,8² × 0,2 = 0,384
+- **Jumlah: 0,896, atau 89,6%**
+
+Simulasi di halaman ini memberi 89,3%, jadi cocok.`,
+      bahasa: 'python',
+      kode: `from math import comb
+def suara(n, p): return sum(comb(n, k) * p ** k * (1 - p) ** (n - k) for k in range(n // 2 + 1, n + 1))
+for p in (.8, .6, .5, .4): print(f"tiap juri benar {p:.0%}:", ", ".join(f"{n} juri {suara(n, p):.1%}" for n in (1, 3, 5, 11, 51)))`,
+      keluaran: `tiap juri benar 80%: 1 juri 80.0%, 3 juri 89.6%, 5 juri 94.2%, 11 juri 98.8%, 51 juri 100.0%
+tiap juri benar 60%: 1 juri 60.0%, 3 juri 64.8%, 5 juri 68.3%, 11 juri 75.3%, 51 juri 92.6%
+tiap juri benar 50%: 1 juri 50.0%, 3 juri 50.0%, 5 juri 50.0%, 11 juri 50.0%, 51 juri 50.0%
+tiap juri benar 40%: 1 juri 40.0%, 3 juri 35.2%, 5 juri 31.7%, 11 juri 24.7%, 51 juri 7.4%`,
+      catatan: `**Baris terakhir adalah peringatannya.** Kalau setiap juri lebih buruk dari asal tebak, menambah juri membuat hasilnya **semakin salah**, dan semakin yakin.
+
+**Anggapan "bebas" jarang benar.** Tiga model yang dilatih dengan data yang sama cenderung salah di tempat yang sama. Yang meniru sepenuhnya kembali menjadi satu juri: 80%.`
+    },
+    {
+      petunjuk: 'Komponen pertama menangkap perbedaan yang paling besar. Dari mana datangnya perbedaan itu: orangnya, atau cahayanya?',
+      bahasa: 'python',
+      kode: `import math, random
+def uji(terang):
+    r = random.Random(11); ORANG = {"P": (5.5, 2, 1, 1), "Q": (4.0, 2, 2, .6), "R": (5.5, 3, 2, .6), "S": (4.5, 1, 1, 1.2), "T": (6.0, 2, 3, .2)}; dot = lambda a, b: sum(x * y for x, y in zip(a, b))
+    def wajah(o):
+        l, m, u, a = o; c = r.uniform(-terang, terang); g = []
+        for b in range(8):
+            for k in range(12):
+                v = float(((k - 5.5) / l) ** 2 + ((b - 3.5) / 4) ** 2 <= 1); d = abs(k - 5.5)
+                if b == 3 and abs(d - m) < .6 or b == 6 and d < u: v = -1.0
+                if b == 1 and abs(d - m) < a: v = -.6
+                g.append(v + c + r.gauss(0, .25))
+        return g
+    L, U = ([(n, wajah(o)) for n, o in ORANG.items() for _ in range(j)] for j in (5, 40)); D = 96; rata = [sum(g[i] for _, g in L) / 25 for i in range(D)]; A = [[v - m for v, m in zip(g, rata)] for _, g in L]; S = [[dot(a, b) for b in A] for a in A]; E = []
+    for _ in range(6):
+        v = [r.random() for _ in S]
+        for _ in range(150): v = [dot(b, v) for b in S]; n = math.sqrt(dot(v, v)); v = [x / n for x in v]
+        l = dot(v, [dot(b, v) for b in S]); S = [[s - l * v[i] * v[j] for j, s in enumerate(b)] for i, b in enumerate(S)]; u = [sum(v[i] * A[i][d] for i in range(25)) for d in range(D)]; n = math.sqrt(dot(u, u)); E.append([x / n for x in u])
+    kode = lambda g, V: [dot([v - m for v, m in zip(g, rata)], u) for u in V]
+    def benar(V): T = [(n, kode(g, V)) for n, g in L]; return sum(min(T, key=lambda t: math.dist(t[1], c))[0] == n for n, c in ((n, kode(g, V)) for n, g in U)) / len(U)
+    return benar(E[:2]), benar(E[1:3]), benar(E[:4]), benar(E[1:5]), abs(sum(E[0])) / math.sqrt(D)
+for t in (.3, 3): a, b, c, d, e = uji(t); print(f"cahaya berubah sampai {t}: dua komponen {a:.0%}, tanpa yang pertama {b:.0%} | empat komponen {c:.0%}, tanpa yang pertama {d:.0%} | komponen pertama mirip 'terang rata' {e:.0%}")`,
+      keluaran: `cahaya berubah sampai 0.3: dua komponen 88%, tanpa yang pertama 98% | empat komponen 100%, tanpa yang pertama 100% | komponen pertama mirip 'terang rata' 57%
+cahaya berubah sampai 3: dua komponen 48%, tanpa yang pertama 82% | empat komponen 66%, tanpa yang pertama 100% | komponen pertama mirip 'terang rata' 100%`,
+      catatan: `**Baris pertama, cahaya di halaman ini:** dengan dua komponen saja, membuang yang pertama sudah menolong, dari 88% menjadi 98%. Dengan empat komponen, tidak ada bedanya lagi.
+
+**Baris kedua, cahaya yang sangat berubah:** komponen pertama seluruhnya berisi terang-gelapnya foto. Membuangnya menaikkan 66% menjadi 100%.
+
+**Kolom terakhir memberi tahu apa isinya** tanpa harus menebak: kalau komponen pertamanya hampir sama di semua piksel, ia adalah cahaya. Kalau tidak, misalnya karena semua foto diambil dengan lampu yang sama, ia berisi perbedaan orang, dan membuangnya merugikan.
+
+**Cara yang lebih baik:** samakan dulu terangnya setiap foto (kurangi rata-ratanya sendiri, bagi simpangannya), sebelum PCA. Atau pakai Fisherface, yang memang mencari perbedaan antarorang.`
+    },
+    {
+      petunjuk: 'Siapa saja yang sidik jarinya sering tidak terbaca, dan apa yang terjadi kalau alatnya satu-satunya jalan masuk?',
+      jawab: `**Yang paling sering mengalaminya:** pekerja bangunan dan petani, orang lanjut usia, orang dengan penyakit kulit atau luka, dan orang tanpa jari itu. Jadi alat yang "hampir selalu berhasil" gagal terus-menerus untuk orang yang **sama**.
+
+**Rancangannya:**
+
+| Keadaan | Jalan keluarnya |
+|---|---|
+| Gagal saat pendaftaran | Coba jari lain, daftarkan sedikitnya dua. Kalau tetap gagal, langsung daftarkan dengan kartu dan PIN |
+| Gagal saat masuk | Boleh tiga kali, lalu layar menawarkan kartu dan PIN tanpa harus meminta |
+| Kartu tertinggal | Petugas memeriksa identitas dengan foto, dan mencatatnya |
+| Orangnya tidak bersedia | Sama dengan yang gagal mendaftar; tidak perlu alasan |
+
+**Yang harus dijaga:**
+
+- **Jalan lain itu sama kuatnya.** Kalau kartu cadangannya tanpa PIN, penyerang cukup berpura-pura sidik jarinya gagal. Keamanan seluruhnya sama dengan pintu yang paling lemah
+- **Tidak mempermalukan.** Jangan menyuruh orang itu antre di tempat lain atau menunggu petugas setiap hari
+- **Dicatat dan dihitung.** Kalau 5% orang selalu memakai jalan cadangan, itu tanda alatnya perlu diganti
+- **Kata-katanya:** "Sidik jari belum terbaca. Pakai kartu?", bukan "Akses ditolak"
+
+**Untuk presensi kampus,** tanyakan dulu apakah biometrik memang diperlukan. Data yang tidak dikumpulkan tidak bisa bocor.`
+    }
   ]
 });
