@@ -6,6 +6,7 @@ const path = require('path');
 const vm = require('vm');
 const assert = require('assert');
 const B = require('./berkas-data.js');
+const TAYANG = require('./siapkan-tayang.js');
 const AKAR = 'https://contoh.test/situs/';
 const baca = f => fs.readFileSync(path.join(B.AKAR, f));
 
@@ -21,8 +22,10 @@ function dunia() {
     const u = url(x); d.unduhan.push(u);
     if (u.startsWith('https://cdn.jsdelivr.net/')) return new Response('mesin', 200);
     const f = decodeURIComponent(u.slice(AKAR.length).split(/[?#]/)[0]) || 'index.html';
-    if (d.ubah[f] !== undefined) return new Response(d.ubah[f], 200);
-    return fs.existsSync(path.join(B.AKAR, f)) ? new Response(baca(f), 200) : new Response('', 404);
+    const r = d.ubah[f] !== undefined ? new Response(d.ubah[f], 200)
+      : fs.existsSync(path.join(B.AKAR, f)) ? new Response(baca(f), 200) : new Response('', 404);
+    r.redirected = /\/index\.html$/.test(u.split(/[?#]/)[0]);     // seperti Cloudflare Pages
+    return r;
   };
   const buka = n => {
     const m = rak[n] = rak[n] || new Map();
@@ -64,12 +67,18 @@ function dunia() {
     assert.strictEqual(b.readUInt32BE(16) + 'x' + b.readUInt32BE(20), i.sizes, i.src);
   });
 
+  /* 1b. Semua yang dipakai situs ikut disalin ke folder tayang/ */
+  const tayang = new Set(TAYANG.daftar());
+  INTI.concat(materi, '404.html', 'sw.js').forEach(u => assert(tayang.has(u.split('?')[0]), 'tidak ikut tayang: ' + u));
+
   /* 2. Setelah satu kunjungan, halaman dan semua kerangkanya terbuka tanpa internet */
   const d = dunia();
   await d.pasang();
   await d.minta(materi[3]);
   d.hidup = false;
-  assert(/<title>Catatan Kuliah/.test(await (await d.minta('./#/kuis', 'navigate')).text()));
+  const beranda = await d.minta('./#/kuis', 'navigate');
+  assert(/<title>Catatan Kuliah/.test(await beranda.text()));
+  assert(!beranda.redirected, 'peramban menolak halaman simpanan yang berasal dari pengalihan');
   for (const u of INTI.concat(materi[3])) assert.strictEqual((await d.minta(u)).status, 200, u);
   await assert.rejects(d.minta(materi[4]), 'materi yang belum disimpan tidak boleh pura-pura ada');
 

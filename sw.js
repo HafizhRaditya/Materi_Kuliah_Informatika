@@ -32,7 +32,9 @@ self.addEventListener('install', function (e) {
     return Promise.all(versi.map(function (u) {
       return rak.match(lengkap(u)).then(function (ada) { return ada || rak.add(lengkap(u)); });
     }).concat(lain.map(function (u) { return rak.add(new Request(lengkap(u), { cache: 'reload' })); }))).then(function () {
-      return fetch(new Request(lengkap('index.html'), { cache: 'reload' }));
+      // Alamat akar, bukan index.html: Cloudflare Pages mengalihkan index.html ke "/", dan jawaban
+      // hasil pengalihan ditolak peramban saat dipakai membuka halaman tanpa internet.
+      return fetch(new Request(lengkap(''), { cache: 'reload' }));
     }).then(function (r) {
       return r.clone().text().then(function (teks) {
         if (!r.ok || !versi.every(function (u) { return teks.indexOf(u) !== -1 || modul.indexOf(u) !== -1; })) throw new Error('index.html belum versi terbaru');

@@ -13,6 +13,9 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
+# Salinan untuk hosting, dibuat oleh tools/siapkan-tayang.js
+tayang/
+
 # Berkas kerja pribadi, bukan bagian situs
 PROMPT-SESI-BARU.md
 percobaanpart2.c

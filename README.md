@@ -25,6 +25,20 @@ benar-benar bisa dibuka langsung dari berkas (`file://`) maupun disajikan
 apa adanya lewat GitHub Pages. Berkas `.nojekyll` di akar mematikan pemrosesan
 Jekyll, yang kalau dibiarkan akan mengabaikan berkas berawalan titik.
 
+### Menayangkan di Cloudflare Pages
+
+Hubungkan repo ini lewat **Import an existing Git repository**, lalu isi:
+
+| Kolom | Isi |
+|-------|-----|
+| Production branch | `main` |
+| Framework preset | None |
+| Build command | `node tools/siapkan-tayang.js` |
+| Build output directory | `tayang` |
+
+Skrip itu hanya menyalin berkas yang dibutuhkan pengunjung. Alat dan README
+tidak ikut terbit. Setiap push ke `main` menerbitkan ulang situsnya.
+
 ### Pintasan papan ketik
 
 | Tombol | Fungsi |
