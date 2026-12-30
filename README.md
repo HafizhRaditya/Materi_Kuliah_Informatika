@@ -61,7 +61,7 @@ bagian bisa dilipat dengan mengetuk judulnya.
 
 ## Isi saat ini
 
-**579 topik**: 559 topik di **63 mata kuliah** dan 20 topik bahasa pemrograman
+**587 topik**: 567 topik di **64 mata kuliah** dan 20 topik bahasa pemrograman
 (**Rust** dan **TypeScript**), ditambah glosarium.
 
 | Semester | Mata kuliah |
