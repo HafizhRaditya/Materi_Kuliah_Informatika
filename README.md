@@ -134,6 +134,7 @@ Aprak Alpro/
 │  ├─ ikon.js              <- ikon garis dari Lucide (lisensi ISC)
 │  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
+│  └─ gambar/              <- SUMBER gambar materi, satu berkas per mata kuliah
 └─ data/                   <- SEMUA MATERI ADA DI SINI
    ├─ kategori.js          <- daftar & urutan mata kuliah, susunan tiap jurusan
    ├─ daftar.js            <- daftar judul, DIBUAT OTOMATIS
@@ -141,6 +142,7 @@ Aprak Alpro/
    ├─ logika.js
    ├─ algoritma-dasar.js
    ├─ ... (satu berkas per mata kuliah)
+   ├─ gambar/              <- gambar materi, DIBUAT OTOMATIS dari tools/gambar/
    └─ glosarium.js
 ```
 
@@ -343,6 +345,31 @@ untuk aturan kurikulum, `SARAN` untuk anjuran beserta alasannya. Animasi langkah
 demi langkah ada di `js/visual.js`; tiap algoritma mengembalikan daftar bingkai.
 Setelah mengubahnya, jalankan `node tools/uji-peta.js` atau `node tools/uji-visual.js`.
 
+**Bahasa Mudah** (field `feynman`) wajib di setiap topik: `inti` dibuka dengan kejadian
+sehari-hari lalu baru istilahnya, `istilah` berisi padanan `{ awam, teknis }`, dan `uji` berisi
+pertanyaan untuk dijelaskan ulang dengan kata sendiri. `node tools/uji-render.js` menolak topik
+yang belum punya.
+
+**Gambar** tampil di bagian Konsep: yang pertama sebelum tulisannya, sisanya sesudah.
+Sumbernya di `tools/gambar/`, dinamai sama dengan berkas materinya, dan digambar dengan
+alat di `tools/gambar/pena.js`:
+
+```js
+module.exports = F => {
+  F('id-topik', 'Judul gambar', 'Keterangan, boleh **tebal** dan `kode`.', [420, 200], g => {
+    g.kotak(20, 60, 100, 40, 'sensor', 'v').panah([[120, 80], [200, 80]]).kotak(200, 60, 100, 40, 'server', 'a');
+  });
+};
+```
+
+Lalu jalankan `node tools/buat-gambar.js && node tools/buat-daftar.js`. Aturannya:
+
+- Lebar gambar 420 supaya ukuran hurufnya seragam. Di HP gambarnya selebar layar.
+- Warna hanya lewat kelas (`a` hijau, `v` ungu, `w` kuning, `r` merah, `m` redup), karena
+  gambarnya ikut berubah di mode gelap. Jangan menulis "yang gelap" di keterangan.
+- Angkanya sama dengan materi atau keluaran programnya. Kurva dihitung dari rumusnya.
+- Gambar hanya untuk topik yang memang lebih mudah dipahami dengan gambar.
+
 **Kunci jawaban latihan** ditulis di field opsional `kunci`, satu butir per soal
 dengan urutan yang sama: `{ petunjuk, jawab, bahasa, kode, keluaran, catatan }`.
 Yang wajib hanya `petunjuk` dan salah satu dari `jawab` atau `kode`. Keluaran harus
@@ -425,6 +452,7 @@ setiap blok lalu memeriksa HTML hasilnya. Ia menangkap hal yang lolos dari
 pemeriksa struktur: pagar ```` ``` ```` gaya Markdown yang menyisakan backtick
 mentah, tabel Markdown yang tidak terender, tag yang tidak berpasangan, dan
 bahasa yang lupa didaftarkan ke `URUTAN_BAHASA` sehingga tabnya tidak muncul.
+Gambar juga diperiksa: tidak basi, menempel di topik yang benar, dan warnanya lewat kelas.
 
 **`node tools/uji-typescript.js`** — memeriksa semua kode TypeScript dengan kompilator
 yang sama dengan halaman Coba kode, dimuat dari internet tanpa dipasang. Contoh dan

@@ -1415,7 +1415,7 @@ Terpakai di:
 - **Drone** di antara pohon`,
 
   feynman: {
-    inti: `Ambil denah rumah, beri petak-petak, dan warnai yang berisi tembok atau meja. Sekarang cari jalan dari kamar ke dapur lewat petak putih. Itu soal labirin, dan **A\\*** menjawabnya: ia mencoba petak yang **sudah dekat** sekaligus **mengarah ke tujuan** lebih dulu.
+    inti: `Ambil denah rumah, beri petak-petak, dan warnai yang berisi tembok atau meja. Sekarang cari jalan dari kamar ke dapur lewat petak putih. Itu soal labirin, dan algoritma A* menjawabnya: ia mencoba petak yang **sudah dekat** sekaligus **mengarah ke tujuan** lebih dulu.
 
 Ada tiga hal yang membuat robot berbeda dari pensil di kertas:
 
@@ -1458,7 +1458,7 @@ Ada tiga hal yang membuat robot berbeda dari pensil di kertas:
   konsep: `
 **Peta hunian**: setiap petak menyimpan peluang terisi. Diperbarui dengan log-odds: terlihat terisi +0,85, terlihat kosong −0,4. Kursi yang dipindah akan memudar dari peta.
 
-**A\\***: \`f = g + h\`
+**A-star**, ditulis A*: \`f = g + h\`
 
 | Heuristik | Untuk gerak |
 |---|---|

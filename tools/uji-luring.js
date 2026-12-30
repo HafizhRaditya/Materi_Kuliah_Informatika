@@ -58,6 +58,8 @@ function dunia() {
   const sw = String(baca('sw.js'));
   const INTI = JSON.parse(/^const INTI = (.*);/m.exec(sw)[1]);
   const materi = JSON.parse(/const DAFTAR = ([\s\S]*);/.exec(susunan['data/daftar.js'])[1]).berkas.map(b => b.url);
+  const gambar = JSON.parse(/const DAFTAR = ([\s\S]*);/.exec(susunan['data/daftar.js'])[1]).berkas.map(b => b.gambar).filter(Boolean);
+  assert(gambar.length);
 
   /* 1. Semua berkas di kerangka ada, dan ikon di manifest ukurannya benar */
   INTI.forEach(u => assert(fs.existsSync(path.join(B.AKAR, u.split('?')[0])), u));
@@ -69,17 +71,18 @@ function dunia() {
 
   /* 1b. Semua yang dipakai situs ikut disalin ke folder tayang/ */
   const tayang = new Set(TAYANG.daftar());
-  INTI.concat(materi, '404.html', 'sw.js', '_headers').forEach(u => assert(tayang.has(u.split('?')[0]), 'tidak ikut tayang: ' + u));
+  INTI.concat(materi, gambar, '404.html', 'sw.js', '_headers').forEach(u => assert(tayang.has(u.split('?')[0]), 'tidak ikut tayang: ' + u));
 
   /* 2. Setelah satu kunjungan, halaman dan semua kerangkanya terbuka tanpa internet */
   const d = dunia();
   await d.pasang();
   await d.minta(materi[3]);
+  await d.minta(gambar[0]);
   d.hidup = false;
   const beranda = await d.minta('./#/kuis', 'navigate');
   assert(/<title>Akar Komputer/.test(await beranda.text()));
   assert(!beranda.redirected, 'peramban menolak halaman simpanan yang berasal dari pengalihan');
-  for (const u of INTI.concat(materi[3])) assert.strictEqual((await d.minta(u)).status, 200, u);
+  for (const u of INTI.concat(materi[3], gambar[0])) assert.strictEqual((await d.minta(u)).status, 200, u);
   await assert.rejects(d.minta(materi[4]), 'materi yang belum disimpan tidak boleh pura-pura ada');
 
   /* 3. Saat ada internet, halaman selalu yang terbaru */
@@ -118,6 +121,6 @@ function dunia() {
   f.hidup = false;
   assert.strictEqual(await (await f.minta(cdn)).text(), 'mesin');
 
-  console.log(INTI.length + ' berkas kerangka, ' + materi.length + ' berkas materi');
+  console.log(INTI.length + ' berkas kerangka, ' + materi.length + ' berkas materi, ' + gambar.length + ' berkas gambar');
   console.log('BERSIH');
 })().catch(e => { console.error('GAGAL: ' + e.stack); process.exit(1); });

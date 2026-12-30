@@ -33,17 +33,19 @@ Terpakai di:
 - **Memeriksa hitungan apa pun**: satuan yang tidak cocok langsung menunjukkan rumus yang salah`,
 
   feynman: {
-    inti: `Ada tiga pertanyaan tentang benda yang bergerak:
+    inti: `Saat naik motor, ada tiga hal yang bisa kamu amati:
 
-- **Posisi**: di mana sekarang?
-- **Kecepatan**: posisinya berubah berapa setiap detik?
-- **Percepatan**: kecepatannya berubah berapa setiap detik?
+- Patok kilometer di pinggir jalan. Itu **posisi**: di mana sekarang?
+- Jarum speedometer. Itu **kecepatan**: posisinya berubah berapa setiap detik?
+- Tubuhmu yang tertarik ke belakang saat gas diputar. Itu **percepatan**: kecepatannya berubah berapa setiap detik?
 
-Benda yang dilepas dari tangan bertambah cepat 9,8 m/s **setiap detik**. Setelah 1 detik 9,8 m/s, setelah 2 detik 19,6 m/s. Beratnya tidak berpengaruh, selama hambatan udaranya kecil.
+Kalau jarumnya diam di 80, tubuhmu tidak merasakan tarikan apa pun, walaupun motornya kencang.
 
-Kecepatan punya **arah**, jadi ia sebuah **vektor**. Kuncinya: gerak mendatar dan gerak tegak **tidak saling mengganggu**. Bola yang dilempar mendatar dan bola yang dijatuhkan dari ketinggian yang sama sampai di tanah bersamaan.
+Benda yang dilepas dari tangan bertambah cepat 9,8 m/s **setiap detik**. Beratnya tidak berpengaruh, selama hambatan udaranya kecil.
 
-Komputer tidak perlu rumus jadi. Cukup ulangi: kecepatan ditambah percepatan kali selang waktu, posisi ditambah kecepatan kali selang waktu.`,
+Kecepatan juga punya **arah**, jadi ia sebuah **vektor**. Kuncinya: gerak mendatar dan gerak tegak **tidak saling mengganggu**. Bola yang dilempar mendatar dan bola yang dijatuhkan dari ketinggian yang sama sampai di tanah bersamaan.
+
+Komputer tidak perlu rumus jadi. Untuk setiap selang waktu kecil, tambahkan percepatan ke kecepatan, lalu kecepatan ke posisi. Ulangi.`,
     istilah: [
       { awam: 'besaran yang punya arah', teknis: 'vektor' },
       { awam: 'laju perubahan posisi', teknis: 'kecepatan (v)' },
@@ -1738,15 +1740,15 @@ Terpakai di:
 - **Merancang mesin**: menghindari resonansi pada kipas, motor, dan rangka drone`,
 
   feynman: {
-    inti: `Benda bergetar kalau ada yang selalu **menariknya kembali** ke tengah: pegas, senar, atau gravitasi pada ayunan.
+    inti: `Dorong anak di ayunan, lalu biarkan. Ia bolak-balik karena ada yang selalu **menariknya kembali** ke tengah. Semua getaran begitu: pegas, senar gitar, juga gendang telingamu.
 
 **Frekuensi** adalah berapa kali bolak-balik per detik. **Periode** adalah lama satu kali bolak-balik. Ayunan punya kejutan: periodenya hanya bergantung pada panjang talinya, bukan pada berat anaknya.
 
-Kalau getaran itu ditularkan ke sebelahnya, jadilah **gelombang**. Yang merambat adalah **energinya**, bukan bendanya. Daun di kolam naik-turun, tetapi tidak ikut pergi bersama riak.
+Kalau getaran itu ditularkan ke sebelahnya, jadilah **gelombang**. Yang merambat adalah **energinya**, bukan bendanya. Lempar batu ke kolam: daun di permukaannya naik-turun, tetapi tidak ikut pergi bersama riak.
 
 Satu rumus untuk semua gelombang: kecepatan = frekuensi × panjang gelombang.
 
-**Resonansi** terjadi kalau dorongannya tepat seirama dengan getaran alaminya. Dorongan kecil yang tepat waktu membuat ayunan makin tinggi. Hal yang sama bisa mematahkan rangka drone.`,
+Sekarang dorong ayunan tadi tepat seirama dengan goyangannya. Dorongan kecil pun membuatnya makin tinggi. Itulah **resonansi**, dan hal yang sama bisa mematahkan rangka drone.`,
     istilah: [
       { awam: 'bolak-balik per detik', teknis: 'frekuensi (hertz)' },
       { awam: 'jarak antara dua puncak', teknis: 'panjang gelombang (λ)' },

@@ -13,7 +13,7 @@ const Luring = (function () {
   const bisa = 'serviceWorker' in navigator && 'caches' in window && /^https?:$/.test(location.protocol);
   // Saat situs dikembangkan di komputer sendiri, sw.js menyembunyikan perubahan. Buka dengan ?luring untuk mengujinya.
   const lokal = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]luring\b/.test(location.search);
-  const alamat = DAFTAR.berkas.map(function (b) { return b.url; }).concat(DAFTAR.glosarium, DAFTAR.indeks);
+  const alamat = DAFTAR.berkas.map(function (b) { return b.url; }).concat(DAFTAR.berkas.map(function (b) { return b.gambar; }).filter(Boolean), DAFTAR.glosarium, DAFTAR.indeks);
   let A = null;
   let tawaran = null;                              // tawaran pemasangan dari peramban
   let jalan = null;                                // penyimpanan yang sedang berlangsung

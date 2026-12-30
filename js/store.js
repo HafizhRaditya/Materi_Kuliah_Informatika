@@ -13,5 +13,8 @@ const JURUSAN = [];
 /** Daftar semua topik (diisi oleh tiap file di /data) */
 const TOPICS = [];
 
+/** Gambar per topik: { idTopik: [{ judul, ket, svg }] } (diisi oleh data/gambar/, dibuat tools/buat-gambar.js) */
+const GAMBAR = {};
+
 /** Daftar istilah glosarium (diisi oleh data/glosarium.js) */
 const GLOSARIUM = [];

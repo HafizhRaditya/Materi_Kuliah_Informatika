@@ -33,15 +33,14 @@ Terpakai di:
 - **RAM server (ECC)** dan memori satelit: kode Hamming memperbaiki satu bit yang terbalik tanpa meminta kirim ulang`,
 
   feynman: {
-    inti: `Komputer hanya punya 0 dan 1. Arti deretannya ditentukan oleh **kode**, yaitu kesepakatan membacanya.
+    inti: `Kamu dan temanmu sepakat: satu ketukan berarti "ya", dua ketukan berarti "tidak". Ketukannya sendiri tidak punya arti. Yang memberi arti adalah **kesepakatan** kalian. Deretan 0 dan 1 juga begitu, dan kesepakatan membacanya disebut **kode**.
 
-**BCD** menulis setiap angka desimal sendiri-sendiri dengan empat bit. 59 ditulis \`0101 1001\`: lima, lalu sembilan. Boros, tetapi langsung bisa ditampilkan.
+Setiap kode dibuat untuk satu keperluan:
 
-**Kode Gray** mengurutkan angka supaya dari satu angka ke angka berikutnya **hanya satu bit** yang berubah. Berguna untuk benda yang berputar, karena sensornya tidak pernah membaca angka ngawur di tengah perpindahan.
-
-**Paritas** menambahkan satu bit supaya jumlah angka 1-nya selalu genap. Kalau di tujuan jumlahnya ganjil, pasti ada yang rusak.
-
-**Hamming** menambahkan beberapa paritas yang saling tumpang tindih. Dari paritas mana saja yang salah, ketahuan **bit nomor berapa** yang rusak, sehingga bisa langsung dibalik lagi.`,
+- **BCD**: setiap angka ditulis sendiri-sendiri. 59 menjadi \`0101 1001\`: lima, lalu sembilan. Boros, tetapi mudah ditampilkan di jam digital
+- **Kode Gray**: dari satu angka ke angka berikutnya hanya **satu bit** yang berubah. Cocok untuk kenop yang diputar, karena sensornya tidak pernah membaca angka ngawur di tengah perpindahan
+- **Paritas**: satu bit tambahan supaya jumlah angka 1 selalu genap. Kalau yang tiba ganjil, pasti ada yang rusak
+- **Hamming**: beberapa paritas yang saling tumpang tindih. Dari mana saja yang salah, ketahuan **bit nomor berapa** yang rusak, lalu tinggal dibalik lagi`,
     istilah: [
       { awam: 'satu angka desimal, empat bit', teknis: 'BCD (Binary-Coded Decimal)' },
       { awam: 'urutan yang berubah satu bit tiap langkah', teknis: 'kode Gray' },
@@ -655,15 +654,13 @@ Terpakai di:
 - **Perangkat lunak sintesis FPGA**: menjalankan versi otomatis dari metode ini untuk ribuan masukan`,
 
   feynman: {
-    inti: `Tabel kebenaran dengan empat masukan punya 16 baris. Peta Karnaugh menyusun 16 baris itu menjadi kotak **4 × 4**, dengan aturan: kotak yang bersebelahan hanya berbeda **satu** masukan.
+    inti: `Syarat masuk sebuah acara: "Boleh kalau bawa undangan dan memakai batik. Boleh juga kalau bawa undangan dan tidak memakai batik." Kamu langsung tahu batiknya **tidak berpengaruh**. Syaratnya cuma undangan.
 
-Kalau dua kotak bersebelahan sama-sama berisi 1, berarti masukan yang berbeda itu **tidak berpengaruh**. Buang saja.
+Peta Karnaugh membuat hal seperti itu **terlihat oleh mata**. Untuk empat masukan, ke-16 kemungkinannya ditata menjadi kotak 4 × 4, dengan aturan: kotak yang bersebelahan hanya berbeda **satu** masukan. Kalau dua kotak bersebelahan sama-sama berisi 1, masukan yang berbeda itu boleh dibuang.
 
-Caranya: lingkari angka 1 dalam kelompok sebesar mungkin, dengan ukuran 1, 2, 4, 8, atau 16. Setiap kali ukurannya digandakan, satu variabel hilang dari rumusnya.
+Jadi tugasmu seperti permainan: lingkari angka 1 dalam kelompok **sebesar mungkin**, berukuran 1, 2, 4, 8, atau 16. Setiap kali kelompoknya dua kali lebih besar, satu masukan hilang dari rumusnya. Tepi kiri bertetangga dengan tepi kanan, begitu juga atas dan bawah, seolah kertasnya digulung.
 
-Tepi kiri dan kanan dianggap bersebelahan, begitu juga atas dan bawah, seolah kertasnya digulung.
-
-Kalau ada masukan yang **tidak mungkin terjadi**, misalnya angka 10 sampai 15 pada BCD, kotaknya ditandai X. Kamu boleh menganggapnya 1 kalau menguntungkan, dan 0 kalau tidak.`,
+Kemungkinan yang **tidak akan pernah terjadi** ditandai X. Itu kartu joker: anggap 1 kalau menguntungkan, dan 0 kalau tidak.`,
     istilah: [
       { awam: 'satu baris tabel yang bernilai 1', teknis: 'minterm' },
       { awam: 'kelompok yang tidak bisa diperbesar lagi', teknis: 'prime implicant' },
@@ -1278,15 +1275,17 @@ Terpakai di:
 - **Menambah pin**: satu 74HC595 mengubah 3 pin mikrokontroler menjadi 8 keluaran`,
 
   feynman: {
-    inti: `Ambil dua gerbang NOR dan sambungkan keluaran masing-masing ke masukan yang lain. Keduanya saling menahan: yang satu 1, yang lain 0, dan keadaan itu **bertahan** walaupun masukannya dilepas. Itulah **latch**, ingatan paling kecil.
+    inti: `Tekan sakelar lampu di dinding, lalu lepaskan tanganmu. Lampunya **tetap** menyala. Sakelar itu mengingat perintah terakhirmu. Bel pintu tidak: begitu dilepas, bunyinya hilang.
 
-Masalahnya, latch terus terbuka selama pintunya dibuka. Rangkaian besar butuh semuanya berubah **serentak**. Maka dibuat **flip-flop**: ia hanya melihat masukannya pada **satu saat**, yaitu ketika detak naik. Seperti kamera, ia memotret.
+Rangkaian digital juga butuh sakelar yang bisa mengingat. Caranya, dua gerbang saling menahan: selama yang satu 1, yang lain terpaksa 0, dan sebaliknya. Itulah **latch**, ingatan paling kecil: satu bit.
 
-- **Register** = beberapa flip-flop yang memotret bersamaan
-- **Register geser** = flip-flop yang mengoper isinya ke tetangga
-- **Pencacah** = flip-flop yang menghitung detaknya sendiri
+Masalahnya, selama latch dibuka, semua gerakan di masukannya ikut terlihat. Maka dibuat **flip-flop**, yang bekerja seperti kamera. Ia hanya melihat pada **satu saat**, yaitu ketika detak naik.
 
-Kalau yang dipotret bergerak tepat saat rana dibuka, gambarnya kabur. Pada flip-flop itu disebut **metastabil**: keluarannya menggantung di tengah sebelum jatuh ke 0 atau 1.`,
+- **Register** = beberapa kamera yang memotret bersamaan
+- **Register geser** = setiap kamera memotret isi tetangganya, jadi isinya bergeser
+- **Pencacah** = flip-flop yang menghitung detak
+
+Kalau yang dipotret bergerak tepat saat dijepret, fotonya kabur. Pada flip-flop itu disebut **metastabil**: keluarannya menggantung di tengah sebelum jatuh ke 0 atau 1.`,
     istilah: [
       { awam: 'ingatan satu bit yang terbuka selama diizinkan', teknis: 'latch' },
       { awam: 'ingatan yang hanya melihat saat detak naik', teknis: 'flip-flop (edge-triggered)' },
@@ -1900,15 +1899,17 @@ Terpakai di:
 - **Pemrosesan cepat**: kartu jaringan, kamera, dan radar memakai FPGA karena banyak hal dikerjakan bersamaan`,
 
   feynman: {
-    inti: `Memori adalah **lemari loker bernomor**. Kamu memberi nomor (alamat), dan isinya keluar. Dengan 10 kabel alamat, ada 2^10 = 1.024 loker.
+    inti: `Kamu belum hafal perkalian, jadi semua jawabannya kamu tulis di tabel dan ditempel di dinding. Ditanya 7 × 8, kamu tidak menghitung. Kamu **melihat**.
+
+**Memori** adalah tabel seperti itu, berbentuk lemari loker bernomor. Sebutkan nomornya (**alamat**), dan isinya keluar. Dengan 10 kabel alamat, ada 1.024 loker.
 
 - **ROM**: isinya tetap walaupun listrik mati
-- **SRAM**: cepat, satu bit memakai 6 transistor
-- **DRAM**: satu bit hanya satu transistor dan satu kapasitor kecil yang bocor, jadi harus **diisi ulang** terus-menerus
+- **SRAM**: cepat, tetapi setiap bit butuh 6 transistor
+- **DRAM**: setiap bit hanya ember kecil yang bocor, jadi harus **diisi ulang** terus-menerus
 
-Ide pentingnya: loker yang berisi 0 atau 1 juga bisa menjadi **rangkaian logika**. Isi loker nomor 0 sampai 15 dengan kolom tabel kebenaran, dan kamu punya fungsi empat variabel apa saja.
+Sekarang akalnya. Kalau semua jawaban sudah ditulis di loker, loker itu bisa menggantikan rangkaian logika apa saja.
 
-**FPGA** adalah chip berisi ribuan tabel kecil seperti itu (LUT), flip-flop, dan kabel yang sambungannya bisa diatur. "Memprogram" FPGA berarti mengisi tabel dan mengatur sambungan, bukan memberi perintah yang dijalankan satu per satu.`,
+**FPGA** adalah chip berisi ribuan tabel kecil seperti itu, lengkap dengan flip-flop dan kabel yang sambungannya bisa diatur. "Memprogram" FPGA berarti mengisi tabel dan menyambung kabel, bukan memberi perintah yang dijalankan satu per satu.`,
     istilah: [
       { awam: 'nomor loker', teknis: 'alamat' },
       { awam: 'harus diisi ulang supaya tidak hilang', teknis: 'refresh (DRAM)' },
@@ -2205,13 +2206,14 @@ Terpakai di:
 - **Lampu kedip dan pewaktu sederhana**: satu IC 555, dua resistor, satu kapasitor`,
 
   feynman: {
-    inti: `**DAC** mengubah angka menjadi tegangan. Setiap bit menyumbang setengah dari bit di atasnya: 2,5 V, 1,25 V, 0,625 V, dan seterusnya. Jumlahkan yang bernilai 1.
+    inti: `Coba buat lereng bukit dari balok mainan. Dari jauh mirip, tetapi lerengnya menjadi **anak tangga**. Makin kecil baloknya, makin halus. Dunia nyata adalah lereng, dan komputer hanya punya balok.
 
-**ADC** mengubah tegangan menjadi angka. Cara yang paling umum (SAR) seperti menimbang dengan anak timbangan: coba yang terbesar, kalau terlalu berat angkat lagi, lalu coba yang berikutnya. Untuk 10 bit cukup 10 kali percobaan.
+- **ADC** mengubah tegangan menjadi angka. Cara yang paling umum (SAR) seperti menebak angka dari tengah: terlalu besar atau terlalu kecil? Untuk 10 bit cukup 10 tebakan
+- **DAC** mengubah angka menjadi tegangan. Setiap bit adalah balok yang tingginya setengah dari sebelumnya: 2,5 V, 1,25 V, 0,625 V. Tumpuk yang bernilai 1
 
-Ada dua hal yang hilang: **halusnya** (dibulatkan ke anak tangga terdekat) dan **kejadian di antara dua cuplikan**. Yang kedua lebih berbahaya. Kalau mencupliknya terlalu jarang, sinyal cepat menyamar menjadi sinyal lambat. Itu disebut **aliasing**, dan setelah terjadi tidak bisa diperbaiki.
+Ada dua hal yang hilang. Pertama, **halusnya**, karena dibulatkan ke anak tangga terdekat. Kedua, **kejadian di antara dua pengukuran**. Roda mobil di film kadang tampak berputar mundur, karena kameranya terlalu jarang memotret. Itu disebut **aliasing**, dan setelah terjadi tidak bisa diperbaiki.
 
-**Multivibrator** menghasilkan detak sendiri: kapasitor diisi sampai penuh, dikosongkan, lalu diisi lagi.`,
+**Multivibrator** membuat detaknya sendiri: kapasitor diisi sampai batasnya, dikosongkan, lalu diisi lagi.`,
     istilah: [
       { awam: 'angka menjadi tegangan', teknis: 'DAC' },
       { awam: 'tegangan menjadi angka', teknis: 'ADC' },

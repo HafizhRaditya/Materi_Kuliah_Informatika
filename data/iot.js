@@ -1810,9 +1810,9 @@ Terpakai di:
 - **Pemantauan aplikasi**: jumlah permintaan dan lama jawabannya`,
 
   feynman: {
-    inti: `Data sensor punya tiga sifat khas. Datangnya **berurutan waktu**. Hampir tidak pernah **diubah**. Dan nilainya biasanya **mirip dengan sebelumnya**.
+    inti: `Tinggi badan anak sering dicatat di kusen pintu. Catatannya **berurutan waktu**, tidak pernah **diubah**, dan angka bulan ini **mirip** dengan bulan lalu. Data sensor punya tiga sifat yang sama, hanya saja datangnya setiap beberapa detik.
 
-Sifat ketiga membuatnya bisa dimampatkan luar biasa. Daripada menulis "28,1. 28,1. 28,2. 28,1", cukup tulis "28,1 lalu +0, +0,1, −0,1".
+Karena mirip, catatannya bisa dibuat sangat pendek. Daripada menulis "28,1. 28,1. 28,2. 28,1", cukup tulis "28,1 lalu +0, +0,1, −0,1".
 
 Setahun kemudian, tidak ada yang bertanya suhu tepat jam 03.17.20. Jadi data lama **diringkas**: simpan terendah, tertinggi, dan rata-rata per jam. Rinciannya boleh dibuang.
 

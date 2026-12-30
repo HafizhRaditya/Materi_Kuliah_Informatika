@@ -500,7 +500,11 @@
       h += seksi('Bahasa Mudah — Teknik Feynman', '<div class="feyn">' + isi + '</div>');
     }
 
-    if (t.konsep) h += seksi('Konsep', '<div class="prose">' + fmt(t.konsep) + '</div>');
+    // Gambar pertama tampil sebelum tulisannya, supaya ada yang dibayangkan saat membaca.
+    const gambar = (GAMBAR[t.id] || []).map(function (g) {
+      return '<figure class="gbr">' + g.svg + '<figcaption><b>' + esc(g.judul) + '</b> ' + fmtSebaris(g.ket) + '</figcaption></figure>';
+    });
+    if (t.konsep) h += seksi('Konsep', (gambar[0] || '') + '<div class="prose">' + fmt(t.konsep) + '</div>' + gambar.slice(1).join(''));
 
     if (t.logicSyntax && t.logicSyntax.length) {
       const kartu = t.logicSyntax.map(function (l) {

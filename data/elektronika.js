@@ -927,13 +927,15 @@ Terpakai di:
 - **LED, panel surya, dan sensor cahaya**: semuanya dioda dalam bentuk lain`,
 
   feynman: {
-    inti: `Silikon murni hampir tidak menghantar listrik. Kalau dicampur sedikit bahan lain, ia mulai menghantar. Ada dua jenis campuran: **N** yang kelebihan elektron, dan **P** yang kekurangan.
+    inti: `Pentil ban sepeda membiarkan udara masuk kalau kamu memompa cukup kuat, tetapi tidak membiarkannya keluar. **Dioda** adalah pentil untuk listrik. Dorong dengan lebih dari 0,7 volt, dan arus mengalir deras. Dorong dari arah sebaliknya, dan tidak ada yang lewat.
 
-Tempelkan P dan N, jadilah **dioda**. Di perbatasannya muncul semacam bukit kecil setinggi 0,7 volt. Dorong dari sisi P dengan lebih dari 0,7 volt, dan arus mengalir deras. Dorong dari arah sebaliknya, dan bukitnya makin tinggi. Tidak ada arus.
+Dari mana katupnya? Silikon murni hampir tidak menghantar listrik. Kalau dicampur sedikit bahan lain, ia mulai menghantar. Campuran **N** kelebihan elektron, campuran **P** kekurangan. Tempelkan keduanya, dan di perbatasannya muncul semacam bukit kecil setinggi 0,7 volt. Bukit itulah katupnya.
 
-Jadi dioda adalah **katup satu arah** yang meminta bayaran 0,7 volt setiap dilewati.
+Gunanya terasa saat membuat catu daya. Listrik dari trafo berayun naik-turun, positif-negatif, sedangkan alatmu ingin arus yang searah:
 
-Listrik dari trafo berayun naik-turun, positif-negatif. Empat dioda disusun menjadi jembatan sehingga ayunan negatifnya dibalik ke atas. Kapasitor besar mengisi lembahnya. Regulator meratakan sisanya.`,
+- Empat dioda membalik ayunan negatif ke atas
+- Kapasitor besar mengisi lembahnya
+- Regulator meratakan sisanya`,
     istilah: [
       { awam: 'silikon yang diberi campuran', teknis: 'doping (tipe P dan tipe N)' },
       { awam: 'perbatasan P dan N', teknis: 'sambungan PN' },
@@ -1768,11 +1770,11 @@ Terpakai di:
 - **EKG dan alat medis**: sinyal 1 mV di tengah gangguan ratusan milivolt`,
 
   feynman: {
-    inti: `Op-amp adalah kotak dengan dua masukan dan satu keluaran. Ia melihat **selisih** kedua masukannya dan memperbesarnya ratusan ribu kali.
+    inti: `Taruh gagang sapu di telapak tangan dan jaga supaya tetap tegak. Kamu tidak menghitung apa pun. Kamu hanya melihat miringnya ke mana, lalu tanganmu bergerak **melawan**. Terus-menerus.
 
-Sebesar itu tidak berguna: beda 0,1 milivolt saja sudah membuatnya mentok. Kuncinya, sebagian keluarannya **dikembalikan** ke masukan minus. Op-amp kini terus menyesuaikan keluarannya sampai kedua masukannya sama.
+**Op-amp** bekerja seperti itu. Ia kotak dengan dua masukan dan satu keluaran. Yang ia lihat hanya **selisih** kedua masukannya, lalu selisih itu diperbesar ratusan ribu kali. Dibiarkan sendiri, ia terlalu galak: beda 0,1 milivolt saja sudah membuatnya mentok.
 
-Bayangkan orang yang menyeimbangkan sapu di telapak tangan. Ia tidak menghitung apa pun. Ia hanya terus bergerak sampai sapunya tegak.
+Kuncinya, sebagian keluarannya **dikembalikan** ke masukan minus. Itulah tangan yang melawan. Op-amp kini terus menyesuaikan keluarannya sampai kedua masukannya sama.
 
 Dari situ lahir dua aturan emas yang cukup untuk hampir semua rangkaian:
 

@@ -322,9 +322,11 @@ Terpakai di:
 - **Mempercepat waktu menyala** pada alat tertanam dan mesin kasir`,
 
   feynman: {
-    inti: `Saat listrik masuk, RAM masih kosong dan prosesor tidak tahu apa itu Windows atau Linux. Ia hanya tahu satu hal: **ambil perintah pertama dari alamat tertentu**. Di alamat itu ada chip kecil berisi program bawaan pabrik, yaitu **firmware** (BIOS atau UEFI).
+    inti: `Kamu terbangun tanpa ingat apa pun. Di tanganmu hanya ada satu catatan: "buka laci nomor satu". Di laci itu ada petunjuk berikutnya.
 
-Setelah itu terjadi estafet. Setiap pelari hanya tahu cara menyalakan pelari berikutnya:
+Komputer bangun seperti itu. Saat listrik masuk, RAM-nya masih kosong, dan prosesor tidak tahu apa itu Windows atau Linux. Ia hanya tahu satu **alamat** yang harus dibaca pertama kali. Di alamat itu ada chip kecil berisi program bawaan pabrik, yaitu **firmware** (BIOS atau UEFI).
+
+Setelah itu terjadi estafet. Setiap pelari hanya tahu cara membangunkan pelari berikutnya:
 
 1. **Firmware** memeriksa RAM, papan ketik, dan layar, lalu mencari penyimpanan.
 2. **Bootloader** tahu letak sistem operasi dan memuatnya ke RAM.
@@ -606,13 +608,15 @@ Terpakai di:
 - **Menghitung biaya listrik** alat yang menyala 24 jam`,
 
   feynman: {
-    inti: `Catu daya mengubah listrik rumah menjadi 12 volt untuk komponen. Dalam prosesnya ada yang hilang menjadi panas. **Efisiensi** 90% berarti dari 100 watt yang ditarik, 90 sampai ke komponen.
+    inti: `Kamu memindahkan air dari sumur ke bak dengan ember yang agak bocor. Dari sepuluh ember, yang sampai hanya sembilan. Sisanya tumpah di jalan.
 
-**UPS** adalah baterai besar di antara colokan dan komputer. Tugasnya bukan membuatmu bekerja berjam-jam, melainkan memberi waktu untuk **menyimpan dan mematikan** dengan benar.
+**Catu daya** adalah ember itu. Ia mengubah listrik rumah menjadi 12 volt untuk komponen, dan sebagian tumpah menjadi panas. **Efisiensi** 90% berarti dari 100 watt yang ditarik, 90 sampai ke komponen.
 
-**Baterai lithium** menua karena dua hal: dipakai, dan **dibiarkan penuh dalam keadaan panas**. Yang kedua sering lebih merusak. Laptop yang selalu dicolok 100% di meja yang panas bisa menua lebih cepat daripada yang dipakai berpindah-pindah.
+**UPS** adalah baterai besar di antara colokan dan komputer. Tugasnya seperti lampu darurat di tangga: bukan untuk bekerja berjam-jam, melainkan memberi waktu untuk **menyimpan dan mematikan** dengan benar.
 
-Angka persen di layar hanyalah **perkiraan**. Pada baterai tua perkiraan itu bisa salah, dan laptop mati saat tertulis masih 20%.`,
+**Baterai lithium** menua karena dua hal: dipakai, dan **dibiarkan penuh dalam keadaan panas**. Yang kedua sering lebih merusak. Laptop yang selalu dicolok 100% di meja yang panas bisa menua lebih cepat daripada yang dibawa ke mana-mana.
+
+Angka persen di layar hanyalah **perkiraan**. Pada baterai tua perkiraan itu bisa meleset, dan laptop mati saat tertulis masih 20%.`,
     istilah: [
       { awam: 'bagian listrik yang sampai ke komponen', teknis: 'efisiensi' },
       { awam: 'isi baterai saat ini', teknis: 'SoC (state of charge)' },
@@ -872,15 +876,13 @@ Terpakai di:
 - **Menghapus data dengan aman** sebelum menjual laptop`,
 
   feynman: {
-    inti: `**HDD** adalah piringan berputar dengan jarum pembaca. Membaca berurutan cepat. Membaca berserakan lambat, karena jarumnya harus pindah dan menunggu piringannya berputar.
+    inti: `Mencari lagu di kaset harus diputar maju-mundur. Di ponsel, kamu tinggal mengetuk judulnya. Kira-kira begitulah beda HDD dan SSD.
 
-**SSD** menyimpan data sebagai muatan listrik yang terjebak di sel kecil. Tidak ada yang bergerak, jadi membaca berserakan pun cepat.
+**HDD** punya piringan yang berputar dan jarum pembaca. Membaca berurutan cepat. Membaca berserakan lambat, karena jarumnya harus pindah dan menunggu piringannya berputar. **SSD** menyimpan data sebagai muatan listrik di sel kecil. Tidak ada yang bergerak, jadi melompat ke mana pun tetap cepat.
 
-Tetapi SSD punya kebiasaan aneh. Ia menulis per **halaman** kecil, sedangkan menghapus harus per **blok** besar berisi ratusan halaman. Ia tidak bisa menimpa satu halaman.
+Tetapi SSD punya kebiasaan aneh. Ia menulis sedikit-sedikit, per **halaman**, sedangkan menghapus harus sekaligus banyak, per **blok**. Mirip buku yang ditulis dengan pulpen: kalau ada yang berubah, kamu menulis versi barunya **di tempat lain** dan mencoret yang lama. Nanti, saat senggang, coretannya dikumpulkan dan dibuang sekaligus.
 
-Jadi kalau kamu mengubah berkas, SSD menulis versi barunya **di tempat lain** dan menandai yang lama sebagai sampah. Nanti, saat senggang, sampahnya dikumpulkan dan bloknya dihapus.
-
-Setiap sel hanya tahan dihapus beberapa ratus sampai beberapa ribu kali. Karena itu SSD membagi rata penulisannya ke semua sel.`,
+Setiap sel hanya tahan dihapus beberapa ratus sampai beberapa ribu kali. Karena itu SSD membagi rata penulisannya, supaya tidak ada sel yang aus lebih dulu.`,
     istilah: [
       { awam: 'meratakan penulisan ke semua sel', teknis: 'wear leveling' },
       { awam: 'mengumpulkan sampah', teknis: 'garbage collection' },
@@ -1187,11 +1189,11 @@ Terpakai di:
 - **Papan informasi digital**: banyak layar dari satu komputer`,
 
   feynman: {
-    inti: `Layar 1920 × 1080 punya sekitar dua juta titik. Setiap titik butuh tiga angka: merah, hijau, dan biru. Semuanya dikirim ulang **60 kali per detik**. Itu sekitar 3 miliar bit per detik, hanya untuk satu layar biasa.
+    inti: `Bayangkan mewarnai mosaik berisi dua juta kotak kecil, lalu mengulanginya dari awal **60 kali setiap detik**. Itulah pekerjaan layar 1920 × 1080.
 
-Naik ke 4K, jumlah titiknya empat kali lipat. Naik ke 144 Hz, dikirim lebih dari dua kali lebih sering. Kabel lama tidak sanggup, dan layarnya diam-diam turun ke pengaturan yang lebih rendah.
+Satu pelukis hebat tidak akan sanggup. Ribuan anak yang masing-masing mewarnai beberapa kotak bisa. **Prosesor** adalah pelukis hebatnya: sedikit, tetapi pintar. **Kartu grafis** adalah anak-anaknya: ribuan, dan semuanya mengerjakan hal sederhana yang sama.
 
-**Kartu grafis** punya ribuan pekerja kecil yang mengerjakan hal yang sama untuk titik yang berbeda. Prosesor punya sedikit pekerja yang pintar. Menghitung warna dua juta titik cocok untuk yang pertama.
+Hasilnya masih harus lewat **kabel**. Setiap kotak butuh tiga angka (merah, hijau, biru), jadi sekitar 3 miliar bit per detik. Naik ke 4K, kotaknya empat kali lipat. Naik ke 144 Hz, dikirim lebih dari dua kali lebih sering. Kabel lama tidak sanggup, dan layarnya diam-diam turun ke pengaturan yang lebih rendah.
 
 Yang kamu rasakan sebagai "lancar" bukan rata-rata gambar per detik, melainkan **jarak antar-gambar** yang sama. Satu gambar yang terlambat terasa sebagai sentakan.`,
     istilah: [

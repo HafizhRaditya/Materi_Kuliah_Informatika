@@ -21,6 +21,12 @@ function materi() {
     .map(function (f) { return 'data/' + f; });
 }
 
+/** Berkas gambar untuk satu berkas materi, kalau ada. */
+function gambar(f) {
+  const g = f.replace('data/', 'data/gambar/');
+  return fs.existsSync(path.join(AKAR, g)) ? g : undefined;
+}
+
 /** Jalankan berkas data lalu kembalikan isinya. */
 function jalankan(daftar) {
   const h = { KATEGORI: [], JURUSAN: [], TOPICS: [], GLOSARIUM: [] };
@@ -70,9 +76,10 @@ function susunDaftar(d) {
     glosarium: 'data/glosarium.js?v=' + sidik(baca('data/glosarium.js')),
     indeks: 'data/indeks.js?v=' + sidik(indeks),
     // Perkiraan unduhan semua materi dalam MB; teksnya menyusut kira-kira sepertiga saat dikirim.
-    ukuran: Math.round(d.berkas.reduce(function (n, b) { return n + Buffer.byteLength(baca(b.berkas).replace(/\r\n/g, '\n')); }, 0) / 3 / 1048576),
+    ukuran: Math.round(d.berkas.reduce(function (n, b) { return n + [b.berkas, gambar(b.berkas)].reduce(function (m, f) { return m + (f ? Buffer.byteLength(baca(f).replace(/\r\n/g, '\n')) : 0); }, 0); }, 0) / 3 / 1048576),
     berkas: d.berkas.map(function (b) {
-      return { url: b.berkas + '?v=' + sidik(baca(b.berkas)), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul, Object.keys(t.kode).join(' ')]; }) };
+      const g = gambar(b.berkas);
+      return { url: b.berkas + '?v=' + sidik(baca(b.berkas)), gambar: g && g + '?v=' + sidik(baca(g)), topik: b.topik.map(function (t) { return [t.id, t.kategori, t.judul, Object.keys(t.kode).join(' ')]; }) };
     }),
     // Topik yang punya pelajaran terminal: { idTopik: [[idPelajaran, judul, contoh perintah], ...] }
     terminal: require('../js/pelajaran.js').reduce(function (o, p) {

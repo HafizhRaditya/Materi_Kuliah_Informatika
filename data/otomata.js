@@ -2877,13 +2877,16 @@ Terpakai di:
 - **Membaca pesan galat** — "shift/reduce conflict" jadi masuk akal
 - **Optimasi** — kenapa kode tiga alamat memudahkan perbaikan`,
   feynman: {
-    inti: `**LL(1)**: membaca kalimat sambil **menebak jenisnya dari kata pertama**. "Apakah..." pasti pertanyaan. **FIRST** adalah daftar kata yang bisa membuka sebuah bagian. **FOLLOW** adalah daftar kata yang bisa datang **setelah** bagian itu selesai, berguna saat bagiannya kosong.
+    inti: `Temanmu baru mengucapkan satu kata: "Apakah…" Kamu sudah tahu kalimatnya pasti pertanyaan. Itulah **LL(1)**: menebak susunannya hanya dari **satu kata berikutnya**.
 
-**LR**: tidak menebak. Kumpulkan dulu kata-katanya di atas meja (*shift*). Begitu tumpukannya membentuk sesuatu yang utuh, satukan (*reduce*).
+- **FIRST** adalah daftar kata yang bisa membuka sebuah bagian
+- **FOLLOW** adalah daftar kata yang bisa datang **setelah** bagian itu, berguna saat bagiannya ternyata kosong
 
-**Analisis semantik**: "Meja itu memakan kuda" benar tata bahasanya, tetapi ngawur maknanya.
+**LR** lebih sabar dan tidak menebak. Kata-katanya ditumpuk dulu di atas meja. Begitu beberapa di antaranya membentuk sesuatu yang utuh, disatukan. Menumpuk disebut **shift**, menyatukan disebut **reduce**.
 
-**Kode antara**: hitungan panjang dipecah menjadi langkah-langkah kecil, satu operasi setiap baris.`,
+Setelah susunannya benar, barulah maknanya diperiksa. "Meja itu memakan kuda" benar tata bahasanya, tetapi ngawur. Itu tugas **analisis semantik**.
+
+Terakhir ada **kode antara**: hitungan panjang dipecah menjadi langkah-langkah kecil, satu operasi setiap baris, seperti menulis cara pengerjaan di buku matematika.`,
     istilah: [
       {
         awam: 'kata pembuka yang mungkin',

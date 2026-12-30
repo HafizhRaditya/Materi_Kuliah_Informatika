@@ -395,6 +395,53 @@ td .big-o { font-family: var(--mono); font-size: 14px; color: var(--accent); }
 .note { padding: 14px 18px; background: var(--surface-2); border-radius: var(--radius); }
 
 /* Hanya dua kotak yang berwarna: bahasa mudah dan analogi. Sisanya dibiarkan polos supaya mata bisa istirahat. */
+/* Gambar di halaman topik. Bentuknya dari tools/gambar/, warnanya dari sini supaya ikut mode gelap. */
+.gbr { margin: 0 0 24px; padding: 18px 16px 14px; border: 1px solid var(--border); border-radius: var(--radius-b); background: var(--surface); }
+.prose + .gbr { margin-top: 24px; margin-bottom: 0; }
+.gbr + .gbr { margin-top: 20px; margin-bottom: 0; }
+.gbr svg { display: block; width: 100%; max-width: 520px; height: auto; margin: 0 auto; overflow: visible; }
+.gbr figcaption { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 15px; line-height: 1.6; color: var(--muted); }
+.gbr figcaption b { color: var(--text); }
+.gbr text { font-family: var(--sans); font-size: 14px; word-spacing: 0; fill: var(--text); text-anchor: middle; }
+.gbr text[text-anchor="start"] { text-anchor: start; }
+.gbr text[text-anchor="end"] { text-anchor: end; }
+.gbr text.k { font-size: 13px; fill: var(--muted); }
+.gbr text.b { font-weight: 700; }
+.gbr text.a, .gbr text.v, .gbr text.w, .gbr text.r { font-weight: 600; font-size: 13px; }
+.gbr text.a { fill: var(--accent); }
+.gbr text.v { fill: var(--violet); }
+.gbr text.w { fill: var(--warn); }
+.gbr text.r { fill: var(--bad); }
+.gbr text.putih { font-size: 11px; font-weight: 700; fill: var(--surface); }
+.gbr text.mono { font-family: var(--mono); font-size: 12.5px; }
+.gbr text.h { paint-order: stroke; stroke: var(--surface); stroke-width: 5px; stroke-linejoin: round; }
+.gbr path { fill: none; stroke: var(--text); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.gbr rect, .gbr circle, .gbr polygon, .gbr path.isi { fill: var(--surface-2); stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.gbr path.a, .gbr rect.a, .gbr circle.a, .gbr polygon.a { stroke: var(--accent); }
+.gbr path.v, .gbr rect.v, .gbr circle.v, .gbr polygon.v { stroke: var(--violet); }
+.gbr path.w, .gbr rect.w, .gbr circle.w, .gbr polygon.w { stroke: var(--warn); }
+.gbr path.r, .gbr rect.r, .gbr circle.r, .gbr polygon.r { stroke: var(--bad); }
+.gbr path.m, .gbr rect.m, .gbr circle.m, .gbr polygon.m { stroke: var(--muted); }
+.gbr rect.a, .gbr circle.a, .gbr polygon.a, .gbr path.isi.a { fill: var(--accent-sf); }
+.gbr rect.v, .gbr circle.v, .gbr polygon.v, .gbr path.isi.v { fill: var(--violet-sf); }
+.gbr rect.w, .gbr circle.w, .gbr polygon.w, .gbr path.isi.w { fill: var(--warn-sf); }
+.gbr rect.r, .gbr circle.r, .gbr polygon.r, .gbr path.isi.r { fill: var(--bad-sf); }
+.gbr rect.n, .gbr circle.n, .gbr polygon.n { fill: none; }
+.gbr .kep { fill: var(--surface-2); }
+.gbr rect.latar { fill: var(--surface); stroke: var(--border); stroke-width: 1.3; }
+.gbr rect.kosong { stroke: none; }
+.gbr .u { fill: var(--text); stroke: none; }
+.gbr .u.a { fill: var(--accent); }
+.gbr .u.v { fill: var(--violet); }
+.gbr .u.w { fill: var(--warn); }
+.gbr .u.r { fill: var(--bad); }
+.gbr .u.m { fill: var(--muted); }
+.gbr path.kv { stroke-width: 2.6; }
+.gbr path.kisi { stroke: var(--border); stroke-width: 1; }
+.gbr .tb { stroke-width: 4; }
+.gbr .tp { stroke-width: 1.3; }
+.gbr path.pp, .gbr rect.pp, .gbr circle.pp, .gbr polygon.pp { stroke-dasharray: 5 5; }
+
 .feyn-inti { padding: 20px 24px; background: var(--accent-sf); border-radius: var(--radius-b); }
 .prak-tujuan { padding: 14px 18px; background: var(--surface-2); border-radius: var(--radius); }
 .analogy { padding: 20px 24px; background: var(--warn-sf); border-radius: var(--radius-b); }
@@ -946,6 +993,9 @@ pre.out { background: var(--surface-2); border-radius: var(--radius); white-spac
   .search-wrap { max-width: none; }
   .hasil { position: fixed; top: var(--atas-h); left: 0; right: 0; max-height: 70vh; border-radius: 0 0 var(--radius) var(--radius); }
   main { padding: 22px 16px 48px; }
+  /* Gambar selebar layar, supaya hurufnya tetap terbaca di HP. */
+  .gbr { margin-inline: -16px; padding: 16px 4px 14px; border-inline: 0; border-radius: 0; }
+  .gbr figcaption { margin-inline: 12px; }
   .ringkas { font-size: 17px; }
   .hero { margin: -22px -16px 0; padding: 32px 16px 36px; }
   .hero h1 { font-size: 32px; }
@@ -1137,4 +1187,5 @@ pre.out { background: var(--surface-2); border-radius: var(--radius); white-spac
   .layout, main { margin: 0 !important; padding: 0; }
   .artikel { display: block; }
   body { background: #fff; color: #000; }
+  .gbr { break-inside: avoid; }
 }

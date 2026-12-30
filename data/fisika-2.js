@@ -1363,11 +1363,13 @@ Terpakai di:
 - **Kamera dan kacamata hitam**`,
 
   feynman: {
-    inti: `Maxwell mengumpulkan semua hukum listrik dan magnet yang diketahui pada tahun 1860-an. Ia menemukan satu lubang: medan magnet yang berubah membuat medan listrik (Faraday), tetapi tidak ada kebalikannya. Ia menambahkan kebalikannya.
+    inti: `Suara butuh udara, dan ombak butuh air. Tetapi cahaya matahari menyeberangi 150 juta kilometer ruang kosong sebelum sampai ke jendelamu. Lewat apa?
 
-Lalu sesuatu yang luar biasa terjadi. Kalau yang satu membuat yang lain, dan yang lain membuat yang satu, keduanya bisa saling menghidupi dan **bergerak sendiri** di ruang kosong, tanpa kabel, tanpa muatan.
+Jawabannya ditemukan Maxwell di atas kertas, pada tahun 1860-an. Waktu itu orang sudah tahu bahwa medan magnet yang berubah membuat medan listrik. Maxwell menambahkan **kebalikannya**: medan listrik yang berubah juga membuat medan magnet.
 
-Ia menghitung lajunya hanya dari dua angka yang diukur di meja laboratorium: 1/√(μ₀ε₀). Hasilnya **300.000 km/detik**. Itu laju cahaya. Dari situ ia tahu: cahaya adalah listrik dan magnet yang saling mengejar.
+Lalu sesuatu yang luar biasa terjadi. Kalau yang satu membuat yang lain, dan yang lain membuat yang satu, keduanya saling menghidupi dan **berjalan sendiri**, tanpa udara, tanpa kabel, tanpa muatan.
+
+Ia menghitung lajunya hanya dari dua angka yang diukur di meja laboratorium. Hasilnya **300.000 km/detik**. Itu laju cahaya. Dari situ ia tahu: cahaya adalah listrik dan magnet yang saling mengejar.
 
 Wi-Fi, sinar X, panas dari setrika, dan warna merah adalah hal yang sama. Bedanya hanya seberapa cepat bergetarnya.`,
     istilah: [

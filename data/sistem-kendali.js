@@ -330,13 +330,13 @@ Terpakai di:
 - **Mengenali** sistem berbeda yang ternyata sama`,
 
   feynman: {
-    inti: `Ada pertanyaan yang sulit: "Kalau pemanasnya kuubah begini, suhunya nanti bagaimana?" Jawabannya biasanya **persamaan diferensial**, dan menggabungkan lima di antaranya membuat kepala pusing.
+    inti: `Kamu menyalakan pemanas air. Suhunya tidak langsung naik, tetapi menyusul pelan-pelan. "Kalau pemanasnya kuubah begini, suhunya nanti bagaimana?" Menjawabnya butuh persamaan tentang perubahan, yaitu **persamaan diferensial**, dan menggabungkan lima di antaranya membuat kepala pusing.
 
-**Laplace** adalah semacam **kamus penerjemah**. Di sisi sana, "laju perubahan" menjadi "dikali s", dan "menumpuk" menjadi "dibagi s". Persamaan diferensial berubah menjadi pecahan biasa.
+**Laplace** adalah semacam **kamus penerjemah**. Di bahasa sana, "laju perubahan" menjadi "dikali s", dan "menumpuk" menjadi "dibagi s". Soal yang rumit berubah menjadi pecahan biasa.
 
 Pecahan itu disebut **fungsi alih**: keluaran dibagi masukan. Menyambung dua alat berurutan sama dengan **mengalikan** dua pecahan.
 
-Yang paling berharga adalah **penyebutnya**. Angka s yang membuat penyebutnya nol disebut **kutub**. Kutub adalah sifat asli benda itu: seberapa cepat ia mereda, dan apakah ia bergoyang. Masukannya boleh apa saja, sifat aslinya tetap.`,
+Yang paling berharga adalah **penyebutnya**. Angka s yang membuat penyebutnya nol disebut **kutub**. Kutub adalah watak asli benda itu: seberapa cepat ia mereda, dan apakah ia bergoyang dulu. Masukannya boleh apa saja, wataknya tetap.`,
     istilah: [
       { awam: 'keluaran dibagi masukan, dalam bahasa s', teknis: 'fungsi alih G(s)' },
       { awam: 'nilai s yang membuat penyebut nol', teknis: 'kutub (pole)' },

@@ -12,8 +12,10 @@ const Muat = (function () {
   'use strict';
   const janji = {};                 // url -> Promise, supaya tidak diunduh dua kali
   const asal = {};                  // id topik -> url berkasnya
+  const gambar = {};                // url berkas -> url gambarnya
 
   DAFTAR.berkas.forEach(function (b) {
+    gambar[b.url] = b.gambar;
     b.topik.forEach(function (t) {
       asal[t[0]] = b.url;
       TOPICS.push({ id: t[0], kategori: t[1], judul: t[2], bahasaKode: t[3], belum: true });
@@ -43,7 +45,9 @@ const Muat = (function () {
 
   function berkas(url) {
     if (!janji[url]) {
-      janji[url] = skrip(url).then(rapikan);
+      // Gambar yang gagal diunduh tidak boleh menghalangi tulisannya.
+      const g = gambar[url] && skrip(gambar[url]).catch(function () {});
+      janji[url] = Promise.all([skrip(url), g]).then(rapikan);
       janji[url].catch(function () { delete janji[url]; });   // boleh dicoba lagi
     }
     return janji[url];
