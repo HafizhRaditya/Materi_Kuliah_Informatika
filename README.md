@@ -1,4 +1,4 @@
-# Catatan Kuliah Informatika
+# Akar Komputer
 
 Situs belajar **lokal dan luring** berisi catatan seluruh mata kuliah
 Informatika — dari semester 1 sampai 6, ditambah mata kuliah pilihan.
@@ -11,7 +11,7 @@ untuk apa**, **kenapa begitu**, dan **langkah praktiknya bagaimana**.
 
 ## Cara membuka
 
-**Versi daring:** https://hafizhraditya.github.io/Materi_Kuliah_Informatika/
+**Versi daring:** https://akarkomputer.pages.dev/
 
 **Versi luring:** klik dua kali `index.html`. Selesai — tidak perlu server,
 tidak perlu internet, tidak perlu memasang apa pun.

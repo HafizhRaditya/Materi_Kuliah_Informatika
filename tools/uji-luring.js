@@ -69,7 +69,7 @@ function dunia() {
 
   /* 1b. Semua yang dipakai situs ikut disalin ke folder tayang/ */
   const tayang = new Set(TAYANG.daftar());
-  INTI.concat(materi, '404.html', 'sw.js').forEach(u => assert(tayang.has(u.split('?')[0]), 'tidak ikut tayang: ' + u));
+  INTI.concat(materi, '404.html', 'sw.js', '_headers').forEach(u => assert(tayang.has(u.split('?')[0]), 'tidak ikut tayang: ' + u));
 
   /* 2. Setelah satu kunjungan, halaman dan semua kerangkanya terbuka tanpa internet */
   const d = dunia();
@@ -77,7 +77,7 @@ function dunia() {
   await d.minta(materi[3]);
   d.hidup = false;
   const beranda = await d.minta('./#/kuis', 'navigate');
-  assert(/<title>Catatan Kuliah/.test(await beranda.text()));
+  assert(/<title>Akar Komputer/.test(await beranda.text()));
   assert(!beranda.redirected, 'peramban menolak halaman simpanan yang berasal dari pengalihan');
   for (const u of INTI.concat(materi[3])) assert.strictEqual((await d.minta(u)).status, 200, u);
   await assert.rejects(d.minta(materi[4]), 'materi yang belum disimpan tidak boleh pura-pura ada');

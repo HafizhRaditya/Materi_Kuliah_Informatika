@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const AKAR = path.join(__dirname, '..');
 const TUJUAN = path.join(AKAR, 'tayang');
-const ISI = ['index.html', '404.html', 'sw.js', 'manifest.webmanifest', 'css', 'js', 'data', 'font', 'ikon'];
+const ISI = ['index.html', '404.html', '_headers', 'sw.js', 'manifest.webmanifest', 'css', 'js', 'data', 'font', 'ikon'];
 const BATAS = 25 * 1024 * 1024;                       // batas satu berkas di Cloudflare Pages
 
 /** Semua berkas yang akan tayang, relatif terhadap akar situs. */

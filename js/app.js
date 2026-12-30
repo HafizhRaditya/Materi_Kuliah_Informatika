@@ -238,7 +238,7 @@
   }
 
   function renderKaki() {
-    $('#kaki').innerHTML = '<div class="kaki-isi"><p><strong>Catatan Kuliah</strong> Catatan belajar Informatika yang bisa dibuka tanpa internet.</p>' +
+    $('#kaki').innerHTML = '<div class="kaki-isi"><p><strong>Akar Komputer</strong> Catatan belajar Informatika yang bisa dibuka tanpa internet.</p>' +
       '<nav aria-label="Tautan kaki halaman"><a href="#/kemajuan">Simpan kemajuan</a><a href="#/luring">Buka tanpa internet</a><a href="#/glosarium">Glosarium</a></nav></div>';
   }
 
@@ -909,7 +909,7 @@
     } else {
       elMain.innerHTML = halamanBeranda();
     }
-    document.title = (judulTab ? judulTab + ' · ' : '') + 'Catatan Kuliah Informatika';
+    document.title = (judulTab ? judulTab + ' · ' : '') + 'Akar Komputer';
     // Halaman mata kuliah sudah berisi daftar topiknya sendiri, jadi sidebar cukup di halaman topik.
     document.body.classList.toggle('ada-samping', !!topikAktif());
     renderMenu();

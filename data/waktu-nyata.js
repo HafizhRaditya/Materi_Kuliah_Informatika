@@ -318,11 +318,12 @@ a, b = putar("tidur"), putar("jadwal"); print("cara 'tidur' meleset lebih jauh :
       keluaran: `cara 'tidur' meleset lebih jauh : True
 melesetnya di atas satu putaran : True
 cara 'jadwal' meleset di bawah satu putaran: True`,
+      berubah: 'satu putaran: (True|False)',
       catatan: `**Supaya tidak menunggu satu menit,** program ini memakai 50 putaran 20 ms. Ganti menjadi \`n=600, T=.1\` untuk satu menit penuh seperti di soal.
 
 **Angkanya sengaja tidak ditulis di sini,** karena berbeda di setiap komputer. Cetak \`a\` dan \`b\` di komputermu. Yang tidak berubah adalah urutannya: cara pertama menumpuk kesalahan, cara kedua tidak.
 
-**Kalau hasil cara kedua pun meleset beberapa milidetik,** itu wajar. Sistem operasi biasa tidak berjanji membangunkanmu tepat waktu.`
+**Kalau hasil cara kedua pun meleset beberapa milidetik,** itu wajar. Sistem operasi biasa tidak berjanji membangunkanmu tepat waktu. Saat laptopmu sangat sibuk, baris ketiga bahkan bisa menjadi \`False\`.`
     },
     {
       petunjuk: 'Program di halaman ini memakai langkah 10 ms, jadi 150 ms berarti telat = 15.',

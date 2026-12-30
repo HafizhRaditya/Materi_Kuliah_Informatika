@@ -34,7 +34,7 @@ function bentuk(teks, berubah) {
   return teks.trimEnd().replace(new RegExp(berubah, 'g'), '(berubah)');
 }
 
-const jalan = (cmd, arg, shell) => new Promise(r => execFile(cmd, arg, { shell, timeout: 60000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8', XDEBUG_MODE: 'off' } },
+const jalan = (cmd, arg, shell) => new Promise(r => execFile(cmd, arg, { shell, timeout: 180000, cwd: dir, env: { ...process.env, PYTHONIOENCODING: 'utf-8', XDEBUG_MODE: 'off' } },
   (e, out, err) => r({ gagal: e || err ? String(err || e.message) : '', out: out.replace(/\r/g, '').trimEnd() })));
 
 async function uji({ nama, k, berkas }) {

@@ -2246,9 +2246,12 @@ Thread 1 dapat B
 Thread 2 dapat A
 Thread 2 dapat B
 keduanya selesai`,
+      berubah: 'Thread [12]',
       catatan: `Yang dipatahkan adalah **circular wait**. Thread yang memegang B pasti sudah memegang A, jadi tidak mungkin ada yang memegang B sambil menunggu A.
 
-\`sleep(1)\` sengaja dibiarkan. Programnya tetap selesai, dan itu membuktikan bahwa perbaikannya bukan soal keberuntungan waktu.`
+\`sleep(1)\` sengaja dibiarkan. Programnya tetap selesai, dan itu membuktikan bahwa perbaikannya bukan soal keberuntungan waktu.
+
+Di komputermu Thread 2 bisa saja jalan lebih dulu, karena gilirannya ditentukan sistem operasi. Yang selalu sama: satu thread menyelesaikan A dan B dulu, baru thread lainnya mulai.`
     },
     {
       petunjuk: 'Tanyakan: apakah ada yang masih maju?',
