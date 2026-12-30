@@ -52,6 +52,13 @@ const KW_JS = [
   'NaN','console','Math','JSON','Object','Array','Promise'
 ];
 
+const KW_VERILOG = [
+  'module','endmodule','input','output','inout','wire','reg','logic','assign','always','always_ff',
+  'always_comb','initial','begin','end','if','else','case','casez','endcase','default','for',
+  'posedge','negedge','parameter','localparam','integer','genvar','generate','endgenerate',
+  'function','endfunction','task','endtask','signed'
+];
+
 const KW_CS = [
   'abstract','as','base','bool','break','byte','case','catch','char','checked','class',
   'const','continue','decimal','default','delegate','do','double','else','enum','event',
@@ -281,16 +288,24 @@ const LANGS = {
     // Kutip tunggal untuk nilai; kutip ganda dipakai sebagian dialek untuk nama kolom
     str: '\'(?:\'\'|[^\'\\n])*\'|"(?:""|[^"\\n])*"',
     prep: null
+  },
+  verilog: {
+    nama: 'Verilog', file: 'contoh.v',
+    kw: KW_VERILOG,
+    com: '\\/\\/[^\\n]*|\\/\\*[\\s\\S]*?\\*\\/',
+    str: '"(?:\\\\[\\s\\S]|[^"\\\\\\n])*"',
+    // Bilangan berukuran seperti 4'd9, tugas sistem $display, dan pengarah `timescale
+    prep: '\\d+\'s?[bodhBODH][0-9a-fA-FxXzZ_?]+|\\$[a-z]\\w*|`[a-z]\\w*'
   }
 };
 
 /* Urutan baku tab bahasa — dikelompokkan per rumpun, bukan abjad.
    Dipakai app.js supaya urutannya seragam di semua topik.
 
-   Enam yang pertama bahasa prosedural. HTML dan SQL ditaruh paling
-   akhir karena beda rumpun: HTML bahasa penanda, SQL bahasa kueri,
-   dan keduanya cuma dipakai topik tertentu. */
-const URUTAN_BAHASA = ['c', 'cpp', 'rust', 'csharp', 'java', 'kotlin', 'dart', 'python', 'js', 'ts', 'go', 'php', 'bash', 'html', 'css', 'sql'];
+   Enam yang pertama bahasa prosedural. HTML, SQL, dan Verilog ditaruh
+   paling akhir karena beda rumpun: HTML bahasa penanda, SQL bahasa
+   kueri, dan Verilog menggambarkan rangkaian, bukan urutan perintah. */
+const URUTAN_BAHASA = ['c', 'cpp', 'rust', 'csharp', 'java', 'kotlin', 'dart', 'python', 'js', 'ts', 'go', 'php', 'bash', 'html', 'css', 'sql', 'verilog'];
 
 /* regex master dibangun sekali per bahasa lalu disimpan */
 const _cache = {};
