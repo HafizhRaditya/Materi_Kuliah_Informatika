@@ -143,7 +143,7 @@ const Coba = (function () {
     const cari = b === 'html' ? 'html' : b;
     const grup = KATEGORI.map(function (k) {
       const isi = A.topikKategori(k.id).filter(function (t) { return A.bahasaTopik(t).indexOf(cari) !== -1; });
-      return isi.length ? '<optgroup label="' + esc(k.nama) + '">' + isi.map(function (t) { return '<option value="' + t.id + '">' + esc(t.judul) + '</option>'; }).join('') + '</optgroup>' : '';
+      return isi.length ? '<optgroup label="' + esc(Jurusan.kat(k.id).nama) + '">' + isi.map(function (t) { return '<option value="' + t.id + '">' + esc(t.judul) + '</option>'; }).join('') + '</optgroup>' : '';
     }).join('');
     return grup ? '<div class="coba-contoh"><label for="contohKode">Buka contoh ' + esc(LANGS[cari].nama) + ' dari materi</label>' +
       '<select id="contohKode" data-bahasa="' + cari + '"><option value="">Pilih topik…</option>' + grup + '</select></div>' : '';

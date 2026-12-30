@@ -7,6 +7,9 @@
 /** Daftar kategori (diisi oleh data/kategori.js) */
 const KATEGORI = [];
 
+/** Jurusan dan susunan semesternya (diisi oleh data/kategori.js, dibaca js/jurusan.js) */
+const JURUSAN = [];
+
 /** Daftar semua topik (diisi oleh tiap file di /data) */
 const TOPICS = [];
 

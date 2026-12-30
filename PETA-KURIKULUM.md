@@ -131,3 +131,62 @@ Mata kuliah umum dan tahap akhir (KP, KKN, pendadaran, tugas akhir) sengaja tida
 | IF21B07 | Sistem Tersebar | 3 | 10 topik |
 | IF21B01 | Teori Bahasa dan Otomata | 3 | 8 topik |
 | IF21A11 | Text Mining | 3 | 7 topik |
+
+---
+
+# Teknik Komputer
+
+Disusun dari daftar mata kuliah resmi satu program studi Teknik Komputer yang tersedia untuk umum, diperiksa 30 Desember 2026.
+Daftar itu tidak memuat silabus rinci. Karena itu, isi mata kuliah yang khusus Teknik Komputer mengikuti dokumen kurikulum
+Teknik Komputer [Undip](https://tekkom.undip.ac.id/wp-content/uploads/2024/11/SILABI-MATA-KULIAH-KUR-2020.pdf),
+[ITS](https://www.its.ac.id/komputer/wp-content/uploads/sites/28/2025/08/dokkurS1_TeknikKomputer2023.pdf), dan
+[Universitas Brawijaya](https://filkom.ub.ac.id/wp-content/uploads/2025/01/PEDOMAN-PELAKSANAAN-KURIKULUM-TEKNIK-KOMPUTER-2024-rev1.pdf).
+
+Praktikum digabung dengan teorinya. Mata kuliah umum, Kerja Praktik, KKN, dan tugas akhir tidak dibuatkan halaman.
+Kolom terakhir berisi nama berkas mata kuliahnya di `data/kategori.js`.
+
+| Semester | Mata kuliah | Di situs ini |
+|---|---|---|
+| 1 | Pemrograman Dasar | `algoritma` |
+| 1 | Sistem Digital | `sisdig` |
+| 1 | Matematika Dasar | `matematika-dasar` |
+| 1 | Teknologi Komputer | `pti` |
+| 2 | Algoritma dan Struktur Data | `struktur-data` |
+| 2 | Dasar Sistem Komputer | `dasar-siskom` |
+| 2 | Elektronika Dasar | `elektronika` |
+| 2 | Fisika 1 | `fisika-1` |
+| 2 | Jaringan Komputer | `jaringan-komputer` |
+| 2 | Aljabar Linier dan Matriks | `aljabar-linear` |
+| 3 | Organisasi dan Arsitektur Komputer | `orkom` |
+| 3 | Pemrograman Berorientasi Objek | `oop` |
+| 3 | Sistem Basis Data | `basis-data` |
+| 3 | Komunikasi Data | `komdat` |
+| 3 | Sistem Cerdas | `kecerdasan-buatan` |
+| 3 | Kalkulus | `kalkulus` |
+| 3 | Matematika Diskret | `matematika-diskrit` |
+| 4 | Sistem Mikrokontroler | `tertanam` |
+| 4 | Fisika 2 | `fisika-2` |
+| 4 | Probabilitas dan Statistika | `probstat` |
+| 4 | Pemrograman Web I | `web-desain, pemrograman-web` |
+| 4 | Infrastruktur Teknologi Informasi | `infra-ti` |
+| 4 | Sistem Informasi Manajemen | `sisfo` |
+| 4 | Uji Kualitas Sistem Komputer | `uji-siskom, ukpl` |
+| 5 | Sistem Kendali | `kendali` |
+| 5 | Internet of Things | `iot` |
+| 5 | Metode Numerik | `numerik` |
+| 5 | Keamanan Jaringan Komputer | `kaminfo` |
+| 5 | Pemrograman Web II | `pemweb2` |
+| 5 | Manajemen Proyek | `mpi` |
+| 5 | Etika Profesi | `hukum-etika` |
+| 6 | Rekayasa Sistem Berbasis Komputer | `rsbk` |
+| 6 | Sistem Operasi | `sistem-operasi` |
+| 6 | Pemrograman Mobile | `mobile` |
+| 6 | Metode Penelitian | `metpen` |
+| 7 | Kontrol dan Robotika | `robotika` |
+| 7 | Kewirausahaan | `kwu` |
+| Pilihan | Komputer Medis | `med` |
+| Pilihan | Smart Farming dan Aquakultur | `smart-farming` |
+| Pilihan | Supply Chain Management | `scm` |
+| Pilihan | Perancangan, Implementasi, dan Pengujian Sistem Kesehatan | `sis-kesehatan` |
+| Pilihan | Perancangan, Implementasi, dan Pengujian Sistem Pertanian dan Perikanan | `sis-tani` |
+| Pilihan | Perancangan, Implementasi, dan Pengujian Sistem Manufaktur Industri | `sis-pabrik` |

@@ -167,20 +167,20 @@ const Kuis = (function () {
   /** '#/kuis/m/aa' -> { judul, topik, asal: [nama, alamat], hanyaUlang } */
   function cakupan(h) {
     const b = h.split('/');                        // ['#', 'kuis', jenis, id]
-    if (b[2] === 'semua') return { judul: 'Kuis campuran', topik: TOPICS };
+    if (b[2] === 'semua') return { judul: 'Kuis campuran', topik: A.urutanTopik() };
     if (b[2] === 'ulang') return { judul: 'Ulangan hari ini', topik: TOPICS, hanyaUlang: true };
     if (b[2] === 't') {
       const t = TOPICS.find(function (x) { return x.id === b[3]; });
       return t && { judul: 'Kuis: ' + t.judul, topik: [t], asal: [t.judul, '#/t/' + t.id] };
     }
     if (b[2] === 'm') {
-      const k = KATEGORI.find(function (x) { return x.id === b[3]; });
+      const k = Jurusan.kat(b[3]);
       return k && { judul: 'Kuis: ' + k.nama, topik: A.topikKategori(k.id), asal: [k.nama, '#/m/' + k.id] };
     }
     if (b[2] === 's') {
-      const g = A.kelompok().find(function (x) { return x.slug === b[3]; });
-      return g && { judul: 'Kuis: ' + g.nama, asal: [g.nama, '#/s/' + g.slug],
-        topik: g.isi.reduce(function (s, k) { return s.concat(A.topikKategori(k.id)); }, []) };
+      const d = Jurusan.dariSlug(b[3]);
+      const g = d && d.kelompok;
+      return g && { judul: 'Kuis: ' + g.nama, asal: [g.nama, '#/s/' + g.slug], topik: A.topikKelompok(g) };
     }
     return null;
   }
@@ -200,10 +200,10 @@ const Kuis = (function () {
         (total ? total + ' soal pernah kamu jawab.' : 'Mulai dari mata kuliah yang paling ingin kamu ingat lagi, atau coba yang campuran.') + '</p></div>' +
         '<div class="kuis-aksi">' + (n ? '<a class="btn btn-utama" href="#/kuis/ulang">Ulang sekarang</a>' : '') +
         '<a class="btn' + (n ? '' : ' btn-utama') + '" href="#/kuis/semua">Kuis campuran</a></div></section>' +
-      '<section><h2 class="judul-bagian">Pilih mata kuliah</h2>' + A.kelompok().map(function (g) {
+      '<section><div class="judul-baris"><h2 class="judul-bagian">Pilih mata kuliah</h2>' + A.sakelarJurusan() + '</div>' + Jurusan.kelompok().map(function (g) {
         const tempo = g.isi.map(function (k) { return jatuhTempo(peta(A.topikKategori(k.id))); });
         const jumlah = tempo.reduce(function (a, b) { return a + b; }, 0);
-        return '<details class="lipat"' + (g.slug === A.kelompokAwal() ? ' open' : '') + '><summary><h3>' + esc(g.nama) + '</h3>' +
+        return '<details class="lipat"' + (g === A.kelompokAwal() ? ' open' : '') + '><summary><h3>' + esc(g.nama) + '</h3>' +
           (jumlah ? '<span class="kuis-tempo">' + jumlah + ' diulang</span>' : '<small>' + g.isi.length + ' mata kuliah</small>') + '</summary><ul class="kuis-mk">' +
           g.isi.map(function (k, i) {
             return '<li><a href="#/kuis/m/' + esc(k.id) + '"><span class="label">' + esc(k.nama) + '</span>' +
@@ -293,7 +293,7 @@ const Kuis = (function () {
   function gambar(baru) {
     const c = sesi.antre[0];
     if (!c) { selesai(); return; }
-    const kat = KATEGORI.find(function (k) { return k.id === c.topik.kategori; });
+    const kat = Jurusan.kat(c.topik.kategori);
     const ulangan = c.kunci in sesi.jawab;
     let h = '<div class="wrap kuis"><div class="kuis-atas"><span>' + (ulangan ? 'Diulang' : 'Soal ' + (Object.keys(sesi.jawab).length + 1) + ' dari ' + sesi.total) +
       '</span><button type="button" class="kuis-akhiri" data-kuis="akhiri">Akhiri</button></div>' +

@@ -23,9 +23,9 @@ function materi() {
 
 /** Jalankan berkas data lalu kembalikan isinya. */
 function jalankan(daftar) {
-  const h = { KATEGORI: [], TOPICS: [], GLOSARIUM: [] };
+  const h = { KATEGORI: [], JURUSAN: [], TOPICS: [], GLOSARIUM: [] };
   daftar.forEach(function (f) {
-    new Function('KATEGORI', 'TOPICS', 'GLOSARIUM', baca(f))(h.KATEGORI, h.TOPICS, h.GLOSARIUM);
+    new Function('KATEGORI', 'JURUSAN', 'TOPICS', 'GLOSARIUM', baca(f))(h.KATEGORI, h.JURUSAN, h.TOPICS, h.GLOSARIUM);
   });
   return h;
 }
@@ -42,7 +42,7 @@ function semua() {
       return (x === undefined ? 998 : x) - (y === undefined ? 998 : y);
     });
   return {
-    KATEGORI: awal.KATEGORI, GLOSARIUM: awal.GLOSARIUM, berkas: berkas,
+    KATEGORI: awal.KATEGORI, JURUSAN: awal.JURUSAN, GLOSARIUM: awal.GLOSARIUM, berkas: berkas,
     TOPICS: berkas.reduce(function (a, b) { return a.concat(b.topik); }, [])
   };
 }
@@ -56,6 +56,12 @@ function susunDaftar(d) {
   };
   const nama = {};
   d.KATEGORI.forEach(function (k) { nama[k.id] = k.nama; });
+  // Namanya di jurusan lain ikut dicari: "sistem cerdas" menemukan Kecerdasan Buatan.
+  d.JURUSAN.forEach(function (j) {
+    Object.keys(j.susunan || {}).forEach(function (s) {
+      Object.keys(j.susunan[s]).forEach(function (id) { nama[id] += ' ' + j.susunan[s][id]; });
+    });
+  });
   const indeks = '/* DIBUAT OTOMATIS oleh `node tools/buat-daftar.js`. Jangan disunting tangan.\n' +
     '   Ringkasan kata semua topik untuk pencarian; bentuknya dijelaskan di js/cari.js. */\n' +
     'const INDEKS_CARI = ' + JSON.stringify(Pencari.susun(d.TOPICS, nama)) + ';\n';

@@ -155,7 +155,7 @@ const Kemajuan = (function () {
         '3. Di perangkat baru, buka halaman ini dan pilih berkas itu di bagian **Pulihkan cadangan**.\n\n' +
         'Kalau kamu belajar di dua perangkat, lakukan ke dua arah sesekali. Soal kuis yang dijawab di keduanya mengikuti jawaban yang paling baru.\n\nKode yang kamu ubah di halaman **Coba kode** tidak ikut. Simpan dengan tombol Unduh di sana.') + '</div></section>' +
 
-      '<section class="kemajuan-bagian"><h2 class="judul-bagian">Per kelompok</h2><ul class="kemajuan-daftar">' + A.kelompok().map(function (g) {
+      '<section class="kemajuan-bagian"><h2 class="judul-bagian">Per semester, ' + esc(Jurusan.kini().nama) + '</h2><ul class="kemajuan-daftar">' + Jurusan.kelompok().map(function (g) {
         const semua = g.isi.reduce(function (s, k) { return s.concat(A.topikKategori(k.id)); }, []);
         const sudah = semua.filter(function (t) { return A.sudahDibaca(t.id); }).length;
         return '<li><a href="#/s/' + g.slug + '">' + esc(g.nama) + '</a><span>' + sudah + ' dari ' + semua.length + '</span>' +

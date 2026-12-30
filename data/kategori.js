@@ -326,5 +326,65 @@ KATEGORI.push(
     id: 'lanjutan',
     nama: 'Materi Pelengkap',
     ringkas: 'Di luar silabus — Big-O, sorting O(n log n), dynamic programming, Dijkstra.'
+  },
+  /* ---- Hanya di Teknik Komputer ---- */
+  { id: 'sisdig', nama: 'Sistem Digital', ringkas: 'Khusus — kode bilangan, peta Karnaugh, dekoder, flip-flop, pencacah, mesin keadaan, ADC & DAC, dan FPGA.' },
+  { id: 'dasar-siskom', nama: 'Dasar Sistem Komputer', ringkas: 'Khusus — komponen PC, proses menyala, catu daya & pendingin, penyimpanan, dari kode ke mesin, dan mencari kerusakan.' },
+  { id: 'elektronika', nama: 'Elektronika Dasar', ringkas: 'Khusus — Ohm & Kirchhoff, Thevenin, RC, dioda, catu daya, transistor, MOSFET, op-amp, filter, dan alat ukur.' },
+  { id: 'fisika-1', nama: 'Fisika 1', ringkas: 'Khusus — satuan & vektor, gerak, gaya, energi, momentum, rotasi, getaran, fluida, kalor, gelombang, dan optik.' },
+  { id: 'komdat', nama: 'Komunikasi Data', ringkas: 'Khusus — kapasitas kanal, media, pengodean saluran, modulasi, derau, serial, multiplexing, akses jamak, dan bus industri.' },
+  { id: 'kalkulus', nama: 'Kalkulus', ringkas: 'Khusus — bilangan kompleks, persamaan diferensial orde dua, Laplace, deret Fourier, kalkulus vektor, dan integral garis.' },
+  { id: 'fisika-2', nama: 'Fisika 2', ringkas: 'Khusus — medan listrik, kapasitor, medan magnet, induksi, arus bolak-balik, gelombang elektromagnetik, dan semikonduktor.' },
+  { id: 'uji-siskom', nama: 'Uji Kualitas Sistem Komputer', ringkas: 'Khusus — keandalan & MTBF, uji papan sirkuit, hardware-in-the-loop, uji lingkungan & kelistrikan, dan uji penerimaan.' },
+  { id: 'kendali', nama: 'Sistem Kendali', ringkas: 'Khusus — loop tertutup, fungsi alih, respons waktu, kestabilan, root locus, Bode, PID, kendali digital, dan ruang keadaan.' },
+  { id: 'iot', nama: 'Internet of Things', ringkas: 'Khusus — arsitektur, sensor, MQTT, CoAP & HTTP, konektivitas, umur baterai, data deret waktu, keamanan, dan OTA.' },
+  { id: 'numerik', nama: 'Metode Numerik', ringkas: 'Khusus — galat, akar persamaan, sistem linear, interpolasi, regresi, turunan & integral numerik, persamaan diferensial, dan optimasi.' },
+  { id: 'rsbk', nama: 'Rekayasa Sistem Berbasis Komputer', ringkas: 'Khusus — siklus hidup & V-model, kebutuhan, arsitektur & timbang pilihan, SysML, antarmuka, keandalan, keselamatan, dan V&V.' },
+  { id: 'robotika', nama: 'Kontrol dan Robotika', ringkas: 'Khusus — transformasi koordinat, kinematika, robot beroda, aktuator, filter Kalman, perencanaan jalur, dan ROS 2.' },
+  { id: 'smart-farming', nama: 'Smart Farming dan Akuakultur', ringkas: 'Khusus — sensor tanah & air, irigasi otomatis, rumah kaca, kualitas air kolam, citra tanaman, dan hitung untung rugi.' },
+  { id: 'scm', nama: 'Supply Chain Management', ringkas: 'Khusus — peramalan, persediaan, gudang & RFID, rute, jaringan lokasi, pemasok, dan ketertelusuran.' },
+  { id: 'sis-kesehatan', nama: 'Sistem Kesehatan', ringkas: 'Khusus — perancangan, implementasi, dan pengujian alat serta sistem kesehatan.' },
+  { id: 'sis-tani', nama: 'Sistem Pertanian dan Perikanan', ringkas: 'Khusus — perancangan, implementasi, dan pengujian sistem untuk lahan dan kolam.' },
+  { id: 'sis-pabrik', nama: 'Sistem Manufaktur Industri', ringkas: 'Khusus — perancangan, implementasi, dan pengujian sistem produksi: PLC, SCADA, dan OEE.' }
+);
+
+/* ============================================================
+   Jurusan. Informatika disusun dari awalan `ringkas` di atas.
+   Teknik Komputer ditulis di sini: id mata kuliah -> namanya di
+   jurusan itu ('' = namanya sama). Praktikum digabung dengan
+   teorinya, dan yang belum punya topik tidak ditampilkan.
+
+   Mata kuliah yang hanya ada di Teknik Komputer memakai awalan
+   `ringkas` "Khusus — ".
+   ============================================================ */
+JURUSAN.push(
+  { id: 'if', nama: 'Informatika', awalan: '' },
+  {
+    id: 'tk', nama: 'Teknik Komputer', awalan: 'tk-', tanpaPrasyarat: true,
+    susunan: {
+      'Semester 1': { algoritma: 'Pemrograman Dasar', sisdig: '', 'matematika-dasar': '', pti: 'Teknologi Komputer' },
+      'Semester 2': {
+        'struktur-data': 'Algoritma dan Struktur Data', 'dasar-siskom': '', elektronika: '', 'fisika-1': '',
+        'jaringan-komputer': '', 'aljabar-linear': 'Aljabar Linier dan Matriks'
+      },
+      'Semester 3': {
+        orkom: 'Organisasi dan Arsitektur Komputer', oop: '', 'basis-data': 'Sistem Basis Data', komdat: '',
+        'kecerdasan-buatan': 'Sistem Cerdas', kalkulus: '', 'matematika-diskrit': ''
+      },
+      'Semester 4': {
+        tertanam: 'Sistem Mikrokontroler', 'fisika-2': '', probstat: '', 'web-desain': 'Pemrograman Web I: Tampilan',
+        'pemrograman-web': 'Pemrograman Web I: Server', 'infra-ti': '', sisfo: 'Sistem Informasi Manajemen',
+        'uji-siskom': '', ukpl: 'Uji Kualitas Sistem: Perangkat Lunak'
+      },
+      'Semester 5': {
+        kendali: '', iot: '', numerik: '', kaminfo: 'Keamanan Jaringan Komputer', pemweb2: '', mpi: 'Manajemen Proyek',
+        'hukum-etika': 'Etika Profesi'
+      },
+      'Semester 6': { rsbk: '', 'sistem-operasi': '', mobile: '', metpen: 'Metode Penelitian' },
+      'Semester 7': { robotika: '', kwu: '' },
+      'Mata Kuliah Pilihan': {
+        med: 'Komputer Medis', 'smart-farming': '', scm: '', 'sis-kesehatan': '', 'sis-tani': '', 'sis-pabrik': ''
+      }
+    }
   }
 );

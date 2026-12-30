@@ -1,7 +1,7 @@
 # Akar Komputer
 
-Situs belajar **lokal dan luring** berisi catatan seluruh mata kuliah
-Informatika — dari semester 1 sampai 6, ditambah mata kuliah pilihan.
+Situs belajar **lokal dan luring** berisi catatan mata kuliah **Informatika**
+dan **Teknik Komputer**, lengkap dengan mata kuliah pilihannya.
 
 Fokusnya bukan menyalin kode, melainkan **memahami kenapa** sesuatu ditulis
 atau dikerjakan seperti itu. Tiap topik selalu menjawab tiga hal: **dipakai
@@ -77,6 +77,11 @@ bagian bisa dilipat dengan mengetuk judulnya.
 | Bahasa | Rust · TypeScript (di luar kurikulum) |
 | — | Materi Pelengkap (Big-O, sorting O(n log n), dynamic programming, Dijkstra) |
 
+Tabel di atas memakai susunan Informatika. Lewat sakelar jurusan di beranda, menu
+Materi, kuis, dan peta, susunannya berganti ke **Teknik Komputer**: mata kuliah yang
+sama muncul di semester dan dengan nama jurusan itu, tanpa menyalin isinya. Daftar
+lengkap kedua jurusan ada di `PETA-KURIKULUM.md`.
+
 Urutan mata kuliah di situs mengikuti urutan kurikulum, bukan abjad.
 
 ### Dari mana materinya
@@ -130,7 +135,7 @@ Aprak Alpro/
 │  └─ app.js               <- navigasi, pencarian, render materi, animasi
 ├─ tools/                  <- alat bantu, dijalankan manual
 └─ data/                   <- SEMUA MATERI ADA DI SINI
-   ├─ kategori.js          <- daftar & urutan mata kuliah
+   ├─ kategori.js          <- daftar & urutan mata kuliah, susunan tiap jurusan
    ├─ daftar.js            <- daftar judul, DIBUAT OTOMATIS
    ├─ indeks.js            <- indeks pencarian, DIBUAT OTOMATIS
    ├─ logika.js
@@ -365,6 +370,12 @@ KATEGORI.push({
   ringkas: 'Kalimat singkat untuk kartu di beranda.'
 });
 ```
+
+Awalan `ringkas` menentukan kelompoknya di Informatika: `Semester 3 — …`,
+`Pilihan — …`, `Bahasa — …`, atau tanpa awalan untuk materi pelengkap. Mata kuliah
+yang hanya ada di Teknik Komputer memakai awalan `Khusus — …` dan ditempatkan di
+`JURUSAN` di berkas yang sama. Di sana juga tempat menulis nama mata kuliah menurut
+Teknik Komputer kalau berbeda. Yang belum punya topik otomatis tidak ditampilkan.
 
 Lalu pilihkan ikonnya di `IKON_MK` (`js/ikon.js`), dengan nama yang ada di
 daftar `IKON` di berkas yang sama. `node tools/uji-render.js` menolak mata
