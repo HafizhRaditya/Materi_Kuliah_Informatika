@@ -27,8 +27,15 @@ function cek(nama, a, b) {
   if (r < 4.5) { gagal++; console.log('GAGAL', nama, r.toFixed(2)); }
 }
 [['terang', terang], ['gelap', gelap]].forEach(([n, v]) => pasangan.forEach(([a, b]) => cek(n + ' ' + a + '/' + b, v[a], v[b])));
-let petak = 0;
-css.replace(/\.(w\d) \{ --w1: (#\w{6}); --w2: (#\w{6})/g, (_, n, a, b) => { petak++; cek('petak ' + n + ' awal', '#ffffff', a); cek('petak ' + n + ' akhir', '#ffffff', b); });
-if (petak !== 9) { gagal++; console.log('Petak terbaca', petak, 'dari 9'); }
+// Warna ikon tiap kelompok, di atas kartu dan di atas ubinnya (11% warna itu sendiri).
+const campur = (a, b, n) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * n + parseInt(b.slice(i, i + 2), 16) * (1 - n)).toString(16).padStart(2, '0')).join('');
+let kelompok = 0;
+css.replace(/^(:root\[data-theme="dark"\] )?\.(g\d) \{ --g: (#\w{6}); \}/gm, (_, gelapkah, n, w) => {
+  kelompok++;
+  const dasar = (gelapkah ? gelap : terang).surface;
+  cek((gelapkah ? 'gelap ' : 'terang ') + n, w, dasar);
+  cek((gelapkah ? 'gelap ' : 'terang ') + n + ' ubin', w, campur(w, dasar, 0.11));
+});
+if (kelompok !== 18) { gagal++; console.log('Warna kelompok terbaca', kelompok, 'dari 18'); }
 console.log(gagal ? gagal + ' pasangan gagal' : 'BERSIH - semua pasangan warna minimal 4,5:1 (terendah ' + terendah.toFixed(2) + ':1).');
 process.exit(gagal ? 1 : 0);

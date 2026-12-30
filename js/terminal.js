@@ -287,7 +287,7 @@ const Terminal = (function () {
       el.innerHTML = '<button type="button" class="btn" data-term="coba">Coba lagi</button>';
       L.append(el);
       sibuk = false;
-      $('.term-baris').hidden = true;
+      if (di) $('.term-baris').hidden = true;         // halamannya bisa sudah ditinggalkan selama memuat
       return;
     }
     sibuk = false;
@@ -295,7 +295,7 @@ const Terminal = (function () {
     if (matchMedia('(hover: hover)').matches) fokus();       // di HP papan ketiknya jangan langsung muncul
     if (antre.length) jalankan(antre.shift());
   }
-  function lebarHuruf() { const l = $('.term-layar'), k = document.createElement('span'); k.textContent = 'M'.repeat(20); k.style.cssText = 'position:absolute;visibility:hidden'; $('.term-keluar').append(k); const w = k.getBoundingClientRect().width / 20; k.remove(); return Math.max(40, Math.floor((l.clientWidth - 32) / (w || 8.4))); }
+  function lebarHuruf() { if (!di) return 80; const l = $('.term-layar'), k = document.createElement('span'); k.textContent = 'M'.repeat(20); k.style.cssText = 'position:absolute;visibility:hidden'; $('.term-keluar').append(k); const w = k.getBoundingClientRect().width / 20; k.remove(); return Math.max(40, Math.floor((l.clientWidth - 32) / (w || 8.4))); }
 
   /** Berkas dan keadaan awal yang dibutuhkan sebuah pelajaran; dijalankan sekali per komputer. */
   async function siapkanPelajaran() {
@@ -652,6 +652,7 @@ const Terminal = (function () {
       const kosong = $('.term-keluar');
       if (L) kosong.replaceWith(L); else L = kosong;
       gambarPrompt();
+      if (S) S.os.lebar = lebarHuruf();
       if (S) siapkanPelajaran().then(function () { gambarPrompt(); if (matchMedia('(hover: hover)').matches) fokus(); }); else mulai();
     },
     tinggalkan: function () {

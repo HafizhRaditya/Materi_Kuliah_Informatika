@@ -113,11 +113,14 @@ const Peta = (function () {
   }
 
   function halaman(hash) {
-    const id = hash.replace(/^#\/peta\/?/, '');
+    const id = hash.replace(/^#\/peta\/?/, '') || (D.awal ? D.awal() : '');
     if (id && !KATEGORI.some(function (k) { return k.id === id; })) return null;
     return { judul: 'Peta belajar', html: '<div class="lebar peta" data-peta="' + id + '"><header class="topic-head">' + D.remah([['Peta belajar']]) +
       '<h1>Peta belajar</h1><p class="ringkas">Mata kuliah mana yang perlu dipahami lebih dulu.</p></header>' +
-      '<div class="peta-kunci"><label><input type="checkbox" data-peta-saran' + (denganSaran ? ' checked' : '') + '> Ikutkan saran belajar (garis putus-putus)</label>' +
+      '<div class="peta-kunci"><label class="peta-pilih">Mata kuliah<select data-peta-pilih><option value="">Pilih mata kuliah</option>' + D.kelompok().map(function (g) {
+        return '<optgroup label="' + esc(g.nama) + '">' + g.isi.map(function (k) { return '<option value="' + k.id + '">' + esc(k.nama) + '</option>'; }).join('') + '</optgroup>';
+      }).join('') + '</select></label>' +
+      '<label><input type="checkbox" data-peta-saran' + (denganSaran ? ' checked' : '') + '> Ikutkan saran belajar (garis putus-putus)</label>' +
       '<p><span class="peta-contoh butuh"></span> dipahami lebih dulu <span class="peta-contoh buka"></span> terbuka sesudahnya</p></div>' +
       '<div class="peta-badan"><div class="peta-papan"><svg class="peta-garis" aria-hidden="true"></svg>' + D.kelompok().map(function (g) {
         return '<section class="peta-baris"><h2>' + esc(g.nama) + '</h2><ul>' + g.isi.map(function (k) {
@@ -143,6 +146,7 @@ const Peta = (function () {
       b.className = x === id ? 'pilih' : perlu.indexOf(x) !== -1 ? 'butuh' : buka.indexOf(x) !== -1 ? 'buka' : id ? 'redup' : '';
     });
     D.main.querySelector('#petaSisi').innerHTML = rincian(id);
+    D.main.querySelector('[data-peta-pilih]').value = id;
 
     const svg = akar.querySelector('.peta-garis');
     const papan = akar.querySelector('.peta-papan').getBoundingClientRect();
@@ -165,20 +169,25 @@ const Peta = (function () {
     }).join('');
   }
 
+  function pilih(akar, id) {
+    akar.dataset.peta = id;
+    history.replaceState(history.state, '', '#/peta' + (id ? '/' + id : ''));
+    gambar();
+    if (id && window.innerWidth <= 1000) {
+      D.main.querySelector('#petaSisi').scrollIntoView({ block: 'nearest', behavior: D.bolehGerak() ? 'smooth' : 'instant' });
+    }
+  }
+
   function pasang(d) {
     D = d;
     D.main.addEventListener('click', function (e) {
       const b = e.target.closest('[data-petak]');
       if (!b) return;
       const akar = D.main.querySelector('[data-peta]');
-      akar.dataset.peta = akar.dataset.peta === b.dataset.petak ? '' : b.dataset.petak;
-      history.replaceState(history.state, '', '#/peta' + (akar.dataset.peta ? '/' + akar.dataset.peta : ''));
-      gambar();
-      if (akar.dataset.peta && window.innerWidth <= 1000) {
-        D.main.querySelector('#petaSisi').scrollIntoView({ block: 'nearest', behavior: D.bolehGerak() ? 'smooth' : 'instant' });
-      }
+      pilih(akar, akar.dataset.peta === b.dataset.petak ? '' : b.dataset.petak);
     });
     D.main.addEventListener('change', function (e) {
+      if (e.target.matches('[data-peta-pilih]')) { pilih(D.main.querySelector('[data-peta]'), e.target.value); return; }
       if (!e.target.matches('[data-peta-saran]')) return;
       denganSaran = e.target.checked;
       gambar();

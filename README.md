@@ -31,6 +31,17 @@ Jekyll, yang kalau dibiarkan akan mengabaikan berkas berawalan titik.
 |--------|--------|
 | `/` | Lompat ke kotak pencarian |
 | `Esc` | Keluar dari kotak pencarian / tutup menu |
+| Panah | Pindah antar-pilihan di dalam menu yang terbuka |
+
+### Cara berpindah halaman
+
+Di laptop, semua ada di menu atas. **Materi** membuka daftar mata kuliah per
+semester, dan **Lainnya** berisi animasi, glosarium, kemajuan, dan mode tanpa
+internet. Di HP, menu itu pindah ke bilah bawah.
+
+Beranda selalu menawarkan satu langkah: lanjutkan topik terakhir, atau topik
+berikutnya kalau yang terakhir sudah ditandai selesai. Di halaman topik, tiap
+bagian bisa dilipat dengan mengetuk judulnya.
 
 ---
 
@@ -340,6 +351,10 @@ KATEGORI.push({
   ringkas: 'Kalimat singkat untuk kartu di beranda.'
 });
 ```
+
+Lalu pilihkan ikonnya di `IKON_MK` (`js/ikon.js`), dengan nama yang ada di
+daftar `IKON` di berkas yang sama. `node tools/uji-render.js` menolak mata
+kuliah yang belum punya ikon.
 
 ## Cara menambah istilah glosarium
 

@@ -200,20 +200,22 @@ const Kuis = (function () {
         (total ? total + ' soal pernah kamu jawab.' : 'Mulai dari mata kuliah yang paling ingin kamu ingat lagi, atau coba yang campuran.') + '</p></div>' +
         '<div class="kuis-aksi">' + (n ? '<a class="btn btn-utama" href="#/kuis/ulang">Ulang sekarang</a>' : '') +
         '<a class="btn' + (n ? '' : ' btn-utama') + '" href="#/kuis/semua">Kuis campuran</a></div></section>' +
-      A.kelompok().map(function (g) {
-        return '<section><h2 class="judul-bagian"><a href="#/kuis/s/' + g.slug + '">' + esc(g.nama) + '</a></h2><ul class="kuis-mk">' +
-          g.isi.map(function (k) {
-            const m = jatuhTempo(peta(A.topikKategori(k.id)));
+      '<section><h2 class="judul-bagian">Pilih mata kuliah</h2>' + A.kelompok().map(function (g) {
+        const tempo = g.isi.map(function (k) { return jatuhTempo(peta(A.topikKategori(k.id))); });
+        const jumlah = tempo.reduce(function (a, b) { return a + b; }, 0);
+        return '<details class="lipat"' + (g.slug === A.kelompokAwal() ? ' open' : '') + '><summary><h3>' + esc(g.nama) + '</h3>' +
+          (jumlah ? '<span class="kuis-tempo">' + jumlah + ' diulang</span>' : '<small>' + g.isi.length + ' mata kuliah</small>') + '</summary><ul class="kuis-mk">' +
+          g.isi.map(function (k, i) {
             return '<li><a href="#/kuis/m/' + esc(k.id) + '"><span class="label">' + esc(k.nama) + '</span>' +
-              (m ? '<span class="kuis-tempo">' + m + ' diulang</span>' : '') + '</a></li>';
-          }).join('') + '</ul></section>';
-      }).join('') +
+              (tempo[i] ? '<span class="kuis-tempo">' + tempo[i] + ' diulang</span>' : '') + '</a></li>';
+          }).join('') + (g.isi.length > 1 ? '<li><a class="kuis-semua" href="#/kuis/s/' + g.slug + '"><span class="label">Campur semua ' + esc(g.nama) + '</span></a></li>' : '') + '</ul></details>';
+      }).join('') + '</section>' +
       '<section><h2 class="judul-bagian">Cara kerjanya</h2><div class="prose">' + fmt(
         '- **Lupa**: soalnya muncul lagi di kuis yang sama, lalu besok.\n' +
         '- **Ingat**: soalnya muncul lagi 3 hari kemudian, lalu 7, 16, 35, dan 90 hari.\n' +
         '- **Latihan** butuh waktu lebih lama daripada soal lain. Matikan centangnya kalau hanya punya lima menit.\n' +
         '- Soal baru didahulukan dari topik yang sudah kamu tandai dibaca.\n' +
-        '- Riwayatnya tersimpan di peramban ini saja. Untuk memindahkannya, buka halaman Kemajuan di menu atas.') + '</div></section></div>';
+        '- Riwayatnya tersimpan di peramban ini saja. Untuk memindahkannya, buka halaman Kemajuan di menu Lainnya.') + '</div></section></div>';
   }
 
   function halamanMulai(h, c) {

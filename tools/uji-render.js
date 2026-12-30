@@ -22,15 +22,15 @@ const path = require('path');
 
 const akar = path.join(__dirname, '..');
 const berkas = ['js/store.js', 'data/kategori.js', ...require('./berkas-data.js').materi(),
-                'data/glosarium.js', 'js/highlight.js'];
+                'data/glosarium.js', 'js/highlight.js', 'js/ikon.js'];
 
 let src = '';
 for (const b of berkas) {
   src += fs.readFileSync(path.join(akar, b), 'utf8') + '\n;\n';
 }
-src += 'return { TOPICS, KATEGORI, GLOSARIUM, hl, fmt, fmtSebaris, LANGS, URUTAN_BAHASA };';
+src += 'return { TOPICS, KATEGORI, GLOSARIUM, hl, fmt, fmtSebaris, LANGS, URUTAN_BAHASA, IKON, IKON_MK };';
 
-const { TOPICS, KATEGORI, GLOSARIUM, hl, fmt, fmtSebaris, LANGS, URUTAN_BAHASA } = new Function(src)();
+const { TOPICS, KATEGORI, GLOSARIUM, hl, fmt, fmtSebaris, LANGS, URUTAN_BAHASA, IKON, IKON_MK } = new Function(src)();
 
 let cekProsa = 0, cekKode = 0;
 const masalah = [];
@@ -52,6 +52,8 @@ function prosa(nilai, dimana) {
   if (/\|\s*:?-{2,}:?\s*\|/.test(out))
     masalah.push(dimana + ' -> ada tabel markdown yang tidak terender (baris pemisah bocor)');
 }
+
+KATEGORI.forEach(k => { if (!IKON[IKON_MK[k.id]]) masalah.push('kategori ' + k.id + ' -> ikonnya belum ada di IKON_MK (js/ikon.js)'); });
 
 for (const t of TOPICS) {
   const id = t.id;
