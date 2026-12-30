@@ -90,8 +90,8 @@ Ramalan h langkah ke depan: \`L + h·T + S\`. Kalau goyangan musimnya membesar b
 
 | Ukuran | Rumus | Catatan |
 |---|---|---|
-| MAE | rata-rata \\|galat\\| | dalam satuan barang |
-| MAPE | rata-rata \\|galat\\|/nyata | meledak saat nyata mendekati nol |
+| MAE | rata-rata besarnya galat, tanpa tanda | dalam satuan barang |
+| MAPE | rata-rata besarnya galat/nyata | meledak saat nyata mendekati nol |
 | MASE | MAE/MAE naif | 1 = sama dengan naif |
 | Bias | rata-rata galat | harus dekat nol |
 
