@@ -1576,7 +1576,7 @@ for cx, R in ((0, 1), (0, 5), (0.6, 1), (3, 1)):
 
   proyek: [
     {
-      nama: `Kelas \`bentuk2d\` yang bisa menampung bentuk apa pun (praktikum PBO)`,
+      nama: `Kelas bentuk2d yang bisa menampung bentuk apa pun (praktikum PBO)`,
       isi: `Di praktikum PBO aku menulis kelas abstrak \`bentuk2d\` dengan dua metode, \`cetakluas()\` dan \`cetakkeliling()\`, lalu dua turunannya: bujur sangkar dan persegi panjang. Setiap bentuk baru butuh rumus luasnya sendiri. Segitiga, trapesium, dan bentuk L masing-masing menjadi kelas baru.
 
 Rumus tali sepatu mengubah keadaan itu. Cukup **satu** turunan bernama segi banyak yang menyimpan daftar titik sudut. Bujur sangkar dan persegi panjang menjadi kasus khususnya, dan ruangan berbentuk L langsung didukung tanpa menulis rumus apa pun.

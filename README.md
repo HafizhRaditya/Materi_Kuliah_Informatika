@@ -16,7 +16,7 @@ untuk apa**, **kenapa begitu**, dan **langkah praktiknya bagaimana**.
 **Versi luring:** klik dua kali `index.html`. Selesai — tidak perlu server,
 tidak perlu internet, tidak perlu memasang apa pun.
 
-Halaman pertama hanya memuat daftar judul (sekitar 55 KB). Isi satu mata kuliah
+Halaman pertama hanya memuat daftar judul (sekitar 70 KB). Isi satu mata kuliah
 diambil saat topiknya dibuka. Kotak pencarian mengambil indeks kata yang sudah
 diringkas (sekitar 370 KB terkompresi), bukan seluruh materi.
 
