@@ -1319,7 +1319,8 @@ Bit pertama butuh ketenangan paling lama, karena DAC-nya melompat paling jauh. C
 #include <stdlib.h>
 #include <math.h>
 #define PI 3.14159265358979
-static double acak(void) { return rand() / (RAND_MAX + 1.0); }
+static unsigned benih = 5;                                     /* acak buatan sendiri: hasilnya sama di semua komputer */
+static double acak(void) { benih = benih * 1664525u + 1013904223u; return benih / 4294967296.0; }
 static double gauss(void) { double s = 0; for (int i = 0; i < 12; i++) s += acak(); return s - 6; }
 
 static double sinyal(double f, double t) { return 2.5 + 2.5 * sin(2 * PI * f * t); }
@@ -1333,7 +1334,6 @@ static int sar(double f, double t, int tahan) {                 /* 10 bit, 8 mik
 }
 
 int main(void) {
-    srand(5);
     printf("1) Menebak 3,30 V (acuan 5 V)\n  ");
     int k = 0;
     for (int b = 9; b >= 0; b--) {
@@ -1390,8 +1390,8 @@ int main(void) {
 2) Sinyal bergerak selama konversi. Salah paling besar (langkah)
       1 Hz: tanpa ditahan   1, dengan sample-and-hold 0
      10 Hz: tanpa ditahan   3, dengan sample-and-hold 0
-    100 Hz: tanpa ditahan  21, dengan sample-and-hold 1
-   1000 Hz: tanpa ditahan 132, dengan sample-and-hold 1
+    100 Hz: tanpa ditahan  21, dengan sample-and-hold 0
+   1000 Hz: tanpa ditahan 132, dengan sample-and-hold 0
 
 3) Kanal sebelumnya 5 V, sekarang membaca sensor 1,00 V
    ATmega328P (12 us, 14 pF)             1k: 1.00 V   10k: 1.00 V  100k: 1.00 V 1000k: 2.71 V
@@ -1404,8 +1404,8 @@ int main(void) {
 5) Tegangan sebenarnya 100,30 langkah, dibulatkan ADC, dirata-ratakan 256 kali
    derau 0.0 langkah: 100.00
    derau 0.1 langkah: 100.04
-   derau 0.5 langkah: 100.32
-   derau 2.0 langkah: 100.27
+   derau 0.5 langkah: 100.34
+   derau 2.0 langkah: 100.30
 
 6) DAC 8 bit: kode 127 lalu 128
    bobot bit teratas meleset 0.0%: 2.4805 V -> 2.5000 V
@@ -1467,12 +1467,15 @@ Di atas 240 per detik. Praktiknya 500–1.000, ditambah tapis RC sebelum ADC.`
       petunjuk: 'Median membuang pencilan. Rata-rata selama tepat 20 milidetik membuang dengungnya. Pakai keduanya, dengan urutan itu.',
       bahasa: 'c',
       kode: `#include <stdio.h>
+#include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
 static double t_kini;                                            /* milidetik */
+static uint32_t benih = 8;                                       /* acak buatan sendiri: hasilnya sama di semua komputer */
+static int acak(int n) { benih = benih * 1664525u + 1013904223u; return (int)((benih >> 16) % (uint32_t)n); }
 static int adc(void) {                                           /* sensor 512 + dengung + derau + sesekali lonjakan */
-    double v = 512 + 25 * sin(2 * 3.14159265 * 50 * t_kini / 1000 + 0.7) + (rand() % 7 - 3);
-    if (rand() % 25 == 0) v += 300;
+    double v = 512 + 25 * sin(2 * 3.14159265 * 50 * t_kini / 1000 + 0.7) + (acak(7) - 3);
+    if (acak(25) == 0) v += 300;
     return (int)v;
 }
 static int banding(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
@@ -1485,17 +1488,16 @@ static double tahan(void) {                                      /* median dari 
 }
 static void uji(const char *n, double (*f)(void)) {
     double k = 0, besar = 0;
-    for (int i = 0; i < 500; i++) { t_kini += rand() % 17; double e = fabs(f() - 512); k += e * e; if (e > besar) besar = e; }
+    for (int i = 0; i < 500; i++) { t_kini += acak(17); double e = fabs(f() - 512); k += e * e; if (e > besar) besar = e; }
     printf("%-28s galat biasa %5.1f, terbesar %5.1f langkah\\n", n, sqrt(k / 500), besar);
 }
 int main(void) {
-    srand(8);
     uji("satu bacaan", satu); uji("rata-rata 20 ms", rata); uji("median lalu rata-rata 20 ms", tahan);
     return 0;
 }`,
-      keluaran: `satu bacaan                  galat biasa  76.9, terbesar 324.0 langkah
-rata-rata 20 ms              galat biasa  18.2, terbesar  74.4 langkah
-median lalu rata-rata 20 ms  galat biasa   1.9, terbesar  15.0 langkah`,
+      keluaran: `satu bacaan                  galat biasa  54.8, terbesar 324.0 langkah
+rata-rata 20 ms              galat biasa  18.5, terbesar  60.0 langkah
+median lalu rata-rata 20 ms  galat biasa   1.2, terbesar  14.4 langkah`,
       catatan: `Rata-rata biasa menghapus dengungnya, tetapi satu lonjakan 300 tetap menggeser hasilnya 15 langkah. Median membuangnya lebih dulu.
 
 Keduanya memakai waktu yang sama. Yang berbeda hanya jumlah bacaan per milidetik.`
@@ -3907,10 +3909,10 @@ Kedua ISR-nya hanya satu baris. Mereka tidak menyalin apa pun. DMA sudah menaruh
   kode: {
     c: String.raw`/* Beban prosesor, buffer yang tertimpa, waktu olah yang melonjak, jitter, dan handshaking */
 #include <stdio.h>
-#include <stdlib.h>
 #include <math.h>
 #define N 64
-static double acak(void) { return rand() / (RAND_MAX + 1.0); }
+static unsigned benih = 9;                                     /* acak buatan sendiri: hasilnya sama di semua komputer */
+static double acak(void) { benih = benih * 1664525u + 1013904223u; return benih / 4294967296.0; }
 
 /* DMA mengisi blok demi blok secara melingkar; tiap cuplikan berisi nomor urutnya. */
 static double rusak(int blok, int biasa, int lama, double sering, int banyak) {
@@ -3955,7 +3957,6 @@ static void kirim(const char *n, int cap, int cara) {           /* cara 0: buta,
 }
 
 int main(void) {
-    srand(9);
     printf("1) Prosesor 72 MHz: berapa persen habis untuk mengangkut data?\n");
     double L[] = {1e3, 1e4, 1e5, 1e6, 2e6};
     for (int i = 0; i < 5; i++) { double p = L[i] * 45 / 72e6 * 100; printf("   %7.0f per detik: interupsi tiap data %6.2f%%%s, DMA blok 256 %.2f%%\n", L[i], p, p > 100 ? " (tidak sanggup)" : "", L[i] / 256 * 90 / 72e6 * 100); }
@@ -3987,7 +3988,7 @@ int main(void) {
 2) Blok 64 cuplikan. Blok yang tertimpa saat diolah
    satu keranjang, olah 30 satuan waktu:              100.0%
    dua keranjang, olah selalu 50:                       0.0%
-   dua keranjang, biasanya 30, kadang (5%) 150:         5.0%   <- rata-ratanya hanya 36
+   dua keranjang, biasanya 30, kadang (5%) 150:         4.9%   <- rata-ratanya hanya 36
    delapan keranjang, biasanya 30, kadang 150:          0.0%
    delapan keranjang, olah selalu 70 (terlalu lambat): 15.0%
 
@@ -3995,10 +3996,10 @@ int main(void) {
    jitter 0.0 us: 12.1 bit; jitter 0.1 us: 10.9 bit; jitter 1.0 us: 7.8 bit; jitter 5.0 us: 5.5 bit;
 
 4) Pengirim 100 KB per detik, penerima biasanya 6 us, tetapi 2% kali berhenti 120 us
-   tanpa isyarat, tempat 1            hilang 3443 dari 20000,  83 KB per detik
-   tanpa isyarat, tempat 16           hilang  666 dari 20000,  97 KB per detik
+   tanpa isyarat, tempat 1            hilang 3696 dari 20000,  82 KB per detik
+   tanpa isyarat, tempat 16           hilang  636 dari 20000,  97 KB per detik
    STB/ACK setiap data                hilang    0 dari 20000,  71 KB per detik
-   RTS/CTS, tempat 16                 hilang    0 dari 20000,  93 KB per detik`,
+   RTS/CTS, tempat 16                 hilang    0 dari 20000,  92 KB per detik`,
 
   proyek: [
     {

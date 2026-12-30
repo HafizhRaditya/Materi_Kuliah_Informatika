@@ -98,6 +98,10 @@ for (const t of TOPICS) {
     if (l.kode) { cekKode++; try { hl(l.kode, bhs); } catch (e) { masalah.push(id + '.logicSyntax[' + i + '] -> hl() melempar: ' + e.message); } }
   });
 
+  // rand() milik C menghasilkan deret yang berbeda di Windows dan Linux, jadi keluarannya tidak bisa dicocokkan.
+  if (id !== 'sorting-lanjutan') (t.kunci || []).map(k => [k.bahasa, k.kode]).concat(Object.entries(t.kode || {})).forEach(([b, kode]) => {
+    if (['c', 'cpp'].includes(b) && /\brand\(\)/.test(kode || '')) masalah.push(id + ' -> kode ' + b + ' memakai rand(); tulis pembangkit acak sendiri supaya hasilnya sama di semua komputer');
+  });
   Object.keys(t.kode || {}).forEach(bhs => {
     if (!LANGS[bhs])          masalah.push(id + '.kode -> bahasa "' + bhs + '" tidak ada di LANGS');
     if (!URUTAN_BAHASA.includes(bhs)) masalah.push(id + '.kode -> "' + bhs + '" tidak ada di URUTAN_BAHASA, tabnya tak akan muncul');
