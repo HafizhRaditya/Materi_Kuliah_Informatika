@@ -491,7 +491,7 @@ for y in range(50, -21, -10): print("   " + "".join("S" if (x, y) == (0, 0) else
   proyek: [
     {
       nama: 'Percobaan: lengan yang menulis huruf',
-      isi: `Aku belum punya lengan robot. Yang bisa dicoba tanpa membeli apa pun adalah **lengan khayalan** yang menulis satu huruf di layar, dengan fungsi \`balik\` dari halaman ini.
+      isi: `Catatan ini tidak memakai lengan robot sungguhan. Yang bisa dicoba tanpa membeli apa pun adalah **lengan khayalan** yang menulis satu huruf di layar, dengan fungsi \`balik\` dari halaman ini.
 
 Percobaan kecilnya: ambil 40 titik di sepanjang huruf "F", hitung sudutnya, gerakkan sendi secara lurus dari satu titik ke titik berikutnya, lalu gambar **jejak tangannya**. Kalau titiknya hanya 6 (ujung-ujung hurufnya saja), garis lurusnya melengkung. Itu mengejutkan sekaligus masuk akal: sudut yang berubah rata tidak menghasilkan garis lurus.
 
@@ -776,7 +776,7 @@ for kp, kd, s in ((60, 0, .02), (60, 4, .02), (60, 0, .10), (60, 4, .10)): print
   proyek: [
     {
       nama: 'Percobaan: robot khayalan yang menggambar kotak',
-      isi: `Belum ada robot beroda di rumahku, jadi percobaannya kulakukan di simulasi: contoh nomor 2 di halaman ini. Pertanyaannya sederhana. Kalau robot diminta menjalani kotak lalu **tidak** kembali ke titik awal, bisakah kita tahu apa yang salah dari **arah melesetnya**?
+      isi: `Catatan ini tidak memakai robot beroda sungguhan. Percobaannya dilakukan di simulasi: contoh nomor 2 di halaman ini. Pertanyaannya sederhana. Kalau robot diminta menjalani kotak lalu **tidak** kembali ke titik awal, bisakah kita tahu apa yang salah dari **arah melesetnya**?
 
 Ternyata bisa. Jarak roda yang salah ukur membuat hasil kedua arah putaran menjadi bayangan cermin satu sama lain. Roda yang berbeda besar memberi pola lain. Dengan menjalani kotak dua kali, searah dan berlawanan arah jarum jam, kedua penyebab itu bisa dipisahkan. Peneliti robot memakai cara ini sejak 1990-an dengan nama **UMBmark**.
 
