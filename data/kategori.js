@@ -205,7 +205,7 @@ KATEGORI.push(
   {
     id: 'tertanam',
     nama: 'Pemrograman Sistem Tertanam',
-    ringkas: 'Pilihan — mikrokontroler & memori, GPIO/ADC/PWM & debouncing, interupsi & timer, penjadwalan & RTOS, serta fixed-point, tabel pencarian & hemat daya.'
+    ringkas: 'Pilihan — memilih mikrokontroler, GPIO/ADC/PWM, ADC & DAC dari dalam, interupsi & timer, penjadwalan & RTOS, hemat daya, UART/I2C/SPI, dan DMA.'
   },
   {
     id: 'kinerja',
@@ -343,9 +343,9 @@ KATEGORI.push(
   { id: 'robotika', nama: 'Kontrol dan Robotika', ringkas: 'Khusus — transformasi koordinat, kinematika, robot beroda, aktuator, filter Kalman, perencanaan jalur, dan ROS 2.' },
   { id: 'smart-farming', nama: 'Smart Farming dan Akuakultur', ringkas: 'Khusus — sensor tanah & air, irigasi otomatis, rumah kaca, kualitas air kolam, citra tanaman, dan hitung untung rugi.' },
   { id: 'scm', nama: 'Supply Chain Management', ringkas: 'Khusus — peramalan, persediaan, gudang & RFID, rute, jaringan lokasi, pemasok, dan ketertelusuran.' },
-  { id: 'sis-kesehatan', nama: 'Sistem Kesehatan', ringkas: 'Khusus — perancangan, implementasi, dan pengujian alat serta sistem kesehatan.' },
-  { id: 'sis-tani', nama: 'Sistem Pertanian dan Perikanan', ringkas: 'Khusus — perancangan, implementasi, dan pengujian sistem untuk lahan dan kolam.' },
-  { id: 'sis-pabrik', nama: 'Sistem Manufaktur Industri', ringkas: 'Khusus — perancangan, implementasi, dan pengujian sistem produksi: PLC, SCADA, dan OEE.' }
+  { id: 'sis-kesehatan', nama: 'Sistem Kesehatan', ringkas: 'Khusus — merancang alat kesehatan, oksimeter, tensimeter, pompa infus & alarm, deteksi jatuh, dan membuktikan alatnya bekerja.' },
+  { id: 'sis-tani', nama: 'Sistem Pertanian dan Perikanan', ringkas: 'Khusus — pemberi pakan otomatis, pompa & tenaga surya, percobaan lahan, pascapanen, serta sonar & tangkapan lestari.' },
+  { id: 'sis-pabrik', nama: 'Sistem Manufaktur Industri', ringkas: 'Khusus — PLC, mesin berurutan, SCADA & alarm, OEE, kendali mutu, dan perawatan prediktif.' }
 );
 
 /* ============================================================

@@ -120,7 +120,7 @@ Mata kuliah umum dan tahap akhir (KP, KKN, pendadaran, tugas akhir) sengaja tida
 | IF21B11 | Machine Learning | 3 | 8 topik |
 | IF21B09 | Neuro Fuzzy | 3 | 8 topik |
 | IF21A10 | Pemrograman Game | 2 | 7 topik |
-| IF21605 | Pemrograman Sistem Tertanam | 2 | 7 topik |
+| IF21605 | Pemrograman Sistem Tertanam | 2 | 10 topik |
 | IF21B06 | Pemrograman Waktu Nyata | 3 | 8 topik |
 | IF21A09 | Pengantar Akutansi | 2 | 8 topik |
 | IF21A04 | Pengenalan Pola | 3 | 8 topik |

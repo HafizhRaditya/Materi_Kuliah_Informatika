@@ -34,6 +34,13 @@
    TAMBAHAN 27 Des 2026: menutup pokok bahasan yang lazim
    tetapi belum ada:
    - UART, I2C, SPI & MQTT
+
+   TAMBAHAN 30 Des 2026: mata kuliah ini juga menjadi
+   Mikrokontroler di Teknik Komputer. Tiga pokok bahasan dari
+   silabus Teknik Komputer yang belum ada ditambahkan:
+   - Memilih Mikrokontroler: AVR, ARM Cortex-M & ESP32
+   - ADC & DAC dari Dalam
+   - DMA, Buffer Ganda & Handshaking
    ============================================================ */
 
 TOPICS.push({
@@ -444,6 +451,324 @@ ESP32 punya banyak varian (S3, C3, C6) dengan angka berbeda. Cocokkan dengan lem
 
 - Tulis hanya kalau nilainya berubah. Di Arduino, \`EEPROM.update()\` sudah melakukannya
 - Simpan juga satu byte penanda dan checksum. EEPROM yang baru berisi 0xFF, dan suhu 255 derajat bukan nilai awal yang baik`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'tertanam-platform',
+  judul: 'Memilih Mikrokontroler: AVR, ARM Cortex-M & ESP32',
+  kategori: 'tertanam',
+  tag: ['AVR', 'ARM Cortex-M', 'ESP32', 'RISC-V', 'peta alamat', 'dekode alamat', 'NVIC', 'HAL'],
+  ringkas: 'Papan yang paling cepat bukan yang paling tepat. Mulai dari baterai, tegangan, dan jumlah pin, baru gigahertz.',
+
+  fungsi: `**Memilih chip yang cocok sejak awal, karena menggantinya di tengah jalan berarti menggambar ulang papan dan menulis ulang program.**
+
+Terpakai di:
+
+- **Tugas akhir** dan lomba: papan mana yang dibeli?
+- **Produk** yang harus hidup bertahun-tahun dari baterai
+- **Membaca lembar data** tanpa tersesat di 1.000 halaman
+- **Memindahkan** program dari satu chip ke chip lain`,
+
+  feynman: {
+    inti: `Kamu butuh kendaraan. Seseorang menjawab "truk, karena tenaganya paling besar". Padahal kamu hanya mau membeli telur di ujung gang.
+
+Mikrokontroler juga begitu. **AVR** (Arduino Uno) adalah sepeda: sederhana, mudah diperbaiki, bisa kamu bongkar sampai bautnya. **ARM Cortex-M** adalah motor: ratusan merek, irit, kencang, dan aturan lalu lintasnya sama di semua merek. **ESP32** adalah mobil dengan radio di dalamnya: bisa ke mana saja lewat Wi-Fi, tetapi haus bensin.
+
+Lalu bagaimana prosesor bicara dengan alat di sekelilingnya? Semua punya **alamat rumah**. Menulis angka ke alamat 0x4001080C sama saja dengan menyalakan lampu, karena yang tinggal di alamat itu bukan memori, melainkan pin. Tukang posnya disebut dekoder alamat.`,
+    istilah: [
+      { awam: 'prosesor yang menghitung 8 bit sekali jalan', teknis: 'arsitektur 8-bit' },
+      { awam: 'alat yang dipakai seperti memori', teknis: 'memory-mapped I/O' },
+      { awam: 'yang menentukan siapa pemilik sebuah alamat', teknis: 'dekoder alamat' },
+      { awam: 'pengatur giliran interupsi di ARM', teknis: 'NVIC' },
+      { awam: 'lapisan yang menyembunyikan perbedaan chip', teknis: 'HAL' }
+    ],
+    uji: [
+      'Kenapa menambah dua angka 32 bit di chip 8-bit butuh empat langkah?',
+      'Kenapa papan Arduino yang chipnya sudah tidur tetap menghabiskan baterai?',
+      'Apa yang terjadi kalau program membaca alamat yang tidak ada pemiliknya?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menuliskan syarat sebuah alat, menyaring papan yang tersedia, dan menghitung umur baterainya sebelum membeli.',
+    alat: ['Lembar data dua atau tiga chip', 'Multimeter', 'Kertas', 'gcc'],
+    langkah: [
+      { judul: 'Tulis syarat mutlaknya', isi: 'Tegangan, jumlah pin, komunikasi, umur baterai. Yang tidak memenuhi langsung dicoret.' },
+      { judul: 'Hitung memorinya', isi: 'Buffer terbesar, ditambah pustaka jaringan, dikali dua.' },
+      { judul: 'Hitung waktunya', isi: 'Berapa siklus yang tersedia di antara dua cuplikan?' },
+      { judul: 'Ukur arus tidurnya', isi: 'Di papannya, bukan di lembar data.' },
+      { judul: 'Pasang satu LED', isi: 'Dengan register langsung, sekali saja, supaya tahu yang disembunyikan pustakanya.' }
+    ],
+    cek: [
+      'Semua sambungan 5 V dan 3,3 V sudah diperiksa',
+      'Sisa flash dan RAM minimal seperempat',
+      'Chipnya masih dijual lima tahun lagi'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Kode: struktur yang menempel di atas perangkat keras',
+
+  konsep: `
+**Tiga keluarga**
+
+| | AVR (ATmega328P) | ARM Cortex-M (M0 sampai M7) | ESP32 |
+|---|---|---|---|
+| Lebar data | 8 bit | 32 bit | 32 bit |
+| Kecepatan | 16 MHz | 48–600 MHz | 160–240 MHz, sampai dua inti |
+| RAM | 2 KB | 8 KB sampai 1 MB | 400–520 KB |
+| Tegangan pin | 5 V | 3,3 V (sebagian pin tahan 5 V) | 3,3 V, tidak tahan 5 V |
+| Pecahan (*float*) | perangkat lunak | perangkat keras di M4F ke atas | perangkat keras (tidak di C3) |
+| Tidur dalam | sekitar 0,1–5 µA | 1–5 µA | sekitar 10 µA |
+| Radio | tidak ada | sebagian | Wi-Fi dan Bluetooth |
+
+ESP32 yang lama memakai inti Xtensa. Yang baru, seperti ESP32-C3, memakai **RISC-V**, arsitektur yang boleh dipakai siapa saja tanpa membayar lisensi.
+
+**Harvard dan peta tunggal**
+
+- AVR memisahkan jalan program dan jalan data. Teks tetap di flash harus dibaca dengan cara khusus (\`PROGMEM\`)
+- Cortex-M memakai **satu peta alamat** 4 GB: program, RAM, dan alat tambahan semuanya punya alamat di ruang yang sama
+
+**Dekode alamat**: garis alamat teratas memilih chip, garis sisanya memilih sel di dalamnya. Kalau sebagian garis tidak diperiksa (*partial decoding*), rangkaiannya lebih murah, tetapi satu sel muncul di **banyak alamat**.
+
+**Interupsi**
+
+| | AVR | Cortex-M (NVIC) |
+|---|---|---|
+| Prioritas | tetap, menurut nomor | bisa diatur |
+| Bersarang | tidak, kecuali dipaksa | ya |
+| Menyimpan register | kompiler menuliskannya | perangkat keras |
+| Waktu masuk | minimal 4 siklus + menyimpan | 12–16 siklus, sudah termasuk |
+
+**HAL dan register**: pustaka seperti Arduino atau HAL pabrik mempercepat mulai. Register langsung dipakai di jalur yang sempit waktunya. Kebanyakan produk memakai keduanya.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`typedef struct {
+    volatile uint32_t CRL, CRH;      /* 0x00, 0x04: pengaturan pin   */
+    volatile uint32_t IDR, ODR;      /* 0x08, 0x0C: masukan, keluaran */
+    volatile uint32_t BSRR;          /* 0x10: setengah nyala, setengah mati */
+} Gpio;
+#define GPIOA ((Gpio *)0x40010800u)
+
+void nyala(int p) { GPIOA->BSRR = 1u << p; }
+void mati(int p)  { GPIOA->BSRR = 1u << (p + 16); }`,
+      penjelasan: `
+Tidak ada memori yang dipesan di sini. \`Gpio\` hanyalah **cetakan**, dan makro terakhir menempelkannya di alamat yang tertulis di lembar data. Anggota keempat otomatis jatuh di 0x4001080C, tempat register keluaran berada.
+
+\`volatile\` melarang kompiler menganggap dua tulisan berturut-turut sebagai pekerjaan sia-sia.
+
+\`BSRR\` adalah hadiah dari perancang chipnya. Menyalakan satu pin dengan \`ODR |= ...\` sebenarnya tiga langkah: baca, ubah, tulis. Interupsi di tengahnya bisa menghapus perubahan pin lain. Menulis ke \`BSRR\` hanya **satu** langkah: bit 0–15 menyalakan, bit 16–31 mematikan, dan angka nol tidak mengubah apa pun.
+`
+    }
+  ],
+
+  kode: {
+    c: String.raw`/* 32 bit di chip 8 bit, siapa pemilik alamat ini, dekode sebagian, umur baterai, dan menyaring papan */
+#include <stdio.h>
+#include <stdint.h>
+#include <stddef.h>
+
+static int potong;
+static uint32_t kali32(uint32_t a, uint32_t b) {              /* cara chip 8 bit mengalikan 32 bit */
+    uint32_t h = 0; potong = 0;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; i + j < 4; j++) {
+            uint32_t p = (uint32_t)((a >> (8 * i)) & 0xFF) * ((b >> (8 * j)) & 0xFF);
+            h += p << (8 * (i + j)); potong++;
+        }
+    return h;
+}
+
+typedef struct { uint32_t awal, akhir; const char *nama; } Wilayah;
+static const Wilayah PETA[] = {                                /* sebagian peta STM32F103 */
+    {0x08000000u, 0x0801FFFFu, "flash: program"}, {0x20000000u, 0x20004FFFu, "SRAM: variabel"},
+    {0x40010800u, 0x40010BFFu, "GPIOA"}, {0x40012400u, 0x400127FFu, "ADC1"}, {0xE000E100u, 0xE000E4EFu, "NVIC"}};
+static const char *pemilik(uint32_t a) {
+    for (size_t i = 0; i < sizeof PETA / sizeof *PETA; i++) if (a >= PETA[i].awal && a <= PETA[i].akhir) return PETA[i].nama;
+    return "tidak ada -> hard fault";
+}
+typedef struct { volatile uint32_t CRL, CRH, IDR, ODR, BSRR; } Gpio;
+
+typedef struct { const char *nama; int bit, ram_kb, ksps, wifi, volt5, harga; } Papan;
+static const Papan PAPAN[] = {                                 /* harga contoh, ribu rupiah */
+    {"Pro Mini (AVR)", 8, 2, 15, 0, 1, 45}, {"Uno (AVR)", 8, 2, 15, 0, 1, 80}, {"Blue Pill (Cortex-M3)", 32, 20, 1000, 0, 0, 50},
+    {"Pico (Cortex-M0+)", 32, 264, 500, 0, 0, 75}, {"ESP32-C3 (RISC-V)", 32, 400, 80, 1, 0, 55}, {"ESP32 (Xtensa)", 32, 520, 80, 1, 0, 80}};
+static void saring(const char *untuk, int ram, int ksps, int wifi, int volt5) {
+    const Papan *b = NULL; int lolos = 0;
+    for (size_t i = 0; i < sizeof PAPAN / sizeof *PAPAN; i++) {
+        const Papan *p = &PAPAN[i];
+        if (p->ram_kb < ram || p->ksps < ksps || p->wifi < wifi || p->volt5 < volt5) continue;
+        lolos++; if (!b || p->harga < b->harga) b = p;
+    }
+    printf("   %-38s lolos %d dari 6, termurah: %s\n", untuk, lolos, b ? b->nama : "tidak ada");
+}
+
+int main(void) {
+    uint32_t a = 123456u, b = 7890u;
+    printf("1) 123456 x 7890 = %lu", (unsigned long)kali32(a, b));
+    printf(" -> chip 8 bit butuh %d perkalian kecil, Cortex-M3 satu instruksi (hasil sama: %s)\n", potong, kali32(a, b) == a * b ? "ya" : "tidak");
+
+    printf("\n2) Siapa yang tinggal di alamat ini?\n");
+    uint32_t A[] = {0x20000010u, 0x4001080Cu, 0x4001244Cu, 0x20005000u};
+    for (int i = 0; i < 4; i++) printf("   0x%08lX  %s\n", (unsigned long)A[i], pemilik(A[i]));
+    printf("   ODR berada di 0x%08lX (dasar + %u)\n", (unsigned long)(0x40010800u + offsetof(Gpio, ODR)), (unsigned)offsetof(Gpio, ODR));
+
+    printf("\n3) Memori 8 KB di bus 16 bit, tiga garis teratas tidak diperiksa. Sel 0x0123 juga muncul di:\n  ");
+    for (uint32_t x = 0; x < 0x10000u; x++) if ((x & 0x1FFFu) == 0x0123u && x != 0x0123u) printf(" 0x%04lX", (unsigned long)x);
+
+    printf("\n\n4) Baterai 2.000 mAh (terpakai 80%%), bangun 10 menit sekali\n");
+    struct { const char *n; double tidur, aktif, dtk; } T[] = {{"papan Uno, chipnya tidur", 35, 45, 0.1}, {"chip AVR saja, radio hemat", 0.005, 22, 0.1},
+        {"papan ESP32 biasa, tidur dalam", 8, 120, 2}, {"modul ESP32 tanpa papan, tidur dalam", 0.012, 120, 2}};
+    for (int i = 0; i < 4; i++) {
+        double r = (T[i].tidur * (600 - T[i].dtk) + T[i].aktif * T[i].dtk) / 600;
+        printf("   %-38s rata-rata %7.3f mA -> %6.0f hari\n", T[i].n, r, 1600 / r / 24);
+    }
+
+    printf("\n5) Menyaring papan\n");
+    saring("termometer yang mengirim ke Wi-Fi", 40, 1, 1, 0); saring("penganalisis suara (44 ksps, FFT)", 16, 44, 0, 0);
+    saring("sakelar untuk rangkaian 5 V", 1, 1, 0, 1); saring("suara, Wi-Fi, dan pin 5 V", 16, 44, 1, 1);
+    return 0;
+}`
+  },
+
+  output: `1) 123456 x 7890 = 974067840 -> chip 8 bit butuh 10 perkalian kecil, Cortex-M3 satu instruksi (hasil sama: ya)
+
+2) Siapa yang tinggal di alamat ini?
+   0x20000010  SRAM: variabel
+   0x4001080C  GPIOA
+   0x4001244C  ADC1
+   0x20005000  tidak ada -> hard fault
+   ODR berada di 0x4001080C (dasar + 12)
+
+3) Memori 8 KB di bus 16 bit, tiga garis teratas tidak diperiksa. Sel 0x0123 juga muncul di:
+   0x2123 0x4123 0x6123 0x8123 0xA123 0xC123 0xE123
+
+4) Baterai 2.000 mAh (terpakai 80%), bangun 10 menit sekali
+   papan Uno, chipnya tidur               rata-rata  35.002 mA ->      2 hari
+   chip AVR saja, radio hemat             rata-rata   0.009 mA ->   7693 hari
+   papan ESP32 biasa, tidur dalam         rata-rata   8.373 mA ->      8 hari
+   modul ESP32 tanpa papan, tidur dalam   rata-rata   0.412 mA ->    162 hari
+
+5) Menyaring papan
+   termometer yang mengirim ke Wi-Fi      lolos 2 dari 6, termurah: ESP32-C3 (RISC-V)
+   penganalisis suara (44 ksps, FFT)      lolos 4 dari 6, termurah: Blue Pill (Cortex-M3)
+   sakelar untuk rangkaian 5 V            lolos 2 dari 6, termurah: Pro Mini (AVR)
+   suara, Wi-Fi, dan pin 5 V              lolos 0 dari 6, termurah: tidak ada`,
+
+  proyek: [
+    {
+      nama: 'Papan dengan skor tertinggi yang tetap tidak dibeli (studi kasus lokasi hub, SPK)',
+      isi: `Di mata kuliah SPK ada studi kasus pemilihan lokasi hub logistik dengan SAW. Sistemnya merekomendasikan Kota A, dan direksinya memilih Kota B, karena ada informasi yang tidak masuk ke hitungan.
+
+Memilih mikrokontroler sering berakhir sama. Beri skor pada kecepatan, memori, dan harga, dan ESP32 akan menang hampir selalu. Lalu seseorang bertanya: "Sensornya 5 volt. Aman?" Satu pertanyaan itu menggugurkan pemenangnya, berapa pun skornya.
+
+Pelajarannya: **syarat mutlak tidak boleh dijumlahkan dengan nilai**. Tegangan, umur baterai, dan "ada yang bisa memprogramnya" dipakai untuk mencoret lebih dulu, seperti fungsi \`saring\` di atas. Skor baru dihitung di antara yang selamat. Kalau dijumlahkan sejak awal, kecepatan 240 MHz bisa "menutupi" kenyataan bahwa alatnya akan mati dalam delapan hari.`
+    }
+  ],
+
+  kesalahanUmum: [
+    { salah: 'Memilih chip dari kecepatannya.', kenapa: 'Kebanyakan alat menunggu 99% waktunya.', benar: 'Mulai dari baterai, tegangan, dan pin.' },
+    { salah: 'Menyambungkan keluaran sensor 5 V ke pin ESP32.', kenapa: 'Pinnya tidak dirancang untuk itu dan bisa rusak perlahan.', benar: 'Pembagi tegangan atau penggeser level.' },
+    { salah: 'Menghitung umur baterai dari arus tidur di lembar data.', kenapa: 'Regulator, chip USB, dan LED papannya jauh lebih boros.', benar: 'Ukur papannya, atau pakai modulnya saja.' },
+    { salah: `Memakai \`int\` untuk semua angka.`, kenapa: 'Ukurannya 16 bit di AVR dan 32 bit di ARM.', benar: `\`int16_t\`, \`uint32_t\`, dan sejenisnya.` }
+  ],
+
+  analogi: `Bayangkan **memilih tas**.
+
+Ransel 60 liter muat untuk apa saja. Setelah sebulan dibawa ke kampus dengan isi satu buku, punggungmu tahu kenapa orang membeli tas kecil.
+
+Mulailah dari yang harus dibawa setiap hari. Bukan dari gunung yang mungkin akan kamu daki.`,
+
+  latihan: [
+    'Alat mengambil cuplikan 8.000 kali per detik. Berapa siklus yang tersedia per cuplikan di AVR 16 MHz dan di ARM 72 MHz?',
+    'Sebuah memori 32 KB dipasang di alamat 0x8000 pada bus 16 bit. Garis mana yang memilih chipnya, dan berapa rentang alamatnya?',
+    'Papan memakai 8 mA saat tidur, chipnya 0,01 mA. Baterainya 2.500 mAh. Berapa hari masing-masing kalau hanya tidur?',
+    'Tulis lapisan HAL kecil dalam C supaya program kedip yang sama bisa berjalan di dua "chip" yang cara menyalakan pinnya berbeda.',
+    'Desa meminta alat peringatan banjir: tinggi air, sirene, tenaga surya, tanpa Wi-Fi, sinyal seluler lemah. Pilih arsitektur dan papannya, dan jelaskan yang kamu tolak.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Kecepatan dibagi jumlah cuplikan.',
+      jawab: `AVR: 16.000.000/8.000 = **2.000 siklus**
+
+ARM: 72.000.000/8.000 = **9.000 siklus**
+
+Perbedaannya lebih besar daripada 4,5 kali, karena setiap hitungan 32 bit di AVR butuh beberapa instruksi.`
+    },
+    {
+      petunjuk: '32 KB = 2¹⁵, jadi 15 garis untuk selnya.',
+      jawab: `A0–A14 memilih sel. **A15** memilih chip.
+
+Rentangnya **0x8000 sampai 0xFFFF**. Separuh ruang alamat, cukup satu garis dan tidak perlu gerbang tambahan.`
+    },
+    {
+      petunjuk: 'Kapasitas dibagi arus, lalu dibagi 24.',
+      jawab: `Papan: 2.500/8/24 = **13 hari**
+
+Chip: 2.500/0,01/24 = **10.400 hari** (28 tahun). Baterainya akan habis sendiri jauh sebelum itu, jadi yang menentukan sekarang adalah baterainya, bukan chipnya.`
+    },
+    {
+      petunjuk: 'Program utamanya hanya memanggil fungsi lewat struktur. Setiap chip mengisi strukturnya sendiri.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdint.h>
+
+typedef struct { const char *nama; void (*siap)(int); void (*tulis)(int, int); int (*baca)(int); } Hal;
+
+static uint8_t DDRB, PORTB;                                     /* chip pertama: baca, ubah, tulis */
+static void a_siap(int p) { DDRB = (uint8_t)(DDRB | (1u << p)); }
+static void a_tulis(int p, int v) { PORTB = (uint8_t)(v ? PORTB | (1u << p) : PORTB & ~(1u << p)); }
+static int a_baca(int p) { return (PORTB >> p) & 1; }
+
+static uint32_t CRL, ODR;                                       /* chip kedua: register nyala dan mati */
+static void bsrr(uint32_t v) { ODR = (ODR | (v & 0xFFFFu)) & ~(v >> 16); }
+static void b_siap(int p) { CRL = (CRL & ~(0xFu << (4 * p))) | (0x2u << (4 * p)); }
+static void b_tulis(int p, int v) { bsrr(1u << (v ? p : p + 16)); }
+static int b_baca(int p) { return (int)((ODR >> p) & 1u); }
+
+static const Hal AVR = {"AVR", a_siap, a_tulis, a_baca}, ARM = {"Cortex-M", b_siap, b_tulis, b_baca};
+
+static void kedip(const Hal *h, int pin, int kali) {            /* program yang sama untuk keduanya */
+    h->siap(pin); h->tulis(3, 1);                               /* pin 3: pompa, tidak boleh ikut berubah */
+    printf("%-9s", h->nama);
+    for (int i = 0; i < kali; i++) { h->tulis(pin, i % 2 == 0); printf(" %d", h->baca(pin)); }
+    printf("   pompa masih menyala: %s\\n", h->baca(3) ? "ya" : "TIDAK");
+}
+int main(void) {
+    kedip(&AVR, 5, 6); kedip(&ARM, 5, 6);
+    printf("DDRB 0x%02X, CRL 0x%08lX\\n", DDRB, (unsigned long)CRL);
+    return 0;
+}`,
+      keluaran: `AVR       1 0 1 0 1 0   pompa masih menyala: ya
+Cortex-M  1 0 1 0 1 0   pompa masih menyala: ya
+DDRB 0x20, CRL 0x00200000`,
+      catatan: `\`kedip\` tidak tahu chip apa yang dipakainya. Di laptop, kamu bahkan bisa memasang HAL ketiga yang hanya mencetak, sehingga logikanya bisa diuji tanpa papan.`
+    },
+    {
+      petunjuk: 'Alat ini hampir selalu tidur, dan sekali bangun ia harus berhasil.',
+      jawab: `**Yang dipilih: Cortex-M hemat daya dengan LoRa** (satu chip atau modul siap pakai). Satu alat di hulu, satu penerima dengan sirene di balai desa, jarak 2–5 km tanpa operator seluler.
+
+**Alasannya**
+
+- Arus tidur beberapa mikroampere, bangun setiap 5 menit, dan setiap 30 detik saat airnya naik
+- Panel surya 2–3 watt cukup, dengan baterai LiFePO₄ yang tahan panas dan tahan dua minggu mendung
+- LoRa mengirim pesan pendek dengan arus 30–100 mA selama kurang dari satu detik
+
+**Yang ditolak**
+
+- *ESP32*: Wi-Fi-nya tidak berguna di sini. Boleh dipakai di **balai desa**, yang punya listrik, untuk meneruskan ke internet kalau ada
+- *Arduino Uno*: papannya memakai puluhan miliampere saat menganggur
+- *Raspberry Pi*: watt, bukan miliwatt, dan kartu SD-nya rusak kalau listriknya turun naik
+
+**Yang lebih penting daripada chipnya**
+
+1. Penerima yang **tidak mendengar kabar 15 menit** harus berbunyi sebentar dengan nada berbeda. Diam bukan berarti aman
+2. Dua cara mengukur: ultrasonik dari atas, dan pelampung sebagai cadangan
+3. Tombol uji sirene setiap bulan, bersama warga`
     }
   ]
 });
@@ -871,6 +1196,328 @@ int main(void) {
 - Di ATmega328P, frekuensi PWM dan \`millis()\` bisa memakai timer yang sama. Mengubah Timer0 membuat \`delay()\` dan \`millis()\` ikut kacau. Pakai pin 9 atau 10, yang memakai Timer1
 
 **Kalau terlalu rendah,** misalnya 30 Hz, motornya bergetar dan LED-nya berkedip.`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'tertanam-adc-dac',
+  judul: 'ADC & DAC dari Dalam: SAR, Sample-and-Hold & Aliasing',
+  kategori: 'tertanam',
+  tag: ['SAR', 'sample-and-hold', 'impedansi sumber', 'aliasing', 'oversampling', 'DAC', 'R-2R', 'tapis RC'],
+  ringkas: 'ADC 10 bit yang disambung sembarangan bisa hanya memberi 6 bit yang benar. Sisanya hilang sebelum sempat dibaca.',
+
+  fungsi: `**Memahami apa yang terjadi di antara kaki chip dan angka yang kamu terima, supaya angka itu bisa dipercaya.**
+
+Terpakai di:
+
+- **Sensor** yang nilainya melompat-lompat tanpa sebab
+- **Pengukur baterai**, timbangan, dan detak jantung
+- **Suara**: merekam dan memutar
+- **Membaca lembar data** bagian "ADC characteristics"`,
+
+  feynman: {
+    inti: `Tebak angka antara 0 dan 1.023. Cara terbaik: "Di atas 512?" Ya. "Di atas 768?" Tidak. "Di atas 640?" Sepuluh pertanyaan, selesai. Itulah persis yang dilakukan ADC, dengan **pembanding** sebagai penjawab dan **DAC** kecil sebagai penanya.
+
+Masalahnya, angkanya bisa **bergerak** saat kamu sedang bertanya. Karena itu ada foto dulu: sebuah kapasitor mungil diisi sampai sama dengan tegangannya, lalu disambungkan ke luar **diputus**. Sekarang tegangannya diam, dan sepuluh pertanyaan itu bisa dijawab dengan tenang.
+
+Foto itu butuh waktu. Kapasitornya diisi lewat kabel sensormu. Kalau sensormu lemah (hambatannya besar), kapasitornya belum penuh saat pintunya ditutup. Yang kamu ukur adalah campuran antara sensor ini dan **sisa dari sensor sebelumnya**.`,
+    istilah: [
+      { awam: 'menebak dari bit terbesar ke terkecil', teknis: 'SAR (successive approximation)' },
+      { awam: 'memotret tegangan lalu menahannya', teknis: 'sample-and-hold' },
+      { awam: 'lemahnya sumber mengisi kapasitor', teknis: 'impedansi sumber' },
+      { awam: 'gelombang cepat yang menyamar menjadi lambat', teknis: 'aliasing' },
+      { awam: 'mengubah angka menjadi tegangan', teknis: 'DAC' }
+    ],
+    uji: [
+      'Kenapa bacaan satu kanal bisa ikut berubah saat kanal sebelahnya berubah?',
+      'Kenapa sedikit derau justru dibutuhkan supaya merata-ratakan ada gunanya?',
+      'Kenapa penyaring anti-aliasing harus rangkaian, bukan program?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa menghitung apakah sebuah sensor cukup kuat untuk ADC-mu, memilih laju cuplik, dan memeriksa hasilnya.',
+    alat: ['Arduino atau ESP32', 'Potensiometer 10 kΩ', 'Resistor 1 MΩ', 'Kapasitor 100 nF', 'Multimeter'],
+    langkah: [
+      { judul: 'Baca pembagi tegangan 10 kΩ', isi: 'Bandingkan dengan multimeter.' },
+      { judul: 'Ganti dengan resistor 1 MΩ', isi: 'Lihat bacaannya bergeser mengikuti kanal sebelumnya.' },
+      { judul: 'Pasang 100 nF ke tanah di kaki ADC', isi: 'Bacaannya kembali benar.' },
+      { judul: 'Cetak 200 bacaan berturut-turut', isi: 'Hitung simpangannya. Itulah deraunya.' },
+      { judul: 'Rata-ratakan selama 20 milidetik', isi: 'Dengung listrik 50 Hz hilang.' }
+    ],
+    cek: [
+      'Hambatan sumbernya di bawah batas lembar data, atau ada kapasitor',
+      'Laju cuplik lebih dari dua kali frekuensi tertinggi yang masuk',
+      'Satu bacaan dibandingkan dengan alat ukur lain'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Kode: sepuluh pertanyaan ya atau tidak',
+
+  konsep: `
+**SAR**: \`N\` bit butuh \`N\` langkah. ATmega328P: 13 detak pada 125 kHz = 104 µs, sekitar 9.600 cuplikan per detik.
+
+**Jenis lain**
+
+| Jenis | Kecepatan | Ketelitian | Contoh |
+|---|---|---|---|
+| Flash | miliaran per detik | 6–8 bit | osiloskop |
+| SAR | ribuan–jutaan | 10–18 bit | hampir semua mikrokontroler |
+| Sigma-delta | 10–100 ribu | 16–24 bit | timbangan, suara |
+
+**Tanpa sample-and-hold**, sinyal tidak boleh berubah lebih dari satu langkah selama konversi:
+
+\`f maksimum = 1/(π·2ᴺ·T)\`
+
+Untuk 10 bit dan 104 µs: hanya **3 Hz**.
+
+**Mengisi kapasitornya**: \`sisa galat = e^(−t/RC)\`. Untuk galat di bawah setengah langkah pada N bit: \`t ≥ (N + 1)·0,693·R·C\`.
+
+Jalan keluar untuk sensor yang lemah: kapasitor 100 nF di kaki ADC (kalau sinyalnya lambat), penguat penyangga, waktu cuplik yang lebih panjang, atau membuang bacaan pertama setelah berganti kanal.
+
+**Aliasing**: \`f terlihat = selisih f dengan kelipatan fs terdekat\`. Dengung 50 Hz yang dicuplik setiap 100 ms terlihat sebagai pergeseran **tetap**.
+
+**Oversampling**: \`4ⁿ\` cuplikan menambah \`n\` bit, **asal** ada derau minimal sekitar setengah langkah. Tanpa derau, semua cuplikannya sama, dan rata-ratanya juga.
+
+**DAC**
+
+- *Tangga R–2R*: hanya dua nilai resistor. Yang penting **perbandingannya**. Kalau bobot bit teratas meleset lebih dari satu langkah, angka yang lebih besar bisa menghasilkan tegangan yang lebih kecil
+- *PWM + RC*: gratis, tetapi harus memilih: riak kecil atau tanggapan cepat
+- *I2S*: untuk suara
+
+**Bit yang benar-benar berguna (ENOB)** selalu lebih kecil daripada yang tertulis. ADC 12 bit di dalam ESP32 biasanya memberi 9–10 bit yang bisa dipercaya, dan melengkung di kedua ujungnya.
+
+Kuantisasi dan pencuplikan suara ada di Komunikasi Data. Penguat dan tapisnya ada di Elektronika Dasar.
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`uint16_t sar(double v, double vref, int n) {
+    uint16_t k = 0;
+    for (int b = n - 1; b >= 0; b--) {
+        uint16_t coba = k | (1u << b);              /* bagaimana kalau bit ini 1? */
+        double dac = coba * vref / (1u << n);
+        if (v >= dac) k = coba;                     /* ya: simpan bitnya */
+    }
+    return k;
+}`,
+      penjelasan: `
+Ini pencarian biner yang dibuat dari tembaga. \`dac\` adalah DAC sungguhan di dalam chip, dan \`v >= dac\` adalah satu pembanding.
+
+Setiap bit diputuskan **sekali** dan tidak pernah ditinjau ulang. Kalau tegangannya berubah setelah bit teratas diputuskan, keputusan itu sudah terkunci. Semua bit di bawahnya hanya berusaha menutupi kesalahannya. Karena itu \`v\` harus diam, dan itulah tugas sample-and-hold.
+
+Bit pertama butuh ketenangan paling lama, karena DAC-nya melompat paling jauh. Chip yang dijalankan terlalu cepat kehilangan ketelitian justru di bit-bit bawahnya.
+`
+    }
+  ],
+
+  kode: {
+    c: String.raw`/* Menebak bit demi bit, sinyal yang bergerak, sumber yang lemah, dengung yang menyamar, oversampling, dan DAC */
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#define PI 3.14159265358979
+static double acak(void) { return rand() / (RAND_MAX + 1.0); }
+static double gauss(void) { double s = 0; for (int i = 0; i < 12; i++) s += acak(); return s - 6; }
+
+static double sinyal(double f, double t) { return 2.5 + 2.5 * sin(2 * PI * f * t); }
+static int sar(double f, double t, int tahan) {                 /* 10 bit, 8 mikrodetik setiap bit */
+    double v = sinyal(f, t); int k = 0;
+    for (int b = 9; b >= 0; b--) {
+        if (!tahan) v = sinyal(f, t + (9 - b) * 8e-6);          /* tegangannya terus bergerak */
+        int coba = k | (1 << b); if (v >= coba * 5.0 / 1024) k = coba;
+    }
+    return k;
+}
+
+int main(void) {
+    srand(5);
+    printf("1) Menebak 3,30 V (acuan 5 V)\n  ");
+    int k = 0;
+    for (int b = 9; b >= 0; b--) {
+        int coba = k | (1 << b), ya = 3.30 >= coba * 5.0 / 1024; if (ya) k = coba;
+        if (b > 4) printf(" >= %.3f? %s;", coba * 5.0 / 1024, ya ? "ya" : "tidak");
+    }
+    printf(" ... hasil %d = %.4f V\n", k, k * 5.0 / 1024);
+
+    printf("\n2) Sinyal bergerak selama konversi. Salah paling besar (langkah)\n");
+    double F[] = {1, 10, 100, 1000};
+    for (int i = 0; i < 4; i++) {
+        int m[2] = {0, 0};
+        for (int n = 0; n < 4000; n++) {
+            double t = acak(); int benar = (int)(sinyal(F[i], t) * 1024 / 5);
+            for (int h = 0; h < 2; h++) { int e = abs(sar(F[i], t, h) - benar); if (e > m[h]) m[h] = e; }
+        }
+        printf("   %4.0f Hz: tanpa ditahan %3d, dengan sample-and-hold %d\n", F[i], m[0], m[1]);
+    }
+
+    printf("\n3) Kanal sebelumnya 5 V, sekarang membaca sensor 1,00 V\n");
+    struct { const char *n; double t, c, dalam; } C[] = {{"ATmega328P (12 us, 14 pF)", 12e-6, 14e-12, 10e3}, {"STM32F1 tercepat (0,107 us, 8 pF)", 0.107e-6, 8e-12, 1e3}};
+    double R[] = {1e3, 10e3, 100e3, 1e6};
+    for (int i = 0; i < 2; i++) {
+        printf("   %-34s", C[i].n);
+        for (int j = 0; j < 4; j++) printf(" %4.0fk: %.2f V", R[j] / 1e3, 1 + 4 * exp(-C[i].t / ((R[j] + C[i].dalam) * C[i].c)));
+        printf("\n");
+    }
+
+    printf("\n4) Dengung listrik 50 Hz terlihat sebagai\n  ");
+    double J[] = {100, 21, 15, 7};
+    for (int i = 0; i < 4; i++) { double fs = 1000 / J[i]; printf(" tiap %.0f ms: %.1f Hz;", J[i], fabs(50 - round(50 / fs) * fs)); }
+    double s1 = 0, s2 = 0;
+    for (int i = 0; i < 20; i++) { s1 += sin(2 * PI * 50 * i / 1000.0 + 1); if (i < 13) s2 += sin(2 * PI * 50 * i / 1000.0 + 1); }
+    printf("\n   rata-rata 20 ms menyisakan %.3f dari dengungnya, rata-rata 13 ms menyisakan %.3f\n", fabs(s1 / 20), fabs(s2 / 13));
+
+    printf("\n5) Tegangan sebenarnya 100,30 langkah, dibulatkan ADC, dirata-ratakan 256 kali\n");
+    double D[] = {0, 0.1, 0.5, 2};
+    for (int i = 0; i < 4; i++) { double s = 0; for (int n = 0; n < 256; n++) s += floor(100.30 + D[i] * gauss() + 0.5); printf("   derau %.1f langkah: %.2f\n", D[i], s / 256); }
+
+    printf("\n6) DAC 8 bit: kode 127 lalu 128\n");
+    double E[] = {0, -0.004, -0.02};
+    for (int i = 0; i < 3; i++) { double a = 127 * 5.0 / 256, z = 128 * (1 + E[i]) * 5.0 / 256; printf("   bobot bit teratas meleset %.1f%%: %.4f V -> %.4f V%s\n", E[i] * 100, a, z, z < a ? "  <- malah TURUN" : ""); }
+    printf("   PWM 50%% + RC (10k, 1 uF):");
+    double P[] = {490, 976, 31250};
+    for (int i = 0; i < 3; i++) { double a = exp(-0.5 / P[i] / 0.01); printf(" %.0f Hz riak %.0f mV;", P[i], 5000 * (1 - a) / (1 + a)); }
+    printf(" waktu mengendap %.0f ms\n", 0.01 * log(512) * 1000);
+    return 0;
+}`
+  },
+
+  output: `1) Menebak 3,30 V (acuan 5 V)
+   >= 2.500? ya; >= 3.750? tidak; >= 3.125? ya; >= 3.438? tidak; >= 3.281? ya; ... hasil 675 = 3.2959 V
+
+2) Sinyal bergerak selama konversi. Salah paling besar (langkah)
+      1 Hz: tanpa ditahan   1, dengan sample-and-hold 0
+     10 Hz: tanpa ditahan   3, dengan sample-and-hold 0
+    100 Hz: tanpa ditahan  21, dengan sample-and-hold 1
+   1000 Hz: tanpa ditahan 132, dengan sample-and-hold 1
+
+3) Kanal sebelumnya 5 V, sekarang membaca sensor 1,00 V
+   ATmega328P (12 us, 14 pF)             1k: 1.00 V   10k: 1.00 V  100k: 1.00 V 1000k: 2.71 V
+   STM32F1 tercepat (0,107 us, 8 pF)     1k: 1.00 V   10k: 2.19 V  100k: 4.50 V 1000k: 4.95 V
+
+4) Dengung listrik 50 Hz terlihat sebagai
+   tiap 100 ms: 0.0 Hz; tiap 21 ms: 2.4 Hz; tiap 15 ms: 16.7 Hz; tiap 7 ms: 50.0 Hz;
+   rata-rata 20 ms menyisakan 0.000 dari dengungnya, rata-rata 13 ms menyisakan 0.111
+
+5) Tegangan sebenarnya 100,30 langkah, dibulatkan ADC, dirata-ratakan 256 kali
+   derau 0.0 langkah: 100.00
+   derau 0.1 langkah: 100.04
+   derau 0.5 langkah: 100.32
+   derau 2.0 langkah: 100.27
+
+6) DAC 8 bit: kode 127 lalu 128
+   bobot bit teratas meleset 0.0%: 2.4805 V -> 2.5000 V
+   bobot bit teratas meleset -0.4%: 2.4805 V -> 2.4900 V
+   bobot bit teratas meleset -2.0%: 2.4805 V -> 2.4500 V  <- malah TURUN
+   PWM 50% + RC (10k, 1 uF): 490 Hz riak 255 mV; 976 Hz riak 128 mV; 31250 Hz riak 4 mV; waktu mengendap 62 ms`,
+
+  proyek: [
+    {
+      nama: 'Kejadian yang jatuh di antara dua cuplikan (laptopku, 2026)',
+      isi: `Suhu GPU laptopku naik dari 57 ke 86 °C dengan tetapan waktu sekitar **86 detik**. Untuk sinyal selambat itu, mencuplik sekali per detik sudah berlebihan. Grafiknya halus, dan setiap titiknya bisa dipercaya.
+
+Tetapi laptop yang sama mati mendadak **empat kali**, dan salah satu dugaannya adalah lonjakan arus. Lonjakan seperti itu berlangsung dalam **milidetik**. Pemantau yang mencuplik sekali per detik hampir pasti melewatkannya, lalu menampilkan grafik yang tenang tepat sebelum layarnya mati.
+
+Jadi kalimat "di catatannya tidak ada apa-apa" punya dua arti yang berbeda: memang tidak terjadi apa-apa, atau alat ukurnya terlalu lambat untuk melihatnya. Sebelum mempercayai grafik yang tenang, tanyakan dulu laju cupliknya. Untuk menangkap milidetik, yang dibutuhkan adalah osiloskop atau pengunci nilai puncak, bukan catatan yang lebih panjang.`
+    }
+  ],
+
+  kesalahanUmum: [
+    { salah: 'Menyambungkan sensor berhambatan 1 MΩ langsung ke ADC.', kenapa: 'Kapasitornya tidak sempat penuh, dan kanal lain ikut terbaca.', benar: 'Kapasitor 100 nF atau penguat penyangga.' },
+    { salah: 'Merata-ratakan 1.000 kali supaya teliti.', kenapa: 'Kesalahan acuan dan kelengkungan tidak ikut hilang.', benar: 'Kalibrasi dua titik dulu, baru rata-ratakan.' },
+    { salah: 'Memakai catu USB sebagai acuan.', kenapa: 'Tegangannya 4,7–5,2 V dan berubah menurut beban.', benar: 'Acuan dalam chip, atau ukur perbandingan (ratiometrik).' },
+    { salah: 'Menyaring dengung setelah dicuplik lambat.', kenapa: 'Ia sudah menyamar menjadi sinyal lambat.', benar: 'Rangkaian RC sebelum ADC.' }
+  ],
+
+  analogi: `Bayangkan **memotret kipas yang berputar**.
+
+Tanpa lampu kilat, bilahnya buram: itulah ADC tanpa sample-and-hold. Dengan lampu kilat, bilahnya tajam. Tetapi kalau lampu kilatnya menyala tepat sekali setiap putaran, kipasnya tampak **diam**.
+
+Fotonya tajam, dan tetap berbohong. Kilat yang cukup cepat dan cukup sering adalah dua hal yang berbeda.`,
+
+  latihan: [
+    'ADC 12 bit dengan acuan 3,3 V. Berapa besar satu langkahnya, dan berapa hasil untuk 1,2 V?',
+    'C = 14 pF, R total = 50 kΩ, 10 bit. Berapa waktu isi minimalnya? Cukupkah 1,5 detak pada 1 MHz?',
+    'Getaran 120 Hz dicuplik 100 kali per detik. Frekuensi berapa yang terlihat? Berapa laju minimal yang aman?',
+    'Tulis pembaca ADC yang tahan pencilan dan dengung 50 Hz, lalu bandingkan galatnya dengan satu bacaan dan dengan rata-rata biasa.',
+    'Rancang rangkaian dan program untuk mengukur tegangan aki motor (9–15 V, dengan lonjakan sampai 60 V) memakai mikrokontroler 3,3 V.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Acuan dibagi 2¹².',
+      jawab: `3,3/4.096 = **0,81 mV**
+
+1,2/3,3 × 4.096 = **1.489**`
+    },
+    {
+      petunjuk: '(N + 1) × 0,693 × RC.',
+      jawab: `11 × 0,693 × 50.000 × 14 × 10⁻¹² = **5,3 µs**
+
+1,5 detak pada 1 MHz = 1,5 µs: **tidak cukup**. Turunkan detaknya ke 250 kHz (6 µs), atau pasang kapasitor.`
+    },
+    {
+      petunjuk: 'Selisih dengan kelipatan 100 yang terdekat.',
+      jawab: `120 − 100 = **20 Hz**
+
+Di atas 240 per detik. Praktiknya 500–1.000, ditambah tapis RC sebelum ADC.`
+    },
+    {
+      petunjuk: 'Median membuang pencilan. Rata-rata selama tepat 20 milidetik membuang dengungnya. Pakai keduanya, dengan urutan itu.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+static double t_kini;                                            /* milidetik */
+static int adc(void) {                                           /* sensor 512 + dengung + derau + sesekali lonjakan */
+    double v = 512 + 25 * sin(2 * 3.14159265 * 50 * t_kini / 1000 + 0.7) + (rand() % 7 - 3);
+    if (rand() % 25 == 0) v += 300;
+    return (int)v;
+}
+static int banding(const void *a, const void *b) { return *(const int *)a - *(const int *)b; }
+static double satu(void) { double v = adc(); t_kini += 20; return v; }
+static double rata(void) { double s = 0; for (int i = 0; i < 20; i++) { s += adc(); t_kini += 1; } return s / 20; }
+static double tahan(void) {                                      /* median dari 5 bacaan cepat, 20 kali dalam 20 ms */
+    double s = 0;
+    for (int i = 0; i < 20; i++) { int m[5]; for (int j = 0; j < 5; j++) m[j] = adc(); qsort(m, 5, sizeof *m, banding); s += m[2]; t_kini += 1; }
+    return s / 20;
+}
+static void uji(const char *n, double (*f)(void)) {
+    double k = 0, besar = 0;
+    for (int i = 0; i < 500; i++) { t_kini += rand() % 17; double e = fabs(f() - 512); k += e * e; if (e > besar) besar = e; }
+    printf("%-28s galat biasa %5.1f, terbesar %5.1f langkah\\n", n, sqrt(k / 500), besar);
+}
+int main(void) {
+    srand(8);
+    uji("satu bacaan", satu); uji("rata-rata 20 ms", rata); uji("median lalu rata-rata 20 ms", tahan);
+    return 0;
+}`,
+      keluaran: `satu bacaan                  galat biasa  76.9, terbesar 324.0 langkah
+rata-rata 20 ms              galat biasa  18.2, terbesar  74.4 langkah
+median lalu rata-rata 20 ms  galat biasa   1.9, terbesar  15.0 langkah`,
+      catatan: `Rata-rata biasa menghapus dengungnya, tetapi satu lonjakan 300 tetap menggeser hasilnya 15 langkah. Median membuangnya lebih dulu.
+
+Keduanya memakai waktu yang sama. Yang berbeda hanya jumlah bacaan per milidetik.`
+    },
+    {
+      petunjuk: 'Rencanakan untuk 60 volt, bukan untuk 12.',
+      jawab: `**Rangkaian, dari aki ke pin**
+
+1. Sekring kecil, lalu dioda TVS (misalnya 24 V) ke tanah. Lonjakan dipotong di sini
+2. Pembagi 100 kΩ dan 20 kΩ: 15 V menjadi 2,5 V, 18 V menjadi 3,0 V. Hambatan sumbernya 16,7 kΩ
+3. Kapasitor 100 nF di titik tengahnya: menyaring derau busi dan menguatkan sumbernya. RC = 1,7 ms
+4. Resistor 1 kΩ ke pin, dan dioda penjepit ke 3,3 V
+
+**Arus bocornya**: 12/120.000 = 0,1 mA. Sebulan 72 mAh dari aki 5.000 mAh. Boleh, tetapi untuk alat yang ditinggal berbulan-bulan, putuskan pembaginya dengan MOSFET saat tidak mengukur.
+
+**Program**
+
+- Acuan dari dalam chip atau chip acuan terpisah, bukan catu 3,3 V-nya
+- Kalibrasi di 10 V dan 14 V dengan multimeter, simpan dua angka itu
+- Median 5, lalu rata-rata 20 ms. Laporkan setiap detik
+
+**Yang ditampilkan**: bukan persen. Tegangan aki hanya berarti saat motornya diam 10 menit. Tampilkan "mengisi" (di atas 13,2), "baik" (12,4–12,8), "lemah" (di bawah 12,2), dan tegangan **terendah saat distarter**. Di bawah 9,6 V saat starter berarti akinya hampir mati. Untuk menangkap itu, cuplik setiap 5 ms dan simpan nilai terkecilnya.`
     }
   ]
 });
@@ -3134,6 +3781,334 @@ alat di lahan 2    kebun/lahan2/pompa/perintah    menerima 1`,
 - Alarmnya sendiri harus berbunyi di tempat, tanpa menunggu internet
 
 **Pertanyaan untuk setiap pesan yang kamu rancang:** lebih buruk mana, hilang sekali atau datang dua kali?`
+    }
+  ]
+});
+
+TOPICS.push({
+  id: 'tertanam-dma',
+  judul: 'DMA, Buffer Ganda & Handshaking: Data yang Mengalir Sendiri',
+  kategori: 'tertanam',
+  tag: ['DMA', 'buffer ganda', 'handshaking', 'RTS CTS', 'jitter', 'idle line', 'overrun', 'aliran data'],
+  ringkas: 'Prosesor yang mengangkut data satu per satu tidak sempat memikirkannya. Suruh yang lain mengangkut.',
+
+  fungsi: `**Memindahkan data deras dari sensor ke memori tanpa kehilangan satu pun, sementara prosesornya mengerjakan hal lain.**
+
+Terpakai di:
+
+- **Suara**, kamera, dan motor
+- **Kartu SD** dan layar
+- **GPS dan modem** yang mengirim kapan saja
+- **Osiloskop** dan perekam data`,
+
+  feynman: {
+    inti: `Kamu koki, dan sayurnya datang satu per satu lewat jendela. Setiap wortel, bel berbunyi, kamu berhenti memotong, berjalan ke jendela, mengambil, dan kembali. Sepuluh wortel semenit masih bisa. Seribu wortel, dan kamu tidak pernah memasak.
+
+**DMA** adalah pembantu yang berdiri di jendela. "Masukkan 64 wortel ke keranjang ini. Panggil aku kalau penuh." Belnya berbunyi sekali, bukan 64 kali.
+
+Tetapi saat kamu mengambil wortel dari keranjang yang penuh, wortel baru terus berdatangan. Kalau ia menaruhnya di keranjang yang sama, wortelmu tercampur. Jadi pakai **dua keranjang**: kamu mengolah yang satu, ia mengisi yang lain, lalu bertukar.
+
+Satu syarat: kamu harus selesai **sebelum** keranjang keduanya penuh. Setiap kali. Bukan rata-ratanya.`,
+    istilah: [
+      { awam: 'pemindah data tanpa prosesor', teknis: 'DMA' },
+      { awam: 'satu diolah, satu diisi', teknis: 'buffer ganda (ping-pong)' },
+      { awam: 'isyarat "aku siap" dan "sudah kuterima"', teknis: 'handshaking' },
+      { awam: 'waktu cuplik yang maju mundur', teknis: 'jitter' },
+      { awam: 'data lama tertimpa sebelum diolah', teknis: 'overrun' }
+    ],
+    uji: [
+      'Kenapa waktu olah rata-rata yang cukup belum tentu aman?',
+      'Kenapa ADC 12 bit yang dipicu dari perulangan bisa hanya memberi 5 bit?',
+      'Kapan handshaking lebih baik daripada buffer yang lebih besar?'
+    ]
+  },
+
+  praktik: {
+    tujuan: 'Kamu bisa merancang aliran data dari sensor sampai penyimpanan, menghitung ukuran buffernya, dan membuktikan tidak ada yang hilang.',
+    alat: ['ESP32, Pico, atau STM32', 'Mikrofon I2S atau potensiometer', 'Penganalisis logika murah', 'gcc'],
+    langkah: [
+      { judul: 'Hitung derasnya', isi: 'Cuplikan per detik × byte per cuplikan.' },
+      { judul: 'Cari jeda terpanjang penerimanya', isi: 'Kartu SD bisa berhenti 100–250 milidetik.' },
+      { judul: 'Pilih ukuran buffernya', isi: 'Deras × jeda terpanjang × 2.' },
+      { judul: 'Beri nomor urut di setiap blok', isi: 'Lubang di nomornya berarti data hilang.' },
+      { judul: 'Nyalakan satu pin saat mengolah', isi: 'Lihat di penganalisis logika: berapa persen waktunya?' }
+    ],
+    cek: [
+      'Penghitung overrun ada, dan nilainya nol setelah satu jam',
+      'Waktu olah terpanjang di bawah waktu isi',
+      'Pemicunya timer, bukan perulangan'
+    ]
+  },
+
+  judulLogicSyntax: 'Bedah Kode: dua separuh dan satu bendera kejujuran',
+
+  konsep: `
+**Tiga cara mengambil data**
+
+| Cara | Beban prosesor | Cocok untuk |
+|---|---|---|
+| Polling | penuh | sekali saat menyala |
+| Interupsi per data | 40–100 siklus per data | di bawah sekitar 50 ribu per detik |
+| DMA | sekali per blok | yang deras |
+
+**Rantai tanpa prosesor**: timer memicu ADC, ADC memicu DMA, DMA mengisi memori. Jarak antarcuplikan ditentukan kristal, bukan program.
+
+**Kenapa itu penting (jitter)**: \`SNR = −20·log₁₀(2π·f·Δt)\`. Sinyal 1 kHz dengan jitter 5 µs hanya memberi sekitar 30 dB, setara 5 bit, sebagus apa pun ADC-nya.
+
+**Buffer ganda**: DMA melingkar dengan dua interupsi, di **separuh** dan di **akhir**. Syaratnya:
+
+\`waktu olah terlama < waktu mengisi satu separuh\`
+
+Kalau waktu olahnya kadang melonjak, pakai antrean 4–8 blok. Rata-rata harus tetap lebih cepat daripada datangnya. Buffer hanya menyerap **lonjakan**, bukan kekurangan.
+
+**Handshaking**
+
+- *Dua kabel (STB/ACK)*: pengirim menaruh data dan menaikkan STB. Penerima mengambil dan menaikkan ACK. Keduanya turun lagi. Tidak pernah hilang, tetapi setiap data menunggu
+- *RTS/CTS*: penerima berkata "berhenti dulu" saat buffernya hampir penuh. Batas atasnya harus menyisakan tempat untuk data yang **sudah telanjur di jalan**
+- *XON/XOFF*: isyarat yang sama lewat data biasa. Tidak bisa untuk data biner mentah
+
+**Pesan yang panjangnya tidak tentu** (GPS): DMA melingkar ditambah interupsi *idle line*, yaitu saat kabelnya diam selama satu huruf.
+
+**Jebakan**
+
+- Buffer DMA harus tetap ada. Jangan di stack fungsi yang sudah selesai
+- Chip dengan cache (Cortex-M7): bersihkan atau batalkan cachenya. Alasannya dibahas di Organisasi dan Arsitektur Komputer
+- Ukuran data dan perataan alamat harus cocok
+`,
+
+  logicSyntax: [
+    {
+      bahasa: 'c',
+      kode: String.raw`#define N 256
+static uint16_t buf[2 * N];                 /* diisi DMA tanpa henti */
+static volatile int8_t siap = -1;           /* separuh mana yang boleh diolah */
+static volatile uint32_t terlewat;
+
+void isr_separuh(void) { if (siap >= 0) terlewat++; siap = 0; }
+void isr_penuh(void)   { if (siap >= 0) terlewat++; siap = 1; }
+
+void perulangan(void) {
+    int s = siap;
+    if (s < 0) { tidur(); return; }
+    olah(&buf[s * N], N);
+    if (siap == s) siap = -1;               /* belum ada separuh baru */
+    else terlewat++;                        /* DMA sudah kembali saat kita mengolah */
+}`,
+      penjelasan: `
+Kedua ISR-nya hanya satu baris. Mereka tidak menyalin apa pun. DMA sudah menaruh datanya, dan yang dioper hanya **nomor separuhnya**.
+
+\`siap\` baru dikosongkan **setelah** \`olah\` selesai. Kalau dikosongkan sebelumnya, ISR berikutnya mengira semuanya baik-baik saja, padahal separuh yang sedang dibaca mulai ditimpa.
+
+\`terlewat\` adalah bagian yang sering tidak ditulis orang. Tanpa itu, data yang rusak terlihat seperti "derau". Dengan itu, alatnya bisa berkata: "Aku kehilangan 3 blok sejak pagi."
+`
+    }
+  ],
+
+  kode: {
+    c: String.raw`/* Beban prosesor, buffer yang tertimpa, waktu olah yang melonjak, jitter, dan handshaking */
+#include <stdio.h>
+#include <stdlib.h>
+#include <math.h>
+#define N 64
+static double acak(void) { return rand() / (RAND_MAX + 1.0); }
+
+/* DMA mengisi blok demi blok secara melingkar; tiap cuplikan berisi nomor urutnya. */
+static double rusak(int blok, int biasa, int lama, double sering, int banyak) {
+    static long b[16 * N]; int cap = blok * N, buruk = 0, diolah = 0; long tulis = 0, sibuk_sampai = 0, baca = 0;
+    for (int i = 0; i < cap; i++) b[i] = -1;
+    while (diolah < banyak) {
+        long minta = (baca + 1) * N; if (minta < sibuk_sampai) minta = sibuk_sampai;
+        while (tulis < minta) { b[tulis % cap] = tulis; tulis++; }                  /* menunggu blok penuh */
+        long selesai = minta + (acak() < sering ? lama : biasa);
+        while (tulis < selesai) { b[tulis % cap] = tulis; tulis++; }                /* selama diolah, DMA jalan terus */
+        int ok = 1; for (long i = baca * N; i < (baca + 1) * N; i++) if (b[i % cap] != i) ok = 0;
+        buruk += !ok; diolah++; baca++; sibuk_sampai = selesai;
+        if (tulis - baca * N >= (long)cap) baca = tulis / N - 1;                     /* tertinggal: lompat ke yang terbaru */
+    }
+    return 100.0 * buruk / banyak;
+}
+
+static double bitguna(double jitter) {                                             /* sinus 1 kHz, 20 ksps, 12 bit */
+    double s = 0, d = 0;
+    for (int i = 0; i < 20000; i++) {
+        double t = i / 20000.0 + jitter * (2 * acak() - 1), x = sin(2 * 3.14159265 * 1000 * i / 20000.0 + 0.3);
+        double y = round(sin(2 * 3.14159265 * 1000 * t + 0.3) * 2047) / 2047; s += x * x; d += (y - x) * (y - x);
+    }
+    return (10 * log10(s / d) - 1.76) / 6.02;
+}
+
+static void kirim(const char *n, int cap, int cara) {           /* cara 0: buta, 1: STB/ACK, 2: RTS dengan sisa tempat */
+    double t = 0, bebas = 0, tiba[64]; int isi = 0, hilang = 0, tahan = 0; const int B = 20000;
+    for (int k = 0; k < B; k++) {
+        double layan = acak() < 0.02 ? 120 : 6;
+        if (cara == 1) { t += (layan > 10 ? layan : 10) + 2; continue; }
+        t += 10;
+        for (;;) {                                              /* penerima mengosongkan buffernya sampai saat t */
+            while (isi && tiba[0] <= t) { isi--; for (int j = 0; j < isi; j++) tiba[j] = tiba[j + 1]; }
+            if (cara == 2) { if (isi >= cap - 4) tahan = 1; if (isi <= cap / 4) tahan = 0; if (tahan) { t += 10; continue; } }
+            break;
+        }
+        if (isi >= cap) { hilang++; continue; }
+        bebas = (bebas > t ? bebas : t) + layan; tiba[isi++] = bebas;
+    }
+    printf("   %-34s hilang %4d dari %d, %3.0f KB per detik\n", n, hilang, B, (B - hilang) / t * 1000);
+}
+
+int main(void) {
+    srand(9);
+    printf("1) Prosesor 72 MHz: berapa persen habis untuk mengangkut data?\n");
+    double L[] = {1e3, 1e4, 1e5, 1e6, 2e6};
+    for (int i = 0; i < 5; i++) { double p = L[i] * 45 / 72e6 * 100; printf("   %7.0f per detik: interupsi tiap data %6.2f%%%s, DMA blok 256 %.2f%%\n", L[i], p, p > 100 ? " (tidak sanggup)" : "", L[i] / 256 * 90 / 72e6 * 100); }
+
+    printf("\n2) Blok 64 cuplikan. Blok yang tertimpa saat diolah\n");
+    printf("   satu keranjang, olah 30 satuan waktu:              %5.1f%%\n", rusak(1, 30, 30, 0, 4000));
+    printf("   dua keranjang, olah selalu 50:                     %5.1f%%\n", rusak(2, 50, 50, 0, 4000));
+    printf("   dua keranjang, biasanya 30, kadang (5%%) 150:       %5.1f%%   <- rata-ratanya hanya 36\n", rusak(2, 30, 150, 0.05, 4000));
+    printf("   delapan keranjang, biasanya 30, kadang 150:        %5.1f%%\n", rusak(8, 30, 150, 0.05, 4000));
+    printf("   delapan keranjang, olah selalu 70 (terlalu lambat):%5.1f%%\n", rusak(8, 70, 70, 0, 4000));
+
+    printf("\n3) ADC 12 bit, sinyal 1 kHz. Bit yang benar-benar berguna\n  ");
+    double J[] = {0, 0.1e-6, 1e-6, 5e-6};
+    for (int i = 0; i < 4; i++) printf(" jitter %.1f us: %.1f bit;", J[i] * 1e6, bitguna(J[i]));
+
+    printf("\n\n4) Pengirim 100 KB per detik, penerima biasanya 6 us, tetapi 2%% kali berhenti 120 us\n");
+    kirim("tanpa isyarat, tempat 1", 1, 0); kirim("tanpa isyarat, tempat 16", 16, 0); kirim("STB/ACK setiap data", 1, 1); kirim("RTS/CTS, tempat 16", 16, 2);
+    return 0;
+}`
+  },
+
+  output: `1) Prosesor 72 MHz: berapa persen habis untuk mengangkut data?
+      1000 per detik: interupsi tiap data   0.06%, DMA blok 256 0.00%
+     10000 per detik: interupsi tiap data   0.62%, DMA blok 256 0.00%
+    100000 per detik: interupsi tiap data   6.25%, DMA blok 256 0.05%
+   1000000 per detik: interupsi tiap data  62.50%, DMA blok 256 0.49%
+   2000000 per detik: interupsi tiap data 125.00% (tidak sanggup), DMA blok 256 0.98%
+
+2) Blok 64 cuplikan. Blok yang tertimpa saat diolah
+   satu keranjang, olah 30 satuan waktu:              100.0%
+   dua keranjang, olah selalu 50:                       0.0%
+   dua keranjang, biasanya 30, kadang (5%) 150:         5.0%   <- rata-ratanya hanya 36
+   delapan keranjang, biasanya 30, kadang 150:          0.0%
+   delapan keranjang, olah selalu 70 (terlalu lambat): 15.0%
+
+3) ADC 12 bit, sinyal 1 kHz. Bit yang benar-benar berguna
+   jitter 0.0 us: 12.1 bit; jitter 0.1 us: 10.9 bit; jitter 1.0 us: 7.8 bit; jitter 5.0 us: 5.5 bit;
+
+4) Pengirim 100 KB per detik, penerima biasanya 6 us, tetapi 2% kali berhenti 120 us
+   tanpa isyarat, tempat 1            hilang 3443 dari 20000,  83 KB per detik
+   tanpa isyarat, tempat 16           hilang  666 dari 20000,  97 KB per detik
+   STB/ACK setiap data                hilang    0 dari 20000,  71 KB per detik
+   RTS/CTS, tempat 16                 hilang    0 dari 20000,  93 KB per detik`,
+
+  proyek: [
+    {
+      nama: 'Ular yang tidak pernah terlihat setengah jadi (game Java Swing, PBO)',
+      isi: `Di game ular, setiap langkah menghapus layar lalu menggambar papan, ular, dan makanannya satu per satu. Tetapi pemain tidak pernah melihat papan kosong atau ular tanpa kepala. Kenapa?
+
+Karena Swing memakai **buffer ganda** tanpa diminta. Semua gambar dibuat dulu di gambar tersembunyi. Setelah selesai, hasilnya disalin ke layar sekaligus. Mata hanya pernah melihat gambar yang utuh, persis seperti program pengolah yang hanya pernah melihat separuh buffer yang sudah penuh.
+
+Perbandingannya juga menunjukkan bedanya. Di game, kalau komputernya terlambat, satu gambar dilewati dan tidak ada yang keberatan. Di perekam suara, blok yang terlewat menjadi bunyi "klik" yang tersimpan selamanya. Karena itu game boleh **membuang** yang terlambat, sedangkan perekam harus menyediakan buffer untuk keterlambatan terburuknya.`
+    }
+  ],
+
+  kesalahanUmum: [
+    { salah: 'Mengolah data di dalam ISR DMA.', kenapa: 'Interupsi lain tertunda, dan separuh berikutnya terlewat.', benar: 'ISR hanya mengoper nomor separuhnya.' },
+    { salah: 'Menghitung buffer dari waktu olah rata-rata.', kenapa: 'Satu jeda kartu SD 200 ms menimpanya.', benar: 'Pakai jeda terlama yang pernah terukur, dikali dua.' },
+    { salah: `Memicu ADC dari perulangan dengan \`delay\`.`, kenapa: 'Jaraknya maju mundur, dan ketelitiannya hilang.', benar: 'Timer sebagai pemicu.' },
+    { salah: 'Tidak menghitung overrun.', kenapa: 'Data yang rusak dikira derau.', benar: 'Satu penghitung, dan tampilkan.' }
+  ],
+
+  analogi: `Bayangkan **mencuci piring di pesta** dengan dua bak.
+
+Satu bak sedang kamu cuci, satu bak diisi tamu. Begitu bakmu selesai, tukar. Selama tamunya wajar, cara ini tidak pernah menumpuk.
+
+Lalu makanan penutup keluar, dan 50 piring datang bersamaan. Dua bak tidak cukup. Kamu butuh meja di sebelahnya, atau keberanian untuk berkata: "Tunggu sebentar." Meja itu buffer. Kalimat itu handshaking.`,
+
+  latihan: [
+    'Mikrofon 16.000 cuplikan per detik, 16 bit. Kartu SD bisa berhenti 250 ms. Berapa byte buffer minimalnya? Berapa kalau diberi cadangan dua kali?',
+    'Separuh buffer berisi 256 cuplikan pada 48.000 per detik. Berapa lama waktu olah yang tersedia, dan berapa siklus pada 72 MHz?',
+    'Penerima menaikkan "berhenti" saat buffer 64 byte terisi 60. Pengirim baru berhenti setelah 6 byte lagi. Apa yang terjadi, dan berapa batas yang benar?',
+    'Tulis penerima pesan GPS dari buffer DMA melingkar: kenali ujung pesan dari jeda, dan tangani pesan yang terpotong di ujung buffer.',
+    'Rancang perekam suara burung di hutan: 24 jam, 1 mikrofon, kartu SD, baterai. Hitung aliran datanya dan tentukan pembagian kerjanya.'
+  ],
+  kunci: [
+    {
+      petunjuk: 'Deras × jeda.',
+      jawab: `16.000 × 2 × 0,25 = **8.000 byte**
+
+Cadangan dua kali: **16.000 byte**. AVR dengan RAM 2 KB langsung gugur.`
+    },
+    {
+      petunjuk: '256 dibagi laju cupliknya.',
+      jawab: `256/48.000 = **5,33 ms**
+
+5,33 ms × 72 MHz = **384.000 siklus**, atau 1.500 siklus per cuplikan`
+    },
+    {
+      petunjuk: '60 + 6 = 66.',
+      jawab: `Dua byte **hilang** setiap kali.
+
+Batasnya paling tinggi 64 − 6 = **58**, praktiknya 48 (tiga perempat). Pengirim dilanjutkan di sekitar 16, supaya tidak berhenti dan jalan terus-menerus.`
+    },
+    {
+      petunjuk: 'Simpan posisi baca terakhir. Posisi tulis diketahui dari sisa hitungan DMA. Kalau posisi tulis lebih kecil, datanya melingkar.',
+      bahasa: 'c',
+      kode: `#include <stdio.h>
+#include <string.h>
+#include <stdint.h>
+#define B 48
+static char dma[B]; static int tulis_, baca_; static unsigned rusak_, baik_;
+static void dma_terima(const char *s) { while (*s) { dma[tulis_] = *s++; tulis_ = (tulis_ + 1) % B; } }     /* pekerjaan perangkat keras */
+
+static int periksa(const char *p, int n) {                       /* $isi*XX : XOR dari isi */
+    if (n < 5 || p[0] != '$') return 0;
+    const char *b = memchr(p, '*', (size_t)n); if (!b || p + n - b < 3) return 0;
+    uint8_t x = 0; for (const char *q = p + 1; q < b; q++) x ^= (uint8_t)*q;
+    unsigned v; return sscanf(b + 1, "%2x", &v) == 1 && v == x;
+}
+static void jalur_diam(void) {                                   /* interupsi: kabel diam selama satu huruf */
+    char pesan[B + 1]; int n = 0, lipat = tulis_ < baca_;
+    while (baca_ != tulis_) { pesan[n++] = dma[baca_]; baca_ = (baca_ + 1) % B; }
+    pesan[n] = 0; int ok = periksa(pesan, n); if (ok) baik_++; else rusak_++;
+    printf("%-34s %2d huruf%s %s\\n", pesan, n, lipat ? ", melingkar," : ",", ok ? "benar" : "DITOLAK");
+}
+int main(void) {
+    const char *isi[] = {"GPGGA,0915,07S,110E,8", "GPVTG,54,T,5.5,N", "GPGGA,0916,07S,110E,9"};
+    for (int i = 0; i < 3; i++) {
+        char s[B]; uint8_t x = 0; for (const char *q = isi[i]; *q; q++) x ^= (uint8_t)*q;
+        snprintf(s, sizeof s, "$%s*%02X", isi[i], x); dma_terima(s); jalur_diam();
+    }
+    dma_terima("$GPGGA,0917,07S,1?0E,9*5C"); jalur_diam();       /* satu huruf berubah di jalan */
+    printf("baik %u, ditolak %u\\n", baik_, rusak_);
+    return 0;
+}`,
+      keluaran: `$GPGGA,0915,07S,110E,8*42          25 huruf, benar
+$GPVTG,54,T,5.5,N*67               20 huruf, benar
+$GPGGA,0916,07S,110E,9*40          25 huruf, melingkar, benar
+$GPGGA,0917,07S,1?0E,9*5C          25 huruf, DITOLAK
+baik 3, ditolak 1`,
+      catatan: `Prosesornya bangun **empat kali**, bukan seratus kali. Pesan yang melingkar disambung saat disalin, dan huruf yang rusak tertangkap oleh angka pemeriksanya.
+
+Buffernya harus lebih besar daripada pesan terpanjang ditambah yang datang selama kamu menyalin.`
+    },
+    {
+      petunjuk: 'Hitung dulu berapa besar sehari. Angka itu menentukan segalanya.',
+      jawab: `**Aliran data**: 32.000 cuplikan per detik (burung bersuara sampai sekitar 12 kHz) × 2 byte = 64 KB per detik = **5,5 GB per hari**. Kartu 64 GB cukup untuk 11 hari.
+
+**Rantainya**
+
+1. Mikrofon I2S digital: tidak ada ADC dalam chip, jadi tidak ada dengungnya
+2. DMA melingkar, 8 blok × 4 KB = 32 KB = **0,5 detik**. Itu dua kali jeda terpanjang kartu SD
+3. Tugas penulis: bangun setiap blok penuh, tulis 4 KB yang rata dengan sektor kartunya
+4. Prosesor **tidur** di antara blok. DMA dan I2S tetap jalan
+
+**Berkas**: satu berkas per 10 menit, bernama waktu. Listrik yang putus hanya merusak berkas terakhir. Ruang berkasnya dipesan di awal, supaya kartunya tidak berhenti lama mencari tempat.
+
+**Kejujuran data**: nomor urut blok dan jumlah overrun ditulis di akhir setiap berkas. Peneliti berhak tahu bahwa ada 2 detik yang hilang.
+
+**Baterai**: sekitar 15 mA prosesor + 10 mA rata-rata kartu + 1 mA mikrofon = 26 mA. Sehari 620 mAh. Tiga sel 18650 cukup untuk sekitar dua minggu.
+
+**Menghemat**: rekam 10 menit setiap setengah jam, atau hanya subuh dan petang. Tanyakan penelitinya. Sering kali yang dibutuhkan memang hanya jam 5 sampai 8 pagi.`
     }
   ]
 });
